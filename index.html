@@ -111,9 +111,9 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .app-chat-height {
-      height: calc(var(--vvh) - 62px - env(safe-area-inset-top) - 66px - env(safe-area-inset-bottom));
-      max-height: calc(var(--vvh) - 62px - env(safe-area-inset-top) - 66px - env(safe-area-inset-bottom));
-      min-height: 320px;
+      height: calc(var(--vvh) - 60px - env(safe-area-inset-top) - 68px - env(safe-area-inset-bottom));
+      max-height: calc(var(--vvh) - 60px - env(safe-area-inset-top) - 68px - env(safe-area-inset-bottom));
+      min-height: 280px;
       overflow: hidden;
     }
     @media (min-width: 1024px) {
@@ -180,7 +180,7 @@
 </head>
 <body class="overflow-x-hidden">
   <!-- Auto Update Notification Banner -->
-  <div id="updateBanner" class="hidden fixed top-2 inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
+  <div id="updateBanner" style="top: max(0.65rem, calc(env(safe-area-inset-top) + 6px));" class="hidden fixed inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
     <div class="min-w-0 text-xs">
       <div class="font-bold text-emerald-300" id="updateBannerTitle">พบเวอร์ชันใหม่!</div>
       <div class="text-[11px] text-slate-300 truncate" id="updateBannerSub">แตะเพื่ออัปเดตทันที (ข้อมูลเดิมไม่หาย)</div>
@@ -203,7 +203,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.1</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.2</button></div>
         </div>
       </div>
 
@@ -262,7 +262,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.1</button></div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.2</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -271,7 +271,7 @@
         <button id="btnQuickExportMobile" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="สำรองข้อมูล">
           <i data-lucide="download" class="w-4 h-4"></i>
         </button>
-        <button data-tab="settings" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="ตั้งค่า">
+        <button data-tab="settings" class="hidden sm:flex p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="ตั้งค่า">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
@@ -281,15 +281,15 @@
     <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
       <!-- TAB: CHAT -->
       <section id="tab-chat" class="tab-panel flex-1 flex flex-col max-w-5xl w-full mx-auto pt-2.5 pb-2 safe-x sm:p-5 app-chat-height">
-        <div class="flex items-center justify-between gap-3 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-              <span id="chatHeaderGreeting">สวัสดีค่ะพี่แบงค์!</span>
-              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="engineBadge">Smart Local Mode</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 shrink-0">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-xl font-bold text-white flex items-center gap-2 whitespace-nowrap">
+              <span id="chatHeaderGreeting" class="truncate">สวัสดีค่ะพี่แบงค์!</span>
+              <span class="text-[10px] sm:text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0" id="engineBadge">Local Mode</span>
             </h2>
-            <p class="text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
+            <p class="hidden sm:block text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
             <button id="btnLiveVoiceMode" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500/25 to-violet-500/25 hover:from-pink-500/35 hover:to-violet-500/35 border border-pink-400/40 text-pink-200 text-xs font-semibold flex items-center gap-1.5 transition" title="เปิดโหมดคุยสดเรียลไทม์">
               <i data-lucide="radio" class="w-3.5 h-3.5"></i>
               <span>คุยสด</span>
@@ -350,7 +350,7 @@
 
         <!-- Chat Input -->
         <form id="chatForm" class="glass-accent rounded-2xl p-2 flex items-end gap-2 shrink-0">
-          <textarea id="chatInput" rows="1" placeholder="คุยกับยูโกะ หรือพิมพ์ 'จำไว้ว่า...' / 'เพิ่มงาน...' แล้วกด Enter" class="flex-1 bg-transparent resize-none outline-none text-sm text-white placeholder-slate-400 px-2.5 py-2 max-h-32 scrollbar-thin"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="พิมพ์คุย หรือกดไมค์..." class="flex-1 min-w-0 bg-transparent resize-none outline-none text-white placeholder-slate-400 px-2.5 py-2 leading-snug max-h-28 scrollbar-thin"></textarea>
           <button type="button" id="btnVoiceInput" class="touch-target p-2.5 rounded-xl bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 text-sky-300 flex items-center justify-center transition shrink-0" title="สั่งงานด้วยเสียง (ภาษาไทย)">
             <i data-lucide="mic" class="w-4 h-4"></i>
           </button>
@@ -816,7 +816,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.1.1</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.1.2</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -1122,7 +1122,7 @@
             <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
             ประวัติการอัปเดต (Release Notes)
           </h3>
-          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.1.1</span></p>
+          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.1.2</span></p>
         </div>
         <button id="btnCloseChangelog" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1148,8 +1148,9 @@
   <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = '2.1.1';
+    const APP_VERSION = '2.1.2';
     const APP_CHANGELOG = [
+      { v: '2.1.2', date: '2026-12-18', items: ['แก้แถบแจ้งเตือนอัปเดตไม่ให้โดน Dynamic Island บังบน iPhone', 'จัดเรียงหัวแชทเป็น 2 แถวพอดีจอไม่เบียดตกบรรทัด', 'ย่อข้อความในช่องพิมพ์ให้แสดงบรรทัดเดียวคมชัดและเพิ่มพื้นที่แชท'] },
       { v: '2.1.1', date: '2026-12-18', items: ['รองรับเลื่อนลูกกลิ้งเมาส์บนคอมเต็มที่ทุกแท็บและแถบปุ่มลัด', 'เพิ่มความเสถียรการไถสัมผัส pan-y / pan-x บนมือถือ iPhone'] },
       { v: '2.1.0', date: '2026-12-18', items: ['เพิ่มหน้าต่างประวัติการอัปเดต (Release Notes)', 'แสดงสรุปของใหม่ในแถบแจ้งเตือนเมื่อมีเวอร์ชันใหม่'] },
       { v: '2.0.0', date: '2026-12-18', items: ['เพิ่มปุ่มดึงรายชื่อโมเดล Gemini จริงจาก API Key', 'เพิ่ม Google Services Hub เชื่อม Drive + Calendar + Tasks + Gmail', 'สั่งเช็กนัดวันนี้ / ดึง Google Tasks / เช็กอีเมลใหม่ด้วยเสียงได้'] },
@@ -2042,7 +2043,7 @@ ${memLines}
         engineBadge.textContent = `${provName} Live`;
         engineBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35';
       } else {
-        engineBadge.textContent = 'Smart Local Mode';
+        engineBadge.textContent = 'Local Mode';
         engineBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       }
 
