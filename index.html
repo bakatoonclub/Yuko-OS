@@ -35,7 +35,7 @@
       font-family: "Inter", "Noto Sans Thai", "Segoe UI Thai", "Thonburi", "Tahoma", sans-serif;
       min-height: 100dvh;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
     }
     /* All-iPhone optimization: SE / mini / Standard / Pro / Pro Max (portrait & landscape) */
     :root { --vvh: 100dvh; }
@@ -72,7 +72,41 @@
     .touch-target { min-height: 44px; min-width: 44px; }
     .ios-scroll {
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+    }
+    .h-scroll-touch {
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+    }
+    /* Desktop full-height clean scrolling for all non-chat tabs */
+    @media (min-width: 1024px) {
+      main {
+        height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+      }
+      .tab-panel {
+        padding-bottom: 2.5rem;
+      }
+      .no-scrollbar::-webkit-scrollbar { display: block; height: 4px; }
+      .no-scrollbar::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
+      .no-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.28) transparent; }
+    }
+    /* Mobile clean vertical scrolling for all tabs */
+    @media (max-width: 1023px) {
+      body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab-panel:not(#tab-chat) {
+        touch-action: pan-y;
+      }
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -169,7 +203,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.0.0</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.1</button></div>
         </div>
       </div>
 
@@ -228,7 +262,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.0.0</button></div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.1</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -293,7 +327,7 @@
         </div>
 
         <!-- Quick Prompts -->
-        <div class="flex gap-2 overflow-x-auto pb-2 mb-1.5 no-scrollbar ios-scroll shrink-0" id="quickPromptBar">
+        <div class="flex gap-2 overflow-x-auto pb-2 mb-1.5 no-scrollbar h-scroll-touch shrink-0" id="quickPromptBar" data-wheel-x="1">
           <button data-prompt="ครั้งที่แล้วเราคุยอะไรค้างไว้บ้าง" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-xs text-violet-200 transition">🔄 คุยต่อจากครั้งที่แล้ว</button>
           <button data-prompt="สรุปประจำวันให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs text-emerald-200 transition">☀️ สรุปประจำวัน</button>
           <button data-prompt="รู้จักอะไรเกี่ยวกับพี่บ้าง สรุปให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">รู้จักพี่แค่ไหน?</button>
@@ -782,7 +816,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.0.0</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.1.1</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -805,6 +839,10 @@
             <button id="btnForceRefreshApp" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-xs font-medium flex items-center gap-1.5 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               โหลดเวอร์ชันล่าสุด (ล้างแคช)
+            </button>
+            <button id="btnOpenChangelog" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+              ประวัติการอัปเดต
             </button>
           </div>
         </div>
@@ -1075,6 +1113,25 @@
     </div>
   </div>
 
+  <!-- Modal: Version Changelog -->
+  <div id="changelogModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-accent rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[82dvh] flex flex-col p-5 safe-bottom space-y-3 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
+            ประวัติการอัปเดต (Release Notes)
+          </h3>
+          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.1.1</span></p>
+        </div>
+        <button id="btnCloseChangelog" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="changelogList" class="flex-1 min-h-0 overflow-y-auto ios-scroll scrollbar-thin space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
   <!-- Modal: Confirm Reset -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-accent rounded-2xl w-full max-w-sm p-5 space-y-4 animate-in">
@@ -1091,7 +1148,23 @@
   <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.1.1';
+    const APP_CHANGELOG = [
+      { v: '2.1.1', date: '2026-12-18', items: ['รองรับเลื่อนลูกกลิ้งเมาส์บนคอมเต็มที่ทุกแท็บและแถบปุ่มลัด', 'เพิ่มความเสถียรการไถสัมผัส pan-y / pan-x บนมือถือ iPhone'] },
+      { v: '2.1.0', date: '2026-12-18', items: ['เพิ่มหน้าต่างประวัติการอัปเดต (Release Notes)', 'แสดงสรุปของใหม่ในแถบแจ้งเตือนเมื่อมีเวอร์ชันใหม่'] },
+      { v: '2.0.0', date: '2026-12-18', items: ['เพิ่มปุ่มดึงรายชื่อโมเดล Gemini จริงจาก API Key', 'เพิ่ม Google Services Hub เชื่อม Drive + Calendar + Tasks + Gmail', 'สั่งเช็กนัดวันนี้ / ดึง Google Tasks / เช็กอีเมลใหม่ด้วยเสียงได้'] },
+      { v: '1.9.0', date: '2026-12-18', items: ['อัปเกรดคำสั่งเสียงโหมดคุยสด (เวลา, วันที่, คิดเลข, ข้อมูลส่วนตัว, ควบคุมแอป)', 'แก้ปัญหา iOS Safari ตัดคำพูดเร็วเกินไป (lastInterim)'] },
+      { v: '1.8.1', date: '2026-12-18', items: ['เพิ่มบัญชีแอดมินสูงสุด nakanochan แบบเข้ารหัส SHA-256 ปลอดภัยบน GitHub Public'] },
+      { v: '1.8.0', date: '2026-12-18', items: ['เลื่อนสิทธิ์ nakanochan เป็นแอดมินสูงสุดอัตโนมัติ', 'เปิดบันทึกข้อมูลขึ้น Google Drive อัตโนมัติ (Auto-Sync)'] },
+      { v: '1.7.0', date: '2026-12-18', items: ['เพิ่มระบบเช็กเวอร์ชันใหม่อัตโนมัติพร้อมปุ่มอัปเดตเลย', 'เพิ่มปุ่มเลขเวอร์ชันบนแถบบนสุด'] },
+      { v: '1.6.2', date: '2026-12-18', items: ['ปรับคำตอบทักทายให้สั้นกระชับเป็นธรรมชาติ (เช่น สวัสดีค่ะ)'] },
+      { v: '1.6.1', date: '2026-12-18', items: ['ปรับเสียงผู้หญิงให้หวานน่ารักขึ้น (Pitch 1.30 / Rate 1.06)', 'จำกัดความยาวเสียงพูดให้อ่านกระชับ'] },
+      { v: '1.6.0', date: '2026-12-18', items: ['เพิ่มโหมดคุยสดเรียลไทม์ (Hands-free Loop)', 'เพิ่มตัวเลือกเสียงผู้หญิงภาษาไทยและปุ่มทดสอบเสียง'] },
+      { v: '1.5.0', date: '2026-12-18', items: ['เพิ่มเสียงพูดตอบกลับ (TTS ภาษาไทย)', 'เพิ่มระบบจำบริบทคุยต่อจากครั้งที่แล้ว (Continuity)'] },
+      { v: '1.4.0', date: '2026-12-18', items: ['ฝัง Google OAuth Client ID และเพิ่มปุ่มล้างแคช Safari'] },
+      { v: '1.3.0', date: '2026-12-17', items: ['เพิ่มระบบไอคอนหน้าจอ iPhone (Web App Manifest)', 'เพิ่มระบบสมาชิก/สิทธิ์และ Google Drive Sync'] },
+      { v: '1.0.0', date: '2026-12-17', items: ['เปิดตัว Yuko OS พร้อมสมองความจำ RAG งาน และอัปโหลดรูปโปรไฟล์'] }
+    ];
     const STORAGE_KEY = 'yuko_os_bank_v1';
     const AVATAR_URL = 'data:image/jpeg;base64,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';
 
@@ -2806,7 +2879,7 @@ ${memLines}
         const latest = m ? m[1] : null;
         if (latest && latest !== APP_VERSION) {
           document.getElementById('updateBannerTitle').textContent = `พบเวอร์ชันใหม่ v${latest}!`;
-          document.getElementById('updateBannerSub').textContent = `ตอนนี้ใช้ v${APP_VERSION} • แตะเพื่ออัปเดตทันที (ข้อมูลเดิมไม่หาย)`;
+          const cm = html.match(/items:\s*\[\s*'([^']+)'/); document.getElementById('updateBannerSub').textContent = cm ? `ใหม่: ${cm[1]}` : `ตอนนี้ใช้ v${APP_VERSION} • แตะเพื่ออัปเดตทันที`;
           document.getElementById('updateBanner').classList.remove('hidden');
           if (manual) showToast(`พบเวอร์ชันใหม่ v${latest} กดอัปเดตด้านบนได้เลยค่ะ`, 'success');
         } else if (manual) {
@@ -2817,6 +2890,30 @@ ${memLines}
       }
     }
 
+    function renderChangelogModal() {
+      const box = document.getElementById('changelogList');
+      const cur = document.getElementById('clCurrentVersion');
+      if (cur) cur.textContent = `v${APP_VERSION}`;
+      if (!box) return;
+      box.innerHTML = APP_CHANGELOG.map((rel, i) => `
+        <div class="rounded-xl bg-slate-900/80 border ${i === 0 ? 'border-emerald-400/40' : 'border-slate-800'} p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold ${i === 0 ? 'text-emerald-300' : 'text-sky-300'}">v${escapeHtml(rel.v)}${i === 0 ? ' • ล่าสุด' : ''}</span>
+            <span class="text-[10px] text-slate-500">${escapeHtml(rel.date)}</span>
+          </div>
+          <ul class="text-xs text-slate-200 space-y-1 list-disc list-inside leading-relaxed">
+            ${rel.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+    document.getElementById('btnOpenChangelog').addEventListener('click', () => {
+      renderChangelogModal();
+      document.getElementById('changelogModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseChangelog').addEventListener('click', () => {
+      document.getElementById('changelogModal').classList.add('hidden');
+    });
     document.getElementById('btnForceRefreshApp').addEventListener('click', reloadLatestVersion);
     document.getElementById('btnApplyUpdateNow').addEventListener('click', reloadLatestVersion);
     document.getElementById('btnDismissUpdate').addEventListener('click', () => document.getElementById('updateBanner').classList.add('hidden'));
@@ -3705,6 +3802,16 @@ ${jsonBody}
       saveState();
       updateVoiceReplyUi();
       showToast(state.settings.voiceReplyEnabled ? 'เปิดเสียงยูโกะตอบกลับแล้วค่ะ' : 'ปิดเสียงตอบกลับแล้วค่ะ');
+    });
+
+    // Smooth mouse-wheel horizontal scrolling for chip bars on PC
+    document.querySelectorAll('[data-wheel-x="1"]').forEach(el => {
+      el.addEventListener('wheel', ev => {
+        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+          ev.preventDefault();
+          el.scrollLeft += ev.deltaY;
+        }
+      }, { passive: false });
     });
 
     // Init
