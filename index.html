@@ -10,7 +10,9 @@
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Yuko OS — ผู้ช่วยส่วนตัวอัจฉริยะของพี่แบงค์</title>
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; object-src 'none'; base-uri 'self';" />
+  <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -201,7 +203,7 @@
       </div>
       <div class="space-y-1">
         <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.11.0 → v2.x.x</p>
+        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.14.0 → v2.x.x</p>
         <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
       </div>
       <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
@@ -228,7 +230,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.8.0</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.14.0</button></div>
         </div>
       </div>
 
@@ -295,7 +297,8 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="btnMobileAuth" class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-medium flex items-center gap-1" title="บัญชีผู้ใช้"><i data-lucide="shield" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">Admin</span></button>
+        <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap" title="เข้าสู่ระบบ / บัญชีผู้ใช้"><i data-lucide="log-in" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">เข้าสู่ระบบ</span></button>
+        <button id="btnMobileLogout" class="hidden px-2 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="ออกจากระบบ"><i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>ออก</span></button>
         <button id="btnOpenProfileMobile" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-medium flex items-center gap-1" title="โปรไฟล์ของฉัน"><i data-lucide="user-round" class="w-3.5 h-3.5"></i><span>โปรไฟล์</span></button>
         <button id="btnQuickExportMobile" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="สำรองข้อมูล">
           <i data-lucide="download" class="w-4 h-4"></i>
@@ -332,8 +335,18 @@
             </button>
             <button type="button" id="btnGuestOpenLogin" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5 transition">
               <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-              <span>เข้าสู่ระบบ</span>
+              <span>เข้าสู่ระบบ / อื่นๆ</span>
             </button>
+          </div>
+          <div class="text-[10px] text-slate-400 flex items-center justify-center gap-2 pt-0.5">
+            <span>รองรับ:</span>
+            <span class="text-sky-300 font-semibold">Google</span>
+            <span>•</span>
+            <span class="text-blue-300">Facebook</span>
+            <span>•</span>
+            <span class="text-slate-200">X</span>
+            <span>•</span>
+            <span class="text-[#06C755]">LINE</span>
           </div>
         </div>
         <!-- Welcome Hero -->
@@ -811,9 +824,139 @@
             <i data-lucide="settings" class="w-5 h-5 text-sky-400"></i>
             ตั้งค่า &amp; สำรองข้อมูล
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">ปรับแต่งบุคลิก เชื่อมต่อ Gemini API ของพี่เอง และส่งออกความจำทั้งหมดเป็นไฟล์ JSON</p>
+          <p class="text-xs text-slate-400 mt-0.5">จัดการบัญชี ความปลอดภัย API และสำรองข้อมูลของแต่ละ User</p>
         </div>
 
+        <!-- Settings Sub-Menu -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/80 p-1 rounded-2xl border border-slate-800">
+          <button type="button" id="btnSetSubGeneral" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            <span>ทั่วไป &amp; API</span>
+          </button>
+          <button type="button" id="btnSetSubAccount" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>บัญชี &amp; ความปลอดภัย</span>
+          </button>
+        </div>
+
+        <!-- Sub-Panel: Account & Security -->
+        <div id="settingsPanelAccount" class="hidden space-y-4">
+          <!-- 1. Account Overview & Quick Shortcuts -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                บัญชีปัจจุบัน &amp; ทางลัดจัดการ
+              </h3>
+              <span id="accSecStatusPill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">ผู้มาเยือน</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1 bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+              <div>ชื่อแสดงผล: <span id="accSecName" class="text-white font-semibold">-</span></div>
+              <div>Username: <span id="accSecUsername" class="font-mono text-sky-300">-</span></div>
+              <div>อีเมลที่ผูก: <span id="accSecEmail" class="text-emerald-300">ยังไม่ผูกอีเมล</span></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <button type="button" data-tab="memory" class="py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="brain" class="w-3.5 h-3.5 text-sky-300"></i>
+                <span>สมองความจำ</span>
+              </button>
+              <button type="button" data-tab="users" class="py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-emerald-500/20 border border-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
+                <span>ผู้ใช้ &amp; สิทธิ์</span>
+              </button>
+              <button type="button" id="btnAccSecLogout" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>ออกจากระบบ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Change Password -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-semibold text-sm text-amber-300 flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              เปลี่ยนรหัสผ่าน
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <input id="secOldPw" type="password" placeholder="รหัสผ่านปัจจุบัน" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-amber-400" />
+              <input id="secNewPw" type="password" minlength="4" placeholder="รหัสผ่านใหม่ (4+ ตัว)" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-amber-400" />
+              <input id="secConfirmPw" type="password" minlength="4" placeholder="ยืนยันรหัสผ่านใหม่" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-amber-400" />
+            </div>
+            <button type="button" id="btnSecChangePw" class="px-4 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 text-xs font-bold transition">บันทึกรหัสผ่านใหม่</button>
+          </div>
+
+          <!-- 3 & 4. Change Email & Connect Google/Gmail -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-semibold text-sm text-emerald-300 flex items-center gap-2">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              เปลี่ยนอีเมล &amp; เชื่อมต่อ Gmail
+            </h3>
+            <div class="flex flex-col sm:flex-row gap-2 text-xs">
+              <input id="secNewEmail" type="email" placeholder="อีเมลใหม่ (เช่น you@gmail.com)" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-emerald-400" />
+              <button type="button" id="btnSecSaveEmail" class="px-4 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 font-bold whitespace-nowrap transition">อัปเดตอีเมล</button>
+            </div>
+            <button type="button" id="btnSecConnectGoogleEmail" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-2 transition shadow">
+              <span class="font-black text-sky-600">G</span>
+              <span>เชื่อมต่อ &amp; ยืนยันด้วยบัญชี Google / Gmail</span>
+            </button>
+          </div>
+
+          <!-- 5. Two-Factor OTP (2FA) -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm text-violet-300 flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                รหัส OTP ยืนยันแบบสองชั้น (2FA)
+              </h3>
+              <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                <input id="sec2faToggle" type="checkbox" class="accent-violet-400 w-4 h-4" />
+                <span id="sec2faLabel">ปิดอยู่</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" id="btnSecGen2faOtp" class="px-3.5 py-2 rounded-xl bg-violet-500/25 hover:bg-violet-500/35 border border-violet-400/40 text-violet-100 font-bold transition">สร้างรหัส OTP ทดสอบ</button>
+              <input id="sec2faInput" type="text" inputmode="numeric" maxlength="6" placeholder="กรอก OTP 6 หลัก" class="w-36 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono outline-none focus:border-violet-400" />
+              <button type="button" id="btnSecVerify2fa" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">ยืนยันรหัส</button>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed">* เก็บรหัสแบบ SHA-256 Hash หมดอายุ 5 นาที (หากต้องการให้ยิง OTP อัตโนมัติทางอีเมล/SMS หรือ Google Authenticator เต็มรูปแบบ ต้องผูก Backend Server เพิ่มค่ะ)</p>
+          </div>
+
+          <!-- 6. Passkey (WebAuthn - iPhone Face ID / Touch ID / Android) -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+                <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                Passkey บนมือถือ (Face ID / Touch ID / ลายนิ้วมือ)
+              </h3>
+              <span id="secPasskeyBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">ยังไม่ได้สร้าง</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">รองรับ Safari บน iPhone / iPad, Chrome บน Android และคอมที่รองรับ WebAuthn (ใช้ได้จริงเมื่อเปิดผ่าน HTTPS เช่น GitHub Pages)</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" id="btnSecCreatePasskey" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="scan-face" class="w-4 h-4"></i>
+                <span>สร้าง Passkey บนเครื่องนี้</span>
+              </button>
+              <button type="button" id="btnSecTestPasskey" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">ทดสอบยืนยัน</button>
+              <button type="button" id="btnSecDeletePasskey" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 font-medium transition">ลบ Passkey</button>
+            </div>
+          </div>
+
+          <!-- 7. Privacy, Terms of Use & Right to Erasure -->
+          <div class="glass rounded-2xl p-5 space-y-3 border border-rose-500/25">
+            <h3 class="font-semibold text-sm text-rose-300 flex items-center gap-2">
+              <i data-lucide="file-shield" class="w-4 h-4"></i>
+              ความเป็นส่วนตัว ข้อตกลงการใช้งาน &amp; ลบข้อมูล
+            </h3>
+            <p class="text-[11px] text-slate-300 leading-relaxed">Yuko OS เก็บข้อมูลทั้งหมดไว้เฉพาะในเครื่องของคุณ (Local-First) ไม่ส่งข้อมูลไปเก็บที่เซิร์ฟเวอร์กลางของผู้พัฒนา คุณสามารถอ่านข้อตกลงหรือสั่งลบข้อมูลทั้งหมดของคุณได้ทุกเมื่อ</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" id="btnOpenTermsFromSettings" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-semibold transition">อ่านข้อตกลง (Terms &amp; Privacy)</button>
+              <button type="button" id="btnEraseAllMyData" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200 font-bold transition">ลบข้อมูลทั้งหมดของฉัน</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Panel: General & API -->
+        <div id="settingsPanelGeneral" class="space-y-5">
         <div class="glass rounded-2xl p-5 space-y-4">
           <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
             <i data-lucide="user-round" class="w-4 h-4"></i>
@@ -1094,6 +1237,7 @@
             </button>
           </div>
         </div>
+        </div>
       </section>
     </main>
 
@@ -1105,28 +1249,20 @@
     </button>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-1.5 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5">
-      <button data-tab="home" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl border border-transparent text-[10px] text-slate-300">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-2 pt-1.5 safe-bottom grid grid-cols-4 gap-1">
+      <button data-tab="home" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
         <i data-lucide="home" class="w-4 h-4"></i>
         <span>Home</span>
       </button>
-      <button data-tab="chat" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl border border-transparent text-[10px] text-slate-300">
+      <button data-tab="chat" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
         <i data-lucide="message-square-heart" class="w-4 h-4"></i>
         <span>แชท</span>
       </button>
-      <button data-tab="memory" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="brain" class="w-4 h-4"></i>
-        <span>ความจำ</span>
-      </button>
-      <button data-tab="tasks" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
         <i data-lucide="check-square" class="w-4 h-4"></i>
         <span>งาน</span>
       </button>
-      <button data-tab="users" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="shield-check" class="w-4 h-4"></i>
-        <span>ผู้ใช้</span>
-      </button>
-      <button data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
         <i data-lucide="settings" class="w-4 h-4"></i>
         <span>ตั้งค่า</span>
       </button>
@@ -1298,10 +1434,21 @@
           <span class="font-black text-sky-600 text-base leading-none">G</span>
           <span>ดำเนินการต่อด้วย Google Account</span>
         </button>
-        <button type="button" id="btnAuthFacebook" class="w-full py-2 px-4 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2]/30 border border-[#1877F2]/40 text-blue-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
-          <span class="font-black text-blue-300 text-sm leading-none">f</span>
-          <span>เข้าด้วย Facebook (เร็วๆ นี้)</span>
-        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="btnAuthFacebook" class="py-2 px-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2]/30 border border-[#1877F2]/45 text-blue-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <span class="font-black text-blue-300 text-sm leading-none">f</span>
+            <span>Facebook</span>
+          </button>
+          <button type="button" id="btnAuthX" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <span class="font-black text-white text-sm leading-none">𝕏</span>
+            <span>Twitter</span>
+          </button>
+          <button type="button" id="btnAuthLine" class="py-2 px-2 rounded-xl bg-[#06C755]/20 hover:bg-[#06C755]/30 border border-[#06C755]/50 text-emerald-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <span class="font-black text-[#06C755] text-xs leading-none">L</span>
+            <span>LINE</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 text-center">Google ใช้งานได้ทันที • Facebook / X / LINE รอผูก Developer App ID</p>
         <div class="flex items-center gap-2 pt-0.5">
           <div class="flex-1 h-px bg-slate-700/80"></div>
           <span class="text-[10px] text-slate-400">หรือใช้อีเมล / Username</span>
@@ -1342,6 +1489,10 @@
           <option value="member">สมาชิกทั่วไป (Member)</option>
           <option value="guest">ผู้เยี่ยมชม / ดูอย่างเดียว (Guest)</option>
         </select>
+        <label class="flex items-start gap-2 text-[11px] text-slate-300 leading-relaxed cursor-pointer">
+          <input id="regAcceptTerms" type="checkbox" required class="mt-0.5 accent-emerald-400 shrink-0" />
+          <span>ฉันได้อ่านและยอมรับ <button type="button" id="btnOpenTermsFromReg" class="text-sky-300 underline font-semibold">ข้อตกลงการใช้งาน &amp; นโยบายความเป็นส่วนตัว</button></span>
+        </label>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">สมัครสมาชิก &amp; เข้าใช้งาน</button>
       </form>
     </div>
@@ -1507,9 +1658,63 @@
     </div>
   </div>
 
+  <!-- Modal: Terms of Use & Privacy Policy -->
+  <div id="termsModal" class="hidden fixed inset-0 z-[75] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-accent rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col border border-sky-400/40 shadow-2xl overflow-hidden animate-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">ข้อตกลงการใช้งาน &amp; ความเป็นส่วนตัว</h3>
+            <p class="text-[11px] text-slate-400">Terms of Use &amp; Privacy Notice (Local-First)</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseTermsModal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto px-5 py-4 space-y-3 text-xs text-slate-200 leading-relaxed">
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">1. การจัดเก็บข้อมูลและความเป็นส่วนตัว (Local-First)</div>
+          <p class="text-slate-300">ความจำ แชท งาน และ API Key ของคุณถูกจัดเก็บไว้เฉพาะในเบราว์เซอร์บนอุปกรณ์ของคุณเอง (<code>localStorage</code>) และใน Google Drive ส่วนตัวเฉพาะเมื่อคุณกดอนุญาตเท่านั้น ผู้พัฒนาไม่สามารถเข้าถึง รวบรวม หรือขายข้อมูลส่วนบุคคลของคุณได้</p>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">2. การเชื่อมต่อบริการภายนอก (Opt-in API &amp; OAuth)</div>
+          <p class="text-slate-300">เมื่อคุณเชื่อม Google Drive, Calendar, Gmail หรือ Gemini API ข้อมูลจะถูกส่งตรงระหว่างอุปกรณ์ของคุณกับผู้ให้บริการนั้น ๆ เท่านั้น และคุณสามารถยกเลิกการเชื่อมต่อหรือถอดสิทธิ์ได้ทุกเมื่อ</p>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">3. ข้อมูลต้องห้ามและหน้าที่ของผู้ใช้</div>
+          <p class="text-slate-300">กรุณา<b>ไม่</b>ป้อนข้อมูลอ่อนไหวขั้นสูงสุด (เช่น รหัสผ่านธนาคาร, เลขบัตรประชาชน, เลขบัตรเครดิต) หรือใช้งานในทางผิดกฎหมาย ละเมิดสิทธิ์ผู้อื่น หรือสร้างความเสียหายแก่ระบบ</p>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">4. ข้อจำกัดความรับผิด (As-Is &amp; AI Disclaimer)</div>
+          <p class="text-slate-300">แอปนี้ให้บริการตามสภาพ ("as-is") สำหรับการใช้งานส่วนตัวและการทดลอง คำตอบจาก AI อาจคลาดเคลื่อนได้ ไม่ควรถือเป็นคำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน และผู้พัฒนาไม่รับผิดชอบต่อความเสียหายที่เกิดจากการใช้งานหรือข้อมูลสูญหายจากเบราว์เซอร์ของผู้ใช้เอง</p>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">5. สิทธิ์ในการควบคุมและลบข้อมูล (ตามหลัก PDPA)</div>
+          <p class="text-slate-300">คุณเป็นเจ้าของข้อมูลของคุณ 100% สามารถส่งออกสำรองเป็นไฟล์ JSON หรือกดปุ่ม <b>"ลบข้อมูลทั้งหมดของฉัน"</b> ในเมนู ตั้งค่า → บัญชี &amp; ความปลอดภัย เพื่อล้างข้อมูลทั้งหมดออกจากอุปกรณ์ได้ทันที</p>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-0.5">6. ข้อจำกัดด้านความปลอดภัยของเว็บแอปฝั่งเครื่อง</div>
+          <p class="text-slate-300">รหัสผ่านและ OTP ถูกเข้ารหัสแบบ SHA-256 Hash พร้อมป้องกันการเดารหัสและแยกพื้นที่ราย User ภายในเบราว์เซอร์ อย่างไรก็ตาม การเก็บข้อมูลบนอุปกรณ์เดียวไม่เทียบเท่าระบบ Backend ระดับองค์กร แนะนำให้ล็อกหน้าจอมือถือและไม่ใช้บัญชีร่วมกับผู้อื่นบนอุปกรณ์สาธารณะ</p>
+        </div>
+        <p class="text-[10px] text-slate-400 italic pt-1 border-t border-slate-800">* ข้อความนี้จัดทำเป็นแนวทางข้อตกลงเบื้องต้นสำหรับแอปทดลองใช้งาน ไม่ใช่คำปรึกษาทางกฎหมายอย่างเป็นทางการ หากเปิดใช้งานเชิงพาณิชย์ควรให้ผู้เชี่ยวชาญด้านกฎหมายตรวจสอบเพิ่มเติม</p>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-end gap-2 shrink-0 bg-slate-950/60">
+        <button type="button" id="btnDeclineTerms" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">ปิดไว้ก่อน</button>
+        <button type="button" id="btnAcceptTerms" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">รับทราบและยอมรับ</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.11.0';
+    const APP_VERSION = '2.14.0';
     const APP_CHANGELOG = [
+      { v: '2.14.0', date: '2026-12-18', items: ['เสริมความปลอดภัยระดับ Privacy-First: เพิ่ม Content-Security-Policy (CSP) และ no-referrer meta tag ป้องกันข้อมูลรั่วไหล', 'เพิ่มหน้าต่างข้อตกลงการใช้งาน (Terms of Use) & นโยบายความเป็นส่วนตัว (แนวทาง PDPA) พร้อมยืนยันการยอมรับก่อนสมัครสมาชิก', 'เพิ่มปุ่ม "ลบข้อมูลทั้งหมดของฉัน (Erase My Data)" ในตั้งค่า → บัญชี & ความปลอดภัย'] },
+      { v: '2.13.0', date: '2026-12-18', items: ['ลดปุ่มเมนูแถบล่างมือถือเหลือ 4 ปุ่มหลัก (Home, แชท, งาน, ตั้งค่า) ตัดความจำ/ผู้ใช้ไปไว้ใน Home และตั้งค่าให้จอกว้างสะอาดตา', 'เพิ่มเมนูย่อยในหน้าตั้งค่า: ทั่วไป & API และ บัญชี & ความปลอดภัย', 'เพิ่มศูนย์จัดการบัญชีครบชุด: ข้อมูลบัญชี, เปลี่ยนรหัสผ่าน, เปลี่ยนอีเมล, เชื่อม Google/Gmail, เปิด-ปิด OTP 2FA และสร้าง Passkey (Face ID / Touch ID / ลายนิ้วมือ)'] },
+      { v: '2.12.0', date: '2026-12-18', items: ['เพิ่มปุ่ม Login / Logout บนหัวจอมือถือแบบแตะง่าย (UI ใช้งานสะดวก)', 'เพิ่มปุ่มลัด Social Login ครบ 4 ช่องทาง: Google (ใช้งานจริง), Facebook, X (Twitter) และ LINE (เตรียมพร้อมต่อ App ID)', 'ซิงก์สถานะเข้าสู่ระบบ/ออกจากระบบอัตโนมัติทั้งหน้า Home แชท และหัวจอมือถือ'] },
       { v: '2.11.0', date: '2026-12-18', items: ['เพิ่มระบบยืนยันอีเมล OTP 6 หลัก (SHA-256 Hash, หมดอายุ 5 นาที, กันเดาผิด 5 ครั้ง)', 'รองรับส่งรหัส OTP / ลิงก์ยืนยันผ่าน Gmail (?verify=...&code=...) และคัดลอกส่งทางแชทได้', 'ยืนยันอีเมลจริงอัตโนมัติเมื่อเข้าด้วย Google Account พร้อมซิงก์ Workspace ส่วนตัว'] },
       { v: '2.10.0', date: '2026-12-18', items: ['เปลี่ยนคำทักทายสำหรับผู้ที่ยังไม่ได้ล็อกอินเป็น "ผู้มาเยือน" พร้อมการ์ดแนะนำสมัครใช้งานง่ายๆ', 'เพิ่มปุ่มเข้าสู่ระบบ / สมัครสมาชิกด้วย Google Account (1-Tap OAuth สร้างพื้นที่ส่วนตัวอัตโนมัติ)', 'เพิ่มช่องทาง Facebook Login (เตรียมพร้อมสำหรับผูก Meta App ID ในอนาคต)'] },
       { v: '2.9.0', date: '2026-12-18', items: ['เพิ่มช่อง Feedback & Request ฟีเจอร์ใหม่บนหน้า Home (ส่งอีเมล/คัดลอกส่งแชท/เปิด GitHub Issues ได้)', 'รองรับลิงก์สมัครด่วน ?mode=register เปิดหน้าสมัครสมาชิกให้อัตโนมัติสำหรับคนที่ยังไม่เคยใช้', 'เพิ่มปุ่มคัดลอกลิงก์ชวนทดลองในหน้าเชิญเพื่อน'] },
@@ -2613,6 +2818,20 @@ ${memLines}
       if (_hg) _hg.textContent = `สวัสดีค่ะ${_displayGreet}`;
       const _gb = document.getElementById('guestWelcomeBanner');
       if (_gb) _gb.classList.toggle('hidden', !_isGuestVisitor);
+      const _mAuthBtn = document.getElementById('btnMobileAuth');
+      const _mRoleLbl = document.getElementById('mobileRoleLabel');
+      const _mLogoutBtn = document.getElementById('btnMobileLogout');
+      if (_mAuthBtn && _mRoleLbl && _mLogoutBtn) {
+        if (_isGuestVisitor) {
+          _mRoleLbl.textContent = 'เข้าสู่ระบบ';
+          _mAuthBtn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          _mLogoutBtn.classList.add('hidden');
+        } else {
+          _mRoleLbl.textContent = _curUserObj.role === 'admin' ? 'Admin' : (_curUserObj.displayName || 'บัญชี').slice(0, 8);
+          _mAuthBtn.className = 'px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-medium flex items-center gap-1 whitespace-nowrap';
+          _mLogoutBtn.classList.remove('hidden');
+        }
+      }
       const qName = state.settings.userName || state.settings.userCall;
       const qAge = state.settings.userAge ? ` • อายุ ${state.settings.userAge} ปี` : '';
       document.getElementById('quickBarNameAge').textContent = `${qName}${qAge}`;
@@ -4994,8 +5213,31 @@ ${verifyUrl}`;
 
     document.getElementById('btnAuthGoogle')?.addEventListener('click', startGoogleAccountLogin);
     document.getElementById('btnGuestGoogleSignIn')?.addEventListener('click', startGoogleAccountLogin);
+    function performUserLogout() {
+      try { saveState(); } catch (e) {}
+      const oldUser = (state.users || []).find(u => u.id === state.currentUserId);
+      state.currentUserId = null;
+      if (typeof addAudit === 'function' && oldUser) {
+        addAudit(`ออกจากระบบ: ${oldUser.displayName} (@${oldUser.username})`);
+      }
+      saveState();
+      updateStats();
+      renderHomeHub();
+      renderUsersTab();
+      renderChat();
+      if (window.lucide) lucide.createIcons();
+      showToast('ออกจากระบบเรียบร้อยแล้วค่ะ (ข้อมูลของคุณยังอยู่ครบปลอดภัย)', 'success');
+    }
+
+    document.getElementById('btnMobileLogout')?.addEventListener('click', performUserLogout);
     document.getElementById('btnAuthFacebook')?.addEventListener('click', () => {
-      showToast('Facebook Login ต้องผูก Meta App ID เพิ่มเติมก่อนค่ะ ตอนนี้ใช้ปุ่ม Google หรือสมัครด้วยอีเมลได้เลยนะคะ', 'info');
+      showToast('Facebook Login ต้องสร้าง Meta App ID และเพิ่มโดเมนก่อนค่ะ ตอนนี้ใช้ Google หรือสมัครด้วยอีเมลได้เลย', 'info');
+    });
+    document.getElementById('btnAuthX')?.addEventListener('click', () => {
+      showToast('X (Twitter) Login ต้องผูก OAuth 2.0 Client ID กับ Backend Server ก่อนค่ะ ตอนนี้ใช้ Google ได้เลย', 'info');
+    });
+    document.getElementById('btnAuthLine')?.addEventListener('click', () => {
+      showToast('LINE Login ต้องสร้าง LINE Channel ID และ Callback URL บน Backend Server ก่อนค่ะ ตอนนี้ใช้ Google ได้เลย', 'info');
     });
     document.getElementById('btnGuestOpenRegister')?.addEventListener('click', () => {
       document.getElementById('loginForm').classList.add('hidden');
@@ -5127,7 +5369,251 @@ ${msg}`;
       }
     })();
 
-    // Init
+    // Settings Sub-Menu & Account Security Controls (v2.13.0)
+    function refreshAccountSecurityPanel() {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      const pill = document.getElementById('accSecStatusPill');
+      const nameEl = document.getElementById('accSecName');
+      const unEl = document.getElementById('accSecUsername');
+      const emEl = document.getElementById('accSecEmail');
+      const twoFaCk = document.getElementById('sec2faToggle');
+      const twoFaLbl = document.getElementById('sec2faLabel');
+      const pkBadge = document.getElementById('secPasskeyBadge');
+      const pkDel = document.getElementById('btnSecDeletePasskey');
+      if (!u) {
+        if (pill) { pill.textContent = 'ผู้มาเยือน (ยังไม่ล็อกอิน)'; pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700'; }
+        if (nameEl) nameEl.textContent = 'ผู้มาเยือน';
+        if (unEl) unEl.textContent = '-';
+        if (emEl) emEl.textContent = 'ยังไม่ผูกอีเมล';
+        if (pkBadge) { pkBadge.textContent = 'ต้องล็อกอินก่อน'; pkBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700'; }
+        if (pkDel) pkDel.classList.add('hidden');
+        return;
+      }
+      if (pill) { pill.textContent = u.role === 'admin' ? 'Admin' : 'สมาชิก'; pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'; }
+      if (nameEl) nameEl.textContent = u.displayName || u.username;
+      if (unEl) unEl.textContent = '@' + u.username;
+      if (emEl) emEl.textContent = u.email ? `${u.email}${u.verified || u.emailVerified ? ' ✅ (ยืนยันแล้ว)' : ' (รอยืนยัน)'}` : 'ยังไม่ผูกอีเมล';
+      if (twoFaCk && twoFaLbl) {
+        twoFaCk.checked = !!u.twoFaEnabled;
+        twoFaLbl.textContent = u.twoFaEnabled ? 'เปิดอยู่' : 'ปิดอยู่';
+      }
+      if (pkBadge && pkDel) {
+        if (u.passkey && u.passkey.id) {
+          pkBadge.textContent = `สร้างแล้ว (${u.passkey.createdAt || 'พร้อมใช้'})`;
+          pkBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35';
+          pkDel.classList.remove('hidden');
+        } else {
+          pkBadge.textContent = 'ยังไม่ได้สร้าง';
+          pkBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+          pkDel.classList.add('hidden');
+        }
+      }
+    }
+
+    function setSettingsSubTab(which) {
+      const isAcc = which === 'account';
+      document.getElementById('settingsPanelGeneral')?.classList.toggle('hidden', isAcc);
+      document.getElementById('settingsPanelAccount')?.classList.toggle('hidden', !isAcc);
+      const bG = document.getElementById('btnSetSubGeneral');
+      const bA = document.getElementById('btnSetSubAccount');
+      if (bG && bA) {
+        bG.className = isAcc
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1.5 transition';
+        bA.className = isAcc
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 flex items-center justify-center gap-1.5 transition'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition';
+      }
+      if (isAcc) refreshAccountSecurityPanel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('btnSetSubGeneral')?.addEventListener('click', () => setSettingsSubTab('general'));
+    document.getElementById('btnSetSubAccount')?.addEventListener('click', () => setSettingsSubTab('account'));
+    document.getElementById('btnAccSecLogout')?.addEventListener('click', () => {
+      if (typeof performUserLogout === 'function') performUserLogout();
+      refreshAccountSecurityPanel();
+    });
+
+    document.getElementById('btnSecChangePw')?.addEventListener('click', async () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) { showToast('กรุณาเข้าสู่ระบบก่อนเปลี่ยนรหัสผ่านค่ะ', 'warn'); return; }
+      const oldPw = document.getElementById('secOldPw').value;
+      const newPw = document.getElementById('secNewPw').value;
+      const confPw = document.getElementById('secConfirmPw').value;
+      if (u.pwHash && (await hashPassword(oldPw)) !== u.pwHash) {
+        showToast('รหัสผ่านปัจจุบันไม่ถูกต้องค่ะ', 'warn');
+        return;
+      }
+      if (!newPw || newPw.length < 4 || newPw !== confPw) {
+        showToast('รหัสผ่านใหม่ต้องยาวอย่างน้อย 4 ตัว และตรงกับช่องยืนยันค่ะ', 'warn');
+        return;
+      }
+      u.pwHash = await hashPassword(newPw);
+      document.getElementById('secOldPw').value = '';
+      document.getElementById('secNewPw').value = '';
+      document.getElementById('secConfirmPw').value = '';
+      if (typeof addAudit === 'function') addAudit(`เปลี่ยนรหัสผ่านบัญชี @${u.username}`);
+      saveState();
+      showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ!', 'success');
+    });
+
+    document.getElementById('btnSecSaveEmail')?.addEventListener('click', () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) { showToast('กรุณาเข้าสู่ระบบก่อนเปลี่ยนอีเมลค่ะ', 'warn'); return; }
+      const em = (document.getElementById('secNewEmail').value || '').trim().toLowerCase();
+      if (!em || !em.includes('@')) { showToast('กรุณากรอกอีเมลให้ถูกต้องค่ะ', 'warn'); return; }
+      u.email = em;
+      u.verified = false;
+      u.emailVerified = false;
+      document.getElementById('secNewEmail').value = '';
+      if (typeof addAudit === 'function') addAudit(`เปลี่ยนอีเมลบัญชี @${u.username} เป็น ${em}`);
+      saveState();
+      refreshAccountSecurityPanel();
+      showToast('อัปเดตอีเมลแล้วค่ะ แนะนำกดยืนยันผ่าน Google หรือ OTP ต่อได้เลย', 'success');
+    });
+
+    document.getElementById('btnSecConnectGoogleEmail')?.addEventListener('click', () => {
+      if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin();
+    });
+
+    let sec2faPending = null;
+    document.getElementById('sec2faToggle')?.addEventListener('change', e => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) { e.target.checked = false; showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
+      u.twoFaEnabled = !!e.target.checked;
+      document.getElementById('sec2faLabel').textContent = u.twoFaEnabled ? 'เปิดอยู่' : 'ปิดอยู่';
+      saveState();
+      showToast(u.twoFaEnabled ? 'เปิด OTP 2FA แล้วค่ะ' : 'ปิด OTP 2FA แล้วค่ะ', 'info');
+    });
+
+    document.getElementById('btnSecGen2faOtp')?.addEventListener('click', async () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      const otp = String(100000 + (arr[0] % 900000));
+      sec2faPending = { hash: await hashPassword(otp), exp: Date.now() + 5 * 60 * 1000 };
+      copyText(otp, `สร้างรหัส OTP 2FA แล้ว (คัดลอกไว้ให้แล้ว: ${otp} • หมดอายุ 5 นาที)`);
+    });
+
+    document.getElementById('btnSecVerify2fa')?.addEventListener('click', async () => {
+      const code = (document.getElementById('sec2faInput').value || '').trim();
+      if (!sec2faPending || Date.now() > sec2faPending.exp) {
+        showToast('ยังไม่มีรหัส OTP หรือรหัสหมดอายุแล้ว กดสร้างรหัสใหม่ค่ะ', 'warn');
+        return;
+      }
+      if ((await hashPassword(code)) === sec2faPending.hash) {
+        sec2faPending = null;
+        document.getElementById('sec2faInput').value = '';
+        showToast('ยืนยันรหัส OTP 2FA สำเร็จค่ะ! ✅', 'success');
+      } else {
+        showToast('รหัส OTP ไม่ถูกต้องค่ะ', 'warn');
+      }
+    });
+
+    function b64UrlFromBuf(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    document.getElementById('btnSecCreatePasskey')?.addEventListener('click', async () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) { showToast('กรุณาเข้าสู่ระบบก่อนสร้าง Passkey ค่ะ', 'warn'); return; }
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        showToast('เบราว์เซอร์/โหมดนี้ไม่รองรับ Passkey ค่ะ แนะนำเปิดผ่าน Safari บน iPhone (HTTPS)', 'warn');
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userIdBytes = new TextEncoder().encode(u.id);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'Yuko OS', id: location.hostname || 'localhost' },
+            user: { id: userIdBytes, name: u.email || u.username, displayName: u.displayName || u.username },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+            timeout: 60000
+          }
+        });
+        if (!cred) throw new Error('ยกเลิกการสร้าง Passkey');
+        u.passkey = {
+          id: b64UrlFromBuf(cred.rawId),
+          createdAt: new Date().toLocaleDateString('th-TH')
+        };
+        if (typeof addAudit === 'function') addAudit(`สร้าง Passkey บนเครื่องสำหรับ @${u.username}`);
+        saveState();
+        refreshAccountSecurityPanel();
+        showToast('สร้าง Passkey บนเครื่องนี้สำเร็จแล้วค่ะ! 🔐', 'success');
+      } catch (err) {
+        showToast('สร้าง Passkey ไม่สำเร็จ (ต้องเปิดบน HTTPS จริง เช่น GitHub Pages): ' + (err.message || err.name || ''), 'info');
+      }
+    });
+
+    document.getElementById('btnSecTestPasskey')?.addEventListener('click', async () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u || !u.passkey || !u.passkey.id) { showToast('ยังไม่ได้สร้าง Passkey ค่ะ', 'info'); return; }
+      if (!window.PublicKeyCredential || !navigator.credentials) { showToast('อุปกรณ์นี้ไม่รองรับ Passkey', 'warn'); return; }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const raw = Uint8Array.from(atob(u.passkey.id.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        await navigator.credentials.get({
+          publicKey: { challenge, allowCredentials: [{ type: 'public-key', id: raw }], userVerification: 'preferred', timeout: 60000 }
+        });
+        showToast('ยืนยันตัวตนด้วย Passkey สำเร็จค่ะ! ✅', 'success');
+      } catch (err) {
+        showToast('ยกเลิกหรือยืนยัน Passkey ไม่สำเร็จค่ะ', 'info');
+      }
+    });
+
+    document.getElementById('btnSecDeletePasskey')?.addEventListener('click', () => {
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!u) return;
+      delete u.passkey;
+      saveState();
+      refreshAccountSecurityPanel();
+      showToast('ลบ Passkey ของบัญชีนี้แล้วค่ะ', 'info');
+    });
+
+        // Terms of Use & Privacy Policy + Right to Erasure (v2.14.0)
+    const TERMS_KEY = 'yuko_os_terms_accepted_v1';
+    function openTermsModal() {
+      document.getElementById('termsModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeTermsModal() {
+      document.getElementById('termsModal')?.classList.add('hidden');
+    }
+    document.getElementById('btnOpenTermsFromReg')?.addEventListener('click', openTermsModal);
+    document.getElementById('btnOpenTermsFromSettings')?.addEventListener('click', openTermsModal);
+    document.getElementById('btnCloseTermsModal')?.addEventListener('click', closeTermsModal);
+    document.getElementById('btnDeclineTerms')?.addEventListener('click', () => {
+      closeTermsModal();
+      showToast('สามารถเปิดอ่านข้อตกลงอีกครั้งได้ใน ตั้งค่า → บัญชี & ความปลอดภัย ค่ะ', 'info');
+    });
+    document.getElementById('btnAcceptTerms')?.addEventListener('click', () => {
+      try { localStorage.setItem(TERMS_KEY, String(Date.now())); } catch (e) {}
+      const ck = document.getElementById('regAcceptTerms');
+      if (ck) ck.checked = true;
+      closeTermsModal();
+      showToast('ยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวแล้วค่ะ', 'success');
+    });
+    document.getElementById('btnEraseAllMyData')?.addEventListener('click', () => {
+      const ok = window.confirm('ยืนยันลบข้อมูลทั้งหมดของคุณออกจากอุปกรณ์นี้? (ความจำ แชท งาน และคีย์ที่ล็อกไว้ในเครื่องจะถูกล้างถาวร ยกเว้นไฟล์ที่สำรองไว้บน Google Drive)');
+      if (!ok) return;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('yuko_os_vault_v1');
+        localStorage.removeItem('yuko_os_draft_backup_v1');
+        sessionStorage.removeItem('yuko_reg_otp_v1');
+        localStorage.removeItem(TERMS_KEY);
+      } catch (e) {}
+      location.reload();
+    });
+
+        // Init
     ensureAuthState();
     ensureUserSpaces();
     restoreUserVault(state.currentUserId);
