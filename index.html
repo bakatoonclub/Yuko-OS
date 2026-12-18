@@ -178,6 +178,10 @@
       50% { box-shadow: 0 0 0 18px rgba(167, 139, 250, 0.15); transform: scale(1.06); }
     }
     .voice-pulse-speak { animation: speakPulse 1.1s infinite ease-in-out; }
+    .set-card-collapsed > :not(.set-card-toggle) { display: none !important; }
+    .set-card-toggle { cursor: pointer; user-select: none; }
+    .set-card-toggle .set-chev { transition: transform 0.2s ease; }
+    .set-card-collapsed .set-card-toggle .set-chev { transform: rotate(-90deg); }
   </style>
 </head>
 <body class="overflow-x-hidden">
@@ -203,7 +207,7 @@
       </div>
       <div class="space-y-1">
         <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.14.0 → v2.x.x</p>
+        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.16.0 → v2.x.x</p>
         <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
       </div>
       <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
@@ -230,7 +234,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.14.0</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.16.0</button></div>
         </div>
       </div>
 
@@ -827,16 +831,66 @@
           <p class="text-xs text-slate-400 mt-0.5">จัดการบัญชี ความปลอดภัย API และสำรองข้อมูลของแต่ละ User</p>
         </div>
 
-        <!-- Settings Sub-Menu -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/80 p-1 rounded-2xl border border-slate-800">
-          <button type="button" id="btnSetSubGeneral" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-            <span>ทั่วไป &amp; API</span>
+        <!-- Settings Sub-Menu (Simple first: ข้อมูลส่วนตัว -> ฟีเจอร์ -> บัญชี Account) -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-900/85 p-1 rounded-2xl border border-slate-800">
+          <button type="button" id="btnSetSubGeneral" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1 transition">
+            <i data-lucide="user-round" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">ข้อมูลส่วนตัว</span>
           </button>
-          <button type="button" id="btnSetSubAccount" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            <span>บัญชี &amp; ความปลอดภัย</span>
+          <button type="button" id="btnSetSubFeatures" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1 transition">
+            <i data-lucide="toggle-right" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">ฟีเจอร์</span>
           </button>
+          <button type="button" id="btnSetSubAccount" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">บัญชี Account</span>
+          </button>
+        </div>
+
+        <!-- Sub-Panel: Feature Toggles (Choose only what you want to use) -->
+        <div id="settingsPanelFeatures" class="hidden space-y-3">
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div>
+              <h3 class="font-semibold text-sm text-violet-300 flex items-center gap-2">
+                <i data-lucide="toggle-right" class="w-4 h-4"></i>
+                เปิด / ปิดฟีเจอร์ตามต้องการ
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">เลือกเปิดเฉพาะฟังก์ชันที่ใช้งานจริง เพื่อลดความรกและประหยัดทรัพยากร</p>
+            </div>
+            <div class="divide-y divide-slate-800/80 text-xs">
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">ปุ่มไมค์คุยสดแบบลอย (FAB)</div><div class="text-[11px] text-slate-400">แสดงปุ่มไมค์ตรงกลางเหนือช่องพิมพ์</div></div>
+                <input type="checkbox" data-feat="floatingMic" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">โหมดคุยสดเรียลไทม์ (Live Voice)</div><div class="text-[11px] text-slate-400">ปุ่มโทรคุยสดต่อเนื่องกับยูโกะ</div></div>
+                <input type="checkbox" data-feat="liveVoice" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">เสียงพูดตอบกลับ (TTS)</div><div class="text-[11px] text-slate-400">ให้ยูโกะอ่านคำตอบออกเสียงภาษาไทย</div></div>
+                <input type="checkbox" data-feat="voiceReply" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">แถบคำสั่งลัดเหนือช่องพิมพ์</div><div class="text-[11px] text-slate-400">ปุ่มกดเร็วสำหรับคำถามที่ใช้บ่อย</div></div>
+                <input type="checkbox" data-feat="quickPrompts" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">เรียนรู้และจดจำอัตโนมัติ</div><div class="text-[11px] text-slate-400">จดจำข้อมูลสำคัญจากแชทลงสมองเอง</div></div>
+                <input type="checkbox" data-feat="autoLearn" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">บริการ Google Drive / Workspace</div><div class="text-[11px] text-slate-400">แสดงปุ่มซิงก์ Google ในแถบข้างและหน้า Home</div></div>
+                <input type="checkbox" data-feat="googleServices" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+              <label class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div><div class="font-semibold text-white">เช็กอัปเดต patch อัตโนมัติ</div><div class="text-[11px] text-slate-400">ตรวจหาเวอร์ชันใหม่ทุก 45 วินาทีพร้อม Pop-Up</div></div>
+                <input type="checkbox" data-feat="autoUpdateCheck" class="feat-toggle accent-violet-400 w-5 h-5 shrink-0" />
+              </label>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex justify-start">
+              <button type="button" id="btnFeatBackToSettings" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">← ย้อนกลับเมนูตั้งค่า</button>
+            </div>
+          </div>
         </div>
 
         <!-- Sub-Panel: Account & Security -->
@@ -854,6 +908,7 @@
               <div>ชื่อแสดงผล: <span id="accSecName" class="text-white font-semibold">-</span></div>
               <div>Username: <span id="accSecUsername" class="font-mono text-sky-300">-</span></div>
               <div>อีเมลที่ผูก: <span id="accSecEmail" class="text-emerald-300">ยังไม่ผูกอีเมล</span></div>
+              <div class="pt-1 text-[10px] text-slate-400">ซิงก์อัตโนมัติ: <span id="accSecLastSync" class="text-sky-300">เปิดอยู่ (Real-time ในเครื่อง + Drive)</span></div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <button type="button" data-tab="memory" class="py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5 transition">
@@ -1072,6 +1127,16 @@
         </div>
 
         <!-- Free AI API Integration -->
+        <!-- Advanced Settings Group (Collapsed by default so UI stays simple) -->
+        <details id="settingsAdvancedGroup" class="rounded-2xl border border-slate-700/80 bg-slate-900/50 overflow-hidden">
+          <summary class="cursor-pointer select-none px-4 py-3.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/50 transition list-none">
+            <span class="flex items-center gap-2">
+              <i data-lucide="wrench" class="w-4 h-4 text-amber-300"></i>
+              <span>Advanced (ตั้งค่าขั้นสูง — API / Google Drive / สำรองข้อมูล)</span>
+            </span>
+            <span class="text-slate-400 text-[11px]">แตะเพื่อเปิด ▾</span>
+          </summary>
+          <div class="p-3 pt-2 space-y-4 border-t border-slate-800">
         <div id="geminiApiCard" class="glass-accent rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-semibold text-sm text-emerald-300 flex items-center gap-2">
@@ -1237,6 +1302,16 @@
             </button>
           </div>
         </div>
+          </div>
+        </details>
+        </div>
+
+        <!-- Bottom Red Logout Button -->
+        <div id="settingsBottomLogoutWrap" class="pt-3 border-t border-slate-800/80">
+          <button type="button" id="btnSettingsBottomLogout" class="w-full py-3.5 px-4 rounded-2xl bg-rose-600/90 hover:bg-rose-500 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-rose-950/50 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>ออกจากระบบ (Logout)</span>
+          </button>
         </div>
       </section>
     </main>
@@ -1710,8 +1785,12 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.14.0';
+    const APP_VERSION = '2.16.0';
     const APP_CHANGELOG = [
+      { v: '2.16.0', date: '2026-12-18', items: ['จัดลำดับหน้าตั้งค่าให้ใช้ง่ายที่สุด: ข้อมูลส่วนตัว → ฟีเจอร์ → บัญชี Account', 'ซ่อนเมนูที่ซับซ้อน (Gemini API, Google Drive, สำรองข้อมูล JSON) ไว้ในหมวด "Advanced (ตั้งค่าขั้นสูง)"', 'ย้ายปุ่มออกจากระบบ (Logout) สีแดงมาไว้ล่างสุดของหน้าตั้งค่าให้กดง่ายชัดเจน'] },
+      { v: '2.15.2', date: '2026-12-18', items: ['ซิงก์ข้อมูลส่วนตัวของทุก User อัตโนมัติตลอดเวลา (เชื่อม settings ↔ รายชื่อบัญชี ↔ พื้นที่ส่วนตัว ↔ Google Drive)', 'รองรับซิงก์ข้ามแท็บแบบเรียลไทม์ (storage event) และซิงก์ทันทีเมื่อต่อเน็ตกลับมา (online event)', 'แสดงเวลาบันทึกล่าสุดในแผงบัญชี & ความปลอดภัย'] },
+      { v: '2.15.1', date: '2026-12-18', items: ['เพิ่มปุ่ม "← ย้อนกลับเมนูตั้งค่า" ภายในทุกหัวข้อที่กดเปิดเข้าไปแก้ไข เพื่อให้ย้อนกลับได้ง่ายบนมือถือ'] },
+      { v: '2.15.0', date: '2026-12-18', items: ['จัดระเบียบหน้าตั้งค่าเป็น 3 เมนูย่อย: ตั้งค่าแอป / บัญชี Account / เปิด-ปิดฟีเจอร์', 'เปลี่ยนการ์ดยาวในหน้าตั้งค่าแอปเป็นเมนูพับเก็บได้ (แตะหัวข้อค่อยกางรายละเอียด ลดการเลื่อนยาวบนมือถือ)', 'เพิ่มสวิตช์เปิด-ปิดฟีเจอร์จริง 7 รายการ ให้ผู้ใช้เลือกเปิดเฉพาะฟังก์ชันที่ต้องการใช้'] },
       { v: '2.14.0', date: '2026-12-18', items: ['เสริมความปลอดภัยระดับ Privacy-First: เพิ่ม Content-Security-Policy (CSP) และ no-referrer meta tag ป้องกันข้อมูลรั่วไหล', 'เพิ่มหน้าต่างข้อตกลงการใช้งาน (Terms of Use) & นโยบายความเป็นส่วนตัว (แนวทาง PDPA) พร้อมยืนยันการยอมรับก่อนสมัครสมาชิก', 'เพิ่มปุ่ม "ลบข้อมูลทั้งหมดของฉัน (Erase My Data)" ในตั้งค่า → บัญชี & ความปลอดภัย'] },
       { v: '2.13.0', date: '2026-12-18', items: ['ลดปุ่มเมนูแถบล่างมือถือเหลือ 4 ปุ่มหลัก (Home, แชท, งาน, ตั้งค่า) ตัดความจำ/ผู้ใช้ไปไว้ใน Home และตั้งค่าให้จอกว้างสะอาดตา', 'เพิ่มเมนูย่อยในหน้าตั้งค่า: ทั่วไป & API และ บัญชี & ความปลอดภัย', 'เพิ่มศูนย์จัดการบัญชีครบชุด: ข้อมูลบัญชี, เปลี่ยนรหัสผ่าน, เปลี่ยนอีเมล, เชื่อม Google/Gmail, เปิด-ปิด OTP 2FA และสร้าง Passkey (Face ID / Touch ID / ลายนิ้วมือ)'] },
       { v: '2.12.0', date: '2026-12-18', items: ['เพิ่มปุ่ม Login / Logout บนหัวจอมือถือแบบแตะง่าย (UI ใช้งานสะดวก)', 'เพิ่มปุ่มลัด Social Login ครบ 4 ช่องทาง: Google (ใช้งานจริง), Facebook, X (Twitter) และ LINE (เตรียมพร้อมต่อ App ID)', 'ซิงก์สถานะเข้าสู่ระบบ/ออกจากระบบอัตโนมัติทั้งหน้า Home แชท และหัวจอมือถือ'] },
@@ -2170,12 +2249,30 @@
       if (b && u) b.textContent = `พื้นที่ส่วนตัวของ @${u.username}`;
     }
 
+    let lastAutoSyncTime = null;
+    function syncCurrentUserRecordFromSettings() {
+      if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
+      const u = state.users.find(x => x.id === state.currentUserId);
+      if (!u) return;
+      if (state.settings && state.settings.userName) u.displayName = state.settings.userName;
+      if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
+      u.updatedAt = Date.now();
+    }
+
     function saveState() {
+      syncCurrentUserRecordFromSettings();
       saveActiveWorkspace();
+      lastAutoSyncTime = Date.now();
+      state.lastUpdatedAt = lastAutoSyncTime;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       updateStats();
+      const syncLbl = document.getElementById('accSecLastSync');
+      if (syncLbl) {
+        const t = new Date(lastAutoSyncTime).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        syncLbl.textContent = `บันทึกล่าสุด ${t} น.${(typeof driveAccessToken !== 'undefined' && driveAccessToken) ? ' • พร้อมซิงก์ Drive' : ' • ในเครื่อง'}`;
+      }
       scheduleAutoDriveSync();
     }
 
@@ -3674,7 +3771,10 @@ ${memLines}
         showToast('ยังไม่มี API Key ค่ะ กำลังพาไปหน้าตั้งค่าเชื่อมต่อ Online Mode', 'info');
         if (typeof switchTab === 'function') switchTab('settings');
         setTimeout(() => {
-          document.getElementById('geminiApiCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const adv = document.getElementById('settingsAdvancedGroup');
+          if (adv) adv.open = true;
+          const gc = document.getElementById('geminiApiCard');
+          if (gc) { gc.classList.remove('set-card-collapsed'); gc.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         }, 120);
         return;
       }
@@ -3948,6 +4048,8 @@ ${memLines}
     window.addEventListener('pageshow', () => checkForNewVersion(false));
     window.addEventListener('pagehide', () => saveDraftBackup(false));
     setInterval(() => {
+      const f = (state && state.settings && state.settings.features) || {};
+      if (f.autoUpdateCheck === false) return;
       if (document.visibilityState === 'visible') checkForNewVersion(false);
     }, UPDATE_POLL_MS);
     ['chatInput', 'taskTitleInput', 'memTitle', 'memTags', 'memContent'].forEach(id => {
@@ -5230,6 +5332,7 @@ ${verifyUrl}`;
     }
 
     document.getElementById('btnMobileLogout')?.addEventListener('click', performUserLogout);
+    document.getElementById('btnSettingsBottomLogout')?.addEventListener('click', performUserLogout);
     document.getElementById('btnAuthFacebook')?.addEventListener('click', () => {
       showToast('Facebook Login ต้องสร้าง Meta App ID และเพิ่มโดเมนก่อนค่ะ ตอนนี้ใช้ Google หรือสมัครด้วยอีเมลได้เลย', 'info');
     });
@@ -5410,26 +5513,143 @@ ${msg}`;
       }
     }
 
+    const DEFAULT_FEATURES = {
+      floatingMic: true,
+      liveVoice: true,
+      voiceReply: true,
+      quickPrompts: true,
+      autoLearn: true,
+      googleServices: true,
+      autoUpdateCheck: true
+    };
+
+    function getFeatures() {
+      if (!state.settings.features || typeof state.settings.features !== 'object') {
+        state.settings.features = { ...DEFAULT_FEATURES };
+      }
+      return { ...DEFAULT_FEATURES, ...state.settings.features };
+    }
+
+    function applyFeatureToggles() {
+      const f = getFeatures();
+      const fab = document.getElementById('floatingLiveMicBtn');
+      if (fab) fab.style.display = (f.floatingMic && f.liveVoice) ? '' : 'none';
+      const lvBtn = document.getElementById('btnLiveVoiceMode');
+      if (lvBtn) lvBtn.style.display = f.liveVoice ? '' : 'none';
+      const qp = document.getElementById('quickPromptBar');
+      if (qp) qp.style.display = f.quickPrompts ? '' : 'none';
+      const gSide = document.getElementById('btnSidebarDriveSync');
+      if (gSide) gSide.style.display = f.googleServices ? '' : 'none';
+      state.settings.voiceReplyEnabled = f.voiceReply;
+      state.settings.autoLearn = f.autoLearn;
+      if (typeof updateVoiceReplyUi === 'function') updateVoiceReplyUi();
+      document.querySelectorAll('.feat-toggle').forEach(ck => {
+        const k = ck.dataset.feat;
+        if (k) ck.checked = !!f[k];
+      });
+    }
+
+    function initSettingsAccordions() {
+      const panel = document.getElementById('settingsPanelGeneral');
+      if (!panel || panel.dataset.accReady === '1') return;
+      panel.dataset.accReady = '1';
+      Array.from(panel.children).forEach((card, idx) => {
+        const h3 = card.querySelector('h3');
+        if (!h3) return;
+        const header = document.createElement('div');
+        header.className = 'set-card-toggle flex items-center justify-between gap-2';
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'min-w-0 flex-1';
+        titleWrap.appendChild(h3.cloneNode(true));
+        const chev = document.createElement('span');
+        chev.className = 'set-chev text-slate-400 text-xs shrink-0';
+        chev.textContent = '▾';
+        header.appendChild(titleWrap);
+        header.appendChild(chev);
+        h3.style.display = 'none';
+        card.insertBefore(header, card.firstChild);
+        // Fold all cards except none (clean compact sub-menu list on mobile!)
+        const backRow = document.createElement('div');
+        backRow.className = 'pt-3 mt-2 border-t border-slate-800/80 flex justify-start';
+        backRow.innerHTML = '<button type="button" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">← ย้อนกลับเมนูตั้งค่า</button>';
+        backRow.querySelector('button').addEventListener('click', () => {
+          card.classList.add('set-card-collapsed');
+          document.getElementById('tab-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        card.appendChild(backRow);
+        if (idx > 0) card.classList.add('set-card-collapsed');
+        header.addEventListener('click', () => {
+          card.classList.toggle('set-card-collapsed');
+        });
+      });
+      // Also make every card inside #settingsPanelAccount cleanly collapsible with Back button!
+      const accPanel = document.getElementById('settingsPanelAccount');
+      if (accPanel && accPanel.dataset.accReady !== '1') {
+        accPanel.dataset.accReady = '1';
+        Array.from(accPanel.children).forEach((card, idx) => {
+          const h3 = card.querySelector('h3');
+          if (!h3) return;
+          const header = document.createElement('div');
+          header.className = 'set-card-toggle flex items-center justify-between gap-2';
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'min-w-0 flex-1';
+          titleWrap.appendChild(h3.cloneNode(true));
+          const chev = document.createElement('span');
+          chev.className = 'set-chev text-slate-400 text-xs shrink-0';
+          chev.textContent = '▾';
+          header.appendChild(titleWrap);
+          header.appendChild(chev);
+          h3.style.display = 'none';
+          card.insertBefore(header, card.firstChild);
+          const backRow = document.createElement('div');
+          backRow.className = 'pt-3 mt-2 border-t border-slate-800/80 flex justify-start';
+          backRow.innerHTML = '<button type="button" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">← ย้อนกลับเมนูตั้งค่า</button>';
+          backRow.querySelector('button').addEventListener('click', () => {
+            card.classList.add('set-card-collapsed');
+            document.getElementById('tab-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          card.appendChild(backRow);
+          card.classList.add('set-card-collapsed');
+          header.addEventListener('click', () => card.classList.toggle('set-card-collapsed'));
+        });
+      }
+    }
+
     function setSettingsSubTab(which) {
+      initSettingsAccordions();
       const isAcc = which === 'account';
-      document.getElementById('settingsPanelGeneral')?.classList.toggle('hidden', isAcc);
+      const isFeat = which === 'features';
+      document.getElementById('settingsPanelGeneral')?.classList.toggle('hidden', isAcc || isFeat);
       document.getElementById('settingsPanelAccount')?.classList.toggle('hidden', !isAcc);
+      document.getElementById('settingsPanelFeatures')?.classList.toggle('hidden', !isFeat);
+      const baseOff = 'py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1 transition';
       const bG = document.getElementById('btnSetSubGeneral');
       const bA = document.getElementById('btnSetSubAccount');
-      if (bG && bA) {
-        bG.className = isAcc
-          ? 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition'
-          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1.5 transition';
-        bA.className = isAcc
-          ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 flex items-center justify-center gap-1.5 transition'
-          : 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 transition';
-      }
+      const bF = document.getElementById('btnSetSubFeatures');
+      if (bG) bG.className = (!isAcc && !isFeat) ? 'py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1 transition' : baseOff;
+      if (bA) bA.className = isAcc ? 'py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 flex items-center justify-center gap-1 transition' : baseOff;
+      if (bF) bF.className = isFeat ? 'py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-violet-500/25 text-violet-200 border border-violet-400/35 flex items-center justify-center gap-1 transition' : baseOff;
       if (isAcc) refreshAccountSecurityPanel();
+      if (isFeat) applyFeatureToggles();
       if (window.lucide) lucide.createIcons();
     }
 
     document.getElementById('btnSetSubGeneral')?.addEventListener('click', () => setSettingsSubTab('general'));
     document.getElementById('btnSetSubAccount')?.addEventListener('click', () => setSettingsSubTab('account'));
+    document.getElementById('btnSetSubFeatures')?.addEventListener('click', () => setSettingsSubTab('features'));
+    document.getElementById('btnFeatBackToSettings')?.addEventListener('click', () => { setSettingsSubTab('general'); document.getElementById('tab-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    document.querySelectorAll('.feat-toggle').forEach(ck => {
+      ck.addEventListener('change', () => {
+        const k = ck.dataset.feat;
+        if (!k) return;
+        const f = getFeatures();
+        f[k] = !!ck.checked;
+        state.settings.features = f;
+        saveState();
+        applyFeatureToggles();
+        showToast(`${ck.checked ? 'เปิด' : 'ปิด'}ฟีเจอร์แล้วค่ะ`, 'info');
+      });
+    });
     document.getElementById('btnAccSecLogout')?.addEventListener('click', () => {
       if (typeof performUserLogout === 'function') performUserLogout();
       refreshAccountSecurityPanel();
@@ -5613,6 +5833,26 @@ ${msg}`;
       location.reload();
     });
 
+        // Cross-tab & online auto-sync (v2.15.2)
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      try {
+        const latest = JSON.parse(e.newValue);
+        if (latest && latest.lastUpdatedAt && latest.lastUpdatedAt > (state.lastUpdatedAt || 0)) {
+          state = latest;
+          if (typeof updateStats === 'function') updateStats();
+          if (typeof renderHomeHub === 'function') renderHomeHub();
+          if (typeof renderMemories === 'function') renderMemories();
+          if (typeof renderTasks === 'function') renderTasks();
+          if (typeof renderUsersTab === 'function') renderUsersTab();
+          if (typeof refreshAccountSecurityPanel === 'function') refreshAccountSecurityPanel();
+        }
+      } catch (err) {}
+    });
+    window.addEventListener('online', () => {
+      if (typeof scheduleAutoDriveSync === 'function') scheduleAutoDriveSync();
+    });
+
         // Init
     ensureAuthState();
     ensureUserSpaces();
@@ -5632,6 +5872,8 @@ ${msg}`;
     renderTasks();
     syncSettingsForm();
     restoreDraftBackup();
+    initSettingsAccordions();
+    applyFeatureToggles();
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
