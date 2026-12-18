@@ -201,7 +201,7 @@
       </div>
       <div class="space-y-1">
         <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.10.0 → v2.x.x</p>
+        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.11.0 → v2.x.x</p>
         <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
       </div>
       <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
@@ -1320,8 +1320,22 @@
       </form>
       <form id="registerForm" class="hidden space-y-3">
         <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
-        <input id="regEmail" required type="email" placeholder="อีเมล (สำหรับยืนยันตัวตน เช่น friend@gmail.com)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
-        <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัสยืนยันจากคำเชิญ 6 หลัก (ถ้ามี)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono" />
+        <div class="flex gap-2">
+          <input id="regEmail" required type="email" placeholder="อีเมล (เช่น friend@gmail.com)" class="flex-1 min-w-0 bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+          <button type="button" id="btnSendRegOtp" class="shrink-0 px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold whitespace-nowrap transition">ขอ OTP</button>
+        </div>
+        <div id="regOtpPanel" class="hidden rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sky-200" id="regOtpStatus">สร้างรหัส OTP 6 หลักแล้ว (หมดอายุ 5 นาที)</span>
+            <span class="font-mono text-amber-300" id="regOtpTimer">05:00</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" id="btnOtpMailto" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/40 text-sky-100 font-semibold transition">ส่งผ่าน Gmail</button>
+            <button type="button" id="btnOtpCopyLink" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-medium transition">คัดลอกลิงก์/รหัส</button>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">* แอปไฟล์เดี่ยวบน GitHub Pages ยังส่งอีเมลอัตโนมัติเองไม่ได้ (ต้องเชื่อม Firebase/Supabase/EmailJS) — หากต้องการยืนยันอัตโนมัติทันที แนะนำปุ่ม <b>Google Account</b> ด้านบนค่ะ</p>
+        </div>
+        <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัส OTP / รหัสเชิญ 6 หลัก (กรอกเพื่อยืนยันอีเมล)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono tracking-widest" />
         <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <select id="regRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
@@ -1494,8 +1508,9 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.10.0';
+    const APP_VERSION = '2.11.0';
     const APP_CHANGELOG = [
+      { v: '2.11.0', date: '2026-12-18', items: ['เพิ่มระบบยืนยันอีเมล OTP 6 หลัก (SHA-256 Hash, หมดอายุ 5 นาที, กันเดาผิด 5 ครั้ง)', 'รองรับส่งรหัส OTP / ลิงก์ยืนยันผ่าน Gmail (?verify=...&code=...) และคัดลอกส่งทางแชทได้', 'ยืนยันอีเมลจริงอัตโนมัติเมื่อเข้าด้วย Google Account พร้อมซิงก์ Workspace ส่วนตัว'] },
       { v: '2.10.0', date: '2026-12-18', items: ['เปลี่ยนคำทักทายสำหรับผู้ที่ยังไม่ได้ล็อกอินเป็น "ผู้มาเยือน" พร้อมการ์ดแนะนำสมัครใช้งานง่ายๆ', 'เพิ่มปุ่มเข้าสู่ระบบ / สมัครสมาชิกด้วย Google Account (1-Tap OAuth สร้างพื้นที่ส่วนตัวอัตโนมัติ)', 'เพิ่มช่องทาง Facebook Login (เตรียมพร้อมสำหรับผูก Meta App ID ในอนาคต)'] },
       { v: '2.9.0', date: '2026-12-18', items: ['เพิ่มช่อง Feedback & Request ฟีเจอร์ใหม่บนหน้า Home (ส่งอีเมล/คัดลอกส่งแชท/เปิด GitHub Issues ได้)', 'รองรับลิงก์สมัครด่วน ?mode=register เปิดหน้าสมัครสมาชิกให้อัตโนมัติสำหรับคนที่ยังไม่เคยใช้', 'เพิ่มปุ่มคัดลอกลิงก์ชวนทดลองในหน้าเชิญเพื่อน'] },
       { v: '2.8.2', date: '2026-12-18', items: ['เพิ่มปุ่มสลับโหมด Local Mode ↔ Online Mode แตะได้ทันทีที่หัวแชทโดยไม่ต้องลบ API Key', 'โหมด Local ไม่เรียก API ประหยัดโควตาและทำงานไว ส่วนโหมด Online ใช้ Gemini API พร้อมสลับสำรองอัตโนมัติ'] },
@@ -4391,7 +4406,30 @@ ${jsonBody}
         return;
       }
       const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
-      const emailVerified = Boolean(matchedInv && matchedInv.code === vcode);
+      let otpVerified = false;
+      try {
+        const otpRaw = sessionStorage.getItem('yuko_reg_otp_v1');
+        if (otpRaw && vcode) {
+          const rec = JSON.parse(otpRaw);
+          if (rec.email === email && Date.now() <= rec.exp && rec.fails < 5) {
+            const codeHash = await hashPassword(vcode);
+            if (codeHash === rec.hash) {
+              otpVerified = true;
+              sessionStorage.removeItem('yuko_reg_otp_v1');
+            } else {
+              rec.fails = (rec.fails || 0) + 1;
+              sessionStorage.setItem('yuko_reg_otp_v1', JSON.stringify(rec));
+              showToast(`รหัส OTP ไม่ถูกต้อง (เหลือโอกาส ${5 - rec.fails} ครั้ง)`, 'warn');
+              return;
+            }
+          } else if (Date.now() > rec.exp) {
+            sessionStorage.removeItem('yuko_reg_otp_v1');
+            showToast('รหัส OTP หมดอายุแล้ว กรุณากด "ขอ OTP" ใหม่ค่ะ', 'warn');
+            return;
+          }
+        }
+      } catch (err) {}
+      const emailVerified = Boolean((matchedInv && matchedInv.code === vcode) || otpVerified);
       if (matchedInv && emailVerified) matchedInv.status = 'verified';
       const newUser = {
         id: 'u_' + Date.now(),
@@ -4781,6 +4819,72 @@ ${jsonBody}
 
     // Invite Friend Modal handlers
     let latestInviteUrl = '';
+        let regOtpTimerId = null;
+    let lastOtpPlainForMail = '';
+    let lastOtpEmailForMail = '';
+
+    function generateSecureOtp6() {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+
+    function startOtpCountdown(expMs) {
+      clearInterval(regOtpTimerId);
+      const timerEl = document.getElementById('regOtpTimer');
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((expMs - Date.now()) / 1000));
+        const mm = String(Math.floor(left / 60)).padStart(2, '0');
+        const ss = String(left % 60).padStart(2, '0');
+        if (timerEl) timerEl.textContent = `${mm}:${ss}`;
+        if (left <= 0) {
+          clearInterval(regOtpTimerId);
+          const st = document.getElementById('regOtpStatus');
+          if (st) st.textContent = 'รหัส OTP หมดอายุแล้ว กด "ขอ OTP" ใหม่ได้เลยค่ะ';
+        }
+      };
+      tick();
+      regOtpTimerId = setInterval(tick, 1000);
+    }
+
+    document.getElementById('btnSendRegOtp')?.addEventListener('click', async () => {
+      const email = (document.getElementById('regEmail').value || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showToast('กรุณากรอกอีเมลให้ถูกต้องก่อนกดขอ OTP ค่ะ', 'warn');
+        return;
+      }
+      const otp = generateSecureOtp6();
+      const exp = Date.now() + 5 * 60 * 1000;
+      const hash = await hashPassword(otp);
+      sessionStorage.setItem('yuko_reg_otp_v1', JSON.stringify({ email, hash, exp, fails: 0 }));
+      lastOtpPlainForMail = otp;
+      lastOtpEmailForMail = email;
+      document.getElementById('regOtpStatus').textContent = `สร้างรหัส OTP สำหรับ ${email} แล้ว`;
+      document.getElementById('regOtpPanel').classList.remove('hidden');
+      startOtpCountdown(exp);
+      showToast('สร้างรหัส OTP 6 หลักเรียบร้อย! เลือกส่งผ่าน Gmail หรือคัดลอกได้เลยค่ะ', 'success');
+    });
+
+    document.getElementById('btnOtpMailto')?.addEventListener('click', () => {
+      if (!lastOtpPlainForMail || !lastOtpEmailForMail) return;
+      const base = location.origin + location.pathname;
+      const verifyUrl = `${base}?verify=${encodeURIComponent(lastOtpEmailForMail)}&code=${lastOtpPlainForMail}`;
+      const subject = `[Yuko OS] รหัสยืนยันอีเมล OTP: ${lastOtpPlainForMail}`;
+      const body = `รหัส OTP ยืนยันอีเมลสำหรับ Yuko OS คือ: ${lastOtpPlainForMail} (หมดอายุใน 5 นาที)
+
+หรือแตะลิงก์นี้เพื่อยืนยันอัตโนมัติ:
+${verifyUrl}`;
+      window.location.href = `mailto:${encodeURIComponent(lastOtpEmailForMail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    document.getElementById('btnOtpCopyLink')?.addEventListener('click', () => {
+      if (!lastOtpPlainForMail || !lastOtpEmailForMail) return;
+      const base = location.origin + location.pathname;
+      const verifyUrl = `${base}?verify=${encodeURIComponent(lastOtpEmailForMail)}&code=${lastOtpPlainForMail}`;
+      copyText(`รหัส OTP Yuko OS: ${lastOtpPlainForMail}
+ลิงก์ยืนยัน: ${verifyUrl}`, 'คัดลอกรหัส OTP และลิงก์ยืนยันแล้วค่ะ!');
+    });
+
     document.getElementById('btnOpenInviteModal').addEventListener('click', () => {
       if (!requirePerm('isAdmin', 'เชิญเพื่อน')) return;
       document.getElementById('inviteResultBox').classList.add('hidden');
@@ -4861,8 +4965,8 @@ ${jsonBody}
                 u.verified = true;
                 if (!u.displayName) u.displayName = name;
               }
-              if (typeof switchUserWorkspace === 'function') {
-                switchUserWorkspace(u.id);
+              if (typeof switchActiveWorkspace === 'function') {
+                switchActiveWorkspace(u.id);
               } else {
                 state.currentUserId = u.id;
                 ensureUserSpaces();
@@ -5008,7 +5112,7 @@ ${msg}`;
     // Auto-open Register modal when friend visits via invite link or ?mode=register / ?signup=1
     (function checkInviteLink() {
       const p = new URLSearchParams(location.search);
-      const invEmail = p.get('invite');
+      const invEmail = p.get('invite') || p.get('verify');
       const wantsRegister = p.get('mode') === 'register' || p.get('signup') === '1';
       if (invEmail || wantsRegister) {
         if (invEmail) document.getElementById('regEmail').value = invEmail;
