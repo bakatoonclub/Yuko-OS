@@ -77,8 +77,10 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .app-chat-height {
-      height: calc(var(--vvh) - 60px - env(safe-area-inset-top) - 64px - env(safe-area-inset-bottom));
-      min-height: 360px;
+      height: calc(var(--vvh) - 62px - env(safe-area-inset-top) - 66px - env(safe-area-inset-bottom));
+      max-height: calc(var(--vvh) - 62px - env(safe-area-inset-top) - 66px - env(safe-area-inset-bottom));
+      min-height: 320px;
+      overflow: hidden;
     }
     @media (min-width: 1024px) {
       .app-chat-height { height: 100dvh; }
@@ -129,9 +131,34 @@
     .typing-dot { animation: pulseDot 1.1s infinite ease-in-out; }
     .typing-dot:nth-child(2) { animation-delay: 0.2s; }
     .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes voicePulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); transform: scale(1); }
+      70% { box-shadow: 0 0 0 26px rgba(56, 189, 248, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); transform: scale(1); }
+    }
+    .voice-pulse-listen { animation: voicePulse 1.5s infinite; }
+    @keyframes speakPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 18px rgba(167, 139, 250, 0.15); transform: scale(1.06); }
+    }
+    .voice-pulse-speak { animation: speakPulse 1.1s infinite ease-in-out; }
   </style>
 </head>
 <body class="overflow-x-hidden">
+  <!-- Auto Update Notification Banner -->
+  <div id="updateBanner" class="hidden fixed top-2 inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
+    <div class="min-w-0 text-xs">
+      <div class="font-bold text-emerald-300" id="updateBannerTitle">พบเวอร์ชันใหม่!</div>
+      <div class="text-[11px] text-slate-300 truncate" id="updateBannerSub">แตะเพื่ออัปเดตทันที (ข้อมูลเดิมไม่หาย)</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnApplyUpdateNow" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">อัปเดตเลย</button>
+      <button id="btnDismissUpdate" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
   <div class="min-h-screen flex flex-col lg:flex-row">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 glass border-r border-slate-800/80 p-4 sticky top-0 h-screen">
@@ -142,7 +169,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง (พร้อมใช้)</p>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.0.0</button></div>
         </div>
       </div>
 
@@ -201,7 +228,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน • จำได้แล้ว</div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.0.0</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -229,6 +256,14 @@
             <p class="text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <button id="btnLiveVoiceMode" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500/25 to-violet-500/25 hover:from-pink-500/35 hover:to-violet-500/35 border border-pink-400/40 text-pink-200 text-xs font-semibold flex items-center gap-1.5 transition" title="เปิดโหมดคุยสดเรียลไทม์">
+              <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+              <span>คุยสด</span>
+            </button>
+            <button id="btnToggleVoiceReply" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-medium flex items-center gap-1.5 transition" title="เปิด/ปิดเสียงยูโกะตอบกลับ">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline" id="voiceReplyLabel">เสียงตอบ: เปิด</span>
+            </button>
             <button id="btnOpenSmartFind" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 text-xs font-medium flex items-center gap-1.5 transition" title="ช่วยจำ / ช่วยหา">
               <i data-lucide="search" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">ช่วยหา</span>
@@ -259,6 +294,7 @@
 
         <!-- Quick Prompts -->
         <div class="flex gap-2 overflow-x-auto pb-2 mb-1.5 no-scrollbar ios-scroll shrink-0" id="quickPromptBar">
+          <button data-prompt="ครั้งที่แล้วเราคุยอะไรค้างไว้บ้าง" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-xs text-violet-200 transition">🔄 คุยต่อจากครั้งที่แล้ว</button>
           <button data-prompt="สรุปประจำวันให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs text-emerald-200 transition">☀️ สรุปประจำวัน</button>
           <button data-prompt="รู้จักอะไรเกี่ยวกับพี่บ้าง สรุปให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">รู้จักพี่แค่ไหน?</button>
           <button data-prompt="เขียนแคปชัน Facebook ขายไก่ชนให้เพจทีมขายซุปเปอร์เจี๋ยงหน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">แคปชันซุปเปอร์เจี๋ยง</button>
@@ -577,6 +613,34 @@
             <input id="setAutoLearn" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
             <span>เปิดโหมดเรียนรู้ความจำอัตโนมัติ (ดักจับประโยค "จำไว้ว่า / จดไว้ว่า / ฉันชอบ / เพิ่มงาน")</span>
           </label>
+          <div class="pt-3 mt-1 border-t border-slate-800/80 space-y-2.5">
+            <h4 class="text-xs font-semibold text-pink-300 flex items-center gap-1.5">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              เสียงพูดยูโกะ (เลือกเสียงผู้หญิงภาษาไทย)
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="setVoiceUri" class="sm:col-span-2 w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-pink-400">
+                <option value="auto">อัตโนมัติ (เลือกเสียงผู้หญิงไทยที่ดีที่สุด)</option>
+              </select>
+              <button type="button" id="btnTestVoice" class="px-3 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 text-xs font-semibold transition">ทดสอบเสียงพูด</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-400">โทนเสียงหวาน (Pitch)</span>
+                  <span id="valVoicePitch" class="text-pink-300 font-semibold">1.30</span>
+                </div>
+                <input id="setVoicePitch" type="range" min="0.9" max="1.60" step="0.02" value="1.30" class="w-full accent-pink-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-400">ความเร็วพูด (Rate)</span>
+                  <span id="valVoiceRate" class="text-sky-300 font-semibold">1.06</span>
+                </div>
+                <input id="setVoiceRate" type="range" min="0.8" max="1.35" step="0.02" value="1.06" class="w-full accent-sky-400" />
+              </div>
+            </div>
+          </div>
           <button id="btnSavePersona" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">บันทึกการตั้งค่าบุคลิก</button>
         </div>
 
@@ -645,6 +709,7 @@
           <input id="setApiKey" type="password" placeholder="วาง API Key ที่นี่ (เก็บเฉพาะในเครื่องพี่)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-400" />
           <div class="flex flex-wrap gap-2">
             <button id="btnSaveApi" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">บันทึก API Key</button>
+            <button id="btnFetchModels" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-sm font-medium transition">ดึงโมเดลจาก Key จริง</button>
             <button id="btnTestApi" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-sm font-medium transition">ทดสอบการเชื่อมต่อ</button>
             <button id="btnClearApi" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm transition">ล้าง Key</button>
           </div>
@@ -681,6 +746,23 @@
             </button>
             <button id="btnDisconnectDrive" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">ตัดการเชื่อมต่อ</button>
           </div>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer pt-1">
+            <input id="setAutoDriveSync" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" checked />
+            <span>บันทึกข้อมูลขึ้น Google Drive อัตโนมัติทุกครั้งที่มีการเปลี่ยนแปลง</span>
+          </label>
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-violet-300">เชื่อมต่อบริการ Google เพิ่มเติม (ใช้บัญชีเดียวกัน)</span>
+              <button id="btnConnectAllGoogle" class="px-3 py-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-[11px] font-semibold transition">เชื่อม Drive + Calendar + Tasks + Gmail</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+              <button id="btnQuickCalendar" class="py-2 px-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 text-slate-200 text-center transition">📅 เช็กนัดวันนี้</button>
+              <button id="btnQuickGoogleTasks" class="py-2 px-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/40 text-slate-200 text-center transition">✅ ดึง Google Tasks</button>
+              <button id="btnQuickGmail" class="py-2 px-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-400/40 text-slate-200 text-center transition">✉️ เช็กอีเมลใหม่</button>
+              <button id="btnQuickDriveSync2" class="py-2 px-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-violet-400/40 text-slate-200 text-center transition">☁️ ซิงก์ Drive</button>
+            </div>
+            <p class="text-[10px] text-slate-400">หมายเหตุ: ใน Google Cloud Console ต้องกด Enable API ของ Calendar / Tasks / Gmail เพิ่มเติมก่อนใช้งานปุ่มนั้นๆ ค่ะ (แพ็กเกจ Google One ส่วนตัวใช้สิทธิ์กับ Google Drive / Workspace ได้ แต่ Gemini API Key แยกโควตากันที่ Google AI Studio)</p>
+          </div>
           <div id="driveSyncLog" class="text-[11px] text-slate-400"></div>
           <details class="text-[11px] text-slate-400 bg-slate-900/60 rounded-xl p-3 border border-slate-800">
             <summary class="cursor-pointer text-sky-300 font-medium">วิธีสร้าง Client ID ฟรี (ทำครั้งเดียว 3 นาที)</summary>
@@ -700,7 +782,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono">v1.3.0</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.0.0</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -719,6 +801,10 @@
             <button id="btnBackupBeforeUpdate" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-medium flex items-center gap-1.5 transition">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               สำรองข้อมูลก่อนอัปเดต (.json)
+            </button>
+            <button id="btnForceRefreshApp" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              โหลดเวอร์ชันล่าสุด (ล้างแคช)
             </button>
           </div>
         </div>
@@ -939,10 +1025,10 @@
         <button id="authTabRegister" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">สมัครสมาชิกใหม่</button>
       </div>
       <form id="loginForm" class="space-y-3">
-        <input id="loginUsername" required type="text" placeholder="Username (เช่น bank)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <input id="loginUsername" required type="text" placeholder="Username (เช่น nakanochan)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
         <input id="loginPassword" required type="password" placeholder="รหัสผ่าน" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">เข้าสู่ระบบ</button>
-        <p class="text-[11px] text-slate-400 text-center">บัญชีเจ้าของเริ่มต้น: <code class="text-sky-300">bank</code> / รหัสผ่านเริ่มต้น: <code class="text-sky-300">1234</code> (เปลี่ยนได้ในหน้าผู้ใช้)</p>
+        <p class="text-[11px] text-slate-400 text-center">บัญชีแอดมินสูงสุด: <code class="text-sky-300">nakanochan</code> (เข้ารหัส SHA-256 ปลอดภัยบน GitHub Public)</p>
       </form>
       <form id="registerForm" class="hidden space-y-3">
         <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
@@ -954,6 +1040,38 @@
         </select>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">สมัครสมาชิก &amp; เข้าใช้งาน</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Real-Time Live Voice Chat -->
+  <div id="liveVoiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-between p-6 safe-top safe-bottom">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
+        <span class="text-sm font-bold text-white">คุยสดเรียลไทม์กับยูโกะ</span>
+      </div>
+      <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/35">เสียงผู้หญิง</span>
+    </div>
+
+    <div class="flex flex-col items-center text-center gap-5 my-auto max-w-sm">
+      <div id="liveVoiceAvatarWrap" class="w-36 h-36 rounded-full p-1 bg-gradient-to-tr from-sky-400 via-violet-400 to-pink-400 voice-pulse-listen">
+        <img id="liveVoiceAvatar" src="" alt="Yuko" class="w-full h-full rounded-full object-cover" />
+      </div>
+      <div class="space-y-2">
+        <div id="liveVoiceStatus" class="text-base font-bold text-sky-300">กำลังฟังเสียงพี่แบงค์...</div>
+        <p id="liveVoiceTranscript" class="text-xs text-slate-300 min-h-[36px] leading-relaxed px-2">พูดคุยต่อเนื่องได้เลยค่ะ พอยูโกะพูดจบจะกลับมาฟังให้อัตโนมัติ</p>
+      </div>
+    </div>
+
+    <div class="w-full max-w-sm flex items-center justify-center gap-3 pb-2">
+      <button id="btnLiveInterrupt" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+        พูดแทรกตอนนี้
+      </button>
+      <button id="btnCloseLiveVoice" class="flex-1 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="phone-off" class="w-4 h-4"></i>
+        วางสาย
+      </button>
     </div>
   </div>
 
@@ -973,6 +1091,7 @@
   <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
 
   <script>
+    const APP_VERSION = '2.0.0';
     const STORAGE_KEY = 'yuko_os_bank_v1';
     const AVATAR_URL = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAEAAQADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAABAABAgMFBgcI/8QAQxAAAgEDAgMEBgcHAgUFAQAAAQIDAAQRBSESMUEGE1FhByIycYGRFCNCUqGxwRVicoLR4fAkQzNTkrLxCCU0osJj/8QAGQEAAgMBAAAAAAAAAAAAAAAAAAECAwQF/8QAKREAAgICAgICAQQCAwAAAAAAAAECEQMhEjEEQSJREwUjYXEUJDLR8P/aAAwDAQACEQMRAD8A+eaVLpTVoKBUqVKgBUqVKgBUqVKgBUqVKgBUqVPQA1PSp+E0ANT0/DSxQKyNPThd6fgoCyFKplKiRigLI0qVKgYqVKlQAqVKlQAqemp6AFSpUqAHpU1PQA1NT0qAGp6alQAqVKlQAqVKlQAqempUAPUlXNOiZrR03SbnUpxDbRF3O56BR4k9BTSsi3QCsdG2ukXV2nexxcMX/NkPAnzPP4ZroBpVjo2BJ3d7dj7wzHGfJep9/wAqB1C8WSTN1csz9Bxch7hyqfD7EtgTaRHH7d2HI6Qp+rY/KqVtrJn4Xkuo/MhDVzw98wEZdV58RbNJrUlMEFmJ3bPSnSJ0KKDTlPCfpMp8eNUH5VcdPsnGU+kp5iRW/ShFNvG/DJG6eZX/AA0fFGmA0ZGDyK8jRSCgWTSCf+FOjfuyDgPz3H5UFcW0lu4SWNkY8s9fceRraZuGoG54VMbIrofajcZU/wCeNLihOJgslVkYrbm0tLqNprDiJUZe3JyyjxU/aH4jzrIZKg00JMrpUjTUiQ9Kmp6AFSpUqAFSpUqAFT0qVADUqVKgBUqVNQAqVPSoAanFLFLFADVYiZNMq5NaGn2Ml1NHFFG0kkjBVVRuxPSmlZCUqCtC0G61u+js7WPikfck8kXqx8hXXXs9p2ftjpelEM/Ka56sfL/Pd410MeiDshoLWcZAvZ047udear0RT79vma4W8BQs4ADE4UeB/tWjjxRXB8tgFzLI8hhgPr/bkPJP71FbSO3Cqm8r83fcjzoqG17sDPLnv1PiahwGRuPoxyPd0qFF46RIGIHIbe/xNSkiUx5UAEbiq0RiFxnln505Rtgc0wEyxSRYZQwPQ0F3ZtWJiLNEfaTqPMUcYSRjrzFN9GfmRnFIAcMWxg5zyqwxcaZwcDY/u1JIVhmC4+rc5Q+B8KOjj+sAKghvVYHqPCmkBn2we3mWRGKOh4lYVo67oS6hZnVbOMCVRxTxpycffX9RUJbCSK6NvuSN0J5sOnx6e8V1HZ2KSGzQuBuSQPLwqcIctMrm6Vnlbx4qojFdd2x7PLpd53tuv+kuMtHjkp6r/TyrlZEwaonBxYQlZXSp6XOoFg1Pw5qap1NTx5UCsp4aWKuxTFAeVAWVUqcjFNQMWKbFSpYoAjin2p8UqAGpU9KgBYpeVKnXc0Ay6CPiYV6r6KezyIZdduVHDDmODi5cWN2+A/OvOdKspLu4ighXillcIg8STgV6zqWqW+iW9rolqw7izTMrD7ZG5+Z/OtGJe2Y81y+KNLtXA13aFYiOMsGOevhmvPJrM3FxcGEM8dtsWA5nqa0J+2N1cRTtO4wFLKAORxgfnms/TdWk0+COCPhzLlpCRkknn8hVjkmWYoOKA76JoLfJBDPgL8at+ilRjGAAB+G1DaxqP0m/t19lS4wPedq6fTLiwxcC5KlSsQGRnfH9ajSbLm2kc7BCBw7c4larRCHIXGaOsmhiu7fvMHuJ3tpB0KndT8s1pXA0q2uo1t1Ge89cgkhRgjG/vpqInI5u4hMaxykYTjC59/8A5FXLZSSYEaMxIyAOZGcU2qXHHojxRqTJHJxKANzy/pUrDUykEEqn1kbIPv5io6sluhtS0l7bCOCglXKE/Zcb4rU0CCx1GzS6mHC8ftetgAjx/wA6Vk3t9PdxOkkjOS3EpY+yw8KA0zUCj3duCQsoEgHgev8AnnRaTFTaOh7QiF4ku4HVjE27Kfsk7/I4PzrPfWZo3zFK0YPrcI5Z60ObkBSGOY39Vx5HY/nWXHIzxPGx+siPCfhQ5/QKPpnbh4u0mkT2LAd8U76DyYc1/P4GvNrqIqxyMV0GjalJZXsMgY+q2ah2vskttWnMQ+qmxPHjwYZ/PNE/lGzOlwnRyxG9SjXJpOMGpJsKzmm9EqcksRkk4GKalQRFT4pU9AWVuu2ahjerW9mqqRJDUqelg0DGpU+KWKAGzTYzUsU+MUwI4q6FMmq6JtxvQiEno7LsJAltJd6xKPUsIvUz1lYYHyGaAvr+SWeXiYl33Y/GtF5P2d2c0qwXaS+dryb+AA4/BfxrnDKZXdz1bFXt6oUI+yy4lIhC59pgKn3p79QDyTPzNCzn1rZfFyanbtx3knkB+f8Aao2W0bWiaMdTg1zU3XiTTrcFP4yw/JVb50N3/DcOM/YDfnXrXot7IftP0dao3Dlr9Zm9+fUH4KT8a8dmjkt7iASAgsrRP5Ef4az4s3Kcl9GnNh4wg/tF80rLLlTgSgD+dd1/pVpvC6gjkwzQyoZoe7f3Z8CKeBWMnA4w2/xNX8jPwCtLcy38C4z/AKqPbx9dat7VaQ/Z/X7/AExAViDmSA+Mbbr8uX8tW9m7GSTX7KIqfrL2Ir5jiH9DXr/px7Cd/pcGvWkTGa1QCUKNymPW+WOL/qrLkz8cqXpmvHh5Yn92eDpcd6qtn2x8j1oXi7jVYzyVzj/q/vV62kqd44H1TP6rfdYjIHxwfxqm+jLtBMoIKnfywc1pUrMjTQSY3dnQZOTRNhod7fXzm3gaQHHGeQGR1Pvr1Hsb6LTqkgN1GZp2USdwjcMcQO47x+ZP7q495roO0Mul+jWeyniltbqWFZBLH3Y7uMkYQIo5kHNXxgn2c3N5tS4QVs8M1HTJtMnKSo0bqcFT0Iq3XibvS7C75lQ0DH3HI/Wi+0vaGTtNfTanOfrLhy7eXT9Kz7eXv9HubU81lRl8idvzx86WraRdFSlBSn2czMMMaZPCrJhudqqBxWd9l6eiwUiKdGAOcVddTm6maVlRSeiKFA9wFAvZTSpbUthSGRc7VX1qTHNMBSGhU1SxmlimOyNLFSpqBchYpU+M0+KBERvRNrG00qRJ7UjBB7ycfrVIFH6IwTVbV29mN+8P8oJ/SmuxGzq94LjXrsIfqrS3a3j8AFCrWTCOJF8yaa0lZzcux9aSJif+pTT2jfVofB2H4/3qdlkeidwv1lo3hxH8RW7b6Itv2dsNXlwhu7mePiPVU4Qv5PWU0fELRj4uv5GvZrP0ex3notivLaDivreOO4VzksVwWdR4DDHYVmz5eDX9mvx8XNSf8HRejjtK+kdj7CysOyvaHVPqVDSQWwSInh3wzkZ3J3FebdoOy00nam6tJ9Ou9N+nO0tvFdqFZS+67gkY4xjnyNe/9hbq3h7G6OruzM1qhHChYkcI8BWP6QdAj7X2atp0uNWsPrIUdDG7L1XBA8AQfECufDKoyf8AJveNy7Pm+3tSZmgKFXILAHmCDgj3g0ZLpYaNZcEEEbjpvj9a9K7T9jYGW07SW6FLW+Aac8P/AMWY7OWHQcQ38MHxrnjpU8Es9neQNDIpKlW5HI2IPWtazpoo/wAehdleylxqOv6BCt5LZtJB35nhA41w8m4zsOlexv6LdPv0b6V2g7UXPFsWbU2APwAxWf2S0eOCHTtbSEzCDSo7dFG2ZC7F8npjG9c/2s/9RGmdnbh7OxEuq3UbcDraosduh8O8YMX/AJVxWOU5TlUS+UIxjbOM7X+jZux+sfQHubkaRelYxO2H7vfK5yOjYIPhxCuHvtLuez+ovBqUAaW2lUyR8hIAQdj4EDnXf6h/6kbbV4kstf7Ih7KQkSuk/E/Dj7IZVGc46/jWhcWfZ/0taAJdAvZZtR0+MDjnhKOI/srL0J6ZGeXF450Qyzxv9xFEscMsWoPZDRPTTDpNtcyQ28vHdDiJ7hjw7HYHPnXmHa3tZca5epJOvdw8TFUJyeY3Pwq1rd7O1hhYcLovCRnkQSDQEPZfV+1epwWOjWUl5dMXPApAAX1clmJAA35mul+X423o48fChHI5RW2Z9hIWWWM/YcirIXKfS0BwWiOPevrD8qjHp17o+q3um6jbyW15btwTRSDDKw2/oc1Mr/rVX74IHvxTi72i2S9MCv1Bm7xRhZRxj48/xzQZG9Hhe9sgPtRHPwOx/ED50GVxVbKk6IA0/FU/V4OHhGc54s9PCo4pDsbipE5pFaWKBkedOBT4qWKQWFRWwAywyasMKEeyKtIpYq1IocmwKe24RxLyofFavCCN6zXXDkedQaLYSshT04FLlSJDYq+2bglDfut/2mqhUt1GfCmgLrc8MgHRgU+Y/wDFPbE8E6dVfiHxH9RUOEmLK88Aj39KeJxHdM52VjhvIEfoRUiUOjchCzWYkBA4XV/cGGD+detdo/SDrWgaVpXY3sskT6rfxIDJwHigBUAYJ9XcAnONgCa8g0P/AFC3GnSHhJVkB8j/AEOK929G/Za01abRu2Co0kmDZalC7lmRwApdSd9iMEfdO1YfKrknLo6fi24SS7PK9d9FmuWFje6pLrUVzb6fJHbz8UuJHnZQ7LEhyeFVYEnbO5AwK6T0MdtNZ07tDYaM+oz6pp1wWAt5yXeEgZJTO4wMnAO4B2NdX6TPReL30hXN/KwSx1mFO4b7ImVOB0HQNgKw8d8VLsb6Jk7M9qNFmm1FZb6O8+kgrGcmNFPEDg+qMdTtk4rTLDjlhtnNj534/IWP2z2gabalZkaFCk54pEIyrHGCceJ6+NBXPZTSbuFYZrVHRU7sZGTw9B8K1wNqeuIdrk0YQ7MpaaDc6RYSGOOfiCs/rd0G5kA8/EDlmvE+3Wi6b2D1y30VOzVvq63GlMbfvXI7id5GDSk49d8Koz06V9EHauV7b9nl1l7LUra2Se+suKPu3IXvoWIJUMfZYEAg+8da1+JkhGfz6M3mLLLG/wAatnySmm319a3bW697CgViQMtGTnAz4jFeqy+jm6tNS7Ja32dC2F/rFulxcLGv1Sju1Z3K9BvuvIkjGK9Gfs4l1IlomgxWFpKx+lSymJ+JCMMAindmG2Tyzmul1K4gsNOur4QxRLaWbrGFG0caqSFB8NhWjzfJxySjDbKf0zHntzzR4r0fLOqI3fjjIZiXYkDAO53x8a1vRpFdS63cR2xk4ZICsiRnDuvEuwPPnzxvis29zNNIT/toqH+I7mt/0VKV1i5cZDKsfCQN+LvBy89qllf7LLsK/wBhFXpm0o2ur6JqEgP0i4spLaYnm7QyAKSep4WAz5V5xesY5YJRzBBH+fCvSfTxr0GqdubLSLcoTpdu6z8ByBPIQzL71AUHzzXmuon/AE8Z6gkfI/3q3xbWJWZ/LaeVtFz2gj1GSFP+HOCU/hccS/j+VZxhHWt3AltdKul3IJhJ/hYEfgx+VZ1ygWWQDkGIHzrTKJzm6dARiXwqEiNgHOQBiryKXDmoUNMExTcqsdeFsVGoEyNOBT0sbUDNL3UsULFclBhtxVv0tANganaKXBlrsEUk9KzWPExNEiT6RKqvsnhTXcUcZXhABPMUnslFU6BhS51LBqbsZZGdgAW3OBgUiwgKsVc1ECr4lyRTRGTDNJtO8uokIyqkv/KoLfpQtzAXvWRftZJHnzrodGgEdndzsvrGBlQ+AyoJ/ED51kYzqMDgbSJxfgf6VY1SDE7KbGRopo3VuCQEBWPj4H4bV7z6E9eNtd3Gn3Qa3XU0S5hjfl3oGDwnqGXBB8V8a8J7vuZxn2S7D5H+9dr2N7Y2bQaXp+txGS3s7hO7mGQViJ4WUkbggHiDD7orD5UG46R1PDnFS26Ppi+it9QtZNPuVE9q5HFHk8LY5URpNhY6eMWdpDASMFlX1iPNjufnSi05rdRE0jzFNu8c5LeZPX30bBBw4rkJy6s6k1j7S2GxKZCFHWoJJxE45VIL6uMkeYqEMPcxqhdnKjHE3M++pGa0WNyoG44t8UfVTwhqTJQlRiuHzXL+kXU5LTs4NPjDSXOpSraxRg7sCQWA/AfzV3n0UE8q5PtTp0FpFedotSdQbK3cWyk+rEMZJH7xxknwAA6kkFTs0vIpLifOk0Lw28pdgzvM3Ew5E5IyPKjey3b2y7D6NrN7EiS67N3cOnqwyIc8ZaUjltkY8TtyzWNc6iYLJVfdjEW36E7fnXHam3Hdtj7OF+Q/vXc/GpQ4yOHLK4zuJbpc8tzqslzPK8srLJJI7nLMx5knxJNX3+DCoHR2Pz/8ULpI4Iribrw8A+eT+lFMveztEN+Eovxzv+dXxRmk/ZraEnfaPwvytrtGOeg3B/Sgbn1mLY3JJo3TT3Wn6ivRgjf/AHoWYVY1pGOb+VgRXelipsKi7BBvVZNMGn9uqsVa2WOaSRl+LBUcIzucZ93nVZauirFTApYqQWgCGKbFTpqQyOKfFOBUgtMBlUmp8HnUgKkBTojZXw4oq0h7xsswSMe056D9T5VSRmpLzHlTRF9HS2Uok0zVplXhSK3jSNfujjP47ZPvrLljEc+jyn2TGEb4FlNF6RKG07V7b7Ulpxr70YE/gTQxH0jTkTP1lvOWX+Ft/wDuB+dXdojjdOhtXtDbq5BzwsHB8vZP/wCay7ObgHCeWSD8zWvPdLdxB29iRRJ8GGGH+eFc+4aCVozuVcZ8xjnVbqzSno+v/Qx2zi7Y9kYbeeUNqulotvcqT6zoNo5fMEDB8wfGu/UAV8Sdk+1WpdldXg1TS7pre6iyAeauvVWH2lPUfrX0/wBgfTBonbaOO1uGTTNXIANrI3qTHxic8/4T63v51yfJ8ZxfKPR0cOdSXF9nc3E3cQtKIpZeH7Ea8TH3DrUUvIXTjDNjwKEEfAirDscHn51F14uRwfdWM0pIGnu7qZSljbrx/wDMuMqi+eB6x923vo3lz51EYAquaaOCN5ZZEjjQFmd2AVQOZJPIUD/osZq+efT96RotWnXsjpMwkjSQC8lQ7M2R9WPHHM/Lxrve1PbWbVopbXSXkg07hPe3i5V5xjlH1Vf3+Z6eNfLELFrsS5zuSP4jn9MmtfiYlKVv0V+TJ4oL7YZqU/fz8IOxIQe4VjyoZOOXBJZiR55O36UVPKfpAVeYBP6D8T+FRnULCVQ4IyufcN666Rx5SGgXgjES8lIBx1PM/jt8KJ0/Ia5nbcodvNtv1NPDbFIAAvrbKo8Sf8NWWqABkXdVbJPieQ/U1KqK5y0y+OTurWePq/dp8iSfyoSSZuu9XNnLN06ChnAOd8UmylbKzMegqpsscmpkUitVuyxKitkKNgkHlyOabFT4aWKQyAFTA2pwtSC00hlWKbhFTxS4aQyOKcCpAEbdKfhGBjOetArJ89ycmkAMjqKQBHSpDapER5u7aVzEjJGSSqsckDwz1qAGDWrpx0v6Dd/TFlNyV+oKnYHzrMxvTr2Ri7bVdF9rO1vKJE54KkeIIwR8iaeKRsBkzkdPHHQ/KqVFEwx755U7E9FQKxr3anZWJQ+Knp+I+dDtHGLiN5QcYKk45jwPzrQksWWA3cnEkLY4UHtsSDwnfkCMnHPG+2RQDOzoEdcSDlnk3l8eVBojtDvZSQ3AhfCspyG4gR5HIz8aKhmkiYpjkNwehHQ1WbmGO2CBOMH2EJ9nx92KGN7Mz89xtkDH96TaQ0meu9iPTT2g0I21jckaxZM6xBLqQiWIE4HDJucDwbI91e5aP290LVyIjdrY3eMtbXhETj3EnhYeak18Z21wYpBJvxqQQSx6HNfQE+kd4uCsc0b+tiQA/ga5flwipJxVHY8GLyRak9o9E1r0jaLphaC0l/at4P8AZtGDKp/fk9lfmT5VxepahqfaeRZNYlUW6txR2MORCp6Fs7ufNvgBVFnpsdsqhVXbkFGFX3CtW0spJ5FSNGd25Ac6x2kdKGJR2ZWrXEFjps0lwThlMaIoy0jEEBVHUnwr5yth3SyTMSFQcI4vHqfyr6x13S9M7L6FPreqsHuohwwqN2LtsIox1ZuW35CvlHV7S8029ksLu1ktXiPG0Ugwct6wJ8sEYrd4T7OZ+oSUqopt5VmlLcXATzLD2fL3/rRkPBHGIkYSM+7KhztnOPnz91ZiO8bBYycnz50QZWjcSKQrjcNjn5HxFdBTo5ThezZQvFEcxxO5yAHXiC58Kut7jSlgEE1tc27qMd/A/Hk+LRtz+BFAQXq3KZGARzUnBFES6dcwBZr5TZxMMr3q+u4/dTmfecCrrfZRKCemRuYWjwxKyRP7EyZ4W8iDup8jQTrvWja3i311+z1QpbGCVQjHLEkZ4ifHIHuxQfAWjRjzZQT8qg6fRBx4soQKJFLDIzvWrr9zpdyIP2dbmIquH2xk/wCdazCuOdR4aV1oTjbUvorxS4anw0uGkWEMVNRUgtTAoAGxSxU8UsUqAjw1q6ZphkKyuBwjfDDINA26ccyqeprq44wiKqjYCpxiZ8+RxVIGXTLZRju6FvNGXgLQ9OlbMcbSNwqMnBNNjNW8UZVlkn2cdwmN8EDI6EUwWtHV4BHdHA570IqZNVUb4ztWNGmTRaw94UhwT3jBTj7KkgEnyANRAEUbORnhGffReoX0C2DWGmqzOWBuLlhgyEdAOig8qNJbIpOctBN1ONTs9RtkHHLFL9Jhx9xAUZR/IQf5TXKSXXDxKoDY6nkf61t9ndTl0vUre9AXvIJAxDjIPiCPAjIPkaM7c9nrS3nj1TSFP7KvfWiXmbd/tQt5r08VwaSTlG16NHJQmov2c1a2ksqvMQSAMt/Sg57juiFHNjXS6fwPp4Qc+prv/Q12UsprGXVbizgnvZLt4opHQMYlXAwueWSSc86yZMvBWzfhwPJLijkuyPoy1ntJH9LuIZbK0x9UHGJJ2OwCqdwM82PTlmvpSfshNFFH9HcSEKAyscb46eVa2naDb2PDJgySjfiJ2z5CtdB6ozzrmZcryO2dPGlhVQORtOyV1I31/BCvXfJ+QrpbDTbbTk4IE9Y83PtNReMDyqMRD5f7J2HuqslLLKXZXJY201zFcyQJJNDnu3cZMeeZXPI+Y3rxn09djdAa0OsXNyLG8CkQyKvEZm6RFftb5wRuN+lepdr+2Gl9itHk1TVJSqD1YoU3knfoiDqfwA3NfLna3tbqHbnW21bVZFQKCtvbKfq7aPwXxPix3J+AGjx8cpStGXLljBNPdnN6fpHCe8lGXI5dAK09N7KXfaGaWWJY7eygIE95OeCGL3t1PgoyT4V1NloFjotnFqHafvY45V7y302NuG4uh0Zz/tR+Z9Y9B1rI7R9prrW+7QiK2s7ccNvaW68EUI/dXx8WOSfGuxGCjuZwpZ5ZXxw9ff8A19kjd6P2XIj0KEXV4ux1K6jBZT//ACjORGPM5b3Vzeo3rzSPdXMjzTOclnYlmPvNRlkI9lSzUJJbSzNxOfnRLK5a9FmLAob7f2Po92sGppNIcA8QJ94IrXSykgt4o5Rv3SsjffQjY/of71gvFDHlePLeVdHpurC/05LC4ANxDvbS/wD4PkeXyqWNp6ZX5EX2geGBSzEgEjlVd3EoUMAAc42qxpAwWWMnDDIqiQs5yxzTKI3dlAXJxRMdqMAt8qVvGCSx6UbDC0rhV5mhIc50Cm3XGwqtrcgctq6OOwjiUZHEfGpNbxsMFBUuBT+c5DhycAU7RPGfWUj31dA4ilVyMgHlRF9dJchQqnbqahRqbd0CQngkVvA11Nu4liVgc7Vy4FHWN+9scHdfCpRdFOeHJaOhValgAZNBLrMHDuDmhbvVmmBSMcINT5IxrFJsE1JxPctw7gbVCGDJ5VKOMsd6PtLeMyhp0D20PC0ykkCTJ9VMjx3J8h51BK9mu6+KAXtbi9tJTbxcNuBhrqQ8MYPgD9o+QrCiuPol0yNKZVY+0RjJrpdX1efU5AZmARBiONQAkY8FUbAVi3NnFcqcqAx6ioTafRswQcVsu41IDg5U9a2NJ136FFJbTwx3dlOoWa3kPqyDpvzVh0Ybj3VySTT6exSTdR1O4/zzqyK74X4488B34c7fCoRk4u0XSipKmdBPp8Vgz3enzPc6c27BwO+t/KQDmP3xsfKvS/QZcftB7/TY7wwNFcLcJ6oYcLLz8faTx615THdxju3s7ly4HreqUKN5b7gjr13yK6j0ba6/ZrtXFqMFnLcpIjR3dtbL6xT2+8RfEcJJUc98VR5GP8kWorZf4uX8Mk5PR9RK15bRZuBFcKOckOQceJB/SjopFkQMDtQHZ3XNJ7R2C6hol/DfWr78UTZ4T4MOanyIFH3EsNnbyTzlYoYxl2I2A/zpXJp3R0nNVYLeXhlb6NbRvKx3bh2CjzJ2FZvaPXm7M6PNqd/JaWlrCvMuWZz0VRgcTHoK857fenBrC+m0vs+UjSElHu2iy7P9oIrbKAdssCcg7bZPl8vbfWdTvlfvZrq7c8KSzN3kgP7pbZf5QtasXiOTuekZsnlqK+Csj2w1btH261NtV1RPodsAVtxcN3ccMfgoO7E8yQDk+QFY9hcx6FN9Is4/pd4pylxPH6kZ8UQ8z4FvlSv7y4muJJLmRmlz6zO3Ef8Aqyc/PFZU2pqDwxesfvHlXRVQ1A58uU9zDru8vdRuJLm7nkllkbieSRyWY+JJ51Uqxndn4/PpWeZ4x688vGfAchVMutKfVgTiPj0pNtkkklo1ZngiQsxxWNc6m0pKQg48v1NOlldXzcdy5VD9mjorCGIAKgOPHekMCstMl1BcQzN3/SIADi/hJ5ny2qMYu7C5XvY3Tu3GSwIwQeueVa6gpyGK1n1IaxClrcRd5fDCQz7cTdAjk7MOgJ3HLccro8ZL+TPklKL6tGXaZksomxjiBb4Ek05XyqFoz27rC8bJE7FFB/2n+77j08DtRbx4PKpIzS0yFuNjWzpMQ9ZyN6yoJFi4w0avxLgE59U+I861dKnALJyzU49lGa6Ye61Dhq40xxVhkTOJxUsVILThaoOpZELVgWpmIpjONxnY5pAUyNkcVbHHkimVaLRe8YYVRsBttQiLZbBBwFi+wTJbyxzqWtMbC2tLM7TSEXE/kzch8FwKLs4U76KOTHAWJf8AgUcTfgMfGuc1nUmv7yW8c/8AElDe4Z2FPI6VB48eUrK3lXvAhO7cqWck0BPIf2kmOSnH4V0/Zzszd653joEjgiHHPcSnhihXxdunu5noDVKi5OkbpzjBXIyvoTXoKIoJALcR2CgcyT0FZV9DBHlLZSjIDmTGDIfEjljwHOuq1u7s4P8A2/S+I2yY45mGGuGH2iOg8F6dd65+4gErKepYA/OnKo6CEnJcgAy/Rbz2scCqo8Cccq6Ls1rZ03XdP1KLcwSqWQ9RnOPjgj41zpgF3PccRABLEZ5Hy/CoqktlIq7hlxgHrUYutjnFSTi/Z01/JN2d7TX8Gl3dxaiKZjDLbytGxjO67qQfZIrstG7X6xpejS65qmtajdTScUOnw3Fy8ihh7U5UnB4OS/vHP2a4W6srnUpLHUH44reSIQz3BX1VMeQd+p4Au3uobWNbn1OZSkZighVYoY87RIvsr7+p8SSas+KblX9FThKUFjb17LrmcNK085PG32SckD+vjQktyLnMWMR4JYeKgf8Ais2VpiwBlUZ8Bk1JLd7eOeRg/EYuEFjucn+1VMvRWt4ywqg4nUDYDZR5Vdb21zfRSvGwRoxxGMDJK9Tnyoi0sIyiySZYnkOgoyOc2c0bQBVZGyNtvcfKhVYzHFgWb61ix8zmtK1sY4BxFct59K6HVuzqW1pbavaLmzvM8HXupB7UZ8xzHiDWPGcsQeVOcXF0yOPJGatF8aYGSKljwqi+nENsMH1mOKeOdVhV3O2MmqywIaAlPDO5PgP61Wid3IuPVA3GOlPc3DeqvI8yPOpOcxq/lUo6IS2qNztFaxXVxDNGFRdUt1l25JMMhiP51J+NZ4UzQJKVwWGSPA9R881P6YZ9BtnJ9axuzg/uuAf+5D86MeIcUyqPVLd4vuYZ/PNbWk3ZyHcY0/RkumKUcjRMGU4Iq+ZME1QUPPG1VstTtGtb6ojqBLsfGrmvrdRnizWFuKfNPkyt4IsGAp8VICnAqBeRAq+3tZbmQRxIXY9BUAoo3Tb6TTrgTRAE4xgjpTXeyEm60UmFoXKOpVgcEHpRECZIpXFw95cPPJjic5OKJtIskVOK2VylrYPqd0bSwuyvtyhbZD1Axxt8/VFclqblLcYPn8q3u0Lkx2yg448y/wDUxx+CrXN6g3GFj5eqapyP5G7x41BBWlG2m1ISXbMsKAyuE9phsAq+Z8eldDqHaK71C3jtIgLaxiOYbWLZE8/3m8WO5rmdOteJRLni4kRSR02yR+I+Va8a0lNpUi2WOMmm/RXg9aoupO6Bb7il/jyH60aUNZ18O8ZIhzmk/wDqtVsmUwW5Fmg+2xBzRDSLLC3eAcaDJBH41cyDjAHJBVtlbLc6haxMMq8qhhkDiAOSPiBj40DD9Xi1PStHtLe7ieO3OUj4mB4uMB2wOmOFRWK9vFt3jlVHQVududcutdmsBNZPYuhkbuGOcDIAP51hpA0h4nNNiQlEIkHcRjZd295/tVV9kxSZ39eNf1/WjIYscRAxk/ltQ94nq8P3rhR+AqJIIVSsSqOYAFRWLByedF91ioMnzoA6Lslr1rbpPo+rq8ulXuBKE3eFx7MqfvL4dQSKp7TdlJ9CdJ0kjubK5y1vdwHMUw8j0I6qdxXPE8O+cY61q6H2mntIZbWcG502dh39q52cj7S/dcdGHXblV8ZqS4yMU8MoT/Ji99r/AN7Ob1GUtOkefZXPzq5m7y6htxyXDN8OVQ1yKKDVpGgk72BlVonIwSpzjI6HofOoaYxkaW4O5bYGqpKtGtO1YTeT+scHc/lRx2ssn7tZcq8bDPUgD3Vp3T4tiN8EbKOZ8yego6ArguxHbXNsf91AQB4qQR+vzresJxPBbsT6zwlSDzyp/oTXI92ACzkt1xyHy/rWxpNwBa28gPCEnAI8m2/Wr8c/TMfk4042jSnQlsAc6Lt9QtIdKntHs1edyCsx5rVE+VbIyCDzoVhvk1NumZElJbKuAGm4cVZyNNjNQLgbFOKenVaBjgZq1FqKirVFAmWRrkii3LR25WP/AIknqKei5G7HyAyfhQ8I3pXWoJatM7DiWOFoRnrI+Nvgv51NOkVceUqMftFOrXjBD6kTLEvuUY/Sue1Q8Ewbpw5NHXj8dpx5J5HJ5negWAvbqGL/AJjIh92d/wAM1nbvZ1IqlRq2UX0eyt4cYZU42/ibejYjQne95K7jYEnHuq9HAqJIvkcRxu/3QTWdCO9v89IYgB7zRkiSXMTQxKWd8KB4kkbULbwy20133qFHEpjKnmCux/GlT7BNdBRQDfq29W6fp/7T1O3s+HiWRhxDxA9Y/l+NVu2W25Daun9H9si3GqarKMrp9m8oz948v+zHxpwVySI5ZqMXI5S7toRqs4gRVVZHAxywDwj8ifjVhUQxs5+yM0yLwu5O5zjPjj++atUgvGDy4sn3Df8ASotk49EI1jUAd9FsPvig52U3EAyMG5JznbbP9K1O9Y83PzrJkYPfwKRkd+55e+kM0yyYLMT3YPT7R8NulUu8Ley/yk/rmrmWPHsKPcMUPKiN1Yfzf1oAGuGJ+rVslvEcvOmjwkeByWpd2qEkZJO2T4UMZwrzIT0JFSEDHubiyuZWmK3EbDhU8nBwMDwIJz8aJtE7q3UDrWLxET92eXFxH5CtiM95GqjZQu+acmJE4z311Gi4IX1jnlRt2+wQHmcnzoDTjmWST4b1dNIC5JOANt6PYFNw3DE3ntV+my/+3XkZO6r3i/Df9KEuG44xwhm3znG3zO1S01Xe5VGdY0kzG2PWOD+H51KLIyVo7Ob1/W8d6GYVZZu0tknGcvGWjJxz4TjPyAqLDer2cta0U42pwKkRSAqJYgQCpimAqQG9BImoq1RUFqxd6CJJpVtoZJ3GVjUsR4+Vc5rF07KsBbePPGR1kb2j8OXwrW1u5+j2cajnLMgx5D1j+Vc1cZf1icnJY+//ADNRm/Ro8aHci24bjsmI+7mgLNwt3GxzhQzbe7+9EmT/AEboefKgID9cB5MPyqtGo3nt5bTgMgPBIodHxs6nqP8AOeadZQ3I0635uOzcts54mtp0eMn7KuGDD3EhT76yVkI61KcV6IQbd8jotOvUsr23uJAWjjmjdgBk4DAn8BQr3X0iSSY5HfTvJvz3Yms1Ll165FPLdFlXG3rDNRt1RLirs0RMBXS6LfradjNcwcPcyxQ5/d9XP61xC3BCkE5GK1I7lk7NSAH2rlc/DFSg6dkckeSr+hJPxKGzz3pC4IkG/JW/QVlrcNwjBIwKmtye8Bb7pG3vFQaJmp35PWjbuytI9L06+RVFzLc3CO3iAkZH5msVZ1PI1NpXcIpkcohLKnF6oJABOPHAHypxaSdojJNtUwtptudVPLVHGTTBiWA8agibJl80DNBI0jTezHnBc8s+HmfKuhubax0e0hlvCbm6mjEq2ykqqKd1LtzyRvwjoRk9K5vUtQmvpOKQgBdlRRwqo8ABsBV3Dj2VRyc/+PQFIFa7fh5YUb9a05nEMIUfarIXeWRuuwo53NwyKOoCioFgba/V23F1bekx4XQkZG+34/oaTkZSMchTS8lJ6MP6frSAJ1S17i8lt8nuyoZc+BGfyIoFT3JBVgSCD6pz+PKtzXnjmttLuV4WL2YV9vtLlfyUVgKS3M1OaqTorxSco2zr9HcvFcK2A3eCQAHowB/MGrn51n6NN9dBvtLblT70OfyJrRfnVqejBkVTZUaQFSIpAUho/9k=';
 
@@ -1083,8 +1202,13 @@
       userAge: '30',
       userLikes: 'ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลงคัฟเวอร์, ห้องเกมเมอร์ไฟ RGB สีฟ้า, ขี่ Honda ADV 160',
       playfulness: 75,
-      concise: 70,
+      concise: 90,
       autoLearn: true,
+      autoDriveSync: true,
+      voiceReplyEnabled: true,
+      voiceUri: 'auto',
+      voicePitch: 1.30,
+      voiceRate: 1.06,
       userAvatar: '',
       aiAvatar: '',
       apiProvider: 'gemini',
@@ -1096,9 +1220,10 @@
       gemini: {
         name: 'Gemini',
         models: [
-          { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (แนะนำ ฟรี)' },
-          { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (เร็ว ฟรี)' },
-          { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (ฉลาดสุด)' }
+          { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (แนะนำ เร็ว & ฉลาด)' },
+          { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (คิดวิเคราะห์ลึก)' },
+          { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (ประหยัด/ไวสุด)' },
+          { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (สำรองเสถียร)' }
         ]
       },
       groq: {
@@ -1225,11 +1350,23 @@
       };
     }
 
+    let autoSyncTimer = null;
+    function scheduleAutoDriveSync() {
+      if (typeof driveAccessToken === 'undefined' || !driveAccessToken) return;
+      if (state.settings && state.settings.autoDriveSync === false) return;
+      if (typeof hasPerm === 'function' && !hasPerm('canSyncDrive')) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive(true);
+      }, 2500);
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       updateStats();
+      scheduleAutoDriveSync();
     }
 
     function showToast(msg, tone = 'info') {
@@ -1351,7 +1488,7 @@
           ? 'เป็นกันเอง สุภาพ อบอุ่น เข้าใจง่าย'
           : 'สุขุม มืออาชีพ ตรงไปตรงมา';
       const conciseRule = s.concise >= 65
-        ? 'ตอบกระชับ ตรงประเด็น อ่านสแกนง่าย'
+        ? 'ตอบสั้นมากและเป็นธรรมชาติ เช่น ทักว่า สวัสดีครับ ให้ตอบแค่ สวัสดีค่ะ แล้วรอรับคำสั่ง ห้ามพูดเกริ่นยาวหรืออธิบายเพิ่มถ้าไม่ถูกถาม'
         : 'อธิบายละเอียดครบถ้วน พร้อมตัวอย่างประกอบ';
 
       const memPool = relevantMemories && relevantMemories.length
@@ -1373,6 +1510,11 @@
 - โทนเสียง: ${playTone}
 - สไตล์คำตอบ: ${conciseRule}
 
+บริบทที่คุยค้างไว้ครั้งล่าสุด:
+${state.continuity && state.continuity.lastUserMessage ? `- หัวข้อล่าสุด: ${state.continuity.lastTopic}
+- คำสั่งล่าสุดของผู้ใช้: ${state.continuity.lastUserMessage}
+- สิ่งที่ทำค้างไว้: ${state.continuity.pendingNote || 'ไม่มีระบุเพิ่มเติม'}` : '- เพิ่งเริ่มบทสนทนาใหม่'}
+
 ความจำเกี่ยวกับผู้ใช้ที่เกี่ยวข้องตอนนี้:
 ${memLines}
 
@@ -1389,7 +1531,7 @@ ${memLines}
       const t = text.trim();
 
       // Add Task intent
-      const taskMatch = t.match(/^(?:เพิ่มงาน|จดงาน|ต้องทำ|อย่าลืมทำ)\s*[:\-]?\s*(.+)$/i);
+      const taskMatch = t.match(/^(?:ช่วย|ฝาก|รบกวน)?\s*(?:เพิ่มงาน|จดงาน|เพิ่มเช็กลิสต์|ต้องทำ|อย่าลืมทำ|เตือนว่า|เตือนให้|ฝากทำ)\s*[:\-]?\s*(.+)$/i);
       if (taskMatch && taskMatch[1].trim().length >= 2) {
         const title = taskMatch[1].trim();
         let category = 'ทั่วไป';
@@ -1413,7 +1555,7 @@ ${memLines}
       }
 
       // Teach / Remember intent
-      const memMatch = t.match(/^(?:จำไว้ว่า|จดไว้ว่า|บันทึกไว้ว่า|เรียนรู้ไว้ว่า|อัปเดตความจำ|จำด้วยว่า|remember that)\s*[:\-]?\s*(.+)$/i);
+      const memMatch = t.match(/^(?:ช่วย|ฝาก|รบกวน)?\s*(?:จำไว้ว่า|จดไว้ว่า|ช่วยจำ|ฝากจำ|บันทึกไว้ว่า|เรียนรู้ไว้ว่า|อัปเดตความจำ|จำด้วยว่า|จดโน้ต|จำให้หน่อยว่า|remember that)\s*[:\-]?\s*(.+)$/i);
       if (memMatch && memMatch[1].trim().length >= 3) {
         const body = memMatch[1].trim();
         const shortTitle = body.length > 36 ? body.slice(0, 36) + '…' : body;
@@ -1564,6 +1706,75 @@ ${memLines}
         return `ยูโกะลองค้นในสมองความจำ งาน และแชทแล้ว ยังไม่เจอเรื่อง **"${term}"** ค่ะ${user} 🤔\n\nถ้าต้องการให้ช่วยจำไว้ พิมพ์ **"จำไว้ว่า ${term} ..."** หรือถ้าอยากให้ช่วยค้นคำตอบกว้างๆ จาก AI ฟรี ไปเปิด **Gemini / Groq / OpenRouter ฟรี** ในแท็บ **ตั้งค่า** ได้เลยนะคะ!`;
       }
 
+      // Ultra-concise greetings & short acknowledgments
+      if (/^(?:สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|ฮัลโหล|hi|hello|hey)(?:ครับ|ค่ะ|นะ|ยูโกะ|พี่|ๆ|\s)*[!?.]*$/i.test(q)) {
+        return 'สวัสดีค่ะ';
+      }
+      if (/^(?:ขอบคุณ|ขอบใจ|แต้งกิ้ว|thanks|thank you)(?:ครับ|ค่ะ|มาก|นะ|ยูโกะ|\s)*[!?.]*$/i.test(q)) {
+        return 'ยินดีค่ะ';
+      }
+      if (/^(?:โอเค|ok|รับทราบ|เข้าใจแล้ว|ได้ครับ|ได้ค่ะ)(?:ครับ|ค่ะ|นะ|\s)*[!?.]*$/i.test(q)) {
+        return 'รับทราบค่ะ';
+      }
+      if (/^(?:ฝันดี|ราตรีสวัสดิ์|good\s*night)(?:ครับ|ค่ะ|นะ|\s)*[!?.]*$/i.test(q)) {
+        return 'ฝันดีค่ะพี่';
+      }
+      if (/^(?:บาย|ไปก่อนนะ|bye)(?:ครับ|ค่ะ|นะ|\s)*[!?.]*$/i.test(q)) {
+        return 'ไว้คุยกันนะคะ';
+      }
+      if (/(?:กี่โมง|เวลาเท่าไหร่|ตอนนี้กี่โมง|เวลาตอนนี้)/.test(q)) {
+        const now = new Date();
+        return `ตอนนี้เวลา ${now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น. ค่ะ`;
+      }
+      if (/(?:วันนี้วันที่|วันที่เท่าไหร่|วันนี้วันอะไร|วันอะไรแล้ว)/.test(q)) {
+        const now = new Date();
+        return `วันนี้วัน${now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} ค่ะ`;
+      }
+      // Simple Thai/symbol voice calculator (e.g. "150 คูณ 3", "500 + 250")
+      const calcRaw = q.replace(/บวก/g, '+').replace(/ลบ/g, '-').replace(/คูณ|เท่ากับ/g, '*').replace(/หาร/g, '/');
+      const calcM = calcRaw.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+      if (calcM) {
+        const a = Number(calcM[1]), op = calcM[2], b = Number(calcM[3]);
+        if (op === '/' && b === 0) return 'หารด้วยศูนย์ไม่ได้ค่ะ';
+        const val = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+        return `ได้ ${Number.isInteger(val) ? val.toLocaleString('th-TH') : val.toFixed(2)} ค่ะ`;
+      }
+      if (/(?:พี่|ฉัน|ผม|เรา)ชื่ออะไร/.test(q)) {
+        return `พี่ชื่อ${state.settings.userName || state.settings.userCall}ค่ะ`;
+      }
+      if (/(?:พี่|ฉัน|ผม|เรา)อายุเท่าไหร่/.test(q)) {
+        return state.settings.userAge ? `พี่อายุ ${state.settings.userAge} ปีค่ะ` : 'ยังไม่ได้ระบุอายุค่ะ';
+      }
+      if (/(?:พี่|ฉัน|ผม|เรา)ชอบอะไร/.test(q)) {
+        return state.settings.userLikes ? `พี่ชอบ ${state.settings.userLikes} ค่ะ` : 'ยังไม่ได้บันทึกสิ่งที่ชอบค่ะ';
+      }
+      if (/(?:เธอ|คุณ|ยูโกะ)ชื่ออะไร|(?:เธอ|คุณ)เป็นใคร/.test(q)) {
+        return `หนูชื่อ${state.settings.personaName} ผู้ช่วยส่วนตัวของพี่ค่ะ`;
+      }
+      if (/เหนื่อยจัง|เหนื่อยมาก|เพลีย/.test(q)) {
+        return 'พักดื่มชาอู่หลงร้อนๆ สักนิดนะคะพี่แบงค์';
+      }
+      if (/ง่วงแล้ว|ง่วงนอน/.test(q)) {
+        return 'ง่วงก็พักผ่อนได้เลยค่ะ เดี๋ยวหนูดูแลงานไว้ให้';
+      }
+      if (/หิวข้าว|หิวจัง/.test(q)) {
+        return 'แวะหาของอร่อยที่ร้านอร่อยกี่โมงหรือสั่งอะไรรองท้องได้เลยนะคะ';
+      }
+      if (/เก่งมาก|น่ารักจัง|สุดยอด/.test(q)) {
+        return 'ขอบคุณค่ะพี่แบงค์ หนูจะทำให้ดีขึ้นเรื่อยๆ นะคะ';
+      }
+
+      if (/ครั้งที่แล้ว|คุยต่อ|ทำอะไรค้างไว้|ค้างอะไรไว้|เรื่องล่าสุด/.test(q)) {
+        const c = state.continuity;
+        const openTasks = state.tasks.filter(t => !t.done);
+        const taskSummary = openTasks.slice(0, 3).map(t => `• [${t.category}] ${t.title}`).join('\n') || '• ตอนนี้ไม่มีงานค้างค่ะ!';
+        if (!c || !c.lastUserMessage) {
+          return `เรายังไม่มีหัวข้อที่คุยค้างไว้จากรอบก่อนเลยค่ะ${user}!\n\n**งานที่ยังค้างอยู่ตอนนี้ (${openTasks.length} งาน):**\n${taskSummary}`;
+        }
+        const whenStr = new Date(c.updatedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+        return `🔄 **สรุปที่คุยค้างไว้ล่าสุด (${whenStr})**\n\n• **พี่สั่งไว้ว่า:** ${c.lastUserMessage}\n• **ยูโกะตอบไปว่า:** ${c.lastAssistantReply}\n\n**งานที่ยังไม่เสร็จ (${openTasks.length} งาน):**\n${taskSummary}\n\nอยากทำเรื่องไหนต่อ พูดใส่ไมค์หรือพิมพ์ต่อได้เลยนะคะ!`;
+      }
+
       if (/สรุปประจำวัน|briefing|บรีฟ/.test(q)) {
         const openTasks = state.tasks.filter(t => !t.done);
         const urgent = openTasks.filter(t => t.priority === 'high');
@@ -1610,7 +1821,7 @@ ${memLines}
         return `ยูโกะเจอความจำที่เกี่ยวข้องในสมองแล้วค่ะ${user}! 💙\n\n**${top.title}:**\n${top.content}\n\n💡 ตอนนี้ยูโกะทำงานในโหมด **Smart Local Mode** (ยังไม่ได้เชื่อมต่อ Gemini API Key) เลยเน้นค้นความจำและทำงานอัตโนมัติในเครื่องค่ะ ถ้าอยากให้ยูโกะคุยโต้ตอบ คิดไอเดีย และวิเคราะห์ลึกแบบ AI เต็มตัว ไปใส่คีย์ที่แท็บ **ตั้งค่า** ได้เลย หรือถ้าอยากสอนเรื่องใหม่ พิมพ์ขึ้นต้นว่า **"จำไว้ว่า ..."** นะคะ!`;
       }
 
-      return `รับฟังอยู่เสมอค่ะ${user}! 😊 ตอนนี้ยูโกะยังทำงานในโหมด **Smart Local Mode** อยู่เลย\n\nพี่ลองสั่งงานเหล่านี้ได้เลยนะคะ:\n• พิมพ์ **"จำไว้ว่า ..."** เพื่อให้ยูโกะเรียนรู้เรื่องใหม่เกี่ยวกับพี่\n• พิมพ์ **"เพิ่มงาน ..."** เพื่อเพิ่มลงเช็กลิสต์ทันที\n• ถามเกี่ยวกับ **สเปก Nakano-PC**, **แคปชันซุปเปอร์เจี๋ยง**, **Oseikai**, หรือ **โครงแปลเพลงคัฟเวอร์**\n• หรือถ้าเกินความสามารถโหมดในเครื่อง แนะนำไปเชื่อมต่อ **API ฟรี** (Gemini / Groq / OpenRouter) ในแท็บ **ตั้งค่า** เพื่อให้ยูโกะฉลาดเต็มขั้นได้ฟรีเลยค่ะ!`;
+      return `ยังตอบคำถามนี้แบบออฟไลน์ไม่ได้ค่ะ ลองใส่ Gemini API ฟรีในแท็บตั้งค่า เพื่อให้หนูตอบได้ทุกเรื่องนะคะ`;
     }
 
     async function callFreeAiApi(userText, retrieved) {
@@ -1982,6 +2193,13 @@ ${memLines}
       document.getElementById('setConcise').value = state.settings.concise;
       document.getElementById('valConcise').textContent = `${state.settings.concise}%`;
       document.getElementById('setAutoLearn').checked = Boolean(state.settings.autoLearn);
+      const ads = document.getElementById('setAutoDriveSync');
+      if (ads) ads.checked = state.settings.autoDriveSync !== false;
+      document.getElementById('setVoicePitch').value = state.settings.voicePitch || 1.30;
+      document.getElementById('valVoicePitch').textContent = Number(state.settings.voicePitch || 1.30).toFixed(2);
+      document.getElementById('setVoiceRate').value = state.settings.voiceRate || 1.06;
+      document.getElementById('valVoiceRate').textContent = Number(state.settings.voiceRate || 1.06).toFixed(2);
+      populateVoiceList();
       document.getElementById('setApiKey').value = state.settings.apiKey || '';
       const prov = state.settings.apiProvider || 'gemini';
       document.getElementById('setApiProvider').value = prov;
@@ -2050,8 +2268,190 @@ ${memLines}
       showToast('ดาวน์โหลดไฟล์สำรอง JSON แล้วค่ะ', 'success');
     }
 
+    // ---- Thai TTS (Voice Reply) ----
+    function stripForSpeech(text) {
+      return String(text || '')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/[•✅❌⚠️🔥💙✨🎉☀️🔄🧠🎙️💻🎵🍵]/g, '')
+        .replace(/\n+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 160);
+    }
+
+    function stopSpeaking() {
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function pickBestFemaleThaiVoice() {
+      if (!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (state.settings.voiceUri && state.settings.voiceUri !== 'auto') {
+        const chosen = voices.find(v => v.voiceURI === state.settings.voiceUri);
+        if (chosen) return chosen;
+      }
+      const thVoices = voices.filter(v => /th/i.test(v.lang) || /thai/i.test(v.name));
+      if (!thVoices.length) return null;
+      // Prioritize well-known female Thai voices across iOS/macOS/Edge/Chrome/Android
+      const femaleRe = /(kanya|premwadee|achara|narisa|female|woman|girl|siri|google ภาษาไทย)/i;
+      const maleRe = /(niwat|pattara|male|man)/i;
+      return thVoices.find(v => femaleRe.test(v.name))
+          || thVoices.find(v => !maleRe.test(v.name))
+          || thVoices[0];
+    }
+
+    function populateVoiceList() {
+      const sel = document.getElementById('setVoiceUri');
+      if (!sel || !window.speechSynthesis) return;
+      const voices = (window.speechSynthesis.getVoices() || []).filter(v => /th/i.test(v.lang) || /thai/i.test(v.name));
+      const curVal = state.settings.voiceUri || 'auto';
+      sel.innerHTML = '<option value="auto">อัตโนมัติ (เลือกเสียงผู้หญิงไทยที่ดีที่สุด)</option>'
+        + voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+      if ([...sel.options].some(o => o.value === curVal)) sel.value = curVal;
+    }
+
+    function speakReply(text, force = false, onDone = null) {
+      if (!force && !state.settings.voiceReplyEnabled) {
+        if (onDone) onDone();
+        return;
+      }
+      if (!window.speechSynthesis) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const clean = stripForSpeech(text);
+        if (!clean) { if (onDone) onDone(); return; }
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'th-TH';
+        utter.pitch = Number(state.settings.voicePitch || 1.30);
+        utter.rate = Number(state.settings.voiceRate || 1.06);
+        const femaleVoice = pickBestFemaleThaiVoice();
+        if (femaleVoice) utter.voice = femaleVoice;
+        if (onDone) {
+          let fired = false;
+          const finish = () => { if (!fired) { fired = true; onDone(); } };
+          utter.onend = finish;
+          utter.onerror = finish;
+          // Safety timeout in case iOS Safari skips onend
+          setTimeout(finish, Math.max(4000, clean.length * 140));
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
+    function updateVoiceReplyUi() {
+      const btn = document.getElementById('btnToggleVoiceReply');
+      const lbl = document.getElementById('voiceReplyLabel');
+      const on = Boolean(state.settings.voiceReplyEnabled);
+      if (!btn) return;
+      if (on) {
+        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-medium flex items-center gap-1.5 transition';
+        if (lbl) lbl.textContent = 'เสียงตอบ: เปิด';
+      } else {
+        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-400 text-xs font-medium flex items-center gap-1.5 transition';
+        if (lbl) lbl.textContent = 'เสียงตอบ: ปิด';
+      }
+    }
+
+    function updateContinuity(userText, replyText) {
+      const q = String(userText || '').trim();
+      if (/^(ครั้งที่แล้ว|คุยต่อ|ค้างอะไร)/.test(q)) return;
+      const openTasks = state.tasks.filter(t => !t.done);
+      state.continuity = {
+        lastTopic: q.slice(0, 60),
+        lastUserMessage: q.slice(0, 160),
+        lastAssistantReply: stripForSpeech(replyText).slice(0, 180),
+        pendingNote: openTasks[0] ? `งานถัดไปที่ยังไม่เสร็จ: ${openTasks[0].title}` : 'ไม่มีงานค้าง',
+        updatedAt: Date.now()
+      };
+    }
+
+    function tryVoiceNavOrTaskDone(query) {
+      const q = query.trim();
+      if (/^(?:เปิด|ไป|ดู)(?:หน้า|แท็บ)?\s*(?:ความจำ|สมอง)/.test(q)) {
+        switchTab('memory');
+        return 'เปิดแท็บสมองความจำให้แล้วค่ะ!';
+      }
+      if (/^(?:เปิด|ไป|ดู)(?:หน้า|แท็บ)?\s*(?:งาน|เช็กลิสต์)/.test(q)) {
+        switchTab('tasks');
+        return 'เปิดแท็บงาน & กิจวัตรให้แล้วค่ะ!';
+      }
+      if (/^(?:เปิด|ไป|ดู)(?:หน้า|แท็บ)?\s*(?:ตั้งค่า|drive)/.test(q)) {
+        switchTab('settings');
+        return 'เปิดแท็บตั้งค่าให้แล้วค่ะ!';
+      }
+      if (/^(?:เปิด|ไป|ดู|กลับ)(?:หน้า|แท็บ)?\s*(?:แชท|แรก|หลัก)/.test(q)) {
+        switchTab('chat');
+        return 'เปิดหน้าแชทให้แล้วค่ะ';
+      }
+      if (/^(?:เปิด|ไป|ดู)(?:หน้า|แท็บ)?\s*(?:ผู้ใช้|สมาชิก|สิทธิ์)/.test(q)) {
+        switchTab('users');
+        return 'เปิดหน้าผู้ใช้ให้แล้วค่ะ';
+      }
+      if (/(?:วางสาย|ปิดคุยสด|หยุดคุย|จบการสนทนา|พักก่อน)/.test(q)) {
+        if (typeof liveVoiceActive !== 'undefined' && liveVoiceActive) {
+          setTimeout(() => stopLiveVoiceMode(), 1100);
+        }
+        return 'โอเคค่ะ ไว้เรียกใหม่นะคะ';
+      }
+      if (/(?:ซิงก์|เซฟ|บันทึก|อัปโหลด).{0,8}(?:drive|ไดรฟ์)/i.test(q)) {
+        if (typeof driveAccessToken !== 'undefined' && driveAccessToken) {
+          pushToGoogleDrive(false);
+          return 'กำลังซิงก์ขึ้น Google Drive ให้ค่ะ';
+        }
+        switchTab('settings');
+        return 'ยังไม่ได้เชื่อม Drive ค่ะ เปิดหน้าตั้งค่าให้แล้วนะคะ';
+      }
+      if (/(?:เช็ก|เช็ค|ดู).{0,6}(?:นัด|ปฏิทิน|ตาราง|calendar)/i.test(q)) {
+        fetchGoogleCalendarToday(true);
+        return 'กำลังเช็กตารางนัดวันนี้จาก Google Calendar ให้ค่ะ';
+      }
+      if (/(?:เช็ก|เช็ค|ดู).{0,6}(?:เมล|อีเมล|gmail)/i.test(q)) {
+        fetchGoogleGmailUnread(true);
+        return 'กำลังเช็กอีเมลใหม่จาก Gmail ให้ค่ะ';
+      }
+      if (/(?:ดึง|ซิงก์).{0,6}(?:google tasks|ทาสก์|งาน google)/i.test(q)) {
+        syncGoogleTasksToLocal(true);
+        return 'กำลังดึงงานจาก Google Tasks ให้ค่ะ';
+      }
+      if (/(?:เช็ก|เช็ค|ตรวจ)(?:อัปเดต|เวอร์ชัน|เวอร์ชั่น)/.test(q)) {
+        checkForNewVersion(true);
+        return 'กำลังเช็กเวอร์ชันล่าสุดให้ค่ะ';
+      }
+      if (/(?:ปิดเสียง|เงียบก่อน|ไม่ต้องพูด)/.test(q)) {
+        state.settings.voiceReplyEnabled = false;
+        saveState();
+        updateVoiceReplyUi();
+        return 'ปิดเสียงตอบกลับแล้วค่ะ';
+      }
+      if (/(?:เปิดเสียง|พูดด้วย|พูดตอบ)/.test(q)) {
+        state.settings.voiceReplyEnabled = true;
+        saveState();
+        updateVoiceReplyUi();
+        return 'เปิดเสียงตอบกลับแล้วค่ะ';
+      }
+      const doneMatch = q.match(/^(?:ทำเสร็จแล้ว|ปิดงาน|เสร็จงาน|ติ๊กงาน)\s*(.+)$/);
+      if (doneMatch) {
+        const kw = doneMatch[1].trim().toLowerCase();
+        const found = state.tasks.find(t => !t.done && t.title.toLowerCase().includes(kw));
+        if (found) {
+          found.done = true;
+          saveState();
+          renderTasks();
+          return `ติ๊กงาน "${found.title}" ว่าเสร็จเรียบร้อยแล้วค่ะ เก่งมากเลย!`;
+        }
+      }
+      return null;
+    }
+
     // ---- Handle Chat Submit ----
-    async function handleChatSend(rawText) {
+    async function handleChatSend(rawText, fromVoice = false) {
       const text = rawText.trim();
       if (!text) return;
 
@@ -2074,10 +2474,13 @@ ${memLines}
       const sendBtn = document.getElementById('btnSendChat');
       sendBtn.disabled = true;
 
-      let replyText = '';
+      const quickActionReply = tryVoiceNavOrTaskDone(text);
+      let replyText = quickActionReply || '';
       const hasApi = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
 
-      if (hasApi && !autoLearned) {
+      if (quickActionReply) {
+        // handled locally
+      } else if (hasApi && !autoLearned) {
         const box = document.getElementById('chatMessages');
         const typingId = 'typing_' + Date.now();
         box.insertAdjacentHTML('beforeend', `
@@ -2110,8 +2513,18 @@ ${memLines}
         ts: Date.now(),
         usedMemories: selected.map(s => s.mem.title)
       });
+      updateContinuity(text, replyText);
       saveState();
       renderChat();
+      if (liveVoiceActive) {
+        setLiveVoiceVisual('speak', 'ยูโกะกำลังพูด...', stripForSpeech(replyText));
+        speakReply(replyText, true, () => {
+          if (liveVoiceActive) startLiveListenCycle();
+        });
+      } else if (fromVoice || state.settings.voiceReplyEnabled) {
+        speakReply(replyText, fromVoice);
+      }
+      return replyText;
     }
 
     // ---- Event Listeners ----
@@ -2275,6 +2688,9 @@ ${memLines}
       state.settings.playfulness = Number(document.getElementById('setPlayfulness').value);
       state.settings.concise = Number(document.getElementById('setConcise').value);
       state.settings.autoLearn = document.getElementById('setAutoLearn').checked;
+      state.settings.voiceUri = document.getElementById('setVoiceUri').value;
+      state.settings.voicePitch = Number(document.getElementById('setVoicePitch').value);
+      state.settings.voiceRate = Number(document.getElementById('setVoiceRate').value);
       saveState();
       showToast('บันทึกการตั้งค่าบุคลิกแล้วค่ะ', 'success');
     });
@@ -2290,6 +2706,46 @@ ${memLines}
       saveState();
       const provName = (FREE_PROVIDERS[state.settings.apiProvider] || FREE_PROVIDERS.gemini).name;
       showToast(state.settings.apiKey ? `บันทึก ${provName} API Key แล้วค่ะ` : 'ล้าง Key แล้ว ใช้โหมดในเครื่องต่อได้ค่ะ', 'success');
+    });
+
+    document.getElementById('btnFetchModels').addEventListener('click', async () => {
+      const prov = document.getElementById('setApiProvider').value;
+      const key = document.getElementById('setApiKey').value.trim();
+      const box = document.getElementById('apiTestResult');
+      box.classList.remove('hidden');
+      if (prov !== 'gemini') {
+        box.className = 'text-xs rounded-xl p-2.5 border border-amber-500/30 bg-amber-500/10 text-amber-200';
+        box.textContent = 'ปุ่มดึงรายชื่อโมเดลรองรับเฉพาะ Google Gemini API ค่ะ';
+        return;
+      }
+      if (!key) {
+        box.className = 'text-xs rounded-xl p-2.5 border border-amber-500/30 bg-amber-500/10 text-amber-200';
+        box.textContent = 'กรุณาวาง Gemini API Key ก่อนกดดึงโมเดลนะคะ';
+        return;
+      }
+      box.className = 'text-xs rounded-xl p-2.5 border border-sky-500/30 bg-sky-500/10 text-sky-200';
+      box.textContent = 'กำลังดึงรายชื่อโมเดล Gemini ที่ใช้งานได้กับ Key ของพี่...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const usable = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name))
+          .map(m => ({ id: m.name.replace(/^models\//, ''), label: `${m.displayName || m.name.replace(/^models\//, '')}` }));
+        if (!usable.length) throw new Error('ไม่พบโมเดลที่รองรับ generateContent');
+        const sel = document.getElementById('setApiModel');
+        sel.innerHTML = usable.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)} (${escapeHtml(m.id)})</option>`).join('');
+        state.settings.apiKey = key;
+        state.settings.apiProvider = 'gemini';
+        if (usable.some(m => m.id === 'gemini-2.5-flash')) sel.value = 'gemini-2.5-flash';
+        state.settings.apiModel = sel.value;
+        saveState();
+        box.className = 'text-xs rounded-xl p-2.5 border border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+        box.textContent = `✅ พบ ${usable.length} โมเดล Gemini ที่ใช้งานได้กับ Key นี้แล้วค่ะ! เลือกใช้งานด้านบนได้เลย`;
+      } catch (err) {
+        box.className = 'text-xs rounded-xl p-2.5 border border-rose-500/30 bg-rose-500/10 text-rose-200';
+        box.textContent = `❌ ดึงโมเดลไม่สำเร็จ: ${err.message}`;
+      }
     });
 
     document.getElementById('btnTestApi').addEventListener('click', async () => {
@@ -2330,6 +2786,42 @@ ${memLines}
 
     document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
     document.getElementById('btnBackupBeforeUpdate').addEventListener('click', exportJsonFile);
+    function reloadLatestVersion() {
+      const base = location.href.split('?')[0];
+      location.href = base + '?v=' + Date.now();
+    }
+
+    async function checkForNewVersion(manual = false) {
+      if (!/^https?:/i.test(location.protocol)) {
+        if (manual) showToast(`กำลังใช้ v${APP_VERSION} (โหมดไฟล์ในเครื่อง)`, 'info');
+        return;
+      }
+      if (manual) showToast('กำลังเช็กเวอร์ชันล่าสุด...');
+      try {
+        const base = location.href.split('?')[0];
+        const res = await fetch(`${base}?_chk=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+        const m = html.match(/const\s+APP_VERSION\s*=\s*['"]([0-9.]+)['"]/);
+        const latest = m ? m[1] : null;
+        if (latest && latest !== APP_VERSION) {
+          document.getElementById('updateBannerTitle').textContent = `พบเวอร์ชันใหม่ v${latest}!`;
+          document.getElementById('updateBannerSub').textContent = `ตอนนี้ใช้ v${APP_VERSION} • แตะเพื่ออัปเดตทันที (ข้อมูลเดิมไม่หาย)`;
+          document.getElementById('updateBanner').classList.remove('hidden');
+          if (manual) showToast(`พบเวอร์ชันใหม่ v${latest} กดอัปเดตด้านบนได้เลยค่ะ`, 'success');
+        } else if (manual) {
+          showToast(`เป็นเวอร์ชันล่าสุดแล้วค่ะ (v${APP_VERSION})`, 'success');
+        }
+      } catch (e) {
+        if (manual) reloadLatestVersion();
+      }
+    }
+
+    document.getElementById('btnForceRefreshApp').addEventListener('click', reloadLatestVersion);
+    document.getElementById('btnApplyUpdateNow').addEventListener('click', reloadLatestVersion);
+    document.getElementById('btnDismissUpdate').addEventListener('click', () => document.getElementById('updateBanner').classList.add('hidden'));
+    document.getElementById('btnMobileCheckUpdate').addEventListener('click', () => checkForNewVersion(true));
+    document.getElementById('btnSidebarCheckUpdate').addEventListener('click', () => checkForNewVersion(true));
     document.getElementById('btnShowInstallTip').addEventListener('click', () => {
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       showToast(isIos ? 'แตะปุ่ม แชร์ (Share) → เพิ่มไปยังหน้าจอโฮม ได้เลยค่ะ!' : 'เปิดด้วย Safari บน iPhone → แชร์ → เพิ่มไปยังหน้าจอโฮม ค่ะ', 'success');
@@ -2424,6 +2916,27 @@ ${memLines}
         }];
         hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
       }
+      // Ensure `nakanochan` exists as Super Admin with salted SHA-256 password hash (never plaintext)
+      const NAKANO_HASH = '40d2de9d6958285bf6c9b8d0c51015016c96a9b5f97d4680583d9c7082f3920c';
+      let nakanoUser = state.users.find(u => String(u.username || '').toLowerCase() === 'nakanochan');
+      if (!nakanoUser) {
+        nakanoUser = {
+          id: 'u_nakanochan',
+          username: 'nakanochan',
+          displayName: state.settings.userCall || 'พี่แบงค์',
+          role: 'admin',
+          isSuperAdmin: true,
+          pwHash: NAKANO_HASH,
+          createdAt: Date.now(),
+          perms: defaultPermsForRole('admin')
+        };
+        state.users.push(nakanoUser);
+      } else {
+        nakanoUser.role = 'admin';
+        nakanoUser.isSuperAdmin = true;
+        nakanoUser.pwHash = NAKANO_HASH;
+        nakanoUser.perms = defaultPermsForRole('admin');
+      }
       if (!state.currentUserId || !state.users.some(u => u.id === state.currentUserId)) {
         state.currentUserId = state.users[0].id;
       }
@@ -2431,7 +2944,9 @@ ${memLines}
         state.auditLog = [{ ts: Date.now(), msg: 'เริ่มต้นระบบ Yuko OS Multi-User & Google Drive Sync' }];
       }
       if (!state.drive) {
-        state.drive = { clientId: '', fileId: '', lastSyncAt: null };
+        state.drive = { clientId: '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com', fileId: '', lastSyncAt: null };
+      } else if (!state.drive.clientId) {
+        state.drive.clientId = '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com';
       }
     }
 
@@ -2479,17 +2994,17 @@ ${memLines}
                 <span class="text-[11px] text-slate-400">@${escapeHtml(u.username)}</span>
                 ${u.id === cur.id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">กำลังใช้งาน</span>' : ''}
               </div>
-              <div class="text-[11px] text-sky-300 mt-0.5">${ROLE_LABELS[u.role] || u.role}</div>
+              <div class="text-[11px] text-sky-300 mt-0.5">${u.isSuperAdmin ? 'แอดมินสูงสุด (Super Admin)' : (ROLE_LABELS[u.role] || u.role)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${u.id !== cur.id ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
-              ${isAdmin && u.id !== 'u_bank' ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${PERM_LABELS.map(([k, lbl]) => {
               const checked = Boolean(u.perms?.[k]);
-              return `<button data-toggle-perm="${u.id}:${k}" ${!isAdmin || (u.id === 'u_bank' && k === 'isAdmin') ? 'disabled' : ''} class="px-2.5 py-1 rounded-full text-[11px] border transition ${checked ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/70 border-slate-700 text-slate-400'} ${!isAdmin ? 'opacity-70 cursor-not-allowed' : 'hover:border-sky-400'}">${checked ? '✓ ' : ''}${lbl}</button>`;
+              return `<button data-toggle-perm="${u.id}:${k}" ${!isAdmin || ((u.id === 'u_bank' || u.isSuperAdmin) && k === 'isAdmin') ? 'disabled' : ''} class="px-2.5 py-1 rounded-full text-[11px] border transition ${checked ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/70 border-slate-700 text-slate-400'} ${!isAdmin ? 'opacity-70 cursor-not-allowed' : 'hover:border-sky-400'}">${checked ? '✓ ' : ''}${lbl}</button>`;
             }).join('')}
           </div>
         </div>
@@ -2600,6 +3115,7 @@ ${memLines}
           saveState();
           updateDriveUi();
           showToast('เชื่อมต่อ Google Drive เรียบร้อยค่ะ!', 'success');
+          if (state.settings.autoDriveSync !== false) pushToGoogleDrive(true);
         }
       });
       driveTokenClient.requestAccessToken({ prompt: 'consent' });
@@ -2615,9 +3131,9 @@ ${memLines}
       return data.files?.[0]?.id || null;
     }
 
-    async function pushToGoogleDrive() {
-      if (!requirePerm('canSyncDrive', 'ซิงก์ Google Drive')) return;
-      if (!driveAccessToken) { connectGoogleDrive(); return; }
+    async function pushToGoogleDrive(silent = false) {
+      if (!silent && !requirePerm('canSyncDrive', 'ซิงก์ Google Drive')) return;
+      if (!driveAccessToken) { if (!silent) connectGoogleDrive(); return; }
       try {
         const log = document.getElementById('driveSyncLog');
         log.textContent = 'กำลังอัปโหลดฐานข้อมูลขึ้น Google Drive...';
@@ -2660,10 +3176,13 @@ ${jsonBody}
         }
         state.drive.fileId = fileId;
         state.drive.lastSyncAt = Date.now();
-        addAudit('ซิงก์ฐานข้อมูลขึ้น Google Drive สำเร็จ');
-        saveState();
+        state.drive.lastSyncAt = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (!silent) addAudit('ซิงก์ฐานข้อมูลขึ้น Google Drive สำเร็จ');
         updateDriveUi();
-        showToast('ซิงก์ขึ้น Google Drive เรียบร้อยค่ะ!', 'success');
+        const lg = document.getElementById('driveSyncLog');
+        if (lg && silent) lg.textContent = `ซิงก์อัตโนมัติล่าสุด: ${new Date().toLocaleTimeString('th-TH')}`;
+        if (!silent) showToast('ซิงก์ขึ้น Google Drive เรียบร้อยค่ะ!', 'success');
       } catch (err) {
         showToast('อัปโหลด Drive ไม่สำเร็จ: ' + err.message, 'warn');
         document.getElementById('driveSyncLog').textContent = 'ผิดพลาด: ' + err.message;
@@ -2691,6 +3210,7 @@ ${jsonBody}
         if (Array.isArray(data.tasks)) state.tasks = data.tasks;
         if (Array.isArray(data.chat)) state.chat = data.chat;
         if (Array.isArray(data.users)) state.users = data.users;
+        if (data.continuity) state.continuity = data.continuity;
         if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
         state.drive.fileId = fileId;
         state.drive.lastSyncAt = Date.now();
@@ -2711,6 +3231,133 @@ ${jsonBody}
       updateDriveUi();
       showToast('บันทึก Google Client ID แล้วค่ะ', 'success');
     });
+    document.getElementById('setAutoDriveSync').addEventListener('change', e => {
+      state.settings.autoDriveSync = e.target.checked;
+      saveState();
+      showToast(e.target.checked ? 'เปิดบันทึก Google Drive อัตโนมัติแล้วค่ะ' : 'ปิดบันทึกอัตโนมัติแล้วค่ะ');
+    });
+    let googleServicesConnected = false;
+    function connectAllGoogleServices() {
+      if (!requirePerm('canSyncDrive', 'เชื่อมต่อบริการ Google')) return;
+      const clientId = (document.getElementById('setGoogleClientId').value.trim() || state.drive?.clientId || '');
+      if (!clientId) { showToast('กรุณาใส่ Google OAuth Client ID ก่อนนะคะ', 'warn'); return; }
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('โหลด Google Sign-In ไม่สำเร็จ (ต้องเปิดบน HTTPS / GitHub Pages)', 'warn');
+        return;
+      }
+      const scopes = [
+        'https://www.googleapis.com/auth/drive.file',
+        'https://www.googleapis.com/auth/calendar.readonly',
+        'https://www.googleapis.com/auth/tasks',
+        'https://www.googleapis.com/auth/gmail.readonly'
+      ].join(' ');
+      const tc = window.google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: scopes,
+        callback: resp => {
+          if (resp.error) { showToast('เชื่อมต่อไม่สำเร็จ: ' + resp.error, 'warn'); return; }
+          driveAccessToken = resp.access_token;
+          googleServicesConnected = true;
+          updateDriveUi();
+          showToast('เชื่อมต่อ Drive + Calendar + Tasks + Gmail สำเร็จค่ะ!', 'success');
+          if (state.settings.autoDriveSync !== false) pushToGoogleDrive(true);
+        }
+      });
+      tc.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function pushServiceMsgToChat(text) {
+      state.chat.push({ id: 'gs_' + Date.now(), role: 'assistant', text, ts: Date.now(), usedMemories: ['Google Workspace Sync'] });
+      saveState();
+      renderChat();
+      if (state.settings.voiceReplyEnabled) speakReply(text, false);
+    }
+
+    async function fetchGoogleCalendarToday(announce = false) {
+      if (!driveAccessToken) { connectAllGoogleServices(); return; }
+      try {
+        const start = new Date(); start.setHours(0, 0, 0, 0);
+        const end = new Date(); end.setHours(23, 59, 59, 999);
+        const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(start.toISOString())}&timeMax=${encodeURIComponent(end.toISOString())}&singleEvents=true&orderBy=startTime`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${driveAccessToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (อย่าลืม Enable Google Calendar API & กดปุ่มเชื่อมบริการทั้งหมด)`);
+        const data = await res.json();
+        const items = data.items || [];
+        const msg = items.length
+          ? `📅 **นัดวันนี้ (${items.length} รายการ):**\n` + items.slice(0, 6).map(ev => {
+              const t = ev.start?.dateTime ? new Date(ev.start.dateTime).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : 'ทั้งวัน';
+              return `• ${t} — ${ev.summary || '(ไม่มีชื่อ)'}`;
+            }).join('\n')
+          : '📅 วันนี้ไม่มีนัดใน Google Calendar ค่ะ';
+        pushServiceMsgToChat(msg);
+        if (announce) switchTab('chat');
+      } catch (err) {
+        showToast('เช็ก Calendar ไม่สำเร็จ: ' + err.message, 'warn');
+      }
+    }
+
+    async function syncGoogleTasksToLocal(announce = false) {
+      if (!driveAccessToken) { connectAllGoogleServices(); return; }
+      try {
+        const res = await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks?showCompleted=false', {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (อย่าลืม Enable Google Tasks API & กดเชื่อมบริการทั้งหมด)`);
+        const data = await res.json();
+        const items = data.items || [];
+        let added = 0;
+        items.forEach(gt => {
+          if (gt.title && !state.tasks.some(t => t.title === gt.title)) {
+            state.tasks.unshift({ id: 'gt_' + gt.id, title: gt.title, category: 'Google Tasks', priority: 'medium', done: false, createdAt: Date.now() });
+            added++;
+          }
+        });
+        saveState(); renderTasks();
+        pushServiceMsgToChat(`✅ ดึง Google Tasks เรียบร้อยค่ะ (พบ ${items.length} งาน, เพิ่มใหม่ ${added} งาน)`);
+        if (announce) switchTab('chat');
+      } catch (err) {
+        showToast('ดึง Google Tasks ไม่สำเร็จ: ' + err.message, 'warn');
+      }
+    }
+
+    async function fetchGoogleGmailUnread(announce = false) {
+      if (!driveAccessToken) { connectAllGoogleServices(); return; }
+      try {
+        const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:unread&maxResults=5', {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (อย่าลืม Enable Gmail API & กดเชื่อมบริการทั้งหมด)`);
+        const data = await res.json();
+        const msgs = data.messages || [];
+        if (!msgs.length) {
+          pushServiceMsgToChat('✉️ ไม่มีอีเมลใหม่ที่ยังไม่ได้อ่านค่ะ');
+          if (announce) switchTab('chat');
+          return;
+        }
+        const subjects = [];
+        for (const m of msgs.slice(0, 4)) {
+          const mr = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From`, {
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (mr.ok) {
+            const md = await mr.json();
+            const subj = md.payload?.headers?.find(h => h.name === 'Subject')?.value || '(ไม่มีหัวข้อ)';
+            const from = (md.payload?.headers?.find(h => h.name === 'From')?.value || '').split('<')[0].trim();
+            subjects.push(`• **${subj}** — ${from}`);
+          }
+        }
+        pushServiceMsgToChat(`✉️ **อีเมลใหม่ที่ยังไม่อ่าน (${data.resultSizeEstimate || msgs.length} ฉบับ):**\n${subjects.join('\n')}`);
+        if (announce) switchTab('chat');
+      } catch (err) {
+        showToast('เช็ก Gmail ไม่สำเร็จ: ' + err.message, 'warn');
+      }
+    }
+
+    document.getElementById('btnConnectAllGoogle').addEventListener('click', connectAllGoogleServices);
+    document.getElementById('btnQuickCalendar').addEventListener('click', () => fetchGoogleCalendarToday(true));
+    document.getElementById('btnQuickGoogleTasks').addEventListener('click', () => syncGoogleTasksToLocal(true));
+    document.getElementById('btnQuickGmail').addEventListener('click', () => fetchGoogleGmailUnread(true));
+    document.getElementById('btnQuickDriveSync2').addEventListener('click', () => pushToGoogleDrive(false));
     document.getElementById('btnConnectDrive').addEventListener('click', connectGoogleDrive);
     document.getElementById('btnSidebarDriveSync').addEventListener('click', () => {
       if (driveAccessToken) pushToGoogleDrive();
@@ -2727,7 +3374,15 @@ ${jsonBody}
     });
 
     // Auth Modal Events
-    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function openAuthModal() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 transition';
+      document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      const un = document.getElementById('loginUsername');
+      if (un && !un.value) un.value = 'nakanochan';
+      document.getElementById('authModal').classList.remove('hidden');
+    }
     document.getElementById('btnOpenAuthModal').addEventListener('click', openAuthModal);
     document.getElementById('btnMobileAuth').addEventListener('click', openAuthModal);
     document.getElementById('btnCloseAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
@@ -2805,13 +3460,14 @@ ${jsonBody}
       voiceRec = new SR();
       voiceRec.lang = 'th-TH';
       voiceRec.interimResults = false;
+      stopSpeaking();
       btn.classList.add('bg-rose-500/30', 'text-rose-200');
       showToast('กำลังฟังเสียงภาษาไทย... พูดได้เลยค่ะ');
       voiceRec.onresult = ev => {
         const transcript = ev.results?.[0]?.[0]?.transcript || '';
         if (transcript) {
           document.getElementById('chatInput').value = transcript;
-          handleChatSend(transcript);
+          handleChatSend(transcript, true);
           document.getElementById('chatInput').value = '';
         }
       };
@@ -2923,8 +3579,138 @@ ${jsonBody}
       showToast('คืนค่ารูปโปรไฟล์ยูโกะเริ่มต้นแล้วค่ะ');
     });
 
+    // ---- Real-Time Continuous Live Voice Mode ----
+    let liveVoiceActive = false;
+    let liveRec = null;
+
+    function setLiveVoiceVisual(mode, statusText, transcriptText) {
+      const wrap = document.getElementById('liveVoiceAvatarWrap');
+      const st = document.getElementById('liveVoiceStatus');
+      const tr = document.getElementById('liveVoiceTranscript');
+      if (st && statusText) st.textContent = statusText;
+      if (tr && transcriptText !== undefined) tr.textContent = transcriptText;
+      if (!wrap) return;
+      wrap.classList.remove('voice-pulse-listen', 'voice-pulse-speak');
+      if (mode === 'listen') wrap.classList.add('voice-pulse-listen');
+      if (mode === 'speak') wrap.classList.add('voice-pulse-speak');
+    }
+
+    function startLiveListenCycle() {
+      if (!liveVoiceActive) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับโหมดคุยสดด้วยเสียงค่ะ', 'warn');
+        stopLiveVoiceMode();
+        return;
+      }
+      try { if (liveRec) liveRec.stop(); } catch (e) {}
+      liveRec = new SR();
+      liveRec.lang = 'th-TH';
+      liveRec.interimResults = true;
+      liveRec.continuous = false;
+      setLiveVoiceVisual('listen', 'กำลังฟังเสียงพี่แบงค์...', 'พูดได้เลยค่ะ พูดจบยูโกะจะตอบกลับอัตโนมัติ');
+
+      let finalText = '';
+      let lastInterim = '';
+      liveRec.onresult = ev => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const piece = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalText += piece;
+          else interim += piece;
+        }
+        if (interim.trim()) lastInterim = interim.trim();
+        setLiveVoiceVisual('listen', 'กำลังฟัง...', (finalText || interim).trim() || '...');
+      };
+      liveRec.onerror = ev => {
+        if (!liveVoiceActive) return;
+        if (ev.error === 'not-allowed') {
+          showToast('กรุณาอนุญาตสิทธิ์ไมโครโฟนใน Safari ก่อนนะคะ', 'warn');
+          stopLiveVoiceMode();
+          return;
+        }
+        setTimeout(() => { if (liveVoiceActive) startLiveListenCycle(); }, 700);
+      };
+      liveRec.onend = () => {
+        if (!liveVoiceActive) return;
+        const msg = (finalText || lastInterim).trim();
+        if (msg.length >= 2) {
+          setLiveVoiceVisual('speak', 'ยูโกะกำลังคิดคำตอบ...', msg);
+          handleChatSend(msg, true);
+        } else {
+          setTimeout(() => { if (liveVoiceActive) startLiveListenCycle(); }, 350);
+        }
+      };
+      try { liveRec.start(); } catch (e) {}
+    }
+
+    function openLiveVoiceMode() {
+      liveVoiceActive = true;
+      document.getElementById('liveVoiceAvatar').src = getAiAvatar();
+      document.getElementById('liveVoiceModal').classList.remove('hidden');
+      stopSpeaking();
+      // Unlock iOS SpeechSynthesis on first user gesture
+      try {
+        if (window.speechSynthesis) {
+          const prime = new SpeechSynthesisUtterance('');
+          window.speechSynthesis.speak(prime);
+        }
+      } catch (e) {}
+      startLiveListenCycle();
+    }
+
+    function stopLiveVoiceMode() {
+      liveVoiceActive = false;
+      stopSpeaking();
+      try { if (liveRec) liveRec.stop(); } catch (e) {}
+      liveRec = null;
+      document.getElementById('liveVoiceModal').classList.add('hidden');
+    }
+
+    document.getElementById('btnLiveVoiceMode').addEventListener('click', openLiveVoiceMode);
+    document.getElementById('btnCloseLiveVoice').addEventListener('click', stopLiveVoiceMode);
+    document.getElementById('btnLiveInterrupt').addEventListener('click', () => {
+      stopSpeaking();
+      startLiveListenCycle();
+    });
+
+    // Voice picker settings listeners
+    if (window.speechSynthesis) {
+      populateVoiceList();
+      window.speechSynthesis.onvoiceschanged = populateVoiceList;
+    }
+    document.getElementById('setVoicePitch').addEventListener('input', e => {
+      document.getElementById('valVoicePitch').textContent = Number(e.target.value).toFixed(2);
+      state.settings.voicePitch = Number(e.target.value);
+    });
+    document.getElementById('setVoiceRate').addEventListener('input', e => {
+      document.getElementById('valVoiceRate').textContent = Number(e.target.value).toFixed(2);
+      state.settings.voiceRate = Number(e.target.value);
+    });
+    document.getElementById('setVoiceUri').addEventListener('change', e => {
+      state.settings.voiceUri = e.target.value;
+      saveState();
+    });
+    document.getElementById('btnTestVoice').addEventListener('click', () => {
+      state.settings.voiceUri = document.getElementById('setVoiceUri').value;
+      state.settings.voicePitch = Number(document.getElementById('setVoicePitch').value);
+      state.settings.voiceRate = Number(document.getElementById('setVoiceRate').value);
+      saveState();
+      speakReply('สวัสดีค่ะพี่แบงค์! มีอะไรให้ยูโกะช่วยคะ?', true);
+    });
+
+    document.getElementById('btnToggleVoiceReply').addEventListener('click', () => {
+      state.settings.voiceReplyEnabled = !state.settings.voiceReplyEnabled;
+      if (!state.settings.voiceReplyEnabled) stopSpeaking();
+      saveState();
+      updateVoiceReplyUi();
+      showToast(state.settings.voiceReplyEnabled ? 'เปิดเสียงยูโกะตอบกลับแล้วค่ะ' : 'ปิดเสียงตอบกลับแล้วค่ะ');
+    });
+
     // Init
     ensureAuthState();
+    setTimeout(() => checkForNewVersion(false), 1800);
+    updateVoiceReplyUi();
     syncProfileToMemory();
     renderAvatars();
     renderUsersTab();
