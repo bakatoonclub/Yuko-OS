@@ -180,7 +180,7 @@
 </head>
 <body class="overflow-x-hidden">
   <!-- Auto Update Notification Banner -->
-  <div id="updateBanner" style="top: max(0.65rem, calc(env(safe-area-inset-top) + 6px));" class="hidden fixed inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
+  <div id="updateBanner" style="bottom: calc(74px + env(safe-area-inset-bottom));" class="hidden fixed inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
     <div class="min-w-0 text-xs">
       <div class="font-bold text-emerald-300" id="updateBannerTitle">พบเวอร์ชันใหม่!</div>
       <div class="text-[11px] text-slate-300 truncate" id="updateBannerSub">แตะเพื่ออัปเดตทันที (ข้อมูลเดิมไม่หาย)</div>
@@ -203,11 +203,15 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.3</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.6.0</button></div>
         </div>
       </div>
 
       <nav class="space-y-1.5 flex-1">
+        <button data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+          <span>Home</span>
+        </button>
         <button data-tab="chat" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="message-square-heart" class="w-4 h-4 shrink-0"></i>
           <span>แชทกับยูโกะ</span>
@@ -262,7 +266,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.1.3</button></div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.6.0</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -279,6 +283,122 @@
 
     <!-- Main Content -->
     <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+      <!-- TAB: HOME HUB -->
+      <section id="tab-home" class="tab-panel hidden max-w-5xl w-full mx-auto p-4 safe-x sm:p-6 pb-24 lg:pb-10 space-y-4">
+        <!-- Welcome Hero -->
+        <div class="glass-accent rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="homeHeroAvatar" src="" alt="Yuko" class="w-14 h-14 rounded-2xl object-cover glow-ring shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs text-sky-300 font-medium" id="homeDateText">กำลังโหลดวันที่...</div>
+              <h2 class="text-lg sm:text-xl font-bold text-white truncate" id="homeGreetingText">สวัสดีค่ะพี่แบงค์</h2>
+              <div class="text-[11px] text-slate-300 truncate" id="homeLastTopicText">แตะฟีเจอร์ด้านล่างเพื่อเริ่มใช้งานได้เลย</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xl sm:text-2xl font-bold font-mono text-white" id="homeClockText">--:--</div>
+            <div class="text-[10px] text-emerald-300 font-mono">v2.6.0</div>
+          </div>
+        </div>
+
+        <!-- Live Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button data-tab="memory" class="glass rounded-2xl p-3.5 text-left hover:border-sky-400/40 transition">
+            <div class="text-[11px] text-slate-400">ความจำ</div>
+            <div class="text-xl font-bold text-sky-300 mt-0.5" id="homeStatMem">0</div>
+          </button>
+          <button data-tab="tasks" class="glass rounded-2xl p-3.5 text-left hover:border-violet-400/40 transition">
+            <div class="text-[11px] text-slate-400">งานค้าง</div>
+            <div class="text-xl font-bold text-violet-300 mt-0.5" id="homeStatTasks">0</div>
+          </button>
+          <button data-tab="users" class="glass rounded-2xl p-3.5 text-left hover:border-emerald-400/40 transition">
+            <div class="text-[11px] text-slate-400">สมาชิก</div>
+            <div class="text-xl font-bold text-emerald-300 mt-0.5" id="homeStatUsers">1</div>
+          </button>
+          <button id="btnHomeStatDriveAuth" class="glass rounded-2xl p-3.5 text-left hover:border-amber-400/40 transition">
+            <div class="text-[11px] text-slate-400">Google Drive</div>
+            <div class="text-sm font-bold text-amber-300 mt-1 truncate" id="homeStatDrive">ออฟไลน์</div>
+          </button>
+        </div>
+
+        <!-- 1-Tap Quick Connect Center (Google Drive Permission + Gemini API) -->
+        <div class="glass-accent rounded-2xl p-3.5 space-y-2.5 border border-sky-400/35">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+              <i data-lucide="plug-zap" class="w-4 h-4"></i>
+              เชื่อมต่อระบบ &amp; ขอสิทธิ์ด่วน
+            </span>
+            <span id="homeConnectSummary" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">แตะเพื่อตั้งค่า</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btnHomeQuickDriveAuth" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="hard-drive" class="w-4 h-4 text-sky-300 shrink-0"></i>
+              <span>ขอสิทธิ์ Google Drive / Workspace</span>
+            </button>
+            <button id="btnHomeQuickGemini" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="key-round" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+              <span>ไปหน้าขอ Gemini API Key</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Working Feature Launcher -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider px-1">ฟีเจอร์ใช้งานจริง</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button data-home-act="live" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-pink-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center"><i data-lucide="mic" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">คุยสดเรียลไทม์</div>
+              <div class="text-[11px] text-slate-400">เสียงผู้หญิงไทยโต้ตอบ</div>
+            </button>
+            <button data-home-act="briefing" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-emerald-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><i data-lucide="sun" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">สรุปประจำวัน</div>
+              <div class="text-[11px] text-slate-400">งานค้าง &amp; ความจำวันนี้</div>
+            </button>
+            <button data-home-act="continue" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-violet-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">คุยต่อครั้งที่แล้ว</div>
+              <div class="text-[11px] text-slate-400">จำหัวข้อที่ค้างไว้</div>
+            </button>
+            <button data-home-act="find" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-sky-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center"><i data-lucide="search" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">ช่วยจำ / ช่วยหา</div>
+              <div class="text-[11px] text-slate-400">ค้นข้ามแชท งาน ความจำ</div>
+            </button>
+            <button data-home-act="calendar" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-amber-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center"><i data-lucide="calendar" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">นัดวันนี้</div>
+              <div class="text-[11px] text-slate-400">Google Calendar</div>
+            </button>
+            <button data-home-act="gmail" class="glass rounded-2xl p-4 text-left space-y-1.5 hover:border-rose-400/45 transition">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center"><i data-lucide="mail" class="w-4 h-4"></i></div>
+              <div class="text-sm font-bold text-white">เช็กอีเมลใหม่</div>
+              <div class="text-[11px] text-slate-400">Gmail Unread</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modular Slots for Future Features -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">พื้นที่สำหรับฟีเจอร์ใหม่ (เพิ่มต่อได้)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-3.5 text-slate-400">
+              <div class="font-semibold text-slate-300">🎵 สตูดิโอแปลเพลงคัฟเวอร์</div>
+              <div class="text-[11px] mt-0.5">พื้นที่วางฟีเจอร์แยกท่อน/พยางค์/สัมผัส</div>
+            </div>
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-3.5 text-slate-400">
+              <div class="font-semibold text-slate-300">🎬 ตัวช่วยงานลูกค้า &amp; แคปชัน</div>
+              <div class="text-[11px] mt-0.5">พื้นที่วางเทมเพลต AVE / ซุปเปอร์เจี๋ยง</div>
+            </div>
+            <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-3.5 text-slate-400">
+              <div class="font-semibold text-slate-300">🍜 แดชบอร์ดร้านอร่อยกี่โมง</div>
+              <div class="text-[11px] mt-0.5">พื้นที่วางสรุปยอด/เมนู/โปรโมชัน</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: CHAT -->
       <section id="tab-chat" class="tab-panel flex-1 flex flex-col max-w-5xl w-full mx-auto pt-2.5 pb-2 safe-x sm:p-5 app-chat-height">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 shrink-0">
@@ -290,7 +410,7 @@
             <p class="hidden sm:block text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
-            <button id="btnLiveVoiceMode" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500/25 to-violet-500/25 hover:from-pink-500/35 hover:to-violet-500/35 border border-pink-400/40 text-pink-200 text-xs font-semibold flex items-center gap-1.5 transition" title="เปิดโหมดคุยสดเรียลไทม์">
+            <button id="btnLiveVoiceMode" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500/25 to-violet-500/25 hover:from-pink-500/35 hover:to-violet-500/35 border border-pink-400/40 text-pink-200 text-xs font-semibold items-center gap-1.5 transition" title="เปิดโหมดคุยสดเรียลไทม์">
               <i data-lucide="radio" class="w-3.5 h-3.5"></i>
               <span>คุยสด</span>
             </button>
@@ -369,7 +489,7 @@
               <i data-lucide="brain" class="w-5 h-5 text-sky-400"></i>
               สมองความจำ (Memory Brain)
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">ทุกสิ่งที่ยูโกะรู้จักพี่แบงค์ เก็บเป็นหมวดหมู่ ปรับแก้ได้ และถูกดึงไปใช้ตอนตอบแชทอัตโนมัติ</p>
+            <p class="text-xs text-slate-400 mt-0.5">พื้นที่ความจำส่วนตัวแยกตามบัญชีผู้ใช้ ไม่ปนกับคนอื่น • <span id="memoryOwnerBadge" class="text-emerald-300 font-medium">@bank</span></p>
           </div>
           <div class="flex items-center gap-2">
             <button id="btnPreviewPrompt" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
@@ -460,6 +580,10 @@
             <p class="text-xs text-slate-400 mt-0.5">แยกพื้นที่ความจำ/งาน/แชทตามบัญชีผู้ใช้ พร้อมกำหนดสิทธิ์ได้ว่าแต่ละคนทำอะไรได้บ้าง</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="btnOpenInviteModal" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              เพิ่มเพื่อน / เชิญ
+            </button>
             <button id="btnOpenAuthModal" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
               <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
               สลับบัญชี / สมัครสมาชิก
@@ -492,6 +616,16 @@
         <div class="space-y-2.5">
           <h3 class="text-sm font-bold text-white">รายชื่อสมาชิกและการกำหนดสิทธิ์</h3>
           <div id="userManagementList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Pending Friend Invites -->
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="mail-check" class="w-4 h-4 text-sky-400"></i>
+            คำเชิญเพื่อนที่รอสมัคร &amp; ยืนยันอีเมล
+          </h3>
+          <div id="inviteList" class="space-y-2 text-xs"></div>
+          <p class="text-[10px] text-slate-400">หมายเหตุ: ระบบส่งลิงก์เชิญผ่านปุ่มแชร์/อีเมล (mailto) ของเครื่อง และหากต้องการให้เพื่อนซิงก์ Google Drive ของตัวเอง ให้เพิ่มอีเมลเพื่อนใน <strong>Google Cloud → Test users</strong> (เพิ่มฟรีได้สูงสุด 100 คน)</p>
         </div>
 
         <!-- Activity Log -->
@@ -712,7 +846,7 @@
         </div>
 
         <!-- Free AI API Integration -->
-        <div class="glass-accent rounded-2xl p-5 space-y-3">
+        <div id="geminiApiCard" class="glass-accent rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-semibold text-sm text-emerald-300 flex items-center gap-2">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -816,7 +950,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.1.3</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.6.0</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -873,8 +1007,19 @@
       </section>
     </main>
 
+    <!-- Floating Scroll-Aware Live Voice Mic Button (FAB) -->
+    <button id="floatingLiveMicBtn" type="button" title="คุยสดเรียลไทม์กับยูโกะ"
+      style="bottom: calc(146px + env(safe-area-inset-bottom));"
+      class="fixed left-1/2 -translate-x-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-sky-500 via-violet-500 to-pink-500 text-white shadow-2xl flex items-center justify-center border border-white/25 transition-all duration-300 active:scale-95 hover:scale-105 lg:left-auto lg:translate-x-0 lg:!bottom-24 lg:right-8">
+      <i data-lucide="mic" class="w-6 h-6"></i>
+    </button>
+
     <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-2 pt-1.5 safe-bottom grid grid-cols-5 gap-1">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-1.5 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5">
+      <button data-tab="home" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span>Home</span>
+      </button>
       <button data-tab="chat" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl border border-transparent text-[10px] text-slate-300">
         <i data-lucide="message-square-heart" class="w-4 h-4"></i>
         <span>แชท</span>
@@ -1070,6 +1215,8 @@
       </form>
       <form id="registerForm" class="hidden space-y-3">
         <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <input id="regEmail" required type="email" placeholder="อีเมล (สำหรับยืนยันตัวตน เช่น friend@gmail.com)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัสยืนยันจากคำเชิญ 6 หลัก (ถ้ามี)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono" />
         <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <select id="regRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
@@ -1122,13 +1269,45 @@
             <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
             ประวัติการอัปเดต (Release Notes)
           </h3>
-          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.1.3</span></p>
+          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.6.0</span></p>
         </div>
         <button id="btnCloseChangelog" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div id="changelogList" class="flex-1 min-h-0 overflow-y-auto ios-scroll scrollbar-thin space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Invite Friend -->
+  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-accent rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 safe-bottom space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4 text-sky-400"></i>
+          เพิ่มเพื่อน &amp; สร้างลิงก์ยืนยันอีเมล
+        </h3>
+        <button id="btnCloseInviteModal" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="inviteForm" class="space-y-3">
+        <input id="invName" required type="text" placeholder="ชื่อเพื่อน (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <input id="invEmail" required type="email" placeholder="อีเมลเพื่อน (เช่น new@gmail.com)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <select id="invRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
+          <option value="member">สมาชิกทั่วไป (Member)</option>
+          <option value="guest">ผู้เยี่ยมชม / ดูอย่างเดียว (Guest)</option>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">สร้างรหัสยืนยัน &amp; ลิงก์เชิญ</button>
+      </form>
+      <div id="inviteResultBox" class="hidden rounded-xl bg-slate-900/85 border border-emerald-400/35 p-3 space-y-2 text-xs">
+        <div class="text-emerald-300 font-semibold">สร้างคำเชิญสำเร็จแล้ว!</div>
+        <div>รหัสยืนยันอีเมล 6 หลัก: <code id="invCodeOut" class="text-sky-300 font-bold text-sm"></code></div>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" id="btnCopyInviteLink" class="flex-1 py-2 px-3 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-200 font-medium">คัดลอกลิงก์เชิญ</button>
+          <a id="btnSendInviteMail" href="#" class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-medium text-center">ส่งทางอีเมล</a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1148,8 +1327,14 @@
   <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = '2.1.3';
+    const APP_VERSION = '2.6.0';
     const APP_CHANGELOG = [
+      { v: '2.6.0', date: '2026-12-18', items: ['แยกพื้นที่ความจำ งาน แชท และโปรไฟล์ของแต่ละ User ออกจากกันชัดเจน (userSpaces)', 'สมาชิกใหม่เริ่มจากพื้นที่ว่างส่วนตัว ไม่เห็นข้อมูลของคนอื่น', 'เพิ่มป้ายยืนยันพื้นที่ส่วนตัวในหน้าสมองความจำ'] },
+      { v: '2.5.0', date: '2026-12-18', items: ['เพิ่มระบบเชิญเพื่อน (+ เพิ่มเพื่อน) พร้อมรหัสและลิงก์ยืนยันอีเมล', 'รองรับเปิดลิงก์เชิญเพื่อกรอกอีเมลและยืนยันตัวตนอัตโนมัติตอนสมัครสมาชิก', 'เพิ่มปุ่มคัดลอกลิงก์เชิญ / ส่งทางอีเมล (mailto) และสถานะยืนยันอีเมลในหน้ารายชื่อผู้ใช้'] },
+      { v: '2.4.0', date: '2026-12-18', items: ['เพิ่มศูนย์เชื่อมต่อด่วนบนหน้า Home (กดขอสิทธิ์ Google Drive / เปิดหน้าขอ Gemini API ได้ในแตะเดียว)', 'แตะการ์ด Google Drive บน Home เพื่อเด้งหน้าต่างขอสิทธิ์ OAuth ทันที'] },
+      { v: '2.3.0', date: '2026-12-18', items: ['เพิ่มเมนู Home ด้านล่างซ้ายสุด พร้อมหน้าศูนย์รวมฟีเจอร์ (Home Hub)', 'รวมปุ่มลัดใช้งานจริง + สถิติสด + ช่องว่างสำหรับใส่ฟีเจอร์ใหม่ในอนาคต'] },
+      { v: '2.2.1', date: '2026-12-18', items: ['ย้ายปุ่มไมค์คุยสดมาไว้ตรงกลางและยกสูงเหนือช่องพิมพ์ ไม่ทับปุ่มส่ง'] },
+      { v: '2.2.0', date: '2026-12-18', items: ['อัปเกรดระบบเรียนรู้และจดจำอัตโนมัติจากแชททุกข้อความ (กันซ้ำ)', 'ย้ายแถบแจ้งเตือนอัปเดตไปด้านล่างเหนือเมนู ไม่ล้นไม่ติด Dynamic Island', 'เพิ่มปุ่มไมค์คุยสดแบบลอย (FAB) ที่ซ่อนอัตโนมัติระหว่างเลื่อนจอและกลับมาเมื่อหยุด'] },
       { v: '2.1.3', date: '2026-12-18', items: ['เพิ่มระบบสลับโมเดล Gemini สำรองอัตโนมัติเมื่อโมเดลหลักคนใช้เยอะ (high demand / 503)', 'ไม่ให้ยูโกะอ่าน error ภาษาอังกฤษยาวๆ ออกเสียงในโหมดคุยสด'] },
       { v: '2.1.2', date: '2026-12-18', items: ['แก้แถบแจ้งเตือนอัปเดตไม่ให้โดน Dynamic Island บังบน iPhone', 'จัดเรียงหัวแชทเป็น 2 แถวพอดีจอไม่เบียดตกบรรทัด', 'ย่อข้อความในช่องพิมพ์ให้แสดงบรรทัดเดียวคมชัดและเพิ่มพื้นที่แชท'] },
       { v: '2.1.1', date: '2026-12-18', items: ['รองรับเลื่อนลูกกลิ้งเมาส์บนคอมเต็มที่ทุกแท็บและแถบปุ่มลัด', 'เพิ่มความเสถียรการไถสัมผัส pan-y / pan-x บนมือถือ iPhone'] },
@@ -1436,7 +1621,102 @@
       }, 2500);
     }
 
+    function createFreshWorkspaceForUser(userObj) {
+      const display = userObj.displayName || userObj.username;
+      return {
+        memories: [
+          {
+            id: 'mem_welcome_' + userObj.id,
+            title: `ข้อมูลส่วนตัว (${display})`,
+            category: 'profile',
+            tags: ['ชื่อ', display],
+            content: `ผู้ใช้ชื่อ ${display} (@${userObj.username}) — ยูโกะจะจดจำเฉพาะข้อมูลส่วนตัวของคุณแยกจากผู้ใช้อื่นทั้งหมด`,
+            importance: 5,
+            updatedAt: Date.now(),
+            hitCount: 0
+          }
+        ],
+        tasks: [],
+        chat: [
+          {
+            id: 'm_init_' + userObj.id,
+            role: 'assistant',
+            text: `สวัสดีค่ะ ${display}! นี่คือพื้นที่ส่วนตัวของคุณแยกจากผู้ใช้อื่นชัดเจนเลยค่ะ พิมพ์คุยหรือสั่ง "จำไว้ว่า..." เพื่อให้ยูโกะเริ่มเรียนรู้ได้เลยนะคะ`,
+            ts: Date.now(),
+            usedMemories: []
+          }
+        ],
+        continuity: null,
+        settings: {
+          ...DEFAULT_SETTINGS,
+          userCall: display,
+          userName: display,
+          userAge: '',
+          userLikes: '',
+          userAvatar: '',
+          apiKey: ''
+        }
+      };
+    }
+
+    function ensureUserSpaces() {
+      if (!state.userSpaces || typeof state.userSpaces !== 'object') state.userSpaces = {};
+      const curId = state.currentUserId || 'u_bank';
+      if (!state.userSpaces[curId]) {
+        // Migrate current workspace cleanly into the active owner account
+        state.userSpaces[curId] = {
+          memories: structuredClone(state.memories || []),
+          tasks: structuredClone(state.tasks || []),
+          chat: structuredClone(state.chat || []),
+          continuity: state.continuity ? structuredClone(state.continuity) : null,
+          settings: structuredClone(state.settings || DEFAULT_SETTINGS)
+        };
+      }
+    }
+
+    function saveActiveWorkspace() {
+      if (!state.userSpaces || typeof state.userSpaces !== 'object') state.userSpaces = {};
+      const curId = state.currentUserId || 'u_bank';
+      state.userSpaces[curId] = {
+        memories: state.memories,
+        tasks: state.tasks,
+        chat: state.chat,
+        continuity: state.continuity || null,
+        settings: state.settings
+      };
+    }
+
+    function switchActiveWorkspace(targetUserId) {
+      saveActiveWorkspace();
+      state.currentUserId = targetUserId;
+      const userObj = (state.users || []).find(u => u.id === targetUserId) || { id: targetUserId, username: targetUserId, displayName: targetUserId };
+      if (!state.userSpaces[targetUserId]) {
+        state.userSpaces[targetUserId] = createFreshWorkspaceForUser(userObj);
+      }
+      const ws = state.userSpaces[targetUserId];
+      state.memories = Array.isArray(ws.memories) ? ws.memories : [];
+      state.tasks = Array.isArray(ws.tasks) ? ws.tasks : [];
+      state.chat = Array.isArray(ws.chat) ? ws.chat : [];
+      state.continuity = ws.continuity || null;
+      state.settings = { ...DEFAULT_SETTINGS, ...(ws.settings || {}) };
+      updateMemoryOwnerBadge();
+      renderAvatars();
+      renderChat();
+      renderMemories();
+      renderTasks();
+      renderHomeHub();
+      syncSettingsForm();
+      updateStats();
+    }
+
+    function updateMemoryOwnerBadge() {
+      const b = document.getElementById('memoryOwnerBadge');
+      const u = (state.users || []).find(x => x.id === state.currentUserId);
+      if (b && u) b.textContent = `พื้นที่ส่วนตัวของ @${u.username}`;
+    }
+
     function saveState() {
+      saveActiveWorkspace();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
@@ -1729,6 +2009,34 @@ ${memLines}
         return { type: 'memory', item: mem };
       }
 
+      // Smart passive learning: catch natural personal facts ("วันนี้ไป...", "แพ้...", "วันเกิด...", "ใช้เครื่อง...", "ทำงาน...", "อยากได้...")
+      const factMatch = t.match(/^(?:ฉัน|พี่|ผม|เรา)?(?:แพ้|วันเกิด|พักอยู่|อยู่แถว|ใช้เครื่อง|ใช้มือถือ|ทำงานที่|อยากได้|อยากทำ|กำลังทำ|กำลังดู|กำลังเล่น|มีโปรเจกต์|เป้าหมายคือ)\s*(.{3,80})$/);
+      if (factMatch && !/\?|ไหม|มั้ย/.test(t)) {
+        const cleanBody = t.trim();
+        const dup = state.memories.some(m => m.content.toLowerCase() === cleanBody.toLowerCase());
+        if (!dup) {
+          const autoTags = cleanBody
+            .replace(/(ฉัน|พี่|ผม|เรา|กำลัง|ตอนนี้|ที่|ใน|ของ|และ|กับ)/g, ' ')
+            .split(/[\s,./!]+/)
+            .filter(w => w.length >= 2)
+            .slice(0, 5);
+          const mem = {
+            id: 'mem_auto_' + Date.now(),
+            title: cleanBody.length > 34 ? cleanBody.slice(0, 34) + '…' : cleanBody,
+            category: 'learned',
+            tags: Array.from(new Set(['เรียนรู้อัตโนมัติ', ...autoTags])),
+            content: cleanBody,
+            importance: 4,
+            updatedAt: Date.now(),
+            hitCount: 0
+          };
+          state.memories.unshift(mem);
+          saveState();
+          renderMemories();
+          return { type: 'silent_learned', item: mem };
+        }
+      }
+
       return null;
     }
 
@@ -1765,6 +2073,9 @@ ${memLines}
       }
       if (autoLearned?.type === 'like') {
         return `จำไว้แล้วค่ะ${user}! ยูโกะเพิ่ม **"${autoLearned.value}"** ลงใน **สิ่งที่ชอบ** และสมองความจำให้เองอัตโนมัติเลยค่ะ 💙`;
+      }
+      if (autoLearned?.type === 'silent_learned') {
+        return `จำไว้แล้วค่ะ (${autoLearned.item.title})`;
       }
       if (autoLearned?.type === 'memory') {
         return `จดเข้าสมองความจำให้แล้วค่ะ${user}! 🧠💙\n\n**สิ่งที่ยูโกะเรียนรู้เพิ่ม:** ${autoLearned.item.content}\n\nครั้งหน้าถ้าคุยเรื่องที่เกี่ยวข้อง ยูโกะจะดึงความจำชิ้นนี้ขึ้นมาช่วยตอบให้อัตโนมัติเลยค่ะ!`;
@@ -2305,6 +2616,7 @@ ${memLines}
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
 
+      if (tabName === 'home') renderHomeHub();
       if (tabName === 'memory') renderMemories();
       if (tabName === 'users') renderUsersTab();
       if (tabName === 'tasks') renderTasks();
@@ -2569,7 +2881,7 @@ ${memLines}
 
       if (quickActionReply) {
         // handled locally
-      } else if (hasApi && !autoLearned) {
+      } else if (hasApi && (!autoLearned || autoLearned.type === 'silent_learned')) {
         const box = document.getElementById('chatMessages');
         const typingId = 'typing_' + Date.now();
         box.insertAdjacentHTML('beforeend', `
@@ -2601,7 +2913,7 @@ ${memLines}
         role: 'assistant',
         text: replyText,
         ts: Date.now(),
-        usedMemories: selected.map(s => s.mem.title)
+        usedMemories: [...(autoLearned?.item?.title ? ['เรียนรู้เพิ่ม: ' + autoLearned.item.title] : []), ...selected.map(s => s.mem.title)]
       });
       updateContinuity(text, replyText);
       saveState();
@@ -3057,6 +3369,7 @@ ${memLines}
       if (!Array.isArray(state.auditLog)) {
         state.auditLog = [{ ts: Date.now(), msg: 'เริ่มต้นระบบ Yuko OS Multi-User & Google Drive Sync' }];
       }
+      if (!Array.isArray(state.invites)) state.invites = [];
       if (!state.drive) {
         state.drive = { clientId: '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com', fileId: '', lastSyncAt: null };
       } else if (!state.drive.clientId) {
@@ -3108,7 +3421,7 @@ ${memLines}
                 <span class="text-[11px] text-slate-400">@${escapeHtml(u.username)}</span>
                 ${u.id === cur.id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">กำลังใช้งาน</span>' : ''}
               </div>
-              <div class="text-[11px] text-sky-300 mt-0.5">${u.isSuperAdmin ? 'แอดมินสูงสุด (Super Admin)' : (ROLE_LABELS[u.role] || u.role)}</div>
+              <div class="text-[11px] text-sky-300 mt-0.5">${u.isSuperAdmin ? 'แอดมินสูงสุด (Super Admin)' : (ROLE_LABELS[u.role] || u.role)}${u.email ? ` • ${escapeHtml(u.email)} ` + (u.emailVerified ? '<span class="text-emerald-300">✅</span>' : '<span class="text-amber-300">⏳รอยืนยัน</span>') : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${u.id !== cur.id ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
@@ -3126,12 +3439,13 @@ ${memLines}
 
       list.querySelectorAll('[data-switch-user]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.currentUserId = btn.dataset.switchUser;
+          const targetId = btn.dataset.switchUser;
+          switchActiveWorkspace(targetId);
           const nu = getCurrentUser();
-          addAudit(`สลับบัญชีใช้งานเป็น ${nu.displayName} (@${nu.username})`);
+          addAudit(`สลับพื้นที่ส่วนตัวเป็น ${nu.displayName} (@${nu.username})`);
           saveState();
           renderUsersTab();
-          showToast(`สลับเป็นบัญชี ${nu.displayName} แล้วค่ะ`, 'success');
+          showToast(`สลับเข้าพื้นที่ส่วนตัวของ ${nu.displayName} แล้วค่ะ`, 'success');
         });
       });
       list.querySelectorAll('[data-del-user]').forEach(btn => {
@@ -3160,6 +3474,33 @@ ${memLines}
           renderUsersTab();
         });
       });
+
+      const invBox = document.getElementById('inviteList');
+      if (invBox) {
+        if (!state.invites.length) {
+          invBox.innerHTML = '<div class="text-slate-400 text-[11px]">ยังไม่มีคำเชิญเพื่อน กดปุ่ม <strong>+ เพิ่มเพื่อน / เชิญ</strong> ด้านบนเพื่อสร้างลิงก์ยืนยันอีเมลได้เลยค่ะ</div>';
+        } else {
+          invBox.innerHTML = state.invites.map(inv => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/75 border border-slate-800">
+              <div class="min-w-0">
+                <div class="font-semibold text-white truncate">${escapeHtml(inv.name)} <span class="text-[10px] text-slate-400">(${ROLE_LABELS[inv.role] || inv.role})</span></div>
+                <div class="text-[11px] text-slate-300 truncate">${escapeHtml(inv.email)} • รหัส <code class="text-sky-300">${escapeHtml(inv.code)}</code></div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${inv.status === 'verified' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${inv.status === 'verified' ? 'ยืนยันแล้ว' : 'รอสมัคร'}</span>
+                <button data-del-inv="${inv.id}" class="p-1 text-slate-400 hover:text-rose-300" title="ลบคำเชิญ"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `).join('');
+          invBox.querySelectorAll('[data-del-inv]').forEach(b => {
+            b.addEventListener('click', () => {
+              state.invites = state.invites.filter(x => x.id !== b.dataset.delInv);
+              saveState();
+              renderUsersTab();
+            });
+          });
+        }
+      }
 
       const logBox = document.getElementById('activityLogList');
       logBox.innerHTML = (state.auditLog || []).slice(0, 15).map(l => `
@@ -3324,6 +3665,7 @@ ${jsonBody}
         if (Array.isArray(data.tasks)) state.tasks = data.tasks;
         if (Array.isArray(data.chat)) state.chat = data.chat;
         if (Array.isArray(data.users)) state.users = data.users;
+        if (data.userSpaces && typeof data.userSpaces === 'object') state.userSpaces = data.userSpaces;
         if (data.continuity) state.continuity = data.continuity;
         if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
         state.drive.fileId = fileId;
@@ -3520,7 +3862,7 @@ ${jsonBody}
       if (!u) { showToast('ไม่พบบัญชีนี้ค่ะ', 'warn'); return; }
       const h = await hashPassword(pw);
       if (u.pwHash && u.pwHash !== h) { showToast('รหัสผ่านไม่ถูกต้องค่ะ', 'warn'); return; }
-      state.currentUserId = u.id;
+      switchActiveWorkspace(u.id);
       addAudit(`เข้าสู่ระบบ: ${u.displayName} (@${u.username})`);
       saveState();
       renderUsersTab();
@@ -3530,6 +3872,8 @@ ${jsonBody}
     document.getElementById('registerForm').addEventListener('submit', async e => {
       e.preventDefault();
       const displayName = document.getElementById('regDisplayName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const vcode = document.getElementById('regVerifyCode').value.trim();
       const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
       const password = document.getElementById('regPassword').value;
       const role = document.getElementById('regRole').value;
@@ -3537,18 +3881,23 @@ ${jsonBody}
         showToast('Username นี้ถูกใช้งานแล้วหรือไม่ถูกต้องค่ะ', 'warn');
         return;
       }
+      const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
+      const emailVerified = Boolean(matchedInv && matchedInv.code === vcode);
+      if (matchedInv && emailVerified) matchedInv.status = 'verified';
       const newUser = {
         id: 'u_' + Date.now(),
         username,
         displayName,
-        role,
+        email,
+        emailVerified,
+        role: matchedInv ? matchedInv.role : role,
         pwHash: await hashPassword(password),
         createdAt: Date.now(),
-        perms: defaultPermsForRole(role)
+        perms: defaultPermsForRole(matchedInv ? matchedInv.role : role)
       };
       state.users.push(newUser);
-      state.currentUserId = newUser.id;
-      addAudit(`สมัครสมาชิกใหม่: ${displayName} (@${username}) สิทธิ์ ${ROLE_LABELS[role]}`);
+      switchActiveWorkspace(newUser.id);
+      addAudit(`สมัครสมาชิกใหม่ (สร้างพื้นที่ความจำส่วนตัว): ${displayName} (@${username})`);
       saveState();
       renderUsersTab();
       document.getElementById('registerForm').reset();
@@ -3781,6 +4130,23 @@ ${jsonBody}
       document.getElementById('liveVoiceModal').classList.add('hidden');
     }
 
+    const floatingMic = document.getElementById('floatingLiveMicBtn');
+    if (floatingMic) {
+      floatingMic.addEventListener('click', openLiveVoiceMode);
+      let scrollHideTimer = null;
+      const hideOnScroll = () => {
+        floatingMic.classList.add('opacity-0', 'pointer-events-none');
+        clearTimeout(scrollHideTimer);
+        scrollHideTimer = setTimeout(() => {
+          floatingMic.classList.remove('opacity-0', 'pointer-events-none');
+        }, 480);
+      };
+      window.addEventListener('scroll', hideOnScroll, { passive: true });
+      const cm = document.getElementById('chatMessages');
+      if (cm) cm.addEventListener('scroll', hideOnScroll, { passive: true });
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.addEventListener('scroll', hideOnScroll, { passive: true });
+    }
     document.getElementById('btnLiveVoiceMode').addEventListener('click', openLiveVoiceMode);
     document.getElementById('btnCloseLiveVoice').addEventListener('click', stopLiveVoiceMode);
     document.getElementById('btnLiveInterrupt').addEventListener('click', () => {
@@ -3831,8 +4197,127 @@ ${jsonBody}
       }, { passive: false });
     });
 
+    // ---- Home Hub Renderer & Live Clock ----
+    function renderHomeHub() {
+      const now = new Date();
+      const av = document.getElementById('homeHeroAvatar');
+      if (av) av.src = getAiAvatar();
+      const clk = document.getElementById('homeClockText');
+      if (clk) clk.textContent = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      const dt = document.getElementById('homeDateText');
+      if (dt) dt.textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+      const gr = document.getElementById('homeGreetingText');
+      if (gr) gr.textContent = `สวัสดีค่ะ${state.settings.userCall || 'พี่แบงค์'}`;
+      const lt = document.getElementById('homeLastTopicText');
+      if (lt) lt.textContent = state.continuity?.lastTopic ? `คุยล่าสุด: ${state.continuity.lastTopic}` : 'แตะฟีเจอร์ด้านล่างเพื่อเริ่มใช้งานได้เลย';
+      const sm = document.getElementById('homeStatMem');
+      if (sm) sm.textContent = state.memories.length;
+      const st = document.getElementById('homeStatTasks');
+      if (st) st.textContent = state.tasks.filter(t => !t.done).length;
+      const su = document.getElementById('homeStatUsers');
+      if (su) su.textContent = (state.users || []).length;
+      const driveOk = typeof driveAccessToken !== 'undefined' && Boolean(driveAccessToken);
+      const apiOk = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
+      const sd = document.getElementById('homeStatDrive');
+      if (sd) sd.textContent = driveOk ? 'เชื่อมต่อแล้ว' : 'แตะเพื่อเชื่อม';
+      const cs = document.getElementById('homeConnectSummary');
+      if (cs) {
+        cs.textContent = `Drive: ${driveOk ? '✅' : '⚪'} • Gemini: ${apiOk ? '✅' : '⚪'}`;
+        cs.className = `text-[10px] px-2 py-0.5 rounded-full ${driveOk && apiOk ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-300'}`;
+      }
+    }
+
+    document.getElementById('btnHomeQuickDriveAuth').addEventListener('click', () => {
+      connectAllGoogleServices();
+    });
+    document.getElementById('btnHomeStatDriveAuth').addEventListener('click', () => {
+      if (driveAccessToken) { pushToGoogleDrive(false); }
+      else connectAllGoogleServices();
+    });
+    document.getElementById('btnHomeQuickGemini').addEventListener('click', () => {
+      window.open('https://aistudio.google.com/apikey', '_blank', 'noopener');
+      switchTab('settings');
+      setTimeout(() => {
+        const card = document.getElementById('geminiApiCard');
+        const inp = document.getElementById('setApiKey');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (inp) inp.focus();
+      }, 180);
+    });
+
+    document.querySelectorAll('[data-home-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.homeAct;
+        if (act === 'live') openLiveVoiceMode();
+        else if (act === 'briefing') { switchTab('chat'); handleChatSend('สรุปประจำวันให้หน่อย'); }
+        else if (act === 'continue') { switchTab('chat'); handleChatSend('ครั้งที่แล้วเราคุยอะไรค้างไว้บ้าง'); }
+        else if (act === 'find') {
+          document.getElementById('smartFindModal').classList.remove('hidden');
+          renderSmartFindResults();
+        } else if (act === 'calendar') fetchGoogleCalendarToday(true);
+        else if (act === 'gmail') fetchGoogleGmailUnread(true);
+      });
+    });
+
+    setInterval(() => {
+      const homeEl = document.getElementById('tab-home');
+      if (homeEl && !homeEl.classList.contains('hidden')) renderHomeHub();
+    }, 15000);
+
+    // Invite Friend Modal handlers
+    let latestInviteUrl = '';
+    document.getElementById('btnOpenInviteModal').addEventListener('click', () => {
+      if (!requirePerm('isAdmin', 'เชิญเพื่อน')) return;
+      document.getElementById('inviteResultBox').classList.add('hidden');
+      document.getElementById('inviteModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseInviteModal').addEventListener('click', () => {
+      document.getElementById('inviteModal').classList.add('hidden');
+    });
+    document.getElementById('inviteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('invName').value.trim();
+      const email = document.getElementById('invEmail').value.trim().toLowerCase();
+      const role = document.getElementById('invRole').value;
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const inv = { id: 'inv_' + Date.now(), name, email, role, code, status: 'pending', createdAt: Date.now() };
+      state.invites.unshift(inv);
+      const base = location.href.split('?')[0];
+      latestInviteUrl = `${base}?invite=${encodeURIComponent(email)}&code=${code}&role=${encodeURIComponent(role)}&name=${encodeURIComponent(name)}`;
+      document.getElementById('invCodeOut').textContent = code;
+      document.getElementById('btnSendInviteMail').href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('คำเชิญใช้งาน Yuko OS')}&body=${encodeURIComponent(`สวัสดี ${name}\n\nคลิกลิงก์เพื่อสมัครและยืนยันอีเมล:\n${latestInviteUrl}\n\nรหัสยืนยัน 6 หลัก: ${code}`)}`;
+      document.getElementById('inviteResultBox').classList.remove('hidden');
+      addAudit(`สร้างคำเชิญเพื่อน: ${name} (${email})`);
+      saveState();
+      renderUsersTab();
+      showToast('สร้างลิงก์เชิญและรหัสยืนยันเรียบร้อยค่ะ!', 'success');
+    });
+    document.getElementById('btnCopyInviteLink').addEventListener('click', () => {
+      if (latestInviteUrl) copyText(latestInviteUrl, 'คัดลอกลิงก์เชิญเพื่อนแล้วค่ะ!');
+    });
+
+    // Auto-open Register modal when friend visits via invite link
+    (function checkInviteLink() {
+      const p = new URLSearchParams(location.search);
+      const invEmail = p.get('invite');
+      if (invEmail) {
+        document.getElementById('regEmail').value = invEmail;
+        if (p.get('code')) document.getElementById('regVerifyCode').value = p.get('code');
+        if (p.get('name')) document.getElementById('regDisplayName').value = p.get('name');
+        if (p.get('role')) document.getElementById('regRole').value = p.get('role');
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500/25 text-emerald-200 transition';
+        document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('authModal').classList.remove('hidden');
+      }
+    })();
+
     // Init
     ensureAuthState();
+    ensureUserSpaces();
+    updateMemoryOwnerBadge();
+    renderHomeHub();
     setTimeout(() => checkForNewVersion(false), 1800);
     updateVoiceReplyUi();
     syncProfileToMemory();
