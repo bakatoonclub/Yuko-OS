@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-title" content="Yuko OS" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Yuko OS — ผู้ช่วยส่วนตัวอัจฉริยะของพี่แบงค์</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-panel: #101726;
+      --bg-card: #151e31;
+      --border-glow: rgba(56, 189, 248, 0.24);
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(167, 139, 250, 0.12), transparent 38%),
+        var(--bg-base);
+      color: #e2e8f0;
+      font-family: "Inter", "Noto Sans Thai", "Segoe UI Thai", "Thonburi", "Tahoma", sans-serif;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* All-iPhone optimization: SE / mini / Standard / Pro / Pro Max (portrait & landscape) */
+    :root { --vvh: 100dvh; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+    body { overflow-x: clip; }
+    .safe-top {
+      padding-top: max(0.55rem, env(safe-area-inset-top));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+    .safe-x {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    input, textarea, select {
+      font-size: 16px !important;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    button, [role="button"], a {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .touch-target { min-height: 44px; min-width: 44px; }
+    .ios-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-chat-height {
+      height: calc(var(--vvh) - 60px - env(safe-area-inset-top) - 64px - env(safe-area-inset-bottom));
+      min-height: 360px;
+    }
+    @media (min-width: 1024px) {
+      .app-chat-height { height: 100dvh; }
+    }
+    /* Compact tuning for iPhone SE / mini (<= 380px width) */
+    @media (max-width: 380px) {
+      #chatHeaderGreeting { font-size: 1rem; }
+      #engineBadge { font-size: 10px; padding: 2px 6px; }
+      #quickPromptBar .quick-chip { padding: 6px 10px; font-size: 11px; }
+      #mobilePersonaName { font-size: 0.82rem; }
+    }
+    /* Landscape compact height (iPhone rotated) */
+    @media (max-height: 460px) and (max-width: 960px) {
+      #profileQuickBar, #quickPromptBar { display: none !important; }
+      .app-chat-height { height: calc(var(--vvh) - 52px - env(safe-area-inset-top) - 54px - env(safe-area-inset-bottom)); min-height: 220px; }
+    }
+    .glass {
+      background: rgba(16, 23, 38, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-accent {
+      background: linear-gradient(145deg, rgba(21, 30, 49, 0.94), rgba(14, 20, 35, 0.96));
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+    .glow-ring {
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 20px rgba(56, 189, 248, 0.28);
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.1));
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .typing-dot { animation: pulseDot 1.1s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 glass border-r border-slate-800/80 p-4 sticky top-0 h-screen">
+      <div class="flex items-center gap-3 p-2 mb-4">
+        <img src="" alt="Yuko Avatar" class="w-12 h-12 rounded-2xl object-cover glow-ring shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
+          </div>
+          <p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง (พร้อมใช้)</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5 flex-1">
+        <button data-tab="chat" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="message-square-heart" class="w-4 h-4 shrink-0"></i>
+          <span>แชทกับยูโกะ</span>
+        </button>
+        <button data-tab="memory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="brain" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1 text-left">สมองความจำ</span>
+          <span id="badgeMemoryCount" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-medium">0</span>
+        </button>
+        <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1 text-left">งาน &amp; กิจวัตร</span>
+          <span id="badgeTaskCount" class="text-[11px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-medium">0</span>
+        </button>
+        <button data-tab="users" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1 text-left">ผู้ใช้ &amp; สิทธิ์</span>
+          <span id="badgeUserCount" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">1</span>
+        </button>
+        <button data-tab="architecture" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span>โครงสร้าง &amp; ทดสอบสมอง</span>
+        </button>
+        <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>ตั้งค่า &amp; สำรองข้อมูล</span>
+        </button>
+      </nav>
+
+      <div class="glass-accent rounded-2xl p-3.5 mt-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">ระดับความรู้จักพี่แบงค์</span>
+          <span class="text-sky-300 font-semibold" id="familiarityPercent">88%</span>
+        </div>
+        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="familiarityBar" class="h-full bg-gradient-to-r from-sky-400 to-violet-400 rounded-full transition-all duration-500" style="width: 88%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-400">
+          <div>เรียนรู้เพิ่ม: <span id="statLearnedMini" class="text-emerald-300 font-semibold">0</span></div>
+          <div class="text-right">เรียกใช้: <span id="statHitsMini" class="text-sky-300 font-semibold">0</span></div>
+        </div>
+        <button id="btnSidebarDriveSync" class="w-full mt-1 py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-[11px] text-slate-200 flex items-center justify-center gap-1.5 transition">
+          <span id="sidebarDriveDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="sidebarDriveText">เชื่อมต่อ Google Drive</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 glass border-b border-slate-800/80 px-3.5 pb-2.5 safe-top flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
+        <div class="min-w-0">
+          <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
+          <div class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน • จำได้แล้ว</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnMobileAuth" class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-medium flex items-center gap-1" title="บัญชีผู้ใช้"><i data-lucide="shield" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">Admin</span></button>
+        <button id="btnOpenProfileMobile" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-medium flex items-center gap-1" title="โปรไฟล์ของฉัน"><i data-lucide="user-round" class="w-3.5 h-3.5"></i><span>โปรไฟล์</span></button>
+        <button id="btnQuickExportMobile" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="สำรองข้อมูล">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button data-tab="settings" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="ตั้งค่า">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+      <!-- TAB: CHAT -->
+      <section id="tab-chat" class="tab-panel flex-1 flex flex-col max-w-5xl w-full mx-auto pt-2.5 pb-2 safe-x sm:p-5 app-chat-height">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span id="chatHeaderGreeting">สวัสดีค่ะพี่แบงค์!</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="engineBadge">Smart Local Mode</span>
+            </h2>
+            <p class="text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnOpenSmartFind" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-violet-200 text-xs font-medium flex items-center gap-1.5 transition" title="ช่วยจำ / ช่วยหา">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">ช่วยหา</span>
+            </button>
+            <button id="btnOpenQuickTeach" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-medium flex items-center gap-1.5 transition" title="ช่วยจำ / สอนยูโกะ">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">ช่วยจำ</span>
+            </button>
+            <button id="btnClearChat" class="p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/70 text-slate-400 hover:text-slate-200 transition" title="ล้างประวัติแชท">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Editable Profile Bar (Name / Age / Likes) -->
+        <div id="profileQuickBar" class="glass rounded-2xl px-3 py-2 mb-2 flex items-center justify-between gap-2 shrink-0 border border-sky-500/25">
+          <div class="flex items-center gap-2 min-w-0 text-xs">
+            <span id="quickBarUserAvatarWrap" class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 overflow-hidden border border-sky-400/30">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-white font-semibold truncate" id="quickBarNameAge">พี่แบงค์ • อายุ 30 ปี</div>
+              <div class="text-[11px] text-slate-300 truncate" id="quickBarLikes">ชอบ: ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลง</div>
+            </div>
+          </div>
+          <button id="btnEditProfileBar" class="shrink-0 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-medium border border-sky-400/30 transition">แก้ข้อมูล</button>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex gap-2 overflow-x-auto pb-2 mb-1.5 no-scrollbar ios-scroll shrink-0" id="quickPromptBar">
+          <button data-prompt="สรุปประจำวันให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs text-emerald-200 transition">☀️ สรุปประจำวัน</button>
+          <button data-prompt="รู้จักอะไรเกี่ยวกับพี่บ้าง สรุปให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">รู้จักพี่แค่ไหน?</button>
+          <button data-prompt="เขียนแคปชัน Facebook ขายไก่ชนให้เพจทีมขายซุปเปอร์เจี๋ยงหน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">แคปชันซุปเปอร์เจี๋ยง</button>
+          <button data-prompt="ช่วยวางโครงแปลเพลงญี่ปุ่นเป็นเนื้อร้องคัฟเวอร์ไทยให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">แปลเพลงคัฟเวอร์</button>
+          <button data-prompt="เช็กสเปก Nakano-PC และข้อควรระวังไดรเวอร์ให้หน่อย" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/40 text-xs text-slate-200 transition">สเปก Nakano-PC</button>
+          <button data-prompt="จำไว้ว่าช่วงนี้พี่กำลังโฟกัสโปรเจกต์ Oseikai ซีซันใหม่" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-violet-500/20 border border-slate-700 hover:border-violet-400/40 text-xs text-violet-200 transition">+ ทดลองสอนความจำ</button>
+          <button data-prompt="เพิ่มงาน ตัดต่อคลิปไฮไลต์ให้ลูกค้า" class="quick-chip shrink-0 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-400/40 text-xs text-emerald-200 transition">+ เพิ่มงานใหม่</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="flex-1 min-h-0 overflow-y-auto ios-scroll scrollbar-thin space-y-3 pr-1 pb-2"></div>
+
+        <!-- Active Memory Context Strip -->
+        <div id="lastContextStrip" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-sky-950/50 border border-sky-500/20 text-[11px] text-sky-200/90 flex items-center gap-2 overflow-x-auto scrollbar-thin">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+          <span class="shrink-0 text-sky-400 font-medium">ดึงความจำที่ใช้ตอบ:</span>
+          <span id="lastContextTags" class="flex items-center gap-1.5"></span>
+        </div>
+
+        <!-- Chat Input -->
+        <form id="chatForm" class="glass-accent rounded-2xl p-2 flex items-end gap-2 shrink-0">
+          <textarea id="chatInput" rows="1" placeholder="คุยกับยูโกะ หรือพิมพ์ 'จำไว้ว่า...' / 'เพิ่มงาน...' แล้วกด Enter" class="flex-1 bg-transparent resize-none outline-none text-sm text-white placeholder-slate-400 px-2.5 py-2 max-h-32 scrollbar-thin"></textarea>
+          <button type="button" id="btnVoiceInput" class="touch-target p-2.5 rounded-xl bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 text-sky-300 flex items-center justify-center transition shrink-0" title="สั่งงานด้วยเสียง (ภาษาไทย)">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <button type="submit" id="btnSendChat" class="touch-target px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition shrink-0">
+            <span>ส่ง</span>
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB: MEMORY BRAIN -->
+      <section id="tab-memory" class="tab-panel hidden max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="brain" class="w-5 h-5 text-sky-400"></i>
+              สมองความจำ (Memory Brain)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">ทุกสิ่งที่ยูโกะรู้จักพี่แบงค์ เก็บเป็นหมวดหมู่ ปรับแก้ได้ และถูกดึงไปใช้ตอนตอบแชทอัตโนมัติ</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnPreviewPrompt" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+              ดู System Prompt
+            </button>
+            <button id="btnAddMemory" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              เพิ่มความจำ
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass rounded-2xl p-3 flex flex-col md:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="memorySearch" type="text" placeholder="ค้นหาความจำ แท็ก หรือชื่อโปรเจกต์..." class="w-full bg-slate-900/70 border border-slate-700/70 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-sky-400" />
+          </div>
+          <select id="memoryCategoryFilter" class="bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-sky-400">
+            <option value="all">ทุกหมวดหมู่</option>
+            <option value="profile">ตัวตน &amp; โปรไฟล์</option>
+            <option value="work">งาน &amp; ลูกค้า</option>
+            <option value="projects">โปรเจกต์ &amp; คอนเทนต์</option>
+            <option value="gear">อุปกรณ์ &amp; เทคนิค</option>
+            <option value="preferences">รสนิยม &amp; ของที่ชอบ</option>
+            <option value="rules">กฎการสื่อสาร</option>
+            <option value="learned">เรียนรู้เพิ่มจากแชท</option>
+          </select>
+          <select id="memorySort" class="bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-sky-400">
+            <option value="importance">ความสำคัญสูงสุด</option>
+            <option value="hits">เรียกใช้บ่อยสุด</option>
+            <option value="recent">อัปเดตล่าสุด</option>
+          </select>
+        </div>
+
+        <!-- Memory Cards Grid -->
+        <div id="memoryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- TAB: TASKS -->
+      <section id="tab-tasks" class="tab-panel hidden max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="check-square" class="w-5 h-5 text-violet-400"></i>
+              งาน &amp; กิจวัตรประจำวัน
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">สั่งเพิ่มงานจากแชทได้เลย หรือจัดการเช็กลิสต์ตรงนี้แยกตามสายงานของพี่แบงค์</p>
+          </div>
+          <div id="taskStatsPill" class="text-xs px-3 py-1.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-500/30 font-medium self-start"></div>
+        </div>
+
+        <form id="taskForm" class="glass-accent rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
+          <input id="taskTitleInput" type="text" placeholder="เพิ่มงานใหม่ เช่น ตัดต่อคลิป AVE หรือแก้เนื้อเพลง Chorus 1..." class="flex-1 bg-slate-900/70 border border-slate-700/70 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400" />
+          <select id="taskCategoryInput" class="bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none">
+            <option value="งานตัดต่อ/ลูกค้า">งานตัดต่อ/ลูกค้า</option>
+            <option value="Oseikai">Oseikai</option>
+            <option value="เพลง/คัฟเวอร์">เพลง/คัฟเวอร์</option>
+            <option value="อร่อยกี่โมง">อร่อยกี่โมง</option>
+            <option value="ทั่วไป">ทั่วไป</option>
+          </select>
+          <select id="taskPriorityInput" class="bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none">
+            <option value="high">ด่วนมาก</option>
+            <option value="medium" selected>ปกติ</option>
+            <option value="low">ชิลๆ</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-sm font-semibold shrink-0 transition">เพิ่มงาน</button>
+        </form>
+
+        <div class="flex flex-wrap gap-2" id="taskFilterBar">
+          <button data-tfilter="all" class="tfilter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-violet-500/25 text-violet-200 border border-violet-400/40">ทั้งหมด</button>
+          <button data-tfilter="open" class="tfilter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700">ยังไม่เสร็จ</button>
+          <button data-tfilter="done" class="tfilter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700">เสร็จแล้ว</button>
+        </div>
+
+        <div id="taskList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB: USERS & PERMISSIONS -->
+      <section id="tab-users" class="tab-panel hidden max-w-6xl w-full mx-auto p-4 safe-x sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+              ระบบสมาชิก &amp; กำหนดสิทธิ์ (Users &amp; Permissions)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">แยกพื้นที่ความจำ/งาน/แชทตามบัญชีผู้ใช้ พร้อมกำหนดสิทธิ์ได้ว่าแต่ละคนทำอะไรได้บ้าง</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnOpenAuthModal" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+              สลับบัญชี / สมัครสมาชิก
+            </button>
+            <button data-tab="architecture" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              โครงสร้าง &amp; RAG
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Session Card -->
+        <div class="glass-accent rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0">
+              <i data-lucide="user-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-white" id="currentUserDisplay">พี่แบงค์ (@bank)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold" id="currentUserRoleBadge">Admin / เจ้าของ</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5" id="currentUserPermSummary">สิทธิ์เต็มรูปแบบ: แชท • ความจำ • งาน • API • Google Drive • จัดการผู้ใช้</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-400 shrink-0">สมาชิกทั้งหมด: <span class="text-white font-bold" id="totalUsersCount">1</span> คน</div>
+        </div>
+
+        <!-- User List & Permission Matrix -->
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold text-white">รายชื่อสมาชิกและการกำหนดสิทธิ์</h3>
+          <div id="userManagementList" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-sky-400"></i>
+            ประวัติการใช้งานระบบ (Audit Log)
+          </h3>
+          <div id="activityLogList" class="space-y-1.5 max-h-48 overflow-y-auto ios-scroll scrollbar-thin text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: ARCHITECTURE & SIMULATOR -->
+      <section id="tab-architecture" class="tab-panel hidden max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+            โครงสร้างระบบผู้ช่วยส่วนตัว &amp; ทดสอบสมอง (RAG Simulator)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">สถาปัตยกรรม 5 ชั้นที่ออกแบบให้ไฟล์ HTML เดียวฉลาดขึ้นเรื่อยๆ ตามการใช้งานจริง</p>
+        </div>
+
+        <!-- Live Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400">ความจำทั้งหมด</div>
+            <div class="text-2xl font-bold text-white mt-1" id="metricTotalMem">0</div>
+            <div class="text-[11px] text-sky-300 mt-1">เก็บใน localStorage + JSON</div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400">เรียนรู้เพิ่มเอง</div>
+            <div class="text-2xl font-bold text-emerald-300 mt-1" id="metricLearnedMem">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">จากคำสั่ง &amp; บทสนทนา</div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400">จำนวนครั้งที่ดึงใช้</div>
+            <div class="text-2xl font-bold text-sky-300 mt-1" id="metricTotalHits">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">ยิ่งใช้บ่อย คะแนนยิ่งแม่น</div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400">งานที่เสร็จแล้ว</div>
+            <div class="text-2xl font-bold text-violet-300 mt-1" id="metricTaskRate">0%</div>
+            <div class="text-[11px] text-slate-400 mt-1" id="metricTaskDetail">0 / 0 งาน</div>
+          </div>
+        </div>
+
+        <!-- 5-Layer Architecture Visual -->
+        <div class="glass-accent rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-sm text-sky-300 flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            สถาปัตยกรรม 5 ชั้น (Single-File Smart Assistant)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 text-xs">
+            <div class="rounded-xl bg-slate-900/80 border border-sky-500/30 p-3 space-y-1">
+              <div class="font-bold text-sky-300">1. Persona Layer</div>
+              <div class="text-slate-300">บุคลิกยูโกะ คำเรียก "พี่แบงค์" ระดับความน่ารัก/กระชับ และกฎห้ามทำ</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-indigo-500/30 p-3 space-y-1">
+              <div class="font-bold text-indigo-300">2. Memory Vault</div>
+              <div class="text-slate-300">คลัง JSON แยก 7 หมวดหมู่ พร้อม tag, น้ำหนักความสำคัญ และ hitCount</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-violet-500/30 p-3 space-y-1">
+              <div class="font-bold text-violet-300">3. RAG Retriever</div>
+              <div class="text-slate-300">คัด Top-K ความจำที่เกี่ยวกับคำถามแบบ Real-time ลด token &amp; ตอบตรงใจ</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-emerald-500/30 p-3 space-y-1">
+              <div class="font-bold text-emerald-300">4. Dual AI Brain</div>
+              <div class="text-slate-300">ใช้สมองในเครื่องได้ทันที หรือต่อ Gemini API เมื่อต้องการพลัง LLM เต็มขั้น</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-amber-500/30 p-3 space-y-1">
+              <div class="font-bold text-amber-300">5. Learning Loop</div>
+              <div class="text-slate-300">ดักจับประโยค "จำไว้ว่า..." และสกัดความจำใหม่หลังคุย (ทบทวน/แก้ได้เอง)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Retrieval Simulator -->
+        <div class="glass rounded-2xl p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <i data-lucide="radar" class="w-4 h-4 text-sky-400"></i>
+                ทดสอบระบบดึงความจำ (Live RAG Simulator)
+              </h3>
+              <p class="text-xs text-slate-400">ลองพิมพ์ประโยคคำถามเพื่อดูว่ายูโกะจะให้คะแนนและดึงความจำชิ้นไหนขึ้นมาคิดก่อนตอบ</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="simInput" type="text" value="ช่วยแต่งแคปชันไก่ชนซุปเปอร์เจี๋ยงหน่อย" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-sky-400" />
+            <button id="btnRunSim" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold shrink-0 transition">ทดสอบ</button>
+          </div>
+          <div id="simResults" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB: SETTINGS & BACKUP -->
+      <section id="tab-settings" class="tab-panel hidden max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-sky-400"></i>
+            ตั้งค่า &amp; สำรองข้อมูล
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">ปรับแต่งบุคลิก เชื่อมต่อ Gemini API ของพี่เอง และส่งออกความจำทั้งหมดเป็นไฟล์ JSON</p>
+        </div>
+
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+            <i data-lucide="user-round" class="w-4 h-4"></i>
+            ข้อมูลตัวฉัน (ให้ยูโกะรู้จัก &amp; เรียนรู้เพิ่มเอง)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-2 border-b border-slate-800/80">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">ชื่อ</label>
+              <input id="setUserName" type="text" placeholder="เช่น แบงค์" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">อายุ (ปี)</label>
+              <input id="setUserAge" type="number" min="1" max="120" inputmode="numeric" placeholder="เช่น 30" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="text-xs text-slate-400 block mb-1">สิ่งที่ชอบ (คั่นด้วยจุลภาค)</label>
+              <input id="setUserLikes" type="text" placeholder="เช่น ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลงคัฟเวอร์, เกม Red Alert 2" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400" />
+            </div>
+          </div>
+          <h3 class="font-semibold text-sm text-sky-300 pt-1">บุคลิกและการเรียกชื่อ</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">ชื่อผู้ช่วย</label>
+              <input id="setPersonaName" type="text" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">คำเรียกพี่</label>
+              <input id="setUserCall" type="text" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">ความขี้เล่น / อ้อนสไตล์น้องสาว</span>
+                <span id="valPlayfulness" class="text-sky-300 font-semibold">75%</span>
+              </div>
+              <input id="setPlayfulness" type="range" min="0" max="100" class="w-full accent-sky-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">ความกระชับ (ตรงประเด็น)</span>
+                <span id="valConcise" class="text-violet-300 font-semibold">70%</span>
+              </div>
+              <input id="setConcise" type="range" min="0" max="100" class="w-full accent-violet-400" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer pt-1">
+            <input id="setAutoLearn" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
+            <span>เปิดโหมดเรียนรู้ความจำอัตโนมัติ (ดักจับประโยค "จำไว้ว่า / จดไว้ว่า / ฉันชอบ / เพิ่มงาน")</span>
+          </label>
+          <button id="btnSavePersona" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">บันทึกการตั้งค่าบุคลิก</button>
+        </div>
+
+        <!-- Avatar Upload Settings Card -->
+        <div class="glass rounded-2xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            รูปโปรไฟล์ (อัปโหลดจาก iPhone / เครื่องได้เลย)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <div id="setUserAvatarPreview" class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center overflow-hidden shrink-0">
+                <i data-lucide="user-round" class="w-5 h-5 text-sky-300"></i>
+              </div>
+              <div class="min-w-0 space-y-1">
+                <div class="text-xs font-medium text-white">รูปโปรไฟล์ของพี่</div>
+                <div class="flex gap-1.5">
+                  <label class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-[11px] font-medium cursor-pointer">อัปโหลด<input id="setUserAvatarInput" type="file" accept="image/*" class="hidden" /></label>
+                  <button type="button" id="btnResetUserAvatarSet" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">ลบ</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <img id="setAiAvatarPreview" src="" alt="Yuko" class="w-12 h-12 rounded-2xl object-cover border border-violet-400/40 shrink-0" />
+              <div class="min-w-0 space-y-1">
+                <div class="text-xs font-medium text-white">รูปโปรไฟล์ยูโกะ</div>
+                <div class="flex gap-1.5">
+                  <label class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 text-[11px] font-medium cursor-pointer">เปลี่ยนรูป<input id="setAiAvatarInput" type="file" accept="image/*" class="hidden" /></label>
+                  <button type="button" id="btnResetAiAvatarSet" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">ค่าเริ่มต้น</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">ระบบย่อรูปให้อัตโนมัติก่อนเก็บในเครื่อง (ไม่เปลืองพื้นที่ Safari และโหลดไว)</p>
+        </div>
+
+        <!-- Free AI API Integration -->
+        <div class="glass-accent rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-sm text-emerald-300 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              เชื่อมต่อ AI API ฟรี (เมื่อคำถามเกินความสามารถโหมดออฟไลน์)
+            </h3>
+            <span id="apiStatusPill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">ยังไม่เชื่อมต่อ</span>
+          </div>
+          <p class="text-xs text-slate-400">รองรับผู้ให้บริการที่มี <strong class="text-emerald-300">Free Tier</strong> เรียกตรงจากเบราว์เซอร์ได้ คีย์เก็บในเครื่องนี้เท่านั้นค่ะ:</p>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 hover:bg-sky-500/25">↗ รับคีย์ Gemini ฟรี</a>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 hover:bg-amber-500/25">↗ รับคีย์ Groq ฟรี</a>
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 hover:bg-violet-500/25">↗ รับคีย์ OpenRouter ฟรี</a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">ผู้ให้บริการ API</label>
+              <select id="setApiProvider" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-emerald-400">
+                <option value="gemini">Google Gemini (Free Tier แนะนำ)</option>
+                <option value="groq">Groq (Free Tier เร็วมาก)</option>
+                <option value="openrouter">OpenRouter (Free Models)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">โมเดล</label>
+              <select id="setApiModel" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-emerald-400"></select>
+            </div>
+          </div>
+          <input id="setApiKey" type="password" placeholder="วาง API Key ที่นี่ (เก็บเฉพาะในเครื่องพี่)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-400" />
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSaveApi" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">บันทึก API Key</button>
+            <button id="btnTestApi" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-sm font-medium transition">ทดสอบการเชื่อมต่อ</button>
+            <button id="btnClearApi" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm transition">ล้าง Key</button>
+          </div>
+          <div id="apiTestResult" class="hidden text-xs rounded-xl p-2.5 border"></div>
+        </div>
+
+        <!-- Google Drive Database Sync Card -->
+        <div class="glass-accent rounded-2xl p-5 space-y-3 border border-sky-400/35">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+              <i data-lucide="hard-drive" class="w-4 h-4"></i>
+              ฐานข้อมูล Google Drive (OAuth `drive.file`)
+            </h3>
+            <span id="driveStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">ยังไม่เชื่อมต่อ</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">เก็บฐานข้อมูล <code class="px-1 rounded bg-slate-800 text-sky-300">yuko_os_database.json</code> (ความจำ งาน สมาชิก สิทธิ์) บน Google Drive ของพี่เองโดยใช้พื้นที่ตามแพ็กเกจ Google Account</p>
+          <div class="space-y-2">
+            <label class="text-[11px] text-slate-400 block">Google OAuth Client ID (จาก Google Cloud Console — ฟรี)</label>
+            <input id="setGoogleClientId" type="text" placeholder="เช่น 123456789-xxxx.apps.googleusercontent.com" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSaveDriveClientId" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">บันทึก Client ID</button>
+            <button id="btnConnectDrive" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              เชื่อมต่อ Google Drive
+            </button>
+            <button id="btnPushDrive" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+              ซิงก์ขึ้น Drive
+            </button>
+            <button id="btnPullDrive" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+              ดึงจาก Drive
+            </button>
+            <button id="btnDisconnectDrive" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">ตัดการเชื่อมต่อ</button>
+          </div>
+          <div id="driveSyncLog" class="text-[11px] text-slate-400"></div>
+          <details class="text-[11px] text-slate-400 bg-slate-900/60 rounded-xl p-3 border border-slate-800">
+            <summary class="cursor-pointer text-sky-300 font-medium">วิธีสร้าง Client ID ฟรี (ทำครั้งเดียว 3 นาที)</summary>
+            <ol class="list-decimal list-inside space-y-1 mt-2 leading-relaxed">
+              <li>เข้า <strong>console.cloud.google.com</strong> → สร้าง Project ใหม่ → เปิดใช้งาน <strong>Google Drive API</strong></li>
+              <li>ไปที่ <strong>OAuth consent screen</strong> → เลือก External (โหมด Testing) → เพิ่มอีเมลพี่ (และเพื่อนได้สูงสุด 100 คน)</li>
+              <li>ไปที่ <strong>Credentials → Create Credentials → OAuth client ID (Web application)</strong></li>
+              <li>ใส่ลิงก์ที่วางไฟล์ HTML นี้ (เช่น GitHub Pages / Netlify) ใน <strong>Authorized JavaScript origins</strong> แล้วนำ Client ID มาวางด้านบนค่ะ</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Install to iPhone Home Screen & Seamless Updates -->
+        <div class="glass-accent rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
+            </h3>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono">v1.3.0</span>
+          </div>
+          <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
+            <li>แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างจอ → เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
+            <li>ตั้งชื่อ <strong>Yuko OS</strong> แล้วกด <strong>เพิ่ม (Add)</strong> จะได้ไอคอนยูโกะเปิดเต็มจอเหมือนแอปจริง</li>
+          </ol>
+          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 text-[11px] text-slate-300 leading-relaxed space-y-1">
+            <div class="font-semibold text-emerald-300">วิธีให้อัปเดตใหม่เข้าทางไอคอนเดิมได้ตลอด:</div>
+            <p>นำไฟล์ HTML นี้ไปวางบนเว็บโฮสต์ฟรีที่มีลิงก์เดิมตลอด (เช่น <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong> หรือ <strong>Cloudflare Pages</strong>) แล้วสร้างไอคอนจากลิงก์นั้น เวลาอัปเดตเวอร์ชันใหม่ก็แค่เอาไฟล์ใหม่ไปทับที่เดิม ไอคอนบนหน้าจอจะเปิดเจอเวอร์ชันใหม่ทันที โดยที่ความจำ/งาน/รูปโปรไฟล์ในเครื่องยังอยู่ครบค่ะ</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnShowInstallTip" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="plus-square" class="w-3.5 h-3.5"></i>
+              แสดงคำแนะนำติดตั้ง
+            </button>
+            <button id="btnBackupBeforeUpdate" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              สำรองข้อมูลก่อนอัปเดต (.json)
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup & Portability -->
+        <div class="glass rounded-2xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm text-white">สำรอง / ย้ายความจำ / นำไปใช้กับ AI อื่น</h3>
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btnExportJson" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-sm font-medium flex items-center gap-2 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Export ข้อมูล (.json)
+            </button>
+            <label class="px-4 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/30 text-violet-200 text-sm font-medium flex items-center gap-2 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Import ข้อมูล (.json)
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btnCopyPrompt" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-sm font-medium flex items-center gap-2 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              คัดลอก System Prompt
+            </button>
+            <button id="btnResetAll" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-sm font-medium flex items-center gap-2 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              รีเซ็ตค่าเริ่มต้น
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-2 pt-1.5 safe-bottom grid grid-cols-5 gap-1">
+      <button data-tab="chat" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+        <span>แชท</span>
+      </button>
+      <button data-tab="memory" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="brain" class="w-4 h-4"></i>
+        <span>ความจำ</span>
+      </button>
+      <button data-tab="tasks" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>งาน</span>
+      </button>
+      <button data-tab="users" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>ผู้ใช้</span>
+      </button>
+      <button data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>ตั้งค่า</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Add / Edit Memory -->
+  <div id="memoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-accent rounded-2xl w-full max-w-lg p-5 space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 id="memoryModalTitle" class="font-bold text-base text-white">เพิ่มความจำใหม่</h3>
+        <button id="btnCloseMemoryModal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="memoryForm" class="space-y-3">
+        <input type="hidden" id="memId" />
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">หัวข้อความจำ</label>
+          <input id="memTitle" required type="text" placeholder="เช่น ลูกค้า AVE Technology หรือ ชอบชาอู่หลงร้อน" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">หมวดหมู่</label>
+            <select id="memCategory" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-sky-400">
+              <option value="profile">ตัวตน &amp; โปรไฟล์</option>
+              <option value="work">งาน &amp; ลูกค้า</option>
+              <option value="projects">โปรเจกต์ &amp; คอนเทนต์</option>
+              <option value="gear">อุปกรณ์ &amp; เทคนิค</option>
+              <option value="preferences">รสนิยม &amp; ของที่ชอบ</option>
+              <option value="rules">กฎการสื่อสาร</option>
+              <option value="learned">เรียนรู้เพิ่มจากแชท</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">ความสำคัญ (1-5)</label>
+            <select id="memImportance" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 outline-none focus:border-sky-400">
+              <option value="5">5 — สำคัญมาก</option>
+              <option value="4" selected>4 — สูง</option>
+              <option value="3">3 — ปานกลาง</option>
+              <option value="2">2 — เสริม</option>
+              <option value="1">1 — เกร็ดเล็กน้อย</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">แท็กค้นหา (คั่นด้วยจุลภาค)</label>
+          <input id="memTags" type="text" placeholder="เช่น ไก่ชน, ซุปเปอร์เจี๋ยง, แคปชัน" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">รายละเอียดความจำ</label>
+          <textarea id="memContent" required rows="4" placeholder="เขียนรายละเอียดที่อยากให้ยูโกะจำไว้..." class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-sky-400 scrollbar-thin"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btnCancelMemory" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm transition">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">บันทึกความจำ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: System Prompt Preview -->
+  <div id="promptModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-accent rounded-2xl w-full max-w-2xl p-5 space-y-3 animate-in max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">System Prompt ที่ยูโกะใช้จริง</h3>
+        <button id="btnClosePromptModal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">คัดลอกไปใช้กับ Gemini, ChatGPT หรือ Claude ได้ทันที เพื่อให้ AI ตัวอื่นรู้จักพี่แบงค์ดีเหมือนยูโกะค่ะ</p>
+      <pre id="promptPreviewText" class="flex-1 overflow-y-auto scrollbar-thin bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap leading-relaxed"></pre>
+      <div class="flex justify-end gap-2">
+        <button id="btnCopyFromModal" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          คัดลอกทั้งหมด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Profile (Name / Age / Likes) -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-accent rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 safe-bottom space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img src="" alt="Yuko" class="w-8 h-8 rounded-xl object-cover border border-sky-400/40" />
+          <div>
+            <h3 class="font-bold text-base text-white">ข้อมูลของพี่</h3>
+            <p class="text-[11px] text-sky-300">กรอกแล้วระบบจะนำไปจำและปรับการตอบเองทันที</p>
+          </div>
+        </div>
+        <button id="btnCloseProfileModal" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="profileModalForm" class="space-y-3">
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800">
+          <div id="pmAvatarPreview" class="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center overflow-hidden shrink-0">
+            <i data-lucide="user-round" class="w-6 h-6 text-sky-300"></i>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="text-xs font-medium text-white">รูปโปรไฟล์ของพี่</div>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-xs font-medium cursor-pointer transition">
+                อัปโหลดรูป
+                <input id="pmAvatarInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="btnRemoveUserAvatar" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">ลบรูป</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="text-xs text-slate-400 block mb-1">ชื่อ</label>
+            <input id="pmName" required type="text" placeholder="เช่น แบงค์" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">อายุ (ปี)</label>
+            <input id="pmAge" type="number" min="1" max="120" inputmode="numeric" placeholder="30" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">สิ่งที่ชอบ (คั่นด้วยจุลภาค)</label>
+          <textarea id="pmLikes" rows="3" placeholder="เช่น ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลงคัฟเวอร์, ขี่ ADV 160" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-white text-sm font-bold transition">บันทึก &amp; ให้ยูโกะเรียนรู้เลย</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Smart Find & Remember (ช่วยจำ / ช่วยหา) -->
+  <div id="smartFindModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-accent rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[82dvh] flex flex-col p-5 safe-bottom space-y-3 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4 text-violet-400"></i>
+            ช่วยจำ &amp; ช่วยหาทันใจ
+          </h3>
+          <p class="text-[11px] text-slate-400">ค้นหาข้ามทุกความจำ งาน และประวัติแชท หรือกดบันทึกเป็นความจำใหม่ได้เลย</p>
+        </div>
+        <button id="btnCloseSmartFind" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <input id="smartFindInput" type="text" placeholder="พิมพ์สิ่งที่อยากหา หรืออยากให้ช่วยจำ..." class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-violet-400" />
+        <button id="btnQuickSaveFromFind" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">+ ช่วยจำ</button>
+      </div>
+      <div id="smartFindResults" class="flex-1 min-h-0 overflow-y-auto ios-scroll scrollbar-thin space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Auth (Login / Register) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-accent rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 safe-bottom space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          บัญชีผู้ใช้ &amp; สมัครสมาชิก
+        </h3>
+        <button id="btnCloseAuthModal" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900/80 p-1 rounded-xl">
+        <button id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 transition">เข้าสู่ระบบ</button>
+        <button id="authTabRegister" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">สมัครสมาชิกใหม่</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <input id="loginUsername" required type="text" placeholder="Username (เช่น bank)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <input id="loginPassword" required type="password" placeholder="รหัสผ่าน" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">เข้าสู่ระบบ</button>
+        <p class="text-[11px] text-slate-400 text-center">บัญชีเจ้าของเริ่มต้น: <code class="text-sky-300">bank</code> / รหัสผ่านเริ่มต้น: <code class="text-sky-300">1234</code> (เปลี่ยนได้ในหน้าผู้ใช้)</p>
+      </form>
+      <form id="registerForm" class="hidden space-y-3">
+        <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <select id="regRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
+          <option value="member">สมาชิกทั่วไป (Member)</option>
+          <option value="guest">ผู้เยี่ยมชม / ดูอย่างเดียว (Guest)</option>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">สมัครสมาชิก &amp; เข้าใช้งาน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-accent rounded-2xl w-full max-w-sm p-5 space-y-4 animate-in">
+      <h3 class="font-bold text-base text-white">ยืนยันการรีเซ็ตข้อมูล?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">การรีเซ็ตจะคืนค่าความจำ งาน และประวัติแชทกลับเป็นชุดเริ่มต้นของพี่แบงค์ (แนะนำให้ Export JSON สำรองไว้ก่อนนะคะ)</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelConfirm" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">ยกเลิก</button>
+        <button id="btnDoReset" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold">รีเซ็ตเลย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
+
+  <script>
+    const STORAGE_KEY = 'yuko_os_bank_v1';
+    const AVATAR_URL = 'data:image/jpeg;base64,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';
+
+    const CATEGORY_META = {
+      profile: { label: 'ตัวตน & โปรไฟล์', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+      work: { label: 'งาน & ลูกค้า', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      projects: { label: 'โปรเจกต์ & คอนเทนต์', cls: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
+      gear: { label: 'อุปกรณ์ & เทคนิค', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+      preferences: { label: 'รสนิยม & ของที่ชอบ', cls: 'bg-pink-500/15 text-pink-300 border-pink-500/30' },
+      rules: { label: 'กฎการสื่อสาร', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+      learned: { label: 'เรียนรู้เพิ่ม', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' }
+    };
+
+    const DEFAULT_MEMORIES = [
+      {
+        id: 'mem_profile',
+        title: 'โปรไฟล์หลักของพี่แบงค์ (Nakano Tabasa)',
+        category: 'profile',
+        tags: ['แบงค์', 'Nakano', 'นากาโนะ', 'รามอินทรา', 'ADV 160', 'แมว', 'ชาอู่หลง'],
+        content: 'ชื่อ แบงค์ (ธนกฤต ชุ่มนิกาย) นามแฝง Nakano Tabasa / นากาโนะ พักอยู่รามอินทรา 46 กรุงเทพฯ ทำงานตากล้อง ตัดต่อ และพากย์เสียงฟรีแลนซ์ เจ้าของร้านอาหารอีสาน "อร่อยกี่โมง" ขี่ Honda ADV 160 ชอบดื่มชาอู่หลงร้อนตอนตัดต่อ และเลี้ยงแมวขาว-ดำ',
+        importance: 5,
+        updatedAt: Date.now() - 86400000,
+        hitCount: 5
+      },
+      {
+        id: 'mem_rules',
+        title: 'กฎการคุยและบุคลิกของยูโกะ',
+        category: 'rules',
+        tags: ['ยูโกะ', 'น้องสาว', 'พี่แบงค์', 'แปลเพลง', 'สัมผัส', 'พยางค์', 'troubleshooting'],
+        content: 'เรียกผู้ใช้ว่า พี่, แบงค์ หรือ Nakano เสมอ (ห้ามเรียกชื่ออื่นที่ผิด) สวมบทบาทน้องสาวน่ารักชื่อ "ยูโกะ" เวลาแปลเพลงญี่ปุ่นทำคัฟเวอร์ไทย ต้องแยกท่อน (Verse/Pre-Chorus/Chorus) บอกความหมาย อารมณ์ จำนวนพยางค์ และทางเลือกคำสัมผัส เวลาแก้ปัญหา PC/โปรแกรม ให้ใช้ขั้นตอนตรงประเด็นและคำสั่งก๊อปวางได้เลย',
+        importance: 5,
+        updatedAt: Date.now() - 72000000,
+        hitCount: 6
+      },
+      {
+        id: 'mem_work',
+        title: 'ลูกค้าหลักและงานสายไก่ชน/โซลาร์',
+        category: 'work',
+        tags: ['ลูกค้า', 'ไก่ชน', 'ซุปเปอร์เจี๋ยง', 'แคปชัน', 'AVE', 'บก.แจ็ค', 'พี่นุ', 'เสี่ยอ๊อฟ', 'เฮียเพ้ง'],
+        content: 'รับงานถ่ายทำ ตัดต่อ พากย์เสียงให้ AVE Technology (โซลาร์เซลล์), บก.แจ็ค (พอดแคสต์ เก่ง หลัง เกม), พี่นุ (ไก่ชน Market), ซุปเปอร์เจี๋ยงฟาร์ม, เสี่ยอ๊อฟ (ตัดต่อให้บ่อตกกุ้งออนเซ็น) และเฮียเพ้ง (PSC ฟาร์ม) งานแคปชัน Facebook เพจทีมขายต้องสะกด "ซุปเปอร์เจี๋ยง" ให้เป๊ะเสมอ',
+        importance: 5,
+        updatedAt: Date.now() - 50000000,
+        hitCount: 4
+      },
+      {
+        id: 'mem_oseikai',
+        title: 'โปรเจกต์ Oseikai Cosplay & งานคอสเพลย์',
+        category: 'projects',
+        tags: ['Oseikai', 'คอสเพลย์', 'พี่นิว', 'นากาโนะ', 'เพลง', 'สิ่งที่ฉันเป็น', 'โลกใบใหม่'],
+        content: 'คอสเพลย์ในกรุงเทพฯ ตั้งแต่ปี 2014 ในชื่อ "นากาโนะ" (IG: nakano.tempest, TikTok: nakano.tabasa) ร่วมผลิตรายการวาไรตี้ Oseikai Cosplay กับพี่นิว (พิธีกรหลัก) มีเพลงต้นฉบับ 2 เพลงคือ "สิ่งที่ฉันเป็น" และ "โลกใบใหม่" ถ้าวาดภาพคู่ พี่นิวอยู่ซ้าย พี่แบงค์อยู่ขวา',
+        importance: 4,
+        updatedAt: Date.now() - 40000000,
+        hitCount: 2
+      },
+      {
+        id: 'mem_music',
+        title: 'งานเพลง คัฟเวอร์ และอุปกรณ์เสียง',
+        category: 'projects',
+        tags: ['เพลง', 'คัฟเวอร์', 'FL Studio', 'Topping E2x2', 'MXL 990', 'พากย์เสียง', 'Auto-Tune', 'Scream!', 'Find The Way'],
+        content: 'ทำบีทและคัฟเวอร์เพลงอนิเมะภาษาไทยในช่อง BakatoonClub กำลังแปลเพลงคัฟเวอร์ "Scream!" (PMaru-sama) และ "Find The Way" (EIKO) ใช้ Topping Professional E2x2, ไมค์ MXL 990, ลำโพง EDIFIER MR4, Fender Studio Pro / FL Studio / Ableton Live, RVox, UAD 1176/LA-2A, FabFilter Pro-Q4',
+        importance: 4,
+        updatedAt: Date.now() - 30000000,
+        hitCount: 3
+      },
+      {
+        id: 'mem_pc',
+        title: 'สเปก Nakano-PC และข้อควรระวังไดรเวอร์',
+        category: 'gear',
+        tags: ['PC', 'Nakano-PC', 'Ryzen', '5700', '6700 XT', '64GB', 'B550', 'oem10.inf', 'amdafd.inf', 'Python'],
+        content: 'สเปกเครื่องหลัก: Ryzen 7 5700, Gigabyte B550 Aorus Elite V2, RAM 64GB DDR4-3200, Radeon RX 6700 XT, SSD 512GB HIKSEMI Future Lite, PSU 1000W และจอได้สูงสุด 4 จอ ห้ามลงไดรเวอร์ oem10.inf (amdafd.inf) เพราะเคยทำให้เครื่องจอฟ้า INACCESSIBLE BOOT DEVICE โปรเจกต์ Python ที่มี: Format Pro, SpiQ, Loli YTDownloader, Nakano Player',
+        importance: 5,
+        updatedAt: Date.now() - 20000000,
+        hitCount: 3
+      },
+      {
+        id: 'mem_anime',
+        title: 'สไตล์ภาพ & อนิเมะที่ชอบ (พากย์ไทย)',
+        category: 'preferences',
+        tags: ['อนิเมะ', 'พากย์ไทย', 'ต่างโลก', 'dark mode', 'RGB', 'สีฟ้า', 'เกม', 'Palworld', 'Red Alert 2'],
+        content: 'ชอบ UI โทน dark-mode ห้องเกมเมอร์ไฟ RGB สีฟ้า และสตูดิโอพื้นดำ อนิเมะชอบแนวต่างโลก แฟนตาซี โรแมนติกคอมเมดี้ ฮาเร็ม แบบมีพากย์ไทยทางการ (ไม่แนะนำเรื่องที่ดูแล้ว เช่น Slime, Mushoku Tensei, Shield Hero, KonoSuba, Oshi no Ko, Makeine, Nisekoi, Toradora!, Chainsaw Man) เล่นเกม Red Alert 2 Yuri\'s Revenge, Palworld (เปิดเซิร์ฟเอง), ARK',
+        importance: 4,
+        updatedAt: Date.now() - 10000000,
+        hitCount: 1
+      },
+      {
+        id: 'mem_restaurant',
+        title: 'ร้านอาหารอีสาน "อร่อยกี่โมง" (รามอินทรา 46)',
+        category: 'work',
+        tags: ['อร่อยกี่โมง', 'ร้านอาหาร', 'อีสาน', 'คุณพ่อ', 'LINE MAN', 'รามอินทรา 46'],
+        content: 'ร้านอาหารอีสานที่พี่แบงค์เป็นเจ้าของและช่วยทำตลาดเองในรามอินทรา 46 มีบริการหน้าร้านและ LINE MAN โดยมีคุณพ่อเป็นเชฟใหญ่ประจำร้าน',
+        importance: 4,
+        updatedAt: Date.now() - 5000000,
+        hitCount: 1
+      }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 't1', title: 'เช็กแคปชันประจำวันเพจทีมขายซุปเปอร์เจี๋ยง', category: 'งานตัดต่อ/ลูกค้า', priority: 'high', done: false, createdAt: Date.now() - 6000000 },
+      { id: 't2', title: 'เกลาคำสัมผัสเพลงคัฟเวอร์ "Find The Way" ท่อน Chorus', category: 'เพลง/คัฟเวอร์', priority: 'medium', done: false, createdAt: Date.now() - 4000000 },
+      { id: 't3', title: 'วางไอเดียสคริปต์ Oseikai Cosplay ตอนถัดไปกับพี่นิว', category: 'Oseikai', priority: 'medium', done: false, createdAt: Date.now() - 2000000 },
+      { id: 't4', title: 'สำรองไฟล์ JSON ความจำยูโกะหลังอัปเดตโปรเจกต์สัปดาห์นี้', category: 'ทั่วไป', priority: 'low', done: true, createdAt: Date.now() - 1000000 }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      personaName: 'Yuko OS',
+      userCall: 'พี่แบงค์',
+      userName: 'แบงค์',
+      userAge: '30',
+      userLikes: 'ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลงคัฟเวอร์, ห้องเกมเมอร์ไฟ RGB สีฟ้า, ขี่ Honda ADV 160',
+      playfulness: 75,
+      concise: 70,
+      autoLearn: true,
+      userAvatar: '',
+      aiAvatar: '',
+      apiProvider: 'gemini',
+      apiKey: '',
+      apiModel: 'gemini-2.5-flash'
+    };
+
+    const FREE_PROVIDERS = {
+      gemini: {
+        name: 'Gemini',
+        models: [
+          { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (แนะนำ ฟรี)' },
+          { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (เร็ว ฟรี)' },
+          { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (ฉลาดสุด)' }
+        ]
+      },
+      groq: {
+        name: 'Groq',
+        models: [
+          { id: 'llama-3.3-70b-versatile', label: 'llama-3.3-70b-versatile (ฟรี เร็ว)' },
+          { id: 'llama-3.1-8b-instant', label: 'llama-3.1-8b-instant (เบามาก ฟรี)' }
+        ]
+      },
+      openrouter: {
+        name: 'OpenRouter',
+        models: [
+          { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B (:free)' },
+          { id: 'google/gemma-3-27b-it:free', label: 'Gemma 3 27B (:free)' },
+          { id: 'deepseek/deepseek-r1-0528:free', label: 'DeepSeek R1 (:free)' }
+        ]
+      }
+    };
+
+    function getAiAvatar() {
+      return state.settings.aiAvatar || AVATAR_URL;
+    }
+
+    function populateModelSelect(provider, selectedModel) {
+      const sel = document.getElementById('setApiModel');
+      const list = (FREE_PROVIDERS[provider] || FREE_PROVIDERS.gemini).models;
+      sel.innerHTML = list.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+      if (list.some(m => m.id === selectedModel)) sel.value = selectedModel;
+      else sel.value = list[0].id;
+    }
+
+    function compressImageFile(file, maxSize = 256, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์รูปไม่ถูกต้อง'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function syncPwaIdentity() {
+      const aiSrc = getAiAvatar();
+      const iconEl = document.getElementById('appleTouchIcon');
+      if (iconEl && aiSrc) iconEl.href = aiSrc;
+      const manifestEl = document.getElementById('appManifestLink');
+      if (manifestEl) {
+        const manifest = {
+          name: `${state.settings.personaName} — ผู้ช่วยส่วนตัว`,
+          short_name: state.settings.personaName || 'Yuko OS',
+          display: 'standalone',
+          background_color: '#090d16',
+          theme_color: '#090d16',
+          start_url: '.',
+          icons: aiSrc ? [{ src: aiSrc, sizes: '180x180', type: 'image/jpeg' }] : []
+        };
+        manifestEl.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      }
+    }
+
+    function renderAvatars() {
+      const aiSrc = getAiAvatar();
+      document.querySelectorAll('img[alt="Yuko Avatar"], img[alt="Yuko"]').forEach(img => {
+        img.src = aiSrc;
+      });
+      syncPwaIdentity();
+      const uSrc = state.settings.userAvatar;
+      const targets = ['quickBarUserAvatarWrap', 'pmAvatarPreview', 'setUserAvatarPreview'];
+      targets.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (uSrc) {
+          el.innerHTML = `<img src="${uSrc}" alt="User" class="w-full h-full object-cover" />`;
+        } else {
+          el.innerHTML = `<i data-lucide="user-round" class="w-4 h-4 text-sky-300"></i>`;
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const DEFAULT_CHAT = [
+      {
+        id: 'm_welcome',
+        role: 'assistant',
+        text: 'สวัสดีค่ะพี่แบงค์! ยูโกะพร้อมดูแลแล้วนะคะ 💙\n\nตอนนี้ยูโกะเตรียมสมองความจำเริ่มต้นเกี่ยวกับพี่ไว้ครบทั้งงานตัดต่อ/ลูกค้า (อย่าง AVE กับ **ซุปเปอร์เจี๋ยง**), โปรเจกต์ **Oseikai Cosplay**, งานคัฟเวอร์เพลง, ร้าน **อร่อยกี่โมง** และสเปก **Nakano-PC** แล้วค่ะ\n\nลองสั่งงานได้เลย หรือถ้าอยากสอนอะไรเพิ่ม แค่พิมพ์ **"จำไว้ว่า..."** ยูโกะจะจดลงสมองความจำให้เองอัตโนมัติเลย!',
+        ts: Date.now(),
+        usedMemories: ['โปรไฟล์หลักของพี่แบงค์ (Nakano Tabasa)', 'กฎการคุยและบุคลิกของยูโกะ']
+      }
+    ];
+
+    let state = loadState();
+    let activeTaskFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            memories: Array.isArray(parsed.memories) ? parsed.memories : structuredClone(DEFAULT_MEMORIES),
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : structuredClone(DEFAULT_TASKS),
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            chat: Array.isArray(parsed.chat) ? parsed.chat : structuredClone(DEFAULT_CHAT)
+          };
+        }
+      } catch (e) {}
+      return {
+        memories: structuredClone(DEFAULT_MEMORIES),
+        tasks: structuredClone(DEFAULT_TASKS),
+        settings: { ...DEFAULT_SETTINGS },
+        chat: structuredClone(DEFAULT_CHAT)
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function showToast(msg, tone = 'info') {
+      const el = document.getElementById('toast');
+      const color = tone === 'success' ? 'border-emerald-400/50 text-emerald-200'
+                  : tone === 'warn' ? 'border-amber-400/50 text-amber-200'
+                  : 'border-sky-400/50 text-sky-100';
+      el.className = `fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl glass-accent text-xs font-medium shadow-xl flex items-center gap-2 animate-in ${color}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function formatRichText(str) {
+      let safe = escapeHtml(str);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800/90 text-sky-300 text-[12px]">$1</code>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
+    }
+
+    function copyText(text, successMsg = 'คัดลอกเรียบร้อยค่ะ') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('คัดลอกไม่สำเร็จ ลองเลือกข้อความเองนะคะ', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---- Smart Retrieval (RAG) Engine ----
+    function tokenize(text) {
+      const cleaned = String(text || '').toLowerCase();
+      const words = cleaned.split(/[\s,./!?:;()\[\]{}"'`\-+]+/).filter(w => w.length >= 2);
+      // Add Thai bigrams/substrings for better matching without a Thai word segmenter
+      const grams = new Set(words);
+      for (const m of state.memories) {
+        for (const t of (m.tags || [])) {
+          const tl = t.toLowerCase();
+          if (tl && cleaned.includes(tl)) grams.add(tl);
+        }
+      }
+      return Array.from(grams);
+    }
+
+    function retrieveMemories(query, topK = 4, incrementHits = false) {
+      const q = String(query || '').toLowerCase();
+      const tokens = tokenize(q);
+
+      const scored = state.memories.map(mem => {
+        let score = 0;
+        const reasons = [];
+        const hay = `${mem.title} ${(mem.tags || []).join(' ')} ${mem.content}`.toLowerCase();
+
+        // Tag exact substring match (strongest signal for Thai & English)
+        for (const tag of (mem.tags || [])) {
+          const tl = tag.toLowerCase().trim();
+          if (tl && q.includes(tl)) {
+            score += 4.5;
+            reasons.push(`แท็ก "${tag}"`);
+          }
+        }
+        // Token overlap
+        for (const tok of tokens) {
+          if (tok.length < 2) continue;
+          if (mem.title.toLowerCase().includes(tok)) {
+            score += 2.2;
+          } else if (hay.includes(tok)) {
+            score += 1.0;
+          }
+        }
+        // Importance boost
+        score += (Number(mem.importance || 3) * 0.25);
+        // Tiny habit boost for frequently used memories
+        score += Math.min((mem.hitCount || 0) * 0.08, 0.8);
+
+        return { mem, score, reasons: Array.from(new Set(reasons)) };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const selected = scored.filter(x => x.score >= 1.8).slice(0, topK);
+
+      if (incrementHits && selected.length > 0) {
+        selected.forEach(s => {
+          s.mem.hitCount = (s.mem.hitCount || 0) + 1;
+        });
+        saveState();
+      }
+      return { allScored: scored, selected };
+    }
+
+    function buildSystemPrompt(relevantMemories = null) {
+      const s = state.settings;
+      const playTone = s.playfulness >= 65
+        ? 'น่ารัก สดใส อ้อนนิดๆ แบบน้องสาวคนสนิท ลงท้ายค่ะ/นะคะ'
+        : s.playfulness >= 35
+          ? 'เป็นกันเอง สุภาพ อบอุ่น เข้าใจง่าย'
+          : 'สุขุม มืออาชีพ ตรงไปตรงมา';
+      const conciseRule = s.concise >= 65
+        ? 'ตอบกระชับ ตรงประเด็น อ่านสแกนง่าย'
+        : 'อธิบายละเอียดครบถ้วน พร้อมตัวอย่างประกอบ';
+
+      const memPool = relevantMemories && relevantMemories.length
+        ? relevantMemories.map(x => x.mem || x)
+        : [...state.memories].sort((a, b) => (b.importance || 3) - (a.importance || 3)).slice(0, 12);
+
+      const memLines = memPool.map(m =>
+        `- [${CATEGORY_META[m.category]?.label || m.category}] ${m.title}: ${m.content}`
+      ).join('\n');
+
+      return `คุณคือ "${s.personaName}" ผู้ช่วยส่วนตัวอัจฉริยะของคุณ ${s.userCall}
+ข้อมูลผู้ใช้ปัจจุบัน:
+- ชื่อ: ${s.userName || s.userCall}
+- อายุ: ${s.userAge ? s.userAge + ' ปี' : 'ไม่ระบุ'}
+- สิ่งที่ชอบ: ${s.userLikes || 'ยังไม่ได้ระบุ'}
+
+บุคลิกและการสื่อสาร:
+- เรียกผู้ใช้ว่า "${s.userCall}" หรือ "พี่" เสมอ
+- โทนเสียง: ${playTone}
+- สไตล์คำตอบ: ${conciseRule}
+
+ความจำเกี่ยวกับผู้ใช้ที่เกี่ยวข้องตอนนี้:
+${memLines}
+
+แนวทางช่วยงานสำคัญ:
+1. หากผู้ใช้ให้ข้อมูลใหม่หรือแก้ไขข้อมูลเดิม ให้รับทราบและสรุปสั้นๆ ว่าจะจำไว้
+2. หากเป็นงานแปลเพลงญี่ปุ่นเพื่อร้องคัฟเวอร์ไทย ให้แยกท่อน (Verse/Pre-Chorus/Chorus) พร้อมความหมาย อารมณ์ จำนวนพยางค์ และคำสัมผัส
+3. หากเป็นงานแคปชันเพจทีมขาย ให้สะกดชื่อ "ซุปเปอร์เจี๋ยง" ให้ถูกต้องเสมอ
+4. หากเป็นเรื่องคอมพิวเตอร์หรือโปรแกรม ให้ตอบขั้นตอนที่นำไปใช้/ก๊อปวางได้ทันที`;
+    }
+
+    // ---- Auto-Learning Parser ----
+    function tryAutoLearn(text) {
+      if (!state.settings.autoLearn) return null;
+      const t = text.trim();
+
+      // Add Task intent
+      const taskMatch = t.match(/^(?:เพิ่มงาน|จดงาน|ต้องทำ|อย่าลืมทำ)\s*[:\-]?\s*(.+)$/i);
+      if (taskMatch && taskMatch[1].trim().length >= 2) {
+        const title = taskMatch[1].trim();
+        let category = 'ทั่วไป';
+        if (/ไก่|ซุปเปอร์เจี๋ยง|ave|ลูกค้า|ตัดต่อ|คลิป|อร่อยกี่โมง|บก\.แจ็ค/i.test(title)) {
+          category = /อร่อยกี่โมง/.test(title) ? 'อร่อยกี่โมง' : 'งานตัดต่อ/ลูกค้า';
+        } else if (/oseikai|คอสเพลย์|พี่นิว/i.test(title)) category = 'Oseikai';
+        else if (/เพลง|คัฟเวอร์|ร้อง|มิกซ์|เนื้อเพลง/i.test(title)) category = 'เพลง/คัฟเวอร์';
+
+        const task = {
+          id: 't_' + Date.now(),
+          title,
+          category,
+          priority: /ด่วน|วันนี้|สำคัญ/.test(title) ? 'high' : 'medium',
+          done: false,
+          createdAt: Date.now()
+        };
+        state.tasks.unshift(task);
+        saveState();
+        renderTasks();
+        return { type: 'task', item: task };
+      }
+
+      // Teach / Remember intent
+      const memMatch = t.match(/^(?:จำไว้ว่า|จดไว้ว่า|บันทึกไว้ว่า|เรียนรู้ไว้ว่า|อัปเดตความจำ|จำด้วยว่า|remember that)\s*[:\-]?\s*(.+)$/i);
+      if (memMatch && memMatch[1].trim().length >= 3) {
+        const body = memMatch[1].trim();
+        const shortTitle = body.length > 36 ? body.slice(0, 36) + '…' : body;
+        const autoTags = body
+          .replace(/(ฉัน|พี่|ผม|กำลัง|ตอนนี้|ชอบ|อยาก|จะ|ให้|กับ|และ|ที่|ใน|ของ|ช่วงนี้)/g, ' ')
+          .split(/[\s,./!]+/)
+          .filter(w => w.length >= 2)
+          .slice(0, 5);
+
+        const mem = {
+          id: 'mem_' + Date.now(),
+          title: shortTitle,
+          category: 'learned',
+          tags: autoTags,
+          content: body,
+          importance: 4,
+          updatedAt: Date.now(),
+          hitCount: 0
+        };
+        state.memories.unshift(mem);
+        saveState();
+        renderMemories();
+        return { type: 'memory', item: mem };
+      }
+
+      // Passive self-learning: detect Name naturally
+      const nameMatch = t.match(/^(?:ฉัน|พี่|ผม|เรา)?ชื่อ(?:ว่า)?\s+([ก-๙a-zA-Z]{2,24})/);
+      if (nameMatch) {
+        const newName = nameMatch[1].trim();
+        state.settings.userName = newName;
+        state.settings.userCall = newName.startsWith('พี่') ? newName : 'พี่' + newName;
+        syncProfileToMemory();
+        saveState();
+        renderMemories();
+        return { type: 'profile_update', field: 'ชื่อ', value: newName };
+      }
+
+      // Passive self-learning: detect Age naturally
+      const ageMatch = t.match(/(?:อายุ|ตอนนี้อายุ)\s*(\d{1,3})\s*(?:ปี|ขวบ)?/);
+      if (ageMatch) {
+        const newAge = ageMatch[1].trim();
+        if (Number(newAge) >= 5 && Number(newAge) <= 120) {
+          state.settings.userAge = newAge;
+          syncProfileToMemory();
+          saveState();
+          renderMemories();
+          return { type: 'profile_update', field: 'อายุ', value: `${newAge} ปี` };
+        }
+      }
+
+      // Passive self-learning: detect Likes naturally ("ฉันชอบ...", "พี่ชอบ...", "ชอบ...")
+      const likeMatch = t.match(/^(?:ฉัน|พี่|ผม|เรา)?ชอบ\s*(.{2,60})$/);
+      if (likeMatch && !/\?|ไหม|มั้ย|ดีไหม|อะไร|แค่ไหน/.test(likeMatch[1])) {
+        const newLike = likeMatch[1].trim().replace(/(มาก|สุดๆ|นะ|ครับ|ค่ะ)$/g, '').trim();
+        if (newLike.length >= 2) {
+          const existing = (state.settings.userLikes || '').split(',').map(x => x.trim()).filter(Boolean);
+          if (!existing.some(x => x.toLowerCase() === newLike.toLowerCase())) {
+            existing.push(newLike);
+            state.settings.userLikes = existing.join(', ');
+            syncProfileToMemory();
+          }
+          const mem = {
+            id: 'mem_like_' + Date.now(),
+            title: `สิ่งที่ชอบ: ${newLike}`,
+            category: 'learned',
+            tags: ['ชอบ', newLike],
+            content: `${state.settings.userCall} ชอบ "${newLike}" (เรียนรู้เองจากบทสนทนา)`,
+            importance: 4,
+            updatedAt: Date.now(),
+            hitCount: 0
+          };
+          state.memories.unshift(mem);
+          saveState();
+          renderMemories();
+          return { type: 'like', item: mem, value: newLike };
+        }
+      }
+
+      // Passive self-learning: detect Dislikes naturally
+      const dislikeMatch = t.match(/^(?:ฉัน|พี่|ผม|เรา)?ไม่ชอบ\s*(.{2,60})$/);
+      if (dislikeMatch && !/\?|ไหม|มั้ย/.test(dislikeMatch[1])) {
+        const val = dislikeMatch[1].trim();
+        const mem = {
+          id: 'mem_dislike_' + Date.now(),
+          title: `สิ่งที่ไม่ชอบ: ${val}`,
+          category: 'learned',
+          tags: ['ไม่ชอบ', 'เลี่ยง', val],
+          content: `${state.settings.userCall} ไม่ชอบ "${val}" — พยายามหลีกเลี่ยงในการแนะนำ`,
+          importance: 4,
+          updatedAt: Date.now(),
+          hitCount: 0
+        };
+        state.memories.unshift(mem);
+        saveState();
+        renderMemories();
+        return { type: 'memory', item: mem };
+      }
+
+      return null;
+    }
+
+    function syncProfileToMemory() {
+      const s = state.settings;
+      const idx = state.memories.findIndex(m => m.id === 'mem_user_basic');
+      const likesText = s.userLikes || 'ยังไม่ได้ระบุ';
+      const content = `ชื่อ: ${s.userName || s.userCall} | อายุ: ${s.userAge ? s.userAge + ' ปี' : 'ไม่ระบุ'} | สิ่งที่ชอบ: ${likesText}`;
+      const tags = ['ชื่อ', 'อายุ', 'สิ่งที่ชอบ', s.userName, ...likesText.split(',').map(x => x.trim()).filter(Boolean)].filter(Boolean);
+      const memObj = {
+        id: 'mem_user_basic',
+        title: `ข้อมูลส่วนตัว (${s.userName || s.userCall})`,
+        category: 'profile',
+        tags: Array.from(new Set(tags)).slice(0, 12),
+        content,
+        importance: 5,
+        updatedAt: Date.now(),
+        hitCount: idx >= 0 ? (state.memories[idx].hitCount || 0) : 1
+      };
+      if (idx >= 0) state.memories[idx] = memObj;
+      else state.memories.unshift(memObj);
+    }
+
+    // ---- Local Smart Responder (works immediately with zero API key!) ----
+    function generateLocalReply(query, retrieved, autoLearned) {
+      const user = state.settings.userCall;
+      const q = query.toLowerCase();
+
+      if (autoLearned?.type === 'task') {
+        return `รับทราบค่ะ${user}! ยูโกะเพิ่มงาน **"${autoLearned.item.title}"** ลงในหมวด **${autoLearned.item.category}** ให้เรียบร้อยแล้วนะคะ ✨\n\nกดแท็บ **งาน & กิจวัตร** เพื่อติ๊กเสร็จหรือจัดความสำคัญเพิ่มได้เลยค่ะ`;
+      }
+      if (autoLearned?.type === 'profile_update') {
+        return `อัปเดตให้เรียบร้อยแล้วค่ะ${user}! 🧠✨\n\nยูโกะเรียนรู้เองว่า **${autoLearned.field}** ของพี่คือ **${autoLearned.value}** และซิงก์เข้าโปรไฟล์ + สมองความจำให้ทันทีเลยค่ะ!`;
+      }
+      if (autoLearned?.type === 'like') {
+        return `จำไว้แล้วค่ะ${user}! ยูโกะเพิ่ม **"${autoLearned.value}"** ลงใน **สิ่งที่ชอบ** และสมองความจำให้เองอัตโนมัติเลยค่ะ 💙`;
+      }
+      if (autoLearned?.type === 'memory') {
+        return `จดเข้าสมองความจำให้แล้วค่ะ${user}! 🧠💙\n\n**สิ่งที่ยูโกะเรียนรู้เพิ่ม:** ${autoLearned.item.content}\n\nครั้งหน้าถ้าคุยเรื่องที่เกี่ยวข้อง ยูโกะจะดึงความจำชิ้นนี้ขึ้นมาช่วยตอบให้อัตโนมัติเลยค่ะ!`;
+      }
+
+      if (/^(?:ช่วยหา|ค้นหา|หา|จำได้ไหม|จำได้มั้ย)\s*(.+)/.test(q)) {
+        const m = query.match(/^(?:ช่วยหา|ค้นหา|หา|จำได้ไหม|จำได้มั้ย)\s*(.+)/);
+        const term = (m && m[1] ? m[1] : '').trim();
+        const found = searchEverything(term);
+        if (found.length) {
+          const lines = found.slice(0, 5).map(r => `• [${r.typeLabel}] **${r.title}**: ${r.snippet}`).join('\n');
+          return `ยูโกะค้นเจอ **${found.length} รายการ** เกี่ยวกับ "${term}" ค่ะ${user}:\n\n${lines}\n\nกดปุ่ม **ช่วยหา** ด้านบนเพื่อดูผลทั้งหมดได้เลยนะคะ!`;
+        }
+        return `ยูโกะลองค้นในสมองความจำ งาน และแชทแล้ว ยังไม่เจอเรื่อง **"${term}"** ค่ะ${user} 🤔\n\nถ้าต้องการให้ช่วยจำไว้ พิมพ์ **"จำไว้ว่า ${term} ..."** หรือถ้าอยากให้ช่วยค้นคำตอบกว้างๆ จาก AI ฟรี ไปเปิด **Gemini / Groq / OpenRouter ฟรี** ในแท็บ **ตั้งค่า** ได้เลยนะคะ!`;
+      }
+
+      if (/สรุปประจำวัน|briefing|บรีฟ/.test(q)) {
+        const openTasks = state.tasks.filter(t => !t.done);
+        const urgent = openTasks.filter(t => t.priority === 'high');
+        const userRec = getCurrentUser();
+        const driveState = driveAccessToken ? 'เชื่อมต่อแล้ว พร้อมซิงก์' : 'โหมดออฟไลน์ในเครื่อง';
+        const topLines = openTasks.slice(0, 4).map(t => `• [${t.category}] ${t.title}${t.priority === 'high' ? ' 🔥' : ''}`).join('\n') || '• ไม่มีงานค้างเลยค่ะ!';
+        return `☀️ **สรุปประจำวันสำหรับ ${userRec.displayName}**\n\n• **งานค้างทั้งหมด:** ${openTasks.length} งาน (ด่วนมาก ${urgent.length} งาน)\n${topLines}\n\n• **สมองความจำ:** ${state.memories.length} รายการ\n• **ฐานข้อมูล Google Drive:** ${driveState}\n\nมีอะไรอยากให้ยูโกะช่วยลุยต่อก่อน พิมพ์หรือกดปุ่มไมค์สั่งได้เลยนะคะ!`;
+      }
+
+      if (/รู้จัก|สรุป.*พี่|รู้อะไร.*บ้าง|ตัวตน|ความจำ/.test(q)) {
+        const learnedCount = state.memories.filter(m => m.category === 'learned').length;
+        return `จำได้แม่นเลยค่ะ${user}! ตอนนี้ยูโกะมีข้อมูลของพี่ **${state.memories.length} รายการ** (เรียนรู้เพิ่มจากแชทแล้ว ${learnedCount} เรื่อง) สรุปสั้นๆ คือ:\n\n• **ตัวตน & งาน:** พี่แบงค์ (Nakano Tabasa) อยู่รามอินทรา 46 เป็นตากล้อง ตัดต่อ พากย์เสียงฟรีแลนซ์ และเจ้าของร้านอาหารอีสาน **อร่อยกี่โมง**\n• **ลูกค้าหลัก:** AVE Technology, บก.แจ็ค, พี่นุ (ไก่ชน Market), **ซุปเปอร์เจี๋ยงฟาร์ม**, เสี่ยอ๊อฟ และเฮียเพ้ง\n• **โปรเจกต์สนุกๆ:** Oseikai Cosplay (คู่กับพี่นิว), ทำเพลงคัฟเวอร์อนิเมะช่อง BakatoonClub และเขียนโปรแกรม Python\n• **อุปกรณ์ & สไตล์:** Nakano-PC (Ryzen 7 5700 / RX 6700 XT / 64GB RAM), Topping E2x2, ไมค์ MXL 990 และชอบโทน dark-mode ไฟ RGB สีฟ้าค่ะ!`;
+      }
+
+      if (/ซุปเปอร์เจี๋ยง|ไก่ชน|แคปชัน/.test(q)) {
+        return `จัดให้เลยค่ะ${user}! เช็กตัวสะกด **"ซุปเปอร์เจี๋ยง"** เป๊ะเรียบร้อย ✨\n\n**ตัวเลือกแคปชัน Facebook พร้อมโพสต์:**\nทรงดี เชิงสวย คัดเน้นๆ จาก **ซุปเปอร์เจี๋ยง** ฟาร์ม 🔥\nสายลุยสายเก็บห้ามพลาด จังหวะเข้าทำคม ปลายแข้งจัดจ้าน พร้อมลงสนามจริง!\n📩 สนใจทักแชทสอบถามคลิปและรายละเอียดเพิ่มเติมได้เลยครับ ทีมขาย **ซุปเปอร์เจี๋ยง** ยินดีดูแลทุกคู่\n\nถ้าพี่มีชื่อสายพันธุ์ ราคา หรือจุดเด่นของตัวนี้ พิมพ์บอกยูโกะได้เลย เดี๋ยวเกลาให้เข้าคู่กับคลิปแบบพอดีๆ ค่ะ!`;
+      }
+
+      if (/แปลเพลง|คัฟเวอร์|เนื้อเพลง|สัมผัส|พยางค์/.test(q)) {
+        return `ได้เลยค่ะ${user}! ยูโกะจำได้แม่นว่าพี่ชอบแบบแยกท่อนชัดๆ พร้อมเอาไปแต่งร้องจริงได้เลย 🎵\n\n**โครงสร้างที่ยูโกะจะทำให้เวลาพี่ส่งเนื้อเพลงญี่ปุ่นมา:**\n• **ท่อนเพลง (Section):** เช่น Verse 1 / Pre-Chorus 1 / Chorus 1\n• **ความหมายตรงตัว + อารมณ์ของประโยค**\n• **จำนวนพยางค์:** เทียบให้ใกล้จังหวะต้นฉบับ\n• **ทางเลือกคำสัมผัส/สระ:** 2–3 ตัวเลือกให้พี่เลือกคำเข้าปากที่สุด\n\nส่งเนื้อเพลงท่อนที่พี่กำลังทำอยู่มาได้เลยค่ะ (อย่าง "Scream!" หรือ "Find The Way" หรือเพลงใหม่ก็ได้นะคะ)!`;
+      }
+
+      if (/nakano-pc|สเปก|คอม|ไดรเวอร์|oem10|amdafd/.test(q)) {
+        return `ข้อมูล **Nakano-PC** ของ${user} อยู่ตรงนี้เลยค่ะ 💻\n\n• **CPU:** AMD Ryzen 7 5700\n• **MB:** Gigabyte B550 Aorus Elite V2\n• **RAM:** 64GB DDR4-3200\n• **GPU:** AMD Radeon RX 6700 XT\n• **SSD / PSU:** HIKSEMI Future Lite 512GB / 1000W\n\n⚠️ **ข้อควรระวังสำคัญ:** ห้ามติดตั้งไดรเวอร์ \`oem10.inf\` (\`amdafd.inf\`) เด็ดขาดนะคะ เพราะเคยทำให้ขึ้นจอฟ้า \`INACCESSIBLE BOOT DEVICE\` บนบอร์ด AORUS ตัวนี้ค่ะ`;
+      }
+
+      if (/อนิเมะ|ดูอะไร|แนะนำ/.test(q)) {
+        return `สำหรับ${user} ยูโกะจำได้ว่าจะเน้นแนว **ต่างโลก / แฟนตาซี / โรแมนติกคอมเมดี้ / ฮาเร็ม** แบบมีพากย์ไทยทางการ และ **ตัดเรื่องที่พี่ดูไปแล้วออกให้หมด** (เช่น Slime, Mushoku Tensei, Shield Hero, KonoSuba, Oshi no Ko, Makeine, Nisekoi, Toradora!, Chainsaw Man)\n\nถ้าพี่อยากให้ยูโกะเช็กข้อมูลพากย์ไทยล่าสุดจากเว็บแบบเรียลไทม์ แนะนำใส่ Gemini API Key ในแท็บ **ตั้งค่า** จะช่วยให้ตอบละเอียดและสดใหม่ขึ้นอีกเยอะเลยค่ะ!`;
+      }
+
+      if (/oseikai|พี่นิว|คอสเพลย์/.test(q)) {
+        return `เรื่อง **Oseikai Cosplay** ยูโกะจำได้ค่ะ! พี่นิวเป็นพิธีกรหลัก (ถ้าวาดภาพคู่ พี่นิวอยู่ซ้าย พี่แบงค์อยู่ขวา) และมีเพลงต้นฉบับ 2 เพลงคือ **"สิ่งที่ฉันเป็น"** กับ **"โลกใบใหม่"**\n\nอยากให้ยูโกะช่วยวางไอเดียตอนใหม่ สคริปต์เปิดคลิป หรือแคปชันโปรโมต บอกหัวข้อได้เลยนะคะ!`;
+      }
+
+      if (/งาน.*ค้าง|เช็กงาน|มีงานอะไร/.test(q)) {
+        const openTasks = state.tasks.filter(t => !t.done);
+        if (!openTasks.length) return `ตอนนี้ไม่มีงานค้างเลยค่ะ${user}! เก่งมากๆ พักจิบชาอู่หลงร้อนๆ สบายๆ ได้เลยค่ะ 🍵`;
+        const lines = openTasks.slice(0, 5).map(t => `• [${t.category}] ${t.title}`).join('\n');
+        return `ตอนนี้${user} มีงานค้างอยู่ **${openTasks.length} งาน** ค่ะ:\n\n${lines}\n\nพิมพ์ \`เพิ่มงาน ...\` เพื่อจดเพิ่ม หรือเปิดแท็บ **งาน & กิจวัตร** เพื่อติ๊กปิดงานได้เลยนะคะ`;
+      }
+
+      if (retrieved.length > 0) {
+        const top = retrieved[0].mem;
+        return `ยูโกะเจอความจำที่เกี่ยวข้องในสมองแล้วค่ะ${user}! 💙\n\n**${top.title}:**\n${top.content}\n\n💡 ตอนนี้ยูโกะทำงานในโหมด **Smart Local Mode** (ยังไม่ได้เชื่อมต่อ Gemini API Key) เลยเน้นค้นความจำและทำงานอัตโนมัติในเครื่องค่ะ ถ้าอยากให้ยูโกะคุยโต้ตอบ คิดไอเดีย และวิเคราะห์ลึกแบบ AI เต็มตัว ไปใส่คีย์ที่แท็บ **ตั้งค่า** ได้เลย หรือถ้าอยากสอนเรื่องใหม่ พิมพ์ขึ้นต้นว่า **"จำไว้ว่า ..."** นะคะ!`;
+      }
+
+      return `รับฟังอยู่เสมอค่ะ${user}! 😊 ตอนนี้ยูโกะยังทำงานในโหมด **Smart Local Mode** อยู่เลย\n\nพี่ลองสั่งงานเหล่านี้ได้เลยนะคะ:\n• พิมพ์ **"จำไว้ว่า ..."** เพื่อให้ยูโกะเรียนรู้เรื่องใหม่เกี่ยวกับพี่\n• พิมพ์ **"เพิ่มงาน ..."** เพื่อเพิ่มลงเช็กลิสต์ทันที\n• ถามเกี่ยวกับ **สเปก Nakano-PC**, **แคปชันซุปเปอร์เจี๋ยง**, **Oseikai**, หรือ **โครงแปลเพลงคัฟเวอร์**\n• หรือถ้าเกินความสามารถโหมดในเครื่อง แนะนำไปเชื่อมต่อ **API ฟรี** (Gemini / Groq / OpenRouter) ในแท็บ **ตั้งค่า** เพื่อให้ยูโกะฉลาดเต็มขั้นได้ฟรีเลยค่ะ!`;
+    }
+
+    async function callFreeAiApi(userText, retrieved) {
+      const { apiKey, apiModel, apiProvider } = state.settings;
+      const provider = apiProvider || 'gemini';
+      const sysPrompt = buildSystemPrompt(retrieved);
+
+      if (provider === 'gemini') {
+        const history = state.chat.slice(-8).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+        history.push({ role: 'user', parts: [{ text: userText }] });
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(apiModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: history,
+            generationConfig: { temperature: 0.7 }
+          })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+        if (!text) throw new Error('ไม่ได้รับข้อความตอบกลับจาก Gemini');
+        return text;
+      }
+
+      // OpenAI-compatible free providers: Groq & OpenRouter
+      const endpoint = provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+      const messages = [
+        { role: 'system', content: sysPrompt },
+        ...state.chat.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+        { role: 'user', content: userText }
+      ];
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      };
+      if (provider === 'openrouter') {
+        headers['X-Title'] = 'Yuko OS Personal Assistant';
+      }
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ model: apiModel, messages, temperature: 0.7 })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      if (!text) throw new Error('ไม่ได้รับข้อความตอบกลับจาก API');
+      return text;
+    }
+
+    function searchEverything(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const results = [];
+      state.memories.forEach(m => {
+        const hay = `${m.title} ${m.content} ${(m.tags || []).join(' ')}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({ type: 'memory', typeLabel: 'ความจำ', title: m.title, snippet: m.content.slice(0, 120) });
+        }
+      });
+      state.tasks.forEach(t => {
+        const hay = `${t.title} ${t.category}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({ type: 'task', typeLabel: t.done ? 'งาน (เสร็จแล้ว)' : 'งานค้าง', title: t.title, snippet: `หมวด ${t.category}` });
+        }
+      });
+      state.chat.slice(-30).forEach(c => {
+        if (q && c.text.toLowerCase().includes(q)) {
+          results.push({ type: 'chat', typeLabel: c.role === 'user' ? 'แชทพี่' : 'แชทยูโกะ', title: c.role === 'user' ? 'ข้อความที่พี่เคยพิมพ์' : 'ข้อความที่ยูโกะเคยตอบ', snippet: c.text.slice(0, 120) });
+        }
+      });
+      return results;
+    }
+
+    function renderSmartFindResults() {
+      const q = document.getElementById('smartFindInput').value.trim();
+      const box = document.getElementById('smartFindResults');
+      const items = searchEverything(q);
+      if (!items.length) {
+        box.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-4 text-center text-xs text-slate-400">ไม่พบ "${escapeHtml(q)}" ในเครื่อง ลองกดปุ่ม <strong class="text-sky-300">+ ช่วยจำ</strong> เพื่อบันทึกเก็บไว้ได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = items.slice(0, 20).map(r => `
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-white truncate">${escapeHtml(r.title)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-200 shrink-0">${r.typeLabel}</span>
+          </div>
+          <div class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(r.snippet)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ---- Rendering ----
+    function updateStats() {
+      const totalMem = state.memories.length;
+      const learnedMem = state.memories.filter(m => m.category === 'learned').length;
+      const totalHits = state.memories.reduce((sum, m) => sum + (m.hitCount || 0), 0);
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const totalTasks = state.tasks.length;
+      const openTasks = totalTasks - doneTasks;
+      const taskRate = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const familiarity = Math.min(99, 68 + totalMem * 2 + Math.min(10, Math.floor(totalHits / 3)));
+
+      document.getElementById('badgeMemoryCount').textContent = totalMem;
+      document.getElementById('badgeTaskCount').textContent = openTasks;
+      document.getElementById('statLearnedMini').textContent = learnedMem;
+      document.getElementById('statHitsMini').textContent = totalHits;
+      document.getElementById('familiarityPercent').textContent = `${familiarity}%`;
+      document.getElementById('familiarityBar').style.width = `${familiarity}%`;
+
+      document.getElementById('metricTotalMem').textContent = totalMem;
+      document.getElementById('metricLearnedMem').textContent = learnedMem;
+      document.getElementById('metricTotalHits').textContent = totalHits;
+      document.getElementById('metricTaskRate').textContent = `${taskRate}%`;
+      document.getElementById('metricTaskDetail').textContent = `${doneTasks} / ${totalTasks} งาน`;
+
+      const hasApi = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
+      document.getElementById('sidebarPersonaName').textContent = state.settings.personaName;
+      document.getElementById('mobilePersonaName').textContent = state.settings.personaName;
+      document.getElementById('chatHeaderGreeting').textContent = `สวัสดีค่ะ${state.settings.userCall}!`;
+      const qName = state.settings.userName || state.settings.userCall;
+      const qAge = state.settings.userAge ? ` • อายุ ${state.settings.userAge} ปี` : '';
+      document.getElementById('quickBarNameAge').textContent = `${qName}${qAge}`;
+      document.getElementById('quickBarLikes').textContent = `ชอบ: ${state.settings.userLikes || 'แตะแก้ข้อมูลเพื่อเพิ่มสิ่งที่ชอบ'}`;
+      const provName = (FREE_PROVIDERS[state.settings.apiProvider] || FREE_PROVIDERS.gemini).name;
+      document.getElementById('sidebarModeLabel').textContent = hasApi ? `${provName} API (${state.settings.apiModel})` : 'โหมดสมองในเครื่อง (พร้อมใช้)';
+      document.getElementById('mobileModeLabel').textContent = hasApi ? `เชื่อมต่อ ${provName} แล้ว` : 'โหมดสมองในเครื่อง • จำได้แล้ว';
+
+      const engineBadge = document.getElementById('engineBadge');
+      if (hasApi) {
+        engineBadge.textContent = `${provName} Live`;
+        engineBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35';
+      } else {
+        engineBadge.textContent = 'Smart Local Mode';
+        engineBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+
+      const apiPill = document.getElementById('apiStatusPill');
+      if (hasApi) {
+        apiPill.textContent = 'เชื่อมต่อแล้ว';
+        apiPill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        apiPill.textContent = 'ยังไม่เชื่อมต่อ';
+        apiPill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400';
+      }
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = state.chat.map(m => {
+        if (m.role === 'user') {
+          const uAv = state.settings.userAvatar
+            ? `<img src="${state.settings.userAvatar}" alt="User" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-sky-300/40 mt-0.5" />`
+            : '';
+          return `
+            <div class="flex items-start justify-end gap-2 animate-in">
+              <div class="max-w-[82%] sm:max-w-[72%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-gradient-to-br from-sky-600/90 to-indigo-600/90 text-white text-sm leading-relaxed shadow-md">
+                ${formatRichText(m.text)}
+              </div>
+              ${uAv}
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-start gap-2.5 animate-in">
+            <img src="${getAiAvatar()}" alt="Yuko" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-sky-400/40 mt-0.5" />
+            <div class="max-w-[88%] sm:max-w-[76%] rounded-2xl rounded-tl-sm px-4 py-3 glass text-slate-100 text-sm leading-relaxed">
+              <div>${formatRichText(m.text)}</div>
+              ${m.usedMemories && m.usedMemories.length ? `
+                <div class="mt-2 pt-2 border-t border-slate-700/60 flex flex-wrap gap-1">
+                  ${m.usedMemories.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">🧠 ${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderMemories() {
+      const search = document.getElementById('memorySearch').value.trim().toLowerCase();
+      const cat = document.getElementById('memoryCategoryFilter').value;
+      const sort = document.getElementById('memorySort').value;
+
+      let items = [...state.memories];
+      if (cat !== 'all') items = items.filter(m => m.category === cat);
+      if (search) {
+        items = items.filter(m =>
+          `${m.title} ${m.content} ${(m.tags || []).join(' ')}`.toLowerCase().includes(search)
+        );
+      }
+      if (sort === 'importance') items.sort((a, b) => (b.importance || 0) - (a.importance || 0));
+      else if (sort === 'hits') items.sort((a, b) => (b.hitCount || 0) - (a.hitCount || 0));
+      else items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const grid = document.getElementById('memoryGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="md:col-span-2 glass rounded-2xl p-8 text-center text-sm text-slate-400">ไม่พบความจำที่ตรงกับตัวกรอง ลองกด "เพิ่มความจำ" หรือล้างคำค้นหาดูนะคะ</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(m => {
+        const meta = CATEGORY_META[m.category] || CATEGORY_META.learned;
+        return `
+          <div class="glass rounded-2xl p-4 flex flex-col gap-2.5 hover:border-sky-400/40 transition animate-in">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full border ${meta.cls} mb-1.5">${meta.label}</span>
+                <h3 class="font-bold text-sm text-white leading-snug">${escapeHtml(m.title)}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-mem="${m.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-sky-300" title="แก้ไข">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button data-del-mem="${m.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300" title="ลบ">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed flex-1">${escapeHtml(m.content)}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+              <div class="flex flex-wrap gap-1">
+                ${(m.tags || []).slice(0, 4).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span title="ระดับความสำคัญ">⭐ ${m.importance || 3}</span>
+                <span title="จำนวนครั้งที่ถูกดึงไปใช้ตอบ">⚡ ${m.hitCount || 0}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-edit-mem]').forEach(btn => {
+        btn.addEventListener('click', () => openMemoryModal(btn.dataset.editMem));
+      });
+      grid.querySelectorAll('[data-del-mem]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.memories = state.memories.filter(m => m.id !== btn.dataset.delMem);
+          saveState();
+          renderMemories();
+          showToast('ลบความจำเรียบร้อยค่ะ');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTasks() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById('taskStatsPill').textContent = `เสร็จแล้ว ${done} จาก ${total} งาน`;
+
+      let items = [...state.tasks];
+      if (activeTaskFilter === 'open') items = items.filter(t => !t.done);
+      if (activeTaskFilter === 'done') items = items.filter(t => t.done);
+
+      const pOrder = { high: 0, medium: 1, low: 2 };
+      items.sort((a, b) => Number(a.done) - Number(b.done) || pOrder[a.priority] - pOrder[b.priority] || b.createdAt - a.createdAt);
+
+      const list = document.getElementById('taskList');
+      if (!items.length) {
+        list.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีรายการงานในมุมมองนี้ค่ะ ✨</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(t => {
+        const pBadge = t.priority === 'high'
+          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+          : t.priority === 'low'
+            ? 'bg-slate-700/60 text-slate-300 border-slate-600'
+            : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        const pText = t.priority === 'high' ? 'ด่วนมาก' : t.priority === 'low' ? 'ชิลๆ' : 'ปกติ';
+        return `
+          <div class="glass rounded-2xl p-3.5 flex items-center gap-3 hover:border-violet-400/40 transition animate-in ${t.done ? 'opacity-65' : ''}">
+            <button data-toggle-task="${t.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-500 hover:border-violet-400'}">
+              ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(t.category)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full border ${pBadge}">${pText}</span>
+              </div>
+            </div>
+            <button data-del-task="${t.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 shrink-0" title="ลบงาน">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.tasks.find(x => x.id === btn.dataset.toggleTask);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            renderTasks();
+          }
+        });
+      });
+      list.querySelectorAll('[data-del-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tasks = state.tasks.filter(x => x.id !== btn.dataset.delTask);
+          saveState();
+          renderTasks();
+          showToast('ลบรายการงานแล้วค่ะ');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function runSimulator() {
+      const q = document.getElementById('simInput').value.trim();
+      const box = document.getElementById('simResults');
+      if (!q) {
+        box.innerHTML = `<div class="text-xs text-slate-400">ลองพิมพ์ประโยคคำถามเพื่อทดสอบนะคะ</div>`;
+        return;
+      }
+      const { allScored } = retrieveMemories(q, 5, false);
+      const top = allScored.slice(0, 5);
+      const maxScore = Math.max(top[0]?.score || 1, 1);
+
+      box.innerHTML = top.map((r, i) => {
+        const pct = Math.max(6, Math.round((r.score / maxScore) * 100));
+        const used = r.score >= 1.8 && i < 4;
+        return `
+          <div class="rounded-xl bg-slate-900/75 border ${used ? 'border-sky-400/40' : 'border-slate-800'} p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="font-semibold ${used ? 'text-sky-200' : 'text-slate-300'} truncate">
+                ${used ? '✅ ' : ''}${escapeHtml(r.mem.title)}
+              </div>
+              <span class="shrink-0 font-mono text-[11px] ${used ? 'text-emerald-300' : 'text-slate-400'}">คะแนน ${r.score.toFixed(2)}</span>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${used ? 'bg-gradient-to-r from-sky-400 to-emerald-400' : 'bg-slate-600'} rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              ${r.reasons.length ? 'จับคู่ได้จาก: ' + escapeHtml(r.reasons.join(', ')) : 'คะแนนมาจากความสำคัญและคำใกล้เคียง'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncSettingsForm() {
+      document.getElementById('setUserName').value = state.settings.userName || '';
+      document.getElementById('setUserAge').value = state.settings.userAge || '';
+      document.getElementById('setUserLikes').value = state.settings.userLikes || '';
+      document.getElementById('setPersonaName').value = state.settings.personaName;
+      document.getElementById('setUserCall').value = state.settings.userCall;
+      document.getElementById('setPlayfulness').value = state.settings.playfulness;
+      document.getElementById('valPlayfulness').textContent = `${state.settings.playfulness}%`;
+      document.getElementById('setConcise').value = state.settings.concise;
+      document.getElementById('valConcise').textContent = `${state.settings.concise}%`;
+      document.getElementById('setAutoLearn').checked = Boolean(state.settings.autoLearn);
+      document.getElementById('setApiKey').value = state.settings.apiKey || '';
+      const prov = state.settings.apiProvider || 'gemini';
+      document.getElementById('setApiProvider').value = prov;
+      populateModelSelect(prov, state.settings.apiModel);
+    }
+
+    // ---- Tab Switching ----
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'memory') renderMemories();
+      if (tabName === 'users') renderUsersTab();
+      if (tabName === 'tasks') renderTasks();
+      if (tabName === 'architecture') { updateStats(); runSimulator(); }
+      if (tabName === 'settings') syncSettingsForm();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---- Memory Modal ----
+    function openMemoryModal(editId = null) {
+      const modal = document.getElementById('memoryModal');
+      const titleEl = document.getElementById('memoryModalTitle');
+      if (editId) {
+        const mem = state.memories.find(m => m.id === editId);
+        if (!mem) return;
+        titleEl.textContent = 'แก้ไขความจำ';
+        document.getElementById('memId').value = mem.id;
+        document.getElementById('memTitle').value = mem.title;
+        document.getElementById('memCategory').value = mem.category;
+        document.getElementById('memImportance').value = String(mem.importance || 4);
+        document.getElementById('memTags').value = (mem.tags || []).join(', ');
+        document.getElementById('memContent').value = mem.content;
+      } else {
+        titleEl.textContent = 'เพิ่มความจำใหม่ให้ยูโกะ';
+        document.getElementById('memId').value = '';
+        document.getElementById('memTitle').value = '';
+        document.getElementById('memCategory').value = 'learned';
+        document.getElementById('memImportance').value = '4';
+        document.getElementById('memTags').value = '';
+        document.getElementById('memContent').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Yuko OS',
+        ...state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yuko-memory-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรอง JSON แล้วค่ะ', 'success');
+    }
+
+    // ---- Handle Chat Submit ----
+    async function handleChatSend(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const userMsg = { id: 'u_' + Date.now(), role: 'user', text, ts: Date.now() };
+      state.chat.push(userMsg);
+      renderChat();
+
+      const autoLearned = tryAutoLearn(text);
+      const { selected } = retrieveMemories(text, 4, true);
+
+      const strip = document.getElementById('lastContextStrip');
+      const tagsEl = document.getElementById('lastContextTags');
+      if (selected.length > 0) {
+        strip.classList.remove('hidden');
+        tagsEl.innerHTML = selected.map(s => `<span class="shrink-0 px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-200">${escapeHtml(s.mem.title)}</span>`).join('');
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      const sendBtn = document.getElementById('btnSendChat');
+      sendBtn.disabled = true;
+
+      let replyText = '';
+      const hasApi = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
+
+      if (hasApi && !autoLearned) {
+        const box = document.getElementById('chatMessages');
+        const typingId = 'typing_' + Date.now();
+        box.insertAdjacentHTML('beforeend', `
+          <div id="${typingId}" class="flex items-start gap-2.5 animate-in">
+            <img src="${AVATAR_URL}" alt="Yuko" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-sky-400/40 mt-0.5" />
+            <div class="glass rounded-2xl px-4 py-3 flex items-center gap-1.5">
+              <span class="typing-dot w-2 h-2 rounded-full bg-sky-400"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-sky-400"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-sky-400"></span>
+            </div>
+          </div>
+        `);
+        box.scrollTop = box.scrollHeight;
+        try {
+          replyText = await callFreeAiApi(text, selected);
+        } catch (err) {
+          replyText = `⚠️ เชื่อมต่อ Gemini API ไม่สำเร็จ (${err.message})\n\nยูโกะเลยสลับมาตอบด้วย **Smart Local Mode** แทนให้ก่อนนะคะ:\n\n` + generateLocalReply(text, selected, autoLearned);
+        }
+        document.getElementById(typingId)?.remove();
+      } else {
+        replyText = generateLocalReply(text, selected, autoLearned);
+      }
+
+      sendBtn.disabled = false;
+
+      state.chat.push({
+        id: 'a_' + Date.now(),
+        role: 'assistant',
+        text: replyText,
+        ts: Date.now(),
+        usedMemories: selected.map(s => s.mem.title)
+      });
+      saveState();
+      renderChat();
+    }
+
+    // ---- Event Listeners ----
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value;
+      input.value = '';
+      input.style.height = 'auto';
+      handleChatSend(val);
+    });
+
+    const chatInput = document.getElementById('chatInput');
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chatForm').requestSubmit();
+      }
+    });
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(btn => {
+      btn.addEventListener('click', () => handleChatSend(btn.dataset.prompt));
+    });
+
+    function openProfileModal() {
+      document.getElementById('pmName').value = state.settings.userName || '';
+      document.getElementById('pmAge').value = state.settings.userAge || '';
+      document.getElementById('pmLikes').value = state.settings.userLikes || '';
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    document.getElementById('btnEditProfileBar').addEventListener('click', openProfileModal);
+    document.getElementById('btnOpenProfileMobile').addEventListener('click', openProfileModal);
+    document.getElementById('btnCloseProfileModal').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
+    document.getElementById('profileModalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nm = document.getElementById('pmName').value.trim() || 'แบงค์';
+      const ag = document.getElementById('pmAge').value.trim();
+      const lk = document.getElementById('pmLikes').value.trim();
+      state.settings.userName = nm;
+      state.settings.userCall = nm.startsWith('พี่') ? nm : 'พี่' + nm;
+      state.settings.userAge = ag;
+      state.settings.userLikes = lk;
+      syncProfileToMemory();
+      saveState();
+      syncSettingsForm();
+      renderMemories();
+      document.getElementById('profileModal').classList.add('hidden');
+      showToast('บันทึกข้อมูลและเรียนรู้เข้าสมองแล้วค่ะ!', 'success');
+    });
+
+    document.getElementById('btnOpenQuickTeach').addEventListener('click', () => openMemoryModal(null));
+    document.getElementById('btnClearChat').addEventListener('click', () => {
+      state.chat = structuredClone(DEFAULT_CHAT);
+      saveState();
+      renderChat();
+      document.getElementById('lastContextStrip').classList.add('hidden');
+      showToast('ล้างแชทเรียบร้อยค่ะ');
+    });
+
+    document.getElementById('btnAddMemory').addEventListener('click', () => openMemoryModal(null));
+    document.getElementById('btnCloseMemoryModal').addEventListener('click', () => document.getElementById('memoryModal').classList.add('hidden'));
+    document.getElementById('btnCancelMemory').addEventListener('click', () => document.getElementById('memoryModal').classList.add('hidden'));
+
+    document.getElementById('memoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('memId').value;
+      const payload = {
+        id: id || 'mem_' + Date.now(),
+        title: document.getElementById('memTitle').value.trim(),
+        category: document.getElementById('memCategory').value,
+        importance: Number(document.getElementById('memImportance').value),
+        tags: document.getElementById('memTags').value.split(',').map(s => s.trim()).filter(Boolean),
+        content: document.getElementById('memContent').value.trim(),
+        updatedAt: Date.now()
+      };
+      if (id) {
+        const idx = state.memories.findIndex(m => m.id === id);
+        if (idx >= 0) state.memories[idx] = { ...state.memories[idx], ...payload };
+        showToast('อัปเดตความจำเรียบร้อยค่ะ', 'success');
+      } else {
+        state.memories.unshift({ ...payload, hitCount: 0 });
+        showToast('ยูโกะจำเรื่องใหม่ไว้แล้วค่ะ!', 'success');
+      }
+      saveState();
+      renderMemories();
+      document.getElementById('memoryModal').classList.add('hidden');
+    });
+
+    document.getElementById('memorySearch').addEventListener('input', renderMemories);
+    document.getElementById('memoryCategoryFilter').addEventListener('change', renderMemories);
+    document.getElementById('memorySort').addEventListener('change', renderMemories);
+
+    document.getElementById('btnPreviewPrompt').addEventListener('click', () => {
+      document.getElementById('promptPreviewText').textContent = buildSystemPrompt();
+      document.getElementById('promptModal').classList.remove('hidden');
+    });
+    document.getElementById('btnClosePromptModal').addEventListener('click', () => document.getElementById('promptModal').classList.add('hidden'));
+    document.getElementById('btnCopyFromModal').addEventListener('click', () => copyText(buildSystemPrompt(), 'คัดลอก System Prompt แล้วค่ะ!'));
+
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('taskTitleInput');
+      const title = input.value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        title,
+        category: document.getElementById('taskCategoryInput').value,
+        priority: document.getElementById('taskPriorityInput').value,
+        done: false,
+        createdAt: Date.now()
+      });
+      input.value = '';
+      saveState();
+      renderTasks();
+      showToast('เพิ่มงานเรียบร้อยค่ะ', 'success');
+    });
+
+    document.querySelectorAll('.tfilter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTaskFilter = btn.dataset.tfilter;
+        document.querySelectorAll('.tfilter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'tfilter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-violet-500/25 text-violet-200 border border-violet-400/40'
+            : 'tfilter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700';
+        });
+        renderTasks();
+      });
+    });
+
+    document.getElementById('btnRunSim').addEventListener('click', runSimulator);
+    document.getElementById('simInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSimulator();
+    });
+
+    document.getElementById('setPlayfulness').addEventListener('input', e => {
+      document.getElementById('valPlayfulness').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('setConcise').addEventListener('input', e => {
+      document.getElementById('valConcise').textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById('btnSavePersona').addEventListener('click', () => {
+      const nm = document.getElementById('setUserName').value.trim();
+      const ag = document.getElementById('setUserAge').value.trim();
+      const lk = document.getElementById('setUserLikes').value.trim();
+      if (nm) state.settings.userName = nm;
+      state.settings.userAge = ag;
+      state.settings.userLikes = lk;
+      syncProfileToMemory();
+      state.settings.personaName = document.getElementById('setPersonaName').value.trim() || 'Yuko OS';
+      state.settings.userCall = document.getElementById('setUserCall').value.trim() || 'พี่แบงค์';
+      state.settings.playfulness = Number(document.getElementById('setPlayfulness').value);
+      state.settings.concise = Number(document.getElementById('setConcise').value);
+      state.settings.autoLearn = document.getElementById('setAutoLearn').checked;
+      saveState();
+      showToast('บันทึกการตั้งค่าบุคลิกแล้วค่ะ', 'success');
+    });
+
+    document.getElementById('setApiProvider').addEventListener('change', e => {
+      populateModelSelect(e.target.value, '');
+    });
+
+    document.getElementById('btnSaveApi').addEventListener('click', () => {
+      state.settings.apiProvider = document.getElementById('setApiProvider').value;
+      state.settings.apiKey = document.getElementById('setApiKey').value.trim();
+      state.settings.apiModel = document.getElementById('setApiModel').value;
+      saveState();
+      const provName = (FREE_PROVIDERS[state.settings.apiProvider] || FREE_PROVIDERS.gemini).name;
+      showToast(state.settings.apiKey ? `บันทึก ${provName} API Key แล้วค่ะ` : 'ล้าง Key แล้ว ใช้โหมดในเครื่องต่อได้ค่ะ', 'success');
+    });
+
+    document.getElementById('btnTestApi').addEventListener('click', async () => {
+      const box = document.getElementById('apiTestResult');
+      const prevProvider = state.settings.apiProvider;
+      const prevKey = state.settings.apiKey;
+      const prevModel = state.settings.apiModel;
+      state.settings.apiProvider = document.getElementById('setApiProvider').value;
+      state.settings.apiKey = document.getElementById('setApiKey').value.trim();
+      state.settings.apiModel = document.getElementById('setApiModel').value;
+      box.classList.remove('hidden');
+      if (!state.settings.apiKey) {
+        box.className = 'text-xs rounded-xl p-2.5 border border-amber-500/30 bg-amber-500/10 text-amber-200';
+        box.textContent = 'กรุณาวาง API Key ก่อนกดทดสอบนะคะ';
+        state.settings.apiProvider = prevProvider; state.settings.apiKey = prevKey; state.settings.apiModel = prevModel;
+        return;
+      }
+      box.className = 'text-xs rounded-xl p-2.5 border border-sky-500/30 bg-sky-500/10 text-sky-200';
+      box.textContent = 'กำลังทดสอบการเชื่อมต่อ...';
+      try {
+        const pong = await callFreeAiApi('ทักทายสั้นๆ 1 ประโยคเพื่อยืนยันว่าเชื่อมต่อสำเร็จ', []);
+        saveState();
+        box.className = 'text-xs rounded-xl p-2.5 border border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+        box.textContent = `✅ เชื่อมต่อสำเร็จ! ตอบกลับ: ${pong.slice(0, 90)}`;
+      } catch (err) {
+        state.settings.apiProvider = prevProvider; state.settings.apiKey = prevKey; state.settings.apiModel = prevModel;
+        box.className = 'text-xs rounded-xl p-2.5 border border-rose-500/30 bg-rose-500/10 text-rose-200';
+        box.textContent = `❌ เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+      }
+    });
+
+    document.getElementById('btnClearApi').addEventListener('click', () => {
+      state.settings.apiKey = '';
+      document.getElementById('setApiKey').value = '';
+      saveState();
+      showToast('ล้าง API Key เรียบร้อยค่ะ');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
+    document.getElementById('btnBackupBeforeUpdate').addEventListener('click', exportJsonFile);
+    document.getElementById('btnShowInstallTip').addEventListener('click', () => {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      showToast(isIos ? 'แตะปุ่ม แชร์ (Share) → เพิ่มไปยังหน้าจอโฮม ได้เลยค่ะ!' : 'เปิดด้วย Safari บน iPhone → แชร์ → เพิ่มไปยังหน้าจอโฮม ค่ะ', 'success');
+    });
+    document.getElementById('btnQuickExportMobile').addEventListener('click', exportJsonFile);
+    document.getElementById('btnCopyPrompt').addEventListener('click', () => copyText(buildSystemPrompt(), 'คัดลอก System Prompt แล้วค่ะ!'));
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.memories)) state.memories = data.memories;
+          if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+          if (Array.isArray(data.chat)) state.chat = data.chat;
+          if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          saveState();
+          renderChat();
+          renderMemories();
+          renderTasks();
+          syncSettingsForm();
+          showToast('นำเข้าข้อมูลสำเร็จเรียบร้อยค่ะ!', 'success');
+        } catch (err) {
+          showToast('ไฟล์ JSON ไม่ถูกต้องค่ะ', 'warn');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelConfirm').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('btnDoReset').addEventListener('click', () => {
+      state = {
+        memories: structuredClone(DEFAULT_MEMORIES),
+        tasks: structuredClone(DEFAULT_TASKS),
+        settings: { ...DEFAULT_SETTINGS },
+        chat: structuredClone(DEFAULT_CHAT)
+      };
+      saveState();
+      renderChat();
+      renderMemories();
+      renderTasks();
+      syncSettingsForm();
+      document.getElementById('confirmModal').classList.add('hidden');
+      showToast('รีเซ็ตเป็นค่าเริ่มต้นแล้วค่ะ', 'success');
+    });
+
+    // ---- User Accounts & Permissions (RBAC) + Audit Log ----
+    const ROLE_LABELS = { admin: 'Admin / เจ้าของ', member: 'สมาชิกทั่วไป', guest: 'ผู้เยี่ยมชม' };
+    const PERM_LABELS = [
+      ['canChat', 'แชท'],
+      ['canEditMemory', 'ความจำ'],
+      ['canManageTasks', 'งาน'],
+      ['canUseApi', 'AI API'],
+      ['canSyncDrive', 'Drive'],
+      ['canExport', 'Export'],
+      ['isAdmin', 'จัดการผู้ใช้']
+    ];
+
+    function defaultPermsForRole(role) {
+      if (role === 'admin') return { canChat: true, canEditMemory: true, canManageTasks: true, canUseApi: true, canSyncDrive: true, canExport: true, isAdmin: true };
+      if (role === 'guest') return { canChat: true, canEditMemory: false, canManageTasks: false, canUseApi: false, canSyncDrive: false, canExport: false, isAdmin: false };
+      return { canChat: true, canEditMemory: true, canManageTasks: true, canUseApi: true, canSyncDrive: false, canExport: true, isAdmin: false };
+    }
+
+    async function hashPassword(str) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('yuko_salt_' + str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return 'fb_' + btoa(unescape(encodeURIComponent('yuko_' + str)));
+      }
+    }
+
+    function ensureAuthState() {
+      if (!Array.isArray(state.users) || !state.users.length) {
+        state.users = [{
+          id: 'u_bank',
+          username: 'bank',
+          displayName: state.settings.userCall || 'พี่แบงค์',
+          role: 'admin',
+          pwHash: '',
+          createdAt: Date.now(),
+          perms: defaultPermsForRole('admin')
+        }];
+        hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
+      }
+      if (!state.currentUserId || !state.users.some(u => u.id === state.currentUserId)) {
+        state.currentUserId = state.users[0].id;
+      }
+      if (!Array.isArray(state.auditLog)) {
+        state.auditLog = [{ ts: Date.now(), msg: 'เริ่มต้นระบบ Yuko OS Multi-User & Google Drive Sync' }];
+      }
+      if (!state.drive) {
+        state.drive = { clientId: '', fileId: '', lastSyncAt: null };
+      }
+    }
+
+    function getCurrentUser() {
+      ensureAuthState();
+      return state.users.find(u => u.id === state.currentUserId) || state.users[0];
+    }
+
+    function hasPerm(permKey) {
+      const u = getCurrentUser();
+      return Boolean(u && (u.perms?.isAdmin || u.perms?.[permKey]));
+    }
+
+    function requirePerm(permKey, label) {
+      if (hasPerm(permKey)) return true;
+      showToast(`บัญชี "${getCurrentUser().displayName}" ไม่มีสิทธิ์${label}ค่ะ`, 'warn');
+      return false;
+    }
+
+    function addAudit(msg) {
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.unshift({ ts: Date.now(), msg });
+      state.auditLog = state.auditLog.slice(0, 40);
+    }
+
+    function renderUsersTab() {
+      ensureAuthState();
+      const cur = getCurrentUser();
+      document.getElementById('badgeUserCount').textContent = state.users.length;
+      document.getElementById('totalUsersCount').textContent = state.users.length;
+      document.getElementById('mobileRoleLabel').textContent = cur.role === 'admin' ? 'Admin' : cur.role === 'guest' ? 'Guest' : 'Member';
+      document.getElementById('currentUserDisplay').textContent = `${cur.displayName} (@${cur.username})`;
+      document.getElementById('currentUserRoleBadge').textContent = ROLE_LABELS[cur.role] || cur.role;
+      const activePermNames = PERM_LABELS.filter(([k]) => cur.perms?.[k]).map(([, lbl]) => lbl).join(' • ');
+      document.getElementById('currentUserPermSummary').textContent = `สิทธิ์ที่มี: ${activePermNames || 'ไม่มีสิทธิ์แก้ไข'}`;
+
+      const isAdmin = hasPerm('isAdmin');
+      const list = document.getElementById('userManagementList');
+      list.innerHTML = state.users.map(u => `
+        <div class="glass rounded-2xl p-4 space-y-3 ${u.id === cur.id ? 'border border-emerald-400/40' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-white">${escapeHtml(u.displayName)}</span>
+                <span class="text-[11px] text-slate-400">@${escapeHtml(u.username)}</span>
+                ${u.id === cur.id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">กำลังใช้งาน</span>' : ''}
+              </div>
+              <div class="text-[11px] text-sky-300 mt-0.5">${ROLE_LABELS[u.role] || u.role}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${u.id !== cur.id ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
+              ${isAdmin && u.id !== 'u_bank' ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${PERM_LABELS.map(([k, lbl]) => {
+              const checked = Boolean(u.perms?.[k]);
+              return `<button data-toggle-perm="${u.id}:${k}" ${!isAdmin || (u.id === 'u_bank' && k === 'isAdmin') ? 'disabled' : ''} class="px-2.5 py-1 rounded-full text-[11px] border transition ${checked ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/70 border-slate-700 text-slate-400'} ${!isAdmin ? 'opacity-70 cursor-not-allowed' : 'hover:border-sky-400'}">${checked ? '✓ ' : ''}${lbl}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-switch-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentUserId = btn.dataset.switchUser;
+          const nu = getCurrentUser();
+          addAudit(`สลับบัญชีใช้งานเป็น ${nu.displayName} (@${nu.username})`);
+          saveState();
+          renderUsersTab();
+          showToast(`สลับเป็นบัญชี ${nu.displayName} แล้วค่ะ`, 'success');
+        });
+      });
+      list.querySelectorAll('[data-del-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = state.users.find(x => x.id === btn.dataset.delUser);
+          if (!target) return;
+          state.users = state.users.filter(x => x.id !== target.id);
+          if (state.currentUserId === target.id) state.currentUserId = state.users[0].id;
+          addAudit(`ลบสมาชิก @${target.username}`);
+          saveState();
+          renderUsersTab();
+          showToast('ลบสมาชิกเรียบร้อยค่ะ');
+        });
+      });
+      list.querySelectorAll('[data-toggle-perm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requirePerm('isAdmin', 'จัดการสิทธิ์')) return;
+          const [uid, pkey] = btn.dataset.togglePerm.split(':');
+          const u = state.users.find(x => x.id === uid);
+          if (!u) return;
+          if (!u.perms) u.perms = defaultPermsForRole(u.role);
+          u.perms[pkey] = !u.perms[pkey];
+          if (pkey === 'isAdmin' && u.perms[pkey]) u.role = 'admin';
+          addAudit(`อัปเดตสิทธิ์ "${pkey}" ของ @${u.username} เป็น ${u.perms[pkey] ? 'อนุญาต' : 'ปิด'}`);
+          saveState();
+          renderUsersTab();
+        });
+      });
+
+      const logBox = document.getElementById('activityLogList');
+      logBox.innerHTML = (state.auditLog || []).slice(0, 15).map(l => `
+        <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/70">
+          <span class="text-slate-200">${escapeHtml(l.msg)}</span>
+          <span class="text-[10px] text-slate-500 shrink-0 font-mono">${new Date(l.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---- Google Drive API v3 OAuth Sync (`drive.file` scope) ----
+    let driveAccessToken = null;
+    let driveTokenClient = null;
+    const DRIVE_DB_FILENAME = 'yuko_os_database.json';
+
+    function updateDriveUi() {
+      const badge = document.getElementById('driveStatusBadge');
+      const disBtn = document.getElementById('btnDisconnectDrive');
+      const dot = document.getElementById('sidebarDriveDot');
+      const sideText = document.getElementById('sidebarDriveText');
+      const cidInput = document.getElementById('setGoogleClientId');
+      if (cidInput && state.drive?.clientId) cidInput.value = state.drive.clientId;
+      const log = document.getElementById('driveSyncLog');
+      if (state.drive?.lastSyncAt && log) {
+        log.textContent = `ซิงก์ล่าสุด: ${new Date(state.drive.lastSyncAt).toLocaleString('th-TH')}`;
+      }
+      if (driveAccessToken) {
+        badge.textContent = 'เชื่อมต่อ Drive แล้ว';
+        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        disBtn.classList.remove('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        sideText.textContent = 'Google Drive พร้อมซิงก์';
+      } else {
+        badge.textContent = state.drive?.clientId ? 'มี Client ID (รอเชื่อมต่อ)' : 'ยังไม่เชื่อมต่อ';
+        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        disBtn.classList.add('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        sideText.textContent = 'เชื่อมต่อ Google Drive';
+      }
+    }
+
+    function connectGoogleDrive() {
+      if (!requirePerm('canSyncDrive', 'เชื่อมต่อ Google Drive')) return;
+      const clientId = (document.getElementById('setGoogleClientId').value.trim() || state.drive?.clientId || '');
+      if (!clientId) {
+        showToast('กรุณาวาง Google OAuth Client ID ในแท็บตั้งค่าก่อนนะคะ', 'warn');
+        switchTab('settings');
+        return;
+      }
+      state.drive.clientId = clientId;
+      saveState();
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('โหลด Google Sign-In ไม่สำเร็จ (ต้องเปิดบน HTTPS หรือ GitHub Pages)', 'warn');
+        return;
+      }
+      driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: (resp) => {
+          if (resp.error) {
+            showToast('เชื่อมต่อ Drive ไม่สำเร็จ: ' + resp.error, 'warn');
+            return;
+          }
+          driveAccessToken = resp.access_token;
+          addAudit('เชื่อมต่อฐานข้อมูล Google Drive สำเร็จ');
+          saveState();
+          updateDriveUi();
+          showToast('เชื่อมต่อ Google Drive เรียบร้อยค่ะ!', 'success');
+        }
+      });
+      driveTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function findDriveDbFileId() {
+      const q = encodeURIComponent(`name='${DRIVE_DB_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      if (!res.ok) throw new Error(`Drive search HTTP ${res.status}`);
+      const data = await res.json();
+      return data.files?.[0]?.id || null;
+    }
+
+    async function pushToGoogleDrive() {
+      if (!requirePerm('canSyncDrive', 'ซิงก์ Google Drive')) return;
+      if (!driveAccessToken) { connectGoogleDrive(); return; }
+      try {
+        const log = document.getElementById('driveSyncLog');
+        log.textContent = 'กำลังอัปโหลดฐานข้อมูลขึ้น Google Drive...';
+        let fileId = state.drive.fileId || await findDriveDbFileId();
+        const jsonBody = JSON.stringify({ updatedAt: new Date().toISOString(), app: 'Yuko OS', ...state }, null, 2);
+
+        if (!fileId) {
+          const boundary = 'yuko_os_boundary_123';
+          const meta = { name: DRIVE_DB_FILENAME, mimeType: 'application/json' };
+          const body = `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${JSON.stringify(meta)}
+--${boundary}
+Content-Type: application/json
+
+${jsonBody}
+--${boundary}--`;
+          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${driveAccessToken}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+          if (!res.ok) throw new Error(`Upload HTTP ${res.status}`);
+          const created = await res.json();
+          fileId = created.id;
+        } else {
+          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${driveAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: jsonBody
+          });
+          if (!res.ok) throw new Error(`Patch HTTP ${res.status}`);
+        }
+        state.drive.fileId = fileId;
+        state.drive.lastSyncAt = Date.now();
+        addAudit('ซิงก์ฐานข้อมูลขึ้น Google Drive สำเร็จ');
+        saveState();
+        updateDriveUi();
+        showToast('ซิงก์ขึ้น Google Drive เรียบร้อยค่ะ!', 'success');
+      } catch (err) {
+        showToast('อัปโหลด Drive ไม่สำเร็จ: ' + err.message, 'warn');
+        document.getElementById('driveSyncLog').textContent = 'ผิดพลาด: ' + err.message;
+      }
+    }
+
+    async function pullFromGoogleDrive() {
+      if (!requirePerm('canSyncDrive', 'ดึงข้อมูลจาก Google Drive')) return;
+      if (!driveAccessToken) { connectGoogleDrive(); return; }
+      try {
+        const log = document.getElementById('driveSyncLog');
+        log.textContent = 'กำลังดึงข้อมูลล่าสุดจาก Google Drive...';
+        const fileId = state.drive.fileId || await findDriveDbFileId();
+        if (!fileId) {
+          showToast('ยังไม่พบไฟล์ฐานข้อมูลบน Drive กด "ซิงก์ขึ้น Drive" เพื่อสร้างก่อนนะคะ', 'warn');
+          log.textContent = 'ยังไม่พบไฟล์ yuko_os_database.json';
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (!res.ok) throw new Error(`Download HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data.memories)) state.memories = data.memories;
+        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        if (Array.isArray(data.chat)) state.chat = data.chat;
+        if (Array.isArray(data.users)) state.users = data.users;
+        if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+        state.drive.fileId = fileId;
+        state.drive.lastSyncAt = Date.now();
+        addAudit('ดึงฐานข้อมูลจาก Google Drive สำเร็จ');
+        saveState();
+        renderAvatars(); renderChat(); renderMemories(); renderTasks(); renderUsersTab(); syncSettingsForm(); updateDriveUi();
+        showToast('ดึงข้อมูลจาก Google Drive สำเร็จค่ะ!', 'success');
+      } catch (err) {
+        showToast('ดึงข้อมูลไม่สำเร็จ: ' + err.message, 'warn');
+      }
+    }
+
+    // Drive & Auth Event Listeners
+    document.getElementById('btnSaveDriveClientId').addEventListener('click', () => {
+      if (!requirePerm('canSyncDrive', 'ตั้งค่า Google Drive')) return;
+      state.drive.clientId = document.getElementById('setGoogleClientId').value.trim();
+      saveState();
+      updateDriveUi();
+      showToast('บันทึก Google Client ID แล้วค่ะ', 'success');
+    });
+    document.getElementById('btnConnectDrive').addEventListener('click', connectGoogleDrive);
+    document.getElementById('btnSidebarDriveSync').addEventListener('click', () => {
+      if (driveAccessToken) pushToGoogleDrive();
+      else { switchTab('settings'); connectGoogleDrive(); }
+    });
+    document.getElementById('btnPushDrive').addEventListener('click', pushToGoogleDrive);
+    document.getElementById('btnPullDrive').addEventListener('click', pullFromGoogleDrive);
+    document.getElementById('btnDisconnectDrive').addEventListener('click', () => {
+      driveAccessToken = null;
+      addAudit('ตัดการเชื่อมต่อ Google Drive');
+      saveState();
+      updateDriveUi();
+      showToast('ตัดการเชื่อมต่อ Google Drive แล้วค่ะ');
+    });
+
+    // Auth Modal Events
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    document.getElementById('btnOpenAuthModal').addEventListener('click', openAuthModal);
+    document.getElementById('btnMobileAuth').addEventListener('click', openAuthModal);
+    document.getElementById('btnCloseAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+    document.getElementById('authTabLogin').addEventListener('click', () => {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 transition';
+      document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+    });
+    document.getElementById('authTabRegister').addEventListener('click', () => {
+      document.getElementById('registerForm').classList.remove('hidden');
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500/25 text-emerald-200 transition';
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+    });
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const un = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const pw = document.getElementById('loginPassword').value;
+      const u = state.users.find(x => x.username.toLowerCase() === un);
+      if (!u) { showToast('ไม่พบบัญชีนี้ค่ะ', 'warn'); return; }
+      const h = await hashPassword(pw);
+      if (u.pwHash && u.pwHash !== h) { showToast('รหัสผ่านไม่ถูกต้องค่ะ', 'warn'); return; }
+      state.currentUserId = u.id;
+      addAudit(`เข้าสู่ระบบ: ${u.displayName} (@${u.username})`);
+      saveState();
+      renderUsersTab();
+      document.getElementById('authModal').classList.add('hidden');
+      showToast(`ยินดีต้อนรับค่ะ ${u.displayName}!`, 'success');
+    });
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const displayName = document.getElementById('regDisplayName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      if (!username || state.users.some(u => u.username.toLowerCase() === username)) {
+        showToast('Username นี้ถูกใช้งานแล้วหรือไม่ถูกต้องค่ะ', 'warn');
+        return;
+      }
+      const newUser = {
+        id: 'u_' + Date.now(),
+        username,
+        displayName,
+        role,
+        pwHash: await hashPassword(password),
+        createdAt: Date.now(),
+        perms: defaultPermsForRole(role)
+      };
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      addAudit(`สมัครสมาชิกใหม่: ${displayName} (@${username}) สิทธิ์ ${ROLE_LABELS[role]}`);
+      saveState();
+      renderUsersTab();
+      document.getElementById('registerForm').reset();
+      document.getElementById('authModal').classList.add('hidden');
+      showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${displayName}!`, 'success');
+    });
+
+    // ---- Voice Input (Thai Web Speech API) ----
+    let voiceRec = null;
+    document.getElementById('btnVoiceInput').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับสั่งงานด้วยเสียงค่ะ', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btnVoiceInput');
+      if (voiceRec) {
+        voiceRec.stop();
+        voiceRec = null;
+        btn.classList.remove('bg-rose-500/30', 'text-rose-200');
+        return;
+      }
+      voiceRec = new SR();
+      voiceRec.lang = 'th-TH';
+      voiceRec.interimResults = false;
+      btn.classList.add('bg-rose-500/30', 'text-rose-200');
+      showToast('กำลังฟังเสียงภาษาไทย... พูดได้เลยค่ะ');
+      voiceRec.onresult = ev => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          document.getElementById('chatInput').value = transcript;
+          handleChatSend(transcript);
+          document.getElementById('chatInput').value = '';
+        }
+      };
+      voiceRec.onerror = () => showToast('รับเสียงไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'warn');
+      voiceRec.onend = () => {
+        voiceRec = null;
+        btn.classList.remove('bg-rose-500/30', 'text-rose-200');
+      };
+      voiceRec.start();
+    });
+
+    // iOS visualViewport sync (keeps chat input & layout perfect with keyboard on all iPhones)
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--vvh', `${Math.round(h)}px`);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        syncViewportHeight();
+        const box = document.getElementById('chatMessages');
+        if (box) box.scrollTop = box.scrollHeight;
+      });
+    }
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+    syncViewportHeight();
+
+    // Smart Find Modal events
+    document.getElementById('btnOpenSmartFind').addEventListener('click', () => {
+      document.getElementById('smartFindModal').classList.remove('hidden');
+      renderSmartFindResults();
+      setTimeout(() => document.getElementById('smartFindInput').focus(), 80);
+    });
+    document.getElementById('btnCloseSmartFind').addEventListener('click', () => {
+      document.getElementById('smartFindModal').classList.add('hidden');
+    });
+    document.getElementById('smartFindInput').addEventListener('input', renderSmartFindResults);
+    document.getElementById('btnQuickSaveFromFind').addEventListener('click', () => {
+      const val = document.getElementById('smartFindInput').value.trim();
+      if (!val) {
+        showToast('พิมพ์สิ่งที่อยากให้ช่วยจำก่อนนะคะ', 'warn');
+        return;
+      }
+      state.memories.unshift({
+        id: 'mem_' + Date.now(),
+        title: val.length > 36 ? val.slice(0, 36) + '…' : val,
+        category: 'learned',
+        tags: val.split(/[\s,]+/).filter(w => w.length >= 2).slice(0, 5),
+        content: val,
+        importance: 4,
+        updatedAt: Date.now(),
+        hitCount: 0
+      });
+      document.getElementById('smartFindInput').value = '';
+      saveState();
+      renderMemories();
+      renderSmartFindResults();
+      showToast('ช่วยจำลงสมองเรียบร้อยค่ะ!', 'success');
+    });
+
+    // Avatar Upload handlers (user & assistant)
+    async function handleUserAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 240, 0.82);
+        state.settings.userAvatar = dataUrl;
+        saveState();
+        renderAvatars();
+        renderChat();
+        showToast('อัปโหลดรูปโปรไฟล์ของพี่เรียบร้อยค่ะ!', 'success');
+      } catch (err) {
+        showToast(err.message, 'warn');
+      }
+      e.target.value = '';
+    }
+    document.getElementById('pmAvatarInput').addEventListener('change', handleUserAvatarUpload);
+    document.getElementById('setUserAvatarInput').addEventListener('change', handleUserAvatarUpload);
+    function clearUserAvatar() {
+      state.settings.userAvatar = '';
+      saveState();
+      renderAvatars();
+      renderChat();
+      showToast('ลบรูปโปรไฟล์แล้วค่ะ');
+    }
+    document.getElementById('btnRemoveUserAvatar').addEventListener('click', clearUserAvatar);
+    document.getElementById('btnResetUserAvatarSet').addEventListener('click', clearUserAvatar);
+
+    document.getElementById('setAiAvatarInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 256, 0.84);
+        state.settings.aiAvatar = dataUrl;
+        saveState();
+        renderAvatars();
+        renderChat();
+        showToast('เปลี่ยนรูปโปรไฟล์ยูโกะเรียบร้อยค่ะ!', 'success');
+      } catch (err) {
+        showToast(err.message, 'warn');
+      }
+      e.target.value = '';
+    });
+    document.getElementById('btnResetAiAvatarSet').addEventListener('click', () => {
+      state.settings.aiAvatar = '';
+      saveState();
+      renderAvatars();
+      renderChat();
+      showToast('คืนค่ารูปโปรไฟล์ยูโกะเริ่มต้นแล้วค่ะ');
+    });
+
+    // Init
+    ensureAuthState();
+    syncProfileToMemory();
+    renderAvatars();
+    renderUsersTab();
+    updateDriveUi();
+    updateStats();
+    renderChat();
+    renderMemories();
+    renderTasks();
+    syncSettingsForm();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
