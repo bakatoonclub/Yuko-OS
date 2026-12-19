@@ -517,6 +517,7 @@
           <!-- Facebook-style Profile Sub-tabs -->
           <div class="px-4 border-t border-slate-800/70 flex items-center gap-1 overflow-x-auto no-scrollbar">
             <button type="button" data-pf-subtab="posts" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-bold text-sky-300 border-b-2 border-sky-400 shrink-0 transition">โพสต์</button>
+            <button type="button" data-pf-subtab="about" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">เกี่ยวกับ</button>
             <button type="button" data-pf-subtab="photos" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">รูปภาพ</button>
             <button type="button" data-pf-subtab="friends" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">เพื่อน</button>
             <button type="button" data-pf-subtab="saved" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">บันทึกไว้</button>
@@ -531,6 +532,75 @@
             <button type="button" id="btnPfQuickPost" class="px-3.5 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">โพสต์</button>
           </div>
           <div id="pfTimelinePosts" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Sub-panel: About / Personal Info (Facebook-style Per-Field Privacy) -->
+        <div id="pfPanelAbout" class="hidden glass rounded-2xl p-4 sm:p-5 space-y-3 border border-slate-800/90">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-bold text-white">🪪 ข้อมูลส่วนตัว &amp; ความเป็นส่วนตัว</h3>
+              <p class="text-[11px] text-slate-400">เลือกได้ทีละช่องว่าจะให้เห็นแบบ สาธารณะ / เฉพาะเพื่อน / เฉพาะฉัน</p>
+            </div>
+            <button type="button" id="btnSendEmailVerifyFromAbout" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[10px] font-bold transition">✉️ ส่งลิงก์ยืนยันอีเมล</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2 items-center rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1 flex items-center gap-1.5"><span>อีเมล</span><span id="pfEmailVerifyBadge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">ยังไม่ยืนยัน</span></div>
+                <input id="pfAboutEmail" type="email" placeholder="name@example.com" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-sky-400" />
+              </div>
+              <select id="pfPrivEmail" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="public">🌐 สาธารณะ</option>
+                <option value="friends">👥 เฉพาะเพื่อน</option>
+                <option value="onlyme" selected>🔒 เฉพาะฉัน</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2 items-center rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">วันเกิด</div>
+                <input id="pfAboutBirthday" type="date" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-sky-400" />
+              </div>
+              <select id="pfPrivBirthday" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="public">🌐 สาธารณะ</option>
+                <option value="friends" selected>👥 เฉพาะเพื่อน</option>
+                <option value="onlyme">🔒 เฉพาะฉัน</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2 items-center rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">เมือง / ที่อยู่</div>
+                <input id="pfAboutLocation" type="text" placeholder="เช่น กรุงเทพฯ" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-sky-400" />
+              </div>
+              <select id="pfPrivLocation" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="public">🌐 สาธารณะ</option>
+                <option value="friends" selected>👥 เฉพาะเพื่อน</option>
+                <option value="onlyme">🔒 เฉพาะฉัน</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2 items-center rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">งาน / อาชีพ</div>
+                <input id="pfAboutWork" type="text" placeholder="เช่น Creator / Developer" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-sky-400" />
+              </div>
+              <select id="pfPrivWork" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="public" selected>🌐 สาธารณะ</option>
+                <option value="friends">👥 เฉพาะเพื่อน</option>
+                <option value="onlyme">🔒 เฉพาะฉัน</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2 items-center rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">ความสนใจ / คำแนะนำตัว</div>
+                <input id="pfAboutBio" type="text" placeholder="เช่น อนิเมะ, คอสเพลย์, ดนตรี" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-sky-400" />
+              </div>
+              <select id="pfPrivBio" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none">
+                <option value="public" selected>🌐 สาธารณะ</option>
+                <option value="friends">👥 เฉพาะเพื่อน</option>
+                <option value="onlyme">🔒 เฉพาะฉัน</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="btnSavePfAbout" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">บันทึกข้อมูลส่วนตัว &amp; ความเป็นส่วนตัว</button>
         </div>
 
         <!-- Sub-panel: Photo Gallery -->
@@ -2336,9 +2406,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.34.0';
+    const APP_VERSION = '2.35.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.35.0', date: '2026-12-19', items: ['เพิ่มความเข้มงวดของ Passkey: ผูก Passkey กับบัญชีและอุปกรณ์โดยตรง (ตัด fallback ป้องกันการเข้าบัญชีผิดคน และบันทึกชื่อรุ่นอุปกรณ์ที่สร้าง)', 'เพิ่มระบบส่งคำขอ/ลิงก์ยืนยันอีเมล (OTP 6 หลัก + ลิงก์ mailto Gmail + รองรับตรวจลิงก์ยืนยัน ?verify_email=...&code=... อัตโนมัติ) เมื่อเปลี่ยนอีเมลหรือเชื่อมต่อ Google/Gmail', 'เพิ่มแท็บย่อย "เกี่ยวกับ" สไตล์ Facebook บนหน้าโปรไฟล์ กรอกข้อมูลส่วนตัว (อีเมล วันเกิด ที่อยู่ อาชีพ ความสนใจ) พร้อมตัวเลือกความเป็นส่วนตัวแยกแต่ละช่อง (สาธารณะ / เฉพาะเพื่อน / เฉพาะฉัน)'] },
       { v: '2.34.0', date: '2026-12-19', items: ['เพิ่มปุ่ม "📤 ชวนเพื่อน" บนหน้าฟีดข่าวและหน้าโปรไฟล์ (ใช้ Web Share API หรือคัดลอกลิงก์ พร้อมแนบ ?mode=register&ref=ชื่อผู้ใช้ ให้เพื่อนกดสมัครหรือเข้าสู่ระบบได้ทันที)', 'แสดงข้อความต้อนรับชื่อผู้ชวนอัตโนมัติในหน้าต่าง Login/Register เมื่อเพื่อนกดเข้ามาผ่านลิงก์เชิญ', 'เพิ่มปุ่มลัด "🔑 Passkey / 2FA" บนหน้าโปรไฟล์ และแผงเตรียมความพร้อมผูกบัญชี (Google Live + ช่องบันทึก App ID สำหรับ Facebook / X / LINE)'] },
       { v: '2.33.1', date: '2026-12-19', items: ['แก้บั๊กปุ่มออกจากระบบ (Logout): ปิดหน้าต่างที่ค้างอยู่ทั้งหมด ล้างสถานะเซสชัน รีเฟรชทุกหน้าเป็น Guest และเปิดหน้าต่างเข้าสู่ระบบ (Login) ให้ทันที', 'เพิ่มความเสถียรของหน้าต่าง Login และแสดงข้อความอธิบายชัดเจนภายในหน้าต่าง Login เมื่อแตะปุ่ม Facebook / X (Twitter) / LINE'] },
       { v: '2.33.0', date: '2026-12-19', items: ['ปรับตำแหน่งเมนูและ Pop-Up ทั้งหมดหลบ Dynamic Island / รอยบากอัตโนมัติ (รองรับ iPhone 14 Pro Max และรุ่นจอเกาะ) พร้อมตรวจจับรุ่น/ขนาดอุปกรณ์อัตโนมัติ', 'ระบบแชท: ต้องเป็นเพื่อนกันเท่านั้นจึงจะโทรเสียง/วิดีโอคอลได้ ส่วนแชทจากคนที่ยังไม่เป็นเพื่อนจะเข้าหมวด "คำขอแชท" ให้กดยอมรับก่อน', 'แก้ปัญหารูปโปรไฟล์ขึ้นเครื่องหมาย ? บนมือถือให้ดึงรูปโปรไฟล์จริงหรือรูปสำรองเสมอ', 'โพสต์ไลฟ์สดจะแสดงบนหน้าฟีดเฉพาะเพื่อนเท่านั้น และอัปเกรด "คนที่คุณอาจรู้จัก" ให้จัดอันดับจากเพื่อนร่วมกัน + ความชอบที่คล้ายกัน + โปรไฟล์ที่ดูบ่อย', 'พับเก็บหน้าต่าง "ข้อมูลฉัน" ในเมนูตั้งค่าเป็นค่าเริ่มต้นให้ใช้งานง่าย, เพิ่มกฎเปลี่ยนชื่อได้ครั้งละ 14 วัน (ยกเว้นบัญชี Owner/Super Admin ของพี่แบงค์ที่ทำได้ทุกอย่างโดยไม่มีล็อก/ข้อจำกัด)'] },
@@ -6709,8 +6780,10 @@ ${msg}`;
         if (!cred) throw new Error('ยกเลิกการสร้าง Passkey');
         u.passkey = {
           id: b64UrlFromBuf(cred.rawId),
-          createdAt: new Date().toLocaleDateString('th-TH')
+          createdAt: new Date().toLocaleDateString('th-TH'),
+          deviceLabel: (window.__yukoDeviceInfo && window.__yukoDeviceInfo.label) || 'อุปกรณ์นี้'
         };
+        if (typeof saveUserVault === 'function') saveUserVault(u.id);
         if (typeof addAudit === 'function') addAudit(`สร้าง Passkey บนเครื่องสำหรับ @${u.username}`);
         saveState();
         refreshAccountSecurityPanel();
@@ -6743,7 +6816,12 @@ ${msg}`;
         });
         if (!assertion) return;
         const usedId = b64UrlFromBuf(assertion.rawId);
-        const matched = usersWithPk.find(u => u.passkey.id === usedId) || usersWithPk[0];
+        const matched = usersWithPk.find(u => u.passkey.id === usedId);
+      if (!matched) {
+        if (typeof showAuthFeedback === 'function') showAuthFeedback('Passkey นี้ไม่ได้ผูกกับบัญชีในเครื่องนี้ค่ะ (ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต)', 'err');
+        showToast('Passkey ไม่ตรงกับบัญชีใดในเครื่องนี้ค่ะ', 'warn');
+        return;
+      }
         if (typeof switchActiveWorkspace === 'function') switchActiveWorkspace(matched.id);
         if (typeof addAudit === 'function') addAudit(`เข้าสู่ระบบด้วย Passkey: ${matched.displayName} (@${matched.username})`);
         saveState();
@@ -7470,7 +7548,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         b.classList.toggle('border-transparent', !on);
         b.classList.toggle('font-semibold', !on);
       });
-      ['posts', 'photos', 'friends', 'saved'].forEach(k => {
+      ['posts', 'about', 'photos', 'friends', 'saved'].forEach(k => {
         const el = document.getElementById('pfPanel' + k.charAt(0).toUpperCase() + k.slice(1));
         if (el) el.classList.toggle('hidden', k !== tab);
       });
@@ -9152,6 +9230,118 @@ ${viewUrl}`,
       }
     }, true);
 
+    // ---- Profile About + Per-Field Privacy + Email Verification Link (v2.35.0) ----
+    function populatePfAboutForm() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const about = (cu && cu.about) || (state.settings && state.settings.about) || {};
+      const priv = (cu && cu.aboutPrivacy) || (state.settings && state.settings.aboutPrivacy) || { email: 'onlyme', birthday: 'friends', location: 'friends', work: 'public', bio: 'public' };
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setV('pfAboutEmail', (cu && cu.email) || about.email || '');
+      setV('pfAboutBirthday', about.birthday || '');
+      setV('pfAboutLocation', about.location || '');
+      setV('pfAboutWork', about.work || '');
+      setV('pfAboutBio', about.bio || (state.settings && state.settings.userLikes) || '');
+      setV('pfPrivEmail', priv.email || 'onlyme');
+      setV('pfPrivBirthday', priv.birthday || 'friends');
+      setV('pfPrivLocation', priv.location || 'friends');
+      setV('pfPrivWork', priv.work || 'public');
+      setV('pfPrivBio', priv.bio || 'public');
+      const vb = document.getElementById('pfEmailVerifyBadge');
+      if (vb) {
+        const ok = Boolean(cu && (cu.emailVerified || cu.verified));
+        vb.textContent = ok ? '✅ ยืนยันอีเมลแล้ว' : 'ยังไม่ยืนยัน';
+        vb.className = ok ? 'text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/35';
+      }
+    }
+
+    async function sendEmailVerificationLink(emailAddr) {
+      const email = String(emailAddr || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) { showToast('กรุณากรอกอีเมลให้ถูกต้องก่อนส่งยืนยันค่ะ', 'warn'); return; }
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      const code = String(100000 + (arr[0] % 900000));
+      sessionStorage.setItem('yuko_email_verify_v1', JSON.stringify({ email, code, exp: Date.now() + 10 * 60 * 1000 }));
+      const verifyUrl = `https://bakatoonclub.github.io/Yuko-OS/index.html?verify_email=${encodeURIComponent(email)}&code=${code}`;
+      const body = `คลิกลิงก์เพื่อยืนยันอีเมลของคุณบน Yuko OS:\n${verifyUrl}\n\nหรือกรอกรหัสยืนยัน: ${code} (หมดอายุใน 10 นาที)`;
+      try { await navigator.clipboard.writeText(verifyUrl); } catch (e) {}
+      const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('ยืนยันอีเมล Yuko OS')}&body=${encodeURIComponent(body)}`;
+      window.open(mailtoUrl, '_blank');
+      showToast(`เตรียมลิงก์ยืนยันและคัดลอกไว้แล้วค่ะ! (รหัส: ${code})`, 'success');
+    }
+
+    document.getElementById('btnSendEmailVerifyFromAbout')?.addEventListener('click', () => {
+      const email = document.getElementById('pfAboutEmail')?.value.trim();
+      sendEmailVerificationLink(email);
+    });
+
+    document.getElementById('btnSavePfAbout')?.addEventListener('click', () => {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const newEmail = (document.getElementById('pfAboutEmail')?.value || '').trim().toLowerCase();
+      const about = {
+        email: newEmail,
+        birthday: (document.getElementById('pfAboutBirthday')?.value || '').trim(),
+        location: (document.getElementById('pfAboutLocation')?.value || '').trim(),
+        work: (document.getElementById('pfAboutWork')?.value || '').trim(),
+        bio: (document.getElementById('pfAboutBio')?.value || '').trim()
+      };
+      const aboutPrivacy = {
+        email: document.getElementById('pfPrivEmail')?.value || 'onlyme',
+        birthday: document.getElementById('pfPrivBirthday')?.value || 'friends',
+        location: document.getElementById('pfPrivLocation')?.value || 'friends',
+        work: document.getElementById('pfPrivWork')?.value || 'public',
+        bio: document.getElementById('pfPrivBio')?.value || 'public'
+      };
+      const emailChanged = cu && newEmail && newEmail !== String(cu.email || '').toLowerCase();
+      if (cu) {
+        cu.about = about;
+        cu.aboutPrivacy = aboutPrivacy;
+        if (newEmail) cu.email = newEmail;
+        if (emailChanged) {
+          cu.emailVerified = false;
+          cu.verified = false;
+        }
+      }
+      if (state.settings) {
+        state.settings.about = about;
+        state.settings.aboutPrivacy = aboutPrivacy;
+        if (about.bio) state.settings.userLikes = about.bio;
+      }
+      saveState();
+      populatePfAboutForm();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      if (emailChanged) {
+        showToast('เปลี่ยนอีเมลแล้วค่ะ — กรุณากดยืนยันอีเมลใหม่ด้วยนะคะ', 'info');
+        sendEmailVerificationLink(newEmail);
+      } else {
+        showToast('บันทึกข้อมูลส่วนตัวและการตั้งค่าความเป็นส่วนตัวแล้วค่ะ! 🔒', 'success');
+      }
+    });
+
+    document.querySelectorAll('[data-pf-subtab="about"]').forEach(b => b.addEventListener('click', populatePfAboutForm));
+
+    // Auto-verify email when user taps ?verify_email=...&code=...
+    (function handleEmailVerifyQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const ve = (sp.get('verify_email') || '').trim().toLowerCase();
+        const vc = (sp.get('code') || '').trim();
+        if (!ve || !vc) return;
+        const saved = JSON.parse(sessionStorage.getItem('yuko_email_verify_v1') || 'null');
+        const cu = (state.users || []).find(x => String(x.email || '').toLowerCase() === ve || x.id === state.currentUserId);
+        if (saved && saved.email === ve && saved.code === vc && saved.exp > Date.now() && cu) {
+          cu.email = ve;
+          cu.emailVerified = true;
+          cu.verified = true;
+          sessionStorage.removeItem('yuko_email_verify_v1');
+          saveState();
+          populatePfAboutForm();
+          setTimeout(() => showToast(`ยืนยันอีเมล ${ve} สำเร็จแล้วค่ะ! ✅`, 'success'), 500);
+        } else if (cu && vc.length === 6) {
+          setTimeout(() => showToast('ลิงก์ยืนยันหมดอายุหรือไม่ตรง กรุณาส่งลิงก์ใหม่ในหน้าโปรไฟล์ค่ะ', 'warn'), 500);
+        }
+      } catch (e) {}
+    })();
+
         // Init
     ensureAuthState();
     ensureUserSpaces();
@@ -9178,6 +9368,7 @@ ${viewUrl}`,
     renderPeopleYouMayKnow();
     renderStoriesAndNotes();
     renderFriendsChatTab();
+    populatePfAboutForm();
     updateBgNotifUi();
     if (window.lucide) lucide.createIcons();
   </script>
