@@ -349,7 +349,12 @@
 
     <!-- Mobile Top Header -->
     <header class="lg:hidden sticky top-0 z-30 bg-[#18191a]/95 backdrop-blur-xl border-b border-white/10 px-4 pb-2.5 safe-top flex items-center justify-between gap-2">
-      <div class="font-extrabold text-lg text-white tracking-tight truncate" id="mobilePersonaName">Yuko OS</div>
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="btnOpenLeftDrawer" class="w-9 h-9 -ml-1 rounded-full hover:bg-white/10 text-white flex items-center justify-center shrink-0 transition" aria-label="เปิดเมนู" title="เมนู">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="font-extrabold text-lg text-white tracking-tight truncate" id="mobilePersonaName">Yuko OS</div>
+      </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnHeaderSuggestFeature" class="px-2.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="เสนอฟีเจอร์ใหม่ถึงทีมงาน">💡 เสนอฟีเจอร์</button>
         <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="หลังบ้าน Admin / เข้าสู่ระบบ"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">เข้าสู่ระบบ</span></button>
@@ -2757,36 +2762,157 @@
     </div>
   </div>
 
-  <!-- Modal: Full-Screen Story Viewer -->
-  <div id="storyViewerModal" class="hidden fixed inset-0 z-[92] bg-slate-950/96 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="w-full max-w-sm rounded-3xl overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border border-slate-700 shadow-2xl flex flex-col max-h-[90vh]">
-      <div class="flex items-center justify-between gap-2 p-3.5 border-b border-slate-800/80">
+  <!-- Modal: True Full-Screen Story Viewer (v2.65.0) -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-[130] bg-black flex flex-col select-none">
+    <!-- Top safe bar: progress + author -->
+    <div class="relative z-20 px-3 safe-top pb-2 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+      <div id="svProgressBars" class="flex items-center gap-1 mb-2.5 pt-1"></div>
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img id="svAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border-2 border-sky-400 shrink-0" />
+          <img id="svAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border-2 border-[#0866FF] bg-slate-900 shrink-0" />
           <div class="min-w-0">
-            <div id="svAuthorName" class="text-xs font-bold text-white truncate">ชื่อผู้ใช้</div>
-            <div id="svTimeLeft" class="text-[10px] text-sky-300">เหลือเวลาอีก 24 ชม.</div>
+            <div id="svAuthorName" class="text-sm font-bold text-white truncate drop-shadow">ชื่อผู้ใช้</div>
+            <div id="svTimeLeft" class="text-[11px] text-white/80 drop-shadow">เหลือเวลาอีก 24 ชม.</div>
           </div>
         </div>
-        <button type="button" id="btnCloseStoryViewer" class="w-8 h-8 rounded-full bg-slate-900/90 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
-      </div>
-      <div id="svBody" class="flex-1 min-h-[260px] flex flex-col items-center justify-center p-5 text-center gap-3 overflow-y-auto"></div>
-      <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-sv-rx="❤️" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">❤️</button>
-          <button type="button" data-sv-rx="🔥" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">🔥</button>
-          <button type="button" data-sv-rx="😂" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">😂</button>
-          <button type="button" data-sv-rx="👏" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">👏</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnDeleteStory" class="hidden px-2.5 py-1 rounded-full bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">ลบ</button>
+          <button type="button" id="btnCloseStoryViewer" class="w-9 h-9 rounded-full bg-black/50 hover:bg-white/20 text-white text-base font-bold flex items-center justify-center transition">✕</button>
         </div>
-        <button type="button" id="btnDeleteStory" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/40 text-[10px] font-bold">ลบ Story</button>
+      </div>
+    </div>
+
+    <!-- Center full-bleed media area with tap navigation zones -->
+    <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-black">
+      <div id="svBody" class="w-full h-full flex flex-col items-center justify-center text-center"></div>
+      <button type="button" id="svPrevZone" aria-label="สตอรี่ก่อนหน้า" class="absolute inset-y-0 left-0 w-1/3 z-10 bg-transparent"></button>
+      <button type="button" id="svNextZone" aria-label="สตอรี่ถัดไป" class="absolute inset-y-0 right-0 w-1/3 z-10 bg-transparent"></button>
+      <div id="svRxFloat" class="pointer-events-none fixed inset-0 z-30 flex items-center justify-center text-6xl opacity-0 transition-all duration-500"></div>
+    </div>
+
+    <!-- Bottom reactions & viewers bar -->
+    <div class="relative z-20 px-3 pt-2 safe-bottom bg-gradient-to-t from-black/85 via-black/50 to-transparent flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2 pb-1">
+        <button type="button" id="btnSvViewers" class="hidden px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+          <span>👁️</span><span id="svViewersCount">ดูแล้ว 0 คน</span>
+        </button>
+        <div id="svReactionSummary" class="text-[11px] text-white/85 font-semibold truncate"></div>
+      </div>
+      <div class="flex items-center justify-between gap-1.5 pb-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-sv-rx="❤️" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">❤️</button>
+          <button type="button" data-sv-rx="🔥" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">🔥</button>
+          <button type="button" data-sv-rx="😂" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">😂</button>
+          <button type="button" data-sv-rx="😮" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">😮</button>
+          <button type="button" data-sv-rx="😢" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">😢</button>
+          <button type="button" data-sv-rx="👏" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">👏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viewers & Reactions Bottom Sheet -->
+    <div id="svViewersSheet" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-[#242526] border-t border-white/10 rounded-t-3xl max-h-[70vh] flex flex-col overflow-hidden safe-bottom">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+          <div id="svSheetTitle" class="text-sm font-extrabold text-white">👁️ ผู้ชมและรีแอคชั่น</div>
+          <button type="button" id="btnCloseSvViewers" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold">✕</button>
+        </div>
+        <div id="svViewersList" class="p-3 overflow-y-auto space-y-2 text-xs text-slate-200"></div>
       </div>
     </div>
   </div>
 
+
+  <!-- Facebook iOS Dark Mode Left Side Menu Drawer (v2.65.0) -->
+  <div id="fbLeftDrawer" class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-[2px] flex">
+    <div id="fbLeftDrawerPanel" class="w-[86vw] max-w-[340px] h-full bg-[#18191a] border-r border-white/10 shadow-2xl flex flex-col overflow-hidden -translate-x-full transition-transform duration-250 ease-out">
+      <!-- Top profile jump -->
+      <div class="safe-top px-4 pb-3 border-b border-white/10 flex items-center justify-between gap-2 bg-[#242526]">
+        <button type="button" id="ldGoProfile" class="flex items-center gap-3 min-w-0 text-left">
+          <img id="ldUserAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover border border-white/20 bg-slate-800 shrink-0" />
+          <div class="min-w-0">
+            <div id="ldUserName" class="text-sm font-extrabold text-white truncate">เมนู</div>
+            <div id="ldUserHandle" class="text-[11px] text-slate-400 truncate">ดูโปรไฟล์ของคุณ</div>
+          </div>
+        </button>
+        <button type="button" id="btnCloseLeftDrawer" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
+      </div>
+
+      <!-- Scrollable Facebook menu content -->
+      <div class="flex-1 overflow-y-auto px-3 py-3 space-y-3 safe-bottom">
+        <!-- 2-column Shortcut Grid -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-ld-action="friends" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">👥</div>
+            <div class="text-xs font-bold text-white mt-1">เพื่อน</div>
+          </button>
+          <button type="button" id="ldCreatorDashBtn" data-ld-action="admin" class="hidden p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">📊</div>
+            <div class="text-xs font-bold text-white mt-1">แดชบอร์ด Admin</div>
+          </button>
+          <button type="button" data-ld-action="saved" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">🔖</div>
+            <div class="text-xs font-bold text-white mt-1">ที่บันทึกไว้</div>
+          </button>
+          <button type="button" data-ld-action="memories" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">🕒</div>
+            <div class="text-xs font-bold text-white mt-1">ความทรงจำ</div>
+          </button>
+          <button type="button" data-ld-action="ai_chat" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">✨</div>
+            <div class="text-xs font-bold text-white mt-1">แชทผู้ช่วย AI</div>
+          </button>
+          <button type="button" data-ld-action="feed" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">📰</div>
+            <div class="text-xs font-bold text-white mt-1">ฟีดข่าว</div>
+          </button>
+        </div>
+
+        <!-- Accordion: ความช่วยเหลือและการสนับสนุน -->
+        <div class="border-t border-white/10 pt-2">
+          <button type="button" data-ld-acc="ldAccHelp" class="w-full flex items-center justify-between px-2 py-2.5 text-sm font-bold text-white">
+            <span>❓ ความช่วยเหลือและการสนับสนุน</span><span class="text-slate-400">⌄</span>
+          </button>
+          <div id="ldAccHelp" class="hidden space-y-1 pl-1">
+            <button type="button" data-ld-action="feedback" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">💡 เสนอฟีเจอร์ / แจ้งบั๊ก</button>
+            <button type="button" data-ld-action="update" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🚀 ตรวจสอบอัปเดต</button>
+            <button type="button" data-ld-action="share" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">📤 ชวนเพื่อนมาเล่น</button>
+          </div>
+        </div>
+
+        <!-- Accordion: การตั้งค่าและความเป็นส่วนตัว -->
+        <div class="border-t border-white/10 pt-2">
+          <button type="button" data-ld-acc="ldAccSettings" class="w-full flex items-center justify-between px-2 py-2.5 text-sm font-bold text-white">
+            <span>⚙️ การตั้งค่าและความเป็นส่วนตัว</span><span class="text-slate-400">⌄</span>
+          </button>
+          <div id="ldAccSettings" class="space-y-1 pl-1">
+            <button type="button" data-ld-action="settings" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">👤 การตั้งค่าบัญชี & โปรไฟล์</button>
+            <button type="button" data-ld-action="privacy" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔒 ศูนย์ความเป็นส่วนตัว</button>
+            <button type="button" data-ld-action="passkey" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔑 Passkey / ความปลอดภัย</button>
+            <button type="button" data-ld-action="notifications" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔔 การแจ้งเตือน</button>
+            <button type="button" data-ld-action="story" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">⭕ สตอรี่ &amp; โน้ตสถานะ</button>
+            <button type="button" data-ld-action="darkmode" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200"><span>🌙 โหมดมืด</span><span class="text-[10px] text-emerald-300 font-bold">เปิดอยู่</span></button>
+            <button type="button" data-ld-action="lang" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200"><span>🌐 ภาษาของแอป</span><span class="text-[10px] text-slate-400">ไทย</span></button>
+            <button type="button" data-ld-action="backup" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">💾 สำรอง / นำเข้าข้อมูล (JSON)</button>
+            <button type="button" id="ldDriveAdminRow" data-ld-action="drive" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-200">☁️ จัดการ Google Drive เซิร์ฟเวอร์ (Admin)</button>
+          </div>
+        </div>
+
+        <!-- Bottom auth buttons -->
+        <div class="border-t border-white/10 pt-3 pb-4 space-y-2">
+          <button type="button" data-ld-action="switch" class="w-full py-2.5 rounded-xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold">⇄ สลับบัญชี / เข้าสู่ระบบ</button>
+          <button type="button" data-ld-action="logout" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">ออกจากระบบ (Logout)</button>
+        </div>
+      </div>
+    </div>
+    <div id="fbLeftDrawerBackdrop" class="flex-1"></div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.64.0';
+    const APP_VERSION = '2.65.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.65.0', date: '2026-12-19', items: ['อัปเกรด Story Viewer เป็นแบบเต็มจอ 100% (edge-to-edge) ดูสตอรี่ของทุกคนได้ต่อเนื่องพร้อมแถบ Progress, ปัด/แตะซ้าย-ขวาเปลี่ยนเรื่อง', 'เพิ่มระบบนับคนดูสตอรี่จริง (ใครมาดูบ้าง + เวลา) และระบบรีแอคชั่น (❤️ 🔥 😂 😮 😢 👏) พร้อมปุ่มดูรายชื่อผู้ชมและรีแอคชั่นแบบ Bottom Sheet', 'ซ่อนปุ่มเชื่อมต่อ Google Drive จากผู้ใช้ทั่วไป — แสดงเฉพาะเจ้าของระบบ / แอดมินเท่านั้น (isOwnerOrAdminUser)', 'เพิ่มเมนูด้านซ้ายสไตล์ Facebook iOS Dark Mode (#fbLeftDrawer) ปัดจากขอบซ้ายหรือกด ☰ เพื่อเปิดได้ทันที พร้อมกริดทางลัด 2 คอลัมน์ และเมนูย่อยการตั้งค่า/ความเป็นส่วนตัวครบชุด'] },
       { v: '2.64.0', date: '2026-12-19', items: ['แก้บั๊กชื่อโปรไฟล์เด้งกลับเป็น "พี่แบงค์" ถาวร: เพิ่มระบบจดจำชื่อถาวรแยกคีย์เฉพาะ (yuko_profile_names_v1) ที่ไม่เต็มตามพื้นที่รูปภาพ 5MB', 'แก้ลำดับ switchActiveWorkspace() ไม่ให้ ws.settings เก่าเขียนทับชื่อ displayName ล่าสุดของบัญชี', 'เชื่อมทุกจุดที่เปลี่ยนชื่อ (หน้าโปรไฟล์, หน้าตั้งค่า, และแชทเรียนรู้ชื่ออัตโนมัติ) เข้าฟังก์ชันกลาง applyPermanentDisplayName() พร้อมบันทึกเวลาแก้ไขล่าสุด (nameUpdatedAt)', 'ให้ mergeMemberRegistryIntoState() และ deduplicateUsers() เลือกใช้ชื่อที่มีเวลาแก้ไขล่าสุดเสมอ ไม่ยอมให้ชื่อเก่าหรือชื่อเริ่มต้นมาทับ'] },
       { v: '2.63.0', date: '2026-12-19', items: ['เพิ่มเมนูแตะรูปโปรไฟล์สไตล์ Facebook (#profileAvatarMenuSheet): ดูสตอรี่ / ดูสถานะ / ดูรูปโปรไฟล์ / เลือกรูปโปรไฟล์ / เพิ่มกรอบรูป (ฟ้า/ทอง/ชมพู/เขียว/รุ้ง)', 'แก้บั๊กอัปโหลดรูปโปรไฟล์บน iPhone: แสดงรูปใหม่ทันทีแบบไม่รอ Drive ค้าง, ล้างค่า input หลังอัปโหลด และอัปเดตโพสต์รูปโปรไฟล์ขึ้นหน้าฟีดให้อัตโนมัติ', 'อัปเกรดแท็บ "รูปภาพ" ในหน้าโปรไฟล์ให้มีแท็บย่อยสไตล์ Facebook (ทั้งหมด / อัลบั้ม / รูปที่มีฉัน / สถานที่ต่างๆ) พร้อมหน้าต่างสร้างอัลบั้มที่ตั้งชื่อและอ้างอิง Google Maps / Apple Maps ได้', 'เพิ่มกริดเมนูทางลัด 2 คอลัมน์สไตล์ Facebook ด้านบนหน้าตั้งค่า (เพื่อน / แดชบอร์ด / ที่บันทึกไว้ / ความทรงจำ / แชทผู้ช่วย AI / เสนอฟีเจอร์)'] },
       { v: '2.62.0', date: '2026-12-19', items: ['อัปเกรดระบบอัปเดตบน iPhone (forceApplyUpdate): ดึงไฟล์ HTML ล่าสุดจาก GitHub ด้วย cache: "no-store" และเขียนทับหน้าเว็บด้วย document.open/write/close เพื่อไม่ให้ค้าง URL ชั่วคราว ?v=... บน iOS Home Screen', 'ถ้าตรวจพบว่าเปิดจากไอคอนหน้าโฮม iPhone (standalone) แล้วไฟล์หลักยังค้างเวอร์ชันเก่า จะแสดงคำแนะนำให้สำรองข้อมูล/ซิงก์ Drive ก่อนเพิ่มไอคอนใหม่อย่างปลอดภัย'] },
@@ -3341,6 +3467,7 @@
       restoreUserVault(targetUserId);
       updateMemoryOwnerBadge();
       updateApiLockBadge();
+      if (typeof updateFeedDriveBadge === 'function') updateFeedDriveBadge();
       renderAvatars();
       renderChat();
       renderMemories();
@@ -8227,22 +8354,41 @@ ${msg}`;
       }
     }
 
+    function isOwnerOrAdminUser(u) {
+      const target = u || (Array.isArray(state.users) && state.currentUserId ? state.users.find(x => x.id === state.currentUserId) : null);
+      if (!target) return false;
+      const mail = String(target.email || '').toLowerCase();
+      return Boolean(target.isSuperAdmin || target.role === 'admin' || mail === OWNER_EMAIL || target.id === 'u_nakanochan' || target.id === 'u_bank');
+    }
+
     function updateFeedDriveBadge() {
       const btn = document.getElementById('btnFeedDriveQuick');
       const pfBtn = document.getElementById('btnPfDriveBackup');
+      const sbDrive = document.getElementById('sidebarDriveBtn');
+      const drawerDrive = document.getElementById('ldDriveAdminRow');
+      const drawerCreator = document.getElementById('ldCreatorDashBtn');
+      const isAdmin = isOwnerOrAdminUser();
       const connected = typeof driveAccessToken !== 'undefined' && Boolean(driveAccessToken);
+
       if (btn) {
-        if (connected) {
-          btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 inline-flex items-center gap-1 transition';
-          btn.innerHTML = '<span>☁️ Drive: Yuko OS Media พร้อมใช้</span>';
-        } else {
-          btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 inline-flex items-center gap-1 transition';
-          btn.innerHTML = '<span>☁️ แตะเชื่อมต่อ Drive เก็บรูป</span>';
+        btn.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) {
+          if (connected) {
+            btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 inline-flex items-center gap-1 transition';
+            btn.innerHTML = '<span>☁️ Drive Server พร้อมใช้</span>';
+          } else {
+            btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 inline-flex items-center gap-1 transition';
+            btn.innerHTML = '<span>☁️ เชื่อมต่อ Drive (Admin)</span>';
+          }
         }
       }
       if (pfBtn) {
-        pfBtn.textContent = connected ? '☁️ Drive Media ✓' : '☁️ เชื่อมต่อ Drive';
+        pfBtn.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) pfBtn.textContent = connected ? '☁️ Drive Server ✓' : '☁️ จัดการ Drive (Admin)';
       }
+      if (sbDrive) sbDrive.classList.toggle('hidden', !isAdmin);
+      if (drawerDrive) drawerDrive.classList.toggle('hidden', !isAdmin);
+      if (drawerCreator) drawerCreator.classList.toggle('hidden', !isAdmin);
     }
 
     function getUserAvatarForPost(p) {
@@ -10685,27 +10831,136 @@ ${viewUrl}`,
       box.querySelectorAll('[data-open-dm]').forEach(el => el.addEventListener('click', () => openPrivateChat(el.dataset.openDm)));
     }
 
-    function openStoryViewer(storyId) {
+    function getActiveStoriesList() {
       ensureSocialExtras();
-      const s = state.stories.find(x => x.id === storyId);
+      const now = Date.now();
+      return (state.stories || []).filter(s => s && (!s.expiresAt || s.expiresAt > now));
+    }
+
+    function renderStoryReactionSummary(s) {
+      const rxEl = document.getElementById('svReactionSummary');
+      if (!rxEl || !s) return;
+      const list = Array.isArray(s.reactions) ? s.reactions : [];
+      if (!list.length) { rxEl.textContent = ''; return; }
+      const counts = {};
+      list.forEach(r => { if (r && r.emoji) counts[r.emoji] = (counts[r.emoji] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([em, n]) => `${em} ${n}`).join('  ');
+      rxEl.textContent = top;
+    }
+
+    function openStoryViewer(storyId) {
+      const list = getActiveStoriesList();
+      const idx = list.findIndex(x => x.id === storyId);
+      const s = idx >= 0 ? list[idx] : (state.stories || []).find(x => x.id === storyId);
       if (!s) { showToast('Story นี้หมดอายุหรือถูกลบแล้วค่ะ', 'info'); return; }
-      viewingStoryId = storyId;
+      viewingStoryId = s.id;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const u = (state.users || []).find(x => x.id === s.authorId);
-      document.getElementById('svAvatar').src = (u && u.avatar) || s.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
-      document.getElementById('svAuthorName').textContent = s.authorName || 'เพื่อน';
-      document.getElementById('svTimeLeft').textContent = `${formatRemaining(s.expiresAt)} • ตั้งไว้ ${s.durationHours || 24} ชม.`;
+
+      // Record view (deduped by userId)
+      if (!Array.isArray(s.views)) s.views = [];
+      if (!Array.isArray(s.reactions)) s.reactions = [];
+      if (cu) {
+        const existingView = s.views.find(v => v && v.userId === cu.id);
+        if (existingView) {
+          existingView.displayName = cu.displayName || cu.username;
+          existingView.avatar = cu.avatar || existingView.avatar || '';
+          existingView.ts = Date.now();
+        } else {
+          s.views.push({
+            userId: cu.id,
+            username: cu.username || '',
+            displayName: cu.displayName || cu.username || 'สมาชิก',
+            avatar: cu.avatar || '',
+            ts: Date.now()
+          });
+        }
+        saveState();
+      }
+
+      // Render progress segments
+      const prog = document.getElementById('svProgressBars');
+      if (prog) {
+        const curIdx = idx >= 0 ? idx : 0;
+        const total = Math.max(list.length, 1);
+        prog.innerHTML = Array.from({ length: total }).map((_, i) =>
+          `<div class="h-1 flex-1 rounded-full overflow-hidden bg-white/30"><div class="h-full ${i <= curIdx ? 'bg-white w-full' : 'w-0'} transition-all duration-300"></div></div>`
+        ).join('');
+      }
+
+      const fallbackAv = (typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(s.authorName || (u && u.displayName) || 'S') : '';
+      document.getElementById('svAvatar').src = (u && u.avatar) || s.authorAvatar || fallbackAv;
+      document.getElementById('svAuthorName').textContent = (u && u.displayName) || s.authorName || 'เพื่อน';
+      document.getElementById('svTimeLeft').textContent = `${formatRemaining(s.expiresAt)} • ${s.durationHours || 24} ชม.`;
+
       const body = document.getElementById('svBody');
       if (body) {
-        let html = '';
-        if (s.media && s.media.type === 'image' && s.media.src) html += `<img src="${s.media.src}" class="max-h-80 rounded-2xl object-contain border border-slate-700" />`;
-        if (s.media && s.media.type === 'video' && s.media.src) html += `<video src="${s.media.src}" controls autoplay playsinline class="max-h-80 rounded-2xl"></video>`;
-        if (s.text) html += `<p class="text-base sm:text-lg font-bold text-white whitespace-pre-wrap leading-relaxed">${escapeHtml(s.text)}</p>`;
-        body.innerHTML = html || '<div class="text-slate-400 text-xs">(ไม่มีเนื้อหา)</div>';
+        if (s.media && s.media.type === 'image' && s.media.src) {
+          body.innerHTML = `<img src="${s.media.src}" class="w-full h-full object-contain bg-black" />` + (s.text ? `<div class="absolute bottom-2 inset-x-4 text-center text-sm sm:text-base font-bold text-white bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-xl whitespace-pre-wrap">${escapeHtml(s.text)}</div>` : '');
+        } else if (s.media && s.media.type === 'video' && s.media.src) {
+          body.innerHTML = `<video src="${s.media.src}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>` + (s.text ? `<div class="absolute bottom-14 inset-x-4 text-center text-sm font-bold text-white bg-black/45 px-3 py-1.5 rounded-xl">${escapeHtml(s.text)}</div>` : '');
+        } else {
+          body.innerHTML = `<div class="w-full h-full flex items-center justify-center p-8 bg-gradient-to-br from-indigo-900 via-sky-900 to-slate-950"><p class="text-2xl sm:text-3xl font-extrabold text-white whitespace-pre-wrap leading-relaxed drop-shadow-lg">${escapeHtml(s.text || '')}</p></div>`;
+        }
       }
+
+      const canManage = Boolean(cu && (cu.id === s.authorId || isOwnerOrAdminUser(cu)));
       const delBtn = document.getElementById('btnDeleteStory');
-      if (delBtn) delBtn.classList.toggle('hidden', !(cu && (cu.id === s.authorId || cu.isSuperAdmin || cu.role === 'admin')));
+      if (delBtn) delBtn.classList.toggle('hidden', !canManage);
+
+      const vBtn = document.getElementById('btnSvViewers');
+      const vCnt = document.getElementById('svViewersCount');
+      if (vBtn && vCnt) {
+        vBtn.classList.toggle('hidden', !canManage);
+        vCnt.textContent = `ดูแล้ว ${s.views.length} คน`;
+      }
+      renderStoryReactionSummary(s);
+      document.getElementById('svViewersSheet')?.classList.add('hidden');
       document.getElementById('storyViewerModal')?.classList.remove('hidden');
+    }
+
+    function stepStoryViewer(delta) {
+      const list = getActiveStoriesList();
+      if (!list.length) return;
+      const idx = list.findIndex(x => x.id === viewingStoryId);
+      const next = idx + delta;
+      if (next >= 0 && next < list.length) {
+        openStoryViewer(list[next].id);
+      } else if (next >= list.length) {
+        document.getElementById('storyViewerModal')?.classList.add('hidden');
+      }
+    }
+
+    function openStoryViewersSheet() {
+      const s = (state.stories || []).find(x => x.id === viewingStoryId);
+      if (!s) return;
+      const listEl = document.getElementById('svViewersList');
+      const titleEl = document.getElementById('svSheetTitle');
+      const views = Array.isArray(s.views) ? [...s.views].sort((a, b) => (b.ts || 0) - (a.ts || 0)) : [];
+      const rxList = Array.isArray(s.reactions) ? s.reactions : [];
+      if (titleEl) titleEl.textContent = `👁️ ผู้ชม ${views.length} คน • รีแอคชั่น ${rxList.length}`;
+      if (!listEl) return;
+      if (!views.length && !rxList.length) {
+        listEl.innerHTML = '<div class="text-center text-slate-400 py-8">ยังไม่มีใครเข้าดูสตอรี่นี้ค่ะ</div>';
+      } else {
+        const rows = views.map(v => {
+          const rx = rxList.filter(r => r && r.userId === v.userId).map(r => r.emoji).join(' ');
+          const av = v.avatar || ((typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(v.displayName || 'U') : '');
+          const tStr = v.ts ? new Date(v.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
+          return `<div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-white/5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${av}" class="w-9 h-9 rounded-full object-cover bg-slate-800 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(v.displayName || v.username || 'สมาชิก')}</div>
+                <div class="text-[10px] text-slate-400">${tStr ? 'ดูเมื่อ ' + tStr : 'เข้าดูแล้ว'}</div>
+              </div>
+            </div>
+            <div class="text-base shrink-0">${rx || ''}</div>
+          </div>`;
+        }).join('');
+        listEl.innerHTML = rows;
+      }
+      document.getElementById('svViewersSheet')?.classList.remove('hidden');
     }
 
     function renderFriendsChatTab() {
@@ -10972,8 +11227,37 @@ ${viewUrl}`,
       renderStoriesAndNotes();
       showToast('ลบ Story แล้วค่ะ', 'info');
     });
+    document.getElementById('svPrevZone')?.addEventListener('click', () => stepStoryViewer(-1));
+    document.getElementById('svNextZone')?.addEventListener('click', () => stepStoryViewer(1));
+    document.getElementById('btnSvViewers')?.addEventListener('click', openStoryViewersSheet);
+    document.getElementById('btnCloseSvViewers')?.addEventListener('click', () => document.getElementById('svViewersSheet')?.classList.add('hidden'));
+    document.getElementById('svViewersSheet')?.addEventListener('click', (e) => {
+      if (e.target.id === 'svViewersSheet') e.target.classList.add('hidden');
+    });
     document.querySelectorAll('[data-sv-rx]').forEach(b => b.addEventListener('click', () => {
-      showToast(`ส่งรีแอ็กชัน ${b.dataset.svRx} ให้ Story แล้วค่ะ!`, 'success');
+      const emoji = b.dataset.svRx;
+      const s = (state.stories || []).find(x => x.id === viewingStoryId);
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (s && cu) {
+        if (!Array.isArray(s.reactions)) s.reactions = [];
+        const ex = s.reactions.find(r => r && r.userId === cu.id && r.emoji === emoji);
+        if (!ex) {
+          s.reactions.push({ userId: cu.id, username: cu.username || '', displayName: cu.displayName || cu.username || 'สมาชิก', emoji, ts: Date.now() });
+        }
+        saveState();
+        renderStoryReactionSummary(s);
+      }
+      const fl = document.getElementById('svRxFloat');
+      if (fl) {
+        fl.textContent = emoji;
+        fl.classList.remove('opacity-0', 'scale-50');
+        fl.classList.add('opacity-100', 'scale-125');
+        setTimeout(() => {
+          fl.classList.add('opacity-0', 'scale-50');
+          fl.classList.remove('opacity-100', 'scale-125');
+        }, 550);
+      }
+      showToast(`ส่งรีแอ็กชัน ${emoji} แล้วค่ะ!`, 'success');
     }));
 
     // Wire prominent Start / Stop Live button (v2.32.1)
@@ -11678,6 +11962,90 @@ ${viewUrl}`,
     populatePfAboutForm();
     renderProfileFacebookExtras();
     updateBgNotifUi();
+
+    // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
+    function openLeftDrawer() {
+      const wrap = document.getElementById('fbLeftDrawer');
+      const panel = document.getElementById('fbLeftDrawerPanel');
+      if (!wrap || !panel) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const avEl = document.getElementById('ldUserAvatar');
+      const nmEl = document.getElementById('ldUserName');
+      const hdEl = document.getElementById('ldUserHandle');
+      const nm = (cu && cu.displayName) || (state.settings && state.settings.userName) || 'เมนู';
+      if (avEl) avEl.src = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || ((typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(nm) : '');
+      if (nmEl) nmEl.textContent = nm;
+      if (hdEl) hdEl.textContent = cu ? `@${cu.username} • ดูโปรไฟล์ของคุณ` : 'แตะเพื่อเข้าสู่ระบบ';
+      updateFeedDriveBadge();
+      wrap.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('-translate-x-full'));
+    }
+
+    function closeLeftDrawer() {
+      const wrap = document.getElementById('fbLeftDrawer');
+      const panel = document.getElementById('fbLeftDrawerPanel');
+      if (!wrap || !panel) return;
+      panel.classList.add('-translate-x-full');
+      setTimeout(() => wrap.classList.add('hidden'), 220);
+    }
+
+    document.getElementById('btnOpenLeftDrawer')?.addEventListener('click', openLeftDrawer);
+    document.getElementById('btnCloseLeftDrawer')?.addEventListener('click', closeLeftDrawer);
+    document.getElementById('fbLeftDrawerBackdrop')?.addEventListener('click', closeLeftDrawer);
+    document.getElementById('ldGoProfile')?.addEventListener('click', () => {
+      closeLeftDrawer();
+      if (typeof switchTab === 'function') switchTab('profile');
+    });
+    document.querySelectorAll('[data-ld-acc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.ldAcc)?.classList.toggle('hidden');
+      });
+    });
+    document.querySelectorAll('[data-ld-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.ldAction;
+        closeLeftDrawer();
+        if (act === 'feed') switchTab('home');
+        else if (act === 'ai_chat') switchTab('chat');
+        else if (act === 'memories') switchTab('memory');
+        else if (act === 'saved') { switchTab('profile'); document.querySelector('[data-pf-subtab="saved"]')?.click(); }
+        else if (act === 'friends') { if (typeof openAllMembersModal === 'function') openAllMembersModal(); else switchTab('home'); }
+        else if (act === 'admin') { if (typeof switchTab === 'function') switchTab('users'); }
+        else if (act === 'feedback') document.getElementById('btnHeaderSuggestFeature')?.click();
+        else if (act === 'update') checkForNewVersion(true);
+        else if (act === 'share') document.getElementById('btnShareAppFeed')?.click();
+        else if (act === 'settings') switchTab('settings');
+        else if (act === 'privacy') document.getElementById('feedPrivacyModal')?.classList.remove('hidden');
+        else if (act === 'passkey') document.getElementById('btnPfPasskeyShortcut')?.click();
+        else if (act === 'notifications') switchTab('settings');
+        else if (act === 'story') document.getElementById('createStoryModal')?.classList.remove('hidden');
+        else if (act === 'backup') switchTab('settings');
+        else if (act === 'drive') document.getElementById('btnPfDriveBackup')?.click();
+        else if (act === 'switch') document.getElementById('btnSettingsSwitchAccount')?.click();
+        else if (act === 'logout') document.getElementById('btnSettingsBottomLogout')?.click();
+      });
+    });
+
+    // Edge-swipe gesture: swipe right from left edge to open drawer; swipe left on drawer to close
+    let _ldTouchX = 0, _ldTouchY = 0, _ldFromEdge = false;
+    document.addEventListener('touchstart', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      _ldTouchX = t.clientX;
+      _ldTouchY = t.clientY;
+      _ldFromEdge = (t.clientX <= 30 && !e.target.closest('#pymkCarousel, #storiesNotesRow'));
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - _ldTouchX;
+      const dy = Math.abs(t.clientY - _ldTouchY);
+      const drawerOpen = !document.getElementById('fbLeftDrawer')?.classList.contains('hidden');
+      if (!drawerOpen && _ldFromEdge && dx > 65 && dy < 55) openLeftDrawer();
+      else if (drawerOpen && dx < -65 && dy < 60) closeLeftDrawer();
+      _ldFromEdge = false;
+    }, { passive: true });
+
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
