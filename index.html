@@ -3191,9 +3191,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.88.3';
+    const APP_VERSION = '2.88.4';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.88.4', date: '2026-12-20', items: ['แก้บั๊ก: ถ้าบน Cloud ค้างชื่อตั้งต้น "พี่แบงค์" (จากเครื่องที่ยังไม่อัปเดต) จะไม่ทับชื่อจริงในเครื่องอีกแล้ว และเครื่องที่มีชื่อจริงจะส่งชื่อจริงกลับขึ้น Cloud ให้ทุกเครื่องตรงกัน'] },
       { v: '2.88.3', date: '2026-12-19', items: ['หน้า "จัดการผู้ใช้ทั้งระบบ": ปุ่ม 🔁 ขอให้เปลี่ยนชื่อ / ยูสเซอร์เนม / รูปโปรไฟล์ รายคน — เครื่องของคนนั้นขึ้นหน้าให้ตั้งใหม่ทันที (ข้อมูลอื่นไม่หาย)', 'ป้ายเตือน ⚠️ ชื่อคล้ายเจ้าของ และ ⏳ รอเปลี่ยนชื่อ ในรายชื่อสมาชิก', 'สงวนชื่อ "พี่แบงค์" / Nakano / แอดมิน และ @nakanochan @bank @admin ไว้ให้เจ้าของ คนอื่นสมัครหรือตั้งชื่อนี้ไม่ได้'] },
       { v: '2.88.2', date: '2026-12-19', items: ['แก้บั๊ก: ล็อกอินด้วย Google ทั้ง iPhone และ iPad แต่ชื่อไม่ตรงกัน (เครื่องหนึ่งขึ้น "พี่แบงค์") — ปุ่ม Google ทางสำรอง (ตอนหน้าต่าง Google ของ Cloud เปิดไม่ได้ เช่นเปิดจากไอคอนหน้าโฮม) เดิมไม่เข้าบัญชี Cloud ตอนนี้เข้าบัญชีเดียวกันทุกครั้ง', 'ชื่อตั้งต้น "พี่แบงค์" / "คุณ" ถูกแทนด้วยชื่อจากบัญชี Google และไม่ทับชื่อที่ตั้งเองไว้บน Cloud'] },
       { v: '2.88.1', date: '2026-12-19', items: ['แก้บั๊ก: ใช้อีเมลเดียวกันคนละเครื่อง (เช่น iPhone กับ iPad) แต่ชื่อ/รูป/เพื่อนไม่ตรงกัน — สาเหตุคือเครื่องนั้นยังไม่ได้ผูกกับบัญชี Cloud (ล็อกอินค้างจากเวอร์ชันเก่า / รหัสผ่านไม่ตรง / เครื่องอื่นเข้าด้วย Google)', 'เพิ่มแถบ "⚠️ บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง" ในเมนูและตั้งค่า: ยืนยันด้วยรหัสผ่าน หรือ Google ครั้งเดียว + ปุ่มลืมรหัสผ่าน Cloud', 'รูปโปรไฟล์ รูปปก และคำแนะนำตัว ซิงก์ข้ามเครื่องแล้ว (อันที่แก้ล่าสุดชนะ)', 'สถานะ Cloud ในตั้งค่าบอกชัดว่าบัญชีซิงก์แล้วหรือยัง'] },
@@ -13507,7 +13508,8 @@ ${viewUrl}`,
         const lTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
         const PH = ['', 'พี่แบงค์', 'คุณ']; // v2.86.0 ชื่อเริ่มต้นที่ระบบใส่ให้ ห้ามชนะชื่อจริงบน Cloud
         const isPh = (n) => PH.includes(String(n || '').trim());
-        if (p.displayName && p.displayName !== u.displayName && (rTs >= lTs || (isPh(u.displayName) && !isPh(p.displayName)))) {
+        const remoteIsPlaceholderOverReal = isPh(p.displayName) && !isPh(u.displayName); // v2.88.4
+        if (p.displayName && p.displayName !== u.displayName && !remoteIsPlaceholderOverReal && (rTs >= lTs || (isPh(u.displayName) && !isPh(p.displayName)))) {
           u.displayName = p.displayName;
           if (p.userCall) u.userCall = p.userCall;
           u.nameUpdatedAt = rTs;

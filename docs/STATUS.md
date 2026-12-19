@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.88.3** (2026-12-19) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.88.4** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -46,6 +46,7 @@
 ## บันทึกการเปลี่ยนแปลงของไฟล์นี้
 | เวอร์ชัน | สิ่งที่ทำ | ตรวจแล้ว |
 |---|---|---|
+| 2.88.4 | `applyRemoteProfile`: ชื่อตั้งต้น ("พี่แบงค์"/"คุณ") บน Cloud ห้ามทับชื่อจริงในเครื่อง ไม่ว่าเวลาใหม่กว่า — เครื่องที่มีชื่อจริงดันชื่อจริงกลับขึ้น Cloud | cloud 53/53, smoke 20/20 |
 | 2.88.3 | Admin: ปุ่ม `data-adm-rename` → `roles/{uid}.mustRenameAt` → เครื่องผู้ใช้เปิด `#forceRenameModal` (ชื่อ/@username/รูป, เคลม `usernames` ใหม่ ลบอันเก่า, `renamedAt` ในโปรไฟล์ปิดคำขอ) • `YukoCloud.isReservedName` สงวนชื่อเจ้าของ + กันสมัคร (capture submit `registerForm`) • ยังไม่กันการเปลี่ยนชื่อในหน้าตั้งค่า/โปรไฟล์ | cloud 52/52, smoke 20/20 |
 | 2.88.2 | ปุ่ม Google ทางสำรอง (GIS token) เดิมไม่เข้า Cloud → `YukoCloud.linkCurrentWithGoogleToken` (signInWithCredential) • `fixPlaceholderName` แทน "พี่แบงค์"/"คุณ" ด้วยชื่อ Google แบบเวลา 0 (Cloud ชนะ) • **ต้องเพิ่ม client ID ของ GIS (137988400234-…) ใน Firebase → Auth → Google → Safelist client IDs** | cloud 48/48, smoke 20/20 |
 | 2.88.1 | แก้คนละเครื่องชื่อ/รูปไม่ตรง: บัญชีในเครื่องที่ยังไม่ผูก Cloud (ล็อกอินค้างก่อน 2.85 / รหัสไม่ตรง / อีกเครื่องใช้ Google) → `cloudLinkBox` (ตั้งค่า) + `menuCloudWarn` ซิงก์ด้วยรหัส/Google/รีเซ็ตรหัส, autoLink เมื่อ Firebase อีเมลตรง • โปรไฟล์ซิงก์ avatar/cover/bio พร้อม `*UpdatedAt` (`stampProfileChanges` ก่อน apply/push, ดึงของใหม่ก่อน push), `userCover` ไม่ไปทาง workspace, pushNow ไม่ทิ้งงานที่มาระหว่างซิงก์ | cloud 46/46 ×2, smoke 20/20 |

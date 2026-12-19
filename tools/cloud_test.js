@@ -193,6 +193,13 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   }, OWNER);
   ok('ปุ่ม Google ทางสำรองเข้าบัญชี Cloud เดียวกับเครื่องแรก', o2.ok && o2.uid === ownerUid, JSON.stringify(o2) + ' owner=' + ownerUid);
   ok('iPad ได้ชื่อ Nakano Tabasa ไม่ใช่ "พี่แบงค์"', o2.name === 'Nakano Tabasa', JSON.stringify(o2));
+  // v2.88.4 Cloud ค้างชื่อ "พี่แบงค์" (เวลาใหม่กว่า) → เครื่องที่มีชื่อจริงต้องไม่ถูกทับ และส่งชื่อจริงกลับขึ้นไป
+  await O.evaluate(async () => { await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).set({ displayName: 'พี่แบงค์', nameUpdatedAt: Date.now() + 999999, username: state.users.find(x => x.id === state.currentUserId).username }, { merge: true }); });
+  await O.waitForTimeout(1500);
+  await O.evaluate(async () => { await YukoCloud.pushNow(); });
+  const o3 = await O.evaluate(async () => ({ local: state.users.find(x => x.id === state.currentUserId).displayName, cloud: (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data().displayName }));
+  ok('ชื่อ "พี่แบงค์" บน Cloud ไม่ทับชื่อจริง และชื่อจริงกลับขึ้น Cloud', o3.local === 'Nakano Tabasa' && o3.cloud === 'Nakano Tabasa', JSON.stringify(o3));
+
   // v2.88.3 เจ้าของขอให้สมาชิกเปลี่ยนชื่อ/ยูสเซอร์เนม/รูป
   const uidP1 = await P1.evaluate(() => YukoCloud.user.uid);
   await O.evaluate(() => YukoCloud.openAdminPanel());
