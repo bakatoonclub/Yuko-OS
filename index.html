@@ -207,7 +207,7 @@
       </div>
       <div class="space-y-1">
         <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.27.0 → v2.x.x</p>
+        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.28.1 → v2.x.x</p>
         <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
       </div>
       <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
@@ -234,7 +234,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.27.0</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.28.1</button></div>
         </div>
       </div>
 
@@ -301,7 +301,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.27.0</button></div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.28.1</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -360,12 +360,14 @@
         <!-- Social News Feed (Facebook-style Home Feed) -->
         <div id="homeSocialFeed" class="space-y-3">
           <div class="glass-accent rounded-2xl p-4 space-y-2.5 border border-sky-400/30">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
                 <i data-lucide="newspaper" class="w-4 h-4 text-sky-300"></i>
                 <span>ฟีดข่าว &amp; โพสต์ชุมชน</span>
               </h3>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Social Feed</span>
+              <button type="button" id="btnFeedDriveQuick" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 inline-flex items-center gap-1 transition">
+                <span>☁️ เชื่อมต่อ Drive เก็บรูป</span>
+              </button>
             </div>
             <textarea id="feedComposerInput" rows="2" placeholder="คุณกำลังคิดอะไรอยู่...? แชร์ข่าวหรืออัปเดตให้เพื่อนเห็นได้เลย" class="w-full bg-slate-900/85 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-sky-400 resize-none"></textarea>
             <div id="feedMediaPreview" class="hidden relative rounded-xl overflow-hidden bg-slate-950/70 border border-slate-700/80 p-1.5">
@@ -396,6 +398,41 @@
               </button>
             </div>
           </div>
+          <!-- Background Notification Permission Bar (Secure Opt-In) -->
+          <div id="bgNotifBar" class="glass rounded-2xl px-3.5 py-2.5 border border-indigo-400/30 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base shrink-0">🔔</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-white truncate">โหมดแจ้งเตือนเบื้องหลัง (แชท &amp; สายเข้า)</div>
+                <div id="bgNotifStatusText" class="text-[10px] text-slate-400 truncate">ขอสิทธิ์อย่างปลอดภัยในเครื่อง ไม่ส่งข้อมูลไปเซิร์ฟเวอร์อื่น</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnTestIncomingPopup" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-semibold transition">ทดสอบ Pop-up</button>
+              <button type="button" id="btnEnableBgNotif" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/50 text-indigo-100 text-[10px] font-bold transition">เปิดแจ้งเตือน</button>
+            </div>
+          </div>
+
+          <!-- People You May Know Carousel (Facebook-style with Profile Photos) -->
+          <div id="pymkFeedCard" class="glass rounded-2xl p-3.5 space-y-2.5 border border-slate-800/90">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>👥</span><span>คนที่คุณอาจรู้จัก</span>
+              </h4>
+              <button type="button" id="btnPymkSeeAll" class="text-[10px] text-sky-300 hover:underline font-semibold">ดูทั้งหมด</button>
+            </div>
+            <div id="pymkCarousel" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+          </div>
+
+          <div id="feedFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" data-feed-filter="all" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/25 border border-sky-400/50 text-sky-100 shrink-0 transition">ทั้งหมด</button>
+            <button type="button" data-feed-filter="media" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🖼️ รูป/วิดีโอ</button>
+            <button type="button" data-feed-filter="live" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔴 ไลฟ์สด</button>
+            <button type="button" data-feed-filter="following" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">⭐ กำลังติดตาม</button>
+            <button type="button" data-feed-filter="friends" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">👥 เพื่อน</button>
+            <button type="button" data-feed-filter="saved" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔖 บันทึกไว้</button>
+            <button type="button" id="btnOpenFeedPrivacy" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-emerald-300 shrink-0 transition" title="ตั้งค่าความเป็นส่วนตัวของฟีด">🔒 Privacy</button>
+          </div>
           <div id="feedPostsList" class="space-y-2.5"></div>
         </div>
 
@@ -404,46 +441,91 @@
       <!-- TAB: PROFILE TIMELINE & FRIENDS (Facebook-style) -->
       <section id="tab-profile" class="tab-panel hidden max-w-4xl w-full mx-auto p-4 safe-x sm:p-6 pb-24 lg:pb-10 space-y-4">
         <div class="glass rounded-3xl overflow-hidden border border-slate-800/90">
-          <div class="h-28 sm:h-36 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative"></div>
-          <div class="px-5 pb-5 -mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <!-- Cover Photo -->
+          <div class="h-32 sm:h-44 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative overflow-hidden">
+            <img id="pfTimelineCoverImg" src="" alt="Cover" class="hidden w-full h-full object-cover" />
+            <input id="pfCoverInput" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="btnPfChangeCover" class="absolute bottom-2.5 right-3 px-2.5 py-1.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-700/80 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-sm transition">
+              <span>📷</span><span>เปลี่ยนรูปปก</span>
+            </button>
+          </div>
+          <div class="px-5 pb-4 -mt-11 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div class="flex items-end gap-3.5">
-              <img id="pfTimelineAvatar" src="" alt="Avatar" class="w-20 h-20 rounded-2xl object-cover border-4 border-slate-950 bg-slate-900 shadow-xl shrink-0" />
+              <div class="relative shrink-0">
+                <img id="pfTimelineAvatar" src="" alt="Avatar" class="w-22 h-22 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-xl cursor-pointer" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์" />
+                <input id="pfAvatarInput" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="btnPfChangeAvatar" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-800 hover:bg-sky-500 border-2 border-slate-950 text-white text-xs flex items-center justify-center shadow-lg transition" title="เปลี่ยนรูปโปรไฟล์">📷</button>
+              </div>
               <div class="pb-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h2 id="pfTimelineName" class="text-lg sm:text-xl font-bold text-white truncate">ผู้มาเยือน</h2>
                   <span id="pfTimelineRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35">Guest</span>
                 </div>
-                <div id="pfTimelineHandle" class="text-xs text-slate-400">@guest</div>
+                <div id="pfTimelineHandle" class="text-xs text-slate-400 truncate">@guest</div>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btnPfDriveBackup" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition">☁️ Drive Media</button>
               <button type="button" id="btnPfEditInfo" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition">แก้ไขโปรไฟล์</button>
               <button type="button" id="btnPfInviteFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">+ ชวนเพื่อน</button>
             </div>
           </div>
-          <div class="px-5 pb-4 text-xs text-slate-300 border-t border-slate-800/70 pt-3 flex flex-wrap items-center gap-4">
+          <div class="px-5 pb-3 text-xs text-slate-300 border-t border-slate-800/70 pt-3 flex flex-wrap items-center gap-4">
             <span><b id="pfStatPosts" class="text-white">0</b> โพสต์</span>
             <span><b id="pfStatFriends" class="text-emerald-300">0</b> เพื่อน</span>
+            <span><b id="pfStatPhotos" class="text-sky-300">0</b> รูป</span>
             <span id="pfTimelineBio" class="text-slate-400 truncate">ยังไม่มีคำแนะนำตัว</span>
           </div>
-        </div>
-
-        <!-- Friends Section -->
-        <div class="glass rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="users" class="w-4 h-4 text-emerald-300"></i>
-              <span>เพื่อน &amp; สมาชิกในระบบ</span>
-            </h3>
-            <span class="text-[11px] text-slate-400">กดเพื่อเพิ่ม/ลบเพื่อน</span>
+          <!-- Facebook-style Profile Sub-tabs -->
+          <div class="px-4 border-t border-slate-800/70 flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <button type="button" data-pf-subtab="posts" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-bold text-sky-300 border-b-2 border-sky-400 shrink-0 transition">โพสต์</button>
+            <button type="button" data-pf-subtab="photos" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">รูปภาพ</button>
+            <button type="button" data-pf-subtab="friends" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">เพื่อน</button>
+            <button type="button" data-pf-subtab="saved" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">บันทึกไว้</button>
           </div>
-          <div id="pfFriendsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Personal Timeline Posts -->
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">ไทม์ไลน์ของฉัน (Timeline)</h3>
+        <!-- Sub-panel: Timeline Posts -->
+        <div id="pfPanelPosts" class="space-y-3">
+          <div class="glass rounded-2xl p-3.5 flex items-center gap-2.5 border border-slate-800/90">
+            <img id="pfQuickComposerAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900" />
+            <input id="pfQuickPostInput" type="text" placeholder="คุณกำลังคิดอะไรอยู่... โพสต์ลงไทม์ไลน์" class="flex-1 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-full px-3.5 py-2 text-xs text-white outline-none focus:border-sky-400" />
+            <button type="button" id="btnPfQuickPost" class="px-3.5 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">โพสต์</button>
+          </div>
           <div id="pfTimelinePosts" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Sub-panel: Photo Gallery -->
+        <div id="pfPanelPhotos" class="hidden glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">🖼️ คลังรูปภาพของฉัน</h3>
+            <span class="text-[10px] text-slate-400">บีบอัดอัตโนมัติ &amp; เก็บใน Drive</span>
+          </div>
+          <div id="pfPhotosGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Sub-panel: Friends & Requests -->
+        <div id="pfPanelFriends" class="hidden space-y-3">
+          <div id="pfFriendRequestsWrap" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-amber-400/30">
+            <h3 class="text-sm font-bold text-amber-200">คำขอเป็นเพื่อน</h3>
+            <div id="pfFriendRequestsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="users" class="w-4 h-4 text-emerald-300"></i>
+                <span>เพื่อน &amp; สมาชิกในระบบ</span>
+              </h3>
+              <span class="text-[11px] text-slate-400">คนที่คุณอาจรู้จัก</span>
+            </div>
+            <div id="pfFriendsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Saved Posts -->
+        <div id="pfPanelSaved" class="hidden space-y-2.5">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">🔖 โพสต์ที่บันทึกไว้</h3>
+          <div id="pfSavedPostsList" class="space-y-2.5"></div>
         </div>
       </section>
 
@@ -636,7 +718,7 @@
           </div>
           <div class="text-right shrink-0">
             <div class="text-xl sm:text-2xl font-bold font-mono text-white" id="homeClockText">--:--</div>
-            <div id="homeVersionBadge" class="text-[10px] text-emerald-300 font-mono">v2.27.0</div>
+            <div id="homeVersionBadge" class="text-[10px] text-emerald-300 font-mono">v2.28.1</div>
           </div>
         </div>
 
@@ -1359,7 +1441,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.27.0</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.28.1</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -1430,7 +1512,7 @@
     <!-- Floating Scroll-Aware Live Voice Mic Button (FAB) -->
     <button id="floatingLiveMicBtn" type="button" title="คุยสดเรียลไทม์กับยูโกะ"
       style="bottom: calc(146px + env(safe-area-inset-bottom));"
-      class="fixed left-1/2 -translate-x-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-sky-500 via-violet-500 to-pink-500 text-white shadow-2xl flex items-center justify-center border border-white/25 transition-all duration-300 active:scale-95 hover:scale-105 lg:left-auto lg:translate-x-0 lg:!bottom-24 lg:right-8">
+      class="fixed left-1/2 -translate-x-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-sky-500 via-violet-500 to-pink-500 text-white shadow-2xl flex items-center justify-center border border-white/25 transition-all duration-300 active:scale-95 hover:scale-105 lg:left-auto lg:translate-x-0 lg:!bottom-24 lg:right-8 hidden" style="display:none">
       <i data-lucide="mic" class="w-6 h-6"></i>
     </button>
 
@@ -1735,7 +1817,7 @@
             <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
             ประวัติการอัปเดต (Release Notes)
           </h3>
-          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.27.0</span></p>
+          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.28.1</span></p>
         </div>
         <button id="btnCloseChangelog" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1994,18 +2076,125 @@
       <!-- Messages -->
       <div id="dmMessagesList" class="flex-1 min-h-[200px] max-h-80 overflow-y-auto px-3 py-3 space-y-2 text-xs"></div>
 
+      <!-- DM Sticker Bar -->
+      <div id="dmStickerBar" class="hidden px-3 py-2 border-t border-slate-800 bg-slate-950/90 flex flex-wrap gap-1.5 shrink-0"></div>
+      <!-- DM Pending Image Preview -->
+      <div id="dmImgPreview" class="hidden px-3 py-2 border-t border-slate-800 flex items-center gap-2 text-[11px] text-emerald-300 shrink-0">
+        <img id="dmImgPreviewThumb" src="" class="w-11 h-11 rounded-lg object-cover border border-emerald-400/40" />
+        <span class="flex-1 truncate">แนบรูปพร้อมส่งแล้ว</span>
+        <button type="button" id="btnClearDmImg" class="text-rose-300 font-bold px-2">✕ ลบ</button>
+      </div>
       <!-- Composer -->
       <div class="px-3 py-2.5 border-t border-slate-800 flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnToggleDmSticker" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งสติ๊กเกอร์">😊</button>
+        <button type="button" id="btnPickDmImg" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งรูปภาพ">📷</button>
+        <input id="dmImgInput" type="file" accept="image/*" class="hidden" />
         <input id="dmChatInput" type="text" placeholder="พิมพ์ข้อความส่วนตัว..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400" />
-        <button type="button" id="btnSendDm" class="h-9 px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">ส่ง</button>
+        <button type="button" id="btnSendDm" class="h-9 px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">ส่ง</button>
       </div>
     </div>
   </div>
 
+  <!-- Modal: Full-Screen Photo Lightbox -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[90] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3">
+    <button type="button" id="btnCloseLightbox" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-900/90 border border-slate-700 text-white text-lg font-bold flex items-center justify-center hover:bg-rose-500 transition">✕</button>
+    <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
+  </div>
+
+  <!-- Modal: Incoming Chat / Voice / Video Call Pop-Up -->
+  <div id="incomingAlertModal" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[95] w-[92vw] max-w-sm">
+    <div class="glass-accent rounded-3xl p-4 border border-emerald-400/50 shadow-2xl flex flex-col gap-3 animate-in">
+      <div class="flex items-center gap-3">
+        <div class="relative shrink-0">
+          <img id="incAlertAvatar" src="" alt="caller" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shadow-lg bg-slate-900" />
+          <span id="incAlertPulse" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-ping"></span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="incAlertBadge" class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">ข้อความเข้า</div>
+          <div id="incAlertName" class="text-sm font-bold text-white truncate">ชื่อผู้ติดต่อ</div>
+          <div id="incAlertText" class="text-xs text-slate-300 truncate">ส่งข้อความถึงคุณ</div>
+        </div>
+        <button type="button" id="btnDismissIncoming" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white text-xs shrink-0">✕</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnAcceptIncoming" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">ตอบกลับ / รับสาย</button>
+        <button type="button" id="btnDeclineIncoming" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/30 border border-slate-700 text-slate-200 text-xs font-semibold transition">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[82] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass-accent rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border border-sky-400/35 shadow-2xl overflow-hidden animate-in">
+      <div class="h-24 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
+        <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
+        <button type="button" id="btnCloseMemberProfile" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
+      </div>
+      <div class="px-5 pb-4 -mt-9 flex items-end justify-between gap-2 shrink-0">
+        <div class="flex items-end gap-3 min-w-0">
+          <img id="mpAvatarImg" src="" alt="avatar" class="w-18 h-18 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" />
+          <div class="pb-1 min-w-0">
+            <div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
+            <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 pb-3 flex items-center gap-2 flex-wrap shrink-0">
+        <button type="button" id="btnMpFollow" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">⭐ ติดตาม</button>
+        <button type="button" id="btnMpFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">+ เพิ่มเพื่อน</button>
+        <button type="button" id="btnMpChat" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition">แชท</button>
+      </div>
+      <div id="mpStatsRow" class="px-5 pb-3 text-[11px] text-slate-300 border-b border-slate-800/80 flex items-center gap-4 shrink-0"></div>
+      <div class="px-5 py-3 overflow-y-auto space-y-2 flex-1">
+        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">โพสต์ล่าสุด</div>
+        <div id="mpPostsList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Feed Personalization & Privacy Settings -->
+  <div id="feedPrivacyModal" class="hidden fixed inset-0 z-[85] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass-accent rounded-3xl w-full max-w-sm border border-emerald-400/35 shadow-2xl p-5 space-y-4 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-white flex items-center gap-1.5"><span>🔒</span><span>ความเป็นส่วนตัวของฟีด</span></h3>
+        <button type="button" id="btnCloseFeedPrivacy" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 text-sm">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        ข้อมูลการดูโปรไฟล์และคะแนนความสนใจจะถูกเก็บแบบ <b>ส่วนตัวเฉพาะในเครื่องของคุณเท่านั้น</b> ระบบจะไม่เปิดเผยให้ผู้อื่นเห็น และไม่ส่งออกไปยังเซิร์ฟเวอร์บุคคลที่สามค่ะ
+      </p>
+      <div class="space-y-2.5 text-xs">
+        <label class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/80 border border-slate-800 p-3 cursor-pointer">
+          <div>
+            <div class="font-bold text-white">เรียนรู้ฟีดอัตโนมัติ</div>
+            <div class="text-[10px] text-slate-400">ดันโพสต์ของคนที่คุณดูโปรไฟล์หรือโต้ตอบบ่อยขึ้น</div>
+          </div>
+          <input id="chkAllowFeedLearning" type="checkbox" class="w-5 h-5 accent-emerald-400 shrink-0" />
+        </label>
+        <label class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/80 border border-slate-800 p-3 cursor-pointer">
+          <div>
+            <div class="font-bold text-white">ซ่อนยอดผู้ติดตามของฉัน</div>
+            <div class="text-[10px] text-slate-400">ไม่แสดงจำนวนผู้ติดตาม/กำลังติดตามให้คนอื่นเห็น</div>
+          </div>
+          <input id="chkHideFollowCounts" type="checkbox" class="w-5 h-5 accent-sky-400 shrink-0" />
+        </label>
+      </div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 flex items-center justify-between gap-2 text-[11px]">
+        <span id="fpAffinitySummary" class="text-slate-300">กำลังเรียนรู้โปรไฟล์: 0 คน</span>
+        <button type="button" id="btnResetFeedAffinity" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-bold transition">ล้างประวัติ</button>
+      </div>
+      <button type="button" id="btnSaveFeedPrivacy" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">บันทึกการตั้งค่าความเป็นส่วนตัว</button>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.27.0';
+    const APP_VERSION = '2.31.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.31.0', date: '2026-12-19', items: ['เพิ่มระบบเรียนรู้ฟีดอัตโนมัติ (On-Device Feed Affinity): ยิ่งดูโปรไฟล์หรือโต้ตอบกับใครบ่อย โพสต์ของคนนั้นจะขึ้นฟีดบ่อยขึ้นแบบส่วนตัวในเครื่อง', 'เพิ่มปุ่ม "ติดตาม / กำลังติดตาม" (Follow) บนโพสต์ฟีด การ์ดแนะนำเพื่อน และหน้าต่างโปรไฟล์สมาชิก พร้อมตัวกรอง "กำลังติดตาม"', 'เพิ่มหน้าต่างดูโปรไฟล์สมาชิก (#memberProfileModal) และแผงความเป็นส่วนตัวของฟีด (ปิด/เปิดการเรียนรู้, ซ่อนยอดผู้ติดตาม, ล้างประวัติการดูโปรไฟล์ได้ทันที)'] },
+      { v: '2.30.0', date: '2026-12-19', items: ['เพิ่มโหมดทำงานเบื้องหลังสไตล์แอป (ขอสิทธิ์ Notification อย่างปลอดภัย + ป้ายแจ้งเตือนบนชื่อแท็บ + ตรวจจับข้อความและสายเข้าอัตโนมัติ)', 'เพิ่ม Pop-Up แจ้งเตือนเมื่อมีแชทหรือสายโทร/วิดีโอคอลเข้า (แสดงรูปโปรไฟล์ ชื่อ พร้อมปุ่มรับสาย/ตอบกลับทันที และปุ่มทดสอบ Pop-Up)', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แบบรูปโปรไฟล์เลื่อนข้างสไตล์ Facebook ในหน้าฟีดข่าว กด "+ เพิ่มเพื่อน" ได้ทันที', 'ปิด/ซ่อนปุ่มไมค์ลอยผู้ช่วยไว้ชั่วคราว (ตั้งค่าเปิดกลับมาได้ทีหลังในเมนูตั้งค่า → ฟีเจอร์ เมื่อเชื่อมต่อ Gemini API Key พร้อมแล้ว)'] },
+      { v: '2.29.0', date: '2026-12-19', items: ['แก้บั๊กเปลี่ยนรูปโปรไฟล์ไม่ติด (แยกฟังก์ชันบีบอัดรูปสำหรับ Avatar และ Post ออกจากกัน) พร้อมเปลี่ยนรูปโปรไฟล์และรูปปกได้ทันทีบนหน้าโปรไฟล์', 'สร้างโครงสร้างโฟลเดอร์ Google Drive อัตโนมัติ (Yuko OS Media → Avatars / Covers / Posts / Comments / Videos / Chats) บีบอัดไฟล์และสำรองข้อมูลจริง พร้อมปุ่มเชื่อมต่อ Drive ในหน้าฟีด', 'อัปเกรดฟีเจอร์สไตล์ Facebook ครบชุด: ตัวกรองฟีดข่าว, Photo Lightbox, แท็บย่อยไทม์ไลน์ (โพสต์/รูปภาพ/เพื่อน/บันทึกไว้), ระบบคำขอเป็นเพื่อน 4 สถานะ, ส่งรูปและสติ๊กเกอร์ในแชทส่วนตัว'] },
+      { v: '2.28.1', date: '2026-12-19', items: ['เพิ่มปุ่ม แชร์ (Web Share / คัดลอก), ปุ่ม บันทึกโพสต์ และปุ่ม Report แจ้งปัญหาโพสต์บนฟีดข่าว'] },
+      { v: '2.28.0', date: '2026-12-19', items: ['รีเฟรชหน้าฟีดและไทม์ไลน์อัตโนมัติทุก 10 วินาทีแบบปลอดภัย ไม่กระทบข้อความที่กำลังพิมพ์หรือคอมเมนต์ค้าง', 'อัปเดตทั้งหน้าฟีดข่าวและหน้าโปรไฟล์ทันทีเมื่อมีโพสต์หรือไลฟ์สดใหม่', 'แตะปุ่ม "ไลฟ์สด" แล้วเริ่มไลฟ์ในแอปได้ทันทีในแตะเดียว (1-Tap Go Live)'] },
       { v: '2.27.0', date: '2026-12-19', items: ['โพสต์ในฟีดข่าวแสดงรูปโปรไฟล์ + ชื่อโปรไฟล์อย่างเดียว พร้อมปุ่ม "+ เพิ่มเพื่อน" ทันทีบนโพสต์ถ้ายังไม่เป็นเพื่อน', 'เพิ่มระบบแชทส่วนตัว 1-ต่อ-1 (Direct Chat) พร้อมเสียงแจ้งเตือน (Web Audio API) และตัวเลขแจ้งเตือนข้อความที่ยังไม่อ่าน', 'เพิ่มปุ่มโทรเสียงและวิดีโอคอลในห้องแชทส่วนตัว (ฝัง WebRTC VDO.Ninja ในแอป) และซิงก์ข้อมูลเข้า Google Drive อัตโนมัติ'] },
       { v: '2.26.0', date: '2026-12-19', items: ['ฝังห้องไลฟ์สด WebRTC (VDO.Ninja) ไว้ภายในแอปโดยตรง ไม่ต้องเด้งไปแอป/แท็บอื่น', 'เพิ่มช่อง Live Comment & Community Chat ระหว่างไลฟ์สด พร้อมปุ่มกดหัวใจ/ไฟ/หัวเราะ/ปรบมือ และส่งสติ๊กเกอร์ได้ทันที'] },
       { v: '2.25.0', date: '2026-12-19', items: ['เพิ่มปุ่มไลฟ์สดจากมือถือโดยตรง (กล้อง+ไมค์+บันทึกคลิปโพสต์ลงฟีด + ห้องถ่ายทอดสด WebRTC ผ่าน VDO.Ninja แชร์ให้เพื่อนดูฟรี)', 'ปรับขนาดและสไตล์ปุ่ม ข่าวสาร / รูป-วิดีโอ / ไลฟ์สด ให้เท่ากันสวยงาม', 'เพิ่มหน้า "โปรไฟล์" เป็น Timeline ส่วนตัวสไตล์ Facebook พร้อมระบบเพิ่มเพื่อน (วางปุ่มถัดจาก ฟีดข่าว)'] },
@@ -5295,24 +5484,72 @@ ${jsonBody}
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageFile(file, 240, 0.82);
-        state.settings.userAvatar = dataUrl;
+        const c = await compressImageToMedia(file, 360, 0.84);
+        state.settings.userAvatar = c.dataUrl;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (cu) cu.avatar = c.dataUrl;
+        let driveMsg = '';
+        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && c.blob) {
+          showToast('กำลังสำรองรูปโปรไฟล์ขึ้น Google Drive...', 'info');
+          const up = await uploadMediaToGoogleDrive(c.blob, `yuko_avatar_${cu ? cu.username : 'user'}_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, c.mime, 'avatars');
+          if (up && up.id) {
+            state.settings.userAvatarDriveId = up.id;
+            if (cu) cu.avatarDriveId = up.id;
+            driveMsg = ' + เก็บใน Drive/Avatars แล้ว';
+          }
+        }
         saveState();
         renderAvatars();
         renderChat();
-        showToast('อัปโหลดรูปโปรไฟล์ของพี่เรียบร้อยค่ะ!', 'success');
+        if (typeof renderFeedPosts === 'function') renderFeedPosts();
+        if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        showToast(`เปลี่ยนรูปโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
       } catch (err) {
-        showToast(err.message, 'warn');
+        showToast(err && err.message ? err.message : 'อัปโหลดรูปโปรไฟล์ไม่สำเร็จค่ะ', 'warn');
       }
       e.target.value = '';
     }
-    document.getElementById('pmAvatarInput').addEventListener('change', handleUserAvatarUpload);
-    document.getElementById('setUserAvatarInput').addEventListener('change', handleUserAvatarUpload);
+    document.getElementById('pmAvatarInput')?.addEventListener('change', handleUserAvatarUpload);
+    document.getElementById('setUserAvatarInput')?.addEventListener('change', handleUserAvatarUpload);
+    document.getElementById('pfAvatarInput')?.addEventListener('change', handleUserAvatarUpload);
+
+    async function handleUserCoverUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const c = await compressImageToMedia(file, 1280, 0.80);
+        state.settings.userCover = c.dataUrl;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (cu) cu.coverPhoto = c.dataUrl;
+        let driveMsg = '';
+        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && c.blob) {
+          showToast('กำลังสำรองรูปปกขึ้น Google Drive...', 'info');
+          const up = await uploadMediaToGoogleDrive(c.blob, `yuko_cover_${cu ? cu.username : 'user'}_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, c.mime, 'covers');
+          if (up && up.id) {
+            state.settings.userCoverDriveId = up.id;
+            if (cu) cu.coverDriveId = up.id;
+            driveMsg = ' + เก็บใน Drive/Covers แล้ว';
+          }
+        }
+        saveState();
+        if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        showToast(`เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'อัปโหลดรูปปกไม่สำเร็จค่ะ', 'warn');
+      }
+      e.target.value = '';
+    }
+    document.getElementById('pfCoverInput')?.addEventListener('change', handleUserCoverUpload);
+
     function clearUserAvatar() {
       state.settings.userAvatar = '';
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (cu) cu.avatar = '';
       saveState();
       renderAvatars();
       renderChat();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
       showToast('ลบรูปโปรไฟล์แล้วค่ะ');
     }
     document.getElementById('btnRemoveUserAvatar').addEventListener('click', clearUserAvatar);
@@ -6025,7 +6262,7 @@ ${msg}`;
     }
 
     const DEFAULT_FEATURES = {
-      floatingMic: true,
+      floatingMic: false,
       liveVoice: true,
       voiceReply: true,
       quickPrompts: true,
@@ -6044,7 +6281,7 @@ ${msg}`;
     function applyFeatureToggles() {
       const f = getFeatures();
       const fab = document.getElementById('floatingLiveMicBtn');
-      if (fab) fab.style.display = (f.floatingMic && f.liveVoice) ? '' : 'none';
+      if (fab) { fab.style.display = (f.floatingMic && f.liveVoice && state.settings && state.settings.apiKey) ? '' : 'none'; }
       const lvBtn = document.getElementById('btnLiveVoiceMode');
       if (lvBtn) lvBtn.style.display = f.liveVoice ? '' : 'none';
       const qp = document.getElementById('quickPromptBar');
@@ -6414,7 +6651,9 @@ ${msg}`;
     let pendingFeedMedia = null; // { type: 'image'|'video', dataUrl?, blob?, mime, name, sizeBytes, driveFileId? }
     let pendingCmtImages = {};   // postId -> compressed dataUrl
 
-    function compressImageFile(file, maxDim = 1280, quality = 0.78) {
+    // Rich image compressor returning { dataUrl, blob, mime, width, height, sizeBytes }
+    // (Leaves compressImageFile(file, maxSize, quality) intact returning a dataUrl string!)
+    function compressImageToMedia(file, maxDim = 1280, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
@@ -6449,24 +6688,167 @@ ${msg}`;
       });
     }
 
-    async function uploadMediaToGoogleDrive(blob, fileName, mimeType) {
+    // ---- Google Drive Folder Hierarchy: Yuko OS Media/{Avatars,Covers,Posts,Comments,Videos,Chats} ----
+    async function ensureDriveFolder(name, parentId = null) {
+      if (typeof driveAccessToken === 'undefined' || !driveAccessToken) return null;
+      const safeName = String(name).replace(/'/g, "\\'");
+      let q = `name='${safeName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      if (parentId) q += ` and '${parentId}' in parents`;
+      try {
+        const findRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=5`, {
+          headers: { Authorization: 'Bearer ' + driveAccessToken }
+        });
+        if (findRes.ok) {
+          const found = await findRes.json();
+          if (found.files && found.files[0]) return found.files[0].id;
+        }
+        const meta = { name, mimeType: 'application/vnd.google-apps.folder' };
+        if (parentId) meta.parents = [parentId];
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify(meta)
+        });
+        if (!createRes.ok) return null;
+        const created = await createRes.json();
+        return created.id || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function ensureYukoDriveFolders() {
+      if (typeof driveAccessToken === 'undefined' || !driveAccessToken) return null;
+      if (!state.drive) state.drive = {};
+      if (!state.drive.folders) state.drive.folders = {};
+      if (!state.drive.mediaFolderId) {
+        state.drive.mediaFolderId = await ensureDriveFolder('Yuko OS Media');
+      }
+      const rootId = state.drive.mediaFolderId;
+      if (!rootId) return null;
+      const map = { avatars: 'Avatars', covers: 'Covers', posts: 'Posts', comments: 'Comments', videos: 'Videos', chats: 'Chats' };
+      for (const [key, label] of Object.entries(map)) {
+        if (!state.drive.folders[key]) {
+          state.drive.folders[key] = await ensureDriveFolder(label, rootId);
+        }
+      }
+      saveState();
+      updateFeedDriveBadge();
+      return state.drive.folders;
+    }
+
+    async function uploadMediaToGoogleDrive(blob, fileName, mimeType, category = 'posts') {
       if (typeof driveAccessToken === 'undefined' || !driveAccessToken || !blob) return null;
       try {
+        const folders = await ensureYukoDriveFolders();
+        const targetFolderId = (folders && folders[category]) || (state.drive && state.drive.mediaFolderId) || null;
         const meta = { name: fileName, mimeType };
+        if (targetFolderId) meta.parents = [targetFolderId];
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
         form.append('file', blob, fileName);
-        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + driveAccessToken },
           body: form
         });
         if (!res.ok) return null;
         const json = await res.json();
-        return json.id || null;
+        return json && json.id ? { id: json.id, name: json.name, webViewLink: json.webViewLink || `https://drive.google.com/file/d/${json.id}/view`, folderId: targetFolderId } : null;
       } catch (e) {
         return null;
       }
+    }
+
+    function updateFeedDriveBadge() {
+      const btn = document.getElementById('btnFeedDriveQuick');
+      const pfBtn = document.getElementById('btnPfDriveBackup');
+      const connected = typeof driveAccessToken !== 'undefined' && Boolean(driveAccessToken);
+      if (btn) {
+        if (connected) {
+          btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 inline-flex items-center gap-1 transition';
+          btn.innerHTML = '<span>☁️ Drive: Yuko OS Media พร้อมใช้</span>';
+        } else {
+          btn.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 inline-flex items-center gap-1 transition';
+          btn.innerHTML = '<span>☁️ แตะเชื่อมต่อ Drive เก็บรูป</span>';
+        }
+      }
+      if (pfBtn) {
+        pfBtn.textContent = connected ? '☁️ Drive Media ✓' : '☁️ เชื่อมต่อ Drive';
+      }
+    }
+
+    function getUserAvatarForPost(p) {
+      if (p && p.authorId && p.authorId !== 'guest') {
+        const u = (state.users || []).find(x => x.id === p.authorId);
+        if (u && u.avatar) return u.avatar;
+      }
+      if (p && p.authorId && p.authorId === state.currentUserId && state.settings && state.settings.userAvatar) {
+        return state.settings.userAvatar;
+      }
+      return (p && p.authorAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+    }
+
+    function openPhotoLightbox(src) {
+      if (!src) return;
+      const modal = document.getElementById('photoLightboxModal');
+      const img = document.getElementById('lightboxImg');
+      if (img) img.src = src;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    // ---- Facebook-style Symmetrical Friend Relationship Helper ----
+    function getFriendStatus(cu, otherId) {
+      if (!cu || !otherId || cu.id === otherId) return 'self';
+      if (Array.isArray(cu.friends) && cu.friends.includes(otherId)) return 'friends';
+      if (Array.isArray(cu.friendRequestsSent) && cu.friendRequestsSent.includes(otherId)) return 'sent';
+      if (Array.isArray(cu.friendRequestsReceived) && cu.friendRequestsReceived.includes(otherId)) return 'received';
+      return 'none';
+    }
+
+    function ensureFriendArrays(u) {
+      if (!u) return;
+      if (!Array.isArray(u.friends)) u.friends = [];
+      if (!Array.isArray(u.friendRequestsSent)) u.friendRequestsSent = [];
+      if (!Array.isArray(u.friendRequestsReceived)) u.friendRequestsReceived = [];
+    }
+
+    function performFriendAction(action, targetId) {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const target = (state.users || []).find(x => x.id === targetId);
+      if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนจัดการเพื่อนค่ะ', 'warn'); return; }
+      if (!target || target.id === cu.id) return;
+      ensureFriendArrays(cu);
+      ensureFriendArrays(target);
+      if (action === 'add') {
+        if (!cu.friends.includes(targetId) && !cu.friendRequestsSent.includes(targetId)) {
+          cu.friendRequestsSent.push(targetId);
+          if (!target.friendRequestsReceived.includes(cu.id)) target.friendRequestsReceived.push(cu.id);
+          showToast(`ส่งคำขอเป็นเพื่อนถึง ${target.displayName || target.username} แล้วค่ะ`, 'success');
+        }
+      } else if (action === 'cancel') {
+        cu.friendRequestsSent = cu.friendRequestsSent.filter(x => x !== targetId);
+        target.friendRequestsReceived = target.friendRequestsReceived.filter(x => x !== cu.id);
+        showToast('ยกเลิกคำขอเป็นเพื่อนแล้วค่ะ', 'info');
+      } else if (action === 'accept') {
+        cu.friendRequestsReceived = cu.friendRequestsReceived.filter(x => x !== targetId);
+        target.friendRequestsSent = target.friendRequestsSent.filter(x => x !== cu.id);
+        if (!cu.friends.includes(targetId)) cu.friends.push(targetId);
+        if (!target.friends.includes(cu.id)) target.friends.push(cu.id);
+        showToast(`เป็นเพื่อนกับ ${target.displayName || target.username} แล้วค่ะ! 🎉`, 'success');
+      } else if (action === 'decline') {
+        cu.friendRequestsReceived = cu.friendRequestsReceived.filter(x => x !== targetId);
+        target.friendRequestsSent = target.friendRequestsSent.filter(x => x !== cu.id);
+        showToast('ลบคำขอเป็นเพื่อนแล้วค่ะ', 'info');
+      } else if (action === 'unfriend') {
+        cu.friends = cu.friends.filter(x => x !== targetId);
+        target.friends = target.friends.filter(x => x !== cu.id);
+        showToast('เลิกเป็นเพื่อนแล้วค่ะ', 'info');
+      }
+      saveState();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
     }
 
     function ensureFeedPosts() {
@@ -6485,28 +6867,50 @@ ${msg}`;
       }
     }
 
+    let activeFeedFilter = 'all';
     function renderFeedPosts() {
       ensureFeedPosts();
+      updateFeedDriveBadge();
       const box = document.getElementById('feedPostsList');
       if (!box) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const isAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
       const myKey = cu ? cu.id : 'guest';
+      const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
+      const savedIds = Array.isArray(state.savedPostIds) ? state.savedPostIds : [];
 
-      box.innerHTML = state.feedPosts.map(p => {
+      const myFollowing = getMyFollowingIds();
+      const filteredPosts = state.feedPosts.filter(p => {
+        if (activeFeedFilter === 'media') return Boolean(p.media && (p.media.src || p.media.driveWebViewLink));
+        if (activeFeedFilter === 'live') return p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('ไลฟ์สด'));
+        if (activeFeedFilter === 'following') return myFollowing.includes(p.authorId);
+        if (activeFeedFilter === 'friends') return cu && (p.authorId === cu.id || myFriends.includes(p.authorId));
+        if (activeFeedFilter === 'saved') return savedIds.includes(p.id);
+        return true;
+      });
+
+      const rankedPosts = sortFeedByAffinity(filteredPosts, cu);
+
+      if (!rankedPosts.length) {
+        box.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีโพสต์ในหมวดนี้ค่ะ</div>';
+        return;
+      }
+
+      box.innerHTML = rankedPosts.map(p => {
         const canDel = isAdmin || (cu && p.authorId === cu.id);
         const timeStr = new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
         const rxMap = p.reactions || {};
 
         let mediaHtml = '';
-        if (p.media && p.media.src) {
+        if (p.media && (p.media.src || p.media.driveWebViewLink)) {
+          const driveUrl = p.media.driveWebViewLink || (p.media.driveFileId ? `https://drive.google.com/file/d/${p.media.driveFileId}/view` : '');
           const driveTag = p.media.driveFileId
-            ? `<div class="text-[10px] text-emerald-300 mt-1 flex items-center gap-1">☁️ เก็บไว้ใน Google Drive แล้ว${p.media.compressed ? ' • บีบอัดแล้ว' : ''}</div>`
+            ? `<div class="text-[10px] text-emerald-300 mt-1 flex items-center justify-between gap-2"><span>☁️ เก็บใน Google Drive (Yuko OS Media/${p.media.type === 'video' ? 'Videos' : 'Posts'})${p.media.compressed ? ' • บีบอัดแล้ว' : ''}</span>${driveUrl ? `<a href="${driveUrl}" target="_blank" rel="noopener" class="underline text-sky-300 shrink-0">เปิดไฟล์</a>` : ''}</div>`
             : (p.media.compressed ? `<div class="text-[10px] text-sky-300/80 mt-1">✨ บีบอัดรูปอัตโนมัติ (คมชัดไฟล์เล็ก)</div>` : '');
           if (p.media.type === 'video') {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800"><video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video></div>${driveTag}`;
+            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
           } else {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800"><img src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
+            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
           }
         }
 
@@ -6536,13 +6940,24 @@ ${msg}`;
           <article class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${escapeHtml(p.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900" />
+                <img src="${escapeHtml(getUserAvatarForPost(p))}" ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900 cursor-pointer" />
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(p.authorName || 'ผู้มาเยือน')}</span>
-                    ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id && !(Array.isArray(cu.friends) && cu.friends.includes(p.authorId)))
-                      ? `<button type="button" data-quick-add-friend="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-bold transition">+ เพิ่มเพื่อน</button>`
+                    <span ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} class="font-bold text-xs sm:text-sm text-white truncate cursor-pointer hover:text-sky-300 transition">${escapeHtml(p.authorName || 'ผู้มาเยือน')}</span>
+                    ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id)
+                      ? `<button type="button" data-toggle-follow="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full ${isFollowingUser(p.authorId) ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40' : 'bg-slate-800 hover:bg-sky-500/20 text-slate-300 border border-slate-700'} font-semibold transition">${isFollowingUser(p.authorId) ? '✓ กำลังติดตาม' : '⭐ ติดตาม'}</button>`
                       : ''}
+                    ${(p._affinityReason)
+                      ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/30">${escapeHtml(p._affinityReason)}</span>`
+                      : ''}
+                    ${(() => {
+                      if (!cu || !p.authorId || p.authorId === 'guest' || p.authorId === cu.id) return '';
+                      const fst = getFriendStatus(cu, p.authorId);
+                      if (fst === 'none') return `<button type="button" data-friend-act="add:${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-bold transition">+ เพิ่มเพื่อน</button>`;
+                      if (fst === 'sent') return `<button type="button" data-friend-act="cancel:${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35 font-medium transition">รอตอบรับ</button>`;
+                      if (fst === 'received') return `<button type="button" data-friend-act="accept:${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-100 border border-sky-400/50 font-bold transition">ยืนยันเพื่อน</button>`;
+                      return '';
+                    })()}
                     ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id)
                       ? `<button type="button" data-open-dm="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 font-medium transition">แชท</button>`
                       : ''}
@@ -6555,6 +6970,13 @@ ${msg}`;
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(p.text)}</p>` : ''}
             ${mediaHtml}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
+            <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-share-post="${p.id}" class="px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 font-medium transition">📤 แชร์</button>
+                <button type="button" data-save-post="${p.id}" class="px-2.5 py-1 rounded-lg ${Array.isArray(state.savedPostIds) && state.savedPostIds.includes(p.id) ? 'bg-amber-500/20 border-amber-400/45 text-amber-200 font-bold' : 'bg-slate-900/80 border-slate-700/80 text-slate-300'} border hover:bg-slate-800 transition">${Array.isArray(state.savedPostIds) && state.savedPostIds.includes(p.id) ? '🔖 บันทึกแล้ว' : '🔖 บันทึก'}</button>
+              </div>
+              <button type="button" data-report-post="${p.id}" class="px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-400/40 text-slate-400 hover:text-rose-300 transition" title="รายงานโพสต์">🚩 Report</button>
+            </div>
             ${commentsHtml ? `<div class="space-y-1.5 pt-1">${commentsHtml}</div>` : ''}
             <div id="stk_bar_${p.id}" class="hidden flex flex-wrap gap-1 rounded-xl bg-slate-900/95 border border-slate-700 p-2">${stickerBar}</div>
             ${cImgPreview}
@@ -6578,31 +7000,35 @@ ${msg}`;
           if (!Array.isArray(post.reactions[rk])) post.reactions[rk] = [];
           const idx = post.reactions[rk].indexOf(myKey);
           if (idx >= 0) post.reactions[rk].splice(idx, 1);
-          else post.reactions[rk].push(myKey);
+          else {
+            post.reactions[rk].push(myKey);
+            if (post.authorId && post.authorId !== 'guest' && post.authorId !== myKey) recordProfileInteraction(post.authorId, 'react');
+          }
           saveState();
           renderFeedPosts();
     renderProfileTimeline();
     updateDmUnreadBadge();
         });
       });
-      box.querySelectorAll('[data-quick-add-friend]').forEach(btn => {
+      box.querySelectorAll('[data-friend-act]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนเพิ่มเพื่อนค่ะ', 'warn'); return; }
-          if (!Array.isArray(cu.friends)) cu.friends = [];
-          const fid = btn.dataset.quickAddFriend;
-          if (!cu.friends.includes(fid)) {
-            cu.friends.push(fid);
-            saveState();
-            renderFeedPosts();
-            if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
-            showToast('เพิ่มเพื่อนเรียบร้อยแล้วค่ะ! 🎉', 'success');
-          }
+          const [act, fid] = btn.dataset.friendAct.split(':');
+          performFriendAction(act, fid);
         });
+      });
+      box.querySelectorAll('[data-lightbox-src]').forEach(img => {
+        img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
       });
       box.querySelectorAll('[data-open-dm]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.openDm);
         });
+      });
+      box.querySelectorAll('[data-view-member]').forEach(el => {
+        el.addEventListener('click', () => openMemberProfile(el.dataset.viewMember));
+      });
+      box.querySelectorAll('[data-toggle-follow]').forEach(btn => {
+        btn.addEventListener('click', () => toggleFollowUser(btn.dataset.toggleFollow));
       });
             box.querySelectorAll('[data-del-post]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -6612,7 +7038,52 @@ ${msg}`;
           showToast('ลบโพสต์เรียบร้อยค่ะ', 'info');
         });
       });
-      box.querySelectorAll('[data-toggle-stk]').forEach(btn => {
+      box.querySelectorAll('[data-share-post]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const post = state.feedPosts.find(x => x.id === btn.dataset.sharePost);
+          if (!post) return;
+          const shareText = `${post.authorName || 'Yuko OS'}: ${post.text || '(รูป/วิดีโอ)'}
+https://bakatoonclub.github.io/Yuko-OS/index.html`;
+          if (navigator.share) {
+            try { await navigator.share({ title: 'Yuko OS Feed', text: shareText }); return; } catch (e) {}
+          }
+          copyText(shareText, 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!');
+        });
+      });
+      box.querySelectorAll('[data-save-post]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.savePost;
+          if (!Array.isArray(state.savedPostIds)) state.savedPostIds = [];
+          const idx = state.savedPostIds.indexOf(pid);
+          if (idx >= 0) { state.savedPostIds.splice(idx, 1); showToast('ยกเลิกการบันทึกโพสต์แล้วค่ะ', 'info'); }
+          else { state.savedPostIds.push(pid); showToast('บันทึกโพสต์ไว้แล้วค่ะ 🔖', 'success'); }
+          saveState();
+          renderFeedPosts();
+        });
+      });
+      box.querySelectorAll('[data-report-post]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.reportPost;
+          const post = state.feedPosts.find(x => x.id === pid);
+          if (!post) return;
+          const reason = window.prompt('ระบุเหตุผลที่ต้องการรายงานโพสต์นี้ (เช่น สแปม, เนื้อหาไม่เหมาะสม):', 'เนื้อหาไม่เหมาะสม');
+          if (reason === null) return;
+          if (!Array.isArray(state.reports)) state.reports = [];
+          const cu2 = (state.users || []).find(x => x.id === state.currentUserId);
+          state.reports.unshift({
+            id: 'rep_' + Date.now(),
+            postId: pid,
+            postAuthor: post.authorName || 'ไม่ทราบชื่อ',
+            reporter: cu2 ? (cu2.displayName || cu2.username) : 'ผู้มาเยือน',
+            reason: (reason || '').trim() || 'ไม่ระบุ',
+            ts: Date.now()
+          });
+          if (typeof addAudit === 'function') addAudit(`🚩 รายงานโพสต์ของ ${post.authorName || 'ผู้ใช้'}: ${reason}`);
+          saveState();
+          showToast('ส่งรายงาน (Report) ถึงผู้ดูแลระบบแล้วค่ะ', 'warn');
+        });
+      });
+            box.querySelectorAll('[data-toggle-stk]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('stk_bar_' + btn.dataset.toggleStk)?.classList.toggle('hidden');
         });
@@ -6636,7 +7107,7 @@ ${msg}`;
           const file = inp.files && inp.files[0];
           if (!file) return;
           try {
-            const c = await compressImageFile(file, 960, 0.75);
+            const c = await compressImageToMedia(file, 960, 0.75);
             pendingCmtImages[inp.dataset.cimgFile] = c.dataUrl;
             renderFeedPosts();
           } catch (e) {
@@ -6686,7 +7157,7 @@ ${msg}`;
       const meta = document.getElementById('feedMediaMeta');
       if (file.type.startsWith('image/')) {
         try {
-          const c = await compressImageFile(file, 1280, 0.78);
+          const c = await compressImageToMedia(file, 1280, 0.78);
           pendingFeedMedia = { type: 'image', src: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_post_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, compressed: true, sizeBytes: c.sizeBytes };
           inner.innerHTML = `<img src="${c.dataUrl}" class="max-h-56 rounded-lg object-contain" />`;
           meta.textContent = `บีบอัดรูปแล้ว ${(c.sizeBytes / 1024).toFixed(0)} KB (${c.width}×${c.height}px) • พร้อมโพสต์`;
@@ -6714,15 +7185,22 @@ ${msg}`;
       let mediaPayload = null;
       if (pendingFeedMedia) {
         let driveFileId = null;
+        let driveWebViewLink = null;
         if (typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingFeedMedia.blob) {
-          showToast('กำลังอัปโหลดสื่อขึ้น Google Drive...', 'info');
-          driveFileId = await uploadMediaToGoogleDrive(pendingFeedMedia.blob, pendingFeedMedia.name, pendingFeedMedia.mime);
+          showToast('กำลังอัปโหลดสื่อขึ้น Google Drive (Yuko OS Media)...', 'info');
+          const cat = pendingFeedMedia.type === 'video' ? 'videos' : 'posts';
+          const up = await uploadMediaToGoogleDrive(pendingFeedMedia.blob, pendingFeedMedia.name, pendingFeedMedia.mime, cat);
+          if (up && up.id) {
+            driveFileId = up.id;
+            driveWebViewLink = up.webViewLink;
+          }
         }
         mediaPayload = {
           type: pendingFeedMedia.type,
-          src: pendingFeedMedia.type === 'image' ? pendingFeedMedia.src : pendingFeedMedia.src,
+          src: pendingFeedMedia.type === 'image' ? pendingFeedMedia.src : (driveWebViewLink ? '' : pendingFeedMedia.src),
           compressed: pendingFeedMedia.compressed,
-          driveFileId
+          driveFileId,
+          driveWebViewLink
         };
       }
 
@@ -6747,6 +7225,7 @@ ${msg}`;
       if (fmi) fmi.value = '';
       saveState();
       renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
       showToast(mediaPayload && mediaPayload.driveFileId ? 'โพสต์และเก็บไฟล์ลง Google Drive เรียบร้อยค่ะ!' : 'โพสต์ขึ้นฟีดเรียบร้อยค่ะ!', 'success');
     });
 
@@ -6762,10 +7241,37 @@ ${msg}`;
 
     
     // Profile Timeline, Friends & Mobile Live Stream Studio (v2.25.0)
+    let activePfSubtab = 'posts';
+    function switchPfSubtab(tab) {
+      activePfSubtab = tab;
+      document.querySelectorAll('.pf-subtab-btn').forEach(b => {
+        const on = b.dataset.pfSubtab === tab;
+        b.classList.toggle('text-sky-300', on);
+        b.classList.toggle('border-sky-400', on);
+        b.classList.toggle('font-bold', on);
+        b.classList.toggle('text-slate-400', !on);
+        b.classList.toggle('border-transparent', !on);
+        b.classList.toggle('font-semibold', !on);
+      });
+      ['posts', 'photos', 'friends', 'saved'].forEach(k => {
+        const el = document.getElementById('pfPanel' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) el.classList.toggle('hidden', k !== tab);
+      });
+    }
+
     function renderProfileTimeline() {
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const avatarSrc = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      const coverSrc = (cu && cu.coverPhoto) || (state.settings && state.settings.userCover) || '';
       const av = document.getElementById('pfTimelineAvatar');
-      if (av) av.src = (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      if (av) av.src = avatarSrc;
+      const qAv = document.getElementById('pfQuickComposerAvatar');
+      if (qAv) qAv.src = avatarSrc;
+      const cv = document.getElementById('pfTimelineCoverImg');
+      if (cv) {
+        if (coverSrc) { cv.src = coverSrc; cv.classList.remove('hidden'); }
+        else { cv.src = ''; cv.classList.add('hidden'); }
+      }
       const nameEl = document.getElementById('pfTimelineName');
       const handleEl = document.getElementById('pfTimelineHandle');
       const roleEl = document.getElementById('pfTimelineRoleBadge');
@@ -6785,7 +7291,44 @@ ${msg}`;
         if (bioEl) bioEl.textContent = 'เข้าสู่ระบบเพื่อดูไทม์ไลน์และเพิ่มเพื่อนค่ะ';
       }
 
-      // Friends list
+      updateFeedDriveBadge();
+      if (cu) ensureFriendArrays(cu);
+
+      // Incoming Friend Requests
+      const reqWrap = document.getElementById('pfFriendRequestsWrap');
+      const reqList = document.getElementById('pfFriendRequestsList');
+      const reqIds = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived : [];
+      if (reqWrap && reqList) {
+        const reqUsers = reqIds.map(id => (state.users || []).find(u => u.id === id)).filter(Boolean);
+        if (reqUsers.length) {
+          reqWrap.classList.remove('hidden');
+          reqList.innerHTML = reqUsers.map(u => `
+            <div class="rounded-xl bg-slate-900/80 border border-amber-400/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-amber-400/40" />
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+                  <div class="text-[10px] text-amber-200/80">ส่งคำขอเป็นเพื่อน</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-pf-fact="accept:${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold text-[11px]">ยืนยัน</button>
+                <button type="button" data-pf-fact="decline:${u.id}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">ลบ</button>
+              </div>
+            </div>
+          `).join('');
+          reqList.querySelectorAll('[data-pf-fact]').forEach(b => {
+            b.addEventListener('click', () => {
+              const [act, fid] = b.dataset.pfFact.split(':');
+              performFriendAction(act, fid);
+            });
+          });
+        } else {
+          reqWrap.classList.add('hidden');
+        }
+      }
+
+      // Friends list & People You May Know
       const fList = document.getElementById('pfFriendsList');
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
       document.getElementById('pfStatFriends').textContent = myFriends.length;
@@ -6795,16 +7338,27 @@ ${msg}`;
           fList.innerHTML = '<div class="text-xs text-slate-400 col-span-full py-2">ยังไม่มีสมาชิกคนอื่น กด "+ ชวนเพื่อน" เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>';
         } else {
           fList.innerHTML = others.map(u => {
-            const isF = myFriends.includes(u.id);
+            const fst = cu ? getFriendStatus(cu, u.id) : 'none';
+            const unread = (state.dmUnread && state.dmUnread[u.id]) ? Number(state.dmUnread[u.id]) : 0;
+            let actionBtn = `<button type="button" data-pf-fact="add:${u.id}" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
+            if (fst === 'friends') actionBtn = `<button type="button" data-pf-fact="unfriend:${u.id}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition">✓ เพื่อน</button>`;
+            else if (fst === 'sent') actionBtn = `<button type="button" data-pf-fact="cancel:${u.id}" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-400/35 text-[11px] font-semibold transition">รอตอบรับ</button>`;
+            else if (fst === 'received') actionBtn = `<button type="button" data-pf-fact="accept:${u.id}" class="px-2 py-1 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
             return `
               <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                <div class="min-w-0">
-                  <div class="font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
-                  <div class="text-[10px] text-slate-400 truncate">@${escapeHtml(u.username)}</div>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="relative shrink-0">
+                    <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-9 h-9 rounded-full object-cover border border-slate-700 bg-slate-950" />
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+                    <div class="text-[10px] text-slate-400 truncate">@${escapeHtml(u.username)}</div>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  ${cu ? `<button type="button" data-pf-dm="${u.id}" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-[11px] font-bold transition">แชท</button>` : ''}
-                  <button type="button" data-toggle-friend="${u.id}" class="px-2 py-1 rounded-lg ${isF ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'} text-[11px] font-bold transition">${isF ? '✓ เพื่อน' : '+ เพิ่ม'}</button>
+                  ${cu ? `<button type="button" data-pf-dm="${u.id}" class="relative px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-[11px] font-bold transition">แชท${unread > 0 ? `<span class="ml-1 px-1 rounded-full bg-rose-500 text-white text-[9px]">${unread}</span>` : ''}</button>` : ''}
+                  ${actionBtn}
                 </div>
               </div>
             `;
@@ -6814,34 +7368,33 @@ ${msg}`;
               if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.pfDm);
             });
           });
-                    fList.querySelectorAll('[data-toggle-friend]').forEach(btn => {
+          fList.querySelectorAll('[data-pf-fact]').forEach(btn => {
             btn.addEventListener('click', () => {
-              if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนเพิ่มเพื่อนค่ะ', 'warn'); return; }
-              if (!Array.isArray(cu.friends)) cu.friends = [];
-              const fid = btn.dataset.toggleFriend;
-              const idx = cu.friends.indexOf(fid);
-              if (idx >= 0) { cu.friends.splice(idx, 1); showToast('ลบออกจากรายชื่อเพื่อนแล้วค่ะ', 'info'); }
-              else { cu.friends.push(fid); showToast('เพิ่มเพื่อนเรียบร้อยแล้วค่ะ! 🎉', 'success'); }
-              saveState();
-              renderProfileTimeline();
+              const [act, fid] = btn.dataset.pfFact.split(':');
+              performFriendAction(act, fid);
             });
           });
         }
       }
 
-      // Personal timeline posts
+      // Personal timeline posts & Photo gallery
       ensureFeedPosts();
       const myPosts = cu ? state.feedPosts.filter(p => p.authorId === cu.id || p.authorHandle === cu.username) : [];
       document.getElementById('pfStatPosts').textContent = myPosts.length;
+      const myPhotos = myPosts.filter(p => p.media && p.media.type === 'image' && p.media.src);
+      const stPhotos = document.getElementById('pfStatPhotos');
+      if (stPhotos) stPhotos.textContent = myPhotos.length;
+
       const tBox = document.getElementById('pfTimelinePosts');
       if (tBox) {
         if (!myPosts.length) {
-          tBox.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">ยังไม่มีโพสต์บนไทม์ไลน์ของคุณ — ลองโพสต์ในหน้า "ฟีดข่าว" ได้เลยค่ะ</div>';
+          tBox.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">ยังไม่มีโพสต์บนไทม์ไลน์ของคุณ — ลองพิมพ์โพสต์ด้านบนหรือในหน้า "ฟีดข่าว" ได้เลยค่ะ</div>';
         } else {
           tBox.innerHTML = myPosts.map(p => {
+            const driveUrl = (p.media && (p.media.driveWebViewLink || (p.media.driveFileId ? `https://drive.google.com/file/d/${p.media.driveFileId}/view` : ''))) || '';
             const mediaHtml = (p.media && p.media.src && p.media.type === 'image')
-              ? `<img src="${p.media.src}" class="rounded-xl max-h-64 object-contain mt-2 border border-slate-800" />`
-              : (p.media && p.media.src && p.media.type === 'video' ? `<video src="${p.media.src}" controls playsinline class="rounded-xl max-h-64 mt-2"></video>` : '');
+              ? `<img src="${p.media.src}" data-lightbox-src="${p.media.src}" class="rounded-xl max-h-64 object-contain mt-2 border border-slate-800 cursor-zoom-in" />`
+              : (p.media && p.media.type === 'video' ? (p.media.src ? `<video src="${p.media.src}" controls playsinline class="rounded-xl max-h-64 mt-2"></video>` : (driveUrl ? `<a href="${driveUrl}" target="_blank" rel="noopener" class="inline-block mt-2 text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>` : '')) : '');
             return `
               <div class="glass rounded-2xl p-4 space-y-1.5 border border-slate-800/90">
                 <div class="flex items-center justify-between text-[10px] text-slate-400">
@@ -6853,8 +7406,53 @@ ${msg}`;
               </div>
             `;
           }).join('');
+          tBox.querySelectorAll('[data-lightbox-src]').forEach(img => {
+            img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
+          });
         }
       }
+
+      // Photo Gallery Grid
+      const pg = document.getElementById('pfPhotosGrid');
+      if (pg) {
+        if (!myPhotos.length) {
+          pg.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-4">ยังไม่มีรูปภาพที่โพสต์ค่ะ</div>';
+        } else {
+          pg.innerHTML = myPhotos.map(p => `
+            <div class="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in">
+              <img src="${p.media.src}" data-lightbox-src="${p.media.src}" class="w-full h-full object-cover hover:scale-105 transition" />
+            </div>
+          `).join('');
+          pg.querySelectorAll('[data-lightbox-src]').forEach(img => {
+            img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
+          });
+        }
+      }
+
+      // Saved Posts Sub-panel
+      const svBox = document.getElementById('pfSavedPostsList');
+      if (svBox) {
+        const savedIds = Array.isArray(state.savedPostIds) ? state.savedPostIds : [];
+        const savedPosts = state.feedPosts.filter(p => savedIds.includes(p.id));
+        if (!savedPosts.length) {
+          svBox.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">ยังไม่มีโพสต์ที่บันทึกไว้ — กดปุ่ม "🔖 บันทึก" ในหน้าฟีดข่าวได้เลยค่ะ</div>';
+        } else {
+          svBox.innerHTML = savedPosts.map(p => `
+            <div class="glass rounded-2xl p-4 space-y-1.5 border border-amber-400/25">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span class="font-bold text-white">${escapeHtml(p.authorName || 'ผู้ใช้')}</span>
+                <span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>
+              </div>
+              ${p.text ? `<p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</p>` : ''}
+              ${(p.media && p.media.type === 'image' && p.media.src) ? `<img src="${p.media.src}" data-lightbox-src="${p.media.src}" class="rounded-xl max-h-56 object-contain mt-1 border border-slate-800 cursor-zoom-in" />` : ''}
+            </div>
+          `).join('');
+          svBox.querySelectorAll('[data-lightbox-src]').forEach(img => {
+            img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
+          });
+        }
+      }
+      switchPfSubtab(activePfSubtab);
     }
 
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
@@ -6863,6 +7461,71 @@ ${msg}`;
     document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => {
       const url = 'https://bakatoonclub.github.io/Yuko-OS/index.html?mode=register';
       copyText(url, 'คัดลอกลิงก์ชวนเพื่อนแล้วค่ะ! ส่งให้เพื่อนสมัครได้เลย');
+    });
+    document.getElementById('btnPfChangeAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
+    document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
+    document.getElementById('btnPfChangeCover')?.addEventListener('click', () => document.getElementById('pfCoverInput')?.click());
+    document.getElementById('btnPfDriveBackup')?.addEventListener('click', async () => {
+      if (typeof driveAccessToken === 'undefined' || !driveAccessToken) {
+        if (typeof connectGoogleDrive === 'function') connectGoogleDrive();
+        return;
+      }
+      showToast('กำลังตรวจสอบ/สร้างโฟลเดอร์ Yuko OS Media ใน Drive...', 'info');
+      const f = await ensureYukoDriveFolders();
+      if (f) showToast('สร้าง/ซิงก์โฟลเดอร์ Yuko OS Media ครบทั้ง 6 โฟลเดอร์แล้วค่ะ! ☁️', 'success');
+      else showToast('เชื่อมต่อโฟลเดอร์ Drive ไม่สำเร็จ ลองเชื่อมต่อใหม่อีกครั้งค่ะ', 'warn');
+    });
+    document.getElementById('btnFeedDriveQuick')?.addEventListener('click', async () => {
+      if (typeof driveAccessToken === 'undefined' || !driveAccessToken) {
+        if (typeof connectGoogleDrive === 'function') connectGoogleDrive();
+        return;
+      }
+      await ensureYukoDriveFolders();
+      showToast('พร้อมเก็บรูป/วิดีโอใน Google Drive โฟลเดอร์ Yuko OS Media แล้วค่ะ!', 'success');
+    });
+    document.querySelectorAll('.pf-subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchPfSubtab(btn.dataset.pfSubtab));
+    });
+    document.querySelectorAll('.feed-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFeedFilter = btn.dataset.feedFilter || 'all';
+        document.querySelectorAll('.feed-filter-btn').forEach(b => {
+          const on = b.dataset.feedFilter === activeFeedFilter;
+          b.className = `feed-filter-btn px-3 py-1.5 rounded-full text-[11px] shrink-0 transition ${on ? 'font-bold bg-sky-500/25 border border-sky-400/50 text-sky-100' : 'font-semibold bg-slate-900/80 border border-slate-800 text-slate-300'}`;
+        });
+        renderFeedPosts();
+      });
+    });
+    document.getElementById('btnPfQuickPost')?.addEventListener('click', () => {
+      const inp = document.getElementById('pfQuickPostInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      ensureFeedPosts();
+      state.feedPosts.unshift({
+        id: 'post_' + Date.now(),
+        authorId: cu ? cu.id : 'guest',
+        authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
+        authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
+        authorHandle: cu ? cu.username : 'guest',
+        authorEmail: cu ? (cu.email || '') : '',
+        tag: 'ทั่วไป',
+        text: txt,
+        ts: Date.now(),
+        reactions: {},
+        comments: []
+      });
+      if (inp) inp.value = '';
+      saveState();
+      renderFeedPosts();
+      renderProfileTimeline();
+      showToast('โพสต์ขึ้นไทม์ไลน์และฟีดข่าวเรียบร้อยค่ะ!', 'success');
+    });
+    document.getElementById('btnCloseLightbox')?.addEventListener('click', () => {
+      document.getElementById('photoLightboxModal')?.classList.add('hidden');
+    });
+    document.getElementById('photoLightboxModal')?.addEventListener('click', e => {
+      if (e.target.id === 'photoLightboxModal') e.currentTarget.classList.add('hidden');
     });
     document.querySelectorAll('[data-tab="profile"]').forEach(btn => {
       btn.addEventListener('click', () => setTimeout(renderProfileTimeline, 40));
@@ -6902,10 +7565,28 @@ ${msg}`;
       }
     }
 
+    function startInstantLiveInApp() {
+      if (!currentLiveRoomId) currentLiveRoomId = 'yuko_' + Math.random().toString(36).slice(2, 10);
+      stopLiveCam();
+      const frame = document.getElementById('liveVdoFrame');
+      const vid = document.getElementById('liveCamPreview');
+      if (vid) vid.classList.add('hidden');
+      if (frame) {
+        frame.src = `https://vdo.ninja/?push=${encodeURIComponent(currentLiveRoomId)}&webcam&autostart&cleanoutput`;
+        frame.classList.remove('hidden');
+      }
+      document.getElementById('liveCamPlaceholder')?.classList.add('hidden');
+      document.getElementById('liveRecBadge')?.classList.remove('hidden');
+      const rb = document.getElementById('liveRoomBadge');
+      if (rb) rb.textContent = currentLiveRoomId;
+    }
+
     document.getElementById('btnOpenLiveStream')?.addEventListener('click', () => {
       currentLiveRoomId = 'yuko_' + Math.random().toString(36).slice(2, 10);
       document.getElementById('liveStreamModal')?.classList.remove('hidden');
+      startInstantLiveInApp();
       if (window.lucide) lucide.createIcons();
+      showToast('เริ่มไลฟ์สดในแอปทันทีแล้วค่ะ! กด "แชร์ลิงก์ห้องลงฟีด" เพื่อให้เพื่อนเข้ามาชมได้เลย', 'success');
     });
     document.getElementById('btnCloseLiveStream')?.addEventListener('click', () => {
       stopLiveCam();
@@ -7042,6 +7723,7 @@ ${viewUrl}`,
       });
       saveState();
       renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
       stopLiveCam();
       document.getElementById('liveStreamModal')?.classList.add('hidden');
       showToast('แชร์ลิงก์ห้องไลฟ์สดลงฟีดข่าวแล้วค่ะ!', 'success');
@@ -7101,15 +7783,21 @@ ${viewUrl}`,
       }
       box.innerHTML = msgs.map(m => {
         const mine = m.from === cu.id;
+        const body = m.sticker
+          ? `<div class="text-4xl leading-none py-0.5">${escapeHtml(m.sticker)}</div>`
+          : `${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}`;
         return `
           <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[78%] rounded-2xl px-3 py-2 ${mine ? 'bg-sky-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm'}">
-              <div>${escapeHtml(m.text)}</div>
+            <div class="max-w-[78%] rounded-2xl px-3 py-2 ${m.sticker ? 'bg-transparent' : (mine ? 'bg-sky-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm')}">
+              ${body}
               <div class="text-[9px] opacity-70 mt-0.5 text-right">${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</div>
             </div>
           </div>
         `;
       }).join('');
+      box.querySelectorAll('[data-lightbox-src]').forEach(img => {
+        img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
+      });
       box.scrollTop = box.scrollHeight;
     }
 
@@ -7130,21 +7818,70 @@ ${viewUrl}`,
       renderPrivateChat();
     }
 
-    function sendPrivateMessage() {
+    let pendingDmMedia = null;
+    async function sendPrivateMessage(stickerStr = '') {
       if (!activeDmPeerId) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       if (!cu) return;
       const inp = document.getElementById('dmChatInput');
-      const txt = (inp?.value || '').trim();
-      if (!txt) return;
+      const txt = stickerStr ? '' : (inp?.value || '').trim();
+      if (!stickerStr && !txt && !pendingDmMedia) return;
       const key = dmRoomKey(cu.id, activeDmPeerId);
       if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
       if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
-      state.directChats[key].push({ from: cu.id, to: activeDmPeerId, text: txt, ts: Date.now() });
-      if (inp) inp.value = '';
+      let driveFileId = null;
+      if (pendingDmMedia && typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingDmMedia.blob) {
+        const up = await uploadMediaToGoogleDrive(pendingDmMedia.blob, pendingDmMedia.name, pendingDmMedia.mime, 'chats');
+        if (up && up.id) driveFileId = up.id;
+      }
+      state.directChats[key].push({
+        from: cu.id,
+        to: activeDmPeerId,
+        text: txt,
+        sticker: stickerStr || undefined,
+        image: pendingDmMedia ? pendingDmMedia.dataUrl : undefined,
+        driveFileId: driveFileId || undefined,
+        ts: Date.now()
+      });
+      if (inp && !stickerStr) inp.value = '';
+      pendingDmMedia = null;
+      document.getElementById('dmImgPreview')?.classList.add('hidden');
+      const dmIn = document.getElementById('dmImgInput');
+      if (dmIn) dmIn.value = '';
+      document.getElementById('dmStickerBar')?.classList.add('hidden');
       saveState();
       renderPrivateChat();
     }
+
+    // Init DM Sticker Bar & Photo Picker
+    (function initDmRichComposer() {
+      const sBar = document.getElementById('dmStickerBar');
+      if (sBar && typeof FEED_STICKERS !== 'undefined') {
+        sBar.innerHTML = FEED_STICKERS.map(st => `<button type="button" data-dm-stk="${st}" class="text-xl hover:scale-125 transition px-1">${st}</button>`).join('');
+        sBar.querySelectorAll('[data-dm-stk]').forEach(b => b.addEventListener('click', () => sendPrivateMessage(b.dataset.dmStk)));
+      }
+      document.getElementById('btnToggleDmSticker')?.addEventListener('click', () => sBar?.classList.toggle('hidden'));
+      document.getElementById('btnPickDmImg')?.addEventListener('click', () => document.getElementById('dmImgInput')?.click());
+      document.getElementById('btnClearDmImg')?.addEventListener('click', () => {
+        pendingDmMedia = null;
+        document.getElementById('dmImgPreview')?.classList.add('hidden');
+        const dmIn = document.getElementById('dmImgInput');
+        if (dmIn) dmIn.value = '';
+      });
+      document.getElementById('dmImgInput')?.addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const c = await compressImageToMedia(file, 960, 0.78);
+          pendingDmMedia = { dataUrl: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_dm_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
+          const thumb = document.getElementById('dmImgPreviewThumb');
+          if (thumb) thumb.src = c.dataUrl;
+          document.getElementById('dmImgPreview')?.classList.remove('hidden');
+        } catch (err) {
+          showToast('แนบรูปในแชทไม่สำเร็จค่ะ', 'warn');
+        }
+      });
+    })();
 
     function startDmCall(mode = 'video') {
       if (!activeDmPeerId) return;
@@ -7161,7 +7898,7 @@ ${viewUrl}`,
       showToast(mode === 'voice' ? 'เริ่มโทรเสียงในแอปแล้วค่ะ!' : 'เริ่มวิดีโอคอลในแอปแล้วค่ะ!', 'success');
     }
 
-    document.getElementById('btnSendDm')?.addEventListener('click', sendPrivateMessage);
+    document.getElementById('btnSendDm')?.addEventListener('click', () => sendPrivateMessage());
     document.getElementById('dmChatInput')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); sendPrivateMessage(); }
     });
@@ -7180,6 +7917,468 @@ ${viewUrl}`,
       activeDmPeerId = null;
     });
 
+        // Safe Background Feed & Profile Timeline Auto-Refresh (v2.28.0)
+    let lastFeedSig = '';
+    function computeFeedSignature() {
+      const posts = Array.isArray(state.feedPosts) ? state.feedPosts : [];
+      return posts.map(p => `${p.id}:${p.ts}:${(p.comments || []).length}:${Object.values(p.reactions || {}).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0)}`).join('|');
+    }
+
+    function isUserTypingInFeed() {
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+        if (ae.id === 'feedComposerInput' || String(ae.id || '').startsWith('cmt_in_') || ae.id === 'liveChatInput' || ae.id === 'dmChatInput') return true;
+      }
+      const comp = document.getElementById('feedComposerInput');
+      if (comp && comp.value.trim().length > 0) return true;
+      const anyCmt = Array.from(document.querySelectorAll('[id^="cmt_in_"]')).some(el => (el.value || '').trim().length > 0);
+      if (anyCmt) return true;
+      if (typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia) return true;
+      if (typeof pendingCmtImages !== 'undefined' && Object.keys(pendingCmtImages).length > 0) return true;
+      return false;
+    }
+
+    function safeRefreshFeedAndTimeline() {
+      if (document.visibilityState !== 'visible') return;
+      if (isUserTypingInFeed()) return;
+      const sig = computeFeedSignature();
+      if (sig === lastFeedSig) return;
+      lastFeedSig = sig;
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+    }
+
+    setInterval(safeRefreshFeedAndTimeline, 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setTimeout(safeRefreshFeedAndTimeline, 300);
+    });
+
+    // ---- People You May Know (Profile Photo Carousel) ----
+    function renderPeopleYouMayKnow() {
+      const box = document.getElementById('pymkCarousel');
+      if (!box) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
+      if (!others.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 py-2 px-1">ยังไม่มีสมาชิกคนอื่น — กด "+ ชวนเพื่อน" ในหน้าโปรไฟล์เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = others.map(u => {
+        const fst = cu ? getFriendStatus(cu, u.id) : 'none';
+        const theirFriends = Array.isArray(u.friends) ? u.friends : [];
+        const mutualCount = cu ? myFriends.filter(fid => theirFriends.includes(fid)).length : 0;
+        const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        let btnHtml = `<button type="button" data-pymk-act="add:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
+        if (fst === 'friends') btnHtml = `<button type="button" data-pymk-dm="${u.id}" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">แชท</button>`;
+        else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
+        else if (fst === 'received') btnHtml = `<button type="button" data-pymk-act="accept:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
+        return `
+          <div class="w-32 shrink-0 rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden flex flex-col">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-24 object-cover bg-slate-950 cursor-zoom-in" data-lightbox-src="${escapeHtml(avatar)}" />
+            <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : '@' + escapeHtml(u.username)}</div>
+              </div>
+              ${btnHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('[data-pymk-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [act, fid] = btn.dataset.pymkAct.split(':');
+          performFriendAction(act, fid);
+          renderPeopleYouMayKnow();
+        });
+      });
+      box.querySelectorAll('[data-pymk-dm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.pymkDm);
+        });
+      });
+      box.querySelectorAll('[data-lightbox-src]').forEach(img => {
+        img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
+      });
+    }
+
+    document.getElementById('btnPymkSeeAll')?.addEventListener('click', () => {
+      if (typeof switchTab === 'function') switchTab('profile');
+      if (typeof switchPfSubtab === 'function') switchPfSubtab('friends');
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+    });
+
+    // ---- Background App Mode & Secure Notification Pop-Up ----
+    let pendingIncomingAlert = null; // { type: 'chat'|'voice'|'video', peerId, peerName, peerAvatar, text }
+    const BASE_APP_TITLE = document.title;
+
+    function updateBgNotifUi() {
+      const txt = document.getElementById('bgNotifStatusText');
+      const btn = document.getElementById('btnEnableBgNotif');
+      if (!txt || !btn) return;
+      if (typeof Notification === 'undefined') {
+        txt.textContent = 'เบราว์เซอร์นี้ใช้แจ้งเตือนแบบ Pop-Up ในแอปอัตโนมัติ (ปลอดภัยในเครื่อง)';
+        btn.textContent = 'ใช้ในแอป';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        txt.textContent = '✅ เปิดแจ้งเตือนเบื้องหลังแล้ว • ปลอดภัย ไม่ส่งข้อมูลออกนอกเครื่อง';
+        btn.textContent = 'เปิดแล้ว ✓';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-bold transition';
+      } else if (Notification.permission === 'denied') {
+        txt.textContent = 'เบราว์เซอร์ปิดแจ้งเตือนไว้ — ระบบจะเด้ง Pop-Up ภายในแอปแทน';
+        btn.textContent = 'ปิดอยู่';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-semibold transition';
+      } else {
+        txt.textContent = 'ขอสิทธิ์แจ้งเตือนแชทและสายเข้าแบบปลอดภัย (เปิด/ปิดได้ตลอดเวลา)';
+        btn.textContent = 'เปิดแจ้งเตือน';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/50 text-indigo-100 text-[10px] font-bold transition';
+      }
+    }
+
+    async function requestBackgroundPermission() {
+      if (typeof Notification === 'undefined') {
+        showToast('เปิดโหมดแจ้งเตือน Pop-Up ภายในแอปเรียบร้อยค่ะ!', 'success');
+        updateBgNotifUi();
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateBgNotifUi();
+        if (perm === 'granted') {
+          showToast('เปิดแจ้งเตือนเบื้องหลังเรียบร้อยค่ะ! 🔔', 'success');
+          try { new Notification('Yuko OS เปิดแจ้งเตือนแล้ว', { body: 'จะแจ้งเตือนเมื่อมีแชทหรือสายโทรเข้าค่ะ' }); } catch (e) {}
+        } else {
+          showToast('ไม่ได้รับสิทธิ์ Notification — ระบบจะใช้ Pop-Up ในแอปแทนค่ะ', 'info');
+        }
+      } catch (e) {
+        showToast('ขอสิทธิ์แจ้งเตือนไม่สำเร็จ ใช้โหมด Pop-Up ในแอปแทนนะคะ', 'warn');
+      }
+    }
+
+    function playIncomingRingTone(isCall = false) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const notes = isCall ? [660, 880, 660, 880] : [740, 980];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.14);
+        });
+      } catch (e) {}
+    }
+
+    function triggerIncomingAlert(alertObj) {
+      if (!alertObj) return;
+      pendingIncomingAlert = alertObj;
+      const isCall = alertObj.type === 'voice' || alertObj.type === 'video';
+      const modal = document.getElementById('incomingAlertModal');
+      const av = document.getElementById('incAlertAvatar');
+      const badge = document.getElementById('incAlertBadge');
+      const name = document.getElementById('incAlertName');
+      const text = document.getElementById('incAlertText');
+      if (av) av.src = alertObj.peerAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      if (badge) badge.textContent = alertObj.type === 'video' ? '🎥 วิดีโอคอลเข้า' : (alertObj.type === 'voice' ? '📞 สายเรียกเข้า' : '💬 ข้อความเข้าใหม่');
+      if (name) name.textContent = alertObj.peerName || 'เพื่อน';
+      if (text) text.textContent = alertObj.text || (isCall ? 'กำลังโทรหาคุณ...' : 'ส่งข้อความถึงคุณ');
+      if (modal) modal.classList.remove('hidden');
+      playIncomingRingTone(isCall);
+      document.title = `(${isCall ? 'สายเข้า' : '1'}) ${alertObj.peerName || 'Yuko OS'}`;
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+        try {
+          const n = new Notification(alertObj.peerName || 'Yuko OS', {
+            body: alertObj.text || (isCall ? 'กำลังโทรหาคุณ...' : 'ส่งข้อความถึงคุณ'),
+            icon: alertObj.peerAvatar || undefined
+          });
+          n.onclick = () => { window.focus(); if (alertObj.peerId) openPrivateChat(alertObj.peerId); n.close(); };
+        } catch (e) {}
+      }
+    }
+
+    function closeIncomingAlert() {
+      document.getElementById('incomingAlertModal')?.classList.add('hidden');
+      document.title = BASE_APP_TITLE;
+      pendingIncomingAlert = null;
+    }
+
+    document.getElementById('btnEnableBgNotif')?.addEventListener('click', requestBackgroundPermission);
+    document.getElementById('btnDismissIncoming')?.addEventListener('click', closeIncomingAlert);
+    document.getElementById('btnDeclineIncoming')?.addEventListener('click', closeIncomingAlert);
+    document.getElementById('btnAcceptIncoming')?.addEventListener('click', () => {
+      const a = pendingIncomingAlert;
+      closeIncomingAlert();
+      if (!a || !a.peerId) return;
+      if (typeof openPrivateChat === 'function') {
+        openPrivateChat(a.peerId);
+        if (a.type === 'voice' || a.type === 'video') startDmCall(a.type);
+      }
+    });
+    document.getElementById('btnTestIncomingPopup')?.addEventListener('click', () => {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const other = (state.users || []).find(x => !cu || x.id !== cu.id);
+      triggerIncomingAlert({
+        type: 'video',
+        peerId: other ? other.id : (cu ? cu.id : 'guest'),
+        peerName: other ? (other.displayName || other.username) : 'ตัวอย่างสายโทรเข้า (Yuko)',
+        peerAvatar: (other && other.avatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''),
+        text: 'ทดสอบการแจ้งเตือน Pop-Up และเสียงเรียกเข้าค่ะ!'
+      });
+    });
+
+    // Listen to cross-tab storage updates to pop up real-time incoming DMs
+    window.addEventListener('storage', ev => {
+      if (!ev || !ev.key || !ev.newValue) return;
+      if (ev.key.includes('yuko')) {
+        try {
+          const prevLenMap = {};
+          Object.entries(state.directChats || {}).forEach(([k, arr]) => { prevLenMap[k] = Array.isArray(arr) ? arr.length : 0; });
+          const cu = (state.users || []).find(x => x.id === state.currentUserId);
+          if (!cu) return;
+          const nextObj = JSON.parse(ev.newValue);
+          const nextChats = (nextObj && nextObj.directChats) || {};
+          Object.entries(nextChats).forEach(([k, arr]) => {
+            if (!Array.isArray(arr) || arr.length <= (prevLenMap[k] || 0)) return;
+            const last = arr[arr.length - 1];
+            if (last && last.to === cu.id && last.from !== cu.id) {
+              const peer = (state.users || []).find(u => u.id === last.from);
+              triggerIncomingAlert({
+                type: 'chat',
+                peerId: last.from,
+                peerName: peer ? (peer.displayName || peer.username) : 'เพื่อน',
+                peerAvatar: peer ? peer.avatar : '',
+                text: last.sticker ? `ส่งสติ๊กเกอร์ ${last.sticker}` : (last.image ? 'ส่งรูปภาพ' : (last.text || 'ข้อความใหม่'))
+              });
+              if (typeof updateDmUnreadBadge === 'function') updateDmUnreadBadge();
+            }
+          });
+        } catch (e) {}
+      }
+    });
+
+    // ---- Privacy-First On-Device Feed Learning & Follow System (v2.31.0) ----
+    function ensurePrivacyState() {
+      if (!state.privacy || typeof state.privacy !== 'object') {
+        state.privacy = { allowFeedLearning: true, hideFollowCounts: false };
+      }
+      if (!state.feedAffinities || typeof state.feedAffinities !== 'object') {
+        state.feedAffinities = {};
+      }
+      if (!Array.isArray(state.followingIds)) state.followingIds = [];
+    }
+
+    function getMyFollowingIds() {
+      ensurePrivacyState();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (cu && Array.isArray(cu.following)) return cu.following;
+      return state.followingIds;
+    }
+
+    function isFollowingUser(targetId) {
+      if (!targetId) return false;
+      return getMyFollowingIds().includes(targetId);
+    }
+
+    function toggleFollowUser(targetId) {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const target = (state.users || []).find(x => x.id === targetId);
+      if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนกดติดตามค่ะ', 'warn'); return; }
+      if (!target || target.id === cu.id) return;
+      ensurePrivacyState();
+      if (!Array.isArray(cu.following)) cu.following = [];
+      if (!Array.isArray(target.followers)) target.followers = [];
+      const idx = cu.following.indexOf(targetId);
+      if (idx >= 0) {
+        cu.following.splice(idx, 1);
+        target.followers = target.followers.filter(x => x !== cu.id);
+        showToast(`เลิกติดตาม ${target.displayName || target.username} แล้วค่ะ`, 'info');
+      } else {
+        cu.following.push(targetId);
+        if (!target.followers.includes(cu.id)) target.followers.push(cu.id);
+        recordProfileInteraction(targetId, 'follow');
+        showToast(`กำลังติดตาม ${target.displayName || target.username} แล้วค่ะ ⭐`, 'success');
+      }
+      state.followingIds = [...cu.following];
+      saveState();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (activeMemberProfileId === targetId) openMemberProfile(targetId, true);
+    }
+
+    function recordProfileInteraction(targetId, kind = 'view') {
+      ensurePrivacyState();
+      if (!state.privacy.allowFeedLearning) return;
+      if (!targetId || targetId === 'guest' || targetId === state.currentUserId) return;
+      const cur = state.feedAffinities[targetId] || { views: 0, reacts: 0, score: 0, lastTs: 0 };
+      if (kind === 'view') { cur.views += 1; cur.score += 18; }
+      else if (kind === 'react') { cur.reacts += 1; cur.score += 12; }
+      else if (kind === 'follow') { cur.score += 40; }
+      cur.lastTs = Date.now();
+      state.feedAffinities[targetId] = cur;
+      saveState();
+    }
+
+    function sortFeedByAffinity(posts, cu) {
+      ensurePrivacyState();
+      const learnOn = Boolean(state.privacy.allowFeedLearning);
+      const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
+      const myFollowing = getMyFollowingIds();
+      const now = Date.now();
+      return posts.map(p => {
+        const ageHours = Math.max(0, (now - (p.ts || now)) / 3600000);
+        const recencyScore = Math.max(0, 200 - ageHours * 2.5);
+        let boost = 0;
+        let reason = '';
+        if (learnOn && p.authorId && p.authorId !== 'guest' && (!cu || p.authorId !== cu.id)) {
+          const isFol = myFollowing.includes(p.authorId);
+          const isFr = myFriends.includes(p.authorId);
+          const aff = state.feedAffinities[p.authorId];
+          const affScore = aff ? Math.min(aff.score || 0, 180) : 0;
+          if (isFol) { boost += 110; reason = 'ติดตามอยู่'; }
+          if (isFr) { boost += 65; if (!reason) reason = 'เพื่อน'; }
+          if (aff && aff.views >= 2) {
+            boost += affScore;
+            reason = isFol ? 'ติดตาม • ดูบ่อย' : 'สนใจโปรไฟล์นี้';
+          } else {
+            boost += affScore;
+          }
+        }
+        return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason };
+      }).sort((a, b) => b._rankScore - a._rankScore);
+    }
+
+    let activeMemberProfileId = null;
+    function openMemberProfile(memberId, skipCount = false) {
+      const target = (state.users || []).find(u => u.id === memberId);
+      if (!target) { showToast('ไม่พบข้อมูลโปรไฟล์นี้ค่ะ', 'warn'); return; }
+      activeMemberProfileId = memberId;
+      if (!skipCount) recordProfileInteraction(memberId, 'view');
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const av = document.getElementById('mpAvatarImg');
+      if (av) av.src = target.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      const cv = document.getElementById('mpCoverImg');
+      if (cv) {
+        if (target.coverPhoto) { cv.src = target.coverPhoto; cv.classList.remove('hidden'); }
+        else { cv.src = ''; cv.classList.add('hidden'); }
+      }
+      document.getElementById('mpDisplayName').textContent = target.displayName || target.username;
+      document.getElementById('mpUsername').textContent = '@' + target.username;
+
+      const fBtn = document.getElementById('btnMpFollow');
+      const frBtn = document.getElementById('btnMpFriend');
+      const cBtn = document.getElementById('btnMpChat');
+      if (!cu || cu.id === target.id) {
+        if (fBtn) fBtn.classList.add('hidden');
+        if (frBtn) frBtn.classList.add('hidden');
+        if (cBtn) cBtn.classList.add('hidden');
+      } else {
+        if (fBtn) {
+          fBtn.classList.remove('hidden');
+          const fol = isFollowingUser(target.id);
+          fBtn.textContent = fol ? '✓ กำลังติดตาม' : '⭐ ติดตาม';
+          fBtn.className = fol
+            ? 'flex-1 py-2 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-200 text-xs font-bold transition'
+            : 'flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition';
+        }
+        if (frBtn) {
+          frBtn.classList.remove('hidden');
+          const fst = getFriendStatus(cu, target.id);
+          frBtn.textContent = fst === 'friends' ? '✓ เพื่อน' : (fst === 'sent' ? 'รอตอบรับ' : (fst === 'received' ? 'ยืนยันเพื่อน' : '+ เพิ่มเพื่อน'));
+        }
+        if (cBtn) cBtn.classList.remove('hidden');
+      }
+
+      const hideCounts = Boolean(state.privacy && state.privacy.hideFollowCounts && (!cu || cu.id !== target.id));
+      const posts = (state.feedPosts || []).filter(p => p.authorId === target.id);
+      const statsEl = document.getElementById('mpStatsRow');
+      if (statsEl) {
+        const followersCnt = Array.isArray(target.followers) ? target.followers.length : 0;
+        const friendsCnt = Array.isArray(target.friends) ? target.friends.length : 0;
+        statsEl.innerHTML = hideCounts
+          ? `<span><b>${posts.length}</b> โพสต์</span><span class="text-slate-500">🔒 ซ่อนยอดผู้ติดตาม</span>`
+          : `<span><b>${posts.length}</b> โพสต์</span><span><b class="text-sky-300">${followersCnt}</b> ผู้ติดตาม</span><span><b class="text-emerald-300">${friendsCnt}</b> เพื่อน</span>`;
+      }
+      const pList = document.getElementById('mpPostsList');
+      if (pList) {
+        pList.innerHTML = posts.length
+          ? posts.slice(0, 6).map(p => `
+              <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 text-xs space-y-1">
+                <div class="text-[10px] text-slate-500">${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                ${p.text ? `<div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</div>` : ''}
+                ${(p.media && p.media.type === 'image' && p.media.src) ? `<img src="${p.media.src}" class="rounded-lg max-h-40 object-contain mt-1" />` : ''}
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-400 text-center py-4">ยังไม่มีโพสต์ค่ะ</div>';
+      }
+      document.getElementById('memberProfileModal')?.classList.remove('hidden');
+      if (!skipCount && typeof renderFeedPosts === 'function') renderFeedPosts();
+    }
+
+    document.getElementById('btnCloseMemberProfile')?.addEventListener('click', () => {
+      document.getElementById('memberProfileModal')?.classList.add('hidden');
+      activeMemberProfileId = null;
+    });
+    document.getElementById('btnMpFollow')?.addEventListener('click', () => {
+      if (activeMemberProfileId) toggleFollowUser(activeMemberProfileId);
+    });
+    document.getElementById('btnMpFriend')?.addEventListener('click', () => {
+      if (!activeMemberProfileId) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const fst = cu ? getFriendStatus(cu, activeMemberProfileId) : 'none';
+      const act = fst === 'friends' ? 'unfriend' : (fst === 'sent' ? 'cancel' : (fst === 'received' ? 'accept' : 'add'));
+      performFriendAction(act, activeMemberProfileId);
+      openMemberProfile(activeMemberProfileId, true);
+    });
+    document.getElementById('btnMpChat')?.addEventListener('click', () => {
+      if (!activeMemberProfileId) return;
+      const id = activeMemberProfileId;
+      document.getElementById('memberProfileModal')?.classList.add('hidden');
+      if (typeof openPrivateChat === 'function') openPrivateChat(id);
+    });
+
+    // Privacy Modal bindings
+    function openFeedPrivacyModal() {
+      ensurePrivacyState();
+      const c1 = document.getElementById('chkAllowFeedLearning');
+      const c2 = document.getElementById('chkHideFollowCounts');
+      if (c1) c1.checked = Boolean(state.privacy.allowFeedLearning);
+      if (c2) c2.checked = Boolean(state.privacy.hideFollowCounts);
+      const cnt = Object.keys(state.feedAffinities || {}).length;
+      const sum = document.getElementById('fpAffinitySummary');
+      if (sum) sum.textContent = `กำลังเรียนรู้โปรไฟล์ในเครื่อง: ${cnt} คน`;
+      document.getElementById('feedPrivacyModal')?.classList.remove('hidden');
+    }
+    document.getElementById('btnOpenFeedPrivacy')?.addEventListener('click', openFeedPrivacyModal);
+    document.getElementById('btnCloseFeedPrivacy')?.addEventListener('click', () => document.getElementById('feedPrivacyModal')?.classList.add('hidden'));
+    document.getElementById('btnSaveFeedPrivacy')?.addEventListener('click', () => {
+      ensurePrivacyState();
+      state.privacy.allowFeedLearning = Boolean(document.getElementById('chkAllowFeedLearning')?.checked);
+      state.privacy.hideFollowCounts = Boolean(document.getElementById('chkHideFollowCounts')?.checked);
+      saveState();
+      document.getElementById('feedPrivacyModal')?.classList.add('hidden');
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      showToast('บันทึกการตั้งค่าความเป็นส่วนตัวของฟีดแล้วค่ะ 🔒', 'success');
+    });
+    document.getElementById('btnResetFeedAffinity')?.addEventListener('click', () => {
+      ensurePrivacyState();
+      state.feedAffinities = {};
+      saveState();
+      const sum = document.getElementById('fpAffinitySummary');
+      if (sum) sum.textContent = 'กำลังเรียนรู้โปรไฟล์ในเครื่อง: 0 คน';
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      showToast('ล้างประวัติการเรียนรู้ฟีดเรียบร้อยแล้วค่ะ', 'info');
+    });
+
         // Init
     ensureAuthState();
     ensureUserSpaces();
@@ -7193,6 +8392,7 @@ ${viewUrl}`,
     renderAvatars();
     renderUsersTab();
     updateDriveUi();
+    updateFeedDriveBadge();
     updateStats();
     renderChat();
     renderMemories();
@@ -7202,6 +8402,8 @@ ${viewUrl}`,
     initSettingsAccordions();
     applyFeatureToggles();
     renderFeedPosts();
+    renderPeopleYouMayKnow();
+    updateBgNotifUi();
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
