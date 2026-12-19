@@ -3192,9 +3192,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.90.7';
+    const APP_VERSION = '2.90.8';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.90.8', date: '2026-12-20', items: ['แก้ค้นหาเพื่อนไม่เจอ: ค้นได้ทั้งชื่อ นามสกุล และ @username แม้บัญชีเก่า (เดิมบัญชีที่ยังไม่เคยซิงก์ใหม่จะหาด้วยชื่อไม่เจอ) และบัญชีของคุณจะถูกอัปเดตให้ค้นเจออัตโนมัติ', 'แก้เปิดโปรไฟล์เพื่อนแล้วข้อมูลไม่ขึ้น: ดึงรูป ปก ชื่อ และไบโอล่าสุดจาก Cloud ทุกครั้งที่เปิด'] },
       { v: '2.90.7', date: '2026-12-20', items: ['แก้การแจ้งเตือนสลับบัญชีบนเครื่องเดียวกัน: แจ้งเตือนแยกเก็บตามบัญชีแล้ว (เดิมรวมกันทั้งเครื่อง) และคนที่ถูกเพิ่มเพื่อนจะเห็นในบัญชีของเขาเท่านั้น ข้อมูลเก่าถูกย้ายให้อัตโนมัติ'] },
       { v: '2.90.6', date: '2026-12-20', items: ['แก้การเพิ่มเพื่อนไม่ซิงก์ข้ามเครื่อง: กดยอมรับ/เพิ่มเพื่อนจะเขียนไปยัง Cloud ทันที (เดิมต้องอ่านข้อมูลก่อนซึ่งบางครั้งล้มเหลวเงียบๆ ทำให้อีกฝั่งยังเห็นว่าค้างอยู่)'] },
       { v: '2.90.5', date: '2026-12-20', items: ['"คนที่คุณอาจรู้จัก" แสดงสมาชิกทุกคนในระบบจาก Cloud (ไม่ใช่แค่คนที่เคยเจอในเครื่องนี้) กดเพิ่มเพื่อนได้ทันที อีกฝั่งได้แจ้งเตือน', 'แก้บั๊ก: เปลี่ยน @username ที่เครื่องหนึ่งแล้ว อีกเครื่องของบัญชีเดียวกันดันชื่อผู้ใช้เก่ากลับขึ้น Cloud'] },
@@ -11462,6 +11463,14 @@ ${viewUrl}`,
       }
       document.getElementById('memberProfileModal')?.classList.remove('hidden');
       if (!skipCount && typeof renderFeedPosts === 'function') renderFeedPosts();
+      // v2.90.8 ดึงรูป/ปก/ชื่อ/ไบโอล่าสุดจาก Cloud แล้ววาดซ้ำ (ครั้งเดียวต่อการเปิด)
+      if (target.cloudUid && window.YukoCloud && window.YukoCloud.userForUid && !openMemberProfile.__busy) {
+        openMemberProfile.__busy = true;
+        window.YukoCloud.userForUid(target.cloudUid).then(() => {
+          openMemberProfile.__busy = false;
+          if (activeMemberProfileId === memberId) { try { saveState(); } catch (e) {} openMemberProfile(memberId, true); }
+        }).catch(() => { openMemberProfile.__busy = false; });
+      }
     }
 
     document.getElementById('btnCloseMemberProfile')?.addEventListener('click', () => {
@@ -13783,7 +13792,7 @@ ${viewUrl}`,
         const u = currentLocalUser();
         if (!C.ready || !C.user || !u || u.cloudUid !== C.user.uid) return;
         const uid = C.user.uid;
-        if (pulledUid !== uid) { pulledUid = uid; reconcile(u, C.user).catch(() => {}); }
+        if (pulledUid !== uid) { pulledUid = uid; reconcile(u, C.user).catch(() => {}); setTimeout(() => { try { pushNow(); } catch (e) {} }, 6000); } // v2.90.8 อัปเดตคีย์ค้นหาให้บัญชีเก่า
         if (profUid === uid) return;
         C.stopProfileSync();
         profUid = uid;
@@ -13985,6 +13994,17 @@ ${viewUrl}`,
         for (const r of await Promise.allSettled(runs)) {
           if (r.status !== 'fulfilled') { fsErr(r.reason); continue; }
           r.value.forEach(d => { if (d.id !== me && !uids.includes(d.id)) uids.push(d.id); });
+        }
+        if (uids.length < 12) { // v2.90.8 โปรไฟล์เก่าไม่มี nameLower → สแกนสมาชิกล่าสุดแล้วกรองในเครื่อง (ค้นกลางคำได้ด้วย)
+          try {
+            const snap = await col.orderBy('updatedAt', 'desc').limit(200).get();
+            snap.forEach(d => {
+              if (d.id === me || uids.includes(d.id)) return;
+              const p = d.data() || {};
+              const hay = [p.displayName, p.userCall, p.username, p.nameLower].map(x => String(x || '').toLowerCase()).join(' ');
+              if (hay.includes(q)) uids.push(d.id);
+            });
+          } catch (e) { fsErr(e); }
         }
         const out = [];
         for (const uid of uids.slice(0, 12)) { try { out.push(await localUserForUid(uid, true)); } catch (e) {} }
