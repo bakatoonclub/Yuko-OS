@@ -58,6 +58,26 @@ service cloud.firestore {
         );
       allow delete: if ownerAcct() && resource.data.role != 'owner';
     }
+    // v2.91 แชตส่วนตัว: เฉพาะสองคนในห้อง (pid = uidเล็ก_uidใหญ่) และต้องเป็นเพื่อนที่ยอมรับแล้ว
+    match /chats/{pid}/messages/{mid} {
+      allow read: if signedIn() && request.auth.uid in pid.split('_');
+      allow create: if signedIn() && inc().from == request.auth.uid && inc().to is string && inc().to != inc().from
+        && pid == (inc().from < inc().to ? inc().from + '_' + inc().to : inc().to + '_' + inc().from)
+        && inc().users.size() == 2 && inc().from in inc().users && inc().to in inc().users
+        && (!('text' in inc()) || inc().text.size() <= 2000)
+        && exists(/databases/$(database)/documents/friendships/$(pid))
+        && get(/databases/$(database)/documents/friendships/$(pid)).data.status == 'accepted';
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+    // v2.91.1 โพสต์: อ่านได้ถ้าสาธารณะ / อยู่ในรายชื่อผู้ชม (เพื่อน) / เป็นเจ้าของ
+    match /posts/{id} {
+      allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
+      allow create, update: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().privacy in ['public', 'friends'] && inc().viewers.size() <= 400
+        && (!('text' in inc()) || inc().text.size() <= 3000);
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
     match /adminLog/{id} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;

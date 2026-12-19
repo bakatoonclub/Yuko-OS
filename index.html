@@ -489,6 +489,7 @@
               <div id="feedMediaPreviewInner" class="max-h-60 overflow-hidden rounded-lg flex items-center justify-center"></div>
               <button type="button" id="btnClearFeedMedia" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-slate-950/85 text-white text-xs font-bold hover:bg-rose-500 transition">✕</button>
               <div id="feedMediaMeta" class="text-[10px] text-slate-400 px-1 pt-1"></div>
+              <div id="feedAlbumLayoutRow" class="hidden px-1 pt-1.5 flex items-center gap-2 text-[11px] text-slate-300"><span>🎨 เลย์เอาต์</span><select id="feedAlbumLayout" class="bg-[#18191a] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white outline-none"><option value="grid">กริด</option><option value="mosaic">โมเสก (ใหญ่ + เล็ก)</option><option value="rows">เรียงยาว</option><option value="swipe">ปัดข้าง</option></select></div>
             </div>
             <input id="feedMediaInput" type="file" accept="image/*,video/*" multiple class="hidden" />
             <!-- Check-in & Tag Friends inline panels (v2.63.0) -->
@@ -2676,9 +2677,12 @@
   </div>
 
   <!-- Modal: Full-Screen Photo Lightbox -->
-  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[90] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3">
-    <button type="button" id="btnCloseLightbox" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-900/90 border border-slate-700 text-white text-lg font-bold flex items-center justify-center hover:bg-rose-500 transition">✕</button>
-    <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] bg-black/95 flex items-center justify-center overflow-hidden" style="touch-action:none">
+    <button type="button" id="btnCloseLightbox" style="top:max(env(safe-area-inset-top),14px);right:14px" class="absolute z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl font-bold flex items-center justify-center shadow-lg">✕</button>
+    <div id="lightboxCounter" style="top:max(env(safe-area-inset-top),14px)" class="hidden absolute left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold pointer-events-none"></div>
+    <button type="button" id="lightboxPrev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">‹</button>
+    <button type="button" id="lightboxNext" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">›</button>
+    <img id="lightboxImg" src="" alt="preview" draggable="false" style="transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="max-w-full max-h-full object-contain" />
   </div>
 
   <!-- Bottom Sheet: Profile Avatar Action Menu (Facebook-style v2.63.0) -->
@@ -2723,7 +2727,8 @@
         <input id="albumTitleInput" type="text" placeholder="ตั้งชื่ออัลบั้ม (เช่น ทริปญี่ปุ่น, งานคอสเพลย์)" class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
         <textarea id="albumDescInput" rows="2" placeholder="แคปชันหรือคำอธิบายอัลบั้ม..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2 text-xs text-white outline-none resize-none"></textarea>
         <div class="space-y-1.5">
-          <input id="albumLocInput" type="text" placeholder="📍 สถานที่ (Google Maps / Apple Maps)" class="w-full bg-[#18191a] border border-white/10 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          <div class="flex items-center gap-2 text-[11px] text-slate-300"><span>🎨 เลย์เอาต์</span><select id="albumLayoutSelect" class="flex-1 bg-[#18191a] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none"><option value="grid">กริด</option><option value="mosaic">โมเสก (ใหญ่ + เล็ก)</option><option value="rows">เรียงยาว</option><option value="swipe">ปัดข้าง</option></select></div>
+        <input id="albumLocInput" type="text" placeholder="📍 สถานที่ (Google Maps / Apple Maps)" class="w-full bg-[#18191a] border border-white/10 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
           <div class="flex gap-1.5 text-[10px]">
             <button type="button" id="btnAlbumOpenGMaps" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-bold">🗺️ Google Maps</button>
             <button type="button" id="btnAlbumOpenAMaps" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-200 font-bold">🍎 Apple Maps</button>
@@ -3192,9 +3197,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.90.8';
+    const APP_VERSION = '2.92.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.92.0', date: '2026-12-20', items: ['โพสต์/อัลบั้มหลายรูป: เลือกเลย์เอาต์ได้ (กริด / โมเสก / เรียงยาว / ปัดข้าง) ตอนสร้างอัลบั้มหรือโพสต์ พร้อมแคปชัน', 'โพสต์อัลบั้มบนไทม์ไลน์โปรไฟล์ตอนนี้แสดงรูปแล้ว (เดิมมีแต่ชื่อ)', 'ดูรูปเต็มจอ: ปัดซ้าย/ขวาเพื่อดูรูปถัดไป-ก่อนหน้าในโพสต์หรืออัลบั้มเดียวกัน มีตัวนับ 2/5 และปุ่มลูกศร'] },
+      { v: '2.91.2', date: '2026-12-20', items: ['ดูรูปแบบเต็มจอ: หุบ/ขยายด้วยสองนิ้วได้ ดับเบิลแตะเพื่อซูม ลากเลื่อนรูปที่ซูมได้ แตะพื้นที่ว่างเพื่อปิดรูป และปุ่มปิด ✕ ใหญ่ขึ้นอยู่ในตำแหน่งที่เห็นชัด'] },
+      { v: '2.91.1', date: '2026-12-20', items: ['โพสต์ (สาธารณะ/เฉพาะเพื่อน) ขึ้น Cloud แล้ว: เพื่อนเห็นโพสต์ใน feed ข้ามเครื่อง และกดเข้าโปรไฟล์คนอื่นเพื่อดูโพสต์ของเขาได้ (เห็นเฉพาะที่ตั้งสาธารณะ หรือเฉพาะเพื่อนถ้าเป็นเพื่อนกัน)', 'feed: โพสต์ของเพื่อน/คนที่ติดตามขึ้นก่อนเสมอ แล้วจึงเติมโพสต์สาธารณะของคนอื่น พร้อมปุ่ม + เพิ่มเพื่อน บนโพสต์', 'ต้อง Publish กฎ Firestore อีกครั้ง (เพิ่มส่วน posts)'] },
+      { v: '2.91.0', date: '2026-12-20', items: ['แชตส่วนตัวกับเพื่อนส่งข้ามเครื่องได้แล้ว (เก็บผ่าน Cloud) ข้อความเข้าใหม่เด้งแจ้งเตือน มีเสียงและสั่น ตัวเลขแดงที่เมนูแชต ข้อความที่มาตอนปิดแอปจะแจ้งตอนเปิดแอป', 'ต้องอัปเดตกฎ Firestore (firestore.rules) อีกครั้งเพื่อเปิดใช้แชต'] },
       { v: '2.90.8', date: '2026-12-20', items: ['แก้ค้นหาเพื่อนไม่เจอ: ค้นได้ทั้งชื่อ นามสกุล และ @username แม้บัญชีเก่า (เดิมบัญชีที่ยังไม่เคยซิงก์ใหม่จะหาด้วยชื่อไม่เจอ) และบัญชีของคุณจะถูกอัปเดตให้ค้นเจออัตโนมัติ', 'แก้เปิดโปรไฟล์เพื่อนแล้วข้อมูลไม่ขึ้น: ดึงรูป ปก ชื่อ และไบโอล่าสุดจาก Cloud ทุกครั้งที่เปิด'] },
       { v: '2.90.7', date: '2026-12-20', items: ['แก้การแจ้งเตือนสลับบัญชีบนเครื่องเดียวกัน: แจ้งเตือนแยกเก็บตามบัญชีแล้ว (เดิมรวมกันทั้งเครื่อง) และคนที่ถูกเพิ่มเพื่อนจะเห็นในบัญชีของเขาเท่านั้น ข้อมูลเก่าถูกย้ายให้อัตโนมัติ'] },
       { v: '2.90.6', date: '2026-12-20', items: ['แก้การเพิ่มเพื่อนไม่ซิงก์ข้ามเครื่อง: กดยอมรับ/เพิ่มเพื่อนจะเขียนไปยัง Cloud ทันที (เดิมต้องอ่านข้อมูลก่อนซึ่งบางครั้งล้มเหลวเงียบๆ ทำให้อีกฝั่งยังเห็นว่าค้างอยู่)'] },
@@ -8943,13 +8952,94 @@ ${msg}`;
       return (p && p.authorAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
     }
 
-    function openPhotoLightbox(src) {
+    // v2.92.0 วาดรูปหลายรูปตามเลย์เอาต์ (grid | mosaic | rows | swipe) — group = ชุดสำหรับปัดดูในเต็มจอ
+    function albumLayoutHtml(items, layout, group) {
+      const arr = (items || []).filter(it => it && it.src);
+      if (!arr.length) return '';
+      const g = escapeHtml(String(group || 'g' + Date.now()));
+      const im = (it, cls) => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="${g}" loading="lazy" draggable="false" class="${cls} object-cover cursor-zoom-in" />`;
+      const more = (n) => n > 0 ? `<div class="absolute inset-0 bg-black/55 flex items-center justify-center text-white text-2xl font-extrabold pointer-events-none">+${n}</div>` : '';
+      const hidden = arr.slice(5).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="${g}" class="hidden" />`).join('');
+      const L = layout || 'grid';
+      if (arr.length === 1) return `<div class="rounded-xl overflow-hidden">${im(arr[0], 'w-full max-h-96')}</div>`;
+      if (L === 'swipe') return `<div class="flex gap-1.5 overflow-x-auto snap-x snap-mandatory rounded-xl" style="scrollbar-width:none">${arr.map(it => `<div class="snap-center shrink-0 w-[88%]">${im(it, 'w-full h-64 rounded-xl')}</div>`).join('')}</div>`;
+      if (L === 'rows') return `<div class="space-y-1 rounded-xl overflow-hidden">${arr.slice(0, 6).map(it => im(it, 'w-full max-h-80')).join('')}${arr.slice(6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="${g}" class="hidden" />`).join('')}</div>`;
+      if (L === 'mosaic') {
+        const shown = arr.slice(0, 5); const rest = arr.length - shown.length;
+        if (shown.length === 2) return `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden">${shown.map(it => im(it, 'w-full h-64')).join('')}</div>`;
+        const top = im(shown[0], 'w-full h-56');
+        const bot = shown.slice(1);
+        return `<div class="space-y-1 rounded-xl overflow-hidden">${top}<div class="grid grid-cols-${Math.min(bot.length, 4)} gap-1">${bot.map((it, i) => `<div class="relative">${im(it, 'w-full h-24')}${i === bot.length - 1 ? more(rest) : ''}</div>`).join('')}</div>${hidden}</div>`;
+      }
+      const shown = arr.slice(0, 4); const rest = arr.length - shown.length; // grid (ค่าเริ่มต้น)
+      if (shown.length === 3) return `<div class="space-y-1 rounded-xl overflow-hidden">${im(shown[0], 'w-full h-52')}<div class="grid grid-cols-2 gap-1">${shown.slice(1).map(it => im(it, 'w-full h-36')).join('')}</div></div>`;
+      return `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden">${shown.map((it, i) => `<div class="relative">${im(it, 'w-full h-40')}${i === 3 ? more(rest) : ''}</div>`).join('')}</div>${arr.slice(4).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="${g}" class="hidden" />`).join('')}`;
+    }
+    // ปัดดูรูปถัดไป: กดรูปที่มี data-lb-group → เปิดทั้งชุด
+    document.addEventListener('click', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-lb-group]') : null;
+      if (!el) return;
+      const g = el.getAttribute('data-lb-group');
+      const list = []; document.querySelectorAll('[data-lb-group]').forEach(n => { if (n.getAttribute('data-lb-group') === g) { const sr = n.getAttribute('data-lightbox-src'); if (sr && !list.includes(sr)) list.push(sr); } });
+      e.stopImmediatePropagation(); e.preventDefault();
+      const cur = el.getAttribute('data-lightbox-src');
+      openPhotoLightbox(cur, list, Math.max(0, list.indexOf(cur)));
+    }, true);
+
+    function openPhotoLightbox(src, list, idx) {
       if (!src) return;
+      lb.list = (Array.isArray(list) && list.length > 1) ? list : [src]; lb.i = lb.list.indexOf(src); if (lb.i < 0) lb.i = 0;
       const modal = document.getElementById('photoLightboxModal');
       const img = document.getElementById('lightboxImg');
       if (img) img.src = src;
+      lbReset(); lbCounter();
       if (modal) modal.classList.remove('hidden');
     }
+    function lbCounter() {
+      const c = document.getElementById('lightboxCounter'); const n = lb.list.length;
+      if (c) { c.textContent = n > 1 ? `${lb.i + 1} / ${n}` : ''; c.classList.toggle('hidden', n < 2); }
+      document.getElementById('lightboxPrev')?.classList.toggle('hidden', n < 2);
+      document.getElementById('lightboxNext')?.classList.toggle('hidden', n < 2);
+    }
+    function lbGo(d) {
+      const n = lb.list.length; if (n < 2) return;
+      lb.i = (lb.i + d + n) % n;
+      const img = document.getElementById('lightboxImg'); if (img) img.src = lb.list[lb.i];
+      lbReset(); lbCounter();
+    }
+    // v2.91.2 ซูม/ลาก/แตะพื้นที่ว่างเพื่อปิด
+    const lb = { sc: 1, x: 0, y: 0, pts: new Map(), d0: 0, sc0: 1, moved: false, last: 0, list: [], i: 0, sx: 0, sy: 0 };
+    function lbApply() { const i = document.getElementById('lightboxImg'); if (i) i.style.transform = `translate(${lb.x}px,${lb.y}px) scale(${lb.sc})`; }
+    function lbReset() { lb.sc = 1; lb.x = 0; lb.y = 0; lb.pts.clear(); lbApply(); }
+    function lbClose() { document.getElementById('photoLightboxModal')?.classList.add('hidden'); lbReset(); }
+    (function initLightboxGestures() {
+      const m = document.getElementById('photoLightboxModal'); const img = document.getElementById('lightboxImg');
+      if (!m || !img) return;
+      const dist = () => { const a = [...lb.pts.values()]; return a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0; };
+      m.addEventListener('pointerdown', e => { if (e.target.id === 'btnCloseLightbox') return; lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); lb.moved = false; if (lb.pts.size === 1) { lb.sx = e.clientX; lb.sy = e.clientY; } if (lb.pts.size === 2) { lb.d0 = dist(); lb.sc0 = lb.sc; } });
+      m.addEventListener('pointermove', e => {
+        const p = lb.pts.get(e.pointerId); if (!p) return;
+        if (lb.pts.size === 2) { lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (lb.d0) { lb.sc = Math.min(6, Math.max(1, lb.sc0 * dist() / lb.d0)); lb.moved = true; if (lb.sc === 1) { lb.x = 0; lb.y = 0; } lbApply(); } return; }
+        const dx = e.clientX - p.x, dy = e.clientY - p.y; lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (Math.abs(dx) + Math.abs(dy) > 2) lb.moved = true;
+        if (lb.sc > 1) { lb.x += dx; lb.y += dy; lbApply(); }
+      });
+      const up = e => {
+        const had = lb.pts.has(e.pointerId); lb.pts.delete(e.pointerId); if (!had || lb.pts.size) return;
+        if (lb.moved) { // ปัดซ้าย/ขวา (ตอนไม่ได้ซูม) = รูปก่อนหน้า/ถัดไป
+          const dx = e.clientX - lb.sx, dy = e.clientY - lb.sy;
+          if (lb.sc <= 1.05 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) lbGo(dx < 0 ? 1 : -1);
+          return;
+        }
+        if (e.target.id === 'btnCloseLightbox' || e.target.id === 'lightboxPrev' || e.target.id === 'lightboxNext') return;
+        const now = Date.now();
+        if (e.target === img) { // ดับเบิลแตะที่รูป = ซูมเข้า/ออก
+          if (now - lb.last < 320) { lb.sc = lb.sc > 1 ? 1 : 2.5; lb.x = 0; lb.y = 0; lbApply(); lb.last = 0; } else lb.last = now;
+        } else lbClose(); // แตะพื้นที่ว่าง = ปิด
+      };
+      m.addEventListener('pointerup', up); m.addEventListener('pointercancel', e => { lb.pts.delete(e.pointerId); });
+      m.addEventListener('wheel', e => { e.preventDefault(); lb.sc = Math.min(6, Math.max(1, lb.sc * (e.deltaY < 0 ? 1.15 : 0.87))); if (lb.sc === 1) { lb.x = 0; lb.y = 0; } lbApply(); }, { passive: false });
+    })();
 
     // ---- Facebook-style Symmetrical Friend Relationship Helper ----
     function getFriendStatus(cu, otherId) {
@@ -9223,7 +9313,9 @@ ${msg}`;
           if (p.media.type === 'album' && Array.isArray(p.media.items) && p.media.items.length) {
             const items = p.media.items;
             const cnt = items.length;
-            if (cnt === 2) {
+            if (cnt > 0) {
+              mediaHtml = albumLayoutHtml(items, p.media.layout, 'feed_' + p.id);
+            } else if (cnt === 2) {
               mediaHtml = `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden bg-slate-950/60">${items.map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-56 object-cover cursor-zoom-in hover:opacity-95 transition" />`).join('')}</div>${driveTag}`;
             } else if (cnt === 3) {
               mediaHtml = `<div class="space-y-1 rounded-xl overflow-hidden bg-slate-950/60"><img src="${items[0].src}" data-lightbox-src="${items[0].src}" class="w-full h-52 object-cover cursor-zoom-in" /><div class="grid grid-cols-2 gap-1">${items.slice(1).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-36 object-cover cursor-zoom-in" />`).join('')}</div></div>${driveTag}`;
@@ -9277,6 +9369,9 @@ ${msg}`;
                     ${p.location ? `<span class="text-[11px] text-amber-300/90 font-medium">📍 ที่ ${escapeHtml(p.location)}</span>` : ''} ${getPostPrivacyBadge(p)}
                     ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id)
                       ? `<button type="button" data-toggle-follow="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full ${isFollowingUser(p.authorId) ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40' : 'bg-slate-800 hover:bg-sky-500/20 text-slate-300 border border-slate-700'} font-semibold transition">${isFollowingUser(p.authorId) ? '✓ กำลังติดตาม' : '⭐ ติดตาม'}</button>`
+                      : ''}
+                    ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id && ['friends', 'sent', 'received'].indexOf(getFriendStatus(cu, p.authorId)) < 0)
+                      ? `<button type="button" data-friend-act="add:${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-[#0866FF] hover:bg-[#0956d6] text-white font-semibold transition">+ เพิ่มเพื่อน</button>`
                       : ''}
                     ${(p._affinityReason)
                       ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/30">${escapeHtml(p._affinityReason)}</span>`
@@ -9539,6 +9634,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
             compressed.push({ type: 'image', src: c.dataUrl, mime: c.mime, width: c.width, height: c.height, sizeBytes: c.sizeBytes, compressed: true });
             totalBytes += c.sizeBytes;
           }
+          document.getElementById('feedAlbumLayoutRow')?.classList.remove('hidden');
           pendingFeedMedia = { type: 'album', items: compressed, count: compressed.length, compressed: true, sizeBytes: totalBytes, src: compressed[0].src, name: `yuko_album_${Date.now()}` };
           const gridCols = compressed.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
           inner.innerHTML = `<div class="grid ${gridCols} gap-1 w-full">${compressed.slice(0, 6).map((it, idx) => `<div class="relative"><img src="${it.src}" class="w-full h-24 object-cover rounded-md" />${idx === 5 && compressed.length > 6 ? `<div class="absolute inset-0 bg-black/60 rounded-md flex items-center justify-center text-white font-bold text-sm">+${compressed.length - 6}</div>` : ''}</div>`).join('')}</div>`;
@@ -9582,6 +9678,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         src: mediaSnap.src,
         items: Array.isArray(mediaSnap.items) ? mediaSnap.items.map(it => ({ type: it.type, src: it.src, width: it.width, height: it.height, compressed: true })) : undefined,
         count: mediaSnap.count || (Array.isArray(mediaSnap.items) ? mediaSnap.items.length : undefined),
+        layout: mediaSnap.layout || (document.getElementById('feedAlbumLayout') ? document.getElementById('feedAlbumLayout').value : undefined),
         isLiveReplay: Boolean(mediaSnap.isLiveReplay),
         compressed: mediaSnap.compressed,
         driveFileId: null,
@@ -9808,7 +9905,9 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         } else {
           tBox.innerHTML = myPosts.map(p => {
             const driveUrl = (p.media && (p.media.driveWebViewLink || (p.media.driveFileId ? `https://drive.google.com/file/d/${p.media.driveFileId}/view` : ''))) || '';
-            const mediaHtml = (p.media && p.media.src && p.media.type === 'image')
+            const mediaHtml = (p.media && p.media.type === 'album' && Array.isArray(p.media.items) && p.media.items.length)
+              ? `<div class="mt-2">${albumLayoutHtml(p.media.items, p.media.layout, 'pf_' + p.id)}</div>`
+              : (p.media && p.media.src && p.media.type === 'image')
               ? `<img src="${p.media.src}" data-lightbox-src="${p.media.src}" class="rounded-xl max-h-64 object-contain mt-2 border border-slate-800 cursor-zoom-in" />`
               : (p.media && p.media.type === 'video' ? (p.media.src ? `<video src="${p.media.src}" controls playsinline class="rounded-xl max-h-64 mt-2"></video>` : (driveUrl ? `<a href="${driveUrl}" target="_blank" rel="noopener" class="inline-block mt-2 text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>` : '')) : '');
             return `
@@ -10105,7 +10204,11 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       renderProfileTimeline();
       showToast('โพสต์ขึ้นไทม์ไลน์และฟีดข่าวเรียบร้อยค่ะ!', 'success');
     });
+    document.getElementById('lightboxPrev')?.addEventListener('click', (e) => { e.stopPropagation(); lbGo(-1); });
+    document.getElementById('lightboxNext')?.addEventListener('click', (e) => { e.stopPropagation(); lbGo(1); });
+    document.addEventListener('keydown', (e) => { if (document.getElementById('photoLightboxModal')?.classList.contains('hidden')) return; if (e.key === 'ArrowLeft') lbGo(-1); else if (e.key === 'ArrowRight') lbGo(1); else if (e.key === 'Escape') lbClose(); });
     document.getElementById('btnCloseLightbox')?.addEventListener('click', () => {
+      lbClose();
       document.getElementById('photoLightboxModal')?.classList.add('hidden');
     });
     document.getElementById('photoLightboxModal')?.addEventListener('click', e => {
@@ -10426,7 +10529,7 @@ ${viewUrl}`,
         const up = await uploadMediaToGoogleDrive(pendingDmMedia.blob, pendingDmMedia.name, pendingDmMedia.mime, 'chats');
         if (up && up.id) driveFileId = up.id;
       }
-      state.directChats[key].push({
+      const __dmMsg = {
         from: cu.id,
         to: activeDmPeerId,
         text: txt,
@@ -10434,7 +10537,9 @@ ${viewUrl}`,
         image: pendingDmMedia ? pendingDmMedia.dataUrl : undefined,
         driveFileId: driveFileId || undefined,
         ts: Date.now()
-      });
+      };
+      try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(activeDmPeerId, __dmMsg); } catch (e) {} // v2.91 ส่งขึ้น Cloud (ใส่ cid ให้)
+      state.directChats[key].push(__dmMsg);
       if (inp && !stickerStr) inp.value = '';
       pendingDmMedia = null;
       document.getElementById('dmImgPreview')?.classList.add('hidden');
@@ -11395,7 +11500,7 @@ ${viewUrl}`,
           if (aff) boost += Math.min(aff.score || 0, 120);
         }
         return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery' };
-      }).sort((a, b) => (Number(b.ts || 0) - Number(a.ts || 0)) || (b._rankScore - a._rankScore)); // v2.89.0 ข่าวใหม่อยู่บนสุดเสมอ
+      }).sort((a, b) => ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (Number(b.ts || 0) - Number(a.ts || 0)) || (b._rankScore - a._rankScore)); // v2.91.1 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
     }
 
     let activeMemberProfileId = null;
@@ -11452,7 +11557,7 @@ ${viewUrl}`,
       const pList = document.getElementById('mpPostsList');
       if (pList) {
         pList.innerHTML = posts.length
-          ? posts.slice(0, 6).map(p => `
+          ? posts.slice(0, 10).map(p => `
               <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 text-xs space-y-1">
                 <div class="text-[10px] text-slate-500 flex items-center gap-1.5"><span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${getPostPrivacyBadge(p)}${p.location ? `<span class="text-amber-300/80">• 📍 ${escapeHtml(p.location)}</span>` : ''}</div>
                 ${p.text ? `<div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</div>` : ''}
@@ -11466,7 +11571,7 @@ ${viewUrl}`,
       // v2.90.8 ดึงรูป/ปก/ชื่อ/ไบโอล่าสุดจาก Cloud แล้ววาดซ้ำ (ครั้งเดียวต่อการเปิด)
       if (target.cloudUid && window.YukoCloud && window.YukoCloud.userForUid && !openMemberProfile.__busy) {
         openMemberProfile.__busy = true;
-        window.YukoCloud.userForUid(target.cloudUid).then(() => {
+        Promise.all([window.YukoCloud.userForUid(target.cloudUid), (window.YukoCloud.loadUserPosts ? window.YukoCloud.loadUserPosts(target.cloudUid) : 0)]).then(() => {
           openMemberProfile.__busy = false;
           if (activeMemberProfileId === memberId) { try { saveState(); } catch (e) {} openMemberProfile(memberId, true); }
         }).catch(() => { openMemberProfile.__busy = false; });
@@ -12643,7 +12748,7 @@ ${viewUrl}`,
                 </div>
                 ${a.location ? `<div class="flex gap-1 text-[10px] shrink-0"><a href="${gUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">GMaps</a><a href="${aUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">AMaps</a></div>` : ''}
               </div>
-              <div class="grid grid-cols-3 gap-1">${a.items.slice(0, 6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-20 object-cover rounded-lg cursor-zoom-in" />`).join('')}</div>
+              <div class="grid grid-cols-3 gap-1">${a.items.slice(0, 6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="w-full h-20 object-cover rounded-lg cursor-zoom-in" />`).join('')}${a.items.slice(6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="hidden" />`).join('')}</div>
             </div>
           `;
         }).join('');
@@ -12742,7 +12847,7 @@ ${viewUrl}`,
         privacy,
         location,
         text: `📸 อัลบั้มใหม่: ${title}${desc ? '\n' + desc : ''}`,
-        media: { type: 'album', items: pendingAlbumItems, count: pendingAlbumItems.length, src: pendingAlbumItems[0].src, compressed: true },
+        media: { type: 'album', items: pendingAlbumItems, count: pendingAlbumItems.length, src: pendingAlbumItems[0].src, compressed: true, layout: document.getElementById('albumLayoutSelect')?.value || 'grid' },
         ts: Date.now(),
         reactions: {},
         comments: []
@@ -13643,6 +13748,7 @@ ${viewUrl}`,
           await C.db.collection('users').doc(uid).set(profileFromLocal(u), { merge: true });
           await C.db.collection('users').doc(uid).collection('private').doc('workspace').set(ws);
           u.cloudWsTs = ws.updatedAt;
+          try { if (C.mirrorPosts) C.mirrorPosts(); } catch (e) {} // v2.91.1
           C.lastSyncAt = Date.now();
           C.lastSyncError = '';
         } catch (e) {
@@ -13945,6 +14051,8 @@ ${viewUrl}`,
         }
         try { localStorage.setItem(seenKey, String(Date.now())); } catch (e) {}
         if (changed) rerender();
+        try { C.dmSyncFriends(); } catch (e) {} // v2.91
+        if (changed) { try { C.startPostSync(); } catch (e) {} } // v2.91.1 เพื่อนเปลี่ยน → ฟังโพสต์ใหม่ + อัปเดตผู้ชม
         C.friendSyncAt = Date.now();
       }
 
@@ -13962,6 +14070,7 @@ ${viewUrl}`,
         C.ensureQrToken();
         if (listenUid !== uid) return;
         setTimeout(() => { try { C.loadSuggestions(); } catch (e) {} }, 1500); // v2.90.5
+        try { C.startPostSync(); } catch (e) {} // v2.91.1
         unsub = C.db.collection('friendships').where('users', 'array-contains', uid).onSnapshot(
           snap => { queue = queue.then(() => onSnap(snap)).catch(fsErr); },
           fsErr
@@ -13970,6 +14079,163 @@ ${viewUrl}`,
       C.stopFriendSync = function () {
         if (unsub) { try { unsub(); } catch (e) {} }
         unsub = null; listenUid = ''; firstSnap = true;
+        Object.keys(dmSubs).forEach(k => { try { dmSubs[k](); } catch (e) {} delete dmSubs[k]; });
+        try { C.stopPostSync(); } catch (e) {}
+      };
+
+      // ===== v2.91.1 โพสต์บน Cloud: posts/{uid10_postId} (public | friends+viewers) =====
+      const dayOf = (ts) => new Date(Number(ts) || Date.now()).toISOString().slice(0, 10);
+      const lastDays = (n) => Array.from({ length: n }, (_, i) => dayOf(Date.now() - i * 86400000));
+      let postSubs = [];
+      C.mirrorPosts = async function () {
+        const uid = myUid(); const cu = me();
+        if (!uid || !cu || !C.db || C.__mirroring) return;
+        C.__mirroring = true;
+        try {
+          const friendUids = (cu.friends || []).map(id => { const u = (state.users || []).find(x => x.id === id); return u && u.cloudUid; }).filter(Boolean).slice(0, 400);
+          const mine = (state.feedPosts || []).filter(p => p && p.authorId === cu.id && !p.cloud && p.id && ['public', 'friends'].includes(p.privacy || 'public')).slice(0, 50);
+          const prev = Array.isArray(state.cloudPostIds) ? state.cloudPostIds : [];
+          const want = [];
+          let wrote = 0;
+          for (const p of mine) {
+            const docId = uid + '_' + p.id;
+            want.push(docId);
+            const priv = p.privacy || 'public';
+            const img = (p.media && p.media.type === 'image' && p.media.src && String(p.media.src).length < 450000) ? p.media.src : '';
+            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length].join('|');
+            if (p._cs === sig && prev.includes(docId)) continue;
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img };
+            try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
+          }
+          for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
+          if (wrote || prev.length !== want.length) { state.cloudPostIds = want; try { saveState(); } catch (e) {} }
+        } finally { C.__mirroring = false; }
+      };
+      async function importPostDoc(d) {
+        const m = d.data() || {}; const uid = myUid(); const cu = me();
+        if (!uid || !cu || !m.authorUid || m.authorUid === uid) return false;
+        let u = (state.users || []).find(x => x.cloudUid === m.authorUid);
+        if (!u) { try { u = await localUserForUid(m.authorUid, false); } catch (e) { return false; } }
+        if (!u) return false;
+        if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
+        let p = state.feedPosts.find(x => x.id === d.id);
+        const media = m.msrc ? { type: m.mtype || 'image', src: m.msrc } : null;
+        if (!p) {
+          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
+          state.feedPosts.push(p); return true;
+        }
+        const before = [p.text, p.privacy, p.location].join('|');
+        p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username;
+        return before !== [p.text, p.privacy, p.location].join('|');
+      }
+      let postQ = Promise.resolve();
+      function onPostSnap(snap) {
+        postQ = postQ.then(async () => {
+          let ch = false;
+          for (const c of snap.docChanges()) {
+            if (c.type === 'removed') { const n = (state.feedPosts || []).length; state.feedPosts = (state.feedPosts || []).filter(x => !(x.id === c.doc.id && x.cloud)); if (state.feedPosts.length !== n) ch = true; }
+            else if (await importPostDoc(c.doc)) ch = true;
+          }
+          if (ch) { try { saveState(); } catch (e) {} try { if (typeof renderFeedPosts === 'function') renderFeedPosts(); } catch (e) {} }
+        }).catch(fsErr);
+      }
+      C.startPostSync = function () {
+        const uid = myUid(); if (!uid || !C.db) return;
+        C.stopPostSync();
+        const days = lastDays(3);
+        const col = C.db.collection('posts');
+        postSubs = [
+          col.where('privacy', '==', 'public').where('day', 'in', days).onSnapshot(onPostSnap, fsErr),
+          col.where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(onPostSnap, fsErr)
+        ];
+        setTimeout(() => { try { C.mirrorPosts(); } catch (e) {} }, 3000);
+      };
+      C.stopPostSync = function () { postSubs.forEach(f => { try { f(); } catch (e) {} }); postSubs = []; };
+      C.loadUserPosts = async function (otherUid) { // ดูโปรไฟล์คนอื่น: โพสต์สาธารณะ + เฉพาะเพื่อน(ถ้าเป็นเพื่อนกัน)
+        const uid = myUid(); if (!uid || !otherUid || !C.db) return 0;
+        const col = C.db.collection('posts');
+        const runs = await Promise.allSettled([
+          col.where('authorUid', '==', otherUid).where('privacy', '==', 'public').limit(30).get(),
+          col.where('authorUid', '==', otherUid).where('viewers', 'array-contains', uid).limit(30).get()
+        ]);
+        let n = 0;
+        for (const r of runs) {
+          if (r.status !== 'fulfilled') { fsErr(r.reason); continue; }
+          for (const d of r.value.docs) { if (await importPostDoc(d)) n++; }
+        }
+        return n;
+      };
+
+      // ===== v2.91 แชตส่วนตัวข้ามเครื่อง: chats/{uidเล็ก_uidใหญ่}/messages/{id} =====
+      const dmSubs = {};
+      function dmSeenGet(uid, pid) { try { return Number((JSON.parse(localStorage.getItem('yuko_dm_seen_' + uid) || '{}'))[pid] || 0); } catch (e) { return 0; } }
+      function dmSeenSet(uid, pid, ts) { try { const o = JSON.parse(localStorage.getItem('yuko_dm_seen_' + uid) || '{}'); if (ts > (o[pid] || 0)) { o[pid] = ts; localStorage.setItem('yuko_dm_seen_' + uid, JSON.stringify(o)); } } catch (e) {} }
+      C.dmSend = function (peerLocalId, msg) {
+        const uid = myUid(); const peer = (state.users || []).find(x => x.id === peerLocalId);
+        if (!uid || !peer || !peer.cloudUid || !C.db) return false;
+        const pid = pairId(uid, peer.cloudUid);
+        const ref = C.db.collection('chats').doc(pid).collection('messages').doc();
+        msg.cid = ref.id;
+        const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
+        if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
+        if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
+        ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
+        return true;
+      };
+      function dmListen(uid, other) {
+        const pid = pairId(uid, other.cloudUid);
+        if (dmSubs[pid]) return;
+        dmSeenGet(uid, pid) || dmSeenSet(uid, pid, Date.now() - 1000); // ครั้งแรกบนเครื่องนี้: ไม่แจ้งเตือนของเก่า
+        let first = true;
+        dmSubs[pid] = C.db.collection('chats').doc(pid).collection('messages').orderBy('ts', 'desc').limit(60).onSnapshot(snap => {
+          const cu = me(); if (!cu || cu.cloudUid !== uid) return;
+          const peer = (state.users || []).find(x => x.cloudUid === other.cloudUid) || other;
+          const key = dmRoomKey(cu.id, peer.id);
+          if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
+          const arr = state.directChats[key] = Array.isArray(state.directChats[key]) ? state.directChats[key] : [];
+          const seen = dmSeenGet(uid, pid);
+          let added = 0, newIn = [], maxTs = seen;
+          const docs = []; snap.forEach(d => docs.push(d)); docs.reverse();
+          for (const d of docs) {
+            const m = d.data() || {};
+            if (arr.some(x => x.cid === d.id)) continue;
+            const mine = m.from === uid;
+            if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
+              const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
+            }
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, ts: m.ts || Date.now(), cid: d.id });
+            added++;
+            if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
+            maxTs = Math.max(maxTs, Number(m.ts || 0));
+          }
+          if (!added) { first = false; return; }
+          arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          if (arr.length > 500) arr.splice(0, arr.length - 500);
+          dmSeenSet(uid, pid, maxTs);
+          if (newIn.length) {
+            const last = newIn[newIn.length - 1];
+            const open = (typeof activeDmPeerId !== 'undefined' && activeDmPeerId === peer.id && document.getElementById('privateChatModal') && !document.getElementById('privateChatModal').classList.contains('hidden') && !document.hidden);
+            if (open) { try { if (typeof playNotifBeep === 'function') playNotifBeep(); } catch (e) {} }
+            else {
+              if (!state.dmUnread || typeof state.dmUnread !== 'object') state.dmUnread = {};
+              state.dmUnread[peer.id] = (Number(state.dmUnread[peer.id]) || 0) + newIn.length;
+              const nm = peer.displayName || peer.username;
+              const txt = last.sticker ? last.sticker : (last.text || (last.image ? '📷 ส่งรูปภาพ' : 'ข้อความใหม่'));
+              if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'chat', toUserId: cu.id, fromId: peer.id, fromName: nm, fromAvatar: peer.avatar || '', title: newIn.length > 1 ? `${nm} ส่งข้อความ ${newIn.length} ข้อความ` : `${nm}`, body: txt, playSound: true });
+            }
+          }
+          try { saveState(); } catch (e) {}
+          ['updateDmUnreadBadge', 'renderPrivateChat', 'renderFriendsChatTab'].forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} });
+          first = false;
+        }, fsErr);
+      }
+      C.dmSyncFriends = function () { // เรียกหลังซิงก์เพื่อน: ฟังแชตของทุกคนที่เป็นเพื่อนกันแล้ว
+        const uid = myUid(); const cu = me(); if (!uid || !cu) return;
+        const friendUids = [];
+        (state.users || []).forEach(u => { if (u.cloudUid && Array.isArray(cu.friends) && cu.friends.includes(u.id)) friendUids.push(u); });
+        const want = new Set(friendUids.map(u => pairId(uid, u.cloudUid)));
+        Object.keys(dmSubs).forEach(k => { if (!want.has(k)) { try { dmSubs[k](); } catch (e) {} delete dmSubs[k]; } });
+        friendUids.forEach(u => dmListen(uid, u));
       };
       window.addEventListener('yukocloud:linked', () => { C.startFriendSync(); });
       window.addEventListener('yukocloud:auth', () => { if (C.user) C.startFriendSync(); else C.stopFriendSync(); });
