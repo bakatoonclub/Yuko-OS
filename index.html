@@ -3335,7 +3335,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.109.0';
+    const APP_VERSION = '2.111.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3352,6 +3352,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.111.0', date: '2026-12-20', items: ['รูปใหญ่/ไฟล์จากกล้องความละเอียดสูง: บีบอัดทันทีแบบปรับอัตโนมัติ (ลดขนาดและคุณภาพเป็นขั้นจนพอดี ~430KB) เพื่อให้โพสต์/Story/กลุ่ม/เพจขึ้น Cloud ได้ทุกรูป ไม่ต้องรอส่งนาน และไม่มีรูปที่ "ไม่ซิงก์" เพราะใหญ่เกิน', 'แสดงสถานะ "กำลังบีบอัด..." ทันทีที่เลือกรูป • วิดีโอใหญ่: แจ้งขนาดและโพสต์ได้ทันทีโดยไม่ต้องรอ (การบีบอัดวิดีโอฝั่งเซิร์ฟเวอร์จะทำเมื่อเปิด Firebase Storage)'] },
+      { v: '2.110.0', date: '2026-12-20', items: ['แผงแอดมิน: ปุ่ม ⚖️ ลงโทษ — ระงับ 1/3/7/14/30 วัน หรือไม่กำหนด, แบนถาวร, ปลดโทษ พร้อมเหตุผล (ผู้ถูกลงโทษเห็นเหตุผลและวันครบกำหนด) และบันทึกใน Log', 'การระงับหมดอายุอัตโนมัติเมื่อครบวัน • บัญชีที่ถูกแบนจะถูกล็อกหน้าจอและโพสต์/ข้อความหายจากเครื่องคนอื่น', 'บังคับที่ Firestore Rules จริง: คนถูกระงับ/แบนเขียนโพสต์ แชท กลุ่ม เพจ Story ข้อเสนอไม่ได้ แม้ปลอมแอป', 'ต้องอัปเดต Firestore Rules'] },
       { v: '2.109.0', date: '2026-12-20', items: ['ช่องเสนอฟีเจอร์ / แจ้งบั๊ก: ผู้ใช้กดส่งได้ทันทีจากหน้าโปรไฟล์ (แนบเวอร์ชัน/เครื่องให้อัตโนมัติ) ติดตามสถานะของตัวเองได้', 'แอดมิน: ปุ่ม 📬 ในแผงจัดการผู้ใช้ — ดูทั้งหมด เปลี่ยนสถานะ (ใหม่/กำลังพิจารณา/จะทำ/เสร็จ/ไม่ทำ) ใส่หมายเหตุ และ "คัดลอกสรุปให้ Claude" เพื่อประเมินความง่าย/ความเหมาะสม', 'ต้องอัปเดต Firestore Rules (ส่วน feedback)'] },
       { v: '2.108.0', date: '2026-12-20', items: ['ยศติดชื่อ: 👑 เจ้าของ (พี่แบงค์) / 🛡️ แอดมิน / 🔧 ผู้ดูแล และเครื่องหมาย ✔️ บัญชีทางการ แสดงข้างชื่อ "ทุกจุดทั้งระบบ" — ฟีด คอมเมนต์ แจ้งเตือน โปรไฟล์ Story แชท รายชื่อสมาชิก คนที่คุณอาจรู้จัก ฯลฯ'] },
       { v: '2.107.0', date: '2026-12-20', items: ['เครื่องหมายบัญชีทางการ ✔️ (ยืนยันตัวตนจริง): พี่แบงค์ (เจ้าของระบบ) ได้อัตโนมัติ และมอบ/ถอนให้ใครก็ได้จากแผงจัดการผู้ใช้ — แสดงข้างชื่อในฟีด โปรไฟล์ Story แชท และแผงแอดมิน', 'กันแอบอ้าง: ชื่อของบัญชีทางการถูกสงวน คนอื่นตั้งชื่อเดียวกันไม่ได้ และแผงแอดมินเตือนชื่อที่เหมือน', 'ต้องอัปเดต Firestore Rules (ส่วน verified)'] },
@@ -8982,7 +8984,17 @@ ${msg}`;
 
     // Rich image compressor returning { dataUrl, blob, mime, width, height, sizeBytes }
     // (Leaves compressImageFile(file, maxSize, quality) intact returning a dataUrl string!)
-    function compressImageToMedia(file, maxDim = 1280, quality = 0.78) {
+    // v2.111.0 บีบอัดแบบปรับอัตโนมัติ: ถ้ายังใหญ่กว่า limit (ตัวอักษร data URL) ให้ลดขนาด/คุณภาพเป็นขั้นจนพอดี
+    async function compressImageToMedia(file, maxDim = 1280, quality = 0.78, limit = 440000) {
+      let dim = maxDim, q = quality, c = await compressImageToMediaOnce(file, dim, q);
+      const lim = (maxDim <= 400) ? 200000 : limit;
+      for (let i = 0; i < 6 && c.dataUrl.length > lim; i++) {
+        dim = Math.max(480, Math.round(dim * 0.82)); q = Math.max(0.4, q - 0.07);
+        c = await compressImageToMediaOnce(file, dim, q);
+      }
+      return c;
+    }
+    function compressImageToMediaOnce(file, maxDim = 1280, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
@@ -9915,6 +9927,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       } else if (imgFiles.length === 1 && !vidFile) {
         const file = imgFiles[0];
         try {
+          const __mt = document.getElementById('feedMediaMeta'); if (__mt) { __mt.textContent = `กำลังบีบอัดรูป (${(file.size / 1048576).toFixed(1)} MB)...`; document.getElementById('feedMediaPreview')?.classList.remove('hidden'); }
           const c = await compressImageToMedia(file, 1280, 0.78);
           pendingFeedMedia = { type: 'image', src: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_post_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, compressed: true, sizeBytes: c.sizeBytes };
           inner.innerHTML = `<img src="${c.dataUrl}" class="max-h-56 rounded-lg object-contain" />`;
@@ -9926,6 +9939,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       } else if (vidFile) {
         const file = vidFile;
         const objUrl = URL.createObjectURL(file);
+        if (file.size > 100 * 1048576) showToast(`วิดีโอใหญ่ ${(file.size / 1048576).toFixed(0)} MB — โพสต์ได้เลย แต่เก็บในเครื่อง/Drive เท่านั้น (ยังไม่ขึ้น Cloud จนกว่าจะเปิด Storage)`, 'info');
         pendingFeedMedia = { type: 'video', src: objUrl, blob: file, mime: file.type, name: `yuko_video_${Date.now()}_${file.name}`, compressed: false, sizeBytes: file.size };
         inner.innerHTML = `<video src="${objUrl}" controls playsinline class="max-h-56 rounded-lg"></video>`;
         meta.textContent = `วิดีโอ ${(file.size / 1048576).toFixed(1)} MB • จะอัปโหลดขึ้น Google Drive อัตโนมัติเมื่อเชื่อมต่อ`;
@@ -15011,6 +15025,7 @@ ${viewUrl}`,
       async function importPostDoc(d) {
         const m = d.data() || {}; const uid = myUid(); const cu = me();
         if (!uid || !cu || !m.authorUid || m.authorUid === uid) return false;
+        if (window.YUKO_BANNED && window.YUKO_BANNED[m.authorUid]) return false;
         let u = (state.users || []).find(x => x.cloudUid === m.authorUid);
         if (!u) { try { u = await localUserForUid(m.authorUid, false); } catch (e) { return false; } }
         if (!u) return false;
@@ -15381,7 +15396,7 @@ ${viewUrl}`,
     (function () {
       const C = window.YukoCloud;
       if (!C) return;
-      const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ' };
+      const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ', banned: '🚫 ถูกแบน' };
       const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ'], ['viewReports', 'ดูรายงาน']];
       const BLOCKED_WHEN_SUSPENDED = ['createGroup', 'createPage', 'post', 'comment', 'chat', 'media', 'call', 'live', 'manageUsers', 'deleteOthersPosts', 'viewReports'];
       C.ROLE_LABELS = ROLES;
@@ -15392,7 +15407,7 @@ ${viewUrl}`,
         if (role === 'owner' || role === 'admin') return all;
         const base = { ...all, manageUsers: false, deleteOthersPosts: false, viewReports: false };
         if (role === 'moderator') return { ...base, manageUsers: true, deleteOthersPosts: true, viewReports: true };
-        if (role === 'suspended') { BLOCKED_WHEN_SUSPENDED.forEach(k => { base[k] = false; }); }
+        if (role === 'suspended' || role === 'banned') { BLOCKED_WHEN_SUSPENDED.forEach(k => { base[k] = false; }); }
         return base;
       }
       C.defaultCloudPerms = defaultCloudPerms;
@@ -15494,12 +15509,25 @@ ${viewUrl}`,
         box.classList.toggle('hidden', !(canAdmin || needVerify));
       }
 
+      function showBanLock(info) { // บัญชีถูกแบน: ล็อกหน้าจอ + ปุ่มออกจากระบบ
+        let el = document.getElementById('banLock');
+        if (!info) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('div'); el.id = 'banLock'; el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#020617;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center'; document.body.appendChild(el); }
+        el.innerHTML = `<div style="max-width:420px;color:#e2e8f0"><div style="font-size:56px">🚫</div><div style="font-size:20px;font-weight:800;margin:8px 0">บัญชีของคุณถูกแบน</div><div style="font-size:14px;color:#94a3b8">${info.reason ? 'เหตุผล: ' + escapeHtml(info.reason) : 'ฝ่าฝืนข้อกำหนดการใช้งาน'}</div><div style="font-size:12px;color:#64748b;margin:10px 0 18px">หากเห็นว่าเป็นความเข้าใจผิด โปรดติดต่อทีมงาน</div><button id="banLockOut" style="padding:10px 20px;border-radius:12px;background:#334155;color:#fff;font-weight:700">ออกจากระบบ</button></div>`;
+        el.querySelector('#banLockOut').onclick = () => { try { C.signOut(); } catch (e) {} };
+      }
       function applyMyRole(data) {
+        if (data && data.role === 'suspended' && Number(data.suspendedUntil || 0) > 0) { // ระงับแบบมีกำหนด: หมดอายุแล้ว = กลับเป็นสมาชิก
+          const left = Number(data.suspendedUntil) - Date.now();
+          if (left <= 0) data = null; else { clearTimeout(C.__susTimer); C.__susTimer = setTimeout(() => applyMyRole(C.__lastRoleData || null), Math.min(left + 1500, 2147000000)); }
+        }
+        C.__lastRoleData = data;
+        C.__modInfo = data && ['suspended', 'banned'].includes(data.role) ? { role: data.role, until: Number(data.suspendedUntil || 0), reason: String(data.reason || '') } : null;
         const owner = C.isOwnerAccount();
         const role = owner ? 'owner' : ((data && ROLES[data.role] && data.role !== 'owner') ? data.role : 'member');
         C.myRole = role;
         const perms = { ...defaultCloudPerms(role), ...((!owner && data && data.perms && typeof data.perms === 'object') ? data.perms : {}) };
-        if (role === 'suspended') BLOCKED_WHEN_SUSPENDED.forEach(k => { perms[k] = false; });
+        if (role === 'suspended' || role === 'banned') BLOCKED_WHEN_SUSPENDED.forEach(k => { perms[k] = false; });
         C.myPerms = perms;
         const uid = myUid();
         if (owner && uid && (!data || data.role !== 'owner')) {
@@ -15509,10 +15537,12 @@ ${viewUrl}`,
         const __u = me();
         if (!owner && !isOwnerLocal(__u) && __u && data && Number(data.mustRenameAt || 0) > Number(__u.renamedAt || 0)) setTimeout(openForceRename, 300); // v2.88.3
         if (lastRole && lastRole !== role) {
-          if (role === 'suspended') showToast('บัญชีของคุณถูกระงับชั่วคราว — โพสต์ แชท และไลฟ์ไม่ได้ ติดต่อผู้ดูแลระบบค่ะ', 'warn');
+          if (role === 'suspended' && C.__modInfo) showToast('บัญชีของคุณถูกระงับ' + (C.__modInfo.until ? ' ถึง ' + new Date(C.__modInfo.until).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : ' (ไม่กำหนด)') + (C.__modInfo.reason ? ' — เหตุผล: ' + C.__modInfo.reason : '') + ' • โพสต์ แชท ไลฟ์ไม่ได้', 'warn');
+          else if (role === 'suspended') showToast('บัญชีของคุณถูกระงับชั่วคราว — โพสต์ แชท และไลฟ์ไม่ได้ ติดต่อผู้ดูแลระบบค่ะ', 'warn');
           else showToast(`บทบาทของคุณเปลี่ยนเป็น ${ROLES[role]} แล้วค่ะ`, 'info');
         }
         lastRole = role;
+        showBanLock(role === 'banned' ? C.__modInfo : null);
         updateAdminButtons();
         try { window.dispatchEvent(new CustomEvent('yukocloud:role', { detail: { role, perms } })); } catch (e) {}
       }
@@ -15537,6 +15567,15 @@ ${viewUrl}`,
           const uid = myUid(); if (uid && C.myRole === 'owner' && !m[uid]) { const u = me(); C.db.collection('verified').doc(uid).set({ by: uid, at: Date.now(), label: 'เจ้าของระบบ', name: String((u && (u.displayName || u.username)) || '') }).catch(() => {}); }
           try { window.dispatchEvent(new Event('yukocloud:verified')); } catch (e) {}
           try { renderFeedPosts(); } catch (e) {} try { if (typeof renderRoster === 'function' && !document.getElementById('cloudAdminModal').classList.contains('hidden')) renderRoster(); } catch (e) {}
+        }, () => {});
+      });
+      let banUnsub = null; // v2.110.0 บัญชีที่ถูกแบน: ซ่อนโพสต์/Story ออกจากเครื่องเรา
+      window.addEventListener('yukocloud:linked', () => {
+        if (banUnsub || !C.db) return;
+        banUnsub = C.db.collection('roles').where('role', '==', 'banned').onSnapshot(sn => {
+          const b = {}; sn.forEach(d => { b[d.id] = true; }); window.YUKO_BANNED = b;
+          const ids = new Set((state.users || []).filter(u => u.cloudUid && b[u.cloudUid] && u.cloudUid !== myUid()).map(u => u.id));
+          if (ids.size) { const n0 = (state.feedPosts || []).length + (state.stories || []).length; state.feedPosts = (state.feedPosts || []).filter(p => !ids.has(p.authorId)); state.stories = (state.stories || []).filter(x => !ids.has(x.authorId)); if (n0 !== state.feedPosts.length + state.stories.length) { try { saveState(); renderFeedPosts(); renderStoriesAndNotes(); } catch (e) {} } }
         }, () => {});
       });
       let rankUnsub = null; // v2.108.0 ยศของทีมงาน (เจ้าของ/แอดมิน/ผู้ดูแล) — อ่านเฉพาะบทบาทพิเศษ
@@ -15634,7 +15673,7 @@ ${viewUrl}`,
         if (targetUid === myUid()) return false;
         if (targetRole === 'owner' || newRole === 'owner') return false;
         if (C.myRole === 'owner') return true;
-        if (C.myRole === 'admin') return ['moderator', 'member', 'suspended'].includes(targetRole) && ['moderator', 'member', 'suspended'].includes(newRole);
+        if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned'].includes(newRole);
         if (C.myRole === 'moderator') return ['member', 'suspended'].includes(targetRole) && ['member', 'suspended'].includes(newRole);
         return false;
       }
@@ -15654,7 +15693,7 @@ ${viewUrl}`,
           const p = d.data() || {};
           const r = roles[d.id] || {};
           const role = ROLES[r.role] ? r.role : 'member';
-          roster.push({ uid: d.id, username: p.username || '', displayName: p.displayName || p.username || '(ไม่มีชื่อ)', avatar: p.avatar || '', role, perms: { ...defaultCloudPerms(role), ...(r.perms || {}) }, updatedAt: Number(p.updatedAt || 0), createdAt: Number(p.createdAt || 0), joinedAt: Number(p.joinedAt || 0), lastLoginAt: Number(p.lastLoginAt || 0), mustRenameAt: Number(r.mustRenameAt || 0), renamedAt: Number(p.renamedAt || 0) });
+          roster.push({ uid: d.id, username: p.username || '', displayName: p.displayName || p.username || '(ไม่มีชื่อ)', avatar: p.avatar || '', role, perms: { ...defaultCloudPerms(role), ...(r.perms || {}) }, updatedAt: Number(p.updatedAt || 0), createdAt: Number(p.createdAt || 0), joinedAt: Number(p.joinedAt || 0), lastLoginAt: Number(p.lastLoginAt || 0), mustRenameAt: Number(r.mustRenameAt || 0), renamedAt: Number(p.renamedAt || 0), suspendedUntil: Number(r.suspendedUntil || 0), modReason: String(r.reason || '') });
         });
         const order = { owner: 0, admin: 1, moderator: 2, member: 3, suspended: 4 };
         roster.sort((a, b) => (order[a.role] - order[b.role]) || String(a.displayName).localeCompare(String(b.displayName), 'th'));
@@ -15680,16 +15719,58 @@ ${viewUrl}`,
             ? `<details open class="mt-2"><summary class="text-[12px] text-sky-300 cursor-pointer py-1">✅ สิทธิ์ของสมาชิก (ติ๊กออก = ถอนสิทธิ์)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-200 bg-slate-900/70 rounded-lg px-2 py-2 cursor-pointer select-none"><input type="checkbox" class="peer hidden" data-adm-perm="${escapeHtml(r.uid)}" data-perm-key="${k}" ${r.perms[k] !== false ? 'checked' : ''}><span class="text-base peer-checked:hidden">❌</span><span class="text-base hidden peer-checked:inline">✅</span><span class="flex-1">${lbl}</span></label>`).join('')}</div><button type="button" data-adm-permreset="${escapeHtml(r.uid)}" class="mt-1.5 w-full h-8 rounded-lg bg-slate-900 border border-slate-600 text-[11px] text-slate-300">↩︎ คืนค่าเริ่มต้นของบทบาท ${ROLES[r.role]}</button></details>`
             : `<details class="mt-2"><summary class="text-[12px] text-slate-400 cursor-pointer py-1">สิทธิ์ (อ่านอย่างเดียว)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-300 bg-slate-900/50 rounded-lg px-2 py-2"><span class="text-base">${r.perms[k] !== false ? '✅' : '❌'}</span><span class="flex-1">${lbl}</span></label>`).join('')}</div></details>`;
           const pending = r.mustRenameAt && r.mustRenameAt > r.renamedAt;
+          const susActive = r.role === 'suspended' && (!r.suspendedUntil || r.suspendedUntil > Date.now());
+          const modLine = (r.role === 'banned' || r.role === 'suspended') ? `<div class="mt-2 rounded-lg ${r.role === 'banned' ? 'bg-rose-500/15 border-rose-500/40' : 'bg-amber-500/15 border-amber-500/40'} border px-2.5 py-1.5 text-[11px] text-slate-200">${r.role === 'banned' ? '🚫 ถูกแบนถาวร' : (r.suspendedUntil ? (susActive ? '⛔ ระงับถึง ' + admFmt(r.suspendedUntil) : '⌛ ระงับหมดอายุแล้วเมื่อ ' + admFmt(r.suspendedUntil)) : '⛔ ระงับ (ไม่กำหนดวัน)')}${r.modReason ? '<br>เหตุผล: ' + escapeHtml(r.modReason) : ''}</div>` : '';
+          const modBtn = (r.uid !== mine && r.role !== 'owner' && (canSetRole(r.role, 'suspended', r.uid) || canSetRole(r.role, 'banned', r.uid) || canSetRole(r.role, 'member', r.uid))) ? `<button type="button" data-adm-mod="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[12px] font-semibold">⚖️ ลงโทษ / ระงับ / แบน / ปลดโทษ</button>` : '';
           const isVer = Boolean((window.YUKO_VERIFIED || {})[r.uid]);
           const verifyBtn = (C.myRole === 'owner' && r.uid !== mine) ? `<button type="button" data-adm-verify="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg ${isVer ? 'bg-slate-900 border border-slate-600 text-slate-300' : 'bg-sky-500/20 border border-sky-400/50 text-sky-200'} text-[12px] font-semibold">${isVer ? '✖️ ถอนเครื่องหมายบัญชีทางการ' : '✔️ ให้เครื่องหมายบัญชีทางการ (ยืนยันตัวตนจริง)'}</button>` : '';
           const lookalike = r.role !== 'owner' && !(window.YUKO_VERIFIED || {})[r.uid] && C.isReservedName(r.displayName, r.username);
           const tags = (lookalike ? '<span class="inline-block mt-1 mr-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px]">⚠️ ชื่อคล้ายเจ้าของ</span>' : '') + (pending ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px]">⏳ รอเจ้าของบัญชีเปลี่ยนชื่อ/รูป</span>' : '');
           const renameBtn = (r.uid !== mine && r.role !== 'owner' && (C.myRole === 'owner' || (C.myRole === 'admin' && r.role !== 'admin')))
             ? `<button type="button" data-adm-rename="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[12px] text-amber-200">🔁 ขอให้เปลี่ยนชื่อ / ยูสเซอร์เนม / รูปโปรไฟล์</button>` : '';
-          return `<div class="rounded-xl bg-slate-800/70 border ${lookalike ? 'border-rose-500/60' : 'border-slate-700'} p-3"><div class="flex items-center gap-3"><img src="${escapeHtml(av)}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0"><div class="flex-1 min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(r.displayName)}${verifiedBadgeUid(r.uid)}</div><div class="text-[11px] text-slate-400 truncate">@${escapeHtml(r.username)}</div>${tags}</div>${roleCtl}</div>${admJoinInfo(r)}${permBox}${verifyBtn}${renameBtn}</div>`;
+          return `<div class="rounded-xl bg-slate-800/70 border ${lookalike ? 'border-rose-500/60' : 'border-slate-700'} p-3"><div class="flex items-center gap-3"><img src="${escapeHtml(av)}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0"><div class="flex-1 min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(r.displayName)}${verifiedBadgeUid(r.uid)}</div><div class="text-[11px] text-slate-400 truncate">@${escapeHtml(r.username)}</div>${tags}</div>${roleCtl}</div>${admJoinInfo(r)}${modLine}${permBox}${verifyBtn}${modBtn}${renameBtn}</div>`;
         }).join('');
       }
 
+      // v2.110.0 หน้าลงโทษ
+      function openModDlg(r) {
+        let dlg = document.getElementById('modDlg'); if (dlg) dlg.remove();
+        const canSus = canSetRole(r.role, 'suspended', r.uid), canBan = canSetRole(r.role, 'banned', r.uid), canClear = (r.role === 'suspended' || r.role === 'banned') && canSetRole(r.role, 'member', r.uid);
+        const opts = [];
+        if (canSus) [[1, 'ระงับ 1 วัน'], [3, 'ระงับ 3 วัน'], [7, 'ระงับ 7 วัน'], [14, 'ระงับ 14 วัน'], [30, 'ระงับ 30 วัน'], [-1, 'ระงับ ไม่กำหนดวัน']].forEach(([d, l]) => opts.push([String(d), '⛔ ' + l]));
+        if (canBan) opts.push(['ban', '🚫 แบนถาวร']);
+        if (canClear) opts.push(['clear', '✅ ปลดโทษ (กลับเป็นสมาชิก)']);
+        if (!opts.length) { showToast('คุณไม่มีสิทธิ์ลงโทษบัญชีนี้ค่ะ', 'warn'); return; }
+        dlg = document.createElement('div'); dlg.id = 'modDlg'; dlg.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+        dlg.innerHTML = `<div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3"><div class="text-white font-bold text-sm">⚖️ ลงโทษ: ${escapeHtml(r.displayName)} <span class="text-slate-400 font-normal">@${escapeHtml(r.username)}</span></div>
+          <select id="modAct" class="w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm">${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+          <input id="modReason" maxlength="200" placeholder="เหตุผล (ผู้ถูกลงโทษจะเห็น)" class="w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm outline-none">
+          <div class="text-[11px] text-slate-400">การลงโทษถูกบังคับที่ระบบหลังบ้านจริง และบันทึกชื่อผู้ลงโทษใน Log</div>
+          <div class="flex gap-2"><button id="modCancel" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 text-sm">ยกเลิก</button><button id="modOk" class="flex-1 py-2 rounded-xl bg-rose-500 text-white text-sm font-bold">ยืนยัน</button></div></div>`;
+        document.body.appendChild(dlg);
+        dlg.querySelector('#modCancel').onclick = () => dlg.remove();
+        dlg.querySelector('#modOk').onclick = async () => {
+          const act = dlg.querySelector('#modAct').value; const reason = dlg.querySelector('#modReason').value.trim().slice(0, 200);
+          if (act !== 'clear' && !reason) { showToast('กรุณาใส่เหตุผลด้วยค่ะ', 'warn'); return; }
+          dlg.remove();
+          if (act === 'clear') return saveModeration(r.uid, 'member', 0, reason || 'ปลดโทษ');
+          if (act === 'ban') { if (!window.confirm(`แบน ${r.displayName} ถาวร ใช่ไหมคะ?`)) return; return saveModeration(r.uid, 'banned', 0, reason); }
+          const d = Number(act); saveModeration(r.uid, 'suspended', d > 0 ? Date.now() + d * 86400000 : 0, reason);
+        };
+      }
+      async function saveModeration(uid, role, until, reason) {
+        const r = roster.find(x => x.uid === uid); if (!r) return;
+        const doc = { role, username: r.username, displayName: r.displayName, updatedBy: myUid(), updatedAt: Date.now() };
+        if (role === 'suspended' || role === 'banned') { doc.suspendedUntil = until || 0; doc.reason = reason || ''; doc.punishedAt = Date.now(); }
+        try {
+          await C.db.collection('roles').doc(uid).set(doc);
+          const by = me(); const what = role === 'banned' ? 'แบนถาวร' : role === 'suspended' ? (until ? 'ระงับถึง ' + new Date(until).toLocaleString('th-TH') : 'ระงับไม่กำหนดวัน') : 'ปลดโทษ';
+          await C.db.collection('adminLog').add({ by: myUid(), byName: (by && by.displayName) || '', target: uid, targetName: r.displayName, role, action: 'moderate', detail: what + (reason ? ' — ' + reason : ''), perms: null, ts: Date.now() }).catch(() => {});
+          r.role = role; r.suspendedUntil = doc.suspendedUntil || 0; r.modReason = doc.reason || ''; r.perms = { ...defaultCloudPerms(role) };
+          showToast(`${what}: ${r.displayName}`, 'success');
+        } catch (e) { showToast('ทำรายการไม่สำเร็จ: ไม่มีสิทธิ์ หรือเน็ตหลุดค่ะ', 'warn'); }
+        renderRoster(); loadAdminLog();
+      }
       async function saveRole(uid, role, perms) {
         const r = roster.find(x => x.uid === uid);
         if (!r) return;
@@ -15716,7 +15797,9 @@ ${viewUrl}`,
         try {
           const s = await C.db.collection('adminLog').orderBy('ts', 'desc').limit(50).get();
           const rows = [];
-          s.forEach(d => { const x = d.data(); rows.push(x.action === 'rename'
+          s.forEach(d => { const x = d.data(); rows.push(x.action === 'moderate'
+            ? `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> ⚖️ <b class="text-slate-200">${escapeHtml(x.targetName || '')}</b>: ${escapeHtml(x.detail || '')}</div>`
+            : x.action === 'rename'
             ? `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> ขอให้ <b class="text-slate-200">${escapeHtml(x.targetName || '')}</b> เปลี่ยนชื่อ/รูป</div>`
             : `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> ตั้ง <b class="text-slate-200">${escapeHtml(x.targetName || '')}</b> เป็น ${ROLES[x.role] || escapeHtml(x.role)}${x.perms ? ' (ปรับสิทธิ์)' : ''}</div>`); });
           box.innerHTML = rows.join('') || '<p>ยังไม่มีรายการ</p>';
@@ -15733,6 +15816,8 @@ ${viewUrl}`,
       document.getElementById('btnCloudAdminReload')?.addEventListener('click', () => loadRoster().catch(() => {}));
       document.getElementById('cloudAdminSearch')?.addEventListener('input', renderRoster);
       document.getElementById('cloudAdminList')?.addEventListener('click', async (ev) => {
+        const mb = ev.target && ev.target.closest ? ev.target.closest('[data-adm-mod]') : null;
+        if (mb) { const rm = roster.find(x => x.uid === mb.dataset.admMod); if (rm) openModDlg(rm); return; }
         const vb = ev.target && ev.target.closest ? ev.target.closest('[data-adm-verify]') : null;
         if (vb && C.myRole === 'owner') {
           const r1 = roster.find(x => x.uid === vb.dataset.admVerify); if (!r1) return; const on = Boolean((window.YUKO_VERIFIED || {})[r1.uid]);
@@ -15763,6 +15848,7 @@ ${viewUrl}`,
           const r = roster.find(x => x.uid === t.dataset.admRole);
           if (!r || t.value === r.role) return;
           if (!canSetRole(r.role, t.value, r.uid)) { t.value = r.role; return; }
+          if (['suspended', 'banned'].includes(t.value)) { const keep = r.role; t.value = keep; openModDlg(r); return; }
           if (!window.confirm(`ตั้ง ${r.displayName} เป็น ${ROLES[t.value]} ใช่ไหมคะ?`)) { t.value = r.role; return; }
           saveRole(r.uid, t.value, C.myRole === 'moderator' ? null : defaultCloudPerms(t.value));
         } else if (t.dataset.admPerm) {
@@ -15893,7 +15979,7 @@ ${viewUrl}`,
       });
       document.addEventListener('change', async (e) => {
         if (e.target && e.target.id === 'grFile' && e.target.files[0]) {
-          try { const r = await compressImageToMedia(e.target.files[0], 1024, 0.7); if (r.dataUrl.length > 450000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('grPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); }
+          try { const r = await compressImageToMedia(e.target.files[0], 1024, 0.7); if (r.dataUrl.length > 480000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('grPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); }
         }
       });
     })();
@@ -16008,7 +16094,7 @@ ${viewUrl}`,
       document.addEventListener('change', async (e) => {
         const f = e.target && e.target.files && e.target.files[0]; if (!f) return;
         if (e.target.id === 'pcAvatar') { try { const r = await compressImageToMedia(f, 256, 0.75); newAvatar = r.dataUrl; $('pcAvPrev').src = newAvatar; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); } }
-        else if (e.target.id === 'pgFile') { try { const r = await compressImageToMedia(f, 1024, 0.7); if (r.dataUrl.length > 450000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('pgPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); } }
+        else if (e.target.id === 'pgFile') { try { const r = await compressImageToMedia(f, 1024, 0.7); if (r.dataUrl.length > 480000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('pgPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); } }
       });
     })();
 

@@ -241,8 +241,20 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ลบโพสต์ Rules: แอดมินลบโพสต์ของคนอื่นได้', await tryD(`await YukoCloud.db.collection('posts').doc(arg).delete();`, delId) === 'ok');
   await O.waitForTimeout(800);
   await setRole(uidC, 'suspended');
+  await O.waitForSelector('#modDlg', { timeout: 5000 });
+  await O.evaluate(() => { document.getElementById('modAct').value = '-1'; document.getElementById('modReason').value = 'ทดสอบระงับ'; document.getElementById('modOk').click(); });
   ok('ระงับ C → C โพสต์ไม่ได้', await Cdev.waitForFunction(() => YukoCloud.myRole === 'suspended' && !yukoCan('post'), null, { timeout: 10000 }).then(() => true).catch(() => false));
   ok('C ที่ถูกระงับกดโพสต์แล้วโพสต์ไม่ขึ้น', await Cdev.evaluate(async () => { switchTab && switchTab('feed'); const n = (state.feedPosts || []).length; const i = document.getElementById('feedComposerInput'); if (i) i.value = 'ทดสอบโพสต์ตอนถูกระงับ'; document.getElementById('btnPublishFeedPost')?.click(); await new Promise(r => setTimeout(r, 400)); return (state.feedPosts || []).length === n; }));
+  // v2.110.0 ระงับ/แบน บังคับที่ Rules
+  const POSTSRC = `const u=YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u+'_mod'+Date.now()).set({authorUid:u,ts:Date.now(),day:'2026-01-01',privacy:'public',viewers:[],text:'ทดสอบ'});`;
+  ok('ระงับ Rules: C ที่ถูกระงับ (ไม่กำหนดวัน) เขียนโพสต์ลง Cloud ไม่ได้', await Cdev.evaluate(async (src) => { try { await (new Function('return (async()=>{' + src + '})()'))(); return false; } catch (e) { return true; } }, POSTSRC));
+  await O.evaluate(async (uid) => { await YukoCloud.db.collection('roles').doc(uid).set({ role: 'suspended', suspendedUntil: Date.now() - 60000, reason: 'ทดสอบหมดอายุ', updatedBy: YukoCloud.user.uid, updatedAt: Date.now() }); }, uidC);
+  ok('ระงับ Rules: ระงับที่หมดอายุแล้ว C เขียนโพสต์ได้อีก', await Cdev.evaluate(async (src) => { try { await (new Function('return (async()=>{' + src + '})()'))(); return true; } catch (e) { return false; } }, POSTSRC));
+  await O.evaluate(async (uid) => { await YukoCloud.db.collection('roles').doc(uid).set({ role: 'banned', suspendedUntil: 0, reason: 'ทดสอบแบน', updatedBy: YukoCloud.user.uid, updatedAt: Date.now() }); }, uidC);
+  ok('แบน Rules: C ที่ถูกแบนเขียนโพสต์ไม่ได้', await Cdev.evaluate(async (src) => { await new Promise(r => setTimeout(r, 1500)); try { await (new Function('return (async()=>{' + src + '})()'))(); return false; } catch (e) { return true; } }, POSTSRC));
+  ok('แบน: C เห็นหน้าล็อกบัญชีถูกแบน', await Cdev.waitForFunction(() => !!document.getElementById('banLock'), null, { timeout: 8000 }).then(() => true).catch(() => false));
+  await O.evaluate(async (uid) => { await YukoCloud.db.collection('roles').doc(uid).set({ role: 'member', updatedBy: YukoCloud.user.uid, updatedAt: Date.now() }); }, uidC);
+  ok('ปลดโทษ: ล็อกหายและ C กลับมาโพสต์ได้', await Cdev.waitForFunction(() => !document.getElementById('banLock'), null, { timeout: 8000 }).then(() => true).catch(() => false));
   const tryP = (p, src, arg) => p.evaluate(async ([src, arg]) => { try { await (new Function('arg', 'return (async()=>{' + src + '})()'))(arg); return 'ok'; } catch (e) { return 'denied'; } }, [src, arg]);
   const W = `await YukoCloud.db.collection('roles').doc(arg[0]).set({ role: arg[1], updatedBy: YukoCloud.user.uid, updatedAt: Date.now() });`;
   ok('Security Rules: สมาชิกตั้งตัวเองเป็นแอดมินไม่ได้', await tryP(P1, W, [await P1.evaluate(() => YukoCloud.user.uid), 'admin']) === 'denied');
