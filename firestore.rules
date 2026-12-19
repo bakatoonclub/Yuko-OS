@@ -164,6 +164,16 @@ service cloud.firestore {
       allow create, update: if ownerAcct() && inc().by == request.auth.uid;
       allow delete: if ownerAcct();
     }
+    // v2.109.0 ข้อเสนอ/แจ้งบั๊ก: ผู้ใช้ส่งได้ (อ่านได้เฉพาะของตัวเอง) / เจ้าของระบบและแอดมินอ่านและเปลี่ยนสถานะได้
+    match /feedback/{fid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || myRole() in ['owner', 'admin']);
+      allow create: if signedIn() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other']
+        && inc().text is string && inc().text.size() >= 5 && inc().text.size() <= 1500 && inc().status == 'new';
+      allow update: if signedIn() && myRole() in ['owner', 'admin']
+        && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy', 'reviewedAt'])
+        && inc().status in ['new', 'reviewing', 'planned', 'done', 'rejected'];
+      allow delete: if ownerAcct();
+    }
     // v2.93.0 โทร/วิดีโอคอล (สัญญาณ WebRTC): เฉพาะสองคน และต้องเป็นเพื่อนที่ยอมรับแล้ว
     match /calls/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.users;

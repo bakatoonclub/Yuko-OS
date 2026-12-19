@@ -161,6 +161,11 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ความปลอดภัย Rules: สมาชิกทั่วไปอ่านที่มาการสมัครของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('signups').get();`) === 'denied');
   ok('บัญชีทางการ Rules: สมาชิกทั่วไปให้เครื่องหมายตัวเอง/คนอื่นไม่ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('verified').doc(u).set({by:u,at:1,label:'x'});`) === 'denied');
   ok('บัญชีทางการ Rules: สมาชิกทั่วไปอ่านรายชื่อได้', await tryD(`await YukoCloud.db.collection('verified').get();`) === 'ok');
+  const fbId = await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('feedback').doc('t1').set({uid:u,type:'bug',text:'ทดสอบแจ้งบั๊ก',ver:'x',device:'x',at:1,status:'new',note:''});`);
+  ok('ข้อเสนอ: สมาชิกส่งข้อเสนอ/บั๊กได้', fbId === 'ok');
+  ok('ข้อเสนอ Rules: สมาชิกทั่วไปอ่านข้อเสนอของคนอื่นทั้งหมดไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').get();`) === 'denied');
+  ok('ข้อเสนอ Rules: สมาชิกเปลี่ยนสถานะเองไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').doc('t1').update({status:'done'});`) === 'denied');
+  ok('ข้อเสนอ Rules: ส่งในนามคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').doc('t2').set({uid:'someoneelse',type:'bug',text:'ทดสอบปลอม',at:1,status:'new'});`) === 'denied');
   // v2.102.0 เพจ
   const pgid = await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('pages').doc(); await r.set({ name: 'เพจทดสอบ', desc: 'x', avatar: '', ownerUid: u, adminUids: [u], followerUids: [], sai: ['music'], createdAt: Date.now() }); await r.collection('posts').doc(u + '_1').set({ authorUid: u, ts: 1, text: 'โพสต์เพจ' }); return r.id; });
   ok('เพจ: A สร้างเพจและโพสต์ในนามเพจได้', !!pgid);
