@@ -680,6 +680,17 @@
             <input id="pfQuickPostInput" type="text" placeholder="คุณกำลังคิดอะไรอยู่... โพสต์ลงไทม์ไลน์" class="flex-1 min-w-0 bg-slate-900/80 border border-slate-700/80 rounded-full px-3.5 py-2 text-xs text-white outline-none focus:border-sky-400" />
             <button type="button" id="btnPfQuickPost" class="px-3.5 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">โพสต์</button>
           </div>
+          <div id="pfPostTools" class="glass rounded-2xl p-2.5 border border-slate-800/90 -mt-1.5 space-y-2">
+            <div id="pfAttachChip" class="hidden text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span id="pfAttachTxt" class="flex-1 truncate"></span><button type="button" id="pfAttachClear" class="text-slate-300">ล้าง</button></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-pf-tool="media" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-emerald-300 text-[11px] font-semibold">🖼️ รูป/วิดีโอ</button>
+              <button type="button" data-pf-tool="live" class="h-9 px-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-semibold">🔴 ไลฟ์สด</button>
+              <button type="button" data-pf-tool="checkin" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-amber-200 text-[11px] font-semibold">📍 เช็กอิน</button>
+              <button type="button" data-pf-tool="tag" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-violet-200 text-[11px] font-semibold">🏷️ แท็กเพื่อน</button>
+              <button type="button" data-pf-tool="story" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-pink-200 text-[11px] font-semibold">✨ Story</button>
+              <select id="pfPostPrivacy" class="h-9 px-2.5 rounded-xl bg-slate-800 border border-slate-600/70 text-emerald-200 text-[11px] font-semibold outline-none"><option value="public">🌍 สาธารณะ</option><option value="friends">👥 เฉพาะเพื่อน</option><option value="onlyme">🔒 เฉพาะฉัน</option></select>
+            </div>
+          </div>
           <div id="pfTimelinePosts" class="space-y-2.5"></div>
         </div>
 
@@ -3297,9 +3308,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.100.2';
+    const APP_VERSION = '2.101.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.101.0', date: '2026-12-20', items: ['หน้าโปรไฟล์ตัวเอง: โพสต์ได้ครบ — ข้อความ รูป/วิดีโอ/อัลบั้ม ไลฟ์สด เช็กอินสถานที่ แท็กเพื่อน เลือกสาธารณะ/เพื่อน/เฉพาะฉัน และสร้าง Story ได้จากหน้าเดียว'] },
       { v: '2.100.2', date: '2026-12-20', items: ['แผงแอดมิน: สิทธิ์ของสมาชิกแต่ละคนแสดงเป็นช่องติ๊กกางไว้เลย (ติ๊กอยู่ = มีสิทธิ์) แอดมิน/เจ้าของติ๊กออกเพื่อถอนสิทธิ์ได้ทันที • ผู้ที่แก้ไม่ได้จะเห็นเป็นช่องติ๊กแบบอ่านอย่างเดียว'] },
       { v: '2.100.1', date: '2026-12-20', items: ['แผงแอดมิน: แสดงวันเวลาเข้าเป็นสมาชิกแบบละเอียด (วันที่ เวลา วินาที + นานมาแล้วกี่วัน) และเข้าใช้งานล่าสุด/ซิงก์ล่าสุดของแต่ละคน • ผู้ใช้เก่าที่ยังไม่มีข้อมูลจะเติมให้เองเมื่อเปิดแอปครั้งถัดไป'] },
       { v: '2.100.0', date: '2026-12-20', items: ['กลุ่มคอมมูนิตี้บน Cloud: สร้างกลุ่ม (เปิดเสรี/ต้องขออนุมัติ) เลือกสาย โพสต์ข้อความ+รูป ในกลุ่ม', 'จัดการกลุ่ม: อนุมัติ/ปฏิเสธคำขอเข้ากลุ่ม ลบสมาชิก ตั้ง/ถอดแอดมินกลุ่ม ลบโพสต์ ลบกลุ่ม (เจ้าของกลุ่ม)', 'ต้องอัปเดต Firestore Rules (ส่วน groups) ใน Firebase Console'] },
@@ -10382,10 +10394,42 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
         renderFeedPosts();
       });
     });
+    (function initPfTools() { // v2.101.0 เครื่องมือโพสต์ในโปรไฟล์ตัวเอง ใช้ตัวประกอบโพสต์ของฟีดตัวเดียวกัน
+      const $ = (id) => document.getElementById(id);
+      const chip = () => {
+        const pv = $('feedMediaPreview'); const on = pv && !pv.classList.contains('hidden');
+        const meta = ($('feedMediaMeta') || {}).textContent || '';
+        const c = $('pfAttachChip'); if (!c) return; c.classList.toggle('hidden', !on); if (on) $('pfAttachTxt').textContent = '📎 แนบแล้ว: ' + (meta || 'รูป/วิดีโอ');
+      };
+      if ($('feedMediaPreview')) new MutationObserver(chip).observe($('feedMediaPreview'), { attributes: true, childList: true, subtree: true });
+      $('pfAttachClear')?.addEventListener('click', () => { $('btnClearFeedMedia')?.click(); chip(); });
+      $('pfPostTools')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pf-tool]'); if (!b) return; const k = b.dataset.pfTool;
+        if (k === 'media') $('feedMediaInput')?.click();
+        else if (k === 'live') { try { $('btnOpenLiveStream')?.click(); } catch (er) {} }
+        else if (k === 'checkin') { $('btnFeedCheckin')?.click(); }
+        else if (k === 'tag') { $('btnFeedTagFriend')?.click(); }
+        else if (k === 'story') { if (typeof openStoryEditor === 'function') openStoryEditor(); }
+      });
+    })();
     document.getElementById('btnPfQuickPost')?.addEventListener('click', () => {
       const inp = document.getElementById('pfQuickPostInput');
       const txt = (inp?.value || '').trim();
-      if (!txt) return;
+      const priv = document.getElementById('pfPostPrivacy')?.value || 'public';
+      const fci = document.getElementById('feedComposerInput');
+      const fpr = document.getElementById('feedComposerPrivacy');
+      const hasExtra = Boolean(document.getElementById('feedMediaPreview') && !document.getElementById('feedMediaPreview').classList.contains('hidden'))
+        || Boolean(document.getElementById('feedCheckinBtnLabel') && !/เช็กอิน$/.test(document.getElementById('feedCheckinBtnLabel').textContent.trim()))
+        || Boolean(document.getElementById('feedTagBtnLabel') && !/แท็กเพื่อน$/.test(document.getElementById('feedTagBtnLabel').textContent.trim()));
+      if (hasExtra || (fci && (fci.value || '').trim() && !txt)) { // มีรูป/วิดีโอ/เช็กอิน/แท็ก → ใช้ท่อโพสต์ของฟีด
+        if (fci && txt) fci.value = txt;
+        if (fpr) fpr.value = priv;
+        document.getElementById('btnPublishFeedPost')?.click();
+        if (inp) inp.value = '';
+        setTimeout(() => { try { renderProfileTimeline(); } catch (e) {} }, 600);
+        return;
+      }
+      if (!txt) { showToast('พิมพ์ข้อความ หรือเลือกรูป/วิดีโอก่อนโพสต์นะคะ', 'warn'); return; }
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       ensureFeedPosts();
       state.feedPosts.unshift({
@@ -10396,6 +10440,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
         authorHandle: cu ? cu.username : 'guest',
         authorEmail: cu ? (cu.email || '') : '',
         tag: 'ทั่วไป',
+        privacy: priv,
         text: txt,
         ts: Date.now(),
         reactions: {},
