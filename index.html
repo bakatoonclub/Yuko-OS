@@ -3192,9 +3192,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.90.8';
+    const APP_VERSION = '2.91.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.91.0', date: '2026-12-20', items: ['แชตส่วนตัวกับเพื่อนส่งข้ามเครื่องได้แล้ว (เก็บผ่าน Cloud) ข้อความเข้าใหม่เด้งแจ้งเตือน มีเสียงและสั่น ตัวเลขแดงที่เมนูแชต ข้อความที่มาตอนปิดแอปจะแจ้งตอนเปิดแอป', 'ต้องอัปเดตกฎ Firestore (firestore.rules) อีกครั้งเพื่อเปิดใช้แชต'] },
       { v: '2.90.8', date: '2026-12-20', items: ['แก้ค้นหาเพื่อนไม่เจอ: ค้นได้ทั้งชื่อ นามสกุล และ @username แม้บัญชีเก่า (เดิมบัญชีที่ยังไม่เคยซิงก์ใหม่จะหาด้วยชื่อไม่เจอ) และบัญชีของคุณจะถูกอัปเดตให้ค้นเจออัตโนมัติ', 'แก้เปิดโปรไฟล์เพื่อนแล้วข้อมูลไม่ขึ้น: ดึงรูป ปก ชื่อ และไบโอล่าสุดจาก Cloud ทุกครั้งที่เปิด'] },
       { v: '2.90.7', date: '2026-12-20', items: ['แก้การแจ้งเตือนสลับบัญชีบนเครื่องเดียวกัน: แจ้งเตือนแยกเก็บตามบัญชีแล้ว (เดิมรวมกันทั้งเครื่อง) และคนที่ถูกเพิ่มเพื่อนจะเห็นในบัญชีของเขาเท่านั้น ข้อมูลเก่าถูกย้ายให้อัตโนมัติ'] },
       { v: '2.90.6', date: '2026-12-20', items: ['แก้การเพิ่มเพื่อนไม่ซิงก์ข้ามเครื่อง: กดยอมรับ/เพิ่มเพื่อนจะเขียนไปยัง Cloud ทันที (เดิมต้องอ่านข้อมูลก่อนซึ่งบางครั้งล้มเหลวเงียบๆ ทำให้อีกฝั่งยังเห็นว่าค้างอยู่)'] },
@@ -10426,7 +10427,7 @@ ${viewUrl}`,
         const up = await uploadMediaToGoogleDrive(pendingDmMedia.blob, pendingDmMedia.name, pendingDmMedia.mime, 'chats');
         if (up && up.id) driveFileId = up.id;
       }
-      state.directChats[key].push({
+      const __dmMsg = {
         from: cu.id,
         to: activeDmPeerId,
         text: txt,
@@ -10434,7 +10435,9 @@ ${viewUrl}`,
         image: pendingDmMedia ? pendingDmMedia.dataUrl : undefined,
         driveFileId: driveFileId || undefined,
         ts: Date.now()
-      });
+      };
+      try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(activeDmPeerId, __dmMsg); } catch (e) {} // v2.91 ส่งขึ้น Cloud (ใส่ cid ให้)
+      state.directChats[key].push(__dmMsg);
       if (inp && !stickerStr) inp.value = '';
       pendingDmMedia = null;
       document.getElementById('dmImgPreview')?.classList.add('hidden');
@@ -13945,6 +13948,7 @@ ${viewUrl}`,
         }
         try { localStorage.setItem(seenKey, String(Date.now())); } catch (e) {}
         if (changed) rerender();
+        try { C.dmSyncFriends(); } catch (e) {} // v2.91
         C.friendSyncAt = Date.now();
       }
 
@@ -13970,6 +13974,79 @@ ${viewUrl}`,
       C.stopFriendSync = function () {
         if (unsub) { try { unsub(); } catch (e) {} }
         unsub = null; listenUid = ''; firstSnap = true;
+        Object.keys(dmSubs).forEach(k => { try { dmSubs[k](); } catch (e) {} delete dmSubs[k]; });
+      };
+
+      // ===== v2.91 แชตส่วนตัวข้ามเครื่อง: chats/{uidเล็ก_uidใหญ่}/messages/{id} =====
+      const dmSubs = {};
+      function dmSeenGet(uid, pid) { try { return Number((JSON.parse(localStorage.getItem('yuko_dm_seen_' + uid) || '{}'))[pid] || 0); } catch (e) { return 0; } }
+      function dmSeenSet(uid, pid, ts) { try { const o = JSON.parse(localStorage.getItem('yuko_dm_seen_' + uid) || '{}'); if (ts > (o[pid] || 0)) { o[pid] = ts; localStorage.setItem('yuko_dm_seen_' + uid, JSON.stringify(o)); } } catch (e) {} }
+      C.dmSend = function (peerLocalId, msg) {
+        const uid = myUid(); const peer = (state.users || []).find(x => x.id === peerLocalId);
+        if (!uid || !peer || !peer.cloudUid || !C.db) return false;
+        const pid = pairId(uid, peer.cloudUid);
+        const ref = C.db.collection('chats').doc(pid).collection('messages').doc();
+        msg.cid = ref.id;
+        const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
+        if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
+        if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
+        ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
+        return true;
+      };
+      function dmListen(uid, other) {
+        const pid = pairId(uid, other.cloudUid);
+        if (dmSubs[pid]) return;
+        dmSeenGet(uid, pid) || dmSeenSet(uid, pid, Date.now() - 1000); // ครั้งแรกบนเครื่องนี้: ไม่แจ้งเตือนของเก่า
+        let first = true;
+        dmSubs[pid] = C.db.collection('chats').doc(pid).collection('messages').orderBy('ts', 'desc').limit(60).onSnapshot(snap => {
+          const cu = me(); if (!cu || cu.cloudUid !== uid) return;
+          const peer = (state.users || []).find(x => x.cloudUid === other.cloudUid) || other;
+          const key = dmRoomKey(cu.id, peer.id);
+          if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
+          const arr = state.directChats[key] = Array.isArray(state.directChats[key]) ? state.directChats[key] : [];
+          const seen = dmSeenGet(uid, pid);
+          let added = 0, newIn = [], maxTs = seen;
+          const docs = []; snap.forEach(d => docs.push(d)); docs.reverse();
+          for (const d of docs) {
+            const m = d.data() || {};
+            if (arr.some(x => x.cid === d.id)) continue;
+            const mine = m.from === uid;
+            if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
+              const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
+            }
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, ts: m.ts || Date.now(), cid: d.id });
+            added++;
+            if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
+            maxTs = Math.max(maxTs, Number(m.ts || 0));
+          }
+          if (!added) { first = false; return; }
+          arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          if (arr.length > 500) arr.splice(0, arr.length - 500);
+          dmSeenSet(uid, pid, maxTs);
+          if (newIn.length) {
+            const last = newIn[newIn.length - 1];
+            const open = (typeof activeDmPeerId !== 'undefined' && activeDmPeerId === peer.id && document.getElementById('privateChatModal') && !document.getElementById('privateChatModal').classList.contains('hidden') && !document.hidden);
+            if (open) { try { if (typeof playNotifBeep === 'function') playNotifBeep(); } catch (e) {} }
+            else {
+              if (!state.dmUnread || typeof state.dmUnread !== 'object') state.dmUnread = {};
+              state.dmUnread[peer.id] = (Number(state.dmUnread[peer.id]) || 0) + newIn.length;
+              const nm = peer.displayName || peer.username;
+              const txt = last.sticker ? last.sticker : (last.text || (last.image ? '📷 ส่งรูปภาพ' : 'ข้อความใหม่'));
+              if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'chat', toUserId: cu.id, fromId: peer.id, fromName: nm, fromAvatar: peer.avatar || '', title: newIn.length > 1 ? `${nm} ส่งข้อความ ${newIn.length} ข้อความ` : `${nm}`, body: txt, playSound: true });
+            }
+          }
+          try { saveState(); } catch (e) {}
+          ['updateDmUnreadBadge', 'renderPrivateChat', 'renderFriendsChatTab'].forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} });
+          first = false;
+        }, fsErr);
+      }
+      C.dmSyncFriends = function () { // เรียกหลังซิงก์เพื่อน: ฟังแชตของทุกคนที่เป็นเพื่อนกันแล้ว
+        const uid = myUid(); const cu = me(); if (!uid || !cu) return;
+        const friendUids = [];
+        (state.users || []).forEach(u => { if (u.cloudUid && Array.isArray(cu.friends) && cu.friends.includes(u.id)) friendUids.push(u); });
+        const want = new Set(friendUids.map(u => pairId(uid, u.cloudUid)));
+        Object.keys(dmSubs).forEach(k => { if (!want.has(k)) { try { dmSubs[k](); } catch (e) {} delete dmSubs[k]; } });
+        friendUids.forEach(u => dmListen(uid, u));
       };
       window.addEventListener('yukocloud:linked', () => { C.startFriendSync(); });
       window.addEventListener('yukocloud:auth', () => { if (C.user) C.startFriendSync(); else C.stopFriendSync(); });

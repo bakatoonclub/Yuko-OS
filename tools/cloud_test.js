@@ -108,6 +108,14 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   await register(D, 'ดี', 'dee01', 'd@example.com');
   await waitLinked(D);
   const tryD = (fn, arg) => D.evaluate(async ([src, arg]) => { try { await (new Function('arg', 'return (async()=>{' + src + '})()'))(arg); return 'ok'; } catch (e) { return 'denied'; } }, [fn, arg]);
+  // v2.91 แชตข้ามเครื่อง: A พิมพ์ → C ได้ข้อความ + แจ้งเตือน + ตัวเลขแดง; C ตอบกลับ → A ได้
+  await Cdev.waitForTimeout(1500);
+  await A.evaluate(async (c) => { const t = state.users.find(x => x.cloudUid === c); openPrivateChat(t.id); document.getElementById('dmChatInput').value = 'สวัสดีจากA'; await sendPrivateMessage(); }, uidC);
+  ok('แชต: ข้อความจาก A ไปถึง C ข้ามเครื่อง', await Cdev.waitForFunction(() => Object.values(state.directChats || {}).some(a => a.some(m => m.text === 'สวัสดีจากA')), null, { timeout: 12000 }).then(() => true).catch(() => false));
+  ok('แชต: C ได้แจ้งเตือน + ตัวเลขข้อความใหม่', await Cdev.evaluate(() => (myNotifArr().some(n => n.type === 'chat' && /สวัสดีจากA/.test(n.body))) && Object.values(state.dmUnread || {}).some(n => n > 0)));
+  await Cdev.evaluate(async (a) => { const t = state.users.find(x => x.cloudUid === a); openPrivateChat(t.id); document.getElementById('dmChatInput').value = 'ตอบกลับจากC'; await sendPrivateMessage(); }, uidA);
+  ok('แชต: ข้อความตอบกลับจาก C ไปถึง A และไม่เด้งซ้ำที่ผู้ส่ง', await A.waitForFunction(() => Object.values(state.directChats || {}).some(a => a.some(m => m.text === 'ตอบกลับจากC')), null, { timeout: 12000 }).then(() => true).catch(() => false) && await Cdev.evaluate(() => !myNotifArr().some(n => n.type === 'chat' && /ตอบกลับจากC/.test(n.body))));
+  ok('Security Rules: ไม่ใช่เพื่อน ส่งข้อความหากันไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; const pid=[me,t].sort().join('_'); await YukoCloud.db.collection('chats').doc(pid).collection('messages').add({users:[me,t].sort(),from:me,to:t,text:'x',ts:1});`, uidA) === 'denied');
   ok('Security Rules: ปลอมเป็นเพื่อน (accepted) โดยไม่มีรหัส QR ไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('friendships').doc([me,t].sort().join('_')).set({users:[me,t],from:me,to:t,status:'accepted',qr:'0123456789abcdef0123',createdAt:1,updatedAt:1});`, uidA) === 'denied');
   ok('Security Rules: อ่านความสัมพันธ์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('friendships').doc([arg[0],arg[1]].sort().join('_')).get();`, [uidA, uidC]) === 'denied');
   ok('Security Rules: ส่งคำขอในนามคนอื่นไม่ได้', await tryD(`const t=arg[0], f=arg[1]; await YukoCloud.db.collection('friendships').doc([f,t].sort().join('_')).set({users:[f,t],from:f,to:t,status:'pending',createdAt:1,updatedAt:1});`, [uidA, uidC]) === 'denied');
