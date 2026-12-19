@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.84.1** (2026-12-19) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.85.0** (2026-12-19) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -27,6 +27,8 @@
 | ข้อมูลส่วนตัวเจ้าของยังอยู่ในซอร์ส (`DEFAULT_MEMORIES`) ใครเปิด view-source ก็เห็น | ซ่อนได้แค่ UI จนกว่าจะย้ายขึ้น backend |
 
 ## ⏳ ค้าง (แก้ในเครื่องได้ รอพี่แบงค์สั่ง)
+- **ถัดไป 2.86**: เพื่อน + QR สองฝั่งผ่าน Cloud (ดู docs/PLAN_BACKEND.md) • Google popup ยังไม่ได้ทดสอบบน iPhone จริง
+- ทุกครั้งที่แก้ `firestore.rules` ต้องให้พี่แบงค์คัดลอกไปวางที่ Firestore → Rules → Publish (ผมไม่มีสิทธิ์ deploy)
 - ID ที่อ้างแต่ไม่มีใน HTML (เป็น `?.` fallback ไม่พัง): `bgNotifToggle`, `btnAccSecLogout`, `btnProfileGoAdmin`, `btnProfileLogout`, `btnRegisterPasskey`, `secPasskeyStatus`, `sidebarDriveBtn` (lint แสดงเป็น known)
 - ไลฟ์สด: ยังไม่ได้ทดสอบบน iPhone จริง (vdo.ninja ใน iframe ต้องอนุญาตกล้อง — ทดสอบตอนทำแอป iOS)
 - Story video / วิดีโอฟีด: เก็บลง IndexedDB แทน `blob:` (หรือรอ backend Storage)
@@ -39,6 +41,7 @@
 ## บันทึกการเปลี่ยนแปลงของไฟล์นี้
 | เวอร์ชัน | สิ่งที่ทำ | ตรวจแล้ว |
 |---|---|---|
+| 2.85.0 | บัญชีเดียวกันทุกเครื่อง: `YukoCloud.afterLocalLogin` (สมัคร/ล็อกอิน→สร้าง/ผูกบัญชี Cloud), `signInAndAdopt` (เครื่องใหม่ล็อกอินด้วยอีเมล), `reconcile` (โปรไฟล์ + workspace, merge ครั้งแรกต่อเครื่อง), Google ผ่าน Firebase popup (fallback วิธีเดิม), `saveState`→`scheduleSync` 4 วิ, logout→signOut, ปิดช่องโหว่ pwHash ว่าง • **ต้องวาง `firestore.rules` ใน Console เอง** | smoke 16/16, cloud 14/14 |
 | 2.84.1 | ใส่ `FIREBASE_CONFIG` จริง (yuko-os-601b1) — ตรวจ apiKey กับ Google แล้ว ถูกต้อง • Firestore/Auth ยังไม่เปิดใน Console | smoke 16/16, เชื่อมโปรเจกต์จริงได้ |
 | 2.84.0 | ฐาน Cloud: `YukoCloud` (Firebase compat 11.10.0 โหลดเมื่อมี config), CSP, `firestore.rules`, `tools/cloud_test.js` — config ใส่ใน 2.84.1 | smoke 16/16, cloud 7/7 |
 | 2.83.0 | ขั้นที่ 0 (ไฟล์ความรู้ + lint + smoke test) และขั้นที่ 1 (แก้บั๊กในเครื่อง 6 จุด) | lint exit 0, smoke 16/16 |
