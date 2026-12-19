@@ -19,11 +19,11 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   const srv = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.end(html); });
   await new Promise(r => srv.listen(0, r));
   const base = `http://localhost:${srv.address().port}/index.html`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const errors = [];
 
   async function device(name) {
-    const ctx = await browser.newContext();
+    const ctx = await browser.newContext({ permissions: ['camera', 'microphone'] });
     await ctx.addInitScript(() => {
       localStorage.setItem('yuko_firebase_config_override_v1', JSON.stringify({ apiKey: 'demo-key', authDomain: 'demo-yuko.firebaseapp.com', projectId: 'demo-yuko', appId: '1:1:web:demo' }));
       localStorage.setItem('yuko_firebase_emulator_v1', '127.0.0.1');
@@ -120,6 +120,19 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('โพสต์: เพื่อน (C) เห็นโพสต์สาธารณะและเฉพาะเพื่อนของ A ใน feed ข้ามเครื่อง', await Cdev.waitForFunction(() => state.feedPosts.some(p => p.text === 'โพสต์สาธารณะของA') && state.feedPosts.some(p => p.text === 'โพสต์เพื่อนของA'), null, { timeout: 15000 }).then(() => true).catch(() => false));
   const dv = await D.evaluate(async (a) => { const n = await YukoCloud.loadUserPosts(a); const t = state.feedPosts.filter(p => p.cloud); return { pub: t.some(p => p.text === 'โพสต์สาธารณะของA'), fr: t.some(p => p.text === 'โพสต์เพื่อนของA') }; }, uidA);
   ok('โพสต์: คนที่ไม่ใช่เพื่อนเปิดโปรไฟล์เห็นเฉพาะสาธารณะ', dv.pub && !dv.fr, JSON.stringify(dv));
+  // v2.93.0 โทร: A วิดีโอคอลหา C → C เห็นสายเข้า → รับ → ต่อกันได้ → วางสาย
+  await A.evaluate(async (c) => { const t = state.users.find(x => x.cloudUid === c); window.__callP = YukoCloud.callStart(t.id, 'video'); await window.__callP; }, uidC);
+  ok('โทร: C เห็นสายเข้า (หน้าจอรับสาย)', await Cdev.waitForFunction(() => { const o = document.getElementById('callOverlay'); return o && !o.classList.contains('hidden') && !document.getElementById('callBtnAccept').classList.contains('hidden'); }, null, { timeout: 15000 }).then(() => true).catch(() => false));
+  await Cdev.evaluate(() => document.getElementById('callBtnAccept').click());
+  ok('โทร: รับสายแล้วทั้งสองฝั่งเชื่อมต่อกัน (WebRTC connected)', await Promise.all([A, Cdev].map(pg => pg.waitForFunction(() => { const v = document.getElementById('callRemoteVideo'); return v && v.srcObject && v.srcObject.getTracks().length > 0 && /^\d\d:\d\d$/.test(document.getElementById('callStatus').textContent); }, null, { timeout: 25000 }).then(() => true).catch(() => false))).then(r => r.every(Boolean)));
+  await A.evaluate(() => document.getElementById('callBtnEnd').click());
+  ok('โทร: ผู้โทรวางสาย → อีกฝั่งปิดหน้าจอสายอัตโนมัติ', await Cdev.waitForFunction(() => document.getElementById('callOverlay').classList.contains('hidden'), null, { timeout: 12000 }).then(() => true).catch(() => false));
+  // โทรแล้วปฏิเสธ
+  await A.evaluate(async (c) => { const t = state.users.find(x => x.cloudUid === c); await YukoCloud.callStart(t.id, 'voice'); }, uidC);
+  await Cdev.waitForFunction(() => !document.getElementById('callBtnDecline').classList.contains('hidden'), null, { timeout: 15000 }).catch(() => {});
+  await Cdev.evaluate(() => document.getElementById('callBtnDecline').click());
+  ok('โทร: C ปฏิเสธสาย → ผู้โทรหน้าจอสายปิด', await A.waitForFunction(() => document.getElementById('callOverlay').classList.contains('hidden'), null, { timeout: 12000 }).then(() => true).catch(() => false));
+  ok('Security Rules: ไม่ใช่เพื่อน โทรหากันไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('calls').add({users:[me,t].sort(),caller:me,callee:t,type:'voice',status:'ringing',ts:Date.now()});`, uidA) === 'denied');
   ok('Security Rules: ไม่ใช่เพื่อน ส่งข้อความหากันไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; const pid=[me,t].sort().join('_'); await YukoCloud.db.collection('chats').doc(pid).collection('messages').add({users:[me,t].sort(),from:me,to:t,text:'x',ts:1});`, uidA) === 'denied');
   ok('Security Rules: ปลอมเป็นเพื่อน (accepted) โดยไม่มีรหัส QR ไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('friendships').doc([me,t].sort().join('_')).set({users:[me,t],from:me,to:t,status:'accepted',qr:'0123456789abcdef0123',createdAt:1,updatedAt:1});`, uidA) === 'denied');
   ok('Security Rules: อ่านความสัมพันธ์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('friendships').doc([arg[0],arg[1]].sort().join('_')).get();`, [uidA, uidC]) === 'denied');

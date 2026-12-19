@@ -78,6 +78,20 @@ service cloud.firestore {
         && (!('text' in inc()) || inc().text.size() <= 3000);
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
+    // v2.93.0 โทร/วิดีโอคอล (สัญญาณ WebRTC): เฉพาะสองคน และต้องเป็นเพื่อนที่ยอมรับแล้ว
+    match /calls/{cid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && inc().caller == request.auth.uid && inc().callee is string && inc().callee != inc().caller
+        && inc().users.size() == 2 && inc().caller in inc().users && inc().callee in inc().users && inc().status == 'ringing'
+        && exists(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller))
+        && get(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller)).data.status == 'accepted';
+      allow update: if signedIn() && request.auth.uid in resource.data.users && inc().users == resource.data.users;
+      allow delete: if false;
+      match /ice/{iid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
+        allow create: if signedIn() && inc().from == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
+      }
+    }
     match /adminLog/{id} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
