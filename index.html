@@ -2310,7 +2310,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
+  <div id="toast" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 88px)" class="fixed inset-x-0 mx-auto z-[9999] max-w-[92vw] w-max text-center justify-center hidden px-4 py-2.5 rounded-xl glass-accent text-xs font-medium text-sky-100 shadow-xl flex items-center gap-2"></div>
 
   <!-- Feedback & Feature Request Modal -->
   <div id="feedbackModal" class="hidden fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -3055,9 +3055,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.85.0';
+    const APP_VERSION = '2.86.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.86.0', date: '2026-12-19', items: ['เพื่อนข้ามเครื่องจริง: สแกน QR ครั้งเดียว เป็นเพื่อนกันทั้งสองฝั่งทันที (อีกเครื่องเห็นเองภายในไม่กี่วินาที)', 'กดแอดเพื่อน / พิมพ์ @username → ส่งคำขอเป็นเพื่อนผ่าน Cloud อีกฝ่ายได้แจ้งเตือนแบบ realtime กดยืนยัน/ปฏิเสธได้', 'ยกเลิกคำขอ / เลิกเป็นเพื่อน อัปเดตทั้งสองฝั่ง', 'QR มีรหัสลับประจำบัญชี กันคนอื่นปลอมเป็นเพื่อนโดยไม่ได้สแกนจริง', 'ข้อความแจ้งสถานะ (เช่น รีเฟรชสำเร็จ) ย้ายมาอยู่ล่างกลางจอ ไม่โดนมุมจอ/รอยบากบังบน iPhone iPad', 'แก้บั๊ก: ล็อกอินอีเมลเดียวกันบนอีกเครื่อง (เช่น iPad) แล้วชื่อกลายเป็น "พี่แบงค์" — ตอนนี้ใช้ชื่อจริงจาก Cloud เสมอ และเปลี่ยนชื่อที่เครื่องหนึ่ง อีกเครื่องเปลี่ยนตามทันที'] },
       { v: '2.85.0', date: '2026-12-19', items: ['บัญชีเดียวกันทุกเครื่อง: สมัคร/ล็อกอินแล้วสร้างบัญชีบน Cloud ให้อัตโนมัติ ชื่อ รูป ความจำ งาน และแชทกับยูโกะตามไปทุกเครื่อง', 'เครื่องใหม่: เข้าสู่ระบบด้วย "อีเมล + รหัสผ่าน" ระบบดึงบัญชีจาก Cloud มาให้ทันที', 'บัญชีเดิมในเครื่องย้ายขึ้น Cloud อัตโนมัติเมื่อล็อกอินครั้งถัดไป (รวมความจำ/งานจากทุกเครื่อง)', 'เข้าสู่ระบบด้วย Google ผ่าน Firebase (ได้บัญชีเดียวกันทุกเครื่อง) ถ้าเปิดหน้าต่างไม่ได้จะใช้วิธีเดิม', 'แก้ช่องโหว่: บัญชีที่ไม่มีรหัสผ่าน (สมัครด้วย Google) เคยล็อกอินด้วยรหัสอะไรก็ได้ในเครื่องเดียวกัน', 'API Key ของ Gemini ไม่ถูกส่งขึ้น Cloud (เก็บเฉพาะในเครื่อง)'] },
       { v: '2.84.1', date: '2026-12-19', items: ['เชื่อมแอปเข้ากับโปรเจกต์ Firebase ของ Yuko OS (yuko-os-601b1) — สถานะ ☁️ Cloud ในหน้าตั้งค่าจะขึ้น "เชื่อมต่อแล้ว"'] },
       { v: '2.84.0', date: '2026-12-19', items: ['วางฐานระบบ Cloud (Firebase) สำหรับใช้งานร่วมกับเพื่อนข้ามเครื่อง: โหลดเฉพาะเมื่อตั้งค่าแล้ว ถ้ายังไม่ตั้งค่าหรือเน็ตล่ม แอปทำงานในเครื่องเหมือนเดิม', 'เพิ่มสถานะ "☁️ Cloud" ในหน้าตั้งค่า และอนุญาตโดเมน Firebase ใน Content-Security-Policy'] },
@@ -3876,7 +3877,7 @@
       const color = tone === 'success' ? 'border-emerald-400/50 text-emerald-200'
                   : tone === 'warn' ? 'border-amber-400/50 text-amber-200'
                   : 'border-sky-400/50 text-sky-100';
-      el.className = `fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl glass-accent text-xs font-medium shadow-xl flex items-center gap-2 animate-in ${color}`;
+      el.className = `fixed inset-x-0 mx-auto z-[9999] max-w-[92vw] w-max text-center justify-center px-4 py-2.5 rounded-xl glass-accent text-xs font-medium shadow-xl flex items-center gap-2 animate-in ${color}`;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
@@ -8860,6 +8861,7 @@ ${msg}`;
         target.friends = target.friends.filter(x => x !== cu.id);
         showToast('เลิกเป็นเพื่อนแล้วค่ะ', 'info');
       }
+      try { if (window.YukoCloud && window.YukoCloud.mirrorFriendAction) window.YukoCloud.mirrorFriendAction(action, target); } catch (e) {} // v2.86.0
       saveState();
       if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
       if (typeof updateNotifBadge === 'function') updateNotifBadge();
@@ -12778,6 +12780,11 @@ ${viewUrl}`,
         name: cu.displayName || cu.username || 'เพื่อน',
         uid: cu.id
       });
+      if (cu.cloudUid && window.YukoCloud && window.YukoCloud.ensureQrToken) { // v2.86.0 เพื่อนสองฝั่งผ่าน Cloud
+        params.set('cu', cu.cloudUid);
+        const __ct = window.YukoCloud.ensureQrToken();
+        if (__ct) params.set('ct', __ct);
+      }
       if (cu.bio) params.set('bio', String(cu.bio).slice(0, 80));
       if (cu.avatar && /^https?:\/\//i.test(cu.avatar)) params.set('av', cu.avatar);
       return `${base}?${params.toString()}`;
@@ -12786,7 +12793,7 @@ ${viewUrl}`,
     function processIncomingFriendLinkOrHandle(rawInput) {
       const txt = String(rawInput || '').trim();
       if (!txt) return false;
-      let un = '', name = '', uid = '', bio = '', avUrl = '';
+      let un = '', name = '', uid = '', bio = '', avUrl = '', cuid = '', ctok = '';
       const isUrl = /^https?:/i.test(txt);
       if (isUrl && !txt.includes('addfriend=')) {
         const nowT = Date.now();
@@ -12801,6 +12808,8 @@ ${viewUrl}`,
           uid = (u.searchParams.get('uid') || '').trim();
           bio = (u.searchParams.get('bio') || '').trim();
           avUrl = (u.searchParams.get('av') || '').trim();
+          cuid = (u.searchParams.get('cu') || '').trim(); // v2.86.0
+          ctok = (u.searchParams.get('ct') || '').trim();
         } else {
           un = txt.replace(/^@/, '').trim();
         }
@@ -12819,7 +12828,7 @@ ${viewUrl}`,
         return true;
       }
       if (!Array.isArray(state.users)) state.users = [];
-      let target = state.users.find(x => (uid && x.id === uid) || String(x.username || '').toLowerCase() === lowerUn);
+      let target = state.users.find(x => (cuid && x.cloudUid === cuid) || (uid && x.id === uid) || String(x.username || '').toLowerCase() === lowerUn);
       if (target && target.id === cu.id) {
         stopQrScanner();
         showToast('นี่คือ QR ของคุณเองค่ะ ให้เพื่อนเป็นคนสแกนนะคะ', 'info');
@@ -12852,6 +12861,7 @@ ${viewUrl}`,
         if (bio) target.bio = bio;
         if (avUrl && /^https?:\/\//i.test(avUrl)) target.avatar = avUrl;
       }
+      if (cuid && target.id !== cu.id && cuid !== cu.cloudUid) target.cloudUid = cuid; // v2.86.0
       ensureFriendArrays(cu);
       ensureFriendArrays(target);
       // สแกน QR ต่อหน้า = ยินยอมทั้งสองฝ่าย จึงเป็นเพื่อนกันทันที
@@ -12865,6 +12875,12 @@ ${viewUrl}`,
       deduplicateUsers();
       saveState();
       if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+      try { // v2.86.0 ให้อีกฝั่งเห็นด้วย (Cloud) — QR มีรหัส = เพื่อนทันที, @username = ส่งคำขอ
+        if (window.YukoCloud && window.YukoCloud.friendViaQr) {
+          if (target.cloudUid) window.YukoCloud.friendViaQr(target, ctok);
+          else window.YukoCloud.mirrorFriendAction('add', target);
+        }
+      } catch (e) {}
       if (!already && typeof pushSystemNotification === 'function') {
         pushSystemNotification({ type: 'friend', toUserId: cu.id, fromId: target.id, fromName: target.displayName || target.username, fromAvatar: target.avatar || '', title: `เพิ่ม ${target.displayName || target.username} เป็นเพื่อนแล้ว 🎉`, body: 'สแกน QR Code สำเร็จ', playSound: true });
         pushSystemNotification({ type: 'friend', toUserId: target.id, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} สแกน QR และเป็นเพื่อนกับคุณแล้ว`, body: `@${cu.username}`, playSound: false });
@@ -13142,7 +13158,7 @@ ${viewUrl}`,
           userCall: u.userCall || '',
           bio: smallStr(u.bio, 500),
           avatar: smallStr(u.avatar, 250000),
-          nameUpdatedAt: Number(u.nameUpdatedAt || u.lastNameChangeTs || 0),
+          nameUpdatedAt: Math.max(Number(u.nameUpdatedAt || u.lastNameChangeTs || 0), (u.id === state.currentUserId && state.settings && state.settings.userName === u.displayName) ? Number(state.settings.nameUpdatedAt || 0) : 0),
           createdAt: Number(u.createdAt || Date.now()),
           updatedAt: Date.now()
         };
@@ -13216,7 +13232,9 @@ ${viewUrl}`,
         if (!u || !p) return;
         const rTs = Number(p.nameUpdatedAt || 0);
         const lTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
-        if (p.displayName && rTs > lTs) {
+        const PH = ['', 'พี่แบงค์', 'คุณ']; // v2.86.0 ชื่อเริ่มต้นที่ระบบใส่ให้ ห้ามชนะชื่อจริงบน Cloud
+        const isPh = (n) => PH.includes(String(n || '').trim());
+        if (p.displayName && p.displayName !== u.displayName && (rTs >= lTs || (isPh(u.displayName) && !isPh(p.displayName)))) {
           u.displayName = p.displayName;
           if (p.userCall) u.userCall = p.userCall;
           u.nameUpdatedAt = rTs;
@@ -13233,6 +13251,10 @@ ${viewUrl}`,
           if (u.id === state.currentUserId && state.settings && !state.settings.userAvatar) state.settings.userAvatar = p.avatar;
         }
         if (p.bio && !u.bio) u.bio = p.bio;
+        if (u.id === state.currentUserId) {
+          try { if (typeof syncSettingsForm === 'function') syncSettingsForm(); } catch (e) {}
+          try { if (typeof renderProfileTimeline === 'function') renderProfileTimeline(); } catch (e) {}
+        }
       }
 
       async function claimUsername(username, uid) {
@@ -13284,7 +13306,6 @@ ${viewUrl}`,
           C.db.collection('users').doc(uid).get(),
           C.db.collection('users').doc(uid).collection('private').doc('workspace').get()
         ]);
-        if (pSnap.exists) applyRemoteProfile(u, pSnap.data());
         if (wSnap.exists) {
           const remote = wSnap.data();
           if (firstLinkHere) {
@@ -13300,6 +13321,7 @@ ${viewUrl}`,
           }
           u.cloudWsTs = Number(remote.updatedAt || 0);
         }
+        if (pSnap.exists) applyRemoteProfile(u, pSnap.data()); // v2.86.0 หลัง workspace
         u.cloudLinkedAt = u.cloudLinkedAt || Date.now();
         await claimUsername(String(u.username || '').toLowerCase(), uid);
         try { saveState(); } catch (e) {}
@@ -13396,11 +13418,220 @@ ${viewUrl}`,
       };
       C.adoptFirebaseUser = async function (u, fbUser) { return reconcile(u, fbUser); };
 
+      // v2.86.0 ชื่อ/โปรไฟล์ตรงกันทุกเครื่อง: เปิดแอปแล้วดึงของล่าสุด + ฟังการเปลี่ยนแปลงโปรไฟล์ตัวเองแบบ realtime
+      let profUnsub = null, profUid = '', pulledUid = '';
+      C.stopProfileSync = function () { if (profUnsub) { try { profUnsub(); } catch (e) {} } profUnsub = null; profUid = ''; };
+      C.startProfileSync = function () {
+        const u = currentLocalUser();
+        if (!C.ready || !C.user || !u || u.cloudUid !== C.user.uid) return;
+        const uid = C.user.uid;
+        if (pulledUid !== uid) { pulledUid = uid; reconcile(u, C.user).catch(() => {}); }
+        if (profUid === uid) return;
+        C.stopProfileSync();
+        profUid = uid;
+        profUnsub = C.db.collection('users').doc(uid).onSnapshot(snap => {
+          const cu = currentLocalUser();
+          if (!snap.exists || !cu || cu.cloudUid !== uid) return;
+          const before = cu.displayName + '|' + (cu.userCall || '');
+          applyRemoteProfile(cu, snap.data());
+          if (before !== cu.displayName + '|' + (cu.userCall || '')) {
+            try { saveState(); } catch (e) {}
+            if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+            try { if (typeof renderFeedPosts === 'function') renderFeedPosts(); } catch (e) {}
+          }
+        }, () => {});
+      };
+      window.addEventListener('yukocloud:linked', () => { pulledUid = C.user ? C.user.uid : ''; C.startProfileSync(); });
+      window.addEventListener('yukocloud:auth', () => { if (C.user) C.startProfileSync(); else { C.stopProfileSync(); pulledUid = ''; } });
+
       C.signOut = async function () {
+        if (C.stopProfileSync) C.stopProfileSync();
         clearTimeout(syncTimer);
         try { await pushNow(); } catch (e) {}
         try { if (C.auth) await C.auth.signOut(); } catch (e) {}
         C.user = null;
+      };
+    })();
+
+    // v2.86.0 YukoCloud Friends — เพื่อนข้ามเครื่อง: friendships/{uidเล็ก_uidใหญ่} {users, from, to, status pending|accepted, qr?}
+    // QR มีรหัสลับ (ct) ของเจ้าของ QR เก็บที่ users/{uid}/private/qr → คนสแกนสร้าง "accepted" ได้ทันที (กฎตรวจรหัส)
+    // ไม่มีรหัส (พิมพ์ @username / กดแอด) → pending รอยืนยัน • เครื่องในเครื่องเป็นสำเนา Cloud คือความจริง
+    (function () {
+      const C = window.YukoCloud;
+      if (!C) return;
+      let unsub = null, listenUid = '', firstSnap = true, queue = Promise.resolve();
+      const pairId = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
+      const me = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      const myUid = () => { const u = me(); return (C.ready && C.user && u && u.cloudUid === C.user.uid) ? C.user.uid : ''; };
+      const fsErr = (e) => { C.lastFriendError = (e && (e.code || e.message)) || String(e); };
+      function randToken() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
+
+      C.ensureQrToken = function () {
+        const u = me();
+        const uid = myUid();
+        if (!u || !uid) return '';
+        if (!u.qrToken) u.qrToken = randToken();
+        if (u.qrTokenSaved !== u.qrToken) {
+          const tok = u.qrToken;
+          C.db.collection('users').doc(uid).collection('private').doc('qr').set({ token: tok, updatedAt: Date.now() })
+            .then(() => { u.qrTokenSaved = tok; try { saveState(); } catch (e) {} }).catch(fsErr);
+        }
+        return u.qrToken;
+      };
+
+      C.lookupUsername = async function (un) {
+        if (!myUid() || !un) return '';
+        try { const s = await C.db.collection('usernames').doc(String(un).toLowerCase()).get(); return s.exists ? String(s.data().uid || '') : ''; }
+        catch (e) { return ''; }
+      };
+
+      function refreshFromProfile(u, p) {
+        if (!u || !p) return;
+        const rTs = Number(p.nameUpdatedAt || 0);
+        if (p.displayName && (rTs >= Number(u.nameUpdatedAt || 0) || !u.displayName)) {
+          u.displayName = p.displayName;
+          u.userCall = p.userCall || p.displayName;
+          u.nameUpdatedAt = rTs;
+          if (typeof savePermanentNameEntry === 'function') savePermanentNameEntry(u.id, u.displayName, u.userCall, rTs || Date.now());
+        }
+        if (p.avatar) u.avatar = p.avatar;
+        if (typeof p.bio === 'string') u.bio = p.bio;
+      }
+
+      async function localUserForUid(uid, refresh) {
+        let u = (state.users || []).find(x => x.cloudUid === uid);
+        if (u && !refresh) return u;
+        let p = null;
+        try { const s = await C.db.collection('users').doc(uid).get(); p = s.exists ? s.data() : null; } catch (e) {}
+        if (!u) {
+          const un = String((p && p.username) || ('user_' + uid.slice(0, 6))).toLowerCase();
+          u = (state.users || []).find(x => !x.cloudUid && x.id !== state.currentUserId && String(x.username || '').toLowerCase() === un);
+          if (!u) {
+            u = { id: 'u_c_' + uid, username: un, displayName: (p && p.displayName) || un, userCall: (p && p.userCall) || '', bio: '', avatar: '', role: 'member', createdAt: Number((p && p.createdAt) || Date.now()), friends: [], friendRequestsSent: [], friendRequestsReceived: [], perms: defaultPermsForRole('member') };
+            state.users.push(u);
+          }
+          u.cloudUid = uid;
+        }
+        refreshFromProfile(u, p);
+        return u;
+      }
+
+      function setRel(cu, other, rel) {
+        ensureFriendArrays(cu); ensureFriendArrays(other);
+        const rm = (arr, id) => arr.filter(x => x !== id);
+        ['friends', 'friendRequestsSent', 'friendRequestsReceived'].forEach(k => { cu[k] = rm(cu[k], other.id); other[k] = rm(other[k], cu.id); });
+        if (rel === 'friends') { cu.friends.push(other.id); other.friends.push(cu.id); }
+        else if (rel === 'sent') { cu.friendRequestsSent.push(other.id); other.friendRequestsReceived.push(cu.id); }
+        else if (rel === 'received') { cu.friendRequestsReceived.push(other.id); other.friendRequestsSent.push(cu.id); }
+      }
+
+      function notify(cu, other, rel) {
+        if (typeof pushSystemNotification !== 'function') return;
+        const name = other.displayName || other.username;
+        if (rel === 'received') pushSystemNotification({ type: 'friend', toUserId: cu.id, fromId: other.id, fromName: name, fromAvatar: other.avatar || '', title: `${name} ส่งคำขอเป็นเพื่อน`, body: `@${other.username} — แตะเพื่อยืนยันได้ทันที`, playSound: true });
+        else if (rel === 'friends') pushSystemNotification({ type: 'friend', toUserId: cu.id, fromId: other.id, fromName: name, fromAvatar: other.avatar || '', title: `เป็นเพื่อนกับ ${name} แล้ว 🎉`, body: `@${other.username}`, playSound: true });
+      }
+
+      function rerender() {
+        try { saveState(); } catch (e) {}
+        if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+        ['updateNotifBadge', 'renderNotificationsTab', 'renderAllMembersModal', 'renderFeedPosts', 'renderProfileTimeline', 'renderPeopleYouMayKnow', 'renderFriendsChatTab'].forEach(fn => {
+          try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+        });
+      }
+
+      async function onSnap(snap) {
+        const cu = me();
+        const uid = myUid();
+        if (!cu || !uid || uid !== listenUid) return;
+        const initial = firstSnap;
+        firstSnap = false;
+        let changed = false;
+        for (const ch of snap.docChanges()) {
+          const d = ch.doc.data() || {};
+          const otherUid = (d.users || []).find(x => x !== uid);
+          if (!otherUid) continue;
+          if (ch.type === 'removed') {
+            const other = (state.users || []).find(x => x.cloudUid === otherUid);
+            if (other) { setRel(cu, other, 'none'); changed = true; }
+            continue;
+          }
+          const other = await localUserForUid(otherUid, ch.type === 'added');
+          const rel = d.status === 'accepted' ? 'friends' : (d.from === uid ? 'sent' : 'received');
+          const prev = getFriendStatus(cu, other.id);
+          setRel(cu, other, rel);
+          changed = true;
+          if (!initial && prev !== rel) notify(cu, other, rel);
+        }
+        if (changed) rerender();
+        C.friendSyncAt = Date.now();
+      }
+
+      C.startFriendSync = async function () {
+        const uid = myUid();
+        if (!uid || listenUid === uid) return;
+        C.stopFriendSync();
+        listenUid = uid;
+        firstSnap = true;
+        try {
+          const q = await C.db.collection('users').doc(uid).collection('private').doc('qr').get();
+          const u = me();
+          if (u && q.exists && q.data().token) { u.qrToken = q.data().token; u.qrTokenSaved = u.qrToken; }
+        } catch (e) {}
+        C.ensureQrToken();
+        if (listenUid !== uid) return;
+        unsub = C.db.collection('friendships').where('users', 'array-contains', uid).onSnapshot(
+          snap => { queue = queue.then(() => onSnap(snap)).catch(fsErr); },
+          fsErr
+        );
+      };
+      C.stopFriendSync = function () {
+        if (unsub) { try { unsub(); } catch (e) {} }
+        unsub = null; listenUid = ''; firstSnap = true;
+      };
+      window.addEventListener('yukocloud:linked', () => { C.startFriendSync(); });
+      window.addEventListener('yukocloud:auth', () => { if (C.user) C.startFriendSync(); else C.stopFriendSync(); });
+      const __signOut = C.signOut;
+      C.signOut = async function () { C.stopFriendSync(); return __signOut.apply(this, arguments); };
+
+      // สะท้อนการกดปุ่มเพื่อนในเครื่องขึ้น Cloud (เรียกจาก performFriendAction)
+      C.mirrorFriendAction = async function (action, target) {
+        const uid = myUid();
+        if (!uid || !target) return false;
+        if (!target.cloudUid && action === 'add' && target.username) {
+          const f = await C.lookupUsername(target.username);
+          if (f && f !== uid) { target.cloudUid = f; try { saveState(); } catch (e) {} }
+        }
+        if (!target.cloudUid || target.cloudUid === uid) return false;
+        const t = target.cloudUid;
+        const ref = C.db.collection('friendships').doc(pairId(uid, t));
+        let cur = null;
+        try { const s = await ref.get(); cur = s.exists ? s.data() : null; } catch (e) { cur = null; }
+        try {
+          if (action === 'add') {
+            if (!cur) await ref.set({ users: [uid, t], from: uid, to: t, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() });
+            else if (cur.status === 'pending' && cur.to === uid) await ref.update({ status: 'accepted', updatedAt: Date.now() });
+          } else if (action === 'accept') {
+            if (cur && cur.status === 'pending' && cur.to === uid) await ref.update({ status: 'accepted', updatedAt: Date.now() });
+          } else if (action === 'cancel' || action === 'decline' || action === 'unfriend') {
+            if (cur) await ref.delete();
+          }
+          return true;
+        } catch (e) { fsErr(e); return false; }
+      };
+
+      // สแกน QR ที่มีรหัสลับ → เป็นเพื่อนกันทั้งสองฝั่งทันที (ไม่มีรหัส/ไม่ผ่าน → ส่งคำขอแทน)
+      C.friendViaQr = async function (target, token) {
+        const uid = myUid();
+        if (!uid || !target || !target.cloudUid || target.cloudUid === uid) return false;
+        if (!token) return C.mirrorFriendAction('add', target);
+        const t = target.cloudUid;
+        const ref = C.db.collection('friendships').doc(pairId(uid, t));
+        const doc = () => ({ users: [uid, t], from: uid, to: t, status: 'accepted', qr: String(token), createdAt: Date.now(), updatedAt: Date.now() });
+        try { await ref.set(doc()); return true; } catch (e) {}
+        try { await ref.delete(); } catch (e) {}
+        try { await ref.set(doc()); return true; } catch (e) { fsErr(e); }
+        return C.mirrorFriendAction('add', target);
       };
     })();
 

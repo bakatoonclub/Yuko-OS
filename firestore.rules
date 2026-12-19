@@ -21,6 +21,22 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if false;
     }
+    // v2.86.0 เพื่อน: friendships/{uidเล็ก_uidใหญ่} — อ่าน/ลบได้เฉพาะสองคนในคู่
+    // สร้าง pending ได้เสมอ / สร้าง accepted ได้เมื่อมีรหัส QR ตรงกับของอีกฝ่าย / ผู้รับเท่านั้นเปลี่ยน pending → accepted
+    match /friendships/{pid} {
+      function nd() { return request.resource.data; }
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && nd().from == request.auth.uid && nd().to is string && nd().to != nd().from
+        && nd().users.size() == 2 && nd().from in nd().users && nd().to in nd().users
+        && pid == (nd().from < nd().to ? nd().from + '_' + nd().to : nd().to + '_' + nd().from)
+        && (nd().status == 'pending'
+            || (nd().status == 'accepted' && nd().qr is string && nd().qr.size() >= 16
+                && exists(/databases/$(database)/documents/users/$(nd().to)/private/qr)
+                && get(/databases/$(database)/documents/users/$(nd().to)/private/qr).data.token == nd().qr));
+      allow update: if signedIn() && resource.data.to == request.auth.uid && resource.data.status == 'pending'
+        && nd().status == 'accepted' && nd().diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if signedIn() && request.auth.uid in resource.data.users;
+    }
     // ทุกอย่างที่ไม่ได้ระบุ = ปฏิเสธ
     match /{document=**} {
       allow read, write: if false;

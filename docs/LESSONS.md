@@ -45,3 +45,6 @@
 - งานค้างก่อนล็อกอิน (QR) เก็บใน `yuko_pending_addfriend_v1`
 - `addEventListener('click', fn)` ส่ง event เป็นอาร์กิวเมนต์แรก → ฟังก์ชันที่รับ option ให้เช็ก `=== true` (ดู `startGoogleAccountLogin`)
 - ทดสอบหลายเครื่องได้ด้วย Playwright browser context แยก (localStorage แยก) + ตัดเน็ตภายนอกด้วย `page.route`
+- ชื่อเริ่มต้นที่ระบบใส่ให้ ("พี่แบงค์"/"คุณ") ต้องไม่ชนะชื่อจริงจาก Cloud แม้ timestamp ในเครื่องใหม่กว่า — seed `u_nakanochan` มีอีเมลเจ้าของในทุกเครื่อง (v2.86)
+- `animate-in` ใช้ `transform` → ห้ามจัดกึ่งกลางด้วย `-translate-x-1/2` บน element ที่มี animation ใช้ `inset-x-0 mx-auto w-max` แทน
+- Firestore rules: `get()` เอกสารที่ไม่มี → ปฏิเสธ (ไม่ใช่ null) — โค้ดต้อง catch แล้วถือว่าไม่มี
