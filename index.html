@@ -2547,7 +2547,7 @@
   </div>
 
   <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.63.0) -->
-  <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
+  <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[140] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
       <div class="min-w-0 flex-1">
@@ -2989,9 +2989,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.74.0';
+    const APP_VERSION = '2.75.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.75.0', date: '2026-12-19', items: ['อัปเกรดแจ้งเตือนคำขอเป็นเพื่อน (#friendReqAlertBanner z-[140] ลอยเหนือทุกเมนู): เด้งชื่อและรูปจริง (makeInitialsAvatar) พร้อมเสียงกระดิ่ง + สั่นแจ้งเตือนมือถือ และแตะรับเป็นเพื่อนหรือดูโปรไฟล์ได้ทันที', 'ส่งแจ้งเตือนเมื่อมีคนกดยืนยันเป็นเพื่อนแล้ว (friend_accepted) และเช็กคำขอที่ค้างอยู่ใน friendRequestsReceived อัตโนมัติทุกครั้งที่เปิดแอป'] },
       { v: '2.74.0', date: '2026-12-19', items: ['ปรับแต่งเฉพาะ Android (เช่น realme C55 / realme UI 6.0 / Helio G88): เพิ่มโหมดเบา GPU ลดความหนัก backdrop-blur ให้เลื่อนฟีดและเปิดหน้าต่างลื่นขึ้น พร้อมกันขอบล่างชนแถบ gesture bar', 'แก้บั๊กกดอัปเดตเวอร์ชันบน Android ไม่ผ่าน/วนซ้ำ: ล้าง Cache Storage API (caches.keys) ก่อนโหลดใหม่และแนบพารามิเตอร์ ?v=&_t= บังคับดึงไฟล์สดจาก GitHub Pages ทุกครั้ง'] },
       { v: '2.73.0', date: '2026-12-19', items: ['แก้หน้าต่าง Update Log (#changelogModal) ไม่ให้ว่างเปล่าหลังอัปเดต: เพิ่ม openChangelogModal() ที่เรียก renderChangelogModal() ทุกครั้งก่อนเปิด', 'แสดงแบนเนอร์สรุปชัดเจนหลังอัปเดต "🎉 อัปเดตสำเร็จ vเก่า → vใหม่" พร้อมรายการอัปเดต/แก้ไขและรายการบั๊กที่ปิดแล้วจาก yuko_update_log_v1'] },
       { v: '2.72.0', date: '2026-12-19', items: ['แก้บั๊กไอคอนเมนูหาย/ขึ้นไม่ครบ (แถบล่าง, ปุ่มรูป/วิดีโอ, ปุ่มโพสต์): เพิ่มระบบสำรอง CDN Lucide (unpkg → jsDelivr) และตัวรีทราย ensureLucideIcons() วาดไอคอนซ้ำอัตโนมัติจนขึ้นครบ 100% พร้อมวาดรูปโปรไฟล์มุมขวาล่างซ้ำเมื่อโหลดเสร็จ'] },
@@ -8602,6 +8603,11 @@ ${msg}`;
         target.friendRequestsSent = target.friendRequestsSent.filter(x => x !== cu.id);
         if (!cu.friends.includes(targetId)) cu.friends.push(targetId);
         if (!target.friends.includes(cu.id)) target.friends.push(cu.id);
+        if (!Array.isArray(state.friendNotifications)) state.friendNotifications = [];
+        const __acc = { id: 'fn_acc_' + Date.now(), type: 'accepted', fromId: cu.id, fromName: cu.displayName || cu.username, fromUsername: cu.username, toId: target.id, ts: Date.now(), seen: false };
+        state.friendNotifications.push(__acc);
+        try { localStorage.setItem('yuko_friend_req_ping_v1', JSON.stringify(__acc)); } catch (e) {}
+        if (typeof playFriendReqChime === 'function') playFriendReqChime();
         showToast(`เป็นเพื่อนกับ ${target.displayName || target.username} แล้วค่ะ! 🎉`, 'success');
       } else if (action === 'decline') {
         cu.friendRequestsReceived = cu.friendRequestsReceived.filter(x => x !== targetId);
@@ -10057,20 +10063,42 @@ ${viewUrl}`,
     }
 
     let pendingFriendReqFromId = null;
-    function showFriendRequestAlertPopup(fromUser) {
+    function showFriendRequestAlertPopup(fromUser, notifType) {
       if (!fromUser) return;
       pendingFriendReqFromId = fromUser.id;
       const banner = document.getElementById('friendReqAlertBanner');
       const av = document.getElementById('frAlertAvatar');
       const tx = document.getElementById('frAlertText');
-      if (av) av.src = fromUser.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
-      if (tx) tx.textContent = `${fromUser.displayName || fromUser.username} (@${fromUser.username}) ส่งคำขอเป็นเพื่อน`;
+      const acceptBtn = document.getElementById('btnFrAccept');
+      const fallbackAv = (typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(fromUser.displayName || fromUser.username || 'F') : '';
+      if (av) {
+        av.src = fromUser.avatar || fallbackAv;
+        av.style.cursor = 'pointer';
+        av.onclick = () => {
+          banner?.classList.add('hidden');
+          if (typeof openMemberProfile === 'function') openMemberProfile(fromUser.id);
+        };
+      }
+      if (tx) {
+        tx.textContent = notifType === 'accepted'
+          ? `${fromUser.displayName || fromUser.username} ยอมรับคำขอเป็นเพื่อนแล้ว! 🎉`
+          : `${fromUser.displayName || fromUser.username} (@${fromUser.username}) แอดเพิ่มเพื่อนคุณมาแล้ว`;
+        tx.style.cursor = 'pointer';
+        tx.onclick = () => {
+          banner?.classList.add('hidden');
+          if (typeof openMemberProfile === 'function') openMemberProfile(fromUser.id);
+        };
+      }
+      if (acceptBtn) acceptBtn.classList.toggle('hidden', notifType === 'accepted');
       if (banner) banner.classList.remove('hidden');
       playFriendReqChime();
+      try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification('คำขอเป็นเพื่อนใหม่ • Yuko OS', {
-            body: `${fromUser.displayName || fromUser.username} ส่งคำขอเป็นเพื่อนถึงคุณค่ะ`,
+          new Notification(notifType === 'accepted' ? 'เป็นเพื่อนกันแล้ว! • Yuko OS' : 'คำขอเป็นเพื่อนใหม่ • Yuko OS', {
+            body: notifType === 'accepted'
+              ? `${fromUser.displayName || fromUser.username} ยอมรับคำขอเป็นเพื่อนแล้วค่ะ`
+              : `${fromUser.displayName || fromUser.username} แอดเพิ่มเพื่อนคุณมาแล้ว แตะเพื่อยืนยัน`,
             icon: fromUser.avatar || undefined
           });
         } catch (e) {}
@@ -10086,7 +10114,16 @@ ${viewUrl}`,
         unseen.seen = true;
         saveState();
         const fromUser = (state.users || []).find(u => u.id === unseen.fromId) || { id: unseen.fromId, username: unseen.fromUsername || 'friend', displayName: unseen.fromName || 'สมาชิกใหม่' };
-        showFriendRequestAlertPopup(fromUser);
+        showFriendRequestAlertPopup(fromUser, unseen.type || 'request');
+        return;
+      }
+      // Fallback: if there is an un-alerted pending friend request in friendRequestsReceived
+      const pendingId = Array.isArray(cu.friendRequestsReceived) && cu.friendRequestsReceived[0];
+      if (pendingId && !window.__shownFrFallbackIds?.has(pendingId)) {
+        if (!window.__shownFrFallbackIds) window.__shownFrFallbackIds = new Set();
+        window.__shownFrFallbackIds.add(pendingId);
+        const fu = (state.users || []).find(u => u.id === pendingId);
+        if (fu) showFriendRequestAlertPopup(fu, 'request');
       }
     }
 
