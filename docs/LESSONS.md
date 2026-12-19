@@ -48,3 +48,4 @@
 - ชื่อเริ่มต้นที่ระบบใส่ให้ ("พี่แบงค์"/"คุณ") ต้องไม่ชนะชื่อจริงจาก Cloud แม้ timestamp ในเครื่องใหม่กว่า — seed `u_nakanochan` มีอีเมลเจ้าของในทุกเครื่อง (v2.86)
 - `animate-in` ใช้ `transform` → ห้ามจัดกึ่งกลางด้วย `-translate-x-1/2` บน element ที่มี animation ใช้ `inset-x-0 mx-auto w-max` แทน
 - Firestore rules: `get()` เอกสารที่ไม่มี → ปฏิเสธ (ไม่ใช่ null) — โค้ดต้อง catch แล้วถือว่าไม่มี
+- ถ่ายภาพหน้าจอในเครื่องนี้: cdn.tailwindcss.com ถูกบล็อก → build CSS ด้วย `tailwindcss@3.4.17` CLI (content=index.html) แล้ว route สคริปต์ CDN ให้แทรก `<link>` เอง, lucide ใช้จาก npm (ดูสคริปต์ใน SKILL)
