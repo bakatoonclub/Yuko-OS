@@ -32,7 +32,7 @@ rep("""    function openPhotoLightbox(src) {
       }
       const shown = arr.slice(0, 4); const rest = arr.length - shown.length; // grid (ค่าเริ่มต้น)
       if (shown.length === 3) return `<div class="space-y-1 rounded-xl overflow-hidden">${im(shown[0], 'w-full h-52')}<div class="grid grid-cols-2 gap-1">${shown.slice(1).map(it => im(it, 'w-full h-36')).join('')}</div></div>`;
-      return `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden">${shown.map((it, i) => `<div class="relative">${im(it, 'w-full h-40')}${i === 3 ? more(rest) : ''}</div>`).join('')}</div>${hidden.replace(/hidden/g, 'hidden')}`;
+      return `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden">${shown.map((it, i) => `<div class="relative">${im(it, 'w-full h-40')}${i === 3 ? more(rest) : ''}</div>`).join('')}</div>${arr.slice(4).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="${g}" class="hidden" />`).join('')}`;
     }
     // ปัดดูรูปถัดไป: กดรูปที่มี data-lb-group → เปิดทั้งชุด
     document.addEventListener('click', (e) => {
