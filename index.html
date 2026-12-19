@@ -444,6 +444,28 @@
               <div id="feedMediaMeta" class="text-[10px] text-slate-400 px-1 pt-1"></div>
             </div>
             <input id="feedMediaInput" type="file" accept="image/*,video/*" class="hidden" />
+            <!-- Check-in & Tag Friends inline panels (v2.58.0) -->
+            <div id="feedMetaChips" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+            <div id="feedCheckinPanel" class="hidden rounded-xl bg-[#18191a] border border-amber-400/30 p-2.5 space-y-2">
+              <div class="flex items-center gap-2">
+                <input id="feedCheckinInput" type="text" placeholder="📍 พิมพ์ชื่อสถานที่เช็กอิน (เช่น สยามพารากอน, กรุงเทพฯ)..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-amber-400" />
+                <button type="button" id="btnFeedCheckinGps" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[10px] font-bold">📡 GPS</button>
+                <button type="button" id="btnFeedCheckinClear" class="shrink-0 px-2 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-[10px]">ล้าง</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-quick-loc="กรุงเทพมหานคร" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-amber-500/20 text-[10px] text-slate-200 border border-slate-700">กรุงเทพมหานคร</button>
+                <button type="button" data-quick-loc="สยาม" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-amber-500/20 text-[10px] text-slate-200 border border-slate-700">สยาม</button>
+                <button type="button" data-quick-loc="รามอินทรา" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-amber-500/20 text-[10px] text-slate-200 border border-slate-700">รามอินทรา</button>
+                <button type="button" data-quick-loc="บ้านพักผ่อน" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-amber-500/20 text-[10px] text-slate-200 border border-slate-700">บ้านพักผ่อน</button>
+              </div>
+            </div>
+            <div id="feedTagPanel" class="hidden rounded-xl bg-[#18191a] border border-violet-400/30 p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-violet-200 font-semibold">
+                <span>🏷️ เลือกเพื่อนที่ต้องการแท็กในโพสต์นี้</span>
+                <button type="button" id="btnFeedTagClear" class="text-[10px] text-slate-400 hover:text-white">ล้างทั้งหมด</button>
+              </div>
+              <div id="feedTagFriendsList" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+            </div>
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <select id="feedComposerTag" class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-sky-200 text-[11px] font-semibold outline-none inline-flex items-center transition">
@@ -458,6 +480,12 @@
                 <button type="button" id="btnOpenLiveStream" class="h-9 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition">
                   <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
                   <span>ไลฟ์สด</span>
+                </button>
+                <button type="button" id="btnFeedCheckin" class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-600/70 text-amber-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                  <span>📍</span><span id="feedCheckinBtnLabel">เช็กอิน</span>
+                </button>
+                <button type="button" id="btnFeedTagFriend" class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-violet-500/20 border border-slate-600/70 text-violet-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                  <span>🏷️</span><span id="feedTagBtnLabel">แท็กเพื่อน</span>
                 </button>
               </div>
               <button type="button" id="btnPublishFeedPost" class="h-9 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
@@ -1349,11 +1377,11 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.57.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.58.0) -->
             </div>
           </div>
 
-          <!-- 1.5 Change Username (v2.57.0) -->
+          <!-- 1.5 Change Username (v2.58.0) -->
           <div class="glass rounded-2xl p-5 space-y-3">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="at-sign" class="w-4 h-4"></i>
@@ -1751,7 +1779,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.57.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.58.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -2365,7 +2393,7 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.57.0) -->
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.58.0) -->
   <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
@@ -2381,7 +2409,7 @@
     </div>
   </div>
 
-  <!-- Modal: All Members Directory (v2.57.0) -->
+  <!-- Modal: All Members Directory (v2.58.0) -->
   <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
@@ -2398,7 +2426,7 @@
     </div>
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.57.0) -->
+  <!-- Modal: Share Yuko OS App (v2.58.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2617,9 +2645,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.57.0';
+    const APP_VERSION = '2.58.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.58.0', date: '2026-12-19', items: ['อัปเกรด "คนที่คุณอาจรู้จัก" ให้เรียนรู้สไตล์/ความชอบเดียวกัน (คอสเพลย์, อนิเมะ, เกม, เพลง, ถ่ายรูป, ชา/กาแฟ, อาหาร, ท่องเที่ยว, รถ, สัตว์เลี้ยง) พร้อมป้ายแสดงความสนใจที่ตรงกัน เช่น "🎯 ชอบคอสเพลย์, อนิเมะเหมือนกัน"', 'เพิ่มปุ่ม "📍 เช็กอิน" สไตล์ Facebook ในกล่องสร้างโพสต์ (เลือกสถานที่ด่วน กรอกเอง หรือกดใช้พิกัด GPS) แสดง "ที่ ..." บนโพสต์', 'เพิ่มปุ่ม "🏷️ แท็กเพื่อน" สไตล์ Facebook เลือกแท็กเพื่อนได้หลายคนบนโพสต์ และแตะชื่อที่ถูกแท็กเพื่อเข้าหน้าโปรไฟล์ของคนนั้นได้ทันที'] },
       { v: '2.57.0', date: '2026-12-19', items: ['เพิ่มทะเบียนสมาชิกขนาดเล็กแยกถาวร (yuko_member_registry_v1): บันทึกบัญชี อีเมลที่ผูก Google/บัญชีอื่น รหัสผ่าน SHA-256 สิทธิ์ เพื่อน และ Passkey แยกจากรูปภาพขนาดใหญ่ ป้องกันข้อมูลสมาชิกหายเมื่อ localStorage เต็ม 5MB', 'ผสานข้อมูลจาก yuko_member_registry_v1 กลับเข้า state.users อัตโนมัติทุกครั้งที่เปิดแอป (ไม่ต้องสมัครใหม่ซ้ำซ้อน)', 'เพิ่มปุ่ม "เข้าสู่ระบบด้วย Passkey / QR Code ข้ามเครื่อง" (#btnAuthPasskeyQR) เรียกหน้าต่าง Hybrid WebAuthn QR ของ OS (iOS/macOS/Windows/Chrome) โดยตรง'] },
       { v: '2.56.0', date: '2026-12-19', items: ['อุดรอยรั่วการแยกข้อมูลส่วนตัว 100%: หยุดไม่ให้ saveActiveWorkspace() เขียนทับพื้นที่ u_bank เมื่อยังไม่ได้ล็อกอิน (if (!state.currentUserId) return;)', 'แยกเก็บ chatTopicStats (สถิติหัวข้อที่คุยบ่อย) และ feedAffinities (การเรียนรู้หน้าฟีด) ไว้ใน state.userSpaces[userId] ของใครของมัน ไม่ปะปนกันระหว่างบัญชี', 'ใช้ structuredClone เมื่อบันทึก/โหลด settings ของแต่ละบัญชี ป้องกันการแก้ค่าข้าม User'] },
       { v: '2.55.0', date: '2026-12-19', items: ['ปรับให้แตะพื้นที่ใดก็ได้บนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" (ยกเว้นปุ่มเพิ่มเพื่อน/แชท) แล้วเปิดเข้าหน้าโปรไฟล์ของคนนั้นทันที (z-[95] หลบ Dynamic Island)', 'เปลี่ยนรูป fallback ในหน้าโปรไฟล์สมาชิก (#memberProfileModal) จากรูปยูโกะเป็นรูปตัวอักษรย่อชื่อจริงของคนนั้นๆ (makeInitialsAvatar)'] },
@@ -3103,7 +3132,7 @@
     }
 
     function saveActiveWorkspace() {
-      if (!state.currentUserId) return; // v2.57.0 Fix: never overwrite u_bank when logged out / Guest
+      if (!state.currentUserId) return; // v2.58.0 Fix: never overwrite u_bank when logged out / Guest
       saveUserVault(state.currentUserId);
       if (!state.userSpaces || typeof state.userSpaces !== 'object') state.userSpaces = {};
       const curId = state.currentUserId;
@@ -3170,7 +3199,7 @@
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.57.0 Fix: never overwrite another user's displayName with leftover settings.userName
+      // v2.58.0 Fix: never overwrite another user's displayName with leftover settings.userName
       if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
@@ -3180,7 +3209,7 @@
       u.updatedAt = Date.now();
     }
 
-    // v2.57.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
+    // v2.58.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
     const MEMBER_REGISTRY_KEY = 'yuko_member_registry_v1';
 
     function saveMemberRegistry() {
@@ -5109,7 +5138,7 @@ ${memLines}
       } catch (e) {}
       const cleanUrl = location.origin + location.pathname;
       const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-      // v2.57.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
+      // v2.58.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
       try {
         if (typeof detectedNewVersion !== 'undefined' && detectedNewVersion) {
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
@@ -5368,8 +5397,8 @@ ${memLines}
       }
     }
 
-    // v2.57.0 Strict User Deduplication (never allow duplicate id / username / email)
-    // v2.57.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
+    // v2.58.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.58.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
     function makeInitialsAvatar(name) {
       const label = String(name || '?').trim();
       const ch = label.charAt(0).toUpperCase() || '?';
@@ -5482,7 +5511,7 @@ ${memLines}
       }
       mergeMemberRegistryIntoState();
       deduplicateUsers();
-      // v2.57.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.58.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -7255,7 +7284,7 @@ ${msg}`;
       refreshAccountSecurityPanel();
     });
 
-    // v2.57.0 Change Username with live duplicate & reserved-name check
+    // v2.58.0 Change Username with live duplicate & reserved-name check
     function validateCandidateUsername(raw, currentUser) {
       const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
       if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)', tone: 'warn' };
@@ -7390,7 +7419,7 @@ ${msg}`;
       }
     });
 
-    // v2.57.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.58.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -7629,7 +7658,7 @@ ${msg}`;
       }
     });
 
-    // v2.57.0 Cross-Device Hybrid Passkey / QR Code Login (native OS QR scanner via WebAuthn)
+    // v2.58.0 Cross-Device Hybrid Passkey / QR Code Login (native OS QR scanner via WebAuthn)
     document.getElementById('btnAuthPasskeyQR')?.addEventListener('click', async () => {
       if (!window.PublicKeyCredential || !navigator.credentials) {
         if (typeof showAuthFeedback === 'function') showAuthFeedback('เบราว์เซอร์นี้ไม่รองรับ Passkey / QR Code ค่ะ แนะนำเปิดผ่าน Safari หรือ Chrome บน HTTPS', 'warn');
@@ -8114,6 +8143,10 @@ ${msg}`;
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} class="font-bold text-xs sm:text-sm text-white truncate cursor-pointer hover:text-sky-300 transition">${escapeHtml(p.authorName || 'ผู้มาเยือน')}</span>
+                    ${Array.isArray(p.taggedUsers) && p.taggedUsers.length
+                      ? `<span class="text-[11px] text-slate-300">กับ <span data-view-member="${escapeHtml(p.taggedUsers[0].id)}" class="font-bold text-sky-300 hover:underline cursor-pointer">${escapeHtml(p.taggedUsers[0].displayName || p.taggedUsers[0].username)}</span>${p.taggedUsers.length > 1 ? ` และอีก ${p.taggedUsers.length - 1} คน` : ''}</span>`
+                      : ''}
+                    ${p.location ? `<span class="text-[11px] text-amber-300/90 font-medium">📍 ที่ ${escapeHtml(p.location)}</span>` : ''}
                     ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id)
                       ? `<button type="button" data-toggle-follow="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full ${isFollowingUser(p.authorId) ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40' : 'bg-slate-800 hover:bg-sky-500/20 text-slate-300 border border-slate-700'} font-semibold transition">${isFollowingUser(p.authorId) ? '✓ กำลังติดตาม' : '⭐ ติดตาม'}</button>`
                       : ''}
@@ -8377,6 +8410,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         authorEmail: cu ? (cu.email || '') : '',
         tag,
         text: txt,
+        location: (typeof activeFeedCheckin !== 'undefined' && activeFeedCheckin) ? activeFeedCheckin : '',
+        taggedUsers: (typeof activeFeedTaggedIds !== 'undefined' && activeFeedTaggedIds.length)
+          ? activeFeedTaggedIds.map(tid => {
+              const tu = (state.users || []).find(x => x.id === tid);
+              return tu ? { id: tu.id, username: tu.username, displayName: tu.displayName || tu.username } : null;
+            }).filter(Boolean)
+          : [],
         media: mediaPayload,
         ts: Date.now(),
         reactions: {},
@@ -8638,13 +8678,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.57.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.58.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.57.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.58.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -9314,7 +9354,7 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
-    // v2.57.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    // v2.58.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
     function playFriendReqChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -9467,6 +9507,158 @@ ${viewUrl}`,
       });
     }
 
+    // v2.58.0 Interest/Style Learning Engine + Facebook Check-in & Tag Friends
+    const INTEREST_STYLE_LEXICON = [
+      { label: 'คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอส', 'แต่งตัว', 'วิก', 'ชุด'] },
+      { label: 'อนิเมะ', kw: ['อนิเมะ', 'anime', 'การ์ตูน', 'มังงะ', 'manga', 'พากย์ไทย', 'การ์ตูนญี่ปุ่น'] },
+      { label: 'เกม', kw: ['เกม', 'game', 'gaming', 'steam', 'valorant', 'rov', 'genshin', 'pc', 'ps5'] },
+      { label: 'เพลง/ดนตรี', kw: ['เพลง', 'ดนตรี', 'music', 'cover', 'ร้องเพลง', 'มิกซ์', 'กีตาร์', 'คัฟเวอร์'] },
+      { label: 'ถ่ายรูป/วิดีโอ', kw: ['ถ่ายรูป', 'กล้อง', 'camera', 'ตัดต่อ', 'editor', 'วิดีโอ', 'video', 'photoshop'] },
+      { label: 'ชา/กาแฟ', kw: ['กาแฟ', 'ชา', 'ชาอู่หลง', 'coffee', 'tea', 'คาเฟ่', 'cafe', 'มัทฉะ'] },
+      { label: 'อาหาร', kw: ['อาหาร', 'กิน', 'อร่อย', 'ทำอาหาร', 'ร้านอาหาร', 'อีสาน', 'ราเมง', 'ซูชิ'] },
+      { label: 'ท่องเที่ยว', kw: ['เที่ยว', 'ท่องเที่ยว', 'travel', 'ญี่ปุ่น', 'tokyo', 'ทะเล', 'ภูเขา'] },
+      { label: 'รถ/มอเตอร์ไซค์', kw: ['รถ', 'มอเตอร์ไซค์', 'honda', 'adv', 'บิ๊กไบค์', 'ขับรถ', 'ขี่รถ'] },
+      { label: 'สัตว์เลี้ยง', kw: ['แมว', 'หมา', 'สุนัข', 'cat', 'dog', 'สัตว์เลี้ยง'] }
+    ];
+
+    function getUserStyleTags(u, isCurrentUser) {
+      const chunks = [];
+      if (u) {
+        chunks.push(u.likes || '', u.bio || '', u.work || '');
+        if (u.about) chunks.push(u.about.bio || '', u.about.work || '', u.about.location || '');
+      }
+      if (isCurrentUser && state.settings && state.settings.userLikes) chunks.push(state.settings.userLikes);
+      const hay = chunks.join(' ').toLowerCase();
+      if (!hay.trim()) return [];
+      const found = [];
+      INTEREST_STYLE_LEXICON.forEach(item => {
+        if (item.kw.some(k => hay.includes(k))) found.push(item.label);
+      });
+      return found;
+    }
+
+    function getSharedInterestLabels(cu, target) {
+      const a = getUserStyleTags(cu, true);
+      const b = getUserStyleTags(target, false);
+      if (!a.length || !b.length) return [];
+      return a.filter(lbl => b.includes(lbl));
+    }
+
+    // Check-in & Tag Friends state
+    let activeFeedCheckin = '';
+    let activeFeedTaggedIds = [];
+
+    function renderFeedMetaChips() {
+      const wrap = document.getElementById('feedMetaChips');
+      const ciLbl = document.getElementById('feedCheckinBtnLabel');
+      const tgLbl = document.getElementById('feedTagBtnLabel');
+      if (ciLbl) ciLbl.textContent = activeFeedCheckin ? 'เช็กอินแล้ว' : 'เช็กอิน';
+      if (tgLbl) tgLbl.textContent = activeFeedTaggedIds.length ? `แท็กเพื่อน (${activeFeedTaggedIds.length})` : 'แท็กเพื่อน';
+      if (!wrap) return;
+      const chips = [];
+      if (activeFeedCheckin) {
+        chips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">📍 ที่ ${escapeHtml(activeFeedCheckin)} <button type="button" id="btnRemoveCiChip" class="hover:text-white ml-0.5">✕</button></span>`);
+      }
+      activeFeedTaggedIds.forEach(tid => {
+        const tu = (state.users || []).find(x => x.id === tid);
+        if (!tu) return;
+        chips.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">🏷️ ${escapeHtml(tu.displayName || tu.username)} <button type="button" data-untag="${tu.id}" class="hover:text-white ml-0.5">✕</button></span>`);
+      });
+      if (!chips.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = chips.join('');
+      document.getElementById('btnRemoveCiChip')?.addEventListener('click', () => {
+        activeFeedCheckin = '';
+        const inp = document.getElementById('feedCheckinInput'); if (inp) inp.value = '';
+        renderFeedMetaChips();
+      });
+      wrap.querySelectorAll('[data-untag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFeedTaggedIds = activeFeedTaggedIds.filter(id => id !== btn.dataset.untag);
+          renderFeedTagPickerList();
+          renderFeedMetaChips();
+        });
+      });
+    }
+
+    function renderFeedTagPickerList() {
+      const box = document.getElementById('feedTagFriendsList');
+      if (!box) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const list = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u));
+      if (!list.length) {
+        box.innerHTML = '<span class="text-[11px] text-slate-400">ยังไม่มีสมาชิกคนอื่นให้แท็กค่ะ</span>';
+        return;
+      }
+      box.innerHTML = list.map(u => {
+        const sel = activeFeedTaggedIds.includes(u.id);
+        return `<button type="button" data-tag-pick="${u.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${sel ? 'bg-violet-500 text-white border-violet-300' : 'bg-slate-800 text-slate-200 border-slate-700 hover:border-violet-400'}">${sel ? '✓ ' : ''}${escapeHtml(u.displayName || u.username)}</button>`;
+      }).join('');
+      box.querySelectorAll('[data-tag-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tagPick;
+          if (activeFeedTaggedIds.includes(id)) activeFeedTaggedIds = activeFeedTaggedIds.filter(x => x !== id);
+          else activeFeedTaggedIds.push(id);
+          renderFeedTagPickerList();
+          renderFeedMetaChips();
+        });
+      });
+    }
+
+    function resetFeedCheckinAndTags() {
+      activeFeedCheckin = '';
+      activeFeedTaggedIds = [];
+      const ciInp = document.getElementById('feedCheckinInput'); if (ciInp) ciInp.value = '';
+      document.getElementById('feedCheckinPanel')?.classList.add('hidden');
+      document.getElementById('feedTagPanel')?.classList.add('hidden');
+      renderFeedMetaChips();
+    }
+
+    document.getElementById('btnFeedCheckin')?.addEventListener('click', () => {
+      document.getElementById('feedCheckinPanel')?.classList.toggle('hidden');
+      document.getElementById('feedTagPanel')?.classList.add('hidden');
+    });
+    document.getElementById('feedCheckinInput')?.addEventListener('input', (e) => {
+      activeFeedCheckin = e.target.value.trim();
+      renderFeedMetaChips();
+    });
+    document.querySelectorAll('[data-quick-loc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFeedCheckin = btn.dataset.quickLoc;
+        const inp = document.getElementById('feedCheckinInput'); if (inp) inp.value = activeFeedCheckin;
+        renderFeedMetaChips();
+      });
+    });
+    document.getElementById('btnFeedCheckinClear')?.addEventListener('click', () => {
+      activeFeedCheckin = '';
+      const inp = document.getElementById('feedCheckinInput'); if (inp) inp.value = '';
+      renderFeedMetaChips();
+    });
+    document.getElementById('btnFeedCheckinGps')?.addEventListener('click', () => {
+      if (!navigator.geolocation) { showToast('อุปกรณ์นี้ไม่รองรับ GPS ค่ะ', 'warn'); return; }
+      showToast('กำลังค้นหาตำแหน่งปัจจุบัน...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          activeFeedCheckin = `พิกัด ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          const inp = document.getElementById('feedCheckinInput'); if (inp) inp.value = activeFeedCheckin;
+          renderFeedMetaChips();
+          showToast('เช็กอินตำแหน่ง GPS เรียบร้อยค่ะ 📍', 'success');
+        },
+        () => showToast('ไม่ได้รับสิทธิ์เข้าถึงตำแหน่ง — กรอกชื่อสถานที่เองได้เลยค่ะ', 'warn'),
+        { timeout: 8000 }
+      );
+    });
+    document.getElementById('btnFeedTagFriend')?.addEventListener('click', () => {
+      document.getElementById('feedTagPanel')?.classList.toggle('hidden');
+      document.getElementById('feedCheckinPanel')?.classList.add('hidden');
+      renderFeedTagPickerList();
+    });
+    document.getElementById('btnFeedTagClear')?.addEventListener('click', () => {
+      activeFeedTaggedIds = [];
+      renderFeedTagPickerList();
+      renderFeedMetaChips();
+    });
+
     function renderPeopleYouMayKnow() {
       deduplicateUsers();
       const box = document.getElementById('pymkCarousel');
@@ -9512,9 +9704,10 @@ ${viewUrl}`,
         const fst = cu ? getFriendStatus(cu, u.id) : 'none';
         const avatar = u.avatar || makeInitialsAvatar(u.displayName || u.username);
         const canShowEmail = u.email && (emailMatched || (u.profilePrivacy && u.profilePrivacy.email === 'public'));
+        const sharedStyles = getSharedInterestLabels(cu, u);
         const reasonTxt = emailMatched
           ? escapeHtml(u.email)
-          : (isNewMember ? '🆕 สมาชิกใหม่' : (aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : (canShowEmail ? escapeHtml(u.email) : '@' + escapeHtml(u.username))))));
+          : (sharedStyles.length ? `🎯 ชอบ${sharedStyles.slice(0, 2).join(', ')}เหมือนกัน` : (isNewMember ? '🆕 สมาชิกใหม่' : (aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : (canShowEmail ? escapeHtml(u.email) : '@' + escapeHtml(u.username)))))));
         let btnHtml = `<button type="button" data-pymk-act="add:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
         if (fst === 'friends') btnHtml = `<button type="button" data-pymk-dm="${u.id}" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">แชท</button>`;
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
@@ -10702,7 +10895,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.57.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.58.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
