@@ -247,9 +247,14 @@
           <i data-lucide="user-round" class="w-4 h-4 shrink-0"></i>
           <span>โปรไฟล์ &amp; ไทม์ไลน์</span>
         </button>
+        <button data-tab="friends-chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="messages-square" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+          <span class="flex-1 text-left">แชทเพื่อน</span>
+          <span id="deskOnlineCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">●</span>
+        </button>
         <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
-          <i data-lucide="message-square-heart" class="w-4 h-4 shrink-0"></i>
-          <span>แชทกับยูโกะ</span>
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0 text-sky-300"></i>
+          <span>แชทผู้ช่วย</span>
         </button>
         <button data-tab="memory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="brain" class="w-4 h-4 shrink-0"></i>
@@ -357,6 +362,22 @@
             <span class="text-[#06C755]">LINE</span>
           </div>
         </div>
+        <!-- Stories & Notes Bar (Facebook / Messenger Style) -->
+        <div id="storiesNotesBar" class="glass rounded-2xl p-3 space-y-2.5 border border-slate-800/90">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-white flex items-center gap-1.5"><span>✨</span><span>สตอรี่ &amp; โน้ต (Stories &amp; Notes)</span></h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnToggleMyOnlineHome" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-bold inline-flex items-center gap-1 transition">
+                <span id="myOnlineDotHome" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="myOnlineLabelHome">ออนไลน์</span>
+              </button>
+              <button type="button" id="btnOpenCreateNote" class="px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-200 text-[10px] font-semibold transition">+ โน้ต</button>
+              <button type="button" id="btnOpenCreateStory" class="px-2 py-0.5 rounded-full bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 text-[10px] font-bold transition">+ Story</button>
+            </div>
+          </div>
+          <div id="storiesNotesCarousel" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
         <!-- Social News Feed (Facebook-style Home Feed) -->
         <div id="homeSocialFeed" class="space-y-3">
           <div class="glass-accent rounded-2xl p-4 space-y-2.5 border border-sky-400/30">
@@ -529,7 +550,37 @@
         </div>
       </section>
 
-      <!-- TAB: CHAT -->
+      <!-- TAB: FRIENDS CHAT (Online Friends First + Notes) -->
+      <section id="tab-friends-chat" class="tab-panel hidden max-w-4xl w-full mx-auto p-4 safe-x sm:p-6 pb-24 lg:pb-10 space-y-4">
+        <div class="glass-accent rounded-3xl p-4 sm:p-5 border border-emerald-400/30 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span>💬 แชทกับเพื่อน</span>
+                <span id="fcOnlineBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">0 ออนไลน์</span>
+              </h2>
+              <p class="text-[11px] text-slate-400">แสดงเฉพาะเพื่อนที่ออนไลน์อยู่เป็นค่าเริ่มต้น • แตะปุ่มสีเขียวเพื่อสลับสถานะของคุณ</p>
+            </div>
+            <button type="button" id="btnToggleMyOnlineChat" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <span id="myOnlineDotChat" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="myOnlineLabelChat">ฉันกำลังออนไลน์</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-fc-mode="online" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 transition">🟢 ออนไลน์เท่านั้น</button>
+            <button type="button" data-fc-mode="all" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 transition">👥 เพื่อนทั้งหมด</button>
+            <button type="button" id="btnFcGoAssistant" class="ml-auto px-3 py-1.5 rounded-full text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 transition">✨ ไปแชทผู้ช่วย (ยูโกะ)</button>
+          </div>
+        </div>
+
+        <!-- Active Friends Notes Strip -->
+        <div id="fcNotesStrip" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+        <!-- Friends Chat List -->
+        <div id="fcFriendsList" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB: ASSISTANT CHAT (Yuko AI) -->
       <section id="tab-chat" class="tab-panel hidden flex-1 flex flex-col max-w-5xl w-full mx-auto pt-2.5 pb-2 safe-x sm:p-5 app-chat-height">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 shrink-0">
           <div class="min-w-0">
@@ -1517,25 +1568,29 @@
     </button>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-1.5 pt-1.5 safe-bottom grid grid-cols-5 gap-0.5">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-1 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5">
       <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
         <i data-lucide="home" class="w-4 h-4"></i>
         <span>ฟีดข่าว</span>
       </button>
-      <button data-tab="profile" class="nav-btn relative touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+      <button data-tab="profile" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
         <i data-lucide="user-round" class="w-4 h-4"></i>
         <span>โปรไฟล์</span>
-        <span id="dmUnreadBadge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
       </button>
-      <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
-        <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+      <button data-tab="friends-chat" class="nav-btn relative touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
+        <i data-lucide="messages-square" class="w-4 h-4 text-emerald-300"></i>
         <span>แชท</span>
+        <span id="dmUnreadBadge" class="hidden absolute top-1 right-1.5 min-w-[15px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
       </button>
-      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
+      <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[9px] text-slate-300">
+        <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
+        <span>แชทผู้ช่วย</span>
+      </button>
+      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
         <i data-lucide="check-square" class="w-4 h-4"></i>
         <span>งาน</span>
       </button>
-      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[11px] text-slate-300">
+      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
         <i data-lucide="settings" class="w-4 h-4"></i>
         <span>ตั้งค่า</span>
       </button>
@@ -2186,10 +2241,81 @@
     </div>
   </div>
 
+  <!-- Modal: Create Story (Photo/Video/Text + Duration 12h/24h/3d/7d) -->
+  <div id="createStoryModal" class="hidden fixed inset-0 z-[86] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass-accent rounded-3xl w-full max-w-sm border border-sky-400/40 shadow-2xl p-5 space-y-3.5 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">✨ สร้าง Story ใหม่</h3>
+        <button type="button" id="btnCloseCreateStory" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 text-sm">✕</button>
+      </div>
+      <textarea id="storyTextInput" rows="3" placeholder="เขียนข้อความลง Story หรือเลือกรูป/วิดีโอด้านล่าง..." class="w-full bg-slate-900/85 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-sky-400 resize-none"></textarea>
+      <div id="storyMediaPreview" class="hidden rounded-xl overflow-hidden bg-slate-950 border border-slate-800 max-h-48 flex items-center justify-center relative">
+        <div id="storyMediaPreviewInner"></div>
+        <button type="button" id="btnClearStoryMedia" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-950/85 text-white text-xs font-bold">✕</button>
+      </div>
+      <input id="storyMediaInput" type="file" accept="image/*,video/*" class="hidden" />
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnPickStoryMedia" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-semibold transition">🖼️ เลือกรูป/วิดีโอ</button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-300">ระยะเวลาแสดง Story:</label>
+        <select id="storyDurationSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400">
+          <option value="12">12 ชั่วโมง</option>
+          <option value="24" selected>24 ชั่วโมง (1 วัน)</option>
+          <option value="72">3 วัน (72 ชั่วโมง)</option>
+          <option value="168">7 วัน</option>
+        </select>
+      </div>
+      <button type="button" id="btnPublishStory" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">เผยแพร่ Story</button>
+    </div>
+  </div>
+
+  <!-- Modal: Create Note (Short 24h Bubble like Messenger Notes) -->
+  <div id="createNoteModal" class="hidden fixed inset-0 z-[86] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="glass-accent rounded-3xl w-full max-w-sm border border-sky-400/40 shadow-2xl p-5 space-y-3.5 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">💭 เขียน Note สั้นๆ (24 ชม.)</h3>
+        <button type="button" id="btnCloseCreateNote" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 text-sm">✕</button>
+      </div>
+      <input id="noteTextInput" type="text" maxlength="60" placeholder="กำลังทำอะไรอยู่? (สูงสุด 60 ตัวอักษร)" class="w-full bg-slate-900/85 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-sky-400" />
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnClearMyNote" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/25 border border-slate-700 text-slate-300 text-xs font-semibold transition">ลบโน้ต</button>
+        <button type="button" id="btnSaveMyNote" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">แชร์โน้ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Full-Screen Story Viewer -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-[92] bg-slate-950/96 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="w-full max-w-sm rounded-3xl overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border border-slate-700 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between gap-2 p-3.5 border-b border-slate-800/80">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="svAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border-2 border-sky-400 shrink-0" />
+          <div class="min-w-0">
+            <div id="svAuthorName" class="text-xs font-bold text-white truncate">ชื่อผู้ใช้</div>
+            <div id="svTimeLeft" class="text-[10px] text-sky-300">เหลือเวลาอีก 24 ชม.</div>
+          </div>
+        </div>
+        <button type="button" id="btnCloseStoryViewer" class="w-8 h-8 rounded-full bg-slate-900/90 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
+      </div>
+      <div id="svBody" class="flex-1 min-h-[260px] flex flex-col items-center justify-center p-5 text-center gap-3 overflow-y-auto"></div>
+      <div class="p-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-sv-rx="❤️" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">❤️</button>
+          <button type="button" data-sv-rx="🔥" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">🔥</button>
+          <button type="button" data-sv-rx="😂" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">😂</button>
+          <button type="button" data-sv-rx="👏" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-base">👏</button>
+        </div>
+        <button type="button" id="btnDeleteStory" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/40 text-[10px] font-bold">ลบ Story</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.31.0';
+    const APP_VERSION = '2.32.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.32.0', date: '2026-12-19', items: ['แยกเมนู "แชท" (แชทกับเพื่อนที่ออนไลน์เท่านั้นเป็นค่าเริ่มต้น พร้อมจุดสีเขียวกดสลับสถานะออนไลน์ได้) ออกจากเมนู "แชทผู้ช่วย" (คุยกับยูโกะ AI)', 'เพิ่มระบบ Note (โน้ตข้อความสั้นบนรูปโปรไฟล์สไตล์ Messenger) และ Story (รูป/วิดีโอ/ข้อความ) เลือกระยะเวลาได้: 12 ชั่วโมง, 24 ชั่วโมง, 3 วัน หรือ 7 วัน พร้อมตัวดู Story นับเวลาถอยหลังอัตโนมัติ'] },
       { v: '2.31.0', date: '2026-12-19', items: ['เพิ่มระบบเรียนรู้ฟีดอัตโนมัติ (On-Device Feed Affinity): ยิ่งดูโปรไฟล์หรือโต้ตอบกับใครบ่อย โพสต์ของคนนั้นจะขึ้นฟีดบ่อยขึ้นแบบส่วนตัวในเครื่อง', 'เพิ่มปุ่ม "ติดตาม / กำลังติดตาม" (Follow) บนโพสต์ฟีด การ์ดแนะนำเพื่อน และหน้าต่างโปรไฟล์สมาชิก พร้อมตัวกรอง "กำลังติดตาม"', 'เพิ่มหน้าต่างดูโปรไฟล์สมาชิก (#memberProfileModal) และแผงความเป็นส่วนตัวของฟีด (ปิด/เปิดการเรียนรู้, ซ่อนยอดผู้ติดตาม, ล้างประวัติการดูโปรไฟล์ได้ทันที)'] },
       { v: '2.30.0', date: '2026-12-19', items: ['เพิ่มโหมดทำงานเบื้องหลังสไตล์แอป (ขอสิทธิ์ Notification อย่างปลอดภัย + ป้ายแจ้งเตือนบนชื่อแท็บ + ตรวจจับข้อความและสายเข้าอัตโนมัติ)', 'เพิ่ม Pop-Up แจ้งเตือนเมื่อมีแชทหรือสายโทร/วิดีโอคอลเข้า (แสดงรูปโปรไฟล์ ชื่อ พร้อมปุ่มรับสาย/ตอบกลับทันที และปุ่มทดสอบ Pop-Up)', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แบบรูปโปรไฟล์เลื่อนข้างสไตล์ Facebook ในหน้าฟีดข่าว กด "+ เพิ่มเพื่อน" ได้ทันที', 'ปิด/ซ่อนปุ่มไมค์ลอยผู้ช่วยไว้ชั่วคราว (ตั้งค่าเปิดกลับมาได้ทีหลังในเมนูตั้งค่า → ฟีเจอร์ เมื่อเชื่อมต่อ Gemini API Key พร้อมแล้ว)'] },
       { v: '2.29.0', date: '2026-12-19', items: ['แก้บั๊กเปลี่ยนรูปโปรไฟล์ไม่ติด (แยกฟังก์ชันบีบอัดรูปสำหรับ Avatar และ Post ออกจากกัน) พร้อมเปลี่ยนรูปโปรไฟล์และรูปปกได้ทันทีบนหน้าโปรไฟล์', 'สร้างโครงสร้างโฟลเดอร์ Google Drive อัตโนมัติ (Yuko OS Media → Avatars / Covers / Posts / Comments / Videos / Chats) บีบอัดไฟล์และสำรองข้อมูลจริง พร้อมปุ่มเชื่อมต่อ Drive ในหน้าฟีด', 'อัปเกรดฟีเจอร์สไตล์ Facebook ครบชุด: ตัวกรองฟีดข่าว, Photo Lightbox, แท็บย่อยไทม์ไลน์ (โพสต์/รูปภาพ/เพื่อน/บันทึกไว้), ระบบคำขอเป็นเพื่อน 4 สถานะ, ส่งรูปและสติ๊กเกอร์ในแชทส่วนตัว'] },
@@ -8379,6 +8505,364 @@ ${viewUrl}`,
       showToast('ล้างประวัติการเรียนรู้ฟีดเรียบร้อยแล้วค่ะ', 'info');
     });
 
+    // ---- Online Status, Friends Chat (Online First), Stories & Notes (v2.32.0) ----
+    let fcFilterMode = 'online';
+    let pendingStoryMedia = null;
+    let viewingStoryId = null;
+
+    function ensureSocialExtras() {
+      if (!Array.isArray(state.stories)) state.stories = [];
+      if (!state.notes || typeof state.notes !== 'object') state.notes = {};
+      if (typeof state.myOnline !== 'boolean') state.myOnline = true;
+      // Purge expired stories
+      const now = Date.now();
+      state.stories = state.stories.filter(s => (s.expiresAt || 0) > now);
+      // Purge expired notes (24h)
+      Object.keys(state.notes).forEach(uid => {
+        if (!state.notes[uid] || (state.notes[uid].expiresAt || 0) <= now) delete state.notes[uid];
+      });
+    }
+
+    function isUserOnline(u) {
+      if (!u) return false;
+      if (u.id === state.currentUserId) return Boolean(state.myOnline);
+      return u.isOnline !== false; // Default online for local accounts unless toggled offline
+    }
+
+    function updateMyOnlineUi() {
+      ensureSocialExtras();
+      const on = Boolean(state.myOnline);
+      const pairs = [
+        ['myOnlineDotHome', 'myOnlineLabelHome', 'btnToggleMyOnlineHome', on ? 'ออนไลน์' : 'ซ่อนสถานะ'],
+        ['myOnlineDotChat', 'myOnlineLabelChat', 'btnToggleMyOnlineChat', on ? 'ฉันกำลังออนไลน์' : 'ฉันซ่อนสถานะอยู่']
+      ];
+      pairs.forEach(([dotId, lblId, btnId, txt]) => {
+        const dot = document.getElementById(dotId);
+        const lbl = document.getElementById(lblId);
+        const btn = document.getElementById(btnId);
+        if (dot) dot.className = `w-2 h-2 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'}`;
+        if (lbl) lbl.textContent = txt;
+        if (btn) btn.className = on
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[10px] sm:text-xs font-bold inline-flex items-center gap-1.5 transition'
+          : 'px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] sm:text-xs font-semibold inline-flex items-center gap-1.5 transition';
+      });
+    }
+
+    function toggleMyOnlineStatus() {
+      ensureSocialExtras();
+      state.myOnline = !state.myOnline;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (cu) cu.isOnline = state.myOnline;
+      saveState();
+      updateMyOnlineUi();
+      renderFriendsChatTab();
+      showToast(state.myOnline ? 'เปลี่ยนสถานะเป็น ออนไลน์ (สีเขียว) แล้วค่ะ 🟢' : 'ซ่อนสถานะออนไลน์แล้วค่ะ ⚫', 'info');
+    }
+
+    function toggleFriendOnlineDot(uid) {
+      const target = (state.users || []).find(x => x.id === uid);
+      if (!target) return;
+      target.isOnline = !(target.isOnline !== false);
+      if (target.id === state.currentUserId) state.myOnline = target.isOnline;
+      saveState();
+      updateMyOnlineUi();
+      renderFriendsChatTab();
+    }
+
+    function formatRemaining(expiresAt) {
+      const ms = Math.max(0, (expiresAt || 0) - Date.now());
+      const hrs = Math.ceil(ms / 3600000);
+      if (hrs >= 48) return `เหลือ ${Math.ceil(hrs / 24)} วัน`;
+      if (hrs >= 1) return `เหลือ ${hrs} ชม.`;
+      return `เหลือ ${Math.max(1, Math.ceil(ms / 60000))} นาที`;
+    }
+
+    function renderStoriesAndNotes() {
+      ensureSocialExtras();
+      const box = document.getElementById('storiesNotesCarousel');
+      if (!box) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const myAv = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      const myNote = cu && state.notes[cu.id];
+
+      const addCard = `
+        <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" id="snAddStoryCard">
+          <div class="relative mt-4">
+            ${myNote ? `<div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-sky-400/50 text-[9px] text-sky-100 shadow">${escapeHtml(myNote.text)}</div>` : ''}
+            <img src="${escapeHtml(myAv)}" class="w-14 h-14 rounded-full object-cover border-2 border-dashed border-sky-400/70 bg-slate-900" />
+            <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center border-2 border-slate-950">+</span>
+          </div>
+          <span class="text-[10px] text-slate-300 font-semibold truncate w-full text-center">Story ของฉัน</span>
+        </div>
+      `;
+
+      const activeStoriesHtml = state.stories.map(s => {
+        const u = (state.users || []).find(x => x.id === s.authorId);
+        const av = (u && u.avatar) || s.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        const on = isUserOnline(u);
+        return `
+          <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" data-view-story="${s.id}">
+            <div class="relative mt-4 p-0.5 rounded-full bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400">
+              <img src="${escapeHtml(av)}" class="w-13 h-13 rounded-full object-cover border-2 border-slate-950 bg-slate-900" />
+              <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'} border-2 border-slate-950"></span>
+            </div>
+            <span class="text-[10px] text-white font-semibold truncate w-full text-center">${escapeHtml(s.authorName || 'เพื่อน')}</span>
+            <span class="text-[9px] text-sky-300/80">${formatRemaining(s.expiresAt)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const noteOnlyUsers = (state.users || []).filter(u => state.notes[u.id] && (!cu || u.id !== cu.id) && !state.stories.some(s => s.authorId === u.id));
+      const notesHtml = noteOnlyUsers.map(u => {
+        const n = state.notes[u.id];
+        const on = isUserOnline(u);
+        return `
+          <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" data-open-dm="${u.id}">
+            <div class="relative mt-4">
+              <div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[9px] text-slate-100 shadow">${escapeHtml(n.text)}</div>
+              <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400/50 bg-slate-900" />
+              <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'} border-2 border-slate-950"></span>
+            </div>
+            <span class="text-[10px] text-slate-200 truncate w-full text-center">${escapeHtml(u.displayName || u.username)}</span>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = addCard + activeStoriesHtml + notesHtml;
+      document.getElementById('snAddStoryCard')?.addEventListener('click', () => document.getElementById('createStoryModal')?.classList.remove('hidden'));
+      box.querySelectorAll('[data-view-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.viewStory)));
+      box.querySelectorAll('[data-open-dm]').forEach(el => el.addEventListener('click', () => openPrivateChat(el.dataset.openDm)));
+    }
+
+    function openStoryViewer(storyId) {
+      ensureSocialExtras();
+      const s = state.stories.find(x => x.id === storyId);
+      if (!s) { showToast('Story นี้หมดอายุหรือถูกลบแล้วค่ะ', 'info'); return; }
+      viewingStoryId = storyId;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const u = (state.users || []).find(x => x.id === s.authorId);
+      document.getElementById('svAvatar').src = (u && u.avatar) || s.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      document.getElementById('svAuthorName').textContent = s.authorName || 'เพื่อน';
+      document.getElementById('svTimeLeft').textContent = `${formatRemaining(s.expiresAt)} • ตั้งไว้ ${s.durationHours || 24} ชม.`;
+      const body = document.getElementById('svBody');
+      if (body) {
+        let html = '';
+        if (s.media && s.media.type === 'image' && s.media.src) html += `<img src="${s.media.src}" class="max-h-80 rounded-2xl object-contain border border-slate-700" />`;
+        if (s.media && s.media.type === 'video' && s.media.src) html += `<video src="${s.media.src}" controls autoplay playsinline class="max-h-80 rounded-2xl"></video>`;
+        if (s.text) html += `<p class="text-base sm:text-lg font-bold text-white whitespace-pre-wrap leading-relaxed">${escapeHtml(s.text)}</p>`;
+        body.innerHTML = html || '<div class="text-slate-400 text-xs">(ไม่มีเนื้อหา)</div>';
+      }
+      const delBtn = document.getElementById('btnDeleteStory');
+      if (delBtn) delBtn.classList.toggle('hidden', !(cu && (cu.id === s.authorId || cu.isSuperAdmin || cu.role === 'admin')));
+      document.getElementById('storyViewerModal')?.classList.remove('hidden');
+    }
+
+    function renderFriendsChatTab() {
+      ensureSocialExtras();
+      updateMyOnlineUi();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
+      // List friends (or all other members if user has no friends yet so they can still chat easily)
+      const candidates = (state.users || []).filter(u => (!cu || u.id !== cu.id) && (myFriends.length === 0 || myFriends.includes(u.id)));
+      const onlineUsers = candidates.filter(u => isUserOnline(u));
+      const badge = document.getElementById('fcOnlineBadge');
+      if (badge) badge.textContent = `${onlineUsers.length} ออนไลน์`;
+      const deskBadge = document.getElementById('deskOnlineCount');
+      if (deskBadge) deskBadge.textContent = `● ${onlineUsers.length}`;
+
+      // Notes strip
+      const nStrip = document.getElementById('fcNotesStrip');
+      if (nStrip) {
+        const noted = candidates.filter(u => state.notes[u.id]);
+        nStrip.innerHTML = noted.map(u => `
+          <div class="shrink-0 glass rounded-2xl px-3 py-2 flex items-center gap-2 border border-sky-400/25 cursor-pointer" data-fc-dm="${u.id}">
+            <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-8 h-8 rounded-full object-cover border border-emerald-400" />
+            <div class="max-w-[140px]">
+              <div class="text-[10px] font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+              <div class="text-[10px] text-sky-200 truncate">💭 ${escapeHtml(state.notes[u.id].text)}</div>
+            </div>
+          </div>
+        `).join('');
+        nStrip.querySelectorAll('[data-fc-dm]').forEach(el => el.addEventListener('click', () => openPrivateChat(el.dataset.fcDm)));
+      }
+
+      const list = document.getElementById('fcFriendsList');
+      if (!list) return;
+      const shown = fcFilterMode === 'online' ? onlineUsers : candidates;
+      if (!shown.length) {
+        list.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">${fcFilterMode === 'online' ? 'ยังไม่มีเพื่อนที่ออนไลน์ตอนนี้ — ลองกด "เพื่อนทั้งหมด" หรือแตะปุ่มสีเขียวเพื่อสลับสถานะได้ค่ะ' : 'ยังไม่มีเพื่อนในรายชื่อ — กด "+ เพิ่มเพื่อน" จากหน้าฟีดหรือโปรไฟล์ได้เลยค่ะ'}</div>`;
+        return;
+      }
+      list.innerHTML = shown.map(u => {
+        const on = isUserOnline(u);
+        const key = cu ? dmRoomKey(cu.id, u.id) : '';
+        const msgs = (cu && state.directChats && Array.isArray(state.directChats[key])) ? state.directChats[key] : [];
+        const last = msgs.length ? msgs[msgs.length - 1] : null;
+        const lastTxt = last ? (last.sticker ? `สติ๊กเกอร์ ${last.sticker}` : (last.image ? '📷 รูปภาพ' : (last.text || ''))) : 'แตะเพื่อเริ่มแชท';
+        const unread = (state.dmUnread && state.dmUnread[u.id]) ? Number(state.dmUnread[u.id]) : 0;
+        const note = state.notes[u.id];
+        return `
+          <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-slate-800/90 hover:border-emerald-400/40 transition">
+            <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-fc-dm="${u.id}">
+              <div class="relative shrink-0">
+                <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-11 h-11 rounded-full object-cover border border-slate-700 bg-slate-900" />
+                <button type="button" data-toggle-online-dot="${u.id}" title="คลิกเพื่อสลับสถานะออนไลน์ (เขียว)" class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'} border-2 border-slate-950 transition"></button>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</span>
+                  ${on ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">ออนไลน์</span>' : '<span class="text-[9px] text-slate-500">ออฟไลน์</span>'}
+                </div>
+                <div class="text-xs text-slate-400 truncate">${note ? `💭 ${escapeHtml(note.text)}` : escapeHtml(lastTxt)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${unread > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">${unread}</span>` : ''}
+              <button type="button" data-fc-dm="${u.id}" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-bold transition">แชท</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-toggle-online-dot]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          toggleFriendOnlineDot(btn.dataset.toggleOnlineDot);
+        });
+      });
+      list.querySelectorAll('[data-fc-dm]').forEach(el => {
+        el.addEventListener('click', () => openPrivateChat(el.dataset.fcDm));
+      });
+    }
+
+    // Event bindings for Friends Chat, Online Toggles, Stories & Notes
+    document.getElementById('btnToggleMyOnlineHome')?.addEventListener('click', toggleMyOnlineStatus);
+    document.getElementById('btnToggleMyOnlineChat')?.addEventListener('click', toggleMyOnlineStatus);
+    document.getElementById('btnFcGoAssistant')?.addEventListener('click', () => switchTab('chat'));
+    document.querySelectorAll('.fc-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fcFilterMode = btn.dataset.fcMode || 'online';
+        document.querySelectorAll('.fc-mode-btn').forEach(b => {
+          const on = b.dataset.fcMode === fcFilterMode;
+          b.className = `fc-mode-btn px-3 py-1.5 rounded-full text-[11px] transition ${on ? 'font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100' : 'font-semibold bg-slate-900/80 border border-slate-800 text-slate-300'}`;
+        });
+        renderFriendsChatTab();
+      });
+    });
+    document.querySelectorAll('[data-tab="friends-chat"]').forEach(btn => {
+      btn.addEventListener('click', () => setTimeout(renderFriendsChatTab, 30));
+    });
+
+    // Story & Note Modal bindings
+    document.getElementById('btnOpenCreateStory')?.addEventListener('click', () => document.getElementById('createStoryModal')?.classList.remove('hidden'));
+    document.getElementById('btnCloseCreateStory')?.addEventListener('click', () => document.getElementById('createStoryModal')?.classList.add('hidden'));
+    document.getElementById('btnPickStoryMedia')?.addEventListener('click', () => document.getElementById('storyMediaInput')?.click());
+    document.getElementById('btnClearStoryMedia')?.addEventListener('click', () => {
+      pendingStoryMedia = null;
+      document.getElementById('storyMediaPreview')?.classList.add('hidden');
+      const inp = document.getElementById('storyMediaInput');
+      if (inp) inp.value = '';
+    });
+    document.getElementById('storyMediaInput')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const pv = document.getElementById('storyMediaPreview');
+      const inner = document.getElementById('storyMediaPreviewInner');
+      if (file.type.startsWith('image/')) {
+        try {
+          const c = await compressImageToMedia(file, 1080, 0.78);
+          pendingStoryMedia = { type: 'image', src: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_story_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
+          if (inner) inner.innerHTML = `<img src="${c.dataUrl}" class="max-h-44 rounded-lg object-contain" />`;
+          pv?.classList.remove('hidden');
+        } catch (err) { showToast('อ่านรูป Story ไม่สำเร็จค่ะ', 'warn'); }
+      } else if (file.type.startsWith('video/')) {
+        const objUrl = URL.createObjectURL(file);
+        pendingStoryMedia = { type: 'video', src: objUrl, blob: file, mime: file.type, name: `yuko_story_${Date.now()}_${file.name}` };
+        if (inner) inner.innerHTML = `<video src="${objUrl}" controls playsinline class="max-h-44 rounded-lg"></video>`;
+        pv?.classList.remove('hidden');
+      }
+    });
+    document.getElementById('btnPublishStory')?.addEventListener('click', async () => {
+      ensureSocialExtras();
+      const txt = (document.getElementById('storyTextInput')?.value || '').trim();
+      if (!txt && !pendingStoryMedia) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอก่อนนะคะ', 'info'); return; }
+      const hrs = Number(document.getElementById('storyDurationSelect')?.value || 24);
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      let mediaPayload = null;
+      if (pendingStoryMedia) {
+        let driveId = null;
+        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingStoryMedia.blob) {
+          const up = await uploadMediaToGoogleDrive(pendingStoryMedia.blob, pendingStoryMedia.name, pendingStoryMedia.mime, pendingStoryMedia.type === 'video' ? 'videos' : 'posts');
+          if (up && up.id) driveId = up.id;
+        }
+        mediaPayload = { type: pendingStoryMedia.type, src: pendingStoryMedia.src, driveFileId: driveId };
+      }
+      state.stories.unshift({
+        id: 'st_' + Date.now(),
+        authorId: cu ? cu.id : 'guest',
+        authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
+        authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
+        text: txt,
+        media: mediaPayload,
+        durationHours: hrs,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + hrs * 3600000
+      });
+      document.getElementById('storyTextInput').value = '';
+      pendingStoryMedia = null;
+      document.getElementById('storyMediaPreview')?.classList.add('hidden');
+      document.getElementById('createStoryModal')?.classList.add('hidden');
+      saveState();
+      renderStoriesAndNotes();
+      showToast(`เผยแพร่ Story แล้วค่ะ! (แสดงนาน ${hrs >= 48 ? (hrs / 24) + ' วัน' : hrs + ' ชม.'})`, 'success');
+    });
+
+    document.getElementById('btnOpenCreateNote')?.addEventListener('click', () => {
+      ensureSocialExtras();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const cur = cu && state.notes[cu.id] ? state.notes[cu.id].text : '';
+      const inp = document.getElementById('noteTextInput');
+      if (inp) inp.value = cur;
+      document.getElementById('createNoteModal')?.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseCreateNote')?.addEventListener('click', () => document.getElementById('createNoteModal')?.classList.add('hidden'));
+    document.getElementById('btnSaveMyNote')?.addEventListener('click', () => {
+      ensureSocialExtras();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนเขียนโน้ตค่ะ', 'warn'); return; }
+      const txt = (document.getElementById('noteTextInput')?.value || '').trim();
+      if (!txt) return;
+      state.notes[cu.id] = { text: txt, ts: Date.now(), expiresAt: Date.now() + 24 * 3600000 };
+      document.getElementById('createNoteModal')?.classList.add('hidden');
+      saveState();
+      renderStoriesAndNotes();
+      renderFriendsChatTab();
+      showToast('แชร์ Note 24 ชั่วโมงแล้วค่ะ! 💭', 'success');
+    });
+    document.getElementById('btnClearMyNote')?.addEventListener('click', () => {
+      ensureSocialExtras();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (cu) delete state.notes[cu.id];
+      document.getElementById('createNoteModal')?.classList.add('hidden');
+      saveState();
+      renderStoriesAndNotes();
+      renderFriendsChatTab();
+      showToast('ลบโน้ตแล้วค่ะ', 'info');
+    });
+
+    document.getElementById('btnCloseStoryViewer')?.addEventListener('click', () => document.getElementById('storyViewerModal')?.classList.add('hidden'));
+    document.getElementById('btnDeleteStory')?.addEventListener('click', () => {
+      if (!viewingStoryId) return;
+      state.stories = (state.stories || []).filter(s => s.id !== viewingStoryId);
+      viewingStoryId = null;
+      document.getElementById('storyViewerModal')?.classList.add('hidden');
+      saveState();
+      renderStoriesAndNotes();
+      showToast('ลบ Story แล้วค่ะ', 'info');
+    });
+    document.querySelectorAll('[data-sv-rx]').forEach(b => b.addEventListener('click', () => {
+      showToast(`ส่งรีแอ็กชัน ${b.dataset.svRx} ให้ Story แล้วค่ะ!`, 'success');
+    }));
+
         // Init
     ensureAuthState();
     ensureUserSpaces();
@@ -8403,6 +8887,8 @@ ${viewUrl}`,
     applyFeatureToggles();
     renderFeedPosts();
     renderPeopleYouMayKnow();
+    renderStoriesAndNotes();
+    renderFriendsChatTab();
     updateBgNotifUi();
     if (window.lucide) lucide.createIcons();
   </script>
