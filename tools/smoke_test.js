@@ -139,7 +139,7 @@ function serve() {
     switchTab('home');
     const now = Date.now();
     state.feedPosts.unshift({ id: 'p_old_t', authorId: state.currentUserId, authorName: 'x', text: 'โพสต์เก่ามาก', ts: now - 9 * 86400000, comments: [] });
-    state.feedPosts.push({ id: 'p_new_t', authorId: 'guest', authorName: 'y', text: 'โพสต์ใหม่ล่าสุด', ts: now + 1000, comments: [{ author: 'อาร์ต', text: 'เยี่ยม', ts: now - 2 * 3600000 }] });
+    state.feedPosts.push({ id: 'p_new_t', authorId: state.currentUserId, authorName: 'y', text: 'โพสต์ใหม่ล่าสุด', ts: now + 1000, comments: [{ author: 'อาร์ต', text: 'เยี่ยม', ts: now - 2 * 3600000 }] });
     activeFeedFilter = 'all'; window.__feedVisible = 50; renderFeedPosts(); for (let i = 0; i < 30 && !document.getElementById('cmt_in_p_new_t'); i++) await new Promise(r => setTimeout(r, 100));
     const first = document.querySelector('#feedPostsList article')?.textContent || '';
     const inp = document.getElementById('cmt_in_p_new_t'); inp.value = 'กำลังพิมพ์อยู่'; inp.focus();
