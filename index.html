@@ -14,10 +14,10 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com; object-src 'none'; base-uri 'self';" />
   <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script id="lucideCdnScript" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -2982,9 +2982,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.71.0';
+    const APP_VERSION = '2.72.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.72.0', date: '2026-12-19', items: ['แก้บั๊กไอคอนเมนูหาย/ขึ้นไม่ครบ (แถบล่าง, ปุ่มรูป/วิดีโอ, ปุ่มโพสต์): เพิ่มระบบสำรอง CDN Lucide (unpkg → jsDelivr) และตัวรีทราย ensureLucideIcons() วาดไอคอนซ้ำอัตโนมัติจนขึ้นครบ 100% พร้อมวาดรูปโปรไฟล์มุมขวาล่างซ้ำเมื่อโหลดเสร็จ'] },
       { v: '2.71.0', date: '2026-12-19', items: ['แก้บั๊กภาพขึ้นไม่ครบหลังกดอัปเดตเวอร์ชันบนมือถือ: ถอด document.open()/write()/close() ที่ทำให้ WebView ค้าง/ถอดรหัสรูปพลาด เปลี่ยนเป็นรีเฟรช cache แล้วโหลดหน้าใหม่อย่างสะอาด (location.replace) พร้อมล้างพารามิเตอร์ _v อัตโนมัติ และเพิ่มตัวกู้ภาพโหลดไม่ขึ้น retryBrokenImages()'] },
       { v: '2.70.0', date: '2026-12-19', items: ['แก้เมนูแถบด้านซ้าย (#fbLeftDrawer) ให้ใช้งานได้จริงครบทุกปุ่ม: เพิ่มสวิตช์สลับโหมดมืด/สว่างจริง, สลับภาษา ไทย/EN, ปิด Drawer ทันทีเมื่อกดเมนูเพื่อไม่ให้บังหน้าต่างปลายทาง', 'แก้ปุ่ม "การแจ้งเตือน" ให้เลื่อนไปที่การ์ดแจ้งเตือนพื้นหลังจริงพร้อมไฮไลต์, ปุ่ม "Passkey" และ "สำรอง JSON" เลื่อนไปการ์ดตั้งค่าจริง และปุ่ม "จัดการ Drive" เรียกเชื่อมต่อ/ซิงก์โดยตรงสำหรับแอดมิน'] },
       { v: '2.69.0', date: '2026-12-19', items: ['อัปเกรดระบบแจ้งบั๊ก/เสนอฟีเจอร์ส่งตรงเข้ากล่อง Admin พร้อมสถานะติดตาม (รอแก้ไข / แก้ไขแล้วใน vX.X.X) และบันทึกประวัติถาวรแยกคีย์ (yuko_update_log_v1)', 'เพิ่มระบบเรียนรู้อัตโนมัติ autoReconcileFeedbackWithChangelog() ตรวจสอบคำสำคัญจากรายการแจ้งบั๊กเทียบกับ APP_CHANGELOG หลังอัปเดต เพื่อปิดสถานะและแจ้งผู้ใช้ว่าแก้ไขเสร็จแล้วโดยอัตโนมัติ', 'แสดงหน้าต่าง Update Log (#changelogModal) อัตโนมัติทุกครั้งหลังอัปเดตเวอร์ชันใหม่ พร้อมป้ายรายการบั๊ก/ฟีเจอร์ที่แก้เสร็จแล้ว'] },
@@ -12609,7 +12610,31 @@ ${viewUrl}`,
       }, 400);
     });
 
-    if (window.lucide) lucide.createIcons();
+
+    // v2.72.0 Bulletproof Lucide Icon Loader (fixes blank bottom nav / button icons on mobile!)
+    let _lucideFallbackTried = false;
+    function ensureLucideIcons(maxTries = 16) {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) {}
+        const pending = document.querySelectorAll('i[data-lucide]').length;
+        if (pending === 0) return;
+      }
+      if (maxTries <= 0) return;
+      if (!window.lucide && !_lucideFallbackTried && maxTries === 12) {
+        _lucideFallbackTried = true;
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js';
+        sc.async = true;
+        sc.onload = () => { try { window.lucide && window.lucide.createIcons(); } catch (e) {} };
+        document.head.appendChild(sc);
+      }
+      setTimeout(() => ensureLucideIcons(maxTries - 1), 350);
+    }
+    ensureLucideIcons();
+    window.addEventListener('DOMContentLoaded', () => { ensureLucideIcons(8); if (typeof renderAvatars === 'function') renderAvatars(); });
+    window.addEventListener('load', () => { ensureLucideIcons(6); if (typeof renderAvatars === 'function') renderAvatars(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureLucideIcons(4); });
+
   </script>
 </body>
 </html>
