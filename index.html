@@ -3054,9 +3054,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.82.0';
+    const APP_VERSION = '2.83.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.83.0', date: '2026-12-19', items: ['แก้ฟีดข่าวพังทั้งหน้าเมื่อล็อกอิน (เรียก getFriendshipStatus ที่ไม่มีอยู่จริง) — โพสต์รูป/อัลบั้ม/แชร์ไลฟ์กลับมาแสดงในฟีดแล้ว', 'แก้ชื่อ "พี่แบงค์" โผล่ในเครื่องคนอื่น: ซ่อนบัญชีเจ้าของที่ระบบสร้างไว้ล่วงหน้า (ยังไม่เคยล็อกอินจริง) จาก "คนที่คุณอาจรู้จัก"/รายชื่อ และสแกน QR จะอัปเดตชื่อ/รูปล่าสุดของเจ้าของ QR เสมอ', 'แก้ล็อกอินด้วย Google บนเครื่องที่ค้างบัญชีคนอื่น ถูกผูกเข้าบัญชีนั้น (กลายเป็นพี่แบงค์) → ตอนนี้ผูกเฉพาะเมื่อกด "เชื่อม Google" ในตั้งค่า หรืออีเมลตรงกัน', 'ผู้เยี่ยมชมที่ยังไม่ล็อกอินไม่เห็นความจำส่วนตัวของเจ้าของระบบแล้ว', 'แท็บ "เกี่ยวกับ" ในโปรไฟล์เรียก renderRelationshipUi() ถูกต้อง (เดิมผูกกับ #pfSubtabAbout ที่ไม่มีอยู่)'] },
       { v: '2.82.0', date: '2026-12-19', items: ['แก้สแกน QR Code เพิ่มเพื่อน: สแกนในแอปได้ทุกเครื่องรวม iPhone (ใช้ jsQR สำรองเมื่อไม่มี BarcodeDetector), สแกนแล้วเป็นเพื่อนกันทันที พร้อมแจ้งเตือน และถ้ายังไม่ล็อกอินจะจำคำขอไว้แล้วเพิ่มเพื่อนให้อัตโนมัติหลังเข้าสู่ระบบ', 'แก้ระบบแจ้งเตือน: อัปเดตป้ายตัวเลขกระดิ่ง/ป๊อปอัปคำขอเพื่อนทันทีหลังล็อกอินหรือสลับบัญชี และตรวจซ้ำทุก 8 วินาที แก้ปุ่มยืนยันในป๊อปอัปแจ้งเตือนที่อ้าง ID ผิด', 'ฟีดข่าวเสถียรขึ้น: โหลดโพสต์ทีละ 12 แล้วโหลดเพิ่มอัตโนมัติเมื่อเลื่อนถึงท้าย, วาดฟีดแบบรวมครั้งเดียวไม่กระโดดตำแหน่งเลื่อน, ไม่ล่มทั้งหน้าเมื่อโพสต์ใดโพสต์หนึ่งเสีย, ย่อรูปโพสต์เก่าอัตโนมัติเมื่อพื้นที่เก็บข้อมูลเต็ม', 'กดรูปโปรไฟล์ที่มี Story ลงอยู่จะเปิด Story เต็มจอทันที (ทั้งโปรไฟล์ตัวเองและโปรไฟล์เพื่อน) และปรับ Story Viewer ให้รูปเต็มหน้าจอ', 'การ์ดคนที่คุณอาจรู้จักในฟีดเลื่อนดูสมาชิกได้ทั้งหมด (สูงสุด 30 คน) และแทรกห่างขึ้น: หลังโพสต์ที่ 5 แล้วทุก 12 โพสต์', 'แก้ปุ่ม ความทรงจำ ในเมนูตั้งค่าที่เรียกแท็บผิดชื่อ และแก้กดรูปโปรไฟล์แล้วเปิดคลังรูปซ้อนกับเมนู'] },
       { v: '2.81.0', date: '2026-12-19', items: ['เพิ่มช่องแก้ไข @Username ในหน้าต่างแก้ไขโปรไฟล์ (#profileModal) ให้ทุกยูสเซอร์เปลี่ยนเองได้เพื่อใช้ค้นหาเพื่อน พร้อมตรวจเช็กชื่อซ้ำแบบเรียลไทม์ ห้ามตั้งซ้ำกับคนอื่น และป้องกันชื่อสงวนของเจ้าของระบบ', 'อัปเดต @username บนโพสต์เดิมของตัวเอง ทะเบียนสมาชิก การ์ดแนะนำเพื่อน และฟีดข่าวให้อัตโนมัติทันทีหลังบันทึก'] },
       { v: '2.80.0', date: '2026-12-19', items: ['แก้บั๊กสแกน QR Code เพิ่มเพื่อน (?addfriend=...) ไม่ทำงาน: เดิมโค้ดลบ query string ออกจาก URL ก่อนครบ 600ms ทำให้ตัวนำเข้าเพื่อนอ่านค่าว่าง แก้ให้จำ URL ก่อนล้างและอัปเดต bio/avatar เข้าโปรไฟล์อัตโนมัติ', 'เชื่อมระบบแจ้งเตือนคำขอเพิ่มเพื่อนให้ครบวงจร: อัปเดตทะเบียนสมาชิกถาวร (#navNotifBadge), หน้ากระดิ่ง (#tab-notifications), หน้าสมาชิกทั้งหมด และโปรไฟล์ทันทีหลังกดเพิ่ม/ยืนยัน/ลบคำขอ', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แทรกในฟีดข่าวอัตโนมัติหลังโพสต์ที่ 3 และซ้ำทุกๆ 10 โพสต์เมื่อฟีดยาว พร้อมปุ่มเพิ่มเพื่อน/ยืนยัน/แชท/ดูทั้งหมด/QR ที่ใช้งานได้จริง'] },
@@ -3593,6 +3594,7 @@
         if (__changed) window.history.replaceState({}, document.title, __u.pathname + (__u.search ? __u.search : '') + __u.hash);
       } catch (e) {}
       const userObj = (state.users || []).find(u => u.id === targetUserId) || { id: targetUserId, username: targetUserId, displayName: targetUserId };
+      userObj.lastLoginAt = Date.now(); // v2.83.0 ใช้แยกบัญชีที่ล็อกอินจริงออกจากบัญชีที่ระบบสร้างไว้ล่วงหน้า
       if (!state.userSpaces[targetUserId]) {
         state.userSpaces[targetUserId] = createFreshWorkspaceForUser(userObj);
       }
@@ -4643,7 +4645,8 @@ ${memLines}
       const cat = document.getElementById('memoryCategoryFilter').value;
       const sort = document.getElementById('memorySort').value;
 
-      let items = [...state.memories];
+      const __isGuest = Boolean(state.loggedOut || !state.currentUserId);
+      let items = __isGuest ? [] : [...state.memories]; // v2.83.0 ไม่โชว์ความจำส่วนตัวของเจ้าของให้ผู้เยี่ยมชม
       if (cat !== 'all') items = items.filter(m => m.category === cat);
       if (search) {
         items = items.filter(m =>
@@ -4655,6 +4658,10 @@ ${memLines}
       else items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       const grid = document.getElementById('memoryGrid');
+      if (__isGuest) {
+        grid.innerHTML = `<div class="md:col-span-2 glass rounded-2xl p-8 text-center text-sm text-slate-400">เข้าสู่ระบบหรือสมัครสมาชิกเพื่อดูและสร้างความจำส่วนตัวของคุณค่ะ</div>`;
+        return;
+      }
       if (!items.length) {
         grid.innerHTML = `<div class="md:col-span-2 glass rounded-2xl p-8 text-center text-sm text-slate-400">ไม่พบความจำที่ตรงกับตัวกรอง ลองกด "เพิ่มความจำ" หรือล้างคำค้นหาดูนะคะ</div>`;
         return;
@@ -6065,7 +6072,15 @@ ${memLines}
     }
 
     function isLegacyOwnerPlaceholder(u) {
-      return Boolean(u && u.id === 'u_bank' && String(u.username || '').toLowerCase() === 'bank' && !u.email);
+      if (!u) return false;
+      if (u.id === 'u_bank' && String(u.username || '').toLowerCase() === 'bank' && !u.email) return true;
+      // v2.83.0: บัญชี nakanochan ที่ระบบสร้างไว้ล่วงหน้าในเครื่องคนอื่น (ยังไม่เคยล็อกอินจริง/ยังไม่ได้เป็นเพื่อน) ไม่ต้องโชว์เป็น "พี่แบงค์"
+      if (u.id === 'u_nakanochan' && !u.lastLoginAt && u.id !== state.currentUserId) {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        const linked = (Array.isArray(u.friends) && u.friends.length) || (cu && Array.isArray(cu.friends) && cu.friends.includes(u.id));
+        return !linked;
+      }
+      return false;
     }
 
     function isSameOwnerAccount(cu, target) {
@@ -7411,7 +7426,7 @@ ${verifyUrl}`;
     });
 
         // Auto Account Linking Engine (v2.19.0) — links Google / Facebook / X / LINE to existing user without duplicates
-    function linkOrLoginExternalAccount({ provider, providerId, email, name, avatar }) {
+    function linkOrLoginExternalAccount({ provider, providerId, email, name, avatar, linkCurrent }) {
       if (!email) throw new Error('ไม่พบอีเมลจากบัญชีที่เชื่อมต่อ');
       if (!Array.isArray(state.users)) state.users = [];
       const now = Date.now();
@@ -7422,10 +7437,14 @@ ${verifyUrl}`;
       let u = state.users.find(x => x.linkedProviders && x.linkedProviders[provider] && x.linkedProviders[provider].id === providerId);
       let mode = 'login';
 
-      // 2. Else match currently logged-in user (bind directly to active account!)
+      // 2. v2.83.0: ผูกเข้าบัญชีที่ล็อกอินอยู่ เฉพาะเมื่อกด "เชื่อม Google" ในหน้าตั้งค่า หรืออีเมลตรงกันเท่านั้น
+      //    (เดิมผูกเสมอ → เพื่อนที่ล็อกอิน Google บนเครื่องที่ค้างบัญชีพี่แบงค์ จะกลายเป็นพี่แบงค์)
       if (!u && state.currentUserId) {
-        u = state.users.find(x => x.id === state.currentUserId);
-        if (u) mode = 'linked_current';
+        const _cur = state.users.find(x => x.id === state.currentUserId);
+        if (_cur && (linkCurrent === true || (_cur.email && String(_cur.email).toLowerCase() === normEmail))) {
+          u = _cur;
+          mode = 'linked_current';
+        }
       }
 
       // 3. Else match existing account with the same email (auto-merge, no duplicate!)
@@ -7504,7 +7523,8 @@ ${verifyUrl}`;
       return { user: u, mode, message: msg };
     }
 
-    async function startGoogleAccountLogin() {
+    async function startGoogleAccountLogin(linkCurrentOpt) {
+      const __linkCurrent = linkCurrentOpt === true;
       const clientId = ((state.drive && state.drive.clientId) || state.settings.googleClientId || '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com').trim();
       if (!clientId) {
         showToast('ยังไม่มี Google Client ID ในระบบค่ะ', 'error');
@@ -7535,7 +7555,8 @@ ${verifyUrl}`;
                 providerId: String(prof.sub || prof.email || ''),
                 email: String(prof.email || '').trim().toLowerCase(),
                 name: String(prof.name || '').trim(),
-                avatar: prof.picture || ''
+                avatar: prof.picture || '',
+                linkCurrent: __linkCurrent
               });
               state.loggedOut = false;
               if (typeof rememberCurrentDeviceForUser === 'function') {
@@ -8080,7 +8101,7 @@ ${msg}`;
     });
 
     document.getElementById('btnSecConnectGoogleEmail')?.addEventListener('click', () => {
-      if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin();
+      if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin(true);
     });
 
     let sec2faPending = null;
@@ -8709,6 +8730,12 @@ ${msg}`;
       if (Array.isArray(cu.friendRequestsSent) && cu.friendRequestsSent.includes(otherId)) return 'sent';
       if (Array.isArray(cu.friendRequestsReceived) && cu.friendRequestsReceived.includes(otherId)) return 'received';
       return 'none';
+    }
+
+    // v2.83.0 Fix: renderFeedPosts → buildInlinePymkCardHtml เรียกชื่อนี้ แต่ไม่เคยถูกสร้าง ทำให้ฟีดพังทั้งหน้า
+    function getFriendshipStatus(otherId) {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      return getFriendStatus(cu, otherId);
     }
 
     function ensureFriendArrays(u) {
@@ -12228,7 +12255,7 @@ ${viewUrl}`,
       showToast(txt ? `บันทึกสถานะ "${txt}" เรียบร้อยค่ะ!` : 'ล้างสถานะความสัมพันธ์แล้วค่ะ', 'success');
     });
 
-    document.getElementById('pfSubtabAbout')?.addEventListener('click', renderRelationshipUi);
+    document.querySelectorAll('[data-pf-subtab="about"]').forEach(b => b.addEventListener('click', () => setTimeout(renderRelationshipUi, 0)));
     setTimeout(renderRelationshipUi, 600);
 
     // v2.63.0 Avatar Action Sheet + Decorative Frames + Albums (Google/Apple Maps) + Settings Menu Grid
@@ -12763,9 +12790,16 @@ ${viewUrl}`,
         };
         state.users.push(target);
       } else {
-        if (name && (!target.displayName || target.displayName === target.username)) target.displayName = name;
-        if (bio && !target.bio) target.bio = bio;
-        if (avUrl && /^https?:\/\//i.test(avUrl) && !target.avatar) target.avatar = avUrl;
+        // v2.83.0: ชื่อใน QR คือชื่อล่าสุดของเจ้าของ QR เสมอ → อัปเดตสำเนาในเครื่องนี้ (เดิมค้างเป็น "พี่แบงค์")
+        if (name && name !== target.displayName) {
+          target.displayName = name;
+          target.userCall = name;
+          target.nameUpdatedAt = Date.now();
+          target.lastNameChangeTs = Date.now();
+          if (typeof savePermanentNameEntry === 'function') savePermanentNameEntry(target.id, name, name, target.nameUpdatedAt);
+        }
+        if (bio) target.bio = bio;
+        if (avUrl && /^https?:\/\//i.test(avUrl)) target.avatar = avUrl;
       }
       ensureFriendArrays(cu);
       ensureFriendArrays(target);

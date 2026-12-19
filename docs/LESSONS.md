@@ -1,0 +1,47 @@
+# Yuko OS — Lessons & Quota-Saving Playbook
+
+> ใช้คู่กับ `docs/STATUS.md` • อัปเดตล่าสุด `v2.83.0`
+> เป้าหมาย: ประหยัดโควตา — **ห้ามอ่าน `index.html` ทั้งไฟล์ (~960KB)** ใช้ grep + patch เท่านั้น
+
+## 1) วิธีทำงานแบบประหยัดโควตา (ทำตามลำดับ)
+1. อ่าน `docs/STATUS.md` + ไฟล์นี้เท่านั้น (ไม่ต้องอ่านโค้ดทั้งหมด)
+2. `grep -n "ชื่อฟังก์ชัน/ID" index.html` หาจุดแก้ แล้วอ่านเฉพาะช่วง (`sed -n a,bp index.html`)
+3. เขียน patch script (แม่แบบ `tools/patch_v2_83.py`) ใช้ `rep(old,new)` ที่ **assert anchor == 1** ถ้าไม่ตรงให้หยุดบอกทันที ไม่เดา
+4. ตรวจ: `python3 tools/lint.py index.html` (exit 0) + `node tools/smoke_test.js` (ผ่านทั้งหมด)
+5. อัปเดต `APP_VERSION` + `APP_CHANGELOG` + `docs/STATUS.md` ทุกครั้ง (เลขสะอาด เช่น `2.84.0`)
+6. ทำเฉพาะที่พี่แบงค์สั่ง ห้ามรื้อโค้ดที่เสถียรแล้ว (หมวด ✅ ใน STATUS)
+
+## 2) ข้อผิดพลาดที่เคยเกิด — ห้ามทำซ้ำ (เช็กก่อนเขียนโค้ดใหม่)
+| ข้อผิดพลาด | วิธีกัน |
+|---|---|
+| อ้าง ID/ชื่อแท็บผิด (`#btnFrAccept` แทน `#btnFrAlertAccept`, `switchTab('memories')` แทน `memory`) | `tools/lint.py` ดู `MISSING_IDS` / `BAD_TABS` |
+| เรียกฟังก์ชันที่ไม่มีจริง (`openAllMembersModal`, `openChangelogModal`, **`getFriendshipStatus` ทำฟีดพังทั้งหน้า**) | `grep -n "function ชื่อ"` ก่อนเรียก + `lint.py` ดู `UNDEFINED_CALLS` |
+| ผูก listener ซ้ำบนปุ่มเดียวกัน (`#pfTimelineAvatar`) | `grep -n "getElementById('id')"` ก่อนเพิ่ม |
+| ผูก listener กับ ID ที่ไม่มีใน HTML (`#pfSubtabAbout`) — `?.` ทำให้เงียบ ไม่ error | ใช้ selector ที่มีจริง เช่น `[data-pf-subtab="about"]` แล้วรัน lint |
+| ใช้คลาส Tailwind ที่ไม่มีจริง (`w-18 h-18`) | ใช้คลาส Tailwind v3 มาตรฐาน หรือ `style=` |
+| `await` Drive/ไฟล์ใหญ่ก่อนอัปเดต UI → ค้างบนมือถือ | อัปเดต UI + `saveState()` ก่อน แล้วอัปโหลดเบื้องหลัง |
+| `let` ประกาศท้ายสคริปต์แต่ถูกเรียกก่อน (TDZ) | ใช้ `var` หรือ `window.__x` |
+| ฟีดวาด DOM ใหม่ทั้งหมด → กระตุก | ใช้ `renderFeedPosts()` เท่านั้น ห้ามเรียก `_renderFeedPostsImpl` ตรง |
+| `document.open/write/close`, `overflow-x-hidden` บน `body`, `backdrop-filter` หนักบน Android | ห้ามใช้ |
+| auto-login เป็น `u_bank` / ชื่อเด้งกลับเป็น "พี่แบงค์" | ห้าม fallback ไป `state.users[0]`; เปลี่ยนชื่อผ่าน `applyPermanentDisplayName()` เท่านั้น |
+| **ล็อกอิน Google ผูกเข้าบัญชีที่ล็อกอินค้างอยู่เสมอ** → เพื่อนกลายเป็นพี่แบงค์ | ผูกบัญชีปัจจุบันเฉพาะ `startGoogleAccountLogin(true)` (ปุ่มเชื่อมในตั้งค่า) หรืออีเมลตรงกัน |
+| บัญชีที่ระบบ seed ไว้ (`u_bank`, `u_nakanochan`) โผล่เป็น "พี่แบงค์" ในเครื่องคนอื่น | กรองด้วย `isLegacyOwnerPlaceholder()` ทุกครั้งที่แสดงรายชื่อสมาชิก (ใช้ `lastLoginAt` แยกบัญชีที่ล็อกอินจริง) |
+| ข้อมูลส่วนตัวเจ้าของ (`DEFAULT_MEMORIES`) แสดงให้ผู้เยี่ยมชม | หน้าที่แสดงข้อมูลส่วนตัวต้องเช็ก `state.loggedOut || !state.currentUserId` ก่อน |
+| anchor ใน patch มีช่องว่าง/ขึ้นบรรทัดไม่ตรง | ใช้ anchor สั้นที่ unique + assert |
+| ทดสอบแค่ "โค้ดไม่ error" แต่ไม่ได้ลองใช้จริง | รัน `tools/smoke_test.js` (จำลอง 2 เครื่องจริง) — เวอร์ชัน 2.82.0 ผ่านแค่ 8/16 |
+
+## 3) ข้อจำกัดสถาปัตยกรรม (อย่าเสียเวลาแก้ด้วยโค้ดฝั่งเครื่อง)
+- ข้อมูลทั้งหมดอยู่ใน `localStorage` ของแต่ละเครื่อง → **ซิงก์ข้ามเครื่องไม่ได้**: สมาชิก, เพื่อน (ได้แค่ฝั่งผู้สแกน), แจ้งเตือน, โพสต์, Story, โพสต์ไลฟ์, แชท
+- "บัญชีพี่แบงค์" ในเครื่องคนอื่นเป็นแค่สำเนาที่ระบบ seed ไว้ (ให้เจ้าของล็อกอินจากเครื่องใหม่ได้) ไม่ใช่บัญชีจริงที่เชื่อมกัน
+- `DEFAULT_MEMORIES` อยู่ในซอร์สสาธารณะบน GitHub Pages → ใครเปิด view-source ก็เห็น (ซ่อนได้แค่ที่ UI จนกว่าจะย้ายไป backend)
+- PWA ไอคอนหน้าโฮมกับ Safari มี `localStorage` แยกกัน → ลิงก์ QR จากกล้องมือถือเปิดใน Safari
+- `localStorage` ~5MB: รูป base64 เต็มเร็ว → มี `compactStateForStorage()` ลบรูปโพสต์เก่า
+- วิดีโอ (ฟีด/Story) เก็บเป็น `blob:` URL → หายหลังรีโหลด ถ้าไม่ได้อัปขึ้น Google Drive
+- ไลฟ์สดใช้ vdo.ninja (P2P) ใช้ได้จริงถ้าส่งลิงก์ `?view=` ให้กัน แต่โพสต์ "กำลังไลฟ์" เห็นแค่ในเครื่องตัวเอง
+
+## 4) สิ่งที่เรียนรู้ (ใช้ต่อได้เลย)
+- `BarcodeDetector` ไม่มีบน iOS Safari → ใช้ jsQR (`cdn.jsdelivr.net/npm/jsqr@1.4.0`, CSP อนุญาตแล้ว)
+- งานหลังล็อกอินฝังไว้ใน `switchActiveWorkspace()` (setTimeout 350ms) ทุกช่องทางล็อกอินได้ผลพร้อมกัน — และตอนนี้ตั้ง `lastLoginAt` ที่นี่ด้วย
+- งานค้างก่อนล็อกอิน (QR) เก็บใน `yuko_pending_addfriend_v1`
+- `addEventListener('click', fn)` ส่ง event เป็นอาร์กิวเมนต์แรก → ฟังก์ชันที่รับ option ให้เช็ก `=== true` (ดู `startGoogleAccountLogin`)
+- ทดสอบหลายเครื่องได้ด้วย Playwright browser context แยก (localStorage แยก) + ตัดเน็ตภายนอกด้วย `page.route`
