@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.88.1** (2026-12-19) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.88.2** (2026-12-19) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -46,6 +46,7 @@
 ## บันทึกการเปลี่ยนแปลงของไฟล์นี้
 | เวอร์ชัน | สิ่งที่ทำ | ตรวจแล้ว |
 |---|---|---|
+| 2.88.2 | ปุ่ม Google ทางสำรอง (GIS token) เดิมไม่เข้า Cloud → `YukoCloud.linkCurrentWithGoogleToken` (signInWithCredential) • `fixPlaceholderName` แทน "พี่แบงค์"/"คุณ" ด้วยชื่อ Google แบบเวลา 0 (Cloud ชนะ) • **ต้องเพิ่ม client ID ของ GIS (137988400234-…) ใน Firebase → Auth → Google → Safelist client IDs** | cloud 48/48, smoke 20/20 |
 | 2.88.1 | แก้คนละเครื่องชื่อ/รูปไม่ตรง: บัญชีในเครื่องที่ยังไม่ผูก Cloud (ล็อกอินค้างก่อน 2.85 / รหัสไม่ตรง / อีกเครื่องใช้ Google) → `cloudLinkBox` (ตั้งค่า) + `menuCloudWarn` ซิงก์ด้วยรหัส/Google/รีเซ็ตรหัส, autoLink เมื่อ Firebase อีเมลตรง • โปรไฟล์ซิงก์ avatar/cover/bio พร้อม `*UpdatedAt` (`stampProfileChanges` ก่อน apply/push, ดึงของใหม่ก่อน push), `userCover` ไม่ไปทาง workspace, pushNow ไม่ทิ้งงานที่มาระหว่างซิงก์ | cloud 46/46 ×2, smoke 20/20 |
 | 2.88.0 | หน้าเมนูรวม `#tab-menu` (ปุ่ม ☰ แทนปุ่มงานในแถบล่าง + แถบซ้ายบนคอม): การ์ด `data-menu-go` → `runMenuAction()`, ค้นหาเมนู, หมวดพับได้, รายชื่อแชทด้านขวา (md+) `renderMenuChatList` | smoke 20/20, ภาพหน้าจอ 390/820/1180/1440 ไม่ล้นจอ |
 | 2.87.0 | จัดการผู้ใช้ทั้งระบบ: `roles/{uid}` + `adminLog`, เจ้าของ = OWNER_EMAIL ที่ email_verified (กฎตรวจ), หน้าต่าง `#cloudAdminModal` (ปุ่มในตั้งค่าใต้ `cloudStatusLabel`), `yukoCan(perm)` + ตัวกัน click/submit แบบ capture (โพสต์/คอมเมนต์/ไลฟ์/ยูโกะ) • อัปเดตเวอร์ชัน: ไม่เด้งทับตอนไลฟ์ + เก็บแคปชันโพสต์ | smoke 16/16, cloud 41/41 |

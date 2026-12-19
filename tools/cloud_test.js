@@ -180,6 +180,19 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   ok('Security Rules: แอดมินแก้บทบาทเจ้าของไม่ได้', await tryP(D, W, [ownerUid, 'suspended']) === 'denied');
   ok('Security Rules: แอดมินตั้งผู้ดูแลได้', await tryP(D, W, [uidC, 'moderator']) === 'ok');
   ok('Security Rules: สมาชิกอ่านบันทึกการแต่งตั้งไม่ได้', await tryP(P1, `await YukoCloud.db.collection('adminLog').limit(1).get();`, null) === 'denied');
+  // v2.88.2 iPad กดปุ่ม Google ทางสำรอง (GIS) → ต้องเข้าบัญชี Cloud เดียวกัน ชื่อไม่เป็น "พี่แบงค์"
+  await O.evaluate(async () => { applyPermanentDisplayName('Nakano Tabasa'); saveState(); await YukoCloud.pushNow(); });
+  const O2 = await device('OwnerIPad');
+  const o2 = await O2.evaluate(async (em) => {
+    const seed = state.users.find(x => x.id === 'u_nakanochan'); seed.displayName = 'พี่แบงค์'; seed.nameUpdatedAt = Date.now() + 60000;
+    linkOrLoginExternalAccount({ provider: 'google', providerId: 'g-owner-1', email: em, name: 'Google Name', avatar: '', linkCurrent: false });
+    const ok = await YukoCloud.linkCurrentWithGoogleToken({ idToken: JSON.stringify({ sub: 'g-owner-1', email: em, email_verified: true, name: 'Google Name' }) }, 'Google Name');
+    await new Promise(r => setTimeout(r, 1500));
+    const u = state.users.find(x => x.id === state.currentUserId);
+    return { ok, name: u.displayName, uid: YukoCloud.user && YukoCloud.user.uid, err: YukoCloud.lastSyncError };
+  }, OWNER);
+  ok('ปุ่ม Google ทางสำรองเข้าบัญชี Cloud เดียวกับเครื่องแรก', o2.ok && o2.uid === ownerUid, JSON.stringify(o2) + ' owner=' + ownerUid);
+  ok('iPad ได้ชื่อ Nakano Tabasa ไม่ใช่ "พี่แบงค์"', o2.name === 'Nakano Tabasa', JSON.stringify(o2));
   ok('เจ้าของเห็นบันทึกการแต่งตั้ง', await O.evaluate(async () => (await YukoCloud.db.collection('adminLog').get()).size) >= 2);
   await Cdev.evaluate(() => performUserLogout());
   ok('ออกจากระบบแล้วออกจาก Cloud ด้วย', await Cdev.waitForFunction(() => !YukoCloud.user, null, { timeout: 8000 }).then(() => true).catch(() => false));

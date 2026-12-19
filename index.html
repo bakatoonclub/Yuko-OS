@@ -3177,9 +3177,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.88.1';
+    const APP_VERSION = '2.88.2';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.88.2', date: '2026-12-19', items: ['แก้บั๊ก: ล็อกอินด้วย Google ทั้ง iPhone และ iPad แต่ชื่อไม่ตรงกัน (เครื่องหนึ่งขึ้น "พี่แบงค์") — ปุ่ม Google ทางสำรอง (ตอนหน้าต่าง Google ของ Cloud เปิดไม่ได้ เช่นเปิดจากไอคอนหน้าโฮม) เดิมไม่เข้าบัญชี Cloud ตอนนี้เข้าบัญชีเดียวกันทุกครั้ง', 'ชื่อตั้งต้น "พี่แบงค์" / "คุณ" ถูกแทนด้วยชื่อจากบัญชี Google และไม่ทับชื่อที่ตั้งเองไว้บน Cloud'] },
       { v: '2.88.1', date: '2026-12-19', items: ['แก้บั๊ก: ใช้อีเมลเดียวกันคนละเครื่อง (เช่น iPhone กับ iPad) แต่ชื่อ/รูป/เพื่อนไม่ตรงกัน — สาเหตุคือเครื่องนั้นยังไม่ได้ผูกกับบัญชี Cloud (ล็อกอินค้างจากเวอร์ชันเก่า / รหัสผ่านไม่ตรง / เครื่องอื่นเข้าด้วย Google)', 'เพิ่มแถบ "⚠️ บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง" ในเมนูและตั้งค่า: ยืนยันด้วยรหัสผ่าน หรือ Google ครั้งเดียว + ปุ่มลืมรหัสผ่าน Cloud', 'รูปโปรไฟล์ รูปปก และคำแนะนำตัว ซิงก์ข้ามเครื่องแล้ว (อันที่แก้ล่าสุดชนะ)', 'สถานะ Cloud ในตั้งค่าบอกชัดว่าบัญชีซิงก์แล้วหรือยัง'] },
       { v: '2.88.0', date: '2026-12-19', items: ['หน้า "เมนู" ใหม่ (ปุ่ม ☰ แถบล่าง): โปรไฟล์ + ค้นหาเมนู + การ์ดทางลัด เพื่อน / QR / แชท / ยูโกะ AI / ไลฟ์สด / สตอรี่ / อัลบั้ม / ที่บันทึกไว้ / ความจำ / งาน / ชวนเพื่อน / จัดการผู้ใช้ (แอดมิน)', 'หมวดพับได้: ความช่วยเหลือ (แจ้งปัญหา ประวัติอัปเดต เช็กเวอร์ชัน ติดตั้งแอป) และการตั้งค่าและความเป็นส่วนตัว + ปุ่มออกจากระบบ', 'บน iPad และคอม มีรายชื่อแชทเพื่อนด้านขวา แตะเพื่อคุยได้ทันที'] },
       { v: '2.87.0', date: '2026-12-19', items: ['เจ้าของจัดการผู้ใช้ได้ทั้งระบบ: หน้าตั้งค่า → 👑 จัดการผู้ใช้ทั้งระบบ เห็นสมาชิกทุกคน ค้นหาได้', 'แต่งตั้งบทบาท: แอดมิน / ผู้ดูแล / สมาชิก / ระงับ และเปิด-ปิดสิทธิ์รายคน (โพสต์ คอมเมนต์ แชท ส่งไฟล์ โทร ไลฟ์ ยูโกะ AI จัดการผู้ใช้ ลบโพสต์ ดูรายงาน) มีผลกับเครื่องของคนนั้นทันที', 'บันทึกการแต่งตั้งทุกครั้ง • แอดมินแต่งตั้งได้เฉพาะตำแหน่งที่ต่ำกว่า ไม่มีใครถอดเจ้าของได้', 'อัปเดตเวอร์ชันใหม่: ไม่เด้งหน้าต่างทับตอนไลฟ์สด และเก็บแคปชันโพสต์ที่พิมพ์ค้างไว้ให้หลังอัปเดต'] },
@@ -7704,6 +7705,7 @@ ${verifyUrl}`;
           const __gu = (state.users || []).find(x => x.id === state.currentUserId);
           if (__gu) {
             if (typeof rememberCurrentDeviceForUser === 'function') rememberCurrentDeviceForUser(__gu);
+            if (window.YukoCloud.fixPlaceholderName) window.YukoCloud.fixPlaceholderName(__gu, __fbUser.displayName || ''); // v2.88.2
             await window.YukoCloud.adoptFirebaseUser(__gu, __fbUser).catch(() => null);
           }
           saveState();
@@ -7753,6 +7755,11 @@ ${verifyUrl}`;
               if (typeof rememberCurrentDeviceForUser === 'function') {
                 const _gu = (state.users || []).find(x => x.id === state.currentUserId);
                 if (_gu) rememberCurrentDeviceForUser(_gu);
+              }
+              // v2.88.2 เดิมทางนี้ไม่เข้า Cloud → คนละเครื่องได้ชื่อ/ข้อมูลไม่ตรงกัน
+              if (window.YukoCloud && window.YukoCloud.linkCurrentWithGoogleToken) {
+                const __ok = await window.YukoCloud.linkCurrentWithGoogleToken({ accessToken: resp.access_token }, String(prof.name || '').trim());
+                if (!__ok) showToast('เข้าสู่ระบบแล้ว แต่ยังซิงก์ข้ามเครื่องไม่ได้ — ไปที่ เมนู → แถบเหลือง → ซิงก์ด้วย Google ค่ะ', 'warn');
               }
               saveState();
               document.getElementById('authModal').classList.add('hidden');
@@ -13914,6 +13921,41 @@ ${viewUrl}`,
       const msg = (t) => { const el = document.getElementById('cloudLinkMsg'); if (el) el.textContent = t; };
       const mask = (em) => String(em || '').replace(/^(.{2}).*(@.*)$/, '$1•••$2');
       C.isLinked = linked;
+      // ชื่อตั้งต้นที่ระบบใส่ให้ (พี่แบงค์/คุณ) → ใช้ชื่อจาก Google แทน แต่ไม่ให้ชนะชื่อที่ตั้งเองบน Cloud (เวลา = 0)
+      C.fixPlaceholderName = function (u, googleName) {
+        const nm = String(googleName || '').trim();
+        if (!u || !nm) return;
+        if (!['', 'พี่แบงค์', 'คุณ'].includes(String(u.displayName || '').trim())) return;
+        u.displayName = nm; u.userCall = nm; u.nameUpdatedAt = 0; u.lastNameChangeTs = 0;
+        if (typeof savePermanentNameEntry === 'function') savePermanentNameEntry(u.id, nm, nm, 1);
+        if (u.id === state.currentUserId && state.settings) { state.settings.userName = nm; state.settings.userCall = nm; state.settings.nameUpdatedAt = 0; state.settings.lastNameChangeTs = 0; }
+      };
+      // ทางสำรองของปุ่ม Google (Google Identity Services) → เข้า Firebase ด้วยโทเคนเดียวกัน ได้บัญชี Cloud เดียวกับเครื่องอื่น
+      C.signInWithGoogleToken = async function (tok) {
+        await C.init();
+        if (!C.ready || !tok) return null;
+        const cred = window.firebase.auth.GoogleAuthProvider.credential(tok.idToken || null, tok.accessToken || null);
+        const r = await C.auth.signInWithCredential(cred);
+        C.user = r.user;
+        return r.user;
+      };
+      C.linkCurrentWithGoogleToken = async function (tok, googleName) {
+        const u = me();
+        if (!u) return false;
+        C.fixPlaceholderName(u, googleName);
+        try {
+          const fbUser = await C.signInWithGoogleToken(tok);
+          if (!fbUser) return false;
+          if (u.email && String(fbUser.email || '').toLowerCase() !== String(u.email).toLowerCase()) return false;
+          await C.adoptFirebaseUser(u, fbUser);
+          C.refreshLinkUi();
+          return true;
+        } catch (e) {
+          C.lastSyncError = (e && (e.code || e.message)) || String(e);
+          C.refreshLinkUi();
+          return false;
+        }
+      };
       C.refreshLinkUi = function () {
         const u = me();
         const need = Boolean(C.ready && u && u.email && !linked());
