@@ -138,6 +138,21 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('Story: เพื่อน (C) เห็น Story ของ A ข้ามเครื่อง พร้อมข้อความและสติกเกอร์', await Cdev.waitForFunction(() => state.stories.some(s => s.text === 'สตอรี่ทดสอบA' && s.cloud && (s.ov || []).length === 2), null, { timeout: 15000 }).then(() => true).catch(() => false));
   ok('Story: แถบ Story ของ C แสดงวงกลม Story ของ A', await Cdev.evaluate(() => { renderStoriesAndNotes(); return document.querySelectorAll('[data-view-story]').length > 0; }));
   ok('Security Rules: อ่าน Story ที่ไม่ได้อยู่ในรายชื่อผู้ชมไม่ได้', await tryD(`await YukoCloud.db.collection('stories').where('authorUid','==',arg).get();`, uidA) === 'denied');
+  // v2.100.0 กลุ่มคอมมูนิตี้
+  const gid = await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('groups').doc(); await r.set({ name: 'กลุ่มทดสอบ', desc: 'x', privacy: 'closed', ownerUid: u, adminUids: [u], memberUids: [u], pending: [], sai: ['anime'], createdAt: Date.now() }); return r.id; });
+  ok('กลุ่ม: A สร้างกลุ่มปิดได้', !!gid);
+  ok('กลุ่ม Rules: คนนอกเข้ากลุ่มปิดเองไม่ได้ (เพิ่มตัวเองใน memberUids)', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).update({memberUids: firebase.firestore.FieldValue.arrayUnion(u)});`, gid) === 'denied');
+  ok('กลุ่ม Rules: คนนอกยกตัวเองเป็นแอดมินไม่ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).update({adminUids: firebase.firestore.FieldValue.arrayUnion(u)});`, gid) === 'denied');
+  ok('กลุ่ม Rules: คนนอกโพสต์ในกลุ่มไม่ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).collection('posts').doc(u+'_1').set({authorUid:u,ts:1,text:'x'});`, gid) === 'denied');
+  ok('กลุ่ม Rules: คนนอกอ่านโพสต์กลุ่มปิดไม่ได้', await tryD(`await YukoCloud.db.collection('groups').doc(arg).collection('posts').get();`, gid) === 'denied');
+  ok('กลุ่ม: D ขอเข้ากลุ่มปิด (pending) ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).update({pending: firebase.firestore.FieldValue.arrayUnion(u)});`, gid) === 'ok');
+  ok('กลุ่ม: แอดมิน (A) อนุมัติแล้ว D โพสต์ในกลุ่มได้', await (async () => {
+    const uidDd = await D.evaluate(() => YukoCloud.user.uid);
+    await A.evaluate(async ([g, d]) => { const F = firebase.firestore.FieldValue; await YukoCloud.db.collection('groups').doc(g).update({ pending: F.arrayRemove(d), memberUids: F.arrayUnion(d) }); }, [gid, uidDd]);
+    return (await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).collection('posts').doc(u+'_1').set({authorUid:u,ts:1,text:'สวัสดีกลุ่ม'});`, gid)) === 'ok';
+  })());
+  ok('กลุ่ม Rules: สมาชิก (ไม่ใช่แอดมิน) ลบสมาชิกคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('groups').doc(arg).update({memberUids: []});`, gid) === 'denied');
+  ok('กลุ่ม: แอดมิน (A) ลบโพสต์ของสมาชิกได้', await A.evaluate(async (g) => { const sn = await YukoCloud.db.collection('groups').doc(g).collection('posts').get(); for (const d of sn.docs) await d.ref.delete(); return (await YukoCloud.db.collection('groups').doc(g).collection('posts').get()).size === 0; }, gid));
   ok('Security Rules: ไม่ใช่เพื่อน ส่งข้อความหากันไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; const pid=[me,t].sort().join('_'); await YukoCloud.db.collection('chats').doc(pid).collection('messages').add({users:[me,t].sort(),from:me,to:t,text:'x',ts:1});`, uidA) === 'denied');
   ok('Security Rules: ปลอมเป็นเพื่อน (accepted) โดยไม่มีรหัส QR ไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('friendships').doc([me,t].sort().join('_')).set({users:[me,t],from:me,to:t,status:'accepted',qr:'0123456789abcdef0123',createdAt:1,updatedAt:1});`, uidA) === 'denied');
   ok('Security Rules: อ่านความสัมพันธ์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('friendships').doc([arg[0],arg[1]].sort().join('_')).get();`, [uidA, uidC]) === 'denied');
