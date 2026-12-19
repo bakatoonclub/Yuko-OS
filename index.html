@@ -14,7 +14,7 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com; object-src 'none'; base-uri 'self';" />
   <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -2562,6 +2562,7 @@
           <p id="allMembersCountText" class="text-[11px] text-slate-400">ค้นหาและจัดการรายชื่อเพื่อนในระบบ</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnAmOpenQr" class="px-2.5 py-1.5 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-[11px] font-bold transition">📷 QR</button>
           <button type="button" id="btnAmInviteQuick" class="px-2.5 py-1.5 rounded-full bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">📤 ชวนเพื่อน</button>
           <button type="button" id="btnCloseAllMembersModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
@@ -2875,6 +2876,10 @@
             <div class="text-lg">📰</div>
             <div class="text-xs font-bold text-white mt-1">ฟีดข่าว</div>
           </button>
+          <button type="button" data-ld-action="qr" class="col-span-2 p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] flex items-center justify-between transition">
+            <div class="flex items-center gap-2.5"><span class="text-lg">📷</span><span class="text-xs font-bold text-white">QR Code เพิ่มเพื่อน &amp; สแกน / ล็อกอิน</span></div>
+            <span class="text-slate-400 text-sm">›</span>
+          </button>
         </div>
 
         <!-- Accordion: ความช่วยเหลือและการสนับสนุน -->
@@ -2917,10 +2922,68 @@
     <div id="fbLeftDrawerBackdrop" class="flex-1"></div>
   </div>
 
+
+  <!-- Modal: QR Code Friend Add / Scanner / Passkey QR Login (v2.68.0) -->
+  <div id="qrFriendModal" class="hidden fixed inset-0 z-[135] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
+    <div class="w-full max-w-sm rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">📷 QR Code เพื่อน &amp; ล็อกอิน</h3>
+          <p class="text-[10px] text-slate-400">สแกนเพิ่มเพื่อนข้ามเครื่องหรือล็อกอิน Passkey</p>
+        </div>
+        <button type="button" id="btnCloseQrModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-sm font-bold">✕</button>
+      </div>
+      <div class="px-4 pt-3 flex items-center gap-1.5 shrink-0">
+        <button type="button" data-qr-tab="myqr" class="qr-tab-btn flex-1 py-1.5 rounded-full text-[11px] font-bold bg-[#263951] text-[#66b2ff] transition">QR ของฉัน</button>
+        <button type="button" data-qr-tab="scan" class="qr-tab-btn flex-1 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 transition">สแกน QR</button>
+        <button type="button" data-qr-tab="login" class="qr-tab-btn flex-1 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 transition">ล็อกอิน QR</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-center">
+        <!-- Panel: My Friend QR -->
+        <div id="qrPanelMy" class="space-y-3">
+          <div class="inline-block p-3 rounded-2xl bg-white shadow-xl">
+            <img id="qrMyCodeImg" src="" alt="QR เพิ่มเพื่อน" class="w-52 h-52 object-contain" />
+          </div>
+          <div class="space-y-0.5">
+            <div id="qrMyName" class="text-sm font-extrabold text-white">-</div>
+            <div id="qrMyHandle" class="text-xs text-slate-400">@user</div>
+          </div>
+          <input id="qrMyLinkInput" type="text" readonly class="w-full bg-[#18191a] border border-white/10 rounded-xl px-3 py-2 text-[10px] text-slate-300 text-center outline-none" />
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCopyQrLink" class="flex-1 py-2.5 rounded-xl bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">คัดลอกลิงก์เพื่อน</button>
+            <button type="button" id="btnShareQrLink" class="flex-1 py-2.5 rounded-xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold transition">แชร์ให้เพื่อน</button>
+          </div>
+        </div>
+
+        <!-- Panel: Scan QR -->
+        <div id="qrPanelScan" class="hidden space-y-3">
+          <div class="relative rounded-2xl overflow-hidden bg-black aspect-square max-h-60 mx-auto flex items-center justify-center border border-white/10">
+            <video id="qrScanVideo" playsinline autoplay muted class="w-full h-full object-cover"></video>
+            <div id="qrScanHint" class="absolute bottom-2 inset-x-3 px-2.5 py-1 rounded-full bg-black/65 text-[10px] text-white">หันกล้องไปที่ QR Code ของเพื่อน</div>
+          </div>
+          <div class="text-[11px] text-slate-400">หรือวางลิงก์เพิ่มเพื่อน / พิมพ์ @username ที่ได้จากเพื่อน</div>
+          <div class="flex items-center gap-2">
+            <input id="qrManualInput" type="text" placeholder="วางลิงก์ ?addfriend=... หรือ @username" class="flex-1 bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <button type="button" id="btnQrManualAdd" class="px-3.5 py-2 rounded-xl bg-[#0866FF] text-white text-xs font-bold shrink-0">เพิ่ม</button>
+          </div>
+        </div>
+
+        <!-- Panel: Login with Passkey / QR -->
+        <div id="qrPanelLogin" class="hidden space-y-3 py-2">
+          <div class="text-4xl">🔐</div>
+          <div class="text-sm font-bold text-white">ล็อกอินด้วย Passkey / QR ข้ามเครื่อง</div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">ใช้ระบบยืนยันตัวตนมาตรฐาน WebAuthn ของ iOS / Android / Windows / Chrome เพื่อสแกน QR ล็อกอินข้ามอุปกรณ์ โดยข้อมูล Passkey และ PWA ถูกผูกจำไว้ในเครื่องอย่างถาวร</p>
+          <button type="button" id="btnQrTriggerPasskey" class="w-full py-3 rounded-xl bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">🔑 เปิดสแกน QR / Passkey เพื่อเข้าสู่ระบบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.67.0';
+    const APP_VERSION = '2.68.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.68.0', date: '2026-12-19', items: ['เพิ่มระบบ QR Code เพิ่มเพื่อน & สแกนข้ามเครื่อง (#qrFriendModal): แสดง QR ส่วนตัว, สแกนด้วยกล้อง/วางลิงก์, และปุ่มล็อกอินด้วย Passkey / QR ข้ามเครื่อง พร้อมคงระบบจำข้อมูลถาวรและ PWA', 'รองรับเปิดลิงก์ ?addfriend=... อัตโนมัติ เมื่อเพื่อนสแกน QR จะเพิ่มรายชื่อเข้าเครื่องและเปิดหน้าโปรไฟล์เพื่อนให้แอดกันได้ทันทีแม้อยู่คนละเครื่อง'] },
       { v: '2.67.0', date: '2026-12-19', items: ['แก้บั๊กอัปโหลดรูปปก/ไทม์ไลน์บนมือถือ (handleUserCoverUpload): แสดงรูปใหม่และบันทึกทันทีแบบไม่รอ Drive ค้าง, ลดขนาดบีบอัดให้รองรับรูปความละเอียดสูงบน iPhone และเพิ่ม <label for="pfCoverInput"> ให้แตะเปิดคลังรูปบน iOS Safari ติดทุกครั้ง', 'ทำให้แตะการ์ดเพื่อนได้ทั้งแถวเพื่อเปิดหน้าโปรไฟล์ของคนนั้น (openMemberProfile) ทั้งในหน้าต่างเพื่อน/สมาชิกทั้งหมด (#allMembersModal) และแท็บเพื่อนบนหน้าโปรไฟล์ (#pfFriendsList) พร้อมเปลี่ยนรูป fallback เป็นตัวอักษรย่อชื่อจริง'] },
       { v: '2.66.0', date: '2026-12-19', items: ['อัปเกรดหน้าต่าง "เพื่อน & สมาชิกทั้งหมด" (#allMembersModal) พร้อมแท็บกรอง (ทั้งหมด / เพื่อน / คำขอ / สมาชิกใหม่) ปุ่มชวนเพื่อนด่วน และเพิ่มฟังก์ชัน openAllMembersModal() ที่หายไป', 'ตรวจสอบและเชื่อมทุกเมนูในแถบด้านซ้าย (#fbLeftDrawer) ให้ทำงานตรงจุดจริง: แจ้งเตือน, สำรอง/นำเข้า JSON (เลื่อนไปการ์ดอัตโนมัติ), โหมดมืด, ภาษา, ชวนเพื่อน และจัดการ Drive เฉพาะแอดมิน'] },
       { v: '2.65.0', date: '2026-12-19', items: ['อัปเกรด Story Viewer เป็นแบบเต็มจอ 100% (edge-to-edge) ดูสตอรี่ของทุกคนได้ต่อเนื่องพร้อมแถบ Progress, ปัด/แตะซ้าย-ขวาเปลี่ยนเรื่อง', 'เพิ่มระบบนับคนดูสตอรี่จริง (ใครมาดูบ้าง + เวลา) และระบบรีแอคชั่น (❤️ 🔥 😂 😮 😢 👏) พร้อมปุ่มดูรายชื่อผู้ชมและรีแอคชั่นแบบ Bottom Sheet', 'ซ่อนปุ่มเชื่อมต่อ Google Drive จากผู้ใช้ทั่วไป — แสดงเฉพาะเจ้าของระบบ / แอดมินเท่านั้น (isOwnerOrAdminUser)', 'เพิ่มเมนูด้านซ้ายสไตล์ Facebook iOS Dark Mode (#fbLeftDrawer) ปัดจากขอบซ้ายหรือกด ☰ เพื่อเปิดได้ทันที พร้อมกริดทางลัด 2 คอลัมน์ และเมนูย่อยการตั้งค่า/ความเป็นส่วนตัวครบชุด'] },
@@ -12099,6 +12162,7 @@ ${viewUrl}`,
         else if (act === 'memories') switchTab('memory');
         else if (act === 'saved') { switchTab('profile'); document.querySelector('[data-pf-subtab="saved"]')?.click(); }
         else if (act === 'friends') openAllMembersModal('all');
+        else if (act === 'qr') openQrFriendModal('myqr');
         else if (act === 'admin') { if (typeof switchTab === 'function') switchTab('users'); }
         else if (act === 'feedback') document.getElementById('btnHeaderSuggestFeature')?.click();
         else if (act === 'update') checkForNewVersion(true);
@@ -12147,6 +12211,182 @@ ${viewUrl}`,
       document.getElementById('allMembersModal')?.classList.add('hidden');
       document.getElementById('shareAppModal')?.classList.remove('hidden');
     });
+
+    // v2.68.0 QR Friend Add, Live Scanner & Passkey QR Login
+    let _qrScanStream = null;
+    let _qrScanTimer = null;
+
+    function stopQrScanner() {
+      if (_qrScanTimer) { clearInterval(_qrScanTimer); _qrScanTimer = null; }
+      if (_qrScanStream) {
+        try { _qrScanStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        _qrScanStream = null;
+      }
+      const v = document.getElementById('qrScanVideo');
+      if (v) v.srcObject = null;
+    }
+
+    function buildMyFriendQrUrl() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const base = window.location.origin + window.location.pathname;
+      if (!cu) return base;
+      const params = new URLSearchParams({
+        addfriend: cu.username || cu.id,
+        name: cu.displayName || cu.username || 'เพื่อน',
+        uid: cu.id
+      });
+      return `${base}?${params.toString()}`;
+    }
+
+    function processIncomingFriendLinkOrHandle(rawInput) {
+      const txt = String(rawInput || '').trim();
+      if (!txt) return false;
+      let un = '', name = '', uid = '';
+      try {
+        if (txt.includes('addfriend=')) {
+          const u = new URL(txt.startsWith('http') ? txt : (window.location.origin + '/' + txt.replace(/^\//, '')));
+          un = (u.searchParams.get('addfriend') || '').trim();
+          name = (u.searchParams.get('name') || '').trim();
+          uid = (u.searchParams.get('uid') || '').trim();
+        } else {
+          un = txt.replace(/^@/, '').trim();
+        }
+      } catch (e) {
+        un = txt.replace(/^@/, '').trim();
+      }
+      if (!un) { showToast('ไม่พบรหัสเพื่อนจากลิงก์/QR นี้ค่ะ', 'warn'); return false; }
+      const lowerUn = un.toLowerCase();
+      if (!Array.isArray(state.users)) state.users = [];
+      let target = state.users.find(x => (uid && x.id === uid) || String(x.username || '').toLowerCase() === lowerUn);
+      if (!target) {
+        target = {
+          id: uid || ('u_qr_' + lowerUn.replace(/[^a-z0-9_]/g, '') + '_' + Date.now().toString(36)),
+          username: lowerUn,
+          displayName: name || un,
+          role: 'member',
+          createdAt: Date.now(),
+          friends: [],
+          perms: defaultPermsForRole('member')
+        };
+        state.users.push(target);
+        deduplicateUsers();
+        saveState();
+        if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+        if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
+        showToast(`เพิ่มข้อมูลโปรไฟล์ @${target.username} เข้าเครื่องเรียบร้อยค่ะ!`, 'success');
+      }
+      stopQrScanner();
+      document.getElementById('qrFriendModal')?.classList.add('hidden');
+      document.getElementById('allMembersModal')?.classList.add('hidden');
+      if (typeof openMemberProfile === 'function') openMemberProfile(target.id);
+      return true;
+    }
+
+    async function startQrScanner() {
+      stopQrScanner();
+      const hint = document.getElementById('qrScanHint');
+      const v = document.getElementById('qrScanVideo');
+      if (!v || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (hint) hint.textContent = 'เบราว์เซอร์นี้ไม่รองรับกล้องสแกน — วางลิงก์ด้านล่างได้เลยค่ะ';
+        return;
+      }
+      try {
+        _qrScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        v.srcObject = _qrScanStream;
+        if ('BarcodeDetector' in window) {
+          const det = new BarcodeDetector({ formats: ['qr_code'] });
+          _qrScanTimer = setInterval(async () => {
+            try {
+              const codes = await det.detect(v);
+              if (codes && codes.length && codes[0].rawValue) {
+                processIncomingFriendLinkOrHandle(codes[0].rawValue);
+              }
+            } catch (e) {}
+          }, 500);
+          if (hint) hint.textContent = 'กำลังสแกน QR Code...';
+        } else {
+          if (hint) hint.textContent = 'ใช้กล้องหลัก iPhone สแกนได้เลย หรือวางลิงก์ด้านล่างค่ะ';
+        }
+      } catch (err) {
+        if (hint) hint.textContent = 'กรุณาอนุญาตกล้อง หรือวางลิงก์เพื่อนด้านล่างค่ะ';
+      }
+    }
+
+    function switchQrTab(tab) {
+      document.querySelectorAll('.qr-tab-btn').forEach(b => {
+        const active = b.dataset.qrTab === tab;
+        b.className = `qr-tab-btn flex-1 py-1.5 rounded-full text-[11px] transition ${active ? 'font-bold bg-[#263951] text-[#66b2ff]' : 'font-semibold bg-[#3a3b3c] text-slate-200'}`;
+      });
+      document.getElementById('qrPanelMy')?.classList.toggle('hidden', tab !== 'myqr');
+      document.getElementById('qrPanelScan')?.classList.toggle('hidden', tab !== 'scan');
+      document.getElementById('qrPanelLogin')?.classList.toggle('hidden', tab !== 'login');
+      if (tab === 'scan') startQrScanner();
+      else stopQrScanner();
+    }
+
+    function openQrFriendModal(initialTab = 'myqr') {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const url = buildMyFriendQrUrl();
+      const img = document.getElementById('qrMyCodeImg');
+      if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=6&data=${encodeURIComponent(url)}`;
+      const nm = document.getElementById('qrMyName');
+      if (nm) nm.textContent = (cu && cu.displayName) || (state.settings && state.settings.userName) || 'สมาชิก Yuko OS';
+      const hd = document.getElementById('qrMyHandle');
+      if (hd) hd.textContent = cu ? `@${cu.username}` : 'เข้าสู่ระบบเพื่อสร้าง QR ของตัวเอง';
+      const inp = document.getElementById('qrMyLinkInput');
+      if (inp) inp.value = url;
+      document.getElementById('qrFriendModal')?.classList.remove('hidden');
+      switchQrTab(initialTab);
+    }
+
+    document.getElementById('btnAmOpenQr')?.addEventListener('click', () => {
+      document.getElementById('allMembersModal')?.classList.add('hidden');
+      openQrFriendModal('myqr');
+    });
+    document.getElementById('btnCloseQrModal')?.addEventListener('click', () => {
+      stopQrScanner();
+      document.getElementById('qrFriendModal')?.classList.add('hidden');
+    });
+    document.getElementById('qrFriendModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'qrFriendModal') { stopQrScanner(); e.target.classList.add('hidden'); }
+    });
+    document.querySelectorAll('.qr-tab-btn').forEach(b => b.addEventListener('click', () => switchQrTab(b.dataset.qrTab)));
+    document.getElementById('btnCopyQrLink')?.addEventListener('click', () => {
+      const val = document.getElementById('qrMyLinkInput')?.value || '';
+      if (navigator.clipboard && val) navigator.clipboard.writeText(val).then(() => showToast('คัดลอกลิงก์ QR เพิ่มเพื่อนแล้วค่ะ!', 'success'));
+      else showToast('กรุณากดคัดลอกจากช่องลิงก์ค่ะ', 'info');
+    });
+    document.getElementById('btnShareQrLink')?.addEventListener('click', () => {
+      const val = document.getElementById('qrMyLinkInput')?.value || '';
+      if (navigator.share) navigator.share({ title: 'เพิ่มเพื่อนใน Yuko OS', url: val }).catch(() => {});
+      else document.getElementById('btnCopyQrLink')?.click();
+    });
+    document.getElementById('btnQrManualAdd')?.addEventListener('click', () => {
+      const val = document.getElementById('qrManualInput')?.value || '';
+      processIncomingFriendLinkOrHandle(val);
+    });
+    document.getElementById('btnQrTriggerPasskey')?.addEventListener('click', () => {
+      stopQrScanner();
+      document.getElementById('qrFriendModal')?.classList.add('hidden');
+      const pkBtn = document.getElementById('btnAuthPasskeyQR');
+      if (pkBtn) pkBtn.click();
+      else document.getElementById('btnPfPasskeyShortcut')?.click();
+    });
+
+    // Auto-import friend when opening a scanned ?addfriend=... QR URL
+    (function checkIncomingAddFriendUrl() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const af = sp.get('addfriend');
+        if (af) {
+          setTimeout(() => processIncomingFriendLinkOrHandle(window.location.href), 600);
+          ['addfriend', 'name', 'uid'].forEach(k => sp.delete(k));
+          const qs = sp.toString();
+          window.history.replaceState({}, document.title, window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+        }
+      } catch (e) {}
+    })();
+
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
