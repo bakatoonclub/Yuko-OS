@@ -556,7 +556,7 @@
           <div class="h-40 sm:h-52 bg-gradient-to-br from-sky-900/70 via-indigo-900/60 to-violet-900/70 relative overflow-hidden">
             <img id="pfTimelineCoverImg" src="" alt="Cover" class="hidden w-full h-full object-cover" />
             <input id="pfCoverInput" type="file" accept="image/*" class="hidden" />
-            <button type="button" id="btnPfChangeCover" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-slate-950 text-sm flex items-center justify-center shadow-xl hover:scale-105 transition" title="เปลี่ยนรูปปก">📷</button>
+            <label for="pfCoverInput" id="btnPfChangeCover" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-slate-950 text-sm flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer z-20" title="เปลี่ยนรูปปก">📷</label>
           </div>
 
           <!-- Centered Overlapping Avatar with Blue Story Ring + "เพิ่มสถานะ..." Bubble -->
@@ -1833,7 +1833,7 @@
         </div>
 
         <!-- Backup & Portability -->
-        <div class="glass rounded-2xl p-5 space-y-3">
+        <div id="settingsBackupCard" class="glass rounded-2xl p-5 space-y-3">
           <h3 class="font-semibold text-sm text-white">สำรอง / ย้ายความจำ / นำไปใช้กับ AI อื่น</h3>
           <div class="flex flex-wrap gap-2.5">
             <button id="btnExportJson" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-sm font-medium flex items-center gap-2 transition">
@@ -2554,17 +2554,26 @@
   </div>
 
   <!-- Modal: All Members Directory (v2.63.0) -->
-  <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
-    <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
-        <div>
-          <h3 class="text-sm font-bold text-white flex items-center gap-1.5"><span>👥</span><span>สมาชิกในระบบทั้งหมด</span></h3>
-          <p id="allMembersCountText" class="text-[11px] text-slate-400">ค้นหาและเลื่อนดูเพื่อนทั้งหมด</p>
+  <div id="allMembersModal" class="hidden fixed inset-0 z-[125] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
+    <div class="w-full max-w-md max-h-[88vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-white/10 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-base font-extrabold text-white flex items-center gap-1.5"><span>👥</span><span>เพื่อน &amp; สมาชิกทั้งหมด</span></h3>
+          <p id="allMembersCountText" class="text-[11px] text-slate-400">ค้นหาและจัดการรายชื่อเพื่อนในระบบ</p>
         </div>
-        <button type="button" id="btnCloseAllMembersModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnAmInviteQuick" class="px-2.5 py-1.5 rounded-full bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">📤 ชวนเพื่อน</button>
+          <button type="button" id="btnCloseAllMembersModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
       </div>
-      <div class="px-4 py-2.5 border-b border-white/5 shrink-0">
-        <input id="allMembersSearchInput" type="search" placeholder="🔍 พิมพ์ชื่อ, @username หรืออีเมล (พิมพ์แค่ 1 ตัวก็ได้)..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-400 outline-none" />
+      <div class="px-4 pt-2.5 pb-2 border-b border-white/5 space-y-2.5 shrink-0">
+        <input id="allMembersSearchInput" type="search" placeholder="🔍 ค้นหาชื่อ, @username หรืออีเมล (พิมพ์แค่ 1 ตัวก็ได้)..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-400 outline-none" />
+        <div id="amFilterTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-am-filter="all" class="am-ftab px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#263951] text-[#66b2ff] shrink-0 transition">ทั้งหมด</button>
+          <button type="button" data-am-filter="friends" class="am-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">เพื่อน</button>
+          <button type="button" data-am-filter="requests" class="am-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">คำขอ</button>
+          <button type="button" data-am-filter="new" class="am-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">สมาชิกใหม่</button>
+        </div>
       </div>
       <div id="allMembersList" class="flex-1 overflow-y-auto p-3 space-y-2" style="-webkit-overflow-scrolling:touch;"></div>
     </div>
@@ -2909,9 +2918,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.65.0';
+    const APP_VERSION = '2.67.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.67.0', date: '2026-12-19', items: ['แก้บั๊กอัปโหลดรูปปก/ไทม์ไลน์บนมือถือ (handleUserCoverUpload): แสดงรูปใหม่และบันทึกทันทีแบบไม่รอ Drive ค้าง, ลดขนาดบีบอัดให้รองรับรูปความละเอียดสูงบน iPhone และเพิ่ม <label for="pfCoverInput"> ให้แตะเปิดคลังรูปบน iOS Safari ติดทุกครั้ง', 'ทำให้แตะการ์ดเพื่อนได้ทั้งแถวเพื่อเปิดหน้าโปรไฟล์ของคนนั้น (openMemberProfile) ทั้งในหน้าต่างเพื่อน/สมาชิกทั้งหมด (#allMembersModal) และแท็บเพื่อนบนหน้าโปรไฟล์ (#pfFriendsList) พร้อมเปลี่ยนรูป fallback เป็นตัวอักษรย่อชื่อจริง'] },
+      { v: '2.66.0', date: '2026-12-19', items: ['อัปเกรดหน้าต่าง "เพื่อน & สมาชิกทั้งหมด" (#allMembersModal) พร้อมแท็บกรอง (ทั้งหมด / เพื่อน / คำขอ / สมาชิกใหม่) ปุ่มชวนเพื่อนด่วน และเพิ่มฟังก์ชัน openAllMembersModal() ที่หายไป', 'ตรวจสอบและเชื่อมทุกเมนูในแถบด้านซ้าย (#fbLeftDrawer) ให้ทำงานตรงจุดจริง: แจ้งเตือน, สำรอง/นำเข้า JSON (เลื่อนไปการ์ดอัตโนมัติ), โหมดมืด, ภาษา, ชวนเพื่อน และจัดการ Drive เฉพาะแอดมิน'] },
       { v: '2.65.0', date: '2026-12-19', items: ['อัปเกรด Story Viewer เป็นแบบเต็มจอ 100% (edge-to-edge) ดูสตอรี่ของทุกคนได้ต่อเนื่องพร้อมแถบ Progress, ปัด/แตะซ้าย-ขวาเปลี่ยนเรื่อง', 'เพิ่มระบบนับคนดูสตอรี่จริง (ใครมาดูบ้าง + เวลา) และระบบรีแอคชั่น (❤️ 🔥 😂 😮 😢 👏) พร้อมปุ่มดูรายชื่อผู้ชมและรีแอคชั่นแบบ Bottom Sheet', 'ซ่อนปุ่มเชื่อมต่อ Google Drive จากผู้ใช้ทั่วไป — แสดงเฉพาะเจ้าของระบบ / แอดมินเท่านั้น (isOwnerOrAdminUser)', 'เพิ่มเมนูด้านซ้ายสไตล์ Facebook iOS Dark Mode (#fbLeftDrawer) ปัดจากขอบซ้ายหรือกด ☰ เพื่อเปิดได้ทันที พร้อมกริดทางลัด 2 คอลัมน์ และเมนูย่อยการตั้งค่า/ความเป็นส่วนตัวครบชุด'] },
       { v: '2.64.0', date: '2026-12-19', items: ['แก้บั๊กชื่อโปรไฟล์เด้งกลับเป็น "พี่แบงค์" ถาวร: เพิ่มระบบจดจำชื่อถาวรแยกคีย์เฉพาะ (yuko_profile_names_v1) ที่ไม่เต็มตามพื้นที่รูปภาพ 5MB', 'แก้ลำดับ switchActiveWorkspace() ไม่ให้ ws.settings เก่าเขียนทับชื่อ displayName ล่าสุดของบัญชี', 'เชื่อมทุกจุดที่เปลี่ยนชื่อ (หน้าโปรไฟล์, หน้าตั้งค่า, และแชทเรียนรู้ชื่ออัตโนมัติ) เข้าฟังก์ชันกลาง applyPermanentDisplayName() พร้อมบันทึกเวลาแก้ไขล่าสุด (nameUpdatedAt)', 'ให้ mergeMemberRegistryIntoState() และ deduplicateUsers() เลือกใช้ชื่อที่มีเวลาแก้ไขล่าสุดเสมอ ไม่ยอมให้ชื่อเก่าหรือชื่อเริ่มต้นมาทับ'] },
       { v: '2.63.0', date: '2026-12-19', items: ['เพิ่มเมนูแตะรูปโปรไฟล์สไตล์ Facebook (#profileAvatarMenuSheet): ดูสตอรี่ / ดูสถานะ / ดูรูปโปรไฟล์ / เลือกรูปโปรไฟล์ / เพิ่มกรอบรูป (ฟ้า/ทอง/ชมพู/เขียว/รุ้ง)', 'แก้บั๊กอัปโหลดรูปโปรไฟล์บน iPhone: แสดงรูปใหม่ทันทีแบบไม่รอ Drive ค้าง, ล้างค่า input หลังอัปโหลด และอัปเดตโพสต์รูปโปรไฟล์ขึ้นหน้าฟีดให้อัตโนมัติ', 'อัปเกรดแท็บ "รูปภาพ" ในหน้าโปรไฟล์ให้มีแท็บย่อยสไตล์ Facebook (ทั้งหมด / อัลบั้ม / รูปที่มีฉัน / สถานที่ต่างๆ) พร้อมหน้าต่างสร้างอัลบั้มที่ตั้งชื่อและอ้างอิง Google Maps / Apple Maps ได้', 'เพิ่มกริดเมนูทางลัด 2 คอลัมน์สไตล์ Facebook ด้านบนหน้าตั้งค่า (เพื่อน / แดชบอร์ด / ที่บันทึกไว้ / ความทรงจำ / แชทผู้ช่วย AI / เสนอฟีเจอร์)'] },
@@ -6744,28 +6755,50 @@ ${jsonBody}
     async function handleUserCoverUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      showToast('กำลังประมวลผลรูปปก/ไทม์ไลน์...', 'info');
       try {
-        const c = await compressImageToMedia(file, 1280, 0.80);
+        let c;
+        try {
+          c = await compressImageToMedia(file, 1080, 0.72);
+        } catch (ce) {
+          // Fallback for iOS images where canvas/webp conversion fails
+          const fallbackUrl = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(fr.result);
+            fr.onerror = () => rej(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
+            fr.readAsDataURL(file);
+          });
+          c = { dataUrl: fallbackUrl, blob: file, mime: file.type || 'image/jpeg' };
+        }
+        if (!c || !c.dataUrl) throw new Error('ไม่สามารถแปลงไฟล์รูปปกได้ค่ะ');
         state.settings.userCover = c.dataUrl;
         const cu = (state.users || []).find(x => x.id === state.currentUserId);
         if (cu) cu.coverPhoto = c.dataUrl;
-        let driveMsg = '';
-        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && c.blob) {
-          showToast('กำลังสำรองรูปปกขึ้น Google Drive...', 'info');
-          const up = await uploadMediaToGoogleDrive(c.blob, `yuko_cover_${cu ? cu.username : 'user'}_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, c.mime, 'covers');
-          if (up && up.id) {
-            state.settings.userCoverDriveId = up.id;
-            if (cu) cu.coverDriveId = up.id;
-            driveMsg = ' + เก็บใน Drive/Covers แล้ว';
-          }
-        }
+
+        // Immediately paint cover image & save locally (never block on Drive!)
+        const cvImg = document.getElementById('pfTimelineCoverImg');
+        if (cvImg) { cvImg.src = c.dataUrl; cvImg.classList.remove('hidden'); }
         saveState();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
-        showToast(`เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
+        showToast('เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!', 'success');
+
+        // Background non-blocking Drive backup (only when active token exists)
+        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && c.blob) {
+          uploadMediaToGoogleDrive(c.blob, `yuko_cover_${cu ? cu.username : 'user'}_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}`, c.mime, 'covers')
+            .then(up => {
+              if (up && up.id) {
+                state.settings.userCoverDriveId = up.id;
+                if (cu) cu.coverDriveId = up.id;
+                saveState();
+                showToast('สำรองรูปปกขึ้น Google Drive/Covers แล้วค่ะ', 'info');
+              }
+            }).catch(() => {});
+        }
       } catch (err) {
         showToast(err && err.message ? err.message : 'อัปโหลดรูปปกไม่สำเร็จค่ะ', 'warn');
+      } finally {
+        e.target.value = '';
       }
-      e.target.value = '';
     }
     document.getElementById('pfCoverInput')?.addEventListener('change', handleUserCoverUpload);
 
@@ -9038,22 +9071,23 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
       document.getElementById('pfStatFriends').textContent = myFriends.length;
       if (fList) {
-        const others = (state.users || []).filter(x => !cu || x.id !== cu.id);
+        const others = (state.users || []).filter(x => (!cu || x.id !== cu.id) && !isLegacyOwnerPlaceholder(x) && !isSameOwnerAccount(cu, x));
         if (!others.length) {
           fList.innerHTML = '<div class="text-xs text-slate-400 col-span-full py-2">ยังไม่มีสมาชิกคนอื่น กด "+ ชวนเพื่อน" เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>';
         } else {
           fList.innerHTML = others.map(u => {
             const fst = cu ? getFriendStatus(cu, u.id) : 'none';
             const unread = (state.dmUnread && state.dmUnread[u.id]) ? Number(state.dmUnread[u.id]) : 0;
+            const av = u.avatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(u.displayName || u.username) : '');
             let actionBtn = `<button type="button" data-pf-fact="add:${u.id}" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
             if (fst === 'friends') actionBtn = `<button type="button" data-pf-fact="unfriend:${u.id}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition">✓ เพื่อน</button>`;
             else if (fst === 'sent') actionBtn = `<button type="button" data-pf-fact="cancel:${u.id}" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-400/35 text-[11px] font-semibold transition">รอตอบรับ</button>`;
             else if (fst === 'received') actionBtn = `<button type="button" data-pf-fact="accept:${u.id}" class="px-2 py-1 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
             return `
-              <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div data-pf-profile="${u.id}" class="rounded-xl bg-slate-900/75 hover:bg-slate-800/80 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer transition">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="relative shrink-0">
-                    <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-9 h-9 rounded-full object-cover border border-slate-700 bg-slate-950" />
+                    <img src="${escapeHtml(av)}" class="w-9 h-9 rounded-full object-cover border border-slate-700 bg-slate-950" />
                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
                   </div>
                   <div class="min-w-0">
@@ -9061,20 +9095,27 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
                     <div class="text-[10px] text-slate-400 truncate">@${escapeHtml(u.username)}</div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                   ${cu ? `<button type="button" data-pf-dm="${u.id}" class="relative px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-[11px] font-bold transition">แชท${unread > 0 ? `<span class="ml-1 px-1 rounded-full bg-rose-500 text-white text-[9px]">${unread}</span>` : ''}</button>` : ''}
                   ${actionBtn}
                 </div>
               </div>
             `;
           }).join('');
+          fList.querySelectorAll('[data-pf-profile]').forEach(el => {
+            el.addEventListener('click', () => {
+              if (typeof openMemberProfile === 'function') openMemberProfile(el.dataset.pfProfile);
+            });
+          });
           fList.querySelectorAll('[data-pf-dm]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
               if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.pfDm);
             });
           });
           fList.querySelectorAll('[data-pf-fact]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
               const [act, fid] = btn.dataset.pfFact.split(':');
               performFriendAction(act, fid);
             });
@@ -9336,7 +9377,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
     })();
     document.getElementById('btnPfChangeAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
     document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
-    document.getElementById('btnPfChangeCover')?.addEventListener('click', () => document.getElementById('pfCoverInput')?.click());
+    // btnPfChangeCover is a native <label for="pfCoverInput"> for reliable iOS Safari file picker
     document.getElementById('btnPfDriveBackup')?.addEventListener('click', async () => {
       if (typeof driveAccessToken === 'undefined' || !driveAccessToken) {
         if (typeof connectGoogleDrive === 'function') connectGoogleDrive();
@@ -9933,6 +9974,15 @@ ${viewUrl}`,
       }
     }
 
+    let _amActiveFilter = 'all';
+    function openAllMembersModal(initialFilter) {
+      if (initialFilter) _amActiveFilter = initialFilter;
+      const modal = document.getElementById('allMembersModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderAllMembersModal();
+    }
+
     function renderAllMembersModal() {
       deduplicateUsers();
       const listEl = document.getElementById('allMembersList');
@@ -9942,14 +9992,53 @@ ${viewUrl}`,
       const q = (document.getElementById('allMembersSearchInput')?.value || '').trim();
       const others = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u));
       const nowTs = Date.now();
+
+      // Update filter tab badges & active style
+      const cntFriends = cu ? others.filter(u => getFriendStatus(cu, u.id) === 'friends').length : 0;
+      const cntReq = cu ? others.filter(u => getFriendStatus(cu, u.id) === 'received').length : 0;
+      const cntNew = others.filter(u => Boolean(u.createdAt && u.id !== 'u_bank' && u.id !== 'u_nakanochan' && (nowTs - u.createdAt < 7 * 86400000))).length;
+      const labelMap = {
+        all: `ทั้งหมด (${others.length})`,
+        friends: `เพื่อน (${cntFriends})`,
+        requests: cntReq > 0 ? `คำขอ (${cntReq}) 🔴` : `คำขอ (0)`,
+        new: `สมาชิกใหม่ (${cntNew})`
+      };
+      document.querySelectorAll('.am-ftab').forEach(btn => {
+        const fk = btn.dataset.amFilter;
+        btn.textContent = labelMap[fk] || btn.textContent;
+        const active = fk === _amActiveFilter;
+        btn.className = `am-ftab px-3 py-1.5 rounded-full text-[11px] shrink-0 transition ${active ? 'font-bold bg-[#263951] text-[#66b2ff]' : 'font-semibold bg-[#3a3b3c] text-slate-200 hover:bg-[#4e4f50]'}`;
+      });
+
       const matched = others.map(u => {
         const m = scoreMemberMatch(u, q);
+        const fst = cu ? getFriendStatus(cu, u.id) : 'none';
         const isNew = Boolean(u.createdAt && u.id !== 'u_bank' && u.id !== 'u_nakanochan' && (nowTs - u.createdAt < 7 * 86400000));
-        return { u, ...m, isNew, total: m.score + (isNew ? 15 : 0) };
-      }).filter(x => x.matched).sort((a, b) => b.total - a.total);
-      if (cntEl) cntEl.textContent = q ? `พบ ${matched.length} คนจากทั้งหมด ${others.length} คน` : `สมาชิกทั้งหมด ${others.length} คน`;
+        return { u, ...m, fst, isNew, total: m.score + (isNew ? 15 : 0) };
+      }).filter(x => {
+        if (!x.matched) return false;
+        if (_amActiveFilter === 'friends') return x.fst === 'friends';
+        if (_amActiveFilter === 'requests') return x.fst === 'received';
+        if (_amActiveFilter === 'new') return x.isNew;
+        return true;
+      }).sort((a, b) => b.total - a.total);
+
+      if (cntEl) cntEl.textContent = q ? `พบ ${matched.length} คนจากทั้งหมด ${others.length} คน` : `สมาชิกในระบบ ${others.length} คน • เพื่อน ${cntFriends} คน`;
       if (!matched.length) {
-        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">ไม่พบรายชื่อเพื่อนที่ใกล้เคียงกับ "${escapeHtml(q)}" ค่ะ</div>`;
+        const msg = q
+          ? `ไม่พบรายชื่อเพื่อนที่ใกล้เคียงกับ "${escapeHtml(q)}" ค่ะ`
+          : (_amActiveFilter === 'requests' ? 'ยังไม่มีคำขอเป็นเพื่อนค้างอยู่ค่ะ'
+            : (_amActiveFilter === 'friends' ? 'ยังไม่มีเพื่อนในรายการ กดแท็บ "ทั้งหมด" เพื่อเพิ่มเพื่อนได้เลยค่ะ'
+              : 'ยังไม่มีสมาชิกคนอื่นในเครื่องนี้ กดปุ่มชวนเพื่อนมาสมัครได้เลยค่ะ!'));
+        listEl.innerHTML = `<div class="text-center py-10 px-4 space-y-3">
+          <div class="text-3xl">👥</div>
+          <div class="text-xs text-slate-300 leading-relaxed">${msg}</div>
+          <button type="button" data-am-invite-empty="1" class="px-4 py-2 rounded-full bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">📤 ชวนเพื่อนมาเล่น</button>
+        </div>`;
+        listEl.querySelector('[data-am-invite-empty]')?.addEventListener('click', () => {
+          document.getElementById('allMembersModal')?.classList.add('hidden');
+          document.getElementById('shareAppModal')?.classList.remove('hidden');
+        });
         return;
       }
       listEl.innerHTML = matched.map(({ u, isNew, emailMatched }) => {
@@ -9961,13 +10050,13 @@ ${viewUrl}`,
         else if (fst === 'sent') actBtn = `<button type="button" data-am-act="cancel:${u.id}" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold">รอตอบรับ</button>`;
         else if (fst === 'received') actBtn = `<button type="button" data-am-act="accept:${u.id}" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ยืนยัน</button>`;
         return `
-          <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#18191a] border border-white/5">
-            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0 cursor-pointer hover:opacity-90 transition" data-am-profile="${u.id}" />
-            <div class="min-w-0 flex-1 cursor-pointer" data-am-profile="${u.id}">
-              <div class="text-xs font-bold text-white hover:text-sky-300 truncate transition">${escapeHtml(u.displayName || u.username)}</div>
+          <div data-am-profile="${u.id}" class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#18191a] hover:bg-[#2a2b2d] border border-white/5 cursor-pointer transition">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
               <div class="text-[10px] text-slate-400 truncate">${subTxt}</div>
             </div>
-            <div class="shrink-0">${actBtn}</div>
+            <div class="shrink-0" onclick="event.stopPropagation()">${actBtn}</div>
           </div>
         `;
       }).join('');
@@ -12009,17 +12098,19 @@ ${viewUrl}`,
         else if (act === 'ai_chat') switchTab('chat');
         else if (act === 'memories') switchTab('memory');
         else if (act === 'saved') { switchTab('profile'); document.querySelector('[data-pf-subtab="saved"]')?.click(); }
-        else if (act === 'friends') { if (typeof openAllMembersModal === 'function') openAllMembersModal(); else switchTab('home'); }
+        else if (act === 'friends') openAllMembersModal('all');
         else if (act === 'admin') { if (typeof switchTab === 'function') switchTab('users'); }
         else if (act === 'feedback') document.getElementById('btnHeaderSuggestFeature')?.click();
         else if (act === 'update') checkForNewVersion(true);
-        else if (act === 'share') document.getElementById('btnShareAppFeed')?.click();
-        else if (act === 'settings') switchTab('settings');
+        else if (act === 'share') { const sm = document.getElementById('shareAppModal'); if (sm) sm.classList.remove('hidden'); else document.getElementById('btnShareAppFeed')?.click(); }
+        else if (act === 'settings') { switchTab('settings'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (act === 'privacy') document.getElementById('feedPrivacyModal')?.classList.remove('hidden');
         else if (act === 'passkey') document.getElementById('btnPfPasskeyShortcut')?.click();
-        else if (act === 'notifications') switchTab('settings');
+        else if (act === 'notifications') { switchTab('home'); setTimeout(() => document.getElementById('bgNotifBadge')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); }
         else if (act === 'story') document.getElementById('createStoryModal')?.classList.remove('hidden');
-        else if (act === 'backup') switchTab('settings');
+        else if (act === 'darkmode') showToast('🌙 ตอนนี้เปิดใช้โหมดมืดสไตล์ iOS อยู่แล้วค่ะ (ปรับโหมดสว่างเพิ่มได้ในเวอร์ชันถัดไป)', 'info');
+        else if (act === 'lang') showToast('🌐 ภาษาปัจจุบัน: ภาษาไทย (เพิ่มสลับภาษาอังกฤษได้ในเวอร์ชันถัดไปค่ะ)', 'info');
+        else if (act === 'backup') { switchTab('settings'); setTimeout(() => document.getElementById('settingsBackupCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180); }
         else if (act === 'drive') document.getElementById('btnPfDriveBackup')?.click();
         else if (act === 'switch') document.getElementById('btnSettingsSwitchAccount')?.click();
         else if (act === 'logout') document.getElementById('btnSettingsBottomLogout')?.click();
@@ -12046,6 +12137,16 @@ ${viewUrl}`,
       _ldFromEdge = false;
     }, { passive: true });
 
+    document.querySelectorAll('.am-ftab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        _amActiveFilter = btn.dataset.amFilter || 'all';
+        renderAllMembersModal();
+      });
+    });
+    document.getElementById('btnAmInviteQuick')?.addEventListener('click', () => {
+      document.getElementById('allMembersModal')?.classList.add('hidden');
+      document.getElementById('shareAppModal')?.classList.remove('hidden');
+    });
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
