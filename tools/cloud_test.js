@@ -96,7 +96,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('เครื่อง A เห็น C เป็นเพื่อนเอง (realtime ไม่ต้องสแกนกลับ)', await friendOf(A, uidC, 'friends'));
   ok('ชื่อ C ที่เครื่อง A ถูกต้อง', await A.evaluate(uid => (state.users.find(x => x.cloudUid === uid) || {}).displayName, uidC) === 'ซี');
   // เลิกเป็นเพื่อนที่ A → C เห็นด้วย
-  await A.evaluate(uid => performFriendAction('unfriend', state.users.find(x => x.cloudUid === uid).id), uidC);
+  await A.evaluate(uid => performFriendAction('unfriend', state.users.find(x => x.cloudUid === uid).id, true), uidC);
   ok('เลิกเป็นเพื่อนแล้วอีกฝั่งอัปเดตเอง', await friendOf(Cdev, uidA, 'none'));
   // คำขอแบบไม่มี QR: C แอด A → A ได้คำขอ → A ยอมรับ → C เป็นเพื่อน
   await Cdev.evaluate(uid => performFriendAction('add', state.users.find(x => x.cloudUid === uid).id), uidA);
