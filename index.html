@@ -490,7 +490,7 @@
               <input id="pymkSearchInput" type="search" placeholder="🔍 ค้นหาเพื่อนด้วยชื่อ, @username หรืออีเมล..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl pl-3 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 outline-none transition" />
               <button type="button" id="btnPymkSearchClear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-slate-200 flex items-center justify-center">✕</button>
             </div>
-            <div id="pymkCarousel" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+            <div id="pymkCarousel" class="flex items-stretch gap-2.5 overflow-x-auto pb-1.5 no-scrollbar snap-x snap-mandatory scroll-smooth" style="-webkit-overflow-scrolling:touch;"></div>
           </div>
 
           <div id="feedFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -1346,7 +1346,7 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.47.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.48.0) -->
             </div>
           </div>
 
@@ -1731,7 +1731,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.47.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.48.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -2341,7 +2341,40 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.47.0) -->
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.48.0) -->
+  <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
+    <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
+      <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
+      <div class="min-w-0 flex-1">
+        <div class="text-[11px] font-bold text-sky-300">👥 คำขอเป็นเพื่อนใหม่</div>
+        <div id="frAlertText" class="text-xs text-white font-semibold truncate">ส่งคำขอเป็นเพื่อนถึงคุณ</div>
+        <div class="flex items-center gap-1.5 mt-2">
+          <button type="button" id="btnFrAlertAccept" class="flex-1 py-1 px-2.5 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">ยืนยัน</button>
+          <button type="button" id="btnFrAlertDecline" class="py-1 px-2.5 rounded-lg bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 text-[11px] font-semibold transition">ปฏิเสธ</button>
+          <button type="button" id="btnFrAlertClose" class="py-1 px-2 rounded-lg text-slate-400 hover:text-white text-[11px]">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: All Members Directory (v2.48.0) -->
+  <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
+    <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-1.5"><span>👥</span><span>สมาชิกในระบบทั้งหมด</span></h3>
+          <p id="allMembersCountText" class="text-[11px] text-slate-400">ค้นหาและเลื่อนดูเพื่อนทั้งหมด</p>
+        </div>
+        <button type="button" id="btnCloseAllMembersModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/5 shrink-0">
+        <input id="allMembersSearchInput" type="search" placeholder="🔍 พิมพ์ชื่อ, @username หรืออีเมล (พิมพ์แค่ 1 ตัวก็ได้)..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-400 outline-none" />
+      </div>
+      <div id="allMembersList" class="flex-1 overflow-y-auto p-3 space-y-2" style="-webkit-overflow-scrolling:touch;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Share Yuko OS App (v2.48.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2560,9 +2593,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.47.0';
+    const APP_VERSION = '2.48.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.48.0', date: '2026-12-19', items: ['อัปเกรดค้นหาเพื่อนอัจฉริยะ (scoreMemberMatch): พิมพ์แค่ 1 ตัวอักษรหรือชื่อใกล้เคียง/พิมพ์ผิดเล็กน้อย ก็แสดงรายชื่อเพื่อนที่ตรงทันที (รองรับชื่อแสดงผล, @username และอีเมล)', 'เพิ่มหน้าต่าง "สมาชิกทั้งหมด" (#allMembersModal) จากปุ่ม "ดูทั้งหมด" พร้อมเลื่อนดูรายชื่อเพื่อนในระบบได้ลื่นไหล และปรับ #pymkCarousel เป็น Scroll Snap เสถียรบน iPhone', 'เพิ่มระบบแจ้งเตือนคำขอเป็นเพื่อนพร้อมเสียงกระดิ่ง 2 โทน (playFriendReqChime) ทั้งแบบเรียลไทม์ข้ามแท็บและเมื่อเพื่อนล็อกอินเข้าบัญชี พร้อมปุ่ม "ยืนยัน" / "ปฏิเสธ" ทันที'] },
       { v: '2.47.0', date: '2026-12-19', items: ['แก้บั๊กด่วน renderUsersTab() Crash เมื่อยังไม่ได้ล็อกอิน (cur เป็น null ทำให้ cur.perms / cur.id error จนรายชื่อบัญชีพี่แบงค์และบัญชีอื่นหายไปจากหน้าจอ)', 'กู้คืนชื่อแสดงผลของบัญชีพี่แบงค์ (@bank / @nakanochan) ที่อาจถูกตั้งเป็น "คุณ" กลับมาเป็น "พี่แบงค์" อัตโนมัติ'] },
       { v: '2.46.0', date: '2026-12-19', items: ['แก้บั๊กวิกฤต Login ทุกช่องทาง (Google Account, Username/Email + รหัสผ่าน, สมัครสมาชิก, Passkey): ตั้งค่า state.loggedOut = false ทันทีใน switchActiveWorkspace() และทุกฟังก์ชันล็อกอิน ไม่ให้ระบบดีดกลับไปเป็น Guest', 'ล้างพารามิเตอร์ ?mode=login / ?mode=register / ?signup=1 ออกจาก URL หลังเข้าสู่ระบบสำเร็จ เพื่อไม่ให้รีเฟรชแล้วหลุดออกจากระบบ', 'แสดงข้อความ error ชัดเจนในหน้าต่าง Login สำหรับ Google Account และแก้ ID ช่องกรอกตอนกดปุ่ม "สลับบัญชี" (loginUsername / loginPassword)'] },
       { v: '2.45.0', date: '2026-12-19', items: ['แก้บั๊กใหญ่ Passkey บนมือถือ (iPhone Safari): เพิ่ม bufFromB64Url() เติม padding "=" ก่อน atob(), เพิ่ม rpId ให้ตรงกับโดเมน, และเคลียร์ state.loggedOut = false หลังล็อกอินด้วย Passkey', 'รองรับการจดจำอุปกรณ์หลายเครื่อง (u.passkeys[] + yuko_device_id_v1 + yuko_device_passkeys_v1) ผูก Passkey กับบัญชีและเครื่องที่ใช้งานอยู่จริง', 'แก้ไขข้อความข้อผิดพลาด Passkey ให้บอกสาเหตุชัดเจนบน iOS Safari และแก้ตัวอักษรเสีย'] },
@@ -5214,7 +5248,7 @@ ${memLines}
         nakanoUser.pwHash = NAKANO_HASH;
         nakanoUser.perms = defaultPermsForRole('admin');
       }
-      // v2.47.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.48.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -5822,6 +5856,7 @@ ${jsonBody}
       renderUsersTab();
       if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge();
       if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof checkPendingFriendRequestAlerts === 'function') setTimeout(checkPendingFriendRequestAlerts, 350);
       if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
       document.getElementById('authModal').classList.add('hidden');
       showToast(`ยินดีต้อนรับค่ะ ${u.displayName}!`, 'success');
@@ -5899,6 +5934,7 @@ ${jsonBody}
       saveState();
       renderUsersTab();
       if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      try { localStorage.setItem('yuko_new_member_ping_v1', String(Date.now())); } catch (e) {}
       if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
       if (typeof scheduleAutoDriveSync === 'function') scheduleAutoDriveSync();
       document.getElementById('registerForm').reset();
@@ -7048,7 +7084,7 @@ ${msg}`;
       }
     });
 
-    // v2.47.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.48.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -7576,7 +7612,12 @@ ${msg}`;
         if (!cu.friends.includes(targetId) && !cu.friendRequestsSent.includes(targetId)) {
           cu.friendRequestsSent.push(targetId);
           if (!target.friendRequestsReceived.includes(cu.id)) target.friendRequestsReceived.push(cu.id);
-          showToast(`ส่งคำขอเป็นเพื่อนถึง ${target.displayName || target.username} แล้วค่ะ`, 'success');
+          if (!Array.isArray(state.friendNotifications)) state.friendNotifications = [];
+          const __notif = { id: 'fn_' + Date.now(), fromId: cu.id, fromName: cu.displayName || cu.username, fromUsername: cu.username, toId: target.id, ts: Date.now(), seen: false };
+          state.friendNotifications.push(__notif);
+          try { localStorage.setItem('yuko_friend_req_ping_v1', JSON.stringify(__notif)); } catch (e) {}
+          if (typeof playFriendReqChime === 'function') playFriendReqChime();
+          showToast(`ส่งคำขอเป็นเพื่อนถึง ${target.displayName || target.username} แล้วค่ะ 🔔`, 'success');
         }
       } else if (action === 'cancel') {
         cu.friendRequestsSent = cu.friendRequestsSent.filter(x => x !== targetId);
@@ -8222,13 +8263,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.47.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.48.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.47.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.48.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -8898,6 +8939,152 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
+    // v2.48.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    function playFriendReqChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const now = ctx.currentTime;
+        const notes = [659.25, 880, 1046.5]; // E5 -> A5 -> C6 pleasant chime
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.09 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function isSubsequence(needle, hay) {
+      let i = 0, j = 0;
+      while (i < needle.length && j < hay.length) {
+        if (needle[i] === hay[j]) i++;
+        j++;
+      }
+      return i === needle.length;
+    }
+
+    function scoreMemberMatch(u, qRaw) {
+      const q = String(qRaw || '').trim().toLowerCase().replace(/^@/, '');
+      if (!q) return { matched: true, score: 0, emailMatched: false };
+      const dn = String(u.displayName || '').toLowerCase();
+      const un = String(u.username || '').toLowerCase();
+      const em = String(u.email || '').toLowerCase();
+      let best = 0;
+      let emailMatched = false;
+
+      if (dn.startsWith(q) || un.startsWith(q)) best = Math.max(best, 100);
+      if (dn.split(/[\s._-]+/).some(w => w.startsWith(q)) || un.split(/[\s._-]+/).some(w => w.startsWith(q))) best = Math.max(best, 85);
+      if (dn.includes(q) || un.includes(q)) best = Math.max(best, 65);
+      if (em.includes(q)) { best = Math.max(best, q.includes('@') ? 95 : 55); emailMatched = q.includes('@') || em.startsWith(q); }
+      if (best === 0 && q.length >= 2) {
+        if (isSubsequence(q, dn) || isSubsequence(q, un)) best = 38;
+        else {
+          // Simple shared-character overlap for close typos
+          let hits = 0;
+          const pool = dn + ' ' + un;
+          for (const ch of q) { if (pool.includes(ch)) hits++; }
+          if (hits / q.length >= 0.75) best = 24;
+        }
+      }
+      return { matched: best > 0, score: best, emailMatched };
+    }
+
+    let pendingFriendReqFromId = null;
+    function showFriendRequestAlertPopup(fromUser) {
+      if (!fromUser) return;
+      pendingFriendReqFromId = fromUser.id;
+      const banner = document.getElementById('friendReqAlertBanner');
+      const av = document.getElementById('frAlertAvatar');
+      const tx = document.getElementById('frAlertText');
+      if (av) av.src = fromUser.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      if (tx) tx.textContent = `${fromUser.displayName || fromUser.username} (@${fromUser.username}) ส่งคำขอเป็นเพื่อน`;
+      if (banner) banner.classList.remove('hidden');
+      playFriendReqChime();
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification('คำขอเป็นเพื่อนใหม่ • Yuko OS', {
+            body: `${fromUser.displayName || fromUser.username} ส่งคำขอเป็นเพื่อนถึงคุณค่ะ`,
+            icon: fromUser.avatar || undefined
+          });
+        } catch (e) {}
+      }
+    }
+
+    function checkPendingFriendRequestAlerts() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!cu) return;
+      if (!Array.isArray(state.friendNotifications)) state.friendNotifications = [];
+      const unseen = state.friendNotifications.find(n => n && n.toId === cu.id && !n.seen);
+      if (unseen) {
+        unseen.seen = true;
+        saveState();
+        const fromUser = (state.users || []).find(u => u.id === unseen.fromId) || { id: unseen.fromId, username: unseen.fromUsername || 'friend', displayName: unseen.fromName || 'สมาชิกใหม่' };
+        showFriendRequestAlertPopup(fromUser);
+      }
+    }
+
+    function renderAllMembersModal() {
+      const listEl = document.getElementById('allMembersList');
+      const cntEl = document.getElementById('allMembersCountText');
+      if (!listEl) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const q = (document.getElementById('allMembersSearchInput')?.value || '').trim();
+      const others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      const nowTs = Date.now();
+      const matched = others.map(u => {
+        const m = scoreMemberMatch(u, q);
+        const isNew = u.createdAt && (nowTs - u.createdAt < 7 * 86400000);
+        return { u, ...m, isNew, total: m.score + (isNew ? 15 : 0) };
+      }).filter(x => x.matched).sort((a, b) => b.total - a.total);
+      if (cntEl) cntEl.textContent = q ? `พบ ${matched.length} คนจากทั้งหมด ${others.length} คน` : `สมาชิกทั้งหมด ${others.length} คน`;
+      if (!matched.length) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">ไม่พบรายชื่อเพื่อนที่ใกล้เคียงกับ "${escapeHtml(q)}" ค่ะ</div>`;
+        return;
+      }
+      listEl.innerHTML = matched.map(({ u, isNew, emailMatched }) => {
+        const fst = cu ? getFriendStatus(cu, u.id) : 'none';
+        const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        const subTxt = emailMatched ? escapeHtml(u.email) : (isNew ? '🆕 สมาชิกใหม่ • @' + escapeHtml(u.username) : '@' + escapeHtml(u.username));
+        let actBtn = `<button type="button" data-am-act="add:${u.id}" class="px-3 py-1.5 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
+        if (fst === 'friends') actBtn = `<button type="button" data-am-dm="${u.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">แชท</button>`;
+        else if (fst === 'sent') actBtn = `<button type="button" data-am-act="cancel:${u.id}" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold">รอตอบรับ</button>`;
+        else if (fst === 'received') actBtn = `<button type="button" data-am-act="accept:${u.id}" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ยืนยัน</button>`;
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#18191a] border border-white/5">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${subTxt}</div>
+            </div>
+            <div class="shrink-0">${actBtn}</div>
+          </div>
+        `;
+      }).join('');
+      listEl.querySelectorAll('[data-am-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [act, fid] = btn.dataset.amAct.split(':');
+          performFriendAction(act, fid);
+          renderAllMembersModal();
+          renderPeopleYouMayKnow();
+        });
+      });
+      listEl.querySelectorAll('[data-am-dm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('allMembersModal')?.classList.add('hidden');
+          if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.amDm);
+        });
+      });
+    }
+
     function renderPeopleYouMayKnow() {
       const box = document.getElementById('pymkCarousel');
       if (!box) return;
@@ -8908,12 +9095,12 @@ ${viewUrl}`,
       if (clearBtn) clearBtn.classList.toggle('hidden', !qRaw);
 
       let others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      const matchMap = new Map();
       if (qClean) {
         others = others.filter(u => {
-          const dn = String(u.displayName || '').toLowerCase();
-          const un = String(u.username || '').toLowerCase();
-          const em = String(u.email || '').toLowerCase();
-          return dn.includes(qClean) || un.includes(qClean) || em.includes(qClean);
+          const m = scoreMemberMatch(u, qRaw);
+          if (m.matched) matchMap.set(u.id, m);
+          return m.matched;
         });
       }
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
@@ -8933,8 +9120,9 @@ ${viewUrl}`,
         const aff = (state.feedAffinities && state.feedAffinities[u.id]) ? (state.feedAffinities[u.id].score || 0) : 0;
         const isNewMember = u.createdAt && (nowTs - u.createdAt < 7 * 86400000);
         const recencyBonus = isNewMember ? 40 : 0;
-        const emailMatched = Boolean(qClean && qClean.includes('@') && String(u.email || '').toLowerCase().includes(qClean));
-        return { u, mutualCount, sharedLikes, aff, isNewMember, emailMatched, score: mutualCount * 25 + sharedLikes * 30 + aff + recencyBonus };
+        const mm = matchMap.get(u.id) || { score: 0, emailMatched: false };
+        const emailMatched = Boolean(mm.emailMatched);
+        return { u, mutualCount, sharedLikes, aff, isNewMember, emailMatched, score: mm.score * 4 + mutualCount * 25 + sharedLikes * 30 + aff + recencyBonus };
       }).sort((a, b) => b.score - a.score);
 
       box.innerHTML = rankedOthers.map(({ u, mutualCount, sharedLikes, aff, isNewMember, emailMatched }) => {
@@ -8949,7 +9137,7 @@ ${viewUrl}`,
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
         else if (fst === 'received') btnHtml = `<button type="button" data-pymk-act="accept:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
         return `
-          <div class="w-40 shrink-0 rounded-2xl bg-[#242526] border border-white/10 overflow-hidden flex flex-col shadow-lg">
+          <div class="w-40 shrink-0 snap-start rounded-2xl bg-[#242526] border border-white/10 overflow-hidden flex flex-col shadow-lg">
             <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-44 object-cover bg-slate-950 cursor-zoom-in" data-lightbox-src="${escapeHtml(avatar)}" />
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
               <div class="min-w-0">
@@ -8987,9 +9175,63 @@ ${viewUrl}`,
       if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
     });
     document.getElementById('btnPymkSeeAll')?.addEventListener('click', () => {
-      if (typeof switchTab === 'function') switchTab('profile');
-      if (typeof switchPfSubtab === 'function') switchPfSubtab('friends');
-      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      const m = document.getElementById('allMembersModal');
+      if (m) {
+        m.classList.remove('hidden');
+        renderAllMembersModal();
+      }
+    });
+    document.getElementById('btnCloseAllMembersModal')?.addEventListener('click', () => {
+      document.getElementById('allMembersModal')?.classList.add('hidden');
+    });
+    document.getElementById('allMembersModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'allMembersModal') document.getElementById('allMembersModal')?.classList.add('hidden');
+    });
+    document.getElementById('allMembersSearchInput')?.addEventListener('input', renderAllMembersModal);
+
+    document.getElementById('btnFrAlertAccept')?.addEventListener('click', () => {
+      if (pendingFriendReqFromId) {
+        performFriendAction('accept', pendingFriendReqFromId);
+        renderPeopleYouMayKnow();
+        if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
+      }
+      document.getElementById('friendReqAlertBanner')?.classList.add('hidden');
+      pendingFriendReqFromId = null;
+    });
+    document.getElementById('btnFrAlertDecline')?.addEventListener('click', () => {
+      if (pendingFriendReqFromId) {
+        performFriendAction('decline', pendingFriendReqFromId);
+        renderPeopleYouMayKnow();
+      }
+      document.getElementById('friendReqAlertBanner')?.classList.add('hidden');
+      pendingFriendReqFromId = null;
+    });
+    document.getElementById('btnFrAlertClose')?.addEventListener('click', () => {
+      document.getElementById('friendReqAlertBanner')?.classList.add('hidden');
+    });
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'yuko_friend_req_ping_v1' && ev.newValue) {
+        try {
+          const ping = JSON.parse(ev.newValue);
+          if (ping && ping.toId === state.currentUserId) {
+            const fresh = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (fresh && Array.isArray(fresh.users)) state.users = fresh.users;
+            const fromU = (state.users || []).find(u => u.id === ping.fromId) || { id: ping.fromId, username: ping.fromUsername, displayName: ping.fromName };
+            showFriendRequestAlertPopup(fromU);
+            renderPeopleYouMayKnow();
+          }
+        } catch (e) {}
+      } else if (ev.key === 'yuko_new_member_ping_v1' && ev.newValue) {
+        try {
+          const fresh = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (fresh && Array.isArray(fresh.users)) {
+            state.users = fresh.users;
+            renderPeopleYouMayKnow();
+            if (!document.getElementById('allMembersModal')?.classList.contains('hidden')) renderAllMembersModal();
+          }
+        } catch (e) {}
+      }
     });
 
     // ---- Background App Mode & Secure Notification Pop-Up ----
@@ -10070,7 +10312,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.47.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.48.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
