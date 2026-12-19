@@ -207,7 +207,7 @@
       </div>
       <div class="space-y-1">
         <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.16.0 → v2.x.x</p>
+        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.17.0 → v2.x.x</p>
         <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
       </div>
       <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
@@ -234,7 +234,7 @@
             <h1 class="font-bold text-base text-white truncate" id="sidebarPersonaName">Yuko OS</h1>
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="พร้อมใช้งาน"></span>
           </div>
-          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.16.0</button></div>
+          <div class="flex items-center gap-1.5"><p class="text-xs text-sky-300/90 truncate" id="sidebarModeLabel">โหมดสมองในเครื่อง</p><button id="btnSidebarCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.17.0</button></div>
         </div>
       </div>
 
@@ -297,7 +297,7 @@
         <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
         <div class="min-w-0">
           <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.8.0</button></div>
+          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.17.0</button></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -365,7 +365,7 @@
           </div>
           <div class="text-right shrink-0">
             <div class="text-xl sm:text-2xl font-bold font-mono text-white" id="homeClockText">--:--</div>
-            <div class="text-[10px] text-emerald-300 font-mono">v2.8.0</div>
+            <div id="homeVersionBadge" class="text-[10px] text-emerald-300 font-mono">v2.17.0</div>
           </div>
         </div>
 
@@ -1248,7 +1248,7 @@
               <i data-lucide="smartphone" class="w-4 h-4"></i>
               สร้างไอคอนบนหน้าจอ iPhone &amp; อัปเดตต่อเนื่อง
             </h3>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.8.0</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.17.0</span>
           </div>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
@@ -1530,15 +1530,16 @@
           <div class="flex-1 h-px bg-slate-700/80"></div>
         </div>
       </div>
+      <div id="authInlineFeedback" class="hidden rounded-xl px-3 py-2 text-xs font-medium leading-relaxed border"></div>
       <div class="grid grid-cols-2 gap-1.5 bg-slate-900/80 p-1 rounded-xl">
         <button id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 transition">เข้าสู่ระบบ</button>
         <button id="authTabRegister" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">สมัครสมาชิกใหม่</button>
       </div>
       <form id="loginForm" class="space-y-3">
-        <input id="loginUsername" required type="text" placeholder="Username (เช่น nakanochan)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
+        <input id="loginUsername" required type="text" placeholder="Username หรือ อีเมล" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
         <input id="loginPassword" required type="password" placeholder="รหัสผ่าน" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition">เข้าสู่ระบบ</button>
-        <p class="text-[11px] text-slate-400 text-center">บัญชีแอดมินสูงสุด: <code class="text-sky-300">nakanochan</code> (เข้ารหัส SHA-256 ปลอดภัยบน GitHub Public)</p>
+        <p class="text-[11px] text-slate-400 text-center">เข้าสู่ระบบได้ด้วย Username หรืออีเมล (รหัสผ่านเข้ารหัส SHA-256)</p>
       </form>
       <form id="registerForm" class="hidden space-y-3">
         <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
@@ -1614,7 +1615,7 @@
             <i data-lucide="list-checks" class="w-4 h-4 text-sky-400"></i>
             ประวัติการอัปเดต (Release Notes)
           </h3>
-          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.8.0</span></p>
+          <p class="text-[11px] text-slate-400">เวอร์ชันปัจจุบัน: <span class="text-emerald-300 font-mono font-semibold" id="clCurrentVersion">v2.17.0</span></p>
         </div>
         <button id="btnCloseChangelog" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1785,8 +1786,9 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.16.0';
+    const APP_VERSION = '2.17.0';
     const APP_CHANGELOG = [
+      { v: '2.17.0', date: '2026-12-19', items: ['แก้ระบบเช็ก/อัปเดตเวอร์ชันให้เสถียรบน Safari iPhone & GitHub Pages (ตัด header ที่ทำให้ CORS พัง + รองรับบังคับโหลดใหม่)', 'แสดงเลขเวอร์ชันจริงจาก APP_VERSION ทุกจุดในแอป (Sidebar, Mobile Header, Home, ตั้งค่า, Changelog)', 'ปรับปรุงระบบ Login / สมัครสมาชิกให้ลื่นขึ้น: เลิกเติม nakanochan อัตโนมัติ, ล็อกอินได้ทั้ง Username หรือ อีเมล, กันอีเมลซ้ำ และเพิ่มกล่องแจ้งเตือนข้อผิดพลาดในหน้าต่าง Login โดยตรง'] },
       { v: '2.16.0', date: '2026-12-18', items: ['จัดลำดับหน้าตั้งค่าให้ใช้ง่ายที่สุด: ข้อมูลส่วนตัว → ฟีเจอร์ → บัญชี Account', 'ซ่อนเมนูที่ซับซ้อน (Gemini API, Google Drive, สำรองข้อมูล JSON) ไว้ในหมวด "Advanced (ตั้งค่าขั้นสูง)"', 'ย้ายปุ่มออกจากระบบ (Logout) สีแดงมาไว้ล่างสุดของหน้าตั้งค่าให้กดง่ายชัดเจน'] },
       { v: '2.15.2', date: '2026-12-18', items: ['ซิงก์ข้อมูลส่วนตัวของทุก User อัตโนมัติตลอดเวลา (เชื่อม settings ↔ รายชื่อบัญชี ↔ พื้นที่ส่วนตัว ↔ Google Drive)', 'รองรับซิงก์ข้ามแท็บแบบเรียลไทม์ (storage event) และซิงก์ทันทีเมื่อต่อเน็ตกลับมา (online event)', 'แสดงเวลาบันทึกล่าสุดในแผงบัญชี & ความปลอดภัย'] },
       { v: '2.15.1', date: '2026-12-18', items: ['เพิ่มปุ่ม "← ย้อนกลับเมนูตั้งค่า" ภายในทุกหัวข้อที่กดเปิดเข้าไปแก้ไข เพื่อให้ย้อนกลับได้ง่ายบนมือถือ'] },
@@ -3980,10 +3982,7 @@ ${memLines}
       try {
         const cleanUrl = location.origin + location.pathname;
         const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-        const res = await fetch(`${target}?_chk=${Date.now()}`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
-        });
+        const res = await fetch(`${target}?_chk=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const html = await res.text();
         const m = html.match(/const\s+APP_VERSION\s*=\s*['"]([0-9.]+)['"]/);
@@ -4002,7 +4001,10 @@ ${memLines}
           showToast(`เป็นเวอร์ชันล่าสุดแล้วค่ะ (v${APP_VERSION})`, 'success');
         }
       } catch (e) {
-        if (manual) showToast('เช็กอัปเดตไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'info');
+        if (manual) {
+          const ok = window.confirm(`เช็กเวอร์ชันอัตโนมัติไม่สำเร็จ (${e.message || 'เครือข่าย'})\nต้องการบังคับโหลดหน้าเว็บเวอร์ชันล่าสุดตอนนี้เลยไหมคะ?`);
+          if (ok) reloadLatestVersion();
+        }
       } finally {
         isCheckingVersion = false;
       }
@@ -4194,7 +4196,17 @@ ${memLines}
     }
 
     function getCurrentUser() {
-      ensureAuthState();
+      function syncVersionBadges() {
+      const vText = `v${APP_VERSION}`;
+      ['btnMobileCheckUpdate', 'btnSidebarCheckUpdate', 'homeVersionBadge', 'settingsVersionBadge', 'clCurrentVersion'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = vText;
+      });
+      const fbv = document.getElementById('fbVerLabel');
+      if (fbv) fbv.textContent = APP_VERSION;
+    }
+    syncVersionBadges();
+    ensureAuthState();
       return state.users.find(u => u.id === state.currentUserId) || state.users[0];
     }
 
@@ -4657,13 +4669,25 @@ ${jsonBody}
     });
 
     // Auth Modal Events
+    function showAuthFeedback(msg, tone = 'warn') {
+      const box = document.getElementById('authInlineFeedback');
+      if (!box) return;
+      if (!msg) { box.classList.add('hidden'); return; }
+      const cls = tone === 'success'
+        ? 'rounded-xl px-3 py-2 text-xs font-medium leading-relaxed border bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+        : tone === 'error'
+        ? 'rounded-xl px-3 py-2 text-xs font-medium leading-relaxed border bg-rose-500/15 border-rose-400/40 text-rose-200'
+        : 'rounded-xl px-3 py-2 text-xs font-medium leading-relaxed border bg-amber-500/15 border-amber-400/40 text-amber-200';
+      box.className = cls;
+      box.textContent = msg;
+    }
+
     function openAuthModal() {
+      showAuthFeedback('');
       document.getElementById('loginForm').classList.remove('hidden');
       document.getElementById('registerForm').classList.add('hidden');
       document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 transition';
       document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-      const un = document.getElementById('loginUsername');
-      if (un && !un.value) un.value = 'nakanochan';
       document.getElementById('authModal').classList.remove('hidden');
     }
     document.getElementById('btnOpenAuthModal').addEventListener('click', openAuthModal);
@@ -4689,9 +4713,14 @@ ${jsonBody}
         showToast(`ลองผิดหลายครั้งเกินไป กรุณารอ ${waitSec} วินาทีค่ะ`, 'warn');
         return;
       }
+      showAuthFeedback('');
       const un = document.getElementById('loginUsername').value.trim().toLowerCase();
       const pw = document.getElementById('loginPassword').value;
-      const u = state.users.find(x => x.username.toLowerCase() === un);
+      if (!un || !pw) {
+        showAuthFeedback('กรุณากรอก Username/อีเมล และรหัสผ่านให้ครบค่ะ', 'warn');
+        return;
+      }
+      const u = state.users.find(x => String(x.username || '').toLowerCase() === un || (x.email && String(x.email).toLowerCase() === un));
       const h = await hashPassword(pw);
       if (!u || (u.pwHash && u.pwHash !== h)) {
         loginGuard.fails += 1;
@@ -4702,6 +4731,7 @@ ${jsonBody}
           saveState();
           showToast('กรอกผิด 5 ครั้ง — ล็อกเข้าสู่ระบบชั่วคราว 30 วินาทีค่ะ', 'warn');
         } else {
+          showAuthFeedback('Username/อีเมล หรือรหัสผ่านไม่ถูกต้องค่ะ', 'error');
           showToast('Username หรือรหัสผ่านไม่ถูกต้องค่ะ', 'warn');
         }
         return;
@@ -4722,8 +4752,25 @@ ${jsonBody}
       const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
       const password = document.getElementById('regPassword').value;
       const role = document.getElementById('regRole').value;
-      if (!username || state.users.some(u => u.username.toLowerCase() === username)) {
-        showToast('Username นี้ถูกใช้งานแล้วหรือไม่ถูกต้องค่ะ', 'warn');
+      showAuthFeedback('');
+      if (!displayName) {
+        showAuthFeedback('กรุณากรอกชื่อแสดงผลค่ะ', 'warn');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showAuthFeedback('กรุณากรอกอีเมลให้ถูกต้องค่ะ', 'warn');
+        return;
+      }
+      if (!username || username.length < 3 || state.users.some(u => String(u.username || '').toLowerCase() === username)) {
+        showAuthFeedback('Username ต้องเป็นภาษาอังกฤษ/ตัวเลข 3 ตัวขึ้นไป และต้องไม่ซ้ำกับบัญชีที่มีอยู่ค่ะ', 'warn');
+        return;
+      }
+      if (state.users.some(u => u.email && String(u.email).toLowerCase() === email)) {
+        showAuthFeedback('อีเมลนี้ถูกใช้สมัครไปแล้วค่ะ ลองสลับไปแท็บ "เข้าสู่ระบบ" ได้เลย', 'warn');
+        return;
+      }
+      if (!password || password.length < 4) {
+        showAuthFeedback('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษรค่ะ', 'warn');
         return;
       }
       const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
