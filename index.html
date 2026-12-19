@@ -444,7 +444,7 @@
               <div id="feedMediaMeta" class="text-[10px] text-slate-400 px-1 pt-1"></div>
             </div>
             <input id="feedMediaInput" type="file" accept="image/*,video/*" multiple class="hidden" />
-            <!-- Check-in & Tag Friends inline panels (v2.62.0) -->
+            <!-- Check-in & Tag Friends inline panels (v2.63.0) -->
             <div id="feedMetaChips" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <div id="feedCheckinPanel" class="hidden rounded-xl bg-[#18191a] border border-amber-400/30 p-2.5 space-y-2">
               <div class="flex items-center gap-2">
@@ -557,7 +557,7 @@
           <!-- Centered Overlapping Avatar with Blue Story Ring + "เพิ่มสถานะ..." Bubble -->
           <div class="px-4 -mt-16 flex flex-col items-center text-center relative z-10">
             <button type="button" id="btnPfNoteBubble" class="mb-[-12px] z-20 px-3 py-1 rounded-full bg-white text-slate-800 text-[11px] font-semibold shadow-lg hover:bg-sky-50 transition max-w-[180px] truncate">เพิ่มสถานะ...</button>
-            <div class="relative p-1 rounded-full bg-gradient-to-tr from-[#0866FF] via-sky-400 to-[#0866FF] shadow-2xl">
+            <div id="pfAvatarRingWrap" class="relative p-1 rounded-full bg-gradient-to-tr from-[#0866FF] via-sky-400 to-[#0866FF] shadow-2xl">
               <img id="pfTimelineAvatar" src="" alt="Avatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-[#242526] bg-slate-900 cursor-pointer" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์" />
               <input id="pfAvatarInput" type="file" accept="image/*" class="hidden" />
               <button type="button" id="btnPfChangeAvatar" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#3a3b3c] hover:bg-[#0866FF] border-2 border-[#242526] text-white text-sm flex items-center justify-center shadow-lg transition" title="เปลี่ยนรูปโปรไฟล์">📷</button>
@@ -695,7 +695,7 @@
               </select>
             </div>
           </div>
-          <!-- Relationship / Duo Status (v2.62.0) -->
+          <!-- Relationship / Duo Status (v2.63.0) -->
           <div class="rounded-2xl bg-[#18191a] border border-pink-400/30 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="text-xs font-bold text-pink-200 flex items-center gap-1.5"><span>💖</span><span>สถานะความสัมพันธ์ / คู่หูดูโอ (Duo)</span></h4>
@@ -722,13 +722,20 @@
           <button type="button" id="btnSavePfAbout" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">บันทึกข้อมูลส่วนตัว &amp; ความเป็นส่วนตัว</button>
         </div>
 
-        <!-- Sub-panel: Photo Gallery -->
+        <!-- Sub-panel: Photo Gallery & Albums (Facebook-style v2.63.0) -->
         <div id="pfPanelPhotos" class="hidden glass rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white">🖼️ คลังรูปภาพของฉัน</h3>
-            <span class="text-[10px] text-slate-400">บีบอัดอัตโนมัติ &amp; เก็บใน Drive</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-white">🖼️ รูปภาพ &amp; อัลบั้ม</h3>
+            <button type="button" id="btnOpenCreateAlbum" class="px-3 py-1.5 rounded-full bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">+ สร้างอัลบั้ม</button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-photo-sub="all" class="pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#0866FF] text-white whitespace-nowrap transition">ทั้งหมด</button>
+            <button type="button" data-photo-sub="albums" class="pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 whitespace-nowrap transition">อัลบั้ม</button>
+            <button type="button" data-photo-sub="tagged" class="pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 whitespace-nowrap transition">รูปที่มีฉัน</button>
+            <button type="button" data-photo-sub="places" class="pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 whitespace-nowrap transition">สถานที่ต่างๆ</button>
           </div>
           <div id="pfPhotosGrid" class="grid grid-cols-3 gap-2"></div>
+          <div id="pfAlbumsList" class="hidden space-y-2.5"></div>
         </div>
 
         <!-- Sub-panel: Friends & Requests -->
@@ -1314,6 +1321,43 @@
           <p class="text-xs text-slate-400 mt-0.5">จัดการบัญชี ความปลอดภัย API และสำรองข้อมูลของแต่ละ User</p>
         </div>
 
+        <!-- Facebook-style Menu Shortcuts Grid (v2.63.0) -->
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-fb-menu="friends" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">👥</div>
+              <div class="text-xs font-bold text-white">เพื่อน</div>
+              <div class="text-[10px] text-slate-400">ค้นหา &amp; เพิ่มเพื่อน</div>
+            </button>
+            <button type="button" data-fb-menu="admin" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">📊</div>
+              <div class="text-xs font-bold text-white">แดชบอร์ด Admin</div>
+              <div class="text-[10px] text-slate-400">สถิติ &amp; ข้อเสนอฟีเจอร์</div>
+            </button>
+            <button type="button" data-fb-menu="saved" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">🔖</div>
+              <div class="text-xs font-bold text-white">ที่บันทึกไว้</div>
+              <div class="text-[10px] text-slate-400">โพสต์ที่คุณเซฟ</div>
+            </button>
+            <button type="button" data-fb-menu="memories" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">🧠</div>
+              <div class="text-xs font-bold text-white">ความทรงจำ</div>
+              <div class="text-[10px] text-slate-400">สิ่งที่ยูโกะจำได้</div>
+            </button>
+            <button type="button" data-fb-menu="ai" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">✨</div>
+              <div class="text-xs font-bold text-white">แชทผู้ช่วย AI</div>
+              <div class="text-[10px] text-slate-400">Yuko Offline / Gemini</div>
+            </button>
+            <button type="button" data-fb-menu="feedback" class="p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left space-y-1 transition active:scale-[0.98]">
+              <div class="text-lg leading-none">💡</div>
+              <div class="text-xs font-bold text-white">เสนอฟีเจอร์</div>
+              <div class="text-[10px] text-slate-400">ส่งตรงถึงทีมงาน</div>
+            </button>
+          </div>
+          <div class="text-[11px] font-bold text-slate-300 px-1 pt-1 flex items-center gap-1.5"><span>⚙️</span><span>การตั้งค่าและความเป็นส่วนตัว</span></div>
+        </div>
+
         <!-- Settings Sub-Menu (Simple first: ข้อมูลส่วนตัว -> ฟีเจอร์ -> บัญชี Account) -->
         <div class="grid grid-cols-3 gap-1 bg-slate-900/85 p-1 rounded-2xl border border-slate-800">
           <button type="button" id="btnSetSubGeneral" class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/35 flex items-center justify-center gap-1 transition">
@@ -1408,11 +1452,11 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.62.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.63.0) -->
             </div>
           </div>
 
-          <!-- 1.5 Change Username (v2.62.0) -->
+          <!-- 1.5 Change Username (v2.63.0) -->
           <div class="glass rounded-2xl p-5 space-y-3">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="at-sign" class="w-4 h-4"></i>
@@ -1810,7 +1854,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.62.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.63.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -2424,7 +2468,71 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.62.0) -->
+  <!-- Bottom Sheet: Profile Avatar Action Menu (Facebook-style v2.63.0) -->
+  <div id="profileAvatarMenuSheet" class="hidden fixed inset-0 z-[96] bg-black/70 backdrop-blur-sm flex items-end justify-center pb-[max(env(safe-area-inset-bottom),16px)]">
+    <div class="w-full max-w-md rounded-t-3xl bg-[#242526] border-t border-white/10 p-4 space-y-1 shadow-2xl">
+      <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+      <button type="button" id="pamViewStory" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#3a3b3c] text-white text-sm font-semibold transition">
+        <span class="w-9 h-9 rounded-full bg-[#3a3b3c] flex items-center justify-center">◎</span><span>ดูสตอรี่</span>
+      </button>
+      <button type="button" id="pamViewNote" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#3a3b3c] text-white text-sm font-semibold transition">
+        <span class="w-9 h-9 rounded-full bg-[#3a3b3c] flex items-center justify-center">💬</span><span>ดู / ตั้งสถานะโน้ต</span>
+      </button>
+      <button type="button" id="pamViewAvatar" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#3a3b3c] text-white text-sm font-semibold transition">
+        <span class="w-9 h-9 rounded-full bg-[#3a3b3c] flex items-center justify-center">👤</span><span>ดูรูปโปรไฟล์</span>
+      </button>
+      <button type="button" id="pamPickAvatar" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#3a3b3c] text-white text-sm font-semibold transition">
+        <span class="w-9 h-9 rounded-full bg-[#3a3b3c] flex items-center justify-center">🖼️</span><span>เลือกรูปโปรไฟล์</span>
+      </button>
+      <button type="button" id="pamPickFrame" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#3a3b3c] text-white text-sm font-semibold transition">
+        <span class="w-9 h-9 rounded-full bg-[#3a3b3c] flex items-center justify-center">🎨</span><span>เพิ่มกรอบรูปโปรไฟล์</span>
+      </button>
+      <div id="pamFramePickerRow" class="hidden px-3 py-2 flex flex-wrap gap-2">
+        <button type="button" data-av-frame="blue" class="px-2.5 py-1 rounded-full bg-[#0866FF] text-white text-[11px] font-bold">ฟ้า Story</button>
+        <button type="button" data-av-frame="gold" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-bold">ทอง VIP</button>
+        <button type="button" data-av-frame="pink" class="px-2.5 py-1 rounded-full bg-pink-500 text-white text-[11px] font-bold">ชมพู</button>
+        <button type="button" data-av-frame="green" class="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-bold">เขียวออนไลน์</button>
+        <button type="button" data-av-frame="rainbow" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-sky-500 text-white text-[11px] font-bold">รุ้ง</button>
+        <button type="button" data-av-frame="none" class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-200 text-[11px]">ไม่มีกรอบ</button>
+      </div>
+      <button type="button" id="pamClose" class="w-full mt-2 py-2.5 rounded-xl bg-[#3a3b3c] text-slate-200 text-xs font-bold">ปิด</button>
+    </div>
+  </div>
+
+  <!-- Modal: Create Album with Google Maps / Apple Maps Location (v2.63.0) -->
+  <div id="createAlbumModal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),18px)] pb-[max(env(safe-area-inset-bottom),18px)]">
+    <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <h3 class="text-sm font-bold text-white">📸 สร้างอัลบั้มรูปใหม่</h3>
+        <button type="button" id="btnCloseCreateAlbum" class="w-8 h-8 rounded-full bg-[#3a3b3c] text-slate-200 text-sm font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <input id="albumTitleInput" type="text" placeholder="ตั้งชื่ออัลบั้ม (เช่น ทริปญี่ปุ่น, งานคอสเพลย์)" class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+        <textarea id="albumDescInput" rows="2" placeholder="แคปชันหรือคำอธิบายอัลบั้ม..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl px-3 py-2 text-xs text-white outline-none resize-none"></textarea>
+        <div class="space-y-1.5">
+          <input id="albumLocInput" type="text" placeholder="📍 สถานที่ (Google Maps / Apple Maps)" class="w-full bg-[#18191a] border border-white/10 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          <div class="flex gap-1.5 text-[10px]">
+            <button type="button" id="btnAlbumOpenGMaps" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-bold">🗺️ Google Maps</button>
+            <button type="button" id="btnAlbumOpenAMaps" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-200 font-bold">🍎 Apple Maps</button>
+          </div>
+        </div>
+        <select id="albumPrivacySelect" class="w-full bg-[#18191a] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+          <option value="public">🌍 สาธารณะ</option>
+          <option value="friends">👥 เฉพาะเพื่อน</option>
+          <option value="onlyme">🔒 เฉพาะฉัน</option>
+        </select>
+        <label class="w-full py-3 rounded-xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+          <span>🖼️ เลือกรูปใส่อัลบั้ม (เลือกได้หลายรูป)</span>
+          <input id="albumFilesInput" type="file" accept="image/*" multiple class="hidden" />
+        </label>
+        <div id="albumPreviewMeta" class="text-[11px] text-slate-400"></div>
+        <div id="albumPreviewGrid" class="grid grid-cols-3 gap-1.5"></div>
+        <button type="button" id="btnSaveAlbum" class="w-full py-2.5 rounded-xl bg-[#0866FF] hover:bg-[#0956d6] text-white text-sm font-bold transition">สร้างอัลบั้ม &amp; โพสต์ขึ้นหน้าฟีด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.63.0) -->
   <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
@@ -2440,7 +2548,7 @@
     </div>
   </div>
 
-  <!-- Modal: All Members Directory (v2.62.0) -->
+  <!-- Modal: All Members Directory (v2.63.0) -->
   <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
@@ -2457,7 +2565,7 @@
     </div>
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.62.0) -->
+  <!-- Modal: Share Yuko OS App (v2.63.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2676,9 +2784,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.62.0';
+    const APP_VERSION = '2.63.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.63.0', date: '2026-12-19', items: ['เพิ่มเมนูแตะรูปโปรไฟล์สไตล์ Facebook (#profileAvatarMenuSheet): ดูสตอรี่ / ดูสถานะ / ดูรูปโปรไฟล์ / เลือกรูปโปรไฟล์ / เพิ่มกรอบรูป (ฟ้า/ทอง/ชมพู/เขียว/รุ้ง)', 'แก้บั๊กอัปโหลดรูปโปรไฟล์บน iPhone: แสดงรูปใหม่ทันทีแบบไม่รอ Drive ค้าง, ล้างค่า input หลังอัปโหลด และอัปเดตโพสต์รูปโปรไฟล์ขึ้นหน้าฟีดให้อัตโนมัติ', 'อัปเกรดแท็บ "รูปภาพ" ในหน้าโปรไฟล์ให้มีแท็บย่อยสไตล์ Facebook (ทั้งหมด / อัลบั้ม / รูปที่มีฉัน / สถานที่ต่างๆ) พร้อมหน้าต่างสร้างอัลบั้มที่ตั้งชื่อและอ้างอิง Google Maps / Apple Maps ได้', 'เพิ่มกริดเมนูทางลัด 2 คอลัมน์สไตล์ Facebook ด้านบนหน้าตั้งค่า (เพื่อน / แดชบอร์ด / ที่บันทึกไว้ / ความทรงจำ / แชทผู้ช่วย AI / เสนอฟีเจอร์)'] },
       { v: '2.62.0', date: '2026-12-19', items: ['อัปเกรดระบบอัปเดตบน iPhone (forceApplyUpdate): ดึงไฟล์ HTML ล่าสุดจาก GitHub ด้วย cache: "no-store" และเขียนทับหน้าเว็บด้วย document.open/write/close เพื่อไม่ให้ค้าง URL ชั่วคราว ?v=... บน iOS Home Screen', 'ถ้าตรวจพบว่าเปิดจากไอคอนหน้าโฮม iPhone (standalone) แล้วไฟล์หลักยังค้างเวอร์ชันเก่า จะแสดงคำแนะนำให้สำรองข้อมูล/ซิงก์ Drive ก่อนเพิ่มไอคอนใหม่อย่างปลอดภัย'] },
       { v: '2.61.0', date: '2026-12-19', items: ['เพิ่มระบบตั้งสถานะความสัมพันธ์ & คู่หูดูโอ (โสด / กำลังคบกับ / คู่หูดูโอ Duo / แต่งงานกับ) พร้อมเลือกความเป็นส่วนตัว (สาธารณะ / เฉพาะเพื่อน / เฉพาะฉัน) และประกาศขึ้นหน้าฟีดอัตโนมัติ', 'อัปเกรดจัดอันดับหน้าฟีดเป็น Friends-First: โพสต์ของเพื่อน คู่หูดูโอ และคนที่ติดตามจะขึ้นอันดับแรกเสมอ เมื่อหมดโพสต์จากเพื่อนจะต่อด้วยโพสต์สาธารณะแนะนำจากชุมชน (เรียงตามความสนใจคล้ายกัน + รีแอคชัน + คอมเมนต์) เพื่อให้ไถสนุกและเจอเพื่อนใหม่ได้นานขึ้น'] },
       { v: '2.60.0', date: '2026-12-19', items: ['รองรับการสร้างโพสต์รูปเป็นอัลบั้ม (เลือกได้หลายรูปพร้อมกัน) พร้อมตารางแสดงผลสไตล์ Facebook (+N) และบีบอัดรูปอัตโนมัติ (WebP/JPEG max 1280px) ให้เครื่องสเป็กต่ำดูลื่นคมชัด', 'เพิ่ม preload="metadata" playsinline ให้วิดีโอโพสต์ทุกคลิป ไม่กระตุกตอนเลื่อนฟีดบนมือถือสเป็กต่ำ', 'บันทึกวิดีโอไลฟ์สดย้อนหลังอัตโนมัติ (MediaRecorder) เมื่อกดจบไลฟ์ จะโพสต์คลิป "🎬 ดูไลฟ์ย้อนหลัง" ขึ้นทั้งหน้าโปรไฟล์ตัวเองและหน้าฟีดเพื่อนทันที'] },
@@ -3167,7 +3276,7 @@
     }
 
     function saveActiveWorkspace() {
-      if (!state.currentUserId) return; // v2.62.0 Fix: never overwrite u_bank when logged out / Guest
+      if (!state.currentUserId) return; // v2.63.0 Fix: never overwrite u_bank when logged out / Guest
       saveUserVault(state.currentUserId);
       if (!state.userSpaces || typeof state.userSpaces !== 'object') state.userSpaces = {};
       const curId = state.currentUserId;
@@ -3234,7 +3343,7 @@
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.62.0 Fix: never overwrite another user's displayName with leftover settings.userName
+      // v2.63.0 Fix: never overwrite another user's displayName with leftover settings.userName
       if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
@@ -3244,7 +3353,7 @@
       u.updatedAt = Date.now();
     }
 
-    // v2.62.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
+    // v2.63.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
     const MEMBER_REGISTRY_KEY = 'yuko_member_registry_v1';
 
     function saveMemberRegistry() {
@@ -5173,7 +5282,7 @@ ${memLines}
       } catch (e) {}
       const cleanUrl = location.origin + location.pathname;
       const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-      // v2.62.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
+      // v2.63.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
       try {
         if (typeof detectedNewVersion !== 'undefined' && detectedNewVersion) {
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
@@ -5442,8 +5551,8 @@ ${memLines}
       }
     }
 
-    // v2.62.0 Strict User Deduplication (never allow duplicate id / username / email)
-    // v2.62.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
+    // v2.63.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.63.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
     function makeInitialsAvatar(name) {
       const label = String(name || '?').trim();
       const ch = label.charAt(0).toUpperCase() || '?';
@@ -5556,7 +5665,7 @@ ${memLines}
       }
       mergeMemberRegistryIntoState();
       deduplicateUsers();
-      // v2.62.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.63.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -7329,7 +7438,7 @@ ${msg}`;
       refreshAccountSecurityPanel();
     });
 
-    // v2.62.0 Change Username with live duplicate & reserved-name check
+    // v2.63.0 Change Username with live duplicate & reserved-name check
     function validateCandidateUsername(raw, currentUser) {
       const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
       if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)', tone: 'warn' };
@@ -7464,7 +7573,7 @@ ${msg}`;
       }
     });
 
-    // v2.62.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.63.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -7703,7 +7812,7 @@ ${msg}`;
       }
     });
 
-    // v2.62.0 Cross-Device Hybrid Passkey / QR Code Login (native OS QR scanner via WebAuthn)
+    // v2.63.0 Cross-Device Hybrid Passkey / QR Code Login (native OS QR scanner via WebAuthn)
     document.getElementById('btnAuthPasskeyQR')?.addEventListener('click', async () => {
       if (!window.PublicKeyCredential || !navigator.credentials) {
         if (typeof showAuthFeedback === 'function') showAuthFeedback('เบราว์เซอร์นี้ไม่รองรับ Passkey / QR Code ค่ะ แนะนำเปิดผ่าน Safari หรือ Chrome บน HTTPS', 'warn');
@@ -8105,7 +8214,7 @@ ${msg}`;
     }
 
     let activeFeedFilter = 'all';
-    // v2.62.0 Post Visibility / Privacy check (public / friends / onlyme)
+    // v2.63.0 Post Visibility / Privacy check (public / friends / onlyme)
     function canViewerSeePost(p, cu) {
       if (!p) return false;
       const priv = p.privacy || 'public';
@@ -8783,13 +8892,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.62.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.63.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.62.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.63.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -9459,7 +9568,7 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
-    // v2.62.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    // v2.63.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
     function playFriendReqChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -9612,7 +9721,7 @@ ${viewUrl}`,
       });
     }
 
-    // v2.62.0 Interest/Style Learning Engine + Facebook Check-in & Tag Friends
+    // v2.63.0 Interest/Style Learning Engine + Facebook Check-in & Tag Friends
     const INTEREST_STYLE_LEXICON = [
       { label: 'คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอส', 'แต่งตัว', 'วิก', 'ชุด'] },
       { label: 'อนิเมะ', kw: ['อนิเมะ', 'anime', 'การ์ตูน', 'มังงะ', 'manga', 'พากย์ไทย', 'การ์ตูนญี่ปุ่น'] },
@@ -10159,7 +10268,7 @@ ${viewUrl}`,
       saveState();
     }
 
-    // v2.62.0 Friends-First + Community Discovery Feed Ranking
+    // v2.63.0 Friends-First + Community Discovery Feed Ranking
     function sortFeedByAffinity(posts, cu) {
       ensurePrivacyState();
       const learnOn = Boolean(state.privacy.allowFeedLearning);
@@ -10756,7 +10865,7 @@ ${viewUrl}`,
         lbl.textContent = 'เริ่มไลฟ์สดทันที';
       }
     }
-    // v2.62.0 Live Stream Auto-Record & Save Replay Post to Feed + Profile
+    // v2.63.0 Live Stream Auto-Record & Save Replay Post to Feed + Profile
     let liveMediaRecorder = null;
     let liveRecordedChunks = [];
 
@@ -11079,7 +11188,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.62.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.63.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
@@ -11091,7 +11200,7 @@ ${viewUrl}`,
       showToast('นำทางไปช่องกรอก Gemini API Key ฟรีแล้วค่ะ (aistudio.google.com/apikey)', 'info');
     });
 
-        // v2.62.0 Relationship / Duo Status Logic
+        // v2.63.0 Relationship / Duo Status Logic
     const REL_LABELS = {
       single: '🙂 โสด',
       dating: '💖 กำลังคบกับ',
@@ -11174,6 +11283,233 @@ ${viewUrl}`,
 
     document.getElementById('pfSubtabAbout')?.addEventListener('click', renderRelationshipUi);
     setTimeout(renderRelationshipUi, 600);
+
+    // v2.63.0 Avatar Action Sheet + Decorative Frames + Albums (Google/Apple Maps) + Settings Menu Grid
+    const AVATAR_FRAME_CLASSES = {
+      blue: 'bg-gradient-to-tr from-[#0866FF] via-sky-400 to-[#0866FF]',
+      gold: 'bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600',
+      pink: 'bg-gradient-to-tr from-pink-500 via-rose-300 to-fuchsia-500',
+      green: 'bg-gradient-to-tr from-emerald-500 via-lime-300 to-emerald-600',
+      rainbow: 'bg-gradient-to-tr from-rose-500 via-amber-400 to-sky-500',
+      none: 'bg-[#242526]'
+    };
+
+    function applyUserAvatarFrame() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const wrap = document.getElementById('pfAvatarRingWrap');
+      if (!wrap) return;
+      const frameKey = (cu && cu.avatarFrame) || 'blue';
+      wrap.className = `relative p-1 rounded-full shadow-2xl ${AVATAR_FRAME_CLASSES[frameKey] || AVATAR_FRAME_CLASSES.blue}`;
+    }
+
+    document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.remove('hidden');
+      document.getElementById('pamFramePickerRow')?.classList.add('hidden');
+    });
+    document.getElementById('pamClose')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+    });
+    document.getElementById('profileAvatarMenuSheet')?.addEventListener('click', (e) => {
+      if (e.target.id === 'profileAvatarMenuSheet') e.target.classList.add('hidden');
+    });
+    document.getElementById('pamViewStory')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const myStory = cu && Array.isArray(state.stories) ? state.stories.find(s => s.authorId === cu.id && (!s.expiresAt || s.expiresAt > Date.now())) : null;
+      if (myStory && typeof openStoryViewer === 'function') openStoryViewer(myStory.id);
+      else document.getElementById('createStoryModal')?.classList.remove('hidden');
+    });
+    document.getElementById('pamViewNote')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+      document.getElementById('createNoteModal')?.classList.remove('hidden');
+    });
+    document.getElementById('pamViewAvatar')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+      const src = document.getElementById('pfTimelineAvatar')?.src || '';
+      if (src && typeof openPhotoLightbox === 'function') openPhotoLightbox(src);
+    });
+    document.getElementById('pamPickAvatar')?.addEventListener('click', () => {
+      document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+      document.getElementById('pfAvatarInput')?.click();
+    });
+    document.getElementById('pamPickFrame')?.addEventListener('click', () => {
+      document.getElementById('pamFramePickerRow')?.classList.toggle('hidden');
+    });
+    document.querySelectorAll('[data-av-frame]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (cu) cu.avatarFrame = btn.dataset.avFrame;
+        saveState();
+        applyUserAvatarFrame();
+        document.getElementById('profileAvatarMenuSheet')?.classList.add('hidden');
+        showToast('เปลี่ยนกรอบรูปโปรไฟล์เรียบร้อยค่ะ! 🎨', 'success');
+      });
+    });
+
+    // Albums & Photo Sub-Tabs
+    let activePhotoSubTab = 'all';
+    let pendingAlbumItems = [];
+
+    function renderProfilePhotosSubView() {
+      const grid = document.getElementById('pfPhotosGrid');
+      const albList = document.getElementById('pfAlbumsList');
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!grid || !albList) return;
+      document.querySelectorAll('.pf-photo-sub-btn').forEach(btn => {
+        const act = btn.dataset.photoSub === activePhotoSubTab;
+        btn.className = act
+          ? 'pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#0866FF] text-white whitespace-nowrap transition'
+          : 'pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 whitespace-nowrap transition';
+      });
+      const myPosts = (state.feedPosts || []).filter(p => cu && p.authorId === cu.id);
+      if (activePhotoSubTab === 'albums') {
+        grid.classList.add('hidden');
+        albList.classList.remove('hidden');
+        const albums = (state.albums || []).filter(a => !cu || a.authorId === cu.id || a.privacy === 'public');
+        if (!albums.length) {
+          albList.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">ยังไม่มีอัลบั้ม — กดปุ่ม "+ สร้างอัลบั้ม" ด้านบนได้เลยค่ะ</div>';
+          return;
+        }
+        albList.innerHTML = albums.map(a => {
+          const gUrl = a.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location)}` : '';
+          const aUrl = a.location ? `https://maps.apple.com/?q=${encodeURIComponent(a.location)}` : '';
+          return `
+            <div class="rounded-2xl bg-[#18191a] border border-white/10 p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-white">${escapeHtml(a.title)}</div>
+                  <div class="text-[10px] text-slate-400">${a.items.length} รูป ${a.location ? `• 📍 ${escapeHtml(a.location)}` : ''}</div>
+                </div>
+                ${a.location ? `<div class="flex gap-1 text-[10px] shrink-0"><a href="${gUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">GMaps</a><a href="${aUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">AMaps</a></div>` : ''}
+              </div>
+              <div class="grid grid-cols-3 gap-1">${a.items.slice(0, 6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-20 object-cover rounded-lg cursor-zoom-in" />`).join('')}</div>
+            </div>
+          `;
+        }).join('');
+        albList.querySelectorAll('[data-lightbox-src]').forEach(img => img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc)));
+      } else {
+        albList.classList.add('hidden');
+        grid.classList.remove('hidden');
+        let imgs = [];
+        if (activePhotoSubTab === 'tagged') {
+          (state.feedPosts || []).forEach(p => {
+            if (cu && Array.isArray(p.taggedUsers) && p.taggedUsers.some(t => t.id === cu.id) && p.media && p.media.src) imgs.push(p.media.src);
+          });
+        } else if (activePhotoSubTab === 'places') {
+          (state.feedPosts || []).forEach(p => {
+            if (p.location && p.media && p.media.src) imgs.push(p.media.src);
+          });
+        } else {
+          myPosts.forEach(p => {
+            if (p.media && p.media.type === 'image' && p.media.src) imgs.push(p.media.src);
+            if (p.media && p.media.type === 'album' && Array.isArray(p.media.items)) p.media.items.forEach(it => imgs.push(it.src));
+          });
+        }
+        grid.innerHTML = imgs.length
+          ? imgs.map(src => `<img src="${src}" data-lightbox-src="${src}" class="w-full h-24 object-cover rounded-lg bg-slate-900 cursor-zoom-in" />`).join('')
+          : `<div class="col-span-3 text-xs text-slate-400 text-center py-6">${activePhotoSubTab === 'tagged' ? 'ยังไม่มีรูปที่แท็กคุณค่ะ' : (activePhotoSubTab === 'places' ? 'ยังไม่มีรูปที่เช็กอินสถานที่ค่ะ' : 'ยังไม่มีรูปภาพค่ะ')}</div>`;
+        grid.querySelectorAll('[data-lightbox-src]').forEach(img => img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc)));
+      }
+    }
+
+    document.querySelectorAll('.pf-photo-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePhotoSubTab = btn.dataset.photoSub;
+        renderProfilePhotosSubView();
+      });
+    });
+
+    document.getElementById('btnOpenCreateAlbum')?.addEventListener('click', () => {
+      pendingAlbumItems = [];
+      document.getElementById('albumTitleInput').value = '';
+      document.getElementById('albumDescInput').value = '';
+      document.getElementById('albumLocInput').value = '';
+      document.getElementById('albumPreviewGrid').innerHTML = '';
+      document.getElementById('albumPreviewMeta').textContent = '';
+      document.getElementById('createAlbumModal')?.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseCreateAlbum')?.addEventListener('click', () => document.getElementById('createAlbumModal')?.classList.add('hidden'));
+    document.getElementById('btnAlbumOpenGMaps')?.addEventListener('click', () => {
+      const q = (document.getElementById('albumLocInput')?.value || '').trim() || 'กรุงเทพมหานคร';
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    });
+    document.getElementById('btnAlbumOpenAMaps')?.addEventListener('click', () => {
+      const q = (document.getElementById('albumLocInput')?.value || '').trim() || 'กรุงเทพมหานคร';
+      window.open(`https://maps.apple.com/?q=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    });
+    document.getElementById('albumFilesInput')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/')).slice(0, 12);
+      if (!files.length) return;
+      const meta = document.getElementById('albumPreviewMeta');
+      const grid = document.getElementById('albumPreviewGrid');
+      meta.textContent = `กำลังบีบอัด ${files.length} รูป...`;
+      pendingAlbumItems = [];
+      for (const f of files) {
+        try {
+          const c = await compressImageToMedia(f, 1280, 0.78);
+          pendingAlbumItems.push({ type: 'image', src: c.dataUrl, width: c.width, height: c.height, compressed: true });
+        } catch (err) {}
+      }
+      grid.innerHTML = pendingAlbumItems.map(it => `<img src="${it.src}" class="w-full h-20 object-cover rounded-lg" />`).join('');
+      meta.textContent = `พร้อมสร้างอัลบั้ม ${pendingAlbumItems.length} รูป (บีบอัดแล้วคมชัดไฟล์เล็ก)`;
+      try { e.target.value = ''; } catch (err) {}
+    });
+    document.getElementById('btnSaveAlbum')?.addEventListener('click', () => {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const title = (document.getElementById('albumTitleInput')?.value || '').trim();
+      const desc = (document.getElementById('albumDescInput')?.value || '').trim();
+      const location = (document.getElementById('albumLocInput')?.value || '').trim();
+      const privacy = document.getElementById('albumPrivacySelect')?.value || 'public';
+      if (!title) { showToast('กรุณาตั้งชื่ออัลบั้มค่ะ', 'warn'); return; }
+      if (!pendingAlbumItems.length) { showToast('กรุณาเลือกรูปใส่อัลบั้มอย่างน้อย 1 รูปค่ะ', 'warn'); return; }
+      if (!Array.isArray(state.albums)) state.albums = [];
+      state.albums.unshift({
+        id: 'alb_' + Date.now(),
+        authorId: cu ? cu.id : 'guest',
+        title, desc, location, privacy,
+        items: pendingAlbumItems,
+        ts: Date.now()
+      });
+      if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
+      state.feedPosts.unshift({
+        id: 'albpost_' + Date.now(),
+        authorId: cu ? cu.id : 'guest',
+        authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
+        authorAvatar: cu ? (cu.avatar || '') : '',
+        authorHandle: cu ? cu.username : 'guest',
+        tag: 'อัปเดต',
+        privacy,
+        location,
+        text: `📸 อัลบั้มใหม่: ${title}${desc ? '\n' + desc : ''}`,
+        media: { type: 'album', items: pendingAlbumItems, count: pendingAlbumItems.length, src: pendingAlbumItems[0].src, compressed: true },
+        ts: Date.now(),
+        reactions: {},
+        comments: []
+      });
+      saveState();
+      document.getElementById('createAlbumModal')?.classList.add('hidden');
+      activePhotoSubTab = 'albums';
+      renderProfilePhotosSubView();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      showToast(`สร้างอัลบั้ม "${title}" และโพสต์ขึ้นหน้าฟีดเรียบร้อยค่ะ! 📸`, 'success');
+    });
+
+    // Settings 2-column Facebook Menu Shortcuts
+    document.querySelectorAll('[data-fb-menu]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.fbMenu;
+        if (k === 'friends') document.getElementById('btnPymkSeeAll')?.click();
+        else if (k === 'admin' && typeof switchTab === 'function') switchTab('users');
+        else if (k === 'saved') {
+          if (typeof switchTab === 'function') switchTab('home');
+          document.querySelector('[data-feed-filter="saved"]')?.click();
+        } else if (k === 'memories' && typeof switchTab === 'function') switchTab('memories');
+        else if (k === 'ai' && typeof switchTab === 'function') switchTab('chat');
+        else if (k === 'feedback') document.getElementById('btnOpenFeedbackModal')?.click();
+      });
+    });
+    setTimeout(applyUserAvatarFrame, 700);
+    setTimeout(renderProfilePhotosSubView, 800);
 
     // Init
     ensureAuthState();
