@@ -1349,11 +1349,11 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.54.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.55.0) -->
             </div>
           </div>
 
-          <!-- 1.5 Change Username (v2.54.0) -->
+          <!-- 1.5 Change Username (v2.55.0) -->
           <div class="glass rounded-2xl p-5 space-y-3">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="at-sign" class="w-4 h-4"></i>
@@ -1751,7 +1751,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.54.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.55.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -2361,7 +2361,7 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.54.0) -->
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.55.0) -->
   <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
@@ -2377,7 +2377,7 @@
     </div>
   </div>
 
-  <!-- Modal: All Members Directory (v2.54.0) -->
+  <!-- Modal: All Members Directory (v2.55.0) -->
   <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
@@ -2394,7 +2394,7 @@
     </div>
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.54.0) -->
+  <!-- Modal: Share Yuko OS App (v2.55.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2480,7 +2480,7 @@
   </div>
 
   <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
-  <div id="memberProfileModal" class="hidden fixed inset-0 z-[82] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
     <div class="glass-accent rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border border-sky-400/35 shadow-2xl overflow-hidden animate-in">
       <div class="h-24 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
@@ -2613,9 +2613,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.54.0';
+    const APP_VERSION = '2.55.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.55.0', date: '2026-12-19', items: ['ปรับให้แตะพื้นที่ใดก็ได้บนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" (ยกเว้นปุ่มเพิ่มเพื่อน/แชท) แล้วเปิดเข้าหน้าโปรไฟล์ของคนนั้นทันที (z-[95] หลบ Dynamic Island)', 'เปลี่ยนรูป fallback ในหน้าโปรไฟล์สมาชิก (#memberProfileModal) จากรูปยูโกะเป็นรูปตัวอักษรย่อชื่อจริงของคนนั้นๆ (makeInitialsAvatar)'] },
       { v: '2.54.0', date: '2026-12-19', items: ['แก้บั๊กการ์ด "พี่แบงค์ / สมาชิกใหม่" โผล่ซ้ำใน "คนที่คุณอาจรู้จัก": ซ่อนและรวมบัญชีตัวอย่างเก่า (u_bank) ที่ไม่มีอีเมลไม่ให้โผล่เป็นโคลนซ้ำของเจ้าของระบบ', 'เปลี่ยน createdAt ของบัญชีระบบที่สร้างอัตโนมัติ (u_nakanochan / u_bank) เป็นค่าคงที่เก่า ไม่ให้ขึ้นป้าย "🆕 สมาชิกใหม่"', 'เลิกใช้รูปอวตารยูโกะ (AVATAR_URL) แทนรูปโปรไฟล์สมาชิกที่ยังไม่อัปโหลดรูป — ใช้รูปตัวอักษรย่อชื่อจริงของคนนั้นๆ แทน (makeInitialsAvatar)'] },
       { v: '2.53.0', date: '2026-12-19', items: ['แตะรูปโปรไฟล์หรือชื่อบนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" และหน้า "สมาชิกทั้งหมด" เพื่อเปิดดูโปรไฟล์ของคนนั้น (openMemberProfile) ได้ทันที'] },
       { v: '2.52.0', date: '2026-12-19', items: ['เพิ่มฟังก์ชัน deduplicateUsers() กัน User ซ้ำเด็ดขาดทั้ง id, @username และ email (รวมข้อมูลเพื่อน/โพสต์อัตโนมัติ) รันทั้งใน ensureAuthState(), คนที่คุณอาจรู้จัก และหน้าสมาชิกทั้งหมด', 'ให้สมาชิกที่สมัครใหม่หรือเชื่อมต่อบัญชี Google เด้งขึ้นใน "คนที่คุณอาจรู้จัก" ทันทีพร้อมส่งสัญญาณข้ามแท็บและรีเฟรชอัตโนมัติเมื่อสลับกลับมาเปิดแอป (visibilitychange)'] },
@@ -3155,7 +3156,7 @@
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.54.0 Fix: never overwrite another user's displayName with leftover settings.userName
+      // v2.55.0 Fix: never overwrite another user's displayName with leftover settings.userName
       if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
@@ -5020,7 +5021,7 @@ ${memLines}
       } catch (e) {}
       const cleanUrl = location.origin + location.pathname;
       const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-      // v2.54.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
+      // v2.55.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
       try {
         if (typeof detectedNewVersion !== 'undefined' && detectedNewVersion) {
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
@@ -5279,8 +5280,8 @@ ${memLines}
       }
     }
 
-    // v2.54.0 Strict User Deduplication (never allow duplicate id / username / email)
-    // v2.54.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
+    // v2.55.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.55.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
     function makeInitialsAvatar(name) {
       const label = String(name || '?').trim();
       const ch = label.charAt(0).toUpperCase() || '?';
@@ -5392,7 +5393,7 @@ ${memLines}
         nakanoUser.perms = defaultPermsForRole('admin');
       }
       deduplicateUsers();
-      // v2.54.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.55.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -7165,7 +7166,7 @@ ${msg}`;
       refreshAccountSecurityPanel();
     });
 
-    // v2.54.0 Change Username with live duplicate & reserved-name check
+    // v2.55.0 Change Username with live duplicate & reserved-name check
     function validateCandidateUsername(raw, currentUser) {
       const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
       if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)', tone: 'warn' };
@@ -7300,7 +7301,7 @@ ${msg}`;
       }
     });
 
-    // v2.54.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.55.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -8498,13 +8499,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.54.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.55.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.54.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.55.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -9174,7 +9175,7 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
-    // v2.54.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    // v2.55.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
     function playFriendReqChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -9380,10 +9381,10 @@ ${viewUrl}`,
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
         else if (fst === 'received') btnHtml = `<button type="button" data-pymk-act="accept:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
         return `
-          <div class="w-40 shrink-0 snap-start rounded-2xl bg-[#242526] border border-white/10 overflow-hidden flex flex-col shadow-lg">
-            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-44 object-cover bg-slate-950 cursor-pointer hover:opacity-90 transition" data-open-profile="${u.id}" />
+          <div class="w-40 shrink-0 snap-start rounded-2xl bg-[#242526] border border-white/10 hover:border-sky-400/50 overflow-hidden flex flex-col shadow-lg cursor-pointer active:scale-[0.98] transition" data-pymk-card="${u.id}">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-44 object-cover bg-slate-950 hover:opacity-90 transition" />
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
-              <div class="min-w-0 cursor-pointer" data-open-profile="${u.id}">
+              <div class="min-w-0">
                 <div class="text-xs font-bold text-white hover:text-sky-300 truncate transition">${escapeHtml(u.displayName || u.username)}</div>
                 <div class="text-[10px] text-slate-400 truncate">${reasonTxt}</div>
               </div>
@@ -9393,15 +9394,22 @@ ${viewUrl}`,
         `;
       }).join('');
       box.querySelectorAll('[data-pymk-act]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const [act, fid] = btn.dataset.pymkAct.split(':');
           performFriendAction(act, fid);
           renderPeopleYouMayKnow();
         });
       });
       box.querySelectorAll('[data-pymk-dm]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.pymkDm);
+        });
+      });
+      box.querySelectorAll('[data-pymk-card]').forEach(card => {
+        card.addEventListener('click', () => {
+          if (typeof openMemberProfile === 'function') openMemberProfile(card.dataset.pymkCard);
         });
       });
       box.querySelectorAll('[data-lightbox-src]').forEach(img => {
@@ -9733,7 +9741,7 @@ ${viewUrl}`,
       if (!skipCount) recordProfileInteraction(memberId, 'view');
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const av = document.getElementById('mpAvatarImg');
-      if (av) av.src = target.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+      if (av) av.src = target.avatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(target.displayName || target.username) : '');
       const cv = document.getElementById('mpCoverImg');
       if (cv) {
         if (target.coverPhoto) { cv.src = target.coverPhoto; cv.classList.remove('hidden'); }
@@ -10555,7 +10563,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.54.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.55.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
