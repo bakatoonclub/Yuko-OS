@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.90.7** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.90.8** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -46,6 +46,7 @@
 ## บันทึกการเปลี่ยนแปลงของไฟล์นี้
 | เวอร์ชัน | สิ่งที่ทำ | ตรวจแล้ว |
 |---|---|---|
+| 2.90.8 | ค้นหาคน: fallback สแกนสมาชิกล่าสุด 200 คนกรองในเครื่อง (รองรับโปรไฟล์เก่าไม่มี nameLower) + ดันโปรไฟล์ตัวเองขึ้นหลังล็อกอินเพื่อใส่คีย์ค้นหา • เปิดโปรไฟล์เพื่อน/คนอื่นดึงรูป ปก ชื่อ ไบโอจาก Cloud แล้ววาดซ้ำ | smoke 25/25, cloud 55/55 |
 | 2.90.7 | แจ้งเตือนแยกต่อบัญชี `state.notifByUser[uid]` + `myNotifArr()` (ย้ายข้อมูลเก่า `appNotifications` อัตโนมัติ) • `pushSystemNotification` เก็บลงกล่องของผู้รับ • เสียง/ป๊อปอัปเฉพาะผู้รับ | smoke 25/25 (cloud ยังไม่ได้รันรอบ 2.90.7) |
 | 2.90.6 | `mirrorFriendAction` ไม่อ่านก่อนเขียนแล้ว: accept = update ตรง, add = set แล้ว fallback เป็น accept, cancel/decline/unfriend = delete ตรง (เดิมอ่านล้มเหลว → ไม่ซิงก์) | cloud 55/55, smoke 25/25 |
 | 2.90.5 | `C.loadSuggestions` (users orderBy updatedAt desc limit 15, ทุก 5 นาที, เรียกตอน startFriendSync) → PYMK เห็นสมาชิก Cloud • `applyRemoteProfile` รับ `username` ใหม่เมื่อ `renamedAt` ใหม่กว่า, `refreshFromProfile` อัปเดต username ของคนอื่น | |
@@ -66,3 +67,5 @@
 | 2.84.1 | ใส่ `FIREBASE_CONFIG` จริง (yuko-os-601b1) — ตรวจ apiKey กับ Google แล้ว ถูกต้อง • Firestore/Auth ยังไม่เปิดใน Console | smoke 16/16, เชื่อมโปรเจกต์จริงได้ |
 | 2.84.0 | ฐาน Cloud: `YukoCloud` (Firebase compat 11.10.0 โหลดเมื่อมี config), CSP, `firestore.rules`, `tools/cloud_test.js` — config ใส่ใน 2.84.1 | smoke 16/16, cloud 7/7 |
 | 2.83.0 | ขั้นที่ 0 (ไฟล์ความรู้ + lint + smoke test) และขั้นที่ 1 (แก้บั๊กในเครื่อง 6 จุด) | lint exit 0, smoke 16/16 |
+
+- คิวใหม่ (พี่แบงค์สั่ง): feed ให้โพสต์/สเตตัสของเพื่อนขึ้นก่อนเสมอ ถ้าไม่พอให้เติมโพสต์สาธารณะของคนอื่นที่แนะนำ + ปุ่มเพิ่มเพื่อน (ต้องย้ายโพสต์ขึ้น Cloud) • แชตข้ามเครื่อง • โทร/วิดีโอคอล
