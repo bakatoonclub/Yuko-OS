@@ -28,6 +28,8 @@
 
 ## ⏳ ค้าง (แก้ในเครื่องได้ รอพี่แบงค์สั่ง)
 - **ถัดไป 2.86**: เพื่อน + QR สองฝั่งผ่าน Cloud (ดู docs/PLAN_BACKEND.md) • Google popup ยังไม่ได้ทดสอบบน iPhone จริง
+- กฎตอนนี้ลบ `users/{uid}` ไม่ได้ (rule เช็ก request.resource) → แก้ใน 2.90 พร้อมระบบลบบัญชี • มีเอกสารทดสอบค้าง 1 อันใน `users` (username=tmpcheck) ลบใน Console ได้
+- PR #1 (v2.83–2.85 → main) เปิดแล้ว รอพี่แบงค์กด Merge
 - ทุกครั้งที่แก้ `firestore.rules` ต้องให้พี่แบงค์คัดลอกไปวางที่ Firestore → Rules → Publish (ผมไม่มีสิทธิ์ deploy)
 - ID ที่อ้างแต่ไม่มีใน HTML (เป็น `?.` fallback ไม่พัง): `bgNotifToggle`, `btnAccSecLogout`, `btnProfileGoAdmin`, `btnProfileLogout`, `btnRegisterPasskey`, `secPasskeyStatus`, `sidebarDriveBtn` (lint แสดงเป็น known)
 - ไลฟ์สด: ยังไม่ได้ทดสอบบน iPhone จริง (vdo.ninja ใน iframe ต้องอนุญาตกล้อง — ทดสอบตอนทำแอป iOS)
