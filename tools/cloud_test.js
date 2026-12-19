@@ -11,7 +11,7 @@ const FILE = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.h
 const SDK = process.env.FIREBASE_SDK_DIR;
 if (!SDK) { console.error('ต้องตั้ง FIREBASE_SDK_DIR'); process.exit(2); }
 const results = [];
-const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), info });
+const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond), info }); if (process.env.CT_LIVE) console.log((cond ? 'ok ' : 'XX ') + name); };
 
 (async () => {
   // เปิด CSP ให้คุยกับ emulator บน 127.0.0.1 (เฉพาะตอนทดสอบ)
@@ -102,7 +102,7 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   await Cdev.evaluate(uid => performFriendAction('add', state.users.find(x => x.cloudUid === uid).id), uidA);
   ok('กดแอดแล้วอีกฝั่งได้คำขอ realtime', await friendOf(A, uidC, 'received'));
   await A.evaluate(uid => performFriendAction('accept', state.users.find(x => x.cloudUid === uid).id), uidC);
-  ok('ยอมรับคำขอแล้วทั้งสองฝั่งเป็นเพื่อน', await friendOf(Cdev, uidA, 'friends'), await A.evaluate(async (c) => { let st = '?'; try { const d = await YukoCloud.db.collection('friendships').doc([YukoCloud.user.uid, c].sort().join('_')).get(); st = d.exists ? JSON.stringify(d.data()) : 'none'; } catch (e) { st = 'err ' + e.code; } const t = state.users.find(x => x.cloudUid === c); return (YukoCloud.lastFriendError || '') + ' doc=' + st + ' Arel=' + getFriendshipStatus(t.id); }, uidC) + ' Crel=' + await Cdev.evaluate(a => { const t = state.users.find(x => x.cloudUid === a); return getFriendshipStatus(t.id) + ' n=' + state.users.filter(x => x.cloudUid === a).length; }, uidA));
+  ok('ยอมรับคำขอแล้วทั้งสองฝั่งเป็นเพื่อน', await friendOf(Cdev, uidA, 'friends'), await A.evaluate(async (c) => { let st = '?'; try { const d = await Promise.race([YukoCloud.db.collection('friendships').doc([YukoCloud.user.uid, c].sort().join('_')).get(), new Promise((_, j) => setTimeout(() => j({ code: 'timeout' }), 5000))]); st = d.exists ? JSON.stringify(d.data()) : 'none'; } catch (e) { st = 'err ' + e.code; } const t = state.users.find(x => x.cloudUid === c); return (YukoCloud.lastFriendError || '') + ' doc=' + st + ' Arel=' + getFriendshipStatus(t.id); }, uidC) + ' Crel=' + await Cdev.evaluate(a => { const t = state.users.find(x => x.cloudUid === a); return getFriendshipStatus(t.id) + ' n=' + state.users.filter(x => x.cloudUid === a).length; }, uidA));
   // Rules
   const D = await device('D');
   await register(D, 'ดี', 'dee01', 'd@example.com');
@@ -209,6 +209,7 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   await P1.evaluate(() => { document.getElementById('frName').value = 'พี่แบงค์ตัวจริง'; document.getElementById('frUsername').value = 'nova_new'; });
   await P1.setInputFiles('#frAvatarFile', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
   await P1.waitForTimeout(500);
+  await P1.evaluate(() => document.querySelector('#imgCropModal [data-crop="ok"]')?.click()); await P1.waitForTimeout(2000); // v2.90 หน้าจัดตำแหน่งรูป
   await P1.evaluate(() => document.getElementById('btnFrSave').click());
   ok('ตั้งชื่อเลียนแบบเจ้าของไม่ได้', /สงวน/.test(await P1.evaluate(() => document.getElementById('frMsg').textContent)));
   await P1.evaluate(() => { document.getElementById('frName').value = 'โนวาใหม่'; document.getElementById('btnFrSave').click(); });
@@ -219,6 +220,15 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   ok('เจ้าของเห็นบันทึกการแต่งตั้ง', await O.evaluate(async () => (await YukoCloud.db.collection('adminLog').get()).size) >= 2);
   await Cdev.evaluate(() => performUserLogout());
   ok('ออกจากระบบแล้วออกจาก Cloud ด้วย', await Cdev.waitForFunction(() => !YukoCloud.user, null, { timeout: 8000 }).then(() => true).catch(() => false));
+  // v2.90.4 ค้นหาเพื่อนบน Cloud ด้วยชื่อ / @username (คนละเครื่อง)
+  const srch = await A.evaluate(async () => {
+    const byName = (await YukoCloud.searchPeople('โนวาใ')).map(u => u.username);
+    const byUser = (await YukoCloud.searchPeople('@nova_')).map(u => u.username);
+    return { byName, byUser };
+  });
+  ok('ค้นหาเพื่อนบน Cloud ด้วยชื่อและ @username เจอคนที่อยู่คนละเครื่อง', srch.byName.includes('nova_new') && srch.byUser.includes('nova_new'), JSON.stringify(srch));
+  const sug = await A.evaluate(async () => { state.users = state.users.filter(u => u.username !== 'nova_new' && u.username !== 'novat'); await YukoCloud.loadSuggestions(true); return state.users.filter(u => u.cloudUid && u.id !== state.currentUserId).map(u => u.username); });
+  ok('คนที่คุณอาจรู้จัก ดึงสมาชิกจาก Cloud (รวมคนที่ไม่เคยเจอในเครื่อง)', sug.includes('nova_new'), JSON.stringify(sug));
   ok('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   await browser.close(); srv.close();

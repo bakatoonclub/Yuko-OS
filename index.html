@@ -267,6 +267,7 @@
       border-color: rgba(255, 255, 255, 0.08);
     }
   </style>
+<style>/* v2.90.1 พักผู้ช่วย AI — เปิดคืน: document.body.classList.add("ai-on") */ body:not(.ai-on) .ai-feature{display:none!important}</style>
 </head>
 <body>
   <!-- Auto Update Notification Banner -->
@@ -340,7 +341,7 @@
           <span class="flex-1 text-left">แชทเพื่อน</span>
           <span id="deskOnlineCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">●</span>
         </button>
-        <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+        <button data-tab="chat" class="ai-feature nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="sparkles" class="w-4 h-4 shrink-0 text-sky-300"></i>
           <span>แชทผู้ช่วย</span>
         </button>
@@ -830,7 +831,7 @@
             <button type="button" data-fc-mode="online" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 transition">🟢 ออนไลน์เท่านั้น</button>
             <button type="button" data-fc-mode="all" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 transition">👥 เพื่อนทั้งหมด</button>
             <button type="button" data-fc-mode="requests" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-amber-200 transition">📩 คำขอแชท <span id="fcReqCount" class="ml-0.5 text-[10px]">(0)</span></button>
-            <button type="button" id="btnFcGoAssistant" class="ml-auto px-3 py-1.5 rounded-full text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 transition">✨ ไปแชทผู้ช่วย (ยูโกะ)</button>
+            <button type="button" id="btnFcGoAssistant" class="ai-feature ml-auto px-3 py-1.5 rounded-full text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 transition">✨ ไปแชทผู้ช่วย (ยูโกะ)</button>
           </div>
         </div>
 
@@ -1000,7 +1001,7 @@
               <i data-lucide="messages-square" class="w-6 h-6 text-violet-400"></i>
               <span class="block"><span class="block text-sm font-semibold text-white leading-tight">แชทเพื่อน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">คุยกับเพื่อนในแอป</span></span>
             </button>
-            <button type="button" data-menu-go="ai" data-menu-label="ยูโกะ AI ผู้ช่วยส่วนตัว" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+            <button type="button" data-menu-go="ai" data-menu-label="ยูโกะ AI ผู้ช่วยส่วนตัว" class="ai-feature menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
               <i data-lucide="sparkles" class="w-6 h-6 text-pink-400"></i>
               <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ยูโกะ AI</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ผู้ช่วยส่วนตัว</span></span>
             </button>
@@ -2051,7 +2052,7 @@
     </button>
 
     <!-- Mobile Floating Pill Bottom Navigation (Facebook iOS Dark Style) -->
-    <nav class="lg:hidden fb-floating-nav grid grid-cols-6 gap-0.5 items-center">
+    <nav class="lg:hidden fb-floating-nav grid grid-cols-5 gap-0.5 items-center">
       <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ฟีดข่าว">
         <i data-lucide="home" class="w-5 h-5"></i>
       </button>
@@ -2059,7 +2060,7 @@
         <i data-lucide="messages-square" class="w-5 h-5"></i>
         <span id="dmUnreadBadge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">0</span>
       </button>
-      <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
+      <button data-tab="chat" class="ai-feature nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
       </button>
       <button data-tab="menu" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="เมนู">
@@ -3191,9 +3192,17 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.89.0';
+    const APP_VERSION = '2.90.7';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.90.7', date: '2026-12-20', items: ['แก้การแจ้งเตือนสลับบัญชีบนเครื่องเดียวกัน: แจ้งเตือนแยกเก็บตามบัญชีแล้ว (เดิมรวมกันทั้งเครื่อง) และคนที่ถูกเพิ่มเพื่อนจะเห็นในบัญชีของเขาเท่านั้น ข้อมูลเก่าถูกย้ายให้อัตโนมัติ'] },
+      { v: '2.90.6', date: '2026-12-20', items: ['แก้การเพิ่มเพื่อนไม่ซิงก์ข้ามเครื่อง: กดยอมรับ/เพิ่มเพื่อนจะเขียนไปยัง Cloud ทันที (เดิมต้องอ่านข้อมูลก่อนซึ่งบางครั้งล้มเหลวเงียบๆ ทำให้อีกฝั่งยังเห็นว่าค้างอยู่)'] },
+      { v: '2.90.5', date: '2026-12-20', items: ['"คนที่คุณอาจรู้จัก" แสดงสมาชิกทุกคนในระบบจาก Cloud (ไม่ใช่แค่คนที่เคยเจอในเครื่องนี้) กดเพิ่มเพื่อนได้ทันที อีกฝั่งได้แจ้งเตือน', 'แก้บั๊ก: เปลี่ยน @username ที่เครื่องหนึ่งแล้ว อีกเครื่องของบัญชีเดียวกันดันชื่อผู้ใช้เก่ากลับขึ้น Cloud'] },
+      { v: '2.90.4', date: '2026-12-20', items: ['ช่องค้นหาเพื่อนค้นจาก Cloud ได้แล้ว: พิมพ์ชื่อ (ขึ้นต้นของชื่อ หรือชื่อ/นามสกุลเต็มคำ) หรือ @username อย่างน้อย 2 ตัวอักษร จะเจอสมาชิกทุกคนในระบบแม้อยู่คนละเครื่อง (สมาชิกที่ยังไม่อัปเดตแอปค้นได้ด้วย @username)'] },
+      { v: '2.90.3', date: '2026-12-20', items: ['เพิ่มเพื่อนข้ามเครื่องได้ง่ายขึ้น: พิมพ์ @username ของเพื่อนในช่องค้นหาเพื่อน ระบบจะค้นจาก Cloud ให้ แม้เพื่อนจะอยู่คนละเครื่อง แล้วกดเพิ่มเพื่อนได้ทันที (อีกฝั่งได้แจ้งเตือน + เสียง)', 'แก้บั๊ก: กดเพิ่มเพื่อนแล้วแจ้งเตือน "…แอดเพิ่มเพื่อนคุณ" ไปเด้งที่เครื่องของคนกดเอง — ตอนนี้เสียง/ป๊อปอัปขึ้นเฉพาะเครื่องของผู้รับเท่านั้น', 'แจ้งเตือนให้รู้ชัดเมื่อส่งคำขอไม่สำเร็จ (เพื่อนยังไม่ได้เชื่อม Cloud / กฎ Firestore ยังไม่อัปเดต) แทนการเงียบหาย'] },
+      { v: '2.90.2', date: '2026-12-20', items: ['แก้บั๊กแจ้งเตือนเพื่อน: ถ้ามีคนส่งคำขอหรือตอบรับเป็นเพื่อนตอนเราปิดแอปอยู่ เปิดแอปครั้งถัดไปจะมีแจ้งเตือน + เสียง + ตัวเลขแดงขึ้นทันที (เดิมแจ้งเฉพาะตอนเปิดแอปค้างไว้)'] },
+      { v: '2.90.1', date: '2026-12-20', items: ['พักโปรเจกต์ผู้ช่วย AI ไว้ก่อน: ซ่อนปุ่มแชทผู้ช่วยในแถบล่าง แถบข้าง การ์ดเมนู และหน้าแชทเพื่อน (ข้อมูลและโค้ดยังอยู่ครบ เปิดคืนได้ภายหลัง)'] },
+      { v: '2.90.0', date: '2026-12-20', items: ['เลือกรูปโปรไฟล์หรือรูปปกแล้วจะเปิดหน้าจัดตำแหน่งก่อนบันทึก: ลากเลื่อนให้หน้าอยู่ตรงกลางหรือตำแหน่งที่ชอบ, ซูมเข้า/ออกด้วยการถ่างสองนิ้ว แถบเลื่อน หรือล้อเมาส์, ปุ่มจัดกึ่งกลาง — รูปโปรไฟล์มีกรอบวงกลมให้เห็นผลจริง รูปปกเป็นกรอบแนวนอน'] },
       { v: '2.89.0', date: '2026-12-20', items: ['หน้าแจ้งเตือนโฉมใหม่: แบ่งกลุ่ม "ใหม่ / วันนี้ / ก่อนหน้านี้", รูปใหญ่พร้อมป้ายประเภทสีบนรูป, ชื่อตัวหนา, เวลาแบบสั้น (5 นาที, 2 ชม.), ปุ่ม ••• ทำเครื่องหมายอ่านแล้ว/ยังไม่อ่าน/ลบ', 'ขอสิทธิ์แจ้งเตือนเมื่อเริ่มใช้งาน (กล่องถามด้านล่าง — กด "เปิดแจ้งเตือน" เพื่ออนุญาต)', 'แก้คำทักทายในแชทยูโกะให้ใช้ชื่อปัจจุบันของผู้ใช้เสมอ', 'คอมเมนต์มีรูปโปรไฟล์คนคอมเมนต์ + เวลาแบบ 5 นาที/2 ชม./3 วัน', 'ฟีดเรียงข่าวใหม่ล่าสุดไว้บนสุดเสมอ และรีเฟรชเองทุก 60 วิ โดยไม่รีเฟรชขณะพิมพ์ ไลฟ์สด หรือคุยสาย (ข้อความคอมเมนต์ที่พิมพ์ค้างไม่หาย)'] },
       { v: '2.88.4', date: '2026-12-20', items: ['แก้บั๊ก: ถ้าบน Cloud ค้างชื่อตั้งต้น "พี่แบงค์" (จากเครื่องที่ยังไม่อัปเดต) จะไม่ทับชื่อจริงในเครื่องอีกแล้ว และเครื่องที่มีชื่อจริงจะส่งชื่อจริงกลับขึ้น Cloud ให้ทุกเครื่องตรงกัน'] },
       { v: '2.88.3', date: '2026-12-19', items: ['หน้า "จัดการผู้ใช้ทั้งระบบ": ปุ่ม 🔁 ขอให้เปลี่ยนชื่อ / ยูสเซอร์เนม / รูปโปรไฟล์ รายคน — เครื่องของคนนั้นขึ้นหน้าให้ตั้งใหม่ทันที (ข้อมูลอื่นไม่หาย)', 'ป้ายเตือน ⚠️ ชื่อคล้ายเจ้าของ และ ⏳ รอเปลี่ยนชื่อ ในรายชื่อสมาชิก', 'สงวนชื่อ "พี่แบงค์" / Nakano / แอดมิน และ @nakanochan @bank @admin ไว้ให้เจ้าของ คนอื่นสมัครหรือตั้งชื่อนี้ไม่ได้'] },
@@ -9027,7 +9036,14 @@ ${msg}`;
         target.friends = target.friends.filter(x => x !== cu.id);
         showToast('เลิกเป็นเพื่อนแล้วค่ะ', 'info');
       }
-      try { if (window.YukoCloud && window.YukoCloud.mirrorFriendAction) window.YukoCloud.mirrorFriendAction(action, target); } catch (e) {} // v2.86.0
+      try {
+        if (window.YukoCloud && window.YukoCloud.mirrorFriendAction) {
+          const __p = window.YukoCloud.mirrorFriendAction(action, target); // v2.86.0
+          if (action === 'add' && __p && __p.then && window.YukoCloud.isLinked && window.YukoCloud.isLinked()) {
+            __p.then(okc => { if (!okc && !target.cloudUid) showToast('คำขอยังอยู่แค่ในเครื่องนี้ — เพื่อนคนนี้ยังไม่ได้เชื่อมบัญชี Cloud ให้เพื่อนเข้าระบบในแอปเวอร์ชันล่าสุด หรือสแกน QR กันค่ะ', 'warn'); });
+          }
+        }
+      } catch (e) {}
       saveState();
       if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
       if (typeof updateNotifBadge === 'function') updateNotifBadge();
@@ -11024,8 +11040,23 @@ ${viewUrl}`,
       });
     }
 
+    let __pymkCloudT = 0; // v2.90.3 ค้นหา @username บน Cloud (เพื่อนที่อยู่คนละเครื่อง)
     document.getElementById('pymkSearchInput')?.addEventListener('input', () => {
       if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      clearTimeout(__pymkCloudT);
+      const q = String(document.getElementById('pymkSearchInput')?.value || '').trim().toLowerCase().replace(/^@/, '');
+      if (q.length < 2 || !window.YukoCloud || !window.YukoCloud.searchPeople) return;
+      __pymkCloudT = setTimeout(async () => {
+        try {
+          const before = (state.users || []).length;
+          const found = await window.YukoCloud.searchPeople(q); // v2.90.4 ชื่อ/นามสกุล/@username
+          const cur = String(document.getElementById('pymkSearchInput')?.value || '').trim().toLowerCase().replace(/^@/, '');
+          if (found.length && cur === q) {
+            if ((state.users || []).length !== before) { try { saveState(); } catch (e) {} }
+            if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+          }
+        } catch (e) {}
+      }, 600);
     });
     document.getElementById('btnPymkSearchClear')?.addEventListener('click', () => {
       const inp = document.getElementById('pymkSearchInput');
@@ -11049,6 +11080,18 @@ ${viewUrl}`,
       if (e.target.id === 'allMembersModal') document.getElementById('allMembersModal')?.classList.add('hidden');
     });
     document.getElementById('allMembersSearchInput')?.addEventListener('input', renderAllMembersModal);
+    let __amCloudT = 0; // v2.90.4
+    document.getElementById('allMembersSearchInput')?.addEventListener('input', () => {
+      clearTimeout(__amCloudT);
+      const q = String(document.getElementById('allMembersSearchInput')?.value || '').trim();
+      if (q.length < 2 || !window.YukoCloud || !window.YukoCloud.searchPeople) return;
+      __amCloudT = setTimeout(async () => {
+        try {
+          const found = await window.YukoCloud.searchPeople(q);
+          if (found.length && String(document.getElementById('allMembersSearchInput')?.value || '').trim() === q) { try { saveState(); } catch (e) {} renderAllMembersModal(); }
+        } catch (e) {}
+      }, 600);
+    });
 
     document.getElementById('btnFrAlertAccept')?.addEventListener('click', () => {
       if (pendingFriendReqFromId) {
@@ -13447,6 +13490,8 @@ ${viewUrl}`,
           coverUpdatedAt: Number(u.coverUpdatedAt || 0),
           bioUpdatedAt: Number(u.bioUpdatedAt || 0),
           renamedAt: Number(u.renamedAt || 0), // v2.88.3
+          nameLower: String(u.displayName || u.username || '').trim().toLowerCase().slice(0, 80), // v2.90.4 ใช้ค้นหาเพื่อน
+          nameKeys: Array.from(new Set(String(u.displayName || '').toLowerCase().split(/\s+/).filter(Boolean).concat([String(u.username || '').toLowerCase()]).filter(Boolean))).slice(0, 8),
           nameUpdatedAt: Math.max(Number(u.nameUpdatedAt || u.lastNameChangeTs || 0), (u.id === state.currentUserId && state.settings && state.settings.userName === u.displayName) ? Number(state.settings.nameUpdatedAt || 0) : 0),
           createdAt: Number(u.createdAt || Date.now()),
           updatedAt: Date.now()
@@ -13519,6 +13564,10 @@ ${viewUrl}`,
 
       function applyRemoteProfile(u, p) {
         if (!u || !p) return;
+        // v2.90.5 เปลี่ยน @username ที่เครื่องหนึ่ง → เครื่องอื่นของบัญชีเดียวกันรับตาม (ไม่ดันชื่อเก่ากลับขึ้น Cloud)
+        if (p.username && p.username !== u.username && Number(p.renamedAt || 0) > Number(u.renamedAt || 0)) {
+          u.username = String(p.username).toLowerCase(); u.renamedAt = Number(p.renamedAt);
+        }
         stampProfileChanges(u); // v2.88.1 บันทึกเวลาการแก้ในเครื่องก่อนเทียบ ไม่ให้ของเก่าบน Cloud ทับ
         const rTs = Number(p.nameUpdatedAt || 0);
         const lTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
@@ -13773,7 +13822,14 @@ ${viewUrl}`,
       const pairId = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
       const me = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
       const myUid = () => { const u = me(); return (C.ready && C.user && u && u.cloudUid === C.user.uid) ? C.user.uid : ''; };
-      const fsErr = (e) => { C.lastFriendError = (e && (e.code || e.message)) || String(e); };
+      const fsErr = (e) => {
+        C.lastFriendError = (e && (e.code || e.message)) || String(e);
+        // v2.90.3 แจ้งให้รู้ ไม่เงียบ
+        const code = String((e && e.code) || '');
+        if (C.__frErrShown === code) return; C.__frErrShown = code;
+        if (code.includes('permission-denied')) showToast('ระบบเพื่อนบน Cloud ถูกปฏิเสธสิทธิ์ — ผู้ดูแลต้องอัปเดตกฎ Firestore (Rules) ก่อนค่ะ', 'warn');
+        else if (code.includes('unavailable')) showToast('เชื่อมต่อ Cloud ไม่ได้ชั่วคราว จะลองใหม่อัตโนมัติค่ะ', 'info');
+      };
       function randToken() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
 
       C.ensureQrToken = function () {
@@ -13797,6 +13853,7 @@ ${viewUrl}`,
 
       function refreshFromProfile(u, p) {
         if (!u || !p) return;
+        if (p.username && u.cloudUid && u.id !== state.currentUserId) u.username = String(p.username).toLowerCase(); // v2.90.5
         const rTs = Number(p.nameUpdatedAt || 0);
         if (p.displayName && (rTs >= Number(u.nameUpdatedAt || 0) || !u.displayName)) {
           u.displayName = p.displayName;
@@ -13858,6 +13915,9 @@ ${viewUrl}`,
         const initial = firstSnap;
         firstSnap = false;
         let changed = false;
+        // v2.90.2 คำขอ/การตอบรับที่เกิดตอนปิดแอป → แจ้งเตือนตอนเปิดแอปครั้งถัดไป (ยกเว้นการซิงก์ครั้งแรกสุดของเครื่องนี้)
+        const seenKey = 'yuko_fr_seen_' + uid;
+        const seenAt = Number(localStorage.getItem(seenKey) || 0);
         for (const ch of snap.docChanges()) {
           const d = ch.doc.data() || {};
           const otherUid = (d.users || []).find(x => x !== uid);
@@ -13872,8 +13932,9 @@ ${viewUrl}`,
           const prev = getFriendStatus(cu, other.id);
           setRel(cu, other, rel);
           changed = true;
-          if (!initial && prev !== rel) notify(cu, other, rel);
+          if (prev !== rel && (!initial || (seenAt && Number(d.updatedAt || d.createdAt || 0) > seenAt))) notify(cu, other, rel);
         }
+        try { localStorage.setItem(seenKey, String(Date.now())); } catch (e) {}
         if (changed) rerender();
         C.friendSyncAt = Date.now();
       }
@@ -13891,6 +13952,7 @@ ${viewUrl}`,
         } catch (e) {}
         C.ensureQrToken();
         if (listenUid !== uid) return;
+        setTimeout(() => { try { C.loadSuggestions(); } catch (e) {} }, 1500); // v2.90.5
         unsub = C.db.collection('friendships').where('users', 'array-contains', uid).onSnapshot(
           snap => { queue = queue.then(() => onSnap(snap)).catch(fsErr); },
           fsErr
@@ -13906,6 +13968,61 @@ ${viewUrl}`,
       C.signOut = async function () { C.stopFriendSync(); return __signOut.apply(this, arguments); };
 
       // สะท้อนการกดปุ่มเพื่อนในเครื่องขึ้น Cloud (เรียกจาก performFriendAction)
+      C.userForUid = (uid) => localUserForUid(uid, true); // v2.90.3
+      // v2.90.4 ค้นหาคนบน Cloud: ชื่อขึ้นต้นด้วย / ตรงทั้งคำ (ชื่อหรือนามสกุล) / @username ขึ้นต้นด้วย
+      C.searchPeople = async function (raw) {
+        const q = String(raw || '').trim().toLowerCase().replace(/^@/, '');
+        const me = myUid();
+        if (!me || q.length < 2 || !C.db) return [];
+        const col = C.db.collection('users');
+        const end = q + '\uf8ff';
+        const runs = [
+          col.where('nameLower', '>=', q).where('nameLower', '<=', end).limit(10).get(),
+          col.where('username', '>=', q).where('username', '<=', end).limit(10).get(),
+          col.where('nameKeys', 'array-contains', q).limit(10).get()
+        ];
+        const uids = [];
+        for (const r of await Promise.allSettled(runs)) {
+          if (r.status !== 'fulfilled') { fsErr(r.reason); continue; }
+          r.value.forEach(d => { if (d.id !== me && !uids.includes(d.id)) uids.push(d.id); });
+        }
+        const out = [];
+        for (const uid of uids.slice(0, 12)) { try { out.push(await localUserForUid(uid, true)); } catch (e) {} }
+        return out;
+      };
+      // v2.90.5 "คนที่คุณอาจรู้จัก": ดึงสมาชิกล่าสุดจาก Cloud (ครั้งละ 15 คน, ไม่เกินทุก 5 นาที)
+      C.loadSuggestions = async function (force) {
+        const me = myUid();
+        if (!me || !C.db) return 0;
+        if (!force && C.__sugAt && Date.now() - C.__sugAt < 300000) return 0;
+        C.__sugAt = Date.now();
+        let n = 0;
+        try {
+          const snap = await C.db.collection('users').orderBy('updatedAt', 'desc').limit(15).get();
+          snap.forEach(d => {
+            if (d.id === me) return;
+            const p = d.data() || {};
+            if (!p.username) return;
+            let u = (state.users || []).find(x => x.cloudUid === d.id);
+            if (!u) {
+              u = (state.users || []).find(x => !x.cloudUid && x.id !== state.currentUserId && String(x.username || '').toLowerCase() === String(p.username).toLowerCase());
+              if (!u) { u = { id: 'u_c_' + d.id, username: String(p.username).toLowerCase(), displayName: p.displayName || p.username, userCall: p.userCall || '', bio: '', avatar: '', role: 'member', createdAt: Number(p.createdAt || Date.now()), friends: [], friendRequestsSent: [], friendRequestsReceived: [] }; state.users.push(u); n++; }
+              u.cloudUid = d.id;
+            }
+            refreshFromProfile(u, p);
+          });
+          try { saveState(); } catch (e) {}
+          if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+        } catch (e) { fsErr(e); }
+        return n;
+      };
+      C.findByUsername = async function (un) {
+        const q = String(un || '').trim().toLowerCase().replace(/^@/, '');
+        if (!/^[a-z0-9._]{3,20}$/.test(q) || !myUid()) return null;
+        const f = await C.lookupUsername(q);
+        if (!f || f === myUid()) return null;
+        return localUserForUid(f, true);
+      };
       C.mirrorFriendAction = async function (action, target) {
         const uid = myUid();
         if (!uid || !target) return false;
@@ -13916,17 +14033,20 @@ ${viewUrl}`,
         if (!target.cloudUid || target.cloudUid === uid) return false;
         const t = target.cloudUid;
         const ref = C.db.collection('friendships').doc(pairId(uid, t));
-        let cur = null;
-        try { const s = await ref.get(); cur = s.exists ? s.data() : null; } catch (e) { cur = null; }
+        // v2.90.6 ไม่อ่านก่อนเขียนแล้ว (เดิมอ่านล้มเหลว/ช้า → กดยอมรับแล้วไม่ซิงก์เลย) กฎ Firestore ตรวจสิทธิ์ให้เอง
+        const acceptNow = () => ref.update({ status: 'accepted', updatedAt: Date.now() });
         try {
           if (action === 'add') {
-            if (!cur) await ref.set({ users: [uid, t], from: uid, to: t, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() });
-            else if (cur.status === 'pending' && cur.to === uid) await ref.update({ status: 'accepted', updatedAt: Date.now() });
+            try { await ref.set({ users: [uid, t], from: uid, to: t, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() }); }
+            catch (e) { // มีคำขอค้างจากอีกฝั่งอยู่แล้ว → ยอมรับให้เลย
+              await acceptNow();
+            }
           } else if (action === 'accept') {
-            if (cur && cur.status === 'pending' && cur.to === uid) await ref.update({ status: 'accepted', updatedAt: Date.now() });
+            await acceptNow();
           } else if (action === 'cancel' || action === 'decline' || action === 'unfriend') {
-            if (cur) await ref.delete();
+            await ref.delete();
           }
+          C.lastFriendError = '';
           return true;
         } catch (e) { fsErr(e); return false; }
       };
@@ -14531,11 +14651,23 @@ ${viewUrl}`,
     // v2.77.0 Dedicated Notifications Center (Friend, Tag, Comment, Activity, System) + Sound
     let _nfActiveFilter = 'all';
 
+    // v2.90.7 แจ้งเตือนแยกต่อบัญชี: state.notifByUser[uid] — ไม่ปนข้ามบัญชีบนเครื่องเดียวกัน
+    function myNotifArr() {
+      if (!state.notifByUser || typeof state.notifByUser !== 'object') state.notifByUser = {};
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const key = cu ? cu.id : '_guest';
+      if (!Array.isArray(state.notifByUser[key])) state.notifByUser[key] = [];
+      if (Array.isArray(state.appNotifications) && state.appNotifications.length) { // ย้ายข้อมูลรวมเก่า
+        const legacy = state.appNotifications; state.appNotifications = [];
+        legacy.forEach(n => { if (!n) return; const k = n.toUserId || key; (state.notifByUser[k] = state.notifByUser[k] || []).push(n); });
+      }
+      return state.notifByUser[key];
+    }
     function updateNotifBadge() {
       const badge = document.getElementById('navNotifBadge');
       if (!badge) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
-      const items = Array.isArray(state.appNotifications) ? state.appNotifications : [];
+      const items = myNotifArr();
       const unreadApp = items.filter(n => n && !n.read && (!n.toUserId || (cu && n.toUserId === cu.id))).length;
       const pendingReq = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived.length : 0;
       const total = unreadApp + pendingReq;
@@ -14549,7 +14681,6 @@ ${viewUrl}`,
 
     function pushSystemNotification(opts) {
       if (!opts) return;
-      if (!Array.isArray(state.appNotifications)) state.appNotifications = [];
       const item = {
         id: 'an_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: opts.type || 'system', // friend | tag | comment | system
@@ -14563,15 +14694,22 @@ ${viewUrl}`,
         read: false,
         ts: Date.now()
       };
-      state.appNotifications.unshift(item);
-      if (state.appNotifications.length > 100) state.appNotifications.length = 100;
+      // แจ้งเตือนที่ส่งถึงคนอื่น → เก็บในกล่องของคนนั้น ไม่เข้ากล่องเครื่องนี้ (กันแจ้งเตือนหลุดข้ามบัญชี)
+      const __me = (state.users || []).find(x => x.id === state.currentUserId);
+      const __isMe = !item.toUserId || (__me && item.toUserId === __me.id);
+      let __box;
+      if (__isMe) __box = myNotifArr();
+      else { if (!state.notifByUser) state.notifByUser = {}; __box = state.notifByUser[item.toUserId] = state.notifByUser[item.toUserId] || []; }
+      __box.unshift(item);
+      if (__box.length > 100) __box.length = 100;
       saveState();
       updateNotifBadge();
-      if (opts.playSound !== false) {
+      const __forMe = __isMe; // v2.90.3 แจ้งเตือนของคนอื่น ห้ามเด้ง/มีเสียงที่เครื่องผู้ส่ง
+      if (__forMe && opts.playSound !== false) {
         if (typeof playFriendReqChime === 'function') playFriendReqChime();
         try { if (navigator.vibrate) navigator.vibrate([90, 40, 90]); } catch (e) {}
       }
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      if (__forMe && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try { new Notification(item.title, { body: item.body, icon: item.fromAvatar || undefined }); } catch (e) {}
       }
       const tab = document.getElementById('tab-notifications');
@@ -14583,7 +14721,7 @@ ${viewUrl}`,
       if (!listEl) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const pendingIds = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived : [];
-      const items = (Array.isArray(state.appNotifications) ? state.appNotifications : [])
+      const items = (myNotifArr())
         .filter(n => n && (!n.toUserId || (cu && n.toUserId === cu.id)));
 
       document.querySelectorAll('.nf-ftab').forEach(b => {
@@ -14687,7 +14825,7 @@ ${viewUrl}`,
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const [act, id] = btn.dataset.nfAct.split(':');
-          const arr = Array.isArray(state.appNotifications) ? state.appNotifications : [];
+          const arr = myNotifArr();
           const i = arr.findIndex(x => x && x.id === id);
           if (i < 0) return;
           if (act === 'del') { arr.splice(i, 1); showToast('ลบการแจ้งเตือนแล้วค่ะ', 'success'); }
@@ -14713,7 +14851,7 @@ ${viewUrl}`,
       });
       listEl.querySelectorAll('[data-nf-read]').forEach(el => {
         el.addEventListener('click', () => {
-          const hit = (state.appNotifications || []).find(x => x.id === el.dataset.nfRead);
+          const hit = myNotifArr().find(x => x.id === el.dataset.nfRead);
           if (hit) hit.read = true;
           saveState();
           updateNotifBadge();
@@ -14731,7 +14869,7 @@ ${viewUrl}`,
       renderNotificationsTab();
     }));
     document.getElementById('btnNotifMarkAllRead')?.addEventListener('click', () => {
-      (state.appNotifications || []).forEach(n => { if (n) n.read = true; });
+      myNotifArr().forEach(n => { if (n) n.read = true; });
       saveState();
       updateNotifBadge();
       renderNotificationsTab();
@@ -14801,6 +14939,98 @@ ${viewUrl}`,
       } catch (e) {}
     }
     setInterval(feedAutoRefreshTick, 60000);
+
+    // v2.90.0 ตัวจัดตำแหน่ง/ซูมรูป — ดักไฟล์จากช่องอัปโหลดรูปโปรไฟล์/รูปปก แล้วส่งรูปที่ครอปแล้วให้ตัวจัดการเดิมทำงานต่อ (บีบอัด/ซิงก์ Cloud เหมือนเดิม)
+    const CROP_INPUTS = { pmAvatarInput: 'avatar', setUserAvatarInput: 'avatar', pfAvatarInput: 'avatar', frAvatarFile: 'avatar', pfCoverInput: 'cover' };
+    const CROP_SPEC = { avatar: { ratio: 1, w: 720, h: 720, title: 'จัดตำแหน่งรูปโปรไฟล์' }, cover: { ratio: 2.5, w: 1500, h: 600, title: 'จัดตำแหน่งรูปปก' } };
+    function openImageCropper(file, kind) {
+      return new Promise((resolve) => {
+        const spec = CROP_SPEC[kind] || CROP_SPEC.avatar;
+        const url = URL.createObjectURL(file);
+        const wrap = document.createElement('div');
+        wrap.id = 'imgCropModal';
+        wrap.className = 'fixed inset-0 z-[9900] bg-black flex flex-col items-center justify-center p-4 select-none';
+        wrap.innerHTML = `<div class="w-full max-w-xl flex items-center justify-between mb-3">
+            <button type="button" data-crop="cancel" class="px-3 py-2 rounded-xl text-slate-200 text-sm font-semibold hover:bg-white/10">ยกเลิก</button>
+            <div class="text-white font-bold text-[15px]">${spec.title}</div>
+            <button type="button" data-crop="ok" class="px-4 py-2 rounded-xl bg-[#0866FF] text-white text-sm font-bold">บันทึก</button>
+          </div>
+          <div id="cropFrame" class="relative w-full max-w-xl overflow-hidden bg-slate-900 touch-none ${kind === 'avatar' ? 'max-w-[min(80vw,420px)]' : ''}" style="aspect-ratio:${spec.ratio};cursor:grab">
+            <img id="cropImg" alt="" draggable="false" class="absolute left-0 top-0 max-w-none origin-top-left pointer-events-none" />
+            ${kind === 'avatar' ? '<div class="absolute inset-0 pointer-events-none rounded-full" style="box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.8);outline-offset:-2px"></div>' : '<div class="absolute inset-0 pointer-events-none border-2 border-white/70"></div>'}
+            <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-30">${'<div class="border border-white/40"></div>'.repeat(9)}</div>
+          </div>
+          <div class="w-full max-w-xl flex items-center gap-3 mt-4 px-1">
+            <span class="text-slate-300 text-lg">➖</span>
+            <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1" class="flex-1 accent-[#0866FF]" />
+            <span class="text-slate-300 text-lg">➕</span>
+            <button type="button" data-crop="center" class="px-3 py-1.5 rounded-xl bg-[#3a3b3c] text-slate-100 text-[12px] font-semibold">จัดกึ่งกลาง</button>
+          </div>
+          <div class="text-[12px] text-slate-400 mt-2 text-center">ลากเพื่อเลื่อนตำแหน่ง • ถ่างสองนิ้ว/เลื่อนแถบ/ล้อเมาส์เพื่อซูม</div>`;
+        document.body.appendChild(wrap);
+        const frame = wrap.querySelector('#cropFrame'), img = wrap.querySelector('#cropImg'), zoomEl = wrap.querySelector('#cropZoom');
+        let nw = 0, nh = 0, base = 1, zoom = 1, x = 0, y = 0;
+        const fw = () => frame.clientWidth, fh = () => frame.clientHeight;
+        const clamp = () => {
+          const s = base * zoom, iw = nw * s, ih = nh * s;
+          x = Math.min(0, Math.max(fw() - iw, x)); y = Math.min(0, Math.max(fh() - ih, y));
+        };
+        const paint = () => { clamp(); img.style.transform = `translate(${x}px,${y}px) scale(${base * zoom})`; };
+        const center = () => { zoom = 1; zoomEl.value = '1'; x = (fw() - nw * base) / 2; y = (fh() - nh * base) / 2; paint(); };
+        const setZoom = (z, cx, cy) => {
+          const nz = Math.min(4, Math.max(1, z)); if (cx == null) { cx = fw() / 2; cy = fh() / 2; }
+          const k = nz / zoom; x = cx - (cx - x) * k; y = cy - (cy - y) * k; zoom = nz; zoomEl.value = String(nz); paint();
+        };
+        img.onload = () => { nw = img.naturalWidth; nh = img.naturalHeight; img.style.width = nw + 'px'; img.style.height = nh + 'px'; base = Math.max(fw() / nw, fh() / nh); center(); };
+        img.onerror = () => { finish(null, true); };
+        img.src = url;
+        const pts = new Map(); let pinch = null;
+        frame.addEventListener('pointerdown', ev => { frame.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); frame.style.cursor = 'grabbing'; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }; } });
+        frame.addEventListener('pointermove', ev => {
+          const prev = pts.get(ev.pointerId); if (!prev) return;
+          const cur = { x: ev.clientX, y: ev.clientY }; pts.set(ev.pointerId, cur);
+          if (pts.size === 1) { x += cur.x - prev.x; y += cur.y - prev.y; paint(); }
+          else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; const r = frame.getBoundingClientRect(); setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / (pinch.d || 1), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); }
+        });
+        const up = ev => { pts.delete(ev.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) frame.style.cursor = 'grab'; };
+        frame.addEventListener('pointerup', up); frame.addEventListener('pointercancel', up);
+        frame.addEventListener('wheel', ev => { ev.preventDefault(); const r = frame.getBoundingClientRect(); setZoom(zoom * (ev.deltaY < 0 ? 1.08 : 0.926), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+        zoomEl.addEventListener('input', () => setZoom(Number(zoomEl.value)));
+        const onResize = () => { if (!nw) return; const oldBase = base; base = Math.max(fw() / nw, fh() / nh); x *= base / oldBase; y *= base / oldBase; paint(); };
+        window.addEventListener('resize', onResize);
+        let done = false;
+        function finish(out, failed) {
+          if (done) return; done = true;
+          window.removeEventListener('resize', onResize); wrap.remove(); URL.revokeObjectURL(url);
+          resolve(failed ? file : out);
+        }
+        wrap.querySelector('[data-crop="cancel"]').addEventListener('click', () => finish(null));
+        wrap.querySelector('[data-crop="center"]').addEventListener('click', center);
+        wrap.querySelector('[data-crop="ok"]').addEventListener('click', () => {
+          if (!nw) return; // รูปยังโหลดไม่เสร็จ
+          try {
+            const s = base * zoom, cv = document.createElement('canvas');
+            cv.width = spec.w; cv.height = spec.h;
+            const ctx = cv.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, spec.w, spec.h);
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, -x / s, -y / s, fw() / s, fh() / s, 0, 0, spec.w, spec.h);
+            cv.toBlob(b => finish(b ? new File([b], (kind === 'cover' ? 'cover_' : 'avatar_') + Date.now() + '.jpg', { type: 'image/jpeg' }) : null, !b), 'image/jpeg', 0.9);
+          } catch (e) { finish(null, true); }
+        });
+      });
+    }
+    window.openImageCropper = openImageCropper;
+    document.addEventListener('change', async (e) => {
+      const inp = e.target; if (!inp || !CROP_INPUTS[inp.id]) return;
+      if (inp.__cropPass) { inp.__cropPass = false; return; }
+      const f = inp.files && inp.files[0]; if (!f || !/^image\//.test(f.type || 'image/')) return;
+      e.stopImmediatePropagation();
+      const out = await openImageCropper(f, CROP_INPUTS[inp.id]);
+      if (!out) { inp.value = ''; return; }
+      try { const dt = new DataTransfer(); dt.items.add(out); inp.files = dt.files; } catch (err) {}
+      inp.__cropPass = true;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }, true);
 
     (function detectPerfProfile() {
       const ua = navigator.userAgent || '';

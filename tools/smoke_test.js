@@ -50,6 +50,8 @@ function serve() {
       const dt = new DataTransfer(); dt.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
       const inp = document.getElementById(id); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
     }, inputId);
+    await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#imgCropModal [data-crop="ok"]')?.click()); // v2.90 หน้าจัดตำแหน่งรูป
     await p.waitForTimeout(1500);
   }
   const visibleText = (p, sel) => p.evaluate(s => { const el = document.querySelector(s); return el ? el.innerText : ''; }, sel);
@@ -121,16 +123,16 @@ function serve() {
   await B.evaluate(() => { if (typeof stopQrScanner === 'function') stopQrScanner(); document.getElementById('qrFriendModal').classList.add('hidden'); });
   // v2.89.0 แจ้งเตือนแบบกลุ่ม + เมนู ••• / คอมเมนต์มีรูป+เวลา / ฟีดใหม่อยู่บน / ข้อความคอมเมนต์ค้างไม่หาย
   const nf = await B.evaluate(async () => {
-    state.appNotifications = [];
+    myNotifArr().length = 0;
     pushSystemNotification({ type: 'comment', fromName: 'อาร์ต', title: 'อาร์ต แสดงความคิดเห็นในโพสต์ของคุณ', playSound: false });
-    state.appNotifications.push({ id: 'an_old', type: 'friend', fromName: 'บี', title: 'บี ตอบรับคำขอ', read: true, ts: Date.now() - 3 * 86400000 });
+    myNotifArr().push({ id: 'an_old', type: 'friend', fromName: 'บี', title: 'บี ตอบรับคำขอ', read: true, ts: Date.now() - 3 * 86400000 });
     switchTab('notifications'); renderNotificationsTab();
     const heads = [...document.querySelectorAll('#notifCenterList .nf-group-h')].map(e => e.textContent);
-    const id = state.appNotifications[0].id;
+    const id = myNotifArr()[0].id;
     document.querySelector(`[data-nf-more="${id}"]`).click();
     const menuOpen = !document.querySelector(`[data-nf-menu="${id}"]`).classList.contains('hidden');
     document.querySelector(`[data-nf-act="del:${id}"]`).click();
-    return { heads, menuOpen, left: state.appNotifications.length, time: nfRelTime(Date.now() - 5 * 60000) };
+    return { heads, menuOpen, left: myNotifArr().length, time: nfRelTime(Date.now() - 5 * 60000) };
   });
   ok('แจ้งเตือนแบ่งกลุ่ม ใหม่/ก่อนหน้านี้ + ••• ลบได้', nf.heads.join(',') === 'ใหม่,ก่อนหน้านี้' && nf.menuOpen && nf.left === 1 && nf.time === '5 นาที', JSON.stringify(nf));
   const fd = await B.evaluate(async () => {
@@ -138,16 +140,50 @@ function serve() {
     const now = Date.now();
     state.feedPosts.unshift({ id: 'p_old_t', authorId: state.currentUserId, authorName: 'x', text: 'โพสต์เก่ามาก', ts: now - 9 * 86400000, comments: [] });
     state.feedPosts.push({ id: 'p_new_t', authorId: 'guest', authorName: 'y', text: 'โพสต์ใหม่ล่าสุด', ts: now + 1000, comments: [{ author: 'อาร์ต', text: 'เยี่ยม', ts: now - 2 * 3600000 }] });
-    activeFeedFilter = 'all'; renderFeedPosts(); await new Promise(r => setTimeout(r, 300));
+    activeFeedFilter = 'all'; window.__feedVisible = 50; renderFeedPosts(); for (let i = 0; i < 30 && !document.getElementById('cmt_in_p_new_t'); i++) await new Promise(r => setTimeout(r, 100));
     const first = document.querySelector('#feedPostsList article')?.textContent || '';
     const inp = document.getElementById('cmt_in_p_new_t'); inp.value = 'กำลังพิมพ์อยู่'; inp.focus();
-    renderFeedPosts(); await new Promise(r => setTimeout(r, 300));
+    const before = document.querySelector('#feedPostsList article'); renderFeedPosts(); for (let i = 0; i < 30 && document.querySelector('#feedPostsList article') === before; i++) await new Promise(r => setTimeout(r, 100));
     const kept = document.getElementById('cmt_in_p_new_t').value;
     const art = document.querySelector('#feedPostsList article');
     return { newestTop: first.includes('โพสต์ใหม่ล่าสุด'), cmtAvatar: Boolean(art.querySelector('img.w-8.h-8')), cmtTime: art.textContent.includes('2 ชม.'), kept };
   });
   ok('ฟีดใหม่ล่าสุดอยู่บนสุด + คอมเมนต์มีรูปและเวลา', fd.newestTop && fd.cmtAvatar && fd.cmtTime, JSON.stringify(fd));
   ok('ฟีดรีเฟรชแล้วข้อความคอมเมนต์ที่พิมพ์ค้างไม่หาย', fd.kept === 'กำลังพิมพ์อยู่', JSON.stringify(fd));
+  // v2.90.0 จัดตำแหน่ง/ซูมรูปปกและรูปโปรไฟล์
+  const crop = await B.evaluate(async () => {
+    const mk = (w, h) => new Promise(r => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#e11'; g.fillRect(0, 0, w, h); g.fillStyle = '#11e'; g.fillRect(w / 2, 0, w / 2, h); c.toBlob(b => r(new File([b], 't.png', { type: 'image/png' })), 'image/png'); });
+    const res = {};
+    for (const [id, w, h] of [['pfCoverInput', 1200, 900], ['pfAvatarInput', 600, 1000]]) {
+      const inp = document.getElementById(id); const dt = new DataTransfer(); dt.items.add(await mk(w, h)); inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 400));
+      const modal = document.getElementById('imgCropModal');
+      res[id + '_modal'] = Boolean(modal);
+      if (!modal) continue;
+      document.getElementById('cropZoom').value = '2'; document.getElementById('cropZoom').dispatchEvent(new Event('input'));
+      modal.querySelector('[data-crop="ok"]').click();
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    const dim = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth / i.naturalHeight); i.onerror = () => r(0); i.src = src || ''; });
+    res.coverRatio = Math.round((await dim(state.settings.userCover)) * 10) / 10;
+    res.avatarRatio = Math.round((await dim(state.settings.userAvatar)) * 10) / 10;
+    res.closed = !document.getElementById('imgCropModal');
+    return res;
+  });
+  ok('เลือกรูปปก/โปรไฟล์ → เปิดหน้าจัดตำแหน่ง แล้วได้รูปตามกรอบ', crop.pfCoverInput_modal && crop.pfAvatarInput_modal && crop.coverRatio === 2.5 && crop.avatarRatio === 1 && crop.closed, JSON.stringify(crop));
+  // v2.90.3 กดเพิ่มเพื่อนแล้วเครื่องผู้ส่งต้องไม่มีเสียง/ป๊อปอัปแจ้งเตือนของผู้รับ
+  const snd = await B.evaluate(() => {
+    let rings = 0; const orig = window.playFriendReqChime; window.playFriendReqChime = () => { rings++; };
+    const cu = state.users.find(u => u.id === state.currentUserId);
+    const t = { id: 'u_ring_t', username: 'ringt', displayName: 'ทดสอบเสียง', friends: [], friendRequestsSent: [], friendRequestsReceived: [] };
+    state.users.push(t);
+    performFriendAction('add', t.id);
+    const mine = pushSystemNotification({ type: 'system', title: 'ของฉัน', playSound: true });
+    window.playFriendReqChime = orig;
+    return { rings, sent: cu.friendRequestsSent.includes(t.id) };
+  });
+  ok('เพิ่มเพื่อนแล้วเสียงไม่ดังที่เครื่องผู้ส่ง (ดังเฉพาะแจ้งเตือนของตัวเอง)', snd.rings === 1 && snd.sent, JSON.stringify(snd));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();
