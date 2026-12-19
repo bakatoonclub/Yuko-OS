@@ -29,6 +29,8 @@
       --accent-2: #a78bfa;
     }
     * { box-sizing: border-box; }
+    html.yuko-light-mode body { background: #f0f2f5 !important; color: #1c1e21 !important; }
+    html.yuko-light-mode .glass, html.yuko-light-mode #fbLeftDrawerPanel { background: #ffffff !important; color: #1c1e21 !important; border-color: rgba(0,0,0,0.1) !important; }
     html, body {
       margin: 0;
       padding: 0;
@@ -2905,8 +2907,8 @@
             <button type="button" data-ld-action="passkey" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔑 Passkey / ความปลอดภัย</button>
             <button type="button" data-ld-action="notifications" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔔 การแจ้งเตือน</button>
             <button type="button" data-ld-action="story" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">⭕ สตอรี่ &amp; โน้ตสถานะ</button>
-            <button type="button" data-ld-action="darkmode" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200"><span>🌙 โหมดมืด</span><span class="text-[10px] text-emerald-300 font-bold">เปิดอยู่</span></button>
-            <button type="button" data-ld-action="lang" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200"><span>🌐 ภาษาของแอป</span><span class="text-[10px] text-slate-400">ไทย</span></button>
+            <button type="button" data-ld-action="darkmode" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200 transition"><span>🌙 โหมดมืด</span><span id="ldDarkModeBadge" class="text-[10px] text-emerald-300 font-bold">เปิดอยู่</span></button>
+            <button type="button" data-ld-action="lang" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200 transition"><span>🌐 ภาษาของแอป</span><span id="ldLangBadge" class="text-[10px] text-sky-300 font-bold">ไทย</span></button>
             <button type="button" data-ld-action="backup" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">💾 สำรอง / นำเข้าข้อมูล (JSON)</button>
             <button type="button" id="ldDriveAdminRow" data-ld-action="drive" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-200">☁️ จัดการ Google Drive เซิร์ฟเวอร์ (Admin)</button>
           </div>
@@ -2980,9 +2982,12 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.68.0';
+    const APP_VERSION = '2.71.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.71.0', date: '2026-12-19', items: ['แก้บั๊กภาพขึ้นไม่ครบหลังกดอัปเดตเวอร์ชันบนมือถือ: ถอด document.open()/write()/close() ที่ทำให้ WebView ค้าง/ถอดรหัสรูปพลาด เปลี่ยนเป็นรีเฟรช cache แล้วโหลดหน้าใหม่อย่างสะอาด (location.replace) พร้อมล้างพารามิเตอร์ _v อัตโนมัติ และเพิ่มตัวกู้ภาพโหลดไม่ขึ้น retryBrokenImages()'] },
+      { v: '2.70.0', date: '2026-12-19', items: ['แก้เมนูแถบด้านซ้าย (#fbLeftDrawer) ให้ใช้งานได้จริงครบทุกปุ่ม: เพิ่มสวิตช์สลับโหมดมืด/สว่างจริง, สลับภาษา ไทย/EN, ปิด Drawer ทันทีเมื่อกดเมนูเพื่อไม่ให้บังหน้าต่างปลายทาง', 'แก้ปุ่ม "การแจ้งเตือน" ให้เลื่อนไปที่การ์ดแจ้งเตือนพื้นหลังจริงพร้อมไฮไลต์, ปุ่ม "Passkey" และ "สำรอง JSON" เลื่อนไปการ์ดตั้งค่าจริง และปุ่ม "จัดการ Drive" เรียกเชื่อมต่อ/ซิงก์โดยตรงสำหรับแอดมิน'] },
+      { v: '2.69.0', date: '2026-12-19', items: ['อัปเกรดระบบแจ้งบั๊ก/เสนอฟีเจอร์ส่งตรงเข้ากล่อง Admin พร้อมสถานะติดตาม (รอแก้ไข / แก้ไขแล้วใน vX.X.X) และบันทึกประวัติถาวรแยกคีย์ (yuko_update_log_v1)', 'เพิ่มระบบเรียนรู้อัตโนมัติ autoReconcileFeedbackWithChangelog() ตรวจสอบคำสำคัญจากรายการแจ้งบั๊กเทียบกับ APP_CHANGELOG หลังอัปเดต เพื่อปิดสถานะและแจ้งผู้ใช้ว่าแก้ไขเสร็จแล้วโดยอัตโนมัติ', 'แสดงหน้าต่าง Update Log (#changelogModal) อัตโนมัติทุกครั้งหลังอัปเดตเวอร์ชันใหม่ พร้อมป้ายรายการบั๊ก/ฟีเจอร์ที่แก้เสร็จแล้ว'] },
       { v: '2.68.0', date: '2026-12-19', items: ['เพิ่มระบบ QR Code เพิ่มเพื่อน & สแกนข้ามเครื่อง (#qrFriendModal): แสดง QR ส่วนตัว, สแกนด้วยกล้อง/วางลิงก์, และปุ่มล็อกอินด้วย Passkey / QR ข้ามเครื่อง พร้อมคงระบบจำข้อมูลถาวรและ PWA', 'รองรับเปิดลิงก์ ?addfriend=... อัตโนมัติ เมื่อเพื่อนสแกน QR จะเพิ่มรายชื่อเข้าเครื่องและเปิดหน้าโปรไฟล์เพื่อนให้แอดกันได้ทันทีแม้อยู่คนละเครื่อง'] },
       { v: '2.67.0', date: '2026-12-19', items: ['แก้บั๊กอัปโหลดรูปปก/ไทม์ไลน์บนมือถือ (handleUserCoverUpload): แสดงรูปใหม่และบันทึกทันทีแบบไม่รอ Drive ค้าง, ลดขนาดบีบอัดให้รองรับรูปความละเอียดสูงบน iPhone และเพิ่ม <label for="pfCoverInput"> ให้แตะเปิดคลังรูปบน iOS Safari ติดทุกครั้ง', 'ทำให้แตะการ์ดเพื่อนได้ทั้งแถวเพื่อเปิดหน้าโปรไฟล์ของคนนั้น (openMemberProfile) ทั้งในหน้าต่างเพื่อน/สมาชิกทั้งหมด (#allMembersModal) และแท็บเพื่อนบนหน้าโปรไฟล์ (#pfFriendsList) พร้อมเปลี่ยนรูป fallback เป็นตัวอักษรย่อชื่อจริง'] },
       { v: '2.66.0', date: '2026-12-19', items: ['อัปเกรดหน้าต่าง "เพื่อน & สมาชิกทั้งหมด" (#allMembersModal) พร้อมแท็บกรอง (ทั้งหมด / เพื่อน / คำขอ / สมาชิกใหม่) ปุ่มชวนเพื่อนด่วน และเพิ่มฟังก์ชัน openAllMembersModal() ที่หายไป', 'ตรวจสอบและเชื่อมทุกเมนูในแถบด้านซ้าย (#fbLeftDrawer) ให้ทำงานตรงจุดจริง: แจ้งเตือน, สำรอง/นำเข้า JSON (เลื่อนไปการ์ดอัตโนมัติ), โหมดมืด, ภาษา, ชวนเพื่อน และจัดการ Drive เฉพาะแอดมิน'] },
@@ -5606,22 +5611,18 @@ ${memLines}
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
           localStorage.setItem('yuko_updating_ts', String(Date.now()));
         }
-        const freshRes = await fetch(`${target}?_upd=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.allSettled(regs.map(r => r.unregister()));
+        }
         await Promise.allSettled([
           fetch(target, { cache: 'reload', credentials: 'same-origin' }),
           fetch(cleanUrl, { cache: 'reload', credentials: 'same-origin' })
         ]);
-        if (freshRes && freshRes.ok) {
-          const freshHtml = await freshRes.text();
-          if (freshHtml && freshHtml.includes('APP_VERSION')) {
-            document.open();
-            document.write(freshHtml);
-            document.close();
-            return;
-          }
-        }
       } catch (e) {}
-      location.replace(target);
+      // v2.71.0: True clean navigation (never use document.write which corrupts WebView image decoders!)
+      const sep = target.includes('?') ? '&' : '?';
+      location.replace(`${target}${sep}v=${encodeURIComponent(detectedNewVersion || Date.now())}`);
     }
 
     function compareVersions(a, b) {
@@ -5674,6 +5675,8 @@ ${memLines}
         const u = new URL(window.location.href);
         if (u.searchParams.has('v') && /^\d{10,}$/.test(u.searchParams.get('v') || '')) {
           u.searchParams.delete('v');
+          u.searchParams.delete('_v');
+          u.searchParams.delete('_upd');
           window.history.replaceState({}, document.title, u.pathname + (u.search ? u.search : '') + u.hash);
         }
         const targetV = localStorage.getItem('yuko_updating_to_v');
@@ -7489,15 +7492,20 @@ ${verifyUrl}`;
       if (!wrap || !list) return;
       if (!items.length) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
-      list.innerHTML = items.slice(0, 8).map(f => `
-        <div class="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5 py-1.5">
-          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
-            <span class="font-bold text-violet-300">${escapeHtml(f.category)}</span>
+      list.innerHTML = items.slice(0, 12).map(f => {
+        const isDone = f.status === 'resolved';
+        const badge = isDone
+          ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[9px] font-bold">✅ แก้แล้ว${f.resolvedInVersion ? ' v' + escapeHtml(f.resolvedInVersion) : ''}${f.autoMatched ? ' (อัตโนมัติ)' : ''}</span>`
+          : `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 text-[9px] font-bold">⏳ ส่งถึงแอดมินแล้ว</span>`;
+        return `
+        <div class="rounded-lg bg-slate-900/80 border ${isDone ? 'border-emerald-500/30' : 'border-slate-800'} px-2.5 py-2">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 flex-wrap">
+            <div class="flex items-center gap-1.5"><span class="font-bold text-violet-300">${escapeHtml(f.category || 'แจ้งบั๊ก')}</span>${badge}</div>
             <span>${escapeHtml(f.date || '')}</span>
           </div>
-          <div class="text-[11px] text-slate-200 mt-0.5 break-words">${escapeHtml(f.message)}</div>
-        </div>
-      `).join('');
+          <div class="text-[11px] text-slate-200 mt-1 break-words">${escapeHtml(f.message || '')}</div>
+        </div>`;
+      }).join('');
     }
 
     function buildFeedbackPayload() {
@@ -7520,10 +7528,19 @@ ${msg}`;
         id: 'fb_' + Date.now(),
         category: cat,
         sender,
+        author: sender,
+        from: sender,
         message: msg,
         version: APP_VERSION,
+        status: 'open',
+        resolvedInVersion: '',
+        resolvedAt: null,
+        autoMatched: false,
+        ts: Date.now(),
         date: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
       });
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.unshift({ ts: Date.now(), msg: `ส่งรายงาน [${cat}] ถึงแอดมินจาก ${sender}: ${msg.slice(0, 60)}` });
       if (state.feedbacks.length > 50) state.feedbacks.length = 50;
       saveState();
       renderFeedbackHistory();
@@ -11715,19 +11732,41 @@ ${viewUrl}`,
         inbox.innerHTML = '<div class="text-slate-400 py-2">ยังไม่มีข้อเสนอฟีเจอร์ใหม่เข้ามาค่ะ</div>';
         return;
       }
-      inbox.innerHTML = feedbacks.slice(0, 20).map((f, idx) => `
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5 flex items-start justify-between gap-3">
+      inbox.innerHTML = feedbacks.slice(0, 30).map((f, idx) => {
+        const isDone = f.status === 'resolved';
+        return `
+        <div class="rounded-xl bg-slate-900/80 border ${isDone ? 'border-emerald-500/35' : 'border-slate-800'} px-3 py-2.5 flex items-start justify-between gap-2.5">
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-[10px] font-bold">${escapeHtml(f.category || 'ฟีเจอร์')}</span>
-              <span class="font-bold text-white truncate">${escapeHtml(f.author || f.from || 'ผู้ใช้')}</span>
-              <span class="text-[10px] text-slate-500">${f.ts ? new Date(f.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>
+              <span class="px-1.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30' : 'bg-amber-500/20 text-amber-200 border-amber-400/30'} border text-[10px] font-bold">${escapeHtml(f.category || 'ฟีเจอร์')}</span>
+              <span class="font-bold text-white truncate">${escapeHtml(f.author || f.from || f.sender || 'ผู้ใช้')}</span>
+              <span class="text-[10px] text-slate-500">${f.ts ? new Date(f.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : escapeHtml(f.date || '')}</span>
+              ${isDone ? `<span class="text-[10px] font-bold text-emerald-300">✅ แก้แล้ว v${escapeHtml(f.resolvedInVersion || APP_VERSION)}${f.autoMatched ? ' (Auto)' : ''}</span>` : ''}
             </div>
-            <div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(f.message || f.text || '')}</div>
+            <div class="text-slate-200 whitespace-pre-wrap text-xs">${escapeHtml(f.message || f.text || '')}</div>
           </div>
-          <button type="button" data-del-fb="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/25 text-slate-300 hover:text-emerald-200 text-[10px] font-bold shrink-0 transition">✓ เสร็จ</button>
-        </div>
-      `).join('');
+          <div class="flex items-center gap-1 shrink-0">
+            ${!isDone ? `<button type="button" data-resolve-fb="${idx}" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 text-[10px] font-bold transition">✓ แก้แล้ว</button>` : ''}
+            <button type="button" data-del-fb="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/25 text-slate-400 hover:text-rose-200 text-[10px] font-bold transition">ลบ</button>
+          </div>
+        </div>`;
+      }).join('');
+      inbox.querySelectorAll('[data-resolve-fb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.resolveFb);
+          const f = (!Number.isNaN(i) && Array.isArray(state.feedbacks)) ? state.feedbacks[i] : null;
+          if (!f) return;
+          f.status = 'resolved';
+          f.resolvedInVersion = APP_VERSION;
+          f.resolvedAt = Date.now();
+          f.autoMatched = false;
+          appendUpdateResolutionLog(f, APP_VERSION, false);
+          saveState();
+          renderAdminDashboard();
+          renderFeedbackHistory();
+          showToast(`บันทึกว่าแก้ไขแล้วใน v${APP_VERSION} และลง Update Log แล้วค่ะ ✓`, 'success');
+        });
+      });
       inbox.querySelectorAll('[data-del-fb]').forEach(btn => {
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.delFb);
@@ -11735,7 +11774,7 @@ ${viewUrl}`,
             state.feedbacks.splice(i, 1);
             saveState();
             renderAdminDashboard();
-            showToast('ปิดข้อเสนอฟีเจอร์เรียบร้อยค่ะ ✓', 'success');
+            showToast('ลบรายการออกจากกล่องข้อความแอดมินแล้วค่ะ', 'info');
           }
         });
       });
@@ -12153,31 +12192,108 @@ ${viewUrl}`,
         document.getElementById(btn.dataset.ldAcc)?.classList.toggle('hidden');
       });
     });
+    function _ldScrollFlash(el) {
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('ring-2', 'ring-sky-400');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-sky-400'), 1400);
+    }
+
+    function _ldSyncPrefsBadges() {
+      const isLight = document.documentElement.classList.contains('yuko-light-mode');
+      const dmB = document.getElementById('ldDarkModeBadge');
+      if (dmB) { dmB.textContent = isLight ? 'โหมดสว่าง' : 'เปิดอยู่'; dmB.className = `text-[10px] font-bold ${isLight ? 'text-amber-300' : 'text-emerald-300'}`; }
+      const lang = localStorage.getItem('yuko_ui_lang') || 'th';
+      const lB = document.getElementById('ldLangBadge');
+      if (lB) lB.textContent = lang === 'en' ? 'English' : 'ไทย';
+    }
+    try { if (localStorage.getItem('yuko_ui_theme') === 'light') document.documentElement.classList.add('yuko-light-mode'); } catch (e) {}
+    _ldSyncPrefsBadges();
+
     document.querySelectorAll('[data-ld-action]').forEach(btn => {
       btn.addEventListener('click', () => {
         const act = btn.dataset.ldAction;
-        closeLeftDrawer();
-        if (act === 'feed') switchTab('home');
+        if (act === 'darkmode') {
+          const isLight = document.documentElement.classList.toggle('yuko-light-mode');
+          try { localStorage.setItem('yuko_ui_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+          _ldSyncPrefsBadges();
+          showToast(isLight ? '☀️ เปลี่ยนเป็นโหมดสว่างแล้วค่ะ' : '🌙 เปลี่ยนเป็นโหมดมืดแล้วค่ะ', 'success');
+          return;
+        }
+        if (act === 'lang') {
+          const cur = localStorage.getItem('yuko_ui_lang') || 'th';
+          const next = cur === 'th' ? 'en' : 'th';
+          try { localStorage.setItem('yuko_ui_lang', next); } catch (e) {}
+          _ldSyncPrefsBadges();
+          showToast(next === 'en' ? '🌐 Language set to English (partial preview)' : '🌐 ตั้งค่าภาษาเป็นภาษาไทยแล้วค่ะ', 'success');
+          return;
+        }
+        // Close drawer immediately so modals/tabs/scrolls are never blocked
+        const wrap = document.getElementById('fbLeftDrawer');
+        const panel = document.getElementById('fbLeftDrawerPanel');
+        if (panel) panel.classList.add('-translate-x-full');
+        if (wrap) wrap.classList.add('hidden');
+
+        if (act === 'feed') { switchTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (act === 'ai_chat') switchTab('chat');
         else if (act === 'memories') switchTab('memory');
-        else if (act === 'saved') { switchTab('profile'); document.querySelector('[data-pf-subtab="saved"]')?.click(); }
+        else if (act === 'saved') { switchTab('profile'); setTimeout(() => document.querySelector('[data-pf-subtab="saved"]')?.click(), 60); }
         else if (act === 'friends') openAllMembersModal('all');
         else if (act === 'qr') openQrFriendModal('myqr');
-        else if (act === 'admin') { if (typeof switchTab === 'function') switchTab('users'); }
-        else if (act === 'feedback') document.getElementById('btnHeaderSuggestFeature')?.click();
+        else if (act === 'admin') switchTab('users');
+        else if (act === 'feedback') {
+          if (typeof openSuggestFeatureModal === 'function') openSuggestFeatureModal();
+          else document.getElementById('feedbackModal')?.classList.remove('hidden');
+        }
         else if (act === 'update') checkForNewVersion(true);
-        else if (act === 'share') { const sm = document.getElementById('shareAppModal'); if (sm) sm.classList.remove('hidden'); else document.getElementById('btnShareAppFeed')?.click(); }
+        else if (act === 'share') {
+          const sm = document.getElementById('shareAppModal');
+          if (sm) sm.classList.remove('hidden');
+          else document.getElementById('btnShareAppFeed')?.click();
+        }
         else if (act === 'settings') { switchTab('settings'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        else if (act === 'privacy') document.getElementById('feedPrivacyModal')?.classList.remove('hidden');
-        else if (act === 'passkey') document.getElementById('btnPfPasskeyShortcut')?.click();
-        else if (act === 'notifications') { switchTab('home'); setTimeout(() => document.getElementById('bgNotifBadge')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); }
-        else if (act === 'story') document.getElementById('createStoryModal')?.classList.remove('hidden');
-        else if (act === 'darkmode') showToast('🌙 ตอนนี้เปิดใช้โหมดมืดสไตล์ iOS อยู่แล้วค่ะ (ปรับโหมดสว่างเพิ่มได้ในเวอร์ชันถัดไป)', 'info');
-        else if (act === 'lang') showToast('🌐 ภาษาปัจจุบัน: ภาษาไทย (เพิ่มสลับภาษาอังกฤษได้ในเวอร์ชันถัดไปค่ะ)', 'info');
-        else if (act === 'backup') { switchTab('settings'); setTimeout(() => document.getElementById('settingsBackupCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180); }
-        else if (act === 'drive') document.getElementById('btnPfDriveBackup')?.click();
-        else if (act === 'switch') document.getElementById('btnSettingsSwitchAccount')?.click();
-        else if (act === 'logout') document.getElementById('btnSettingsBottomLogout')?.click();
+        else if (act === 'privacy') {
+          const pm = document.getElementById('feedPrivacyModal');
+          if (pm) { pm.style.zIndex = '128'; pm.classList.remove('hidden'); }
+          else switchTab('settings');
+        }
+        else if (act === 'passkey') {
+          switchTab('settings');
+          setTimeout(() => {
+            const pk = document.getElementById('btnRegisterPasskey') || document.getElementById('secPasskeyStatus') || document.getElementById('btnPfPasskeyShortcut');
+            _ldScrollFlash(pk ? (pk.closest('.glass, section, div.rounded-2xl') || pk) : document.getElementById('tab-settings'));
+          }, 120);
+        }
+        else if (act === 'notifications') {
+          switchTab('home');
+          setTimeout(() => {
+            const nf = document.getElementById('bgNotifStatusText') || document.getElementById('btnEnableBgNotif') || document.getElementById('bgNotifToggle');
+            if (nf) _ldScrollFlash(nf.closest('div.rounded-2xl, .glass') || nf);
+            else showToast('🔔 เปิดแจ้งเตือนได้จากแถบแจ้งเตือนเบื้องหลังในหน้าฟีดค่ะ', 'info');
+          }, 120);
+        }
+        else if (act === 'story') {
+          const cm = document.getElementById('createStoryModal');
+          if (cm) { cm.style.zIndex = '128'; cm.classList.remove('hidden'); }
+        }
+        else if (act === 'backup') {
+          switchTab('settings');
+          setTimeout(() => _ldScrollFlash(document.getElementById('settingsBackupCard')), 120);
+        }
+        else if (act === 'drive') {
+          if (typeof connectGoogleDrive === 'function') connectGoogleDrive();
+          else document.getElementById('btnPfDriveBackup')?.click();
+        }
+        else if (act === 'switch') {
+          const b = document.getElementById('btnSettingsSwitchAccount');
+          if (b) b.click();
+          else document.getElementById('btnMobileAuth')?.click();
+        }
+        else if (act === 'logout') {
+          const b = document.getElementById('btnSettingsBottomLogout');
+          if (b) b.click();
+          else document.getElementById('btnMobileLogout')?.click();
+        }
       });
     });
 
@@ -12386,6 +12502,112 @@ ${viewUrl}`,
         }
       } catch (e) {}
     })();
+
+
+    // v2.69.0 Auto-learn Bug/Feature Resolution & Persistent Update Log
+    const UPDATE_LOG_KEY = 'yuko_update_log_v1';
+    const LAST_SEEN_CL_KEY = 'yuko_last_seen_changelog_v';
+
+    function loadUpdateResolutionLog() {
+      try {
+        const raw = localStorage.getItem(UPDATE_LOG_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function appendUpdateResolutionLog(fbItem, ver, autoMatched) {
+      try {
+        const logs = loadUpdateResolutionLog();
+        logs.unshift({
+          id: 'ul_' + Date.now(),
+          fbId: fbItem.id || '',
+          version: ver || APP_VERSION,
+          category: fbItem.category || 'แจ้งบั๊ก',
+          summary: String(fbItem.message || fbItem.text || '').slice(0, 120),
+          autoMatched: Boolean(autoMatched),
+          ts: Date.now(),
+          date: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
+        });
+        if (logs.length > 80) logs.length = 80;
+        localStorage.setItem(UPDATE_LOG_KEY, JSON.stringify(logs));
+      } catch (e) {}
+    }
+
+    function extractSimpleKeywords(text) {
+      return Array.from(new Set(
+        String(text || '').toLowerCase()
+          .replace(/[^a-z0-9ก-๙\s]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 3 && !['ครับ', 'ค่ะ', 'และ', 'หรือ', 'ให้', 'ได้', 'ไม่', 'ที่', 'ใน', 'ของ', 'กับ', 'เป็น', 'มี', 'ช่วย', 'อยาก', 'the', 'and', 'for'].includes(w))
+      )).slice(0, 12);
+    }
+
+    function autoReconcileFeedbackWithChangelog() {
+      if (!Array.isArray(state.feedbacks) || !Array.isArray(APP_CHANGELOG)) return 0;
+      let newlyResolved = 0;
+      state.feedbacks.forEach(f => {
+        if (!f || f.status === 'resolved') return;
+        const kw = extractSimpleKeywords(f.message || f.text || '');
+        if (!kw.length) return;
+        for (const cl of APP_CHANGELOG) {
+          const hay = (Array.isArray(cl.items) ? cl.items.join(' ') : '').toLowerCase();
+          const hits = kw.filter(w => hay.includes(w));
+          if (hits.length >= 2) {
+            f.status = 'resolved';
+            f.resolvedInVersion = cl.v || APP_VERSION;
+            f.resolvedAt = Date.now();
+            f.autoMatched = true;
+            appendUpdateResolutionLog(f, cl.v || APP_VERSION, true);
+            newlyResolved++;
+            break;
+          }
+        }
+      });
+      if (newlyResolved > 0) {
+        saveState();
+        if (typeof renderFeedbackHistory === 'function') renderFeedbackHistory();
+        if (typeof renderAdminDashboard === 'function') renderAdminDashboard();
+      }
+      return newlyResolved;
+    }
+
+    (function showUpdateLogIfNewVersion() {
+      try {
+        const autoCount = autoReconcileFeedbackWithChangelog();
+        const lastV = localStorage.getItem(LAST_SEEN_CL_KEY) || '';
+        if (lastV !== APP_VERSION) {
+          localStorage.setItem(LAST_SEEN_CL_KEY, APP_VERSION);
+          setTimeout(() => {
+            if (typeof openChangelogModal === 'function') openChangelogModal();
+            else document.getElementById('changelogModal')?.classList.remove('hidden');
+            if (autoCount > 0) showToast(`ระบบตรวจพบว่ารายการแจ้งบั๊ก/ฟีเจอร์ ${autoCount} รายการถูกแก้ไขแล้วใน v${APP_VERSION}!`, 'success');
+          }, 900);
+        }
+      } catch (e) {}
+    })();
+
+
+    // v2.71.0 Gentle Broken-Image Recovery (helps mobile WebViews after version updates)
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('img').forEach(img => {
+          const s = img.getAttribute('src') || '';
+          if (!s || img.dataset.retriedOnce === '1') return;
+          if (img.complete && img.naturalWidth === 0) {
+            img.dataset.retriedOnce = '1';
+            if (s.startsWith('http')) {
+              const sep = s.includes('?') ? '&' : '?';
+              img.src = s + sep + '_r=' + Date.now();
+            } else {
+              const orig = s;
+              img.src = '';
+              requestAnimationFrame(() => { img.src = orig; });
+            }
+          }
+        });
+      }, 400);
+    });
 
     if (window.lucide) lucide.createIcons();
   </script>
