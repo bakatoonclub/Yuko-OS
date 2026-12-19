@@ -2902,11 +2902,11 @@
   </div>
 
   <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
-  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
-    <div class="glass-accent rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border border-sky-400/35 shadow-2xl overflow-hidden animate-in">
-      <div class="h-24 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950 flex items-stretch justify-center">
+    <div class="bg-[#18191a] w-full h-full max-w-3xl flex flex-col overflow-hidden animate-in" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="h-40 sm:h-56 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
-        <button type="button" id="btnCloseMemberProfile" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
+        <button type="button" id="btnCloseMemberProfile" style="top:max(env(safe-area-inset-top),12px)" class="absolute right-3 w-10 h-10 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
       </div>
       <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
         <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
@@ -3255,9 +3255,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.95.0';
+    const APP_VERSION = '2.95.1';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.95.1', date: '2026-12-20', items: ['เปิดโปรไฟล์คนอื่นแบบเต็มจอเหมือนโปรไฟล์ตัวเอง', 'เลิกเตือน "หน่วยความจำเบราว์เซอร์เต็ม": รูปของโพสต์/Story ที่มาจาก Cloud ไม่ถูกเก็บลงเครื่องแล้ว (ดึงจาก Cloud ใหม่ทุกครั้ง) และคนที่ล็อกอิน Cloud จะไม่เห็นข้อความเตือนนี้'] },
       { v: '2.95.0', date: '2026-12-20', items: ['หน้าต่างแชตและหน้าต่างอื่นๆ ขยายใช้พื้นที่หน้าจอตามอุปกรณ์ (มือถือ/iPad แนวตั้ง-แนวนอน) ไม่เหลือช่องว่างโล่ง และกดพื้นที่ว่างรอบหน้าต่างเพื่อปิดได้', 'เอาข้อความ Google Drive ออกจากหัวแชต'] },
       { v: '2.94.1', date: '2026-12-20', items: ['แก้วิดีโอคอลรับสายแล้วอีกฝั่งไม่เห็นภาพ (iPhone/Safari): ผูกภาพ+เสียงใหม่ทุกครั้งที่แทร็กมาถึง ซ่อนรูปโปรไฟล์ใหญ่เมื่อภาพขึ้น และแจ้งเตือนถ้า 8 วินาทีแล้วยังไม่มีภาพ'] },
       { v: '2.94.0', date: '2026-12-20', items: ['Story ใหม่: กด Story ของฉันแล้วเลือกรูป/วิดีโอได้ทันทีในหน้าเต็มจอ วิดีโอตัดช่วงที่ต้องการได้ (สูงสุด 60 วินาที) เพิ่มข้อความและสติกเกอร์ ลากจัดตำแหน่ง ย่อ/ขยายได้', 'Story (รูป/ข้อความ) ขึ้น Cloud แล้ว เพื่อนเห็นข้ามเครื่อง — วิดีโอ Story ยังเห็นเฉพาะในเครื่องผู้โพสต์จนกว่าจะเปิดที่เก็บไฟล์ (Storage)', 'ต้อง Publish กฎ Firestore อีกครั้ง (เพิ่มส่วน stories)'] },
@@ -4074,6 +4075,11 @@
       } catch (e) {}
     }
 
+    // v2.95.1 โพสต์/Story ที่ดึงมาจาก Cloud ไม่เก็บรูปลง localStorage (ดึงใหม่จาก Cloud ได้เสมอ) กันพื้นที่เต็ม
+    function __slimState() {
+      const strip = (p) => (p && p.cloud && p.media) ? Object.assign({}, p, { media: Object.assign({}, p.media, { src: undefined, items: undefined }) }) : p;
+      return Object.assign({}, state, { feedPosts: (state.feedPosts || []).map(strip), stories: (state.stories || []).map(strip) });
+    }
     function saveState() {
       syncCurrentUserRecordFromSettings();
       saveMemberRegistry();
@@ -4081,11 +4087,11 @@
       lastAutoSyncTime = Date.now();
       state.lastUpdatedAt = lastAutoSyncTime;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(__slimState()));
       } catch (e) {
         let __ok = false;
         try { if (typeof compactStateForStorage === 'function') { compactStateForStorage(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); __ok = true; } } catch (e2) {}
-        if (typeof showToast === 'function') showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
+        if (typeof showToast === 'function' && !(window.YukoCloud && window.YukoCloud.user)) showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
       }
       updateStats();
       const syncLbl = document.getElementById('accSecLastSync');
@@ -14477,7 +14483,8 @@ ${viewUrl}`,
         if (!u) { try { u = await localUserForUid(m.authorUid, false); } catch (e) { return false; } }
         if (!u) return false;
         if (!Array.isArray(state.stories)) state.stories = [];
-        if (state.stories.some(x => x.id === d.id)) return false;
+        const ex = state.stories.find(x => x.id === d.id);
+        if (ex) { if (m.msrc && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: m.msrc }; return true; } return false; }
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
         state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: m.msrc ? { type: 'image', src: m.msrc } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
@@ -14541,9 +14548,10 @@ ${viewUrl}`,
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
         }
-        const before = [p.text, p.privacy, p.location].join('|');
+        const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
+        if (media && !(p.media && p.media.src)) p.media = media;
         p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username;
-        return before !== [p.text, p.privacy, p.location].join('|');
+        return before !== [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
       }
       let postQ = Promise.resolve();
       function onPostSnap(snap) {
