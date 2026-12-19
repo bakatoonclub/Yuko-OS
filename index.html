@@ -2083,6 +2083,14 @@
           </div>
         </div>
         <div>
+          <label class="text-xs text-slate-400 block mb-1">@Username (ใช้ค้นหาเพื่อน — ห้ามซ้ำคนอื่น)</label>
+          <div class="flex items-center bg-slate-900/80 border border-slate-700 focus-within:border-sky-400 rounded-xl px-3">
+            <span class="text-sky-400 font-bold text-sm mr-1">@</span>
+            <input id="pmUsername" type="text" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="เช่น my_name99" class="w-full bg-transparent py-2.5 text-white outline-none text-sm" />
+          </div>
+          <div id="pmUsernameHint" class="text-[11px] text-slate-400 mt-1">ภาษาอังกฤษพิมพ์เล็ก ตัวเลข . _ - (3–24 ตัว)</div>
+        </div>
+        <div>
           <label class="text-xs text-slate-400 block mb-1">สิ่งที่ชอบ (คั่นด้วยจุลภาค)</label>
           <textarea id="pmLikes" rows="3" placeholder="เช่น กาแฟ, ดูหนัง, เล่นเกม, ท่องเที่ยว" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400"></textarea>
         </div>
@@ -3046,9 +3054,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.79.0';
+    const APP_VERSION = '2.81.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.81.0', date: '2026-12-19', items: ['เพิ่มช่องแก้ไข @Username ในหน้าต่างแก้ไขโปรไฟล์ (#profileModal) ให้ทุกยูสเซอร์เปลี่ยนเองได้เพื่อใช้ค้นหาเพื่อน พร้อมตรวจเช็กชื่อซ้ำแบบเรียลไทม์ ห้ามตั้งซ้ำกับคนอื่น และป้องกันชื่อสงวนของเจ้าของระบบ', 'อัปเดต @username บนโพสต์เดิมของตัวเอง ทะเบียนสมาชิก การ์ดแนะนำเพื่อน และฟีดข่าวให้อัตโนมัติทันทีหลังบันทึก'] },
+      { v: '2.80.0', date: '2026-12-19', items: ['แก้บั๊กสแกน QR Code เพิ่มเพื่อน (?addfriend=...) ไม่ทำงาน: เดิมโค้ดลบ query string ออกจาก URL ก่อนครบ 600ms ทำให้ตัวนำเข้าเพื่อนอ่านค่าว่าง แก้ให้จำ URL ก่อนล้างและอัปเดต bio/avatar เข้าโปรไฟล์อัตโนมัติ', 'เชื่อมระบบแจ้งเตือนคำขอเพิ่มเพื่อนให้ครบวงจร: อัปเดตทะเบียนสมาชิกถาวร (#navNotifBadge), หน้ากระดิ่ง (#tab-notifications), หน้าสมาชิกทั้งหมด และโปรไฟล์ทันทีหลังกดเพิ่ม/ยืนยัน/ลบคำขอ', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แทรกในฟีดข่าวอัตโนมัติหลังโพสต์ที่ 3 และซ้ำทุกๆ 10 โพสต์เมื่อฟีดยาว พร้อมปุ่มเพิ่มเพื่อน/ยืนยัน/แชท/ดูทั้งหมด/QR ที่ใช้งานได้จริง'] },
       { v: '2.79.0', date: '2026-12-19', items: ['แก้บั๊กเลื่อนหน้าจอ (Scrolling) ไม่ได้บน realme C55 (RMX3710) และ Android: ยกเลิก overflow-x-hidden/overflow-y-auto บน body เพื่อให้ html เป็นตัวเลื่อนเดียวที่ทำงานเสถียร ไม่ล็อกสัมผัส', 'เพิ่มโหมด yuko-android-lite / yuko-low-spec สำหรับมือถือ Android สเป็กเริ่มต้น-กลาง (Helio G88, RAM ≤ 4GB): ปิด real-time backdrop blur ทุกจุดรวมแถบล่างและหัวเว็บ, ตัด background gradient ที่กิน GPU, เปลี่ยน content-visibility เป็น contain: layout style ลดอาการค้าง/กระตุก', 'ปรับ Pull-to-Refresh และขอบปัดเปิดเมนูข้างไม่ให้ชนกับการเลื่อนหน้าจอและปัดย้อนกลับของระบบ Android'] },
       { v: '2.78.0', date: '2026-12-19', items: ['แก้บั๊กหน้าต่างโปรไฟล์สมาชิก (#memberProfileModal) รูปโปรไฟล์ใหญ่ล้นดันชื่อตกขอบ: เปลี่ยนคลาส w-18 h-18 ที่ไม่มีใน Tailwind v3 เป็น w-20 h-20 ล็อกขนาด 80px พร้อม flex-1 ให้ชื่อและ @username แสดงครบชัดเจน', 'แนบคำแนะนำตัว (bio) และ URL รูปโปรไฟล์ (กรณีเป็น https://) ไปกับลิงก์ QR เพิ่มเพื่อนอัตโนมัติ เพื่อให้เพื่อนที่สแกนเห็นข้อมูลโปรไฟล์ครบขึ้นทันที'] },
       { v: '2.77.0', date: '2026-12-19', items: ['แยกหน้ารูปกระดิ่ง 🔔 เป็นศูนย์รวมการแจ้งเตือนโดยเฉพาะ (#tab-notifications): รวมคำขอเพิ่มเพื่อน (กดยืนยัน/ลบได้ทันที), คอมเมนต์, การแท็กชื่อ, กิจกรรมต่างๆ และแจ้งเตือนจากระบบ พร้อมตัวกรองหมวดหมู่และป้ายตัวเลขแดงยังไม่อ่าน', 'เพิ่มเสียงกระดิ่ง + สั่นแจ้งเตือนอัตโนมัติ (pushSystemNotification) ทุกครั้งที่มีการเพิ่มเพื่อน, แท็กชื่อ, คอมเมนต์ หรือแจ้งเตือนระบบ', 'เพิ่มปุ่มลัด "ตั้งค่า" บนมุมขวาบนหน้าแจ้งเตือน (และยังคงเข้าเมนูตั้งค่าจากแถบด้านซ้าย ☰ ได้เหมือนเดิม)'] },
@@ -5269,12 +5279,44 @@ ${memLines}
       btn.addEventListener('click', () => handleChatSend(btn.dataset.prompt));
     });
 
+    function validateUsernameForUser(raw, curU) {
+      const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
+      const reserved = ['bank', 'nakanochan', 'nakano'];
+      const isOwner = Boolean(curU && (curU.isSuperAdmin || String(curU.email || '').toLowerCase() === OWNER_EMAIL));
+      if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ @username ต้องมีอย่างน้อย 3 ตัว (a-z, 0-9, . _ -)' };
+      if (clean.length > 24) return { ok: false, clean, msg: '⚠️ @username ต้องไม่เกิน 24 ตัวอักษร' };
+      if (!isOwner && reserved.includes(clean)) return { ok: false, clean, msg: `⚠️ "@${clean}" เป็นชื่อสงวนของเจ้าของระบบค่ะ` };
+      const dup = (state.users || []).find(u => u && (!curU || u.id !== curU.id) && String(u.username || '').toLowerCase() === clean);
+      if (dup) return { ok: false, clean, msg: `❌ "@${clean}" มีคนใช้งานแล้ว กรุณาเลือกชื่ออื่นค่ะ` };
+      return { ok: true, clean, msg: `✅ สามารถใช้ "@${clean}" ได้ค่ะ` };
+    }
     function openProfileModal() {
-      document.getElementById('pmName').value = state.settings.userName || '';
+      const curU = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      document.getElementById('pmName').value = state.settings.userName || (curU && curU.displayName) || '';
       document.getElementById('pmAge').value = state.settings.userAge || '';
       document.getElementById('pmLikes').value = state.settings.userLikes || '';
+      const unInput = document.getElementById('pmUsername');
+      const unHint = document.getElementById('pmUsernameHint');
+      if (unInput) {
+        unInput.value = (curU && curU.username) ? curU.username : '';
+        if (unHint) {
+          unHint.textContent = unInput.value ? `ชื่อปัจจุบัน: @${unInput.value} (แก้ไขเพื่อใช้ค้นหาเพื่อนได้)` : 'ภาษาอังกฤษพิมพ์เล็ก ตัวเลข . _ - (3–24 ตัว)';
+          unHint.className = 'text-[11px] text-slate-400 mt-1';
+        }
+      }
       document.getElementById('profileModal').classList.remove('hidden');
     }
+    document.getElementById('pmUsername')?.addEventListener('input', (ev) => {
+      const curU = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      const hint = document.getElementById('pmUsernameHint');
+      const raw = ev.target.value;
+      const norm = raw.toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
+      if (ev.target.value !== norm) ev.target.value = norm;
+      if (!hint) return;
+      const res = validateUsernameForUser(norm, curU);
+      hint.textContent = res.msg;
+      hint.className = `text-[11px] mt-1 ${res.ok ? 'text-emerald-300' : 'text-rose-300'}`;
+    });
     document.getElementById('btnEditProfileBar').addEventListener('click', openProfileModal);
     document.getElementById('btnOpenProfileMobile').addEventListener('click', openProfileModal);
     document.getElementById('btnCloseProfileModal').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
@@ -5284,15 +5326,41 @@ ${memLines}
       const nm = document.getElementById('pmName').value.trim() || (state.settings && state.settings.userName) || (curU && curU.displayName) || '';
       const ag = document.getElementById('pmAge').value.trim();
       const lk = document.getElementById('pmLikes').value.trim();
+      const rawUn = document.getElementById('pmUsername')?.value || '';
+      let usernameChanged = false;
+      if (curU && rawUn.trim()) {
+        const prevUn = String(curU.username || '').toLowerCase();
+        const check = validateUsernameForUser(rawUn, curU);
+        if (!check.ok) {
+          showToast(check.msg, 'warn');
+          document.getElementById('pmUsername')?.focus();
+          return;
+        }
+        if (check.clean !== prevUn) {
+          curU.username = check.clean;
+          curU.updatedAt = Date.now();
+          usernameChanged = true;
+          if (Array.isArray(state.feedPosts)) {
+            state.feedPosts.forEach(p => {
+              if (p && p.authorId === curU.id) p.authorHandle = check.clean;
+            });
+          }
+        }
+      }
       if (nm) applyPermanentDisplayName(nm, nm.startsWith('พี่') ? nm : 'พี่' + nm, curU);
       state.settings.userAge = ag;
       state.settings.userLikes = lk;
       syncProfileToMemory();
       saveState();
+      if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
       syncSettingsForm();
       renderMemories();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
       document.getElementById('profileModal').classList.add('hidden');
-      showToast('บันทึกข้อมูลและเรียนรู้เข้าสมองแล้วค่ะ!', 'success');
+      showToast(usernameChanged ? `บันทึกโปรไฟล์และเปลี่ยนเป็น @${curU.username} เรียบร้อยค่ะ!` : 'บันทึกข้อมูลและเรียนรู้เข้าสมองแล้วค่ะ!', 'success');
     });
 
     document.getElementById('btnOpenQuickTeach').addEventListener('click', () => openMemoryModal(null));
@@ -8703,6 +8771,10 @@ ${msg}`;
         showToast('เลิกเป็นเพื่อนแล้วค่ะ', 'info');
       }
       saveState();
+      if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+      if (typeof updateNotifBadge === 'function') updateNotifBadge();
+      if (typeof renderNotificationsTab === 'function') renderNotificationsTab();
+      if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
       if (typeof renderFeedPosts === 'function') renderFeedPosts();
       if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
       if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
@@ -8747,6 +8819,57 @@ ${msg}`;
       return '<span title="สาธารณะ" class="text-[10px] text-slate-400">🌍</span>';
     }
 
+    function buildInlinePymkCardHtml() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const dismissedIds = Array.isArray(state.dismissedPymkIds) ? state.dismissedPymkIds : [];
+      const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
+      const candidates = (state.users || []).filter(u =>
+        u && u.id && (!cu || u.id !== cu.id) &&
+        !isLegacyOwnerPlaceholder(u) &&
+        !isSameOwnerAccount(cu, u) &&
+        !dismissedIds.includes(u.id)
+      );
+      if (!candidates.length) return '';
+      const ranked = candidates
+        .map(u => {
+          const tf = Array.isArray(u.friends) ? u.friends : [];
+          const mutual = cu ? myFriends.filter(fid => tf.includes(fid)).length : 0;
+          const fst = getFriendshipStatus(u.id);
+          const bonus = fst === 'received' ? 200 : (fst === 'none' ? 80 : 0);
+          return { u, mutual, fst, score: bonus + mutual * 20 };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8);
+      const cards = ranked.map(({ u, mutual, fst }) => {
+        const av = (u.avatar && String(u.avatar).trim()) ? u.avatar : makeInitialsAvatar(u.displayName || u.username);
+        const sub = mutual > 0 ? `มีเพื่อนร่วมกัน ${mutual} คน` : ('@' + escapeHtml(u.username || 'member'));
+        let btn = `<button type="button" data-inpymk-act="add:${u.id}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">เพิ่มเพื่อน</button>`;
+        if (fst === 'friends') btn = `<button type="button" data-inpymk-dm="${u.id}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-100 text-[11px] font-bold transition">แชท</button>`;
+        else if (fst === 'sent') btn = `<button type="button" data-inpymk-act="cancel:${u.id}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-500/20 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
+        else if (fst === 'received') btn = `<button type="button" data-inpymk-act="accept:${u.id}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#0866FF] text-white text-[11px] font-bold transition">ยืนยัน</button>`;
+        return `
+          <div class="w-40 shrink-0 snap-start rounded-2xl bg-[#18191a] border border-white/10 p-2.5 flex flex-col gap-2">
+            <div data-inpymk-open="${u.id}" class="cursor-pointer flex flex-col items-center text-center gap-1.5">
+              <img src="${av}" alt="${escapeHtml(u.displayName || u.username)}" class="w-16 h-16 rounded-full object-cover border border-white/15 bg-slate-800" />
+              <div class="text-xs font-bold text-white truncate w-full">${escapeHtml(u.displayName || u.username)}</div>
+              <div class="text-[10px] text-slate-400 truncate w-full">${sub}</div>
+            </div>
+            <div class="flex items-center gap-1.5 mt-auto">${btn}</div>
+          </div>`;
+      }).join('');
+      return `
+        <section class="glass rounded-2xl p-3.5 border border-sky-400/20 space-y-2.5" data-inline-pymk-box="1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">👥 คนที่คุณอาจรู้จัก</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-inpymk-qr="1" class="px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[10px] font-semibold">QR</button>
+              <button type="button" data-inpymk-seeall="1" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200">ดูทั้งหมด ›</button>
+            </div>
+          </div>
+          <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory">${cards}</div>
+        </section>`;
+    }
+
     function renderFeedPosts() {
       ensureFeedPosts();
       updateFeedDriveBadge();
@@ -8783,7 +8906,8 @@ ${msg}`;
         return;
       }
 
-      box.innerHTML = rankedPosts.map(p => {
+      const __inlinePymkHtml = buildInlinePymkCardHtml();
+      box.innerHTML = rankedPosts.map((p, __pIdx) => {
         const canDel = isAdmin || (cu && p.authorId === cu.id);
         const timeStr = new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
         const rxMap = p.reactions || {};
@@ -8889,8 +9013,31 @@ ${msg}`;
               <button type="button" data-add-cmt="${p.id}" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold transition">ส่ง</button>
             </div>
           </article>
-        `;
+        ` + ((__inlinePymkHtml && ((__pIdx === 2) || (__pIdx > 2 && (__pIdx - 2) % 10 === 0) || (rankedPosts.length < 3 && __pIdx === rankedPosts.length - 1))) ? __inlinePymkHtml : '');
       }).join('');
+
+      box.querySelectorAll('[data-inpymk-open]').forEach(el => {
+        el.addEventListener('click', () => { if (typeof openMemberProfile === 'function') openMemberProfile(el.dataset.inpymkOpen); });
+      });
+      box.querySelectorAll('[data-inpymk-act]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const [act, uid] = String(btn.dataset.inpymkAct || '').split(':');
+          if (act && uid) performFriendAction(act, uid);
+        });
+      });
+      box.querySelectorAll('[data-inpymk-dm]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (typeof openPrivateChat === 'function') openPrivateChat(btn.dataset.inpymkDm);
+        });
+      });
+      box.querySelectorAll('[data-inpymk-seeall]').forEach(btn => {
+        btn.addEventListener('click', () => { if (typeof openAllMembersModal === 'function') openAllMembersModal('all'); });
+      });
+      box.querySelectorAll('[data-inpymk-qr]').forEach(btn => {
+        btn.addEventListener('click', () => { if (typeof openQrFriendModal === 'function') openQrFriendModal('myqr'); });
+      });
 
       box.querySelectorAll('[data-rx]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -12545,14 +12692,31 @@ ${viewUrl}`,
           role: 'member',
           createdAt: Date.now(),
           friends: [],
+          friendRequestsSent: [],
+          friendRequestsReceived: [],
           perms: defaultPermsForRole('member')
         };
         state.users.push(target);
         deduplicateUsers();
         saveState();
+        if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
         if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
         if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
+        if (typeof renderFeedPosts === 'function') renderFeedPosts();
         showToast(`เพิ่มข้อมูลโปรไฟล์ @${target.username} เข้าเครื่องเรียบร้อยค่ะ!`, 'success');
+      } else {
+        let updated = false;
+        if (name && (!target.displayName || target.displayName === target.username)) { target.displayName = name; updated = true; }
+        if (bio && !target.bio) { target.bio = bio; updated = true; }
+        if (avUrl && /^https?:\/\//i.test(avUrl) && !target.avatar) { target.avatar = avUrl; updated = true; }
+        ensureFriendArrays(target);
+        if (updated) {
+          saveState();
+          if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+          if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+          if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
+        }
+        showToast(`เปิดโปรไฟล์ @${target.username} เรียบร้อยค่ะ`, 'info');
       }
       stopQrScanner();
       document.getElementById('qrFriendModal')?.classList.add('hidden');
@@ -12658,10 +12822,11 @@ ${viewUrl}`,
         const sp = new URLSearchParams(window.location.search);
         const af = sp.get('addfriend');
         if (af) {
-          setTimeout(() => processIncomingFriendLinkOrHandle(window.location.href), 600);
-          ['addfriend', 'name', 'uid'].forEach(k => sp.delete(k));
+          const capturedUrl = window.location.href;
+          ['addfriend', 'name', 'uid', 'bio', 'av'].forEach(k => sp.delete(k));
           const qs = sp.toString();
           window.history.replaceState({}, document.title, window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+          setTimeout(() => processIncomingFriendLinkOrHandle(capturedUrl), 450);
         }
       } catch (e) {}
     })();
