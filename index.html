@@ -193,6 +193,39 @@
     html[data-device="iphone-island"] .modal-safe-top {
       padding-top: max(env(safe-area-inset-top, 0px) + 16px, 58px);
     }
+    /* Facebook iOS Dark Mode Floating Pill Nav (v2.36.0) */
+    .fb-floating-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+      z-index: 40;
+      background: rgba(32, 33, 36, 0.90);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 9999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 5px 6px;
+    }
+    .fb-floating-nav .nav-btn {
+      border-radius: 9999px !important;
+      border-color: transparent !important;
+      transition: background 0.18s ease, transform 0.12s ease, color 0.18s ease;
+    }
+    .fb-floating-nav .nav-btn.active {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+    }
+    .fb-floating-nav .nav-btn.active i,
+    .fb-floating-nav .nav-btn.active svg {
+      color: #ffffff !important;
+    }
+    #tab-home .glass,
+    #tab-home .glass-accent {
+      background: rgba(28, 30, 33, 0.92);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
   </style>
 </head>
 <body class="overflow-x-hidden">
@@ -312,29 +345,24 @@
     </aside>
 
     <!-- Mobile Top Header -->
-    <header class="lg:hidden sticky top-0 z-30 glass border-b border-slate-800/80 px-3.5 pb-2.5 safe-top flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="" alt="Yuko Avatar" class="w-9 h-9 rounded-xl object-cover glow-ring shrink-0" />
-        <div class="min-w-0">
-          <div class="font-bold text-sm text-white truncate" id="mobilePersonaName">Yuko OS</div>
-          <div class="flex items-center gap-1.5"><span class="text-[11px] text-sky-300 truncate" id="mobileModeLabel">พร้อมใช้งาน</span><button id="btnMobileCheckUpdate" class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700" title="เช็กอัปเดต">v2.28.1</button></div>
-        </div>
+    <header class="lg:hidden sticky top-0 z-30 bg-[#18191a]/95 backdrop-blur-xl border-b border-white/10 px-4 pb-2.5 safe-top flex items-center justify-between gap-2">
+      <div class="font-extrabold text-lg text-white tracking-tight truncate" id="mobilePersonaName">Yuko OS</div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnHeaderSuggestFeature" class="px-2.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="เสนอฟีเจอร์ใหม่ถึงทีมงาน">💡 เสนอฟีเจอร์</button>
+        <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="หลังบ้าน Admin / เข้าสู่ระบบ"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">Admin</span></button>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap" title="เข้าสู่ระบบ / บัญชีผู้ใช้"><i data-lucide="log-in" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">เข้าสู่ระบบ</span></button>
-        <button id="btnMobileLogout" class="hidden px-2 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="ออกจากระบบ"><i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>ออก</span></button>
-        <button id="btnOpenProfileMobile" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-medium flex items-center gap-1" title="โปรไฟล์ของฉัน"><i data-lucide="user-round" class="w-3.5 h-3.5"></i><span>โปรไฟล์</span></button>
-        <button id="btnQuickExportMobile" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="สำรองข้อมูล">
-          <i data-lucide="download" class="w-4 h-4"></i>
-        </button>
-        <button data-tab="settings" class="hidden sm:flex p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white" title="ตั้งค่า">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
+      <!-- Hidden compatibility stubs so legacy listeners stay error-free -->
+      <div class="hidden" aria-hidden="true">
+        <span id="mobileModeLabel"></span>
+        <button id="btnMobileCheckUpdate"></button>
+        <button id="btnMobileLogout"></button>
+        <button id="btnOpenProfileMobile"></button>
+        <button id="btnQuickExportMobile"></button>
       </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+    <main class="flex-1 min-w-0 flex flex-col pb-24 lg:pb-0">
       <!-- TAB: HOME HUB -->
       <section id="tab-home" class="tab-panel max-w-5xl w-full mx-auto p-4 safe-x sm:p-6 pb-24 lg:pb-10 space-y-4">
         <!-- Guest Welcome & Quick Sign-Up Banner (auto-hidden when logged in) -->
@@ -475,55 +503,80 @@
 
       </section>
 
-      <!-- TAB: PROFILE TIMELINE & FRIENDS (Facebook-style) -->
-      <section id="tab-profile" class="tab-panel hidden max-w-4xl w-full mx-auto p-4 safe-x sm:p-6 pb-24 lg:pb-10 space-y-4">
-        <div class="glass rounded-3xl overflow-hidden border border-slate-800/90">
-          <!-- Cover Photo -->
-          <div class="h-32 sm:h-44 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative overflow-hidden">
+      <!-- TAB: PROFILE TIMELINE & FRIENDS (Facebook iOS Dark Mode Centered Style v2.37.0) -->
+      <section id="tab-profile" class="tab-panel hidden max-w-2xl w-full mx-auto pb-28 lg:pb-12 space-y-3 bg-[#18191a] sm:rounded-3xl sm:my-3 overflow-hidden">
+        <div class="bg-[#242526] pb-3 border-b border-white/10">
+          <!-- Full-width Cover Photo -->
+          <div class="h-40 sm:h-52 bg-gradient-to-br from-sky-900/70 via-indigo-900/60 to-violet-900/70 relative overflow-hidden">
             <img id="pfTimelineCoverImg" src="" alt="Cover" class="hidden w-full h-full object-cover" />
             <input id="pfCoverInput" type="file" accept="image/*" class="hidden" />
-            <button type="button" id="btnPfChangeCover" class="absolute bottom-2.5 right-3 px-2.5 py-1.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-700/80 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-sm transition">
-              <span>📷</span><span>เปลี่ยนรูปปก</span>
-            </button>
+            <button type="button" id="btnPfChangeCover" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-slate-950 text-sm flex items-center justify-center shadow-xl hover:scale-105 transition" title="เปลี่ยนรูปปก">📷</button>
           </div>
-          <div class="px-5 pb-4 -mt-11 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div class="flex items-end gap-3.5">
-              <div class="relative shrink-0">
-                <img id="pfTimelineAvatar" src="" alt="Avatar" class="w-22 h-22 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-xl cursor-pointer" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์" />
-                <input id="pfAvatarInput" type="file" accept="image/*" class="hidden" />
-                <button type="button" id="btnPfChangeAvatar" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-800 hover:bg-sky-500 border-2 border-slate-950 text-white text-xs flex items-center justify-center shadow-lg transition" title="เปลี่ยนรูปโปรไฟล์">📷</button>
-              </div>
-              <div class="pb-1 min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h2 id="pfTimelineName" class="text-lg sm:text-xl font-bold text-white truncate">ผู้มาเยือน</h2>
-                  <span id="pfTimelineRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35">Guest</span>
-                </div>
-                <div id="pfTimelineHandle" class="text-xs text-slate-400 truncate">@guest</div>
-              </div>
+
+          <!-- Centered Overlapping Avatar with Blue Story Ring + "เพิ่มสถานะ..." Bubble -->
+          <div class="px-4 -mt-16 flex flex-col items-center text-center relative z-10">
+            <button type="button" id="btnPfNoteBubble" class="mb-[-12px] z-20 px-3 py-1 rounded-full bg-white text-slate-800 text-[11px] font-semibold shadow-lg hover:bg-sky-50 transition max-w-[180px] truncate">เพิ่มสถานะ...</button>
+            <div class="relative p-1 rounded-full bg-gradient-to-tr from-[#0866FF] via-sky-400 to-[#0866FF] shadow-2xl">
+              <img id="pfTimelineAvatar" src="" alt="Avatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-[#242526] bg-slate-900 cursor-pointer" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์" />
+              <input id="pfAvatarInput" type="file" accept="image/*" class="hidden" />
+              <button type="button" id="btnPfChangeAvatar" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#3a3b3c] hover:bg-[#0866FF] border-2 border-[#242526] text-white text-sm flex items-center justify-center shadow-lg transition" title="เปลี่ยนรูปโปรไฟล์">📷</button>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="btnPfDriveBackup" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition">☁️ Drive Media</button>
-              <button type="button" id="btnPfEditInfo" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition">แก้ไขโปรไฟล์</button>
-              <button type="button" id="btnPfPasskeyShortcut" class="px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-[11px] font-bold transition">🔑 Passkey / 2FA</button>
-              <button type="button" id="btnPfInviteFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">📤 ชวนเพื่อน</button>
+
+            <div class="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
+              <h2 id="pfTimelineName" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">ผู้มาเยือน</h2>
+              <span id="pfTimelineRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35 font-semibold">Guest</span>
+            </div>
+            <div id="pfTimelineHandle" class="text-[11px] text-slate-400 mt-0.5">@guest</div>
+            <div class="mt-2 text-xs text-slate-200 flex items-center justify-center gap-2 flex-wrap">
+              <span><b id="pfStatPosts" class="text-white">0</b> โพสต์</span>
+              <span class="text-slate-500">•</span>
+              <span><b id="pfStatFriends" class="text-white">0</b> เพื่อน</span>
+              <span class="text-slate-500">•</span>
+              <span><b id="pfStatPhotos" class="text-white">0</b> รูป</span>
+            </div>
+            <p id="pfTimelineBio" class="mt-1.5 text-xs text-slate-300 max-w-md px-2 line-clamp-2">ยังไม่มีคำแนะนำตัว</p>
+
+            <!-- Dual Action Pills (Facebook style) -->
+            <div class="mt-3.5 w-full grid grid-cols-2 gap-2">
+              <button type="button" id="btnPfEditInfo" class="py-2.5 px-4 rounded-xl bg-[#0866FF] hover:bg-[#1a74ff] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow transition">
+                <span>✏️ แก้ไขโปรไฟล์</span>
+              </button>
+              <button type="button" id="btnPfInviteFriend" class="py-2.5 px-4 rounded-xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition">
+                <span>📤 ชวนเพื่อน</span>
+              </button>
+            </div>
+            <div class="mt-2 w-full flex items-center justify-center gap-2 flex-wrap">
+              <button type="button" id="btnPfPasskeyShortcut" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-violet-200 text-[10px] font-semibold transition">🔑 Passkey / 2FA</button>
+              <button type="button" id="btnPfDriveBackup" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[10px] font-semibold transition">☁️ Drive Media</button>
             </div>
           </div>
-          <div class="px-5 pb-3 text-xs text-slate-300 border-t border-slate-800/70 pt-3 flex flex-wrap items-center gap-4">
-            <span><b id="pfStatPosts" class="text-white">0</b> โพสต์</span>
-            <span><b id="pfStatFriends" class="text-emerald-300">0</b> เพื่อน</span>
-            <span><b id="pfStatPhotos" class="text-sky-300">0</b> รูป</span>
-            <span id="pfTimelineBio" class="text-slate-400 truncate">ยังไม่มีคำแนะนำตัว</span>
-          </div>
-          <!-- Facebook-style Profile Sub-tabs -->
-          <div class="px-4 border-t border-slate-800/70 flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button type="button" data-pf-subtab="posts" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-bold text-sky-300 border-b-2 border-sky-400 shrink-0 transition">โพสต์</button>
-            <button type="button" data-pf-subtab="about" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">เกี่ยวกับ</button>
-            <button type="button" data-pf-subtab="photos" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">รูปภาพ</button>
-            <button type="button" data-pf-subtab="friends" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">เพื่อน</button>
-            <button type="button" data-pf-subtab="saved" class="pf-subtab-btn px-3.5 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-white shrink-0 transition">บันทึกไว้</button>
+
+          <!-- Facebook Pill Sub-tabs -->
+          <div class="mt-4 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-pf-subtab="posts" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-bold bg-[#263951] text-[#66b2ff] shrink-0 transition">ทั้งหมด</button>
+            <button type="button" data-pf-subtab="about" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:bg-white/10 shrink-0 transition">เกี่ยวกับ</button>
+            <button type="button" data-pf-subtab="photos" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:bg-white/10 shrink-0 transition">รูปภาพ</button>
+            <button type="button" data-pf-subtab="friends" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:bg-white/10 shrink-0 transition">เพื่อน</button>
+            <button type="button" data-pf-subtab="saved" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:bg-white/10 shrink-0 transition">บันทึกไว้</button>
           </div>
         </div>
 
+        <!-- Overview Summary Card (Facebook "ภาพรวม") -->
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">ภาพรวม</h3>
+            <button type="button" id="btnPfOverviewEdit" class="text-xs text-[#66b2ff] font-semibold hover:underline">ดูทั้งหมด</button>
+          </div>
+          <div id="pfOverviewRows" class="space-y-1.5 text-xs text-slate-200"></div>
+        </div>
+
+        <!-- Highlights Row (Facebook "ไฮไลท์") -->
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <h3 class="text-sm font-bold text-white">ไฮไลท์</h3>
+          <div id="pfHighlightsRow" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <div class="px-3 space-y-3">
         <!-- Sub-panel: Timeline Posts -->
         <div id="pfPanelPosts" class="space-y-3">
           <div class="glass rounded-2xl p-3.5 flex items-center gap-2.5 border border-slate-800/90">
@@ -635,6 +688,7 @@
           <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">🔖 โพสต์ที่บันทึกไว้</h3>
           <div id="pfSavedPostsList" class="space-y-2.5"></div>
         </div>
+        </div>
       </section>
 
       <!-- TAB: FRIENDS CHAT (Online Friends First + Notes) -->
@@ -675,6 +729,7 @@
             <h2 class="text-base sm:text-xl font-bold text-white flex items-center gap-2 whitespace-nowrap">
               <span id="chatHeaderGreeting" class="truncate">สวัสดีค่ะผู้มาเยือน!</span>
               <button type="button" id="engineBadge" title="แตะเพื่อสลับโหมด Local / Online" class="text-[10px] sm:text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 shrink-0 cursor-pointer transition active:scale-95">Local Mode</button>
+              <button type="button" id="btnChatQuickGeminiSetup" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/35 shrink-0 transition" title="กรอก Gemini API Key ฟรีในเครื่อง">🔑 API ฟรี</button>
             </h2>
             <p class="hidden sm:block text-xs text-slate-400">พิมพ์คุย สั่งงาน หรือพิมพ์ <span class="text-sky-300">"จำไว้ว่า..."</span> เพื่อให้ยูโกะเรียนรู้และจดจำอัตโนมัติได้เลย</p>
           </div>
@@ -1007,6 +1062,43 @@
               โครงสร้าง &amp; RAG
             </button>
           </div>
+        </div>
+
+        <!-- Admin Live Usage Dashboard -->
+        <div id="adminDashboardCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div class="glass rounded-2xl p-3 border border-sky-400/25">
+            <div class="text-[10px] text-slate-400">สมาชิกทั้งหมด</div>
+            <div id="admStatUsers" class="text-xl font-extrabold text-white mt-0.5">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-emerald-400/25">
+            <div class="text-[10px] text-slate-400">กำลังออนไลน์</div>
+            <div id="admStatOnline" class="text-xl font-extrabold text-emerald-300 mt-0.5">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-indigo-400/25">
+            <div class="text-[10px] text-slate-400">โพสต์ทั้งหมด</div>
+            <div id="admStatPosts" class="text-xl font-extrabold text-sky-300 mt-0.5">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-violet-400/25">
+            <div class="text-[10px] text-slate-400">สตอรี่เปิดอยู่</div>
+            <div id="admStatStories" class="text-xl font-extrabold text-violet-300 mt-0.5">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-amber-400/25">
+            <div class="text-[10px] text-slate-400">ข้อเสนอฟีเจอร์</div>
+            <div id="admStatFeedbacks" class="text-xl font-extrabold text-amber-300 mt-0.5">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3 border border-rose-400/25">
+            <div class="text-[10px] text-slate-400">รายงานโพสต์</div>
+            <div id="admStatReports" class="text-xl font-extrabold text-rose-300 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Admin & Team Feature Request Inbox -->
+        <div class="glass rounded-2xl p-4 space-y-2.5 border border-amber-400/25">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-amber-200 flex items-center gap-1.5"><span>💡</span><span>ข้อเสนอฟีเจอร์ &amp; Feedback จากผู้ใช้ (ถึง Admin &amp; ทีมงาน)</span></h3>
+            <button type="button" id="btnAdminNewFeedback" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 text-[11px] font-bold transition">+ ส่งข้อเสนอใหม่</button>
+          </div>
+          <div id="adminFeedbackInbox" class="space-y-2 text-xs"></div>
         </div>
 
         <!-- Active Session Card -->
@@ -1655,32 +1747,26 @@
       <i data-lucide="mic" class="w-6 h-6"></i>
     </button>
 
-    <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800/90 px-1 pt-1.5 safe-bottom grid grid-cols-6 gap-0.5">
-      <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="home" class="w-4 h-4"></i>
-        <span>ฟีดข่าว</span>
+    <!-- Mobile Floating Pill Bottom Navigation (Facebook iOS Dark Style) -->
+    <nav class="lg:hidden fb-floating-nav grid grid-cols-6 gap-0.5 items-center">
+      <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ฟีดข่าว">
+        <i data-lucide="home" class="w-5 h-5"></i>
       </button>
-      <button data-tab="profile" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="user-round" class="w-4 h-4"></i>
-        <span>โปรไฟล์</span>
+      <button data-tab="friends-chat" class="nav-btn relative touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทเพื่อนออนไลน์">
+        <i data-lucide="messages-square" class="w-5 h-5"></i>
+        <span id="dmUnreadBadge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">0</span>
       </button>
-      <button data-tab="friends-chat" class="nav-btn relative touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="messages-square" class="w-4 h-4 text-emerald-300"></i>
-        <span>แชท</span>
-        <span id="dmUnreadBadge" class="hidden absolute top-1 right-1.5 min-w-[15px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
       </button>
-      <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[9px] text-slate-300">
-        <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
-        <span>แชทผู้ช่วย</span>
+      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="งาน &amp; ฟีเจอร์">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
       </button>
-      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="check-square" class="w-4 h-4"></i>
-        <span>งาน</span>
+      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ตั้งค่า">
+        <i data-lucide="bell" class="w-5 h-5"></i>
       </button>
-      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">
-        <i data-lucide="settings" class="w-4 h-4"></i>
-        <span>ตั้งค่า</span>
+      <button data-tab="profile" class="nav-btn touch-target flex flex-col items-center justify-center py-1.5 text-slate-300" title="โปรไฟล์ของฉัน">
+        <img id="navProfileMiniAvatar" src="" alt="Me" class="w-7 h-7 rounded-full object-cover border-2 border-white/30 bg-slate-900" />
       </button>
     </nav>
   </div>
@@ -2406,9 +2492,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.35.0';
+    const APP_VERSION = '2.39.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.39.0', date: '2026-12-19', items: ['อัปเกรด "แชทผู้ช่วย" โหมด Offline ให้เรียนรู้หัวข้อที่ผู้ใช้ชอบและคุยบ่อยที่สุดอัตโนมัติ (state.chatTopicStats) พร้อมจดจำสิ่งที่ชอบ/ไม่ชอบเข้าสมองความจำทันที', 'ถามยูโกะแบบออฟไลน์ได้ว่า "คุยเรื่องอะไรบ่อยที่สุด", "สรุปสิ่งที่เธอจำได้", "ชอบเรื่องไหน" เพื่อดูสถิติหัวข้อจริงของตัวเอง', 'เพิ่มปุ่มลัด "🔑 ตั้งค่า Gemini API ฟรี" ในหน้าแชทผู้ช่วย (เปิดไปหน้ากรอกคีย์ในเครื่องอย่างปลอดภัย ไม่ฝังคีย์ลงไฟล์สาธารณะ)'] },
+      { v: '2.38.0', date: '2026-12-19', items: ['ปรับแถบด้านบนมือถือให้คลีนสุดๆ เหลือเฉพาะชื่อแอป "Yuko OS" ปุ่ม "💡 เสนอฟีเจอร์" และปุ่ม "Admin" สำหรับผู้มีสิทธิ์เข้าหลังบ้าน', 'เพิ่ม Admin Usage Dashboard ในหน้าจัดการสมาชิก (แสดงสมาชิกทั้งหมด ออนไลน์ โพสต์ สตอรี่ ข้อเสนอฟีเจอร์ และรายงานโพสต์แบบสด) พร้อมกล่องรับข้อเสนอฟีเจอร์จากผู้ใช้ส่งถึง Admin & ทีมงานทันที'] },
+      { v: '2.37.0', date: '2026-12-19', items: ['ปรับดีไซน์หน้าโปรไฟล์ตามแบบ Facebook iOS Dark Mode: รูปโปรไฟล์วงกลมกลางจอมีวงแหวน Story สีน้ำเงิน + ฟอง "เพิ่มสถานะ..." ด้านบน + ปุ่มกล้องบนรูปปกและรูปโปรไฟล์', 'จัดปุ่มหลักเป็น 2 ปุ่มคู่ (แก้ไขโปรไฟล์ สีฟ้า / ชวนเพื่อน สีเทาเข้ม) + แถบแท็บทรงแคปซูล + แถว "ภาพรวม" แสดงเมือง อาชีพ วันเกิด', 'เพิ่มการ์ด "ไฮไลท์" (Highlights) รวม Story/โพสต์เด่น พร้อมปุ่มสร้างไฮไลท์และดูย้อนหลังได้ทันที'] },
+      { v: '2.36.0', date: '2026-12-19', items: ['ปรับ UI หน้าฟีดและแถบเมนูมือถือเป็นสไตล์ Facebook iOS Dark Mode: แถบเมนูลอยทรงแคปซูล (Floating Pill Navigation) พร้อมรูปโปรไฟล์วงกลมในแถบล่าง', 'ปรับการ์ด "คนที่คุณอาจรู้จัก" เป็นการ์ดภาพแนวตั้งขนาดใหญ่คมชัดสไตล์ Facebook พร้อมปุ่มเพิ่มเพื่อนอ่านง่าย'] },
       { v: '2.35.0', date: '2026-12-19', items: ['เพิ่มความเข้มงวดของ Passkey: ผูก Passkey กับบัญชีและอุปกรณ์โดยตรง (ตัด fallback ป้องกันการเข้าบัญชีผิดคน และบันทึกชื่อรุ่นอุปกรณ์ที่สร้าง)', 'เพิ่มระบบส่งคำขอ/ลิงก์ยืนยันอีเมล (OTP 6 หลัก + ลิงก์ mailto Gmail + รองรับตรวจลิงก์ยืนยัน ?verify_email=...&code=... อัตโนมัติ) เมื่อเปลี่ยนอีเมลหรือเชื่อมต่อ Google/Gmail', 'เพิ่มแท็บย่อย "เกี่ยวกับ" สไตล์ Facebook บนหน้าโปรไฟล์ กรอกข้อมูลส่วนตัว (อีเมล วันเกิด ที่อยู่ อาชีพ ความสนใจ) พร้อมตัวเลือกความเป็นส่วนตัวแยกแต่ละช่อง (สาธารณะ / เฉพาะเพื่อน / เฉพาะฉัน)'] },
       { v: '2.34.0', date: '2026-12-19', items: ['เพิ่มปุ่ม "📤 ชวนเพื่อน" บนหน้าฟีดข่าวและหน้าโปรไฟล์ (ใช้ Web Share API หรือคัดลอกลิงก์ พร้อมแนบ ?mode=register&ref=ชื่อผู้ใช้ ให้เพื่อนกดสมัครหรือเข้าสู่ระบบได้ทันที)', 'แสดงข้อความต้อนรับชื่อผู้ชวนอัตโนมัติในหน้าต่าง Login/Register เมื่อเพื่อนกดเข้ามาผ่านลิงก์เชิญ', 'เพิ่มปุ่มลัด "🔑 Passkey / 2FA" บนหน้าโปรไฟล์ และแผงเตรียมความพร้อมผูกบัญชี (Google Live + ช่องบันทึก App ID สำหรับ Facebook / X / LINE)'] },
       { v: '2.33.1', date: '2026-12-19', items: ['แก้บั๊กปุ่มออกจากระบบ (Logout): ปิดหน้าต่างที่ค้างอยู่ทั้งหมด ล้างสถานะเซสชัน รีเฟรชทุกหน้าเป็น Guest และเปิดหน้าต่างเข้าสู่ระบบ (Login) ให้ทันที', 'เพิ่มความเสถียรของหน้าต่าง Login และแสดงข้อความอธิบายชัดเจนภายในหน้าต่าง Login เมื่อแตะปุ่ม Facebook / X (Twitter) / LINE'] },
@@ -2683,6 +2773,11 @@
       syncPwaIdentity();
       const uSrc = state.settings.userAvatar;
       const targets = ['quickBarUserAvatarWrap', 'pmAvatarPreview', 'setUserAvatarPreview'];
+      const miniAv = document.getElementById('navProfileMiniAvatar');
+      if (miniAv) {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        miniAv.src = (cu && cu.avatar) || uSrc || aiSrc;
+      }
       targets.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -3275,9 +3370,62 @@ ${memLines}
     }
 
     // ---- Local Smart Responder (works immediately with zero API key!) ----
+    function learnChatTopicsAndPrefs(rawText) {
+      try {
+        if (!state.chatTopicStats || typeof state.chatTopicStats !== 'object') state.chatTopicStats = {};
+        const txt = String(rawText || '').trim();
+        if (!txt || txt.length < 2) return;
+        const low = txt.toLowerCase();
+        const topicLexicon = [
+          ['อนิเมะ', ['อนิเมะ', 'anime', 'มังงะ', 'พากย์']],
+          ['คอสเพลย์', ['คอสเพลย์', 'cosplay', 'oseikai', 'ชุดคอส']],
+          ['เพลง & ดนตรี', ['เพลง', 'ดนตรี', 'คัฟเวอร์', 'ร้องเพลง', 'มิกซ์', 'daw', 'cover']],
+          ['ตัดต่อ & วิดีโอ', ['ตัดต่อ', 'วิดีโอ', 'คลิป', 'กล้อง', 'reels', 'edit', 'video']],
+          ['คอม & เทคโนโลยี', ['คอม', 'pc', 'windows', 'การ์ดจอ', 'ไดรเวอร์', 'api', 'โค้ด', 'github']],
+          ['เกม', ['เกม', 'game', 'เล่นเกม', 'steam']],
+          ['งาน & ลูกค้า', ['งาน', 'ลูกค้า', 'ประชุม', 'ส่งงาน', 'เดดไลน์', 'ตาราง']],
+          ['อาหาร & ร้าน', ['อาหาร', 'ร้าน', 'กิน', 'อร่อยกี่โมง', 'เมนู', 'ทำกับข้าว']],
+          ['ไก่ชน', ['ไก่ชน', 'ฟาร์ม']],
+          ['Yuko OS', ['yuko', 'ยูโกะ', 'แอป', 'ฟีด', 'โปรไฟล์', 'แชท', 'ไลฟ์']]
+        ];
+        let matchedAny = false;
+        topicLexicon.forEach(([label, kws]) => {
+          if (kws.some(k => low.includes(k))) {
+            matchedAny = true;
+            const cur = state.chatTopicStats[label] || { count: 0, lastTs: 0 };
+            cur.count += 1;
+            cur.lastTs = Date.now();
+            state.chatTopicStats[label] = cur;
+          }
+        });
+        // Auto-extract simple "ชอบ / สนใจ / รัก / อยากได้" preference and save directly to memory
+        const prefM = txt.match(/(?:ชอบ|สนใจ|รัก|หลงใหล)\s*([^\n,.!?]{2,40})/);
+        if (prefM && prefM[1]) {
+          const liked = prefM[1].trim();
+          const curLikes = String(state.settings.userLikes || '');
+          if (!curLikes.toLowerCase().includes(liked.toLowerCase())) {
+            state.settings.userLikes = curLikes ? `${curLikes}, ${liked}` : liked;
+          }
+          if (Array.isArray(state.memories) && !state.memories.some(m => String(m.content || '').includes(liked))) {
+            state.memories.unshift({
+              id: 'm_auto_' + Date.now(),
+              title: `ความชอบ: ${liked}`,
+              category: 'preference',
+              content: `ผู้ใช้บอกว่าชอบ/สนใจ: ${liked}`,
+              tags: ['auto-learn', 'preference'],
+              ts: Date.now()
+            });
+          }
+          matchedAny = true;
+        }
+        if (matchedAny) saveState();
+      } catch (e) {}
+    }
+
     function generateLocalReply(query, retrieved, autoLearned) {
       const user = state.settings.userCall;
       const q = query.toLowerCase();
+      learnChatTopicsAndPrefs(query);
 
       if (autoLearned?.type === 'task') {
         return `รับทราบค่ะ${user}! ยูโกะเพิ่มงาน **"${autoLearned.item.title}"** ลงในหมวด **${autoLearned.item.category}** ให้เรียบร้อยแล้วนะคะ ✨\n\nกดแท็บ **งาน & กิจวัตร** เพื่อติ๊กเสร็จหรือจัดความสำคัญเพิ่มได้เลยค่ะ`;
@@ -3344,6 +3492,14 @@ ${memLines}
       }
       if (/(?:พี่|ฉัน|ผม|เรา)อายุเท่าไหร่/.test(q)) {
         return state.settings.userAge ? `พี่อายุ ${state.settings.userAge} ปีค่ะ` : 'ยังไม่ได้ระบุอายุค่ะ';
+      }
+      if (/(?:คุยเรื่องอะไรบ่อย|เรื่องอะไรบ่อยที่สุด|หัวข้อที่คุยบ่อย|สถิติการคุย|ชอบคุยเรื่องอะไร|สรุปสิ่งที่เธอจำได้|จำอะไรได้บ้าง)/.test(q)) {
+        const stats = (state.chatTopicStats && typeof state.chatTopicStats === 'object') ? state.chatTopicStats : {};
+        const top = Object.entries(stats).sort((a, b) => (b[1].count || 0) - (a[1].count || 0)).slice(0, 5);
+        const topLines = top.length ? top.map(([k, v], i) => `${i + 1}. **${k}** (${v.count} ครั้ง)`).join('\n') : '• ยังมีข้อมูลไม่เยอะ ลองคุยเพิ่มอีกนิดได้เลยค่ะ';
+        const likesTxt = state.settings.userLikes ? `\n\n**สิ่งที่ชอบที่จำได้:** ${state.settings.userLikes}` : '';
+        const memCount = Array.isArray(state.memories) ? state.memories.length : 0;
+        return `จากที่ยูโกะเรียนรู้จากพี่${user} (เก็บไว้ในเครื่องส่วนตัวค่ะ) 🧠\n\n**เรื่องที่พี่คุยบ่อยที่สุด:**\n${topLines}${likesTxt}\n\nตอนนี้ยูโกะจดจำไว้ทั้งหมด **${memCount} รายการ** ค่ะ!`;
       }
       if (/(?:พี่|ฉัน|ผม|เรา)ชอบอะไร/.test(q)) {
         return state.settings.userLikes ? `พี่ชอบ ${state.settings.userLikes} ค่ะ` : 'ยังไม่ได้บันทึกสิ่งที่ชอบค่ะ';
@@ -6405,6 +6561,7 @@ ${msg}`;
 
     function saveFeedbackLocal(cat, sender, msg) {
       if (!Array.isArray(state.feedbacks)) state.feedbacks = [];
+      setTimeout(() => { if (typeof renderAdminDashboard === 'function') renderAdminDashboard(); }, 50);
       state.feedbacks.unshift({
         id: 'fb_' + Date.now(),
         category: cat,
@@ -7541,12 +7698,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       activePfSubtab = tab;
       document.querySelectorAll('.pf-subtab-btn').forEach(b => {
         const on = b.dataset.pfSubtab === tab;
-        b.classList.toggle('text-sky-300', on);
-        b.classList.toggle('border-sky-400', on);
-        b.classList.toggle('font-bold', on);
-        b.classList.toggle('text-slate-400', !on);
-        b.classList.toggle('border-transparent', !on);
-        b.classList.toggle('font-semibold', !on);
+        b.className = `pf-subtab-btn px-4 py-1.5 rounded-full text-xs shrink-0 transition ${on ? 'font-bold bg-[#263951] text-[#66b2ff]' : 'font-semibold text-slate-300 hover:bg-white/10'}`;
       });
       ['posts', 'about', 'photos', 'friends', 'saved'].forEach(k => {
         const el = document.getElementById('pfPanel' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -7747,6 +7899,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
           });
         }
       }
+      if (typeof renderProfileFacebookExtras === 'function') renderProfileFacebookExtras();
       switchPfSubtab(activePfSubtab);
     }
 
@@ -8331,8 +8484,8 @@ ${viewUrl}`,
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
         else if (fst === 'received') btnHtml = `<button type="button" data-pymk-act="accept:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold transition">ยืนยัน</button>`;
         return `
-          <div class="w-32 shrink-0 rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden flex flex-col">
-            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-24 object-cover bg-slate-950 cursor-zoom-in" data-lightbox-src="${escapeHtml(avatar)}" />
+          <div class="w-40 shrink-0 rounded-2xl bg-[#242526] border border-white/10 overflow-hidden flex flex-col shadow-lg">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-44 object-cover bg-slate-950 cursor-zoom-in" data-lightbox-src="${escapeHtml(avatar)}" />
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
@@ -9342,6 +9495,120 @@ ${viewUrl}`,
       } catch (e) {}
     })();
 
+    // ---- Profile Overview, Highlights & "เพิ่มสถานะ..." Bubble (v2.37.0) ----
+    function renderProfileFacebookExtras() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const bubble = document.getElementById('btnPfNoteBubble');
+      if (bubble) {
+        const note = cu && state.notes && state.notes[cu.id];
+        bubble.textContent = (note && note.text) ? `💭 ${note.text}` : 'เพิ่มสถานะ...';
+      }
+      const ov = document.getElementById('pfOverviewRows');
+      if (ov) {
+        const about = (cu && cu.about) || (state.settings && state.settings.about) || {};
+        const rows = [];
+        if (about.location) rows.push(`<div>📍 อาศัยอยู่ที่ <b>${escapeHtml(about.location)}</b></div>`);
+        if (about.work) rows.push(`<div>💼 ${escapeHtml(about.work)}</div>`);
+        if (about.birthday) rows.push(`<div>🎂 เกิด ${escapeHtml(about.birthday)}</div>`);
+        if (about.bio) rows.push(`<div>✨ ${escapeHtml(about.bio)}</div>`);
+        if (!rows.length) rows.push('<div class="text-slate-400">ยังไม่ได้เพิ่มรายละเอียด — กด "ดูทั้งหมด" เพื่อเพิ่มข้อมูลส่วนตัวได้เลยค่ะ</div>');
+        ov.innerHTML = rows.join('');
+      }
+      const hl = document.getElementById('pfHighlightsRow');
+      if (hl) {
+        const addCard = `
+          <div id="pfAddHighlightCard" class="w-24 h-36 shrink-0 rounded-2xl bg-[#1b365d]/70 border border-sky-400/25 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-[#1b365d] transition">
+            <span class="w-9 h-9 rounded-full bg-white/10 text-sky-300 text-lg flex items-center justify-center font-bold">+</span>
+            <span class="text-[10px] font-bold text-sky-200">สร้างไฮไลท์</span>
+          </div>
+        `;
+        const myStories = (state.stories || []).filter(s => !cu || s.authorId === cu.id).slice(0, 6);
+        const stCards = myStories.map(s => `
+          <div class="w-24 h-36 shrink-0 rounded-2xl overflow-hidden relative bg-slate-900 border border-white/10 cursor-pointer" data-hl-story="${s.id}">
+            ${(s.media && s.media.type === 'image' && s.media.src) ? `<img src="${s.media.src}" class="w-full h-full object-cover" />` : `<div class="w-full h-full bg-gradient-to-br from-indigo-700 to-sky-700 p-2 flex items-center justify-center text-[10px] font-bold text-white text-center">${escapeHtml((s.text || 'Highlight').slice(0, 36))}</div>`}
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-1.5 text-[10px] font-bold text-white truncate">${escapeHtml(s.text || 'Story')}</div>
+          </div>
+        `).join('');
+        hl.innerHTML = addCard + stCards;
+        document.getElementById('pfAddHighlightCard')?.addEventListener('click', () => document.getElementById('createStoryModal')?.classList.remove('hidden'));
+        hl.querySelectorAll('[data-hl-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.hlStory)));
+      }
+    }
+    document.getElementById('btnPfNoteBubble')?.addEventListener('click', () => document.getElementById('btnOpenCreateNote')?.click());
+    document.getElementById('btnPfOverviewEdit')?.addEventListener('click', () => {
+      switchPfSubtab('about');
+      populatePfAboutForm();
+    });
+
+    // ---- Admin Live Dashboard & Feature Request Inbox (v2.38.0) ----
+    function renderAdminDashboard() {
+      const users = Array.isArray(state.users) ? state.users : [];
+      const online = users.filter(u => u.isOnline !== false).length;
+      const posts = Array.isArray(state.feedPosts) ? state.feedPosts.length : 0;
+      const stories = (Array.isArray(state.stories) ? state.stories : []).filter(s => (s.expiresAt || 0) > Date.now()).length;
+      const feedbacks = Array.isArray(state.feedbacks) ? state.feedbacks : [];
+      const reports = Array.isArray(state.reports) ? state.reports.length : 0;
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setT('admStatUsers', users.length);
+      setT('admStatOnline', online);
+      setT('admStatPosts', posts);
+      setT('admStatStories', stories);
+      setT('admStatFeedbacks', feedbacks.length);
+      setT('admStatReports', reports);
+
+      const inbox = document.getElementById('adminFeedbackInbox');
+      if (!inbox) return;
+      if (!feedbacks.length) {
+        inbox.innerHTML = '<div class="text-slate-400 py-2">ยังไม่มีข้อเสนอฟีเจอร์ใหม่เข้ามาค่ะ</div>';
+        return;
+      }
+      inbox.innerHTML = feedbacks.slice(0, 20).map((f, idx) => `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-[10px] font-bold">${escapeHtml(f.category || 'ฟีเจอร์')}</span>
+              <span class="font-bold text-white truncate">${escapeHtml(f.author || f.from || 'ผู้ใช้')}</span>
+              <span class="text-[10px] text-slate-500">${f.ts ? new Date(f.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>
+            </div>
+            <div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(f.message || f.text || '')}</div>
+          </div>
+          <button type="button" data-del-fb="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/25 text-slate-300 hover:text-emerald-200 text-[10px] font-bold shrink-0 transition">✓ เสร็จ</button>
+        </div>
+      `).join('');
+      inbox.querySelectorAll('[data-del-fb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.delFb);
+          if (!Number.isNaN(i) && Array.isArray(state.feedbacks)) {
+            state.feedbacks.splice(i, 1);
+            saveState();
+            renderAdminDashboard();
+            showToast('ปิดข้อเสนอฟีเจอร์เรียบร้อยค่ะ ✓', 'success');
+          }
+        });
+      });
+    }
+
+    function openSuggestFeatureModal() {
+      const m = document.getElementById('feedbackModal');
+      if (m) m.classList.remove('hidden');
+      else showToast('ไม่พบหน้าต่างเสนอฟีเจอร์ค่ะ', 'warn');
+    }
+    document.getElementById('btnHeaderSuggestFeature')?.addEventListener('click', openSuggestFeatureModal);
+    document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
+    document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
+
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.39.0)
+    document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
+      if (typeof switchTab === 'function') switchTab('settings');
+      if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
+      setTimeout(() => {
+        const adv = document.getElementById('settingsAdvancedGroup');
+        if (adv) adv.open = true;
+        document.getElementById('setApiKey')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+      showToast('นำทางไปช่องกรอก Gemini API Key ฟรีแล้วค่ะ (aistudio.google.com/apikey)', 'info');
+    });
+
         // Init
     ensureAuthState();
     ensureUserSpaces();
@@ -9354,6 +9621,7 @@ ${viewUrl}`,
     syncProfileToMemory();
     renderAvatars();
     renderUsersTab();
+    renderAdminDashboard();
     updateDriveUi();
     updateFeedDriveBadge();
     updateStats();
@@ -9369,6 +9637,7 @@ ${viewUrl}`,
     renderStoriesAndNotes();
     renderFriendsChatTab();
     populatePfAboutForm();
+    renderProfileFacebookExtras();
     updateBgNotifUi();
     if (window.lucide) lucide.createIcons();
   </script>
