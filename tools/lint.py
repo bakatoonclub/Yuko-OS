@@ -10,7 +10,7 @@ KNOWN_MISSING_IDS = {  # อ้างแบบ optional แล้วไม่พ
     'btnRegisterPasskey', 'secPasskeyStatus', 'sidebarDriveBtn',
 }
 JS_GLOBALS = set('''if for while switch catch function return typeof new await async super import
- setTimeout setInterval clearTimeout clearInterval requestAnimationFrame cancelAnimationFrame fetch alert confirm prompt
+ RTCPeerConnection setTimeout setInterval clearTimeout clearInterval requestAnimationFrame cancelAnimationFrame fetch alert confirm prompt
  parseInt parseFloat isNaN isFinite encodeURIComponent decodeURIComponent encodeURI decodeURI escape unescape atob btoa
  Number String Boolean Array Object Date Math JSON Promise Set Map WeakMap Symbol Error TypeError RegExp URL URLSearchParams
  Blob File FileReader Image Audio Notification structuredClone queueMicrotask getComputedStyle matchMedia
