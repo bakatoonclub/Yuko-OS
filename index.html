@@ -2784,9 +2784,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.63.0';
+    const APP_VERSION = '2.64.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.64.0', date: '2026-12-19', items: ['แก้บั๊กชื่อโปรไฟล์เด้งกลับเป็น "พี่แบงค์" ถาวร: เพิ่มระบบจดจำชื่อถาวรแยกคีย์เฉพาะ (yuko_profile_names_v1) ที่ไม่เต็มตามพื้นที่รูปภาพ 5MB', 'แก้ลำดับ switchActiveWorkspace() ไม่ให้ ws.settings เก่าเขียนทับชื่อ displayName ล่าสุดของบัญชี', 'เชื่อมทุกจุดที่เปลี่ยนชื่อ (หน้าโปรไฟล์, หน้าตั้งค่า, และแชทเรียนรู้ชื่ออัตโนมัติ) เข้าฟังก์ชันกลาง applyPermanentDisplayName() พร้อมบันทึกเวลาแก้ไขล่าสุด (nameUpdatedAt)', 'ให้ mergeMemberRegistryIntoState() และ deduplicateUsers() เลือกใช้ชื่อที่มีเวลาแก้ไขล่าสุดเสมอ ไม่ยอมให้ชื่อเก่าหรือชื่อเริ่มต้นมาทับ'] },
       { v: '2.63.0', date: '2026-12-19', items: ['เพิ่มเมนูแตะรูปโปรไฟล์สไตล์ Facebook (#profileAvatarMenuSheet): ดูสตอรี่ / ดูสถานะ / ดูรูปโปรไฟล์ / เลือกรูปโปรไฟล์ / เพิ่มกรอบรูป (ฟ้า/ทอง/ชมพู/เขียว/รุ้ง)', 'แก้บั๊กอัปโหลดรูปโปรไฟล์บน iPhone: แสดงรูปใหม่ทันทีแบบไม่รอ Drive ค้าง, ล้างค่า input หลังอัปโหลด และอัปเดตโพสต์รูปโปรไฟล์ขึ้นหน้าฟีดให้อัตโนมัติ', 'อัปเกรดแท็บ "รูปภาพ" ในหน้าโปรไฟล์ให้มีแท็บย่อยสไตล์ Facebook (ทั้งหมด / อัลบั้ม / รูปที่มีฉัน / สถานที่ต่างๆ) พร้อมหน้าต่างสร้างอัลบั้มที่ตั้งชื่อและอ้างอิง Google Maps / Apple Maps ได้', 'เพิ่มกริดเมนูทางลัด 2 คอลัมน์สไตล์ Facebook ด้านบนหน้าตั้งค่า (เพื่อน / แดชบอร์ด / ที่บันทึกไว้ / ความทรงจำ / แชทผู้ช่วย AI / เสนอฟีเจอร์)'] },
       { v: '2.62.0', date: '2026-12-19', items: ['อัปเกรดระบบอัปเดตบน iPhone (forceApplyUpdate): ดึงไฟล์ HTML ล่าสุดจาก GitHub ด้วย cache: "no-store" และเขียนทับหน้าเว็บด้วย document.open/write/close เพื่อไม่ให้ค้าง URL ชั่วคราว ?v=... บน iOS Home Screen', 'ถ้าตรวจพบว่าเปิดจากไอคอนหน้าโฮม iPhone (standalone) แล้วไฟล์หลักยังค้างเวอร์ชันเก่า จะแสดงคำแนะนำให้สำรองข้อมูล/ซิงก์ Drive ก่อนเพิ่มไอคอนใหม่อย่างปลอดภัย'] },
       { v: '2.61.0', date: '2026-12-19', items: ['เพิ่มระบบตั้งสถานะความสัมพันธ์ & คู่หูดูโอ (โสด / กำลังคบกับ / คู่หูดูโอ Duo / แต่งงานกับ) พร้อมเลือกความเป็นส่วนตัว (สาธารณะ / เฉพาะเพื่อน / เฉพาะฉัน) และประกาศขึ้นหน้าฟีดอัตโนมัติ', 'อัปเกรดจัดอันดับหน้าฟีดเป็น Friends-First: โพสต์ของเพื่อน คู่หูดูโอ และคนที่ติดตามจะขึ้นอันดับแรกเสมอ เมื่อหมดโพสต์จากเพื่อนจะต่อด้วยโพสต์สาธารณะแนะนำจากชุมชน (เรียงตามความสนใจคล้ายกัน + รีแอคชัน + คอมเมนต์) เพื่อให้ไถสนุกและเจอเพื่อนใหม่ได้นานขึ้น'] },
@@ -3308,11 +3309,6 @@
         state.userSpaces[targetUserId] = createFreshWorkspaceForUser(userObj);
       }
       const ws = state.userSpaces[targetUserId];
-      if (state.settings && userObj) {
-        state.settings.userName = userObj.displayName || userObj.username || '';
-        state.settings.userCall = userObj.displayName || userObj.username || 'คุณ';
-        state.settings.userLikes = (ws && ws.settings && ws.settings.userLikes) || userObj.likes || '';
-      }
       state.memories = Array.isArray(ws.memories) ? ws.memories : [];
       state.tasks = Array.isArray(ws.tasks) ? ws.tasks : [];
       state.chat = Array.isArray(ws.chat) ? ws.chat : [];
@@ -3320,6 +3316,28 @@
       state.feedAffinities = (ws.feedAffinities && typeof ws.feedAffinities === 'object') ? structuredClone(ws.feedAffinities) : {};
       state.continuity = ws.continuity || null;
       state.settings = { ...DEFAULT_SETTINGS, ...(ws.settings || {}) };
+      // v2.64.0: Always apply permanent saved name cache & newest userObj.displayName AFTER restoring ws.settings
+      if (typeof applyPermanentNameCacheToUsers === 'function') applyPermanentNameCacheToUsers();
+      const _freshUser = (state.users || []).find(u => u.id === targetUserId) || userObj;
+      if (_freshUser) {
+        const _userTs = Number(_freshUser.nameUpdatedAt || _freshUser.lastNameChangeTs || 0);
+        const _wsTs = Number(state.settings.nameUpdatedAt || state.settings.lastNameChangeTs || 0);
+        const _canonName = (_userTs >= _wsTs && _freshUser.displayName)
+          ? _freshUser.displayName
+          : (state.settings.userName || _freshUser.displayName || _freshUser.username || '');
+        if (_canonName) {
+          state.settings.userName = _canonName;
+          _freshUser.displayName = _canonName;
+        }
+        const _canonCall = (_userTs >= _wsTs && _freshUser.userCall)
+          ? _freshUser.userCall
+          : (state.settings.userCall && state.settings.userCall !== 'คุณ' ? state.settings.userCall : (_freshUser.userCall || _canonName || 'คุณ'));
+        state.settings.userCall = _canonCall;
+        _freshUser.userCall = _canonCall;
+        state.settings.nameUpdatedAt = Math.max(_userTs, _wsTs);
+        state.settings.lastNameChangeTs = Math.max(Number(_freshUser.lastNameChangeTs || 0), Number(state.settings.lastNameChangeTs || 0));
+        if (!state.settings.userLikes && _freshUser.likes) state.settings.userLikes = _freshUser.likes;
+      }
       restoreUserVault(targetUserId);
       updateMemoryOwnerBadge();
       updateApiLockBadge();
@@ -3339,12 +3357,101 @@
     }
 
     let lastAutoSyncTime = null;
+    // v2.64.0 Permanent Display Name Vault (tiny standalone key — never wiped by 5MB photo quota!)
+    const PROFILE_NAME_CACHE_KEY = 'yuko_profile_names_v1';
+
+    function loadPermanentNameCache() {
+      try {
+        const raw = localStorage.getItem(PROFILE_NAME_CACHE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (e) { return {}; }
+    }
+
+    function savePermanentNameEntry(userId, displayName, userCall, ts) {
+      if (!userId || !displayName) return;
+      try {
+        const map = loadPermanentNameCache();
+        const stamp = Number(ts || Date.now());
+        map[userId] = {
+          displayName: String(displayName).trim(),
+          userCall: String(userCall || displayName).trim(),
+          nameUpdatedAt: stamp,
+          lastNameChangeTs: stamp
+        };
+        localStorage.setItem(PROFILE_NAME_CACHE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function applyPermanentNameCacheToUsers() {
+      if (!Array.isArray(state.users)) return;
+      const map = loadPermanentNameCache();
+      state.users.forEach(u => {
+        if (!u || !u.id) return;
+        const entry = map[u.id];
+        if (!entry || !entry.displayName) return;
+        const eTs = Number(entry.nameUpdatedAt || entry.lastNameChangeTs || 0);
+        const uTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
+        if (eTs >= uTs || !u.displayName || u.displayName === 'คุณ') {
+          u.displayName = entry.displayName;
+          if (entry.userCall) u.userCall = entry.userCall;
+          u.nameUpdatedAt = Math.max(eTs, uTs);
+          if (entry.lastNameChangeTs) u.lastNameChangeTs = Math.max(Number(entry.lastNameChangeTs), Number(u.lastNameChangeTs || 0));
+        }
+      });
+    }
+
+    function applyPermanentDisplayName(newName, customCall, userObjOpt) {
+      const nm = String(newName || '').trim();
+      if (!nm) return false;
+      const callVal = String(customCall || '').trim() || (nm.startsWith('พี่') ? nm : 'พี่' + nm);
+      const now = Date.now();
+      const targetUser = userObjOpt || (Array.isArray(state.users) && state.currentUserId ? state.users.find(x => x.id === state.currentUserId) : null);
+      if (state.settings) {
+        state.settings.userName = nm;
+        state.settings.userCall = callVal;
+        state.settings.nameUpdatedAt = now;
+        state.settings.lastNameChangeTs = now;
+      }
+      if (targetUser) {
+        targetUser.displayName = nm;
+        targetUser.userCall = callVal;
+        targetUser.nameUpdatedAt = now;
+        targetUser.lastNameChangeTs = now;
+        targetUser.updatedAt = now;
+        if (state.userSpaces && state.userSpaces[targetUser.id] && state.userSpaces[targetUser.id].settings) {
+          state.userSpaces[targetUser.id].settings.userName = nm;
+          state.userSpaces[targetUser.id].settings.userCall = callVal;
+          state.userSpaces[targetUser.id].settings.nameUpdatedAt = now;
+          state.userSpaces[targetUser.id].settings.lastNameChangeTs = now;
+        }
+        savePermanentNameEntry(targetUser.id, nm, callVal, now);
+      }
+      return true;
+    }
+
     function syncCurrentUserRecordFromSettings() {
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.63.0 Fix: never overwrite another user's displayName with leftover settings.userName
-      if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
+      // v2.64.0 Fix: Compare timestamps so newest deliberate rename ALWAYS wins and never reverts to default
+      const sName = (state.settings && state.settings.userName) ? String(state.settings.userName).trim() : '';
+      const sCall = (state.settings && state.settings.userCall) ? String(state.settings.userCall).trim() : '';
+      const sTs = Number((state.settings && (state.settings.nameUpdatedAt || state.settings.lastNameChangeTs)) || 0);
+      const uTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
+      if (sName && (sTs > uTs || !u.displayName || u.displayName === 'คุณ')) {
+        u.displayName = sName;
+        if (sCall) u.userCall = sCall;
+        if (sTs > uTs) { u.nameUpdatedAt = sTs; u.lastNameChangeTs = sTs; }
+        savePermanentNameEntry(u.id, u.displayName, u.userCall || sCall || u.displayName, u.nameUpdatedAt || Date.now());
+      } else if (u.displayName && uTs >= sTs && state.settings) {
+        state.settings.userName = u.displayName;
+        if (u.userCall) state.settings.userCall = u.userCall;
+        if (uTs) {
+          state.settings.nameUpdatedAt = uTs;
+          state.settings.lastNameChangeTs = Math.max(Number(state.settings.lastNameChangeTs || 0), Number(u.lastNameChangeTs || 0));
+        }
+      }
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
         google: Boolean(window.__googleAuthorizedOnce || (typeof driveAccessToken !== 'undefined' && driveAccessToken) || (u.integrations && u.integrations.google)),
@@ -3353,7 +3460,7 @@
       u.updatedAt = Date.now();
     }
 
-    // v2.63.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
+    // v2.64.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
     const MEMBER_REGISTRY_KEY = 'yuko_member_registry_v1';
 
     function saveMemberRegistry() {
@@ -3363,6 +3470,9 @@
           id: u.id,
           username: u.username,
           displayName: u.displayName || u.username,
+          userCall: u.userCall || '',
+          nameUpdatedAt: Number(u.nameUpdatedAt || 0),
+          lastNameChangeTs: Number(u.lastNameChangeTs || 0),
           email: u.email || '',
           emailVerified: Boolean(u.emailVerified || u.verified),
           verified: Boolean(u.verified || u.emailVerified),
@@ -3401,6 +3511,14 @@
             state.users.push(ru);
           } else {
             const cur = state.users[idx];
+            const ruTs = Number(ru.nameUpdatedAt || ru.lastNameChangeTs || 0);
+            const curTs = Number(cur.nameUpdatedAt || cur.lastNameChangeTs || 0);
+            if (ru.displayName && (ruTs > curTs || !cur.displayName || cur.displayName === 'คุณ')) {
+              cur.displayName = ru.displayName;
+              if (ru.userCall) cur.userCall = ru.userCall;
+              if (ruTs) cur.nameUpdatedAt = ruTs;
+              if (ru.lastNameChangeTs) cur.lastNameChangeTs = Math.max(Number(cur.lastNameChangeTs || 0), Number(ru.lastNameChangeTs));
+            }
             if (!cur.email && ru.email) cur.email = ru.email;
             if (ru.emailVerified || ru.verified) { cur.emailVerified = true; cur.verified = true; }
             if (!cur.pwHash && ru.pwHash) cur.pwHash = ru.pwHash;
@@ -3662,8 +3780,7 @@ ${memLines}
       const nameMatch = t.match(/^(?:ฉัน|พี่|ผม|เรา)?ชื่อ(?:ว่า)?\s+([ก-๙a-zA-Z]{2,24})/);
       if (nameMatch) {
         const newName = nameMatch[1].trim();
-        state.settings.userName = newName;
-        state.settings.userCall = newName.startsWith('พี่') ? newName : 'พี่' + newName;
+        applyPermanentDisplayName(newName, newName.startsWith('พี่') ? newName : 'พี่' + newName);
         syncProfileToMemory();
         saveState();
         renderMemories();
@@ -4884,11 +5001,11 @@ ${memLines}
     document.getElementById('btnCloseProfileModal').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
     document.getElementById('profileModalForm').addEventListener('submit', e => {
       e.preventDefault();
-      const nm = document.getElementById('pmName').value.trim() || 'แบงค์';
+      const curU = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      const nm = document.getElementById('pmName').value.trim() || (state.settings && state.settings.userName) || (curU && curU.displayName) || '';
       const ag = document.getElementById('pmAge').value.trim();
       const lk = document.getElementById('pmLikes').value.trim();
-      state.settings.userName = nm;
-      state.settings.userCall = nm.startsWith('พี่') ? nm : 'พี่' + nm;
+      if (nm) applyPermanentDisplayName(nm, nm.startsWith('พี่') ? nm : 'พี่' + nm, curU);
       state.settings.userAge = ag;
       state.settings.userLikes = lk;
       syncProfileToMemory();
@@ -5006,18 +5123,18 @@ ${memLines}
           showToast(`เปลี่ยนชื่อได้อีกครั้งในอีก ${daysLeft} วันค่ะ (กฎเปลี่ยนชื่อได้ครั้งละ 14 วัน)`, 'warn');
           return;
         }
-        state.settings.userName = nm;
-        state.settings.lastNameChangeTs = Date.now();
-        if (cu) {
-          cu.displayName = nm;
-          cu.lastNameChangeTs = Date.now();
-        }
+        applyPermanentDisplayName(nm, document.getElementById('setUserCall').value.trim() || nm, cu);
       }
       state.settings.userAge = ag;
       state.settings.userLikes = lk;
       syncProfileToMemory();
       state.settings.personaName = document.getElementById('setPersonaName').value.trim() || 'Yuko OS';
-      state.settings.userCall = document.getElementById('setUserCall').value.trim() || 'คุณ';
+      const _newCall = document.getElementById('setUserCall').value.trim() || state.settings.userName || 'คุณ';
+      state.settings.userCall = _newCall;
+      if (cu) {
+        cu.userCall = _newCall;
+        savePermanentNameEntry(cu.id, cu.displayName || state.settings.userName, _newCall, cu.nameUpdatedAt || Date.now());
+      }
       state.settings.playfulness = Number(document.getElementById('setPlayfulness').value);
       state.settings.concise = Number(document.getElementById('setConcise').value);
       state.settings.autoLearn = document.getElementById('setAutoLearn').checked;
@@ -5596,6 +5713,14 @@ ${memLines}
         if (!existing && seenUns.has(un)) existing = clean.find(x => String(x.username || '').toLowerCase() === un);
         if (!existing && em && !isOwnerPair && seenEmails.has(em)) existing = clean.find(x => String(x.email || '').toLowerCase() === em);
         if (existing) {
+          const exTs = Number(existing.nameUpdatedAt || existing.lastNameChangeTs || 0);
+          const uTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
+          if (u.displayName && (uTs > exTs || !existing.displayName || existing.displayName === 'คุณ')) {
+            existing.displayName = u.displayName;
+            if (u.userCall) existing.userCall = u.userCall;
+            if (uTs) existing.nameUpdatedAt = uTs;
+            if (u.lastNameChangeTs) existing.lastNameChangeTs = Math.max(Number(existing.lastNameChangeTs || 0), Number(u.lastNameChangeTs));
+          }
           if (!existing.avatar && u.avatar) existing.avatar = u.avatar;
           if (!existing.email && u.email) existing.email = u.email;
           if (u.emailVerified || u.verified) { existing.emailVerified = true; existing.verified = true; }
@@ -5665,6 +5790,7 @@ ${memLines}
       }
       mergeMemberRegistryIntoState();
       deduplicateUsers();
+      applyPermanentNameCacheToUsers();
       // v2.63.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
