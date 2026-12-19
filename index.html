@@ -941,6 +941,30 @@
         <div id="memoryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
+      <!-- TAB: NOTIFICATIONS CENTER (v2.77.0) -->
+      <section id="tab-notifications" class="tab-panel hidden max-w-2xl w-full mx-auto p-4 safe-x sm:p-6 pb-28 lg:pb-12 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+              <span>🔔</span><span>การแจ้งเตือน</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">เพิ่มเพื่อน, แท็กชื่อ, คอมเมนต์, กิจกรรม และระบบ</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnNotifMarkAllRead" class="px-2.5 py-1.5 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-100 text-[11px] font-bold transition">อ่านทั้งหมด</button>
+            <button type="button" id="btnNotifOpenSettings" class="w-9 h-9 rounded-full bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-slate-200 text-sm flex items-center justify-center transition" title="ตั้งค่า">⚙️</button>
+          </div>
+        </div>
+        <div id="notifFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-nf-filter="all" class="nf-ftab px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#263951] text-[#66b2ff] shrink-0 transition">ทั้งหมด</button>
+          <button type="button" data-nf-filter="friend" class="nf-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">เพิ่มเพื่อน</button>
+          <button type="button" data-nf-filter="tag" class="nf-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">แท็ก</button>
+          <button type="button" data-nf-filter="comment" class="nf-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">คอมเมนต์</button>
+          <button type="button" data-nf-filter="system" class="nf-ftab px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#3a3b3c] text-slate-200 shrink-0 transition">ระบบ</button>
+        </div>
+        <div id="notifCenterList" class="space-y-2"></div>
+      </section>
+
       <!-- TAB: TASKS -->
       <section id="tab-tasks" class="tab-panel hidden max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1904,8 +1928,9 @@
       <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="งาน &amp; ฟีเจอร์">
         <i data-lucide="layout-grid" class="w-5 h-5"></i>
       </button>
-      <button data-tab="settings" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ตั้งค่า">
+      <button data-tab="notifications" class="nav-btn touch-target relative flex flex-col items-center justify-center py-2 text-slate-300" title="การแจ้งเตือน">
         <i data-lucide="bell" class="w-5 h-5"></i>
+        <span id="navNotifBadge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center leading-none shadow">0</span>
       </button>
       <button data-tab="profile" class="nav-btn touch-target flex flex-col items-center justify-center py-1.5 text-slate-300" title="โปรไฟล์ของฉัน">
         <img id="navProfileMiniAvatar" src="" alt="Me" class="w-7 h-7 rounded-full object-cover border-2 border-white/30 bg-slate-900" />
@@ -2681,13 +2706,11 @@
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
         <button type="button" id="btnCloseMemberProfile" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
       </div>
-      <div class="px-5 pb-4 -mt-9 flex items-end justify-between gap-2 shrink-0">
-        <div class="flex items-end gap-3 min-w-0">
-          <img id="mpAvatarImg" src="" alt="avatar" class="w-18 h-18 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" />
-          <div class="pb-1 min-w-0">
-            <div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
-            <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
-          </div>
+      <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
+        <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
+        <div class="pb-1 min-w-0 flex-1">
+          <div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
+          <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
         </div>
       </div>
       <div class="px-5 pb-3 flex items-center gap-2 flex-wrap shrink-0">
@@ -2988,10 +3011,19 @@
     </div>
   </div>
 
+
+  <!-- Pull-to-Refresh Floating Indicator (v2.76.0) -->
+  <div id="ptrPill" class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-[115] px-3.5 py-1.5 rounded-full bg-[#242526]/95 border border-white/15 shadow-2xl text-xs font-bold text-white flex items-center gap-1.5 opacity-0 transition-opacity duration-150" style="top: max(env(safe-area-inset-top), 14px);">
+    <span id="ptrIcon">↓</span><span id="ptrText">ดึงลงเพื่อรีเฟรช</span>
+  </div>
+
   <script>
-    const APP_VERSION = '2.75.0';
+    const APP_VERSION = '2.78.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.78.0', date: '2026-12-19', items: ['แก้บั๊กหน้าต่างโปรไฟล์สมาชิก (#memberProfileModal) รูปโปรไฟล์ใหญ่ล้นดันชื่อตกขอบ: เปลี่ยนคลาส w-18 h-18 ที่ไม่มีใน Tailwind v3 เป็น w-20 h-20 ล็อกขนาด 80px พร้อม flex-1 ให้ชื่อและ @username แสดงครบชัดเจน', 'แนบคำแนะนำตัว (bio) และ URL รูปโปรไฟล์ (กรณีเป็น https://) ไปกับลิงก์ QR เพิ่มเพื่อนอัตโนมัติ เพื่อให้เพื่อนที่สแกนเห็นข้อมูลโปรไฟล์ครบขึ้นทันที'] },
+      { v: '2.77.0', date: '2026-12-19', items: ['แยกหน้ารูปกระดิ่ง 🔔 เป็นศูนย์รวมการแจ้งเตือนโดยเฉพาะ (#tab-notifications): รวมคำขอเพิ่มเพื่อน (กดยืนยัน/ลบได้ทันที), คอมเมนต์, การแท็กชื่อ, กิจกรรมต่างๆ และแจ้งเตือนจากระบบ พร้อมตัวกรองหมวดหมู่และป้ายตัวเลขแดงยังไม่อ่าน', 'เพิ่มเสียงกระดิ่ง + สั่นแจ้งเตือนอัตโนมัติ (pushSystemNotification) ทุกครั้งที่มีการเพิ่มเพื่อน, แท็กชื่อ, คอมเมนต์ หรือแจ้งเตือนระบบ', 'เพิ่มปุ่มลัด "ตั้งค่า" บนมุมขวาบนหน้าแจ้งเตือน (และยังคงเข้าเมนูตั้งค่าจากแถบด้านซ้าย ☰ ได้เหมือนเดิม)'] },
+      { v: '2.76.0', date: '2026-12-19', items: ['เพิ่ม Pull-to-Refresh ปัด/รูดลงเพื่อรีเฟรชทั้งหน้าฟีดข่าว (#tab-home) และหน้าโปรไฟล์ (#tab-profile) พร้อมแถบแจ้งสถานะด้านบนหลบ Dynamic Island และสั่นตอบสนองเบาๆ'] },
       { v: '2.75.0', date: '2026-12-19', items: ['อัปเกรดแจ้งเตือนคำขอเป็นเพื่อน (#friendReqAlertBanner z-[140] ลอยเหนือทุกเมนู): เด้งชื่อและรูปจริง (makeInitialsAvatar) พร้อมเสียงกระดิ่ง + สั่นแจ้งเตือนมือถือ และแตะรับเป็นเพื่อนหรือดูโปรไฟล์ได้ทันที', 'ส่งแจ้งเตือนเมื่อมีคนกดยืนยันเป็นเพื่อนแล้ว (friend_accepted) และเช็กคำขอที่ค้างอยู่ใน friendRequestsReceived อัตโนมัติทุกครั้งที่เปิดแอป'] },
       { v: '2.74.0', date: '2026-12-19', items: ['ปรับแต่งเฉพาะ Android (เช่น realme C55 / realme UI 6.0 / Helio G88): เพิ่มโหมดเบา GPU ลดความหนัก backdrop-blur ให้เลื่อนฟีดและเปิดหน้าต่างลื่นขึ้น พร้อมกันขอบล่างชนแถบ gesture bar', 'แก้บั๊กกดอัปเดตเวอร์ชันบน Android ไม่ผ่าน/วนซ้ำ: ล้าง Cache Storage API (caches.keys) ก่อนโหลดใหม่และแนบพารามิเตอร์ ?v=&_t= บังคับดึงไฟล์สดจาก GitHub Pages ทุกครั้ง'] },
       { v: '2.73.0', date: '2026-12-19', items: ['แก้หน้าต่าง Update Log (#changelogModal) ไม่ให้ว่างเปล่าหลังอัปเดต: เพิ่ม openChangelogModal() ที่เรียก renderChangelogModal() ทุกครั้งก่อนเปิด', 'แสดงแบนเนอร์สรุปชัดเจนหลังอัปเดต "🎉 อัปเดตสำเร็จ vเก่า → vใหม่" พร้อมรายการอัปเดต/แก้ไขและรายการบั๊กที่ปิดแล้วจาก yuko_update_log_v1'] },
@@ -4758,6 +4790,7 @@ ${memLines}
       if (tabName === 'home') renderHomeHub();
       if (tabName === 'memory') renderMemories();
       if (tabName === 'users') renderUsersTab();
+      if (tabName === 'notifications' && typeof renderNotificationsTab === 'function') renderNotificationsTab();
       if (tabName === 'tasks') renderTasks();
       if (tabName === 'architecture') { updateStats(); runSimulator(); }
       if (tabName === 'settings') syncSettingsForm();
@@ -8591,7 +8624,18 @@ ${msg}`;
           const __notif = { id: 'fn_' + Date.now(), fromId: cu.id, fromName: cu.displayName || cu.username, fromUsername: cu.username, toId: target.id, ts: Date.now(), seen: false };
           state.friendNotifications.push(__notif);
           try { localStorage.setItem('yuko_friend_req_ping_v1', JSON.stringify(__notif)); } catch (e) {}
-          if (typeof playFriendReqChime === 'function') playFriendReqChime();
+          if (typeof pushSystemNotification === 'function') {
+            pushSystemNotification({
+              type: 'friend',
+              toUserId: target.id,
+              fromId: cu.id,
+              fromName: cu.displayName || cu.username,
+              fromAvatar: cu.avatar || '',
+              title: `${cu.displayName || cu.username} แอดเพิ่มเพื่อนคุณ`,
+              body: `@${cu.username} ส่งคำขอเป็นเพื่อน — แตะเพื่อยืนยันได้ทันที`,
+              playSound: true
+            });
+          } else if (typeof playFriendReqChime === 'function') { playFriendReqChime(); }
           showToast(`ส่งคำขอเป็นเพื่อนถึง ${target.displayName || target.username} แล้วค่ะ 🔔`, 'success');
         }
       } else if (action === 'cancel') {
@@ -8607,7 +8651,18 @@ ${msg}`;
         const __acc = { id: 'fn_acc_' + Date.now(), type: 'accepted', fromId: cu.id, fromName: cu.displayName || cu.username, fromUsername: cu.username, toId: target.id, ts: Date.now(), seen: false };
         state.friendNotifications.push(__acc);
         try { localStorage.setItem('yuko_friend_req_ping_v1', JSON.stringify(__acc)); } catch (e) {}
-        if (typeof playFriendReqChime === 'function') playFriendReqChime();
+        if (typeof pushSystemNotification === 'function') {
+          pushSystemNotification({
+            type: 'friend',
+            toUserId: target.id,
+            fromId: cu.id,
+            fromName: cu.displayName || cu.username,
+            fromAvatar: cu.avatar || '',
+            title: `${cu.displayName || cu.username} ยอมรับคำขอเป็นเพื่อนแล้ว! 🎉`,
+            body: `ตอนนี้คุณเป็นเพื่อนกับ @${cu.username} แล้ว`,
+            playSound: true
+          });
+        } else if (typeof playFriendReqChime === 'function') { playFriendReqChime(); }
         showToast(`เป็นเพื่อนกับ ${target.displayName || target.username} แล้วค่ะ! 🎉`, 'success');
       } else if (action === 'decline') {
         cu.friendRequestsReceived = cu.friendRequestsReceived.filter(x => x !== targetId);
@@ -12424,19 +12479,23 @@ ${viewUrl}`,
         name: cu.displayName || cu.username || 'เพื่อน',
         uid: cu.id
       });
+      if (cu.bio) params.set('bio', String(cu.bio).slice(0, 80));
+      if (cu.avatar && /^https?:\/\//i.test(cu.avatar)) params.set('av', cu.avatar);
       return `${base}?${params.toString()}`;
     }
 
     function processIncomingFriendLinkOrHandle(rawInput) {
       const txt = String(rawInput || '').trim();
       if (!txt) return false;
-      let un = '', name = '', uid = '';
+      let un = '', name = '', uid = '', bio = '', avUrl = '';
       try {
         if (txt.includes('addfriend=')) {
           const u = new URL(txt.startsWith('http') ? txt : (window.location.origin + '/' + txt.replace(/^\//, '')));
           un = (u.searchParams.get('addfriend') || '').trim();
           name = (u.searchParams.get('name') || '').trim();
           uid = (u.searchParams.get('uid') || '').trim();
+          bio = (u.searchParams.get('bio') || '').trim();
+          avUrl = (u.searchParams.get('av') || '').trim();
         } else {
           un = txt.replace(/^@/, '').trim();
         }
@@ -12452,6 +12511,8 @@ ${viewUrl}`,
           id: uid || ('u_qr_' + lowerUn.replace(/[^a-z0-9_]/g, '') + '_' + Date.now().toString(36)),
           username: lowerUn,
           displayName: name || un,
+          bio: bio || '',
+          avatar: (avUrl && /^https?:\/\//i.test(avUrl)) ? avUrl : '',
           role: 'member',
           createdAt: Date.now(),
           friends: [],
@@ -12701,7 +12762,263 @@ ${viewUrl}`,
       }
       setTimeout(() => ensureLucideIcons(maxTries - 1), 350);
     }
+
+    // v2.77.0 Dedicated Notifications Center (Friend, Tag, Comment, Activity, System) + Sound
+    let _nfActiveFilter = 'all';
+
+    function updateNotifBadge() {
+      const badge = document.getElementById('navNotifBadge');
+      if (!badge) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const items = Array.isArray(state.appNotifications) ? state.appNotifications : [];
+      const unreadApp = items.filter(n => n && !n.read && (!n.toUserId || (cu && n.toUserId === cu.id))).length;
+      const pendingReq = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived.length : 0;
+      const total = unreadApp + pendingReq;
+      if (total > 0) {
+        badge.textContent = total > 99 ? '99+' : String(total);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function pushSystemNotification(opts) {
+      if (!opts) return;
+      if (!Array.isArray(state.appNotifications)) state.appNotifications = [];
+      const item = {
+        id: 'an_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: opts.type || 'system', // friend | tag | comment | system
+        toUserId: opts.toUserId || '',
+        fromId: opts.fromId || '',
+        fromName: opts.fromName || 'Yuko OS',
+        fromAvatar: opts.fromAvatar || '',
+        title: opts.title || 'แจ้งเตือนใหม่',
+        body: opts.body || '',
+        targetPostId: opts.targetPostId || '',
+        read: false,
+        ts: Date.now()
+      };
+      state.appNotifications.unshift(item);
+      if (state.appNotifications.length > 100) state.appNotifications.length = 100;
+      saveState();
+      updateNotifBadge();
+      if (opts.playSound !== false) {
+        if (typeof playFriendReqChime === 'function') playFriendReqChime();
+        try { if (navigator.vibrate) navigator.vibrate([90, 40, 90]); } catch (e) {}
+      }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try { new Notification(item.title, { body: item.body, icon: item.fromAvatar || undefined }); } catch (e) {}
+      }
+      const tab = document.getElementById('tab-notifications');
+      if (tab && !tab.classList.contains('hidden')) renderNotificationsTab();
+    }
+
+    function renderNotificationsTab() {
+      const listEl = document.getElementById('notifCenterList');
+      if (!listEl) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const pendingIds = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived : [];
+      const items = (Array.isArray(state.appNotifications) ? state.appNotifications : [])
+        .filter(n => n && (!n.toUserId || (cu && n.toUserId === cu.id)));
+
+      document.querySelectorAll('.nf-ftab').forEach(b => {
+        const active = b.dataset.nfFilter === _nfActiveFilter;
+        b.className = `nf-ftab px-3 py-1.5 rounded-full text-[11px] shrink-0 transition ${active ? 'font-bold bg-[#263951] text-[#66b2ff]' : 'font-semibold bg-[#3a3b3c] text-slate-200'}`;
+      });
+
+      const parts = [];
+      // Live Pending Friend Requests section
+      if ((_nfActiveFilter === 'all' || _nfActiveFilter === 'friend') && pendingIds.length) {
+        parts.push(`<div class="text-[11px] font-bold text-sky-300 px-1 pt-1">👥 คำขอเป็นเพื่อนรอตอบรับ (${pendingIds.length})</div>`);
+        pendingIds.forEach(fid => {
+          const fu = (state.users || []).find(u => u.id === fid);
+          if (!fu) return;
+          const av = fu.avatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(fu.displayName || fu.username) : '');
+          parts.push(`
+            <div data-nf-profile="${fu.id}" class="flex items-center gap-3 p-3 rounded-2xl bg-[#242526] border border-sky-400/35 cursor-pointer">
+              <img src="${escapeHtml(av)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(fu.displayName || fu.username)}</div>
+                <div class="text-[10px] text-slate-300 truncate">@${escapeHtml(fu.username)} ส่งคำขอเป็นเพื่อน</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" data-nf-fact="accept:${fu.id}" class="px-3 py-1.5 rounded-lg bg-[#0866FF] text-white text-[11px] font-bold">ยืนยัน</button>
+                <button type="button" data-nf-fact="decline:${fu.id}" class="px-2.5 py-1.5 rounded-lg bg-[#3a3b3c] text-slate-200 text-[11px] font-semibold">ลบ</button>
+              </div>
+            </div>
+          `);
+        });
+      }
+
+      const filtered = items.filter(n => _nfActiveFilter === 'all' || n.type === _nfActiveFilter);
+      const iconMap = { friend: '👥', tag: '🏷️', comment: '💬', system: '🚀' };
+      filtered.forEach(n => {
+        const av = n.fromAvatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(n.fromName || 'Y') : '');
+        const tStr = n.ts ? new Date(n.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        parts.push(`
+          <div data-nf-read="${n.id}" data-nf-type="${n.type}" data-nf-from="${n.fromId || ''}" class="flex items-start gap-3 p-3 rounded-2xl ${n.read ? 'bg-[#1f2022] border-white/5' : 'bg-[#263951]/45 border-sky-400/35'} border cursor-pointer transition">
+            <div class="relative shrink-0">
+              <img src="${escapeHtml(av)}" class="w-10 h-10 rounded-full object-cover bg-slate-900" />
+              <span class="absolute -bottom-1 -right-1 text-xs leading-none">${iconMap[n.type] || '🔔'}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white leading-snug">${escapeHtml(n.title || '')}</div>
+              ${n.body ? `<div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${escapeHtml(n.body)}</div>` : ''}
+              <div class="text-[10px] text-slate-400 mt-1">${tStr}</div>
+            </div>
+            ${!n.read ? '<span class="w-2.5 h-2.5 rounded-full bg-[#0866FF] shrink-0 mt-1.5"></span>' : ''}
+          </div>
+        `);
+      });
+
+      if (!parts.length) {
+        listEl.innerHTML = `<div class="rounded-2xl bg-[#242526] border border-white/10 py-12 px-4 text-center space-y-2">
+          <div class="text-3xl">🔔</div>
+          <div class="text-xs text-slate-300 font-semibold">ยังไม่มีการแจ้งเตือนในหมวดนี้ค่ะ</div>
+          <div class="text-[11px] text-slate-400">เมื่อมีคนเพิ่มเพื่อน แท็กชื่อ คอมเมนต์ หรือมีอัปเดตระบบ จะเด้งมาที่นี่พร้อมเสียงทันที</div>
+        </div>`;
+      } else {
+        listEl.innerHTML = parts.join('');
+      }
+
+      listEl.querySelectorAll('[data-nf-profile]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof openMemberProfile === 'function') openMemberProfile(el.dataset.nfProfile);
+        });
+      });
+      listEl.querySelectorAll('[data-nf-fact]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [act, fid] = btn.dataset.nfFact.split(':');
+          performFriendAction(act, fid);
+          renderNotificationsTab();
+          updateNotifBadge();
+        });
+      });
+      listEl.querySelectorAll('[data-nf-read]').forEach(el => {
+        el.addEventListener('click', () => {
+          const hit = (state.appNotifications || []).find(x => x.id === el.dataset.nfRead);
+          if (hit) hit.read = true;
+          saveState();
+          updateNotifBadge();
+          const tp = el.dataset.nfType;
+          const fid = el.dataset.nfFrom;
+          if (tp === 'system') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
+          else if (tp === 'friend' && fid) { if (typeof openMemberProfile === 'function') openMemberProfile(fid); }
+          else switchTab('home');
+        });
+      });
+    }
+
+    document.querySelectorAll('.nf-ftab').forEach(b => b.addEventListener('click', () => {
+      _nfActiveFilter = b.dataset.nfFilter || 'all';
+      renderNotificationsTab();
+    }));
+    document.getElementById('btnNotifMarkAllRead')?.addEventListener('click', () => {
+      (state.appNotifications || []).forEach(n => { if (n) n.read = true; });
+      saveState();
+      updateNotifBadge();
+      renderNotificationsTab();
+      showToast('อ่านการแจ้งเตือนทั้งหมดแล้วค่ะ ✓', 'success');
+    });
+    document.getElementById('btnNotifOpenSettings')?.addEventListener('click', () => switchTab('settings'));
+    updateNotifBadge();
+
     if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('yuko-android-lite');
+
+    // v2.76.0 Native-feel Pull-to-Refresh for Feed (#tab-home) and Profile (#tab-profile)
+    (function initPullToRefresh() {
+      const pill = document.getElementById('ptrPill');
+      const icon = document.getElementById('ptrIcon');
+      const text = document.getElementById('ptrText');
+      if (!pill || !icon || !text) return;
+      let startY = 0, startX = 0, pulling = false, activeTab = null, triggered = false;
+
+      function currentRefreshableTab() {
+        const home = document.getElementById('tab-home');
+        if (home && !home.classList.contains('hidden')) return 'home';
+        const prof = document.getElementById('tab-profile');
+        if (prof && !prof.classList.contains('hidden')) return 'profile';
+        return null;
+      }
+
+      function hasOpenOverlay() {
+        const ids = ['fbLeftDrawer', 'allMembersModal', 'qrFriendModal', 'storyViewerModal', 'memberProfileModal', 'createAlbumModal', 'profileAvatarMenuSheet', 'feedbackModal', 'shareAppModal', 'changelogModal'];
+        return ids.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      }
+
+      function hidePill() {
+        pill.style.opacity = '0';
+        pill.style.transform = 'translate(-50%, 0px)';
+      }
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) { pulling = false; return; }
+        if (hasOpenOverlay()) { pulling = false; return; }
+        const tab = currentRefreshableTab();
+        if (!tab) { pulling = false; return; }
+        if (e.target.closest('input, textarea, select, #pymkCarousel, #storiesNotesRow')) { pulling = false; return; }
+        activeTab = tab;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        pulling = true;
+        triggered = false;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!pulling || !e.touches.length) return;
+        const dy = e.touches[0].clientY - startY;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        if (dy <= 10 || dx > dy) {
+          if (dy <= 0) hidePill();
+          return;
+        }
+        const offset = Math.min(dy * 0.45, 58);
+        pill.style.opacity = String(Math.min(dy / 70, 1));
+        pill.style.transform = `translate(-50%, ${offset}px)`;
+        if (dy >= 76) {
+          triggered = true;
+          icon.textContent = '↻';
+          text.textContent = 'ปล่อยเพื่อรีเฟรช';
+        } else {
+          triggered = false;
+          icon.textContent = '↓';
+          text.textContent = 'ดึงลงเพื่อรีเฟรช';
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', () => {
+        if (!pulling) return;
+        pulling = false;
+        if (!triggered) { hidePill(); return; }
+        icon.textContent = '🔄';
+        text.textContent = activeTab === 'profile' ? 'กำลังรีเฟรชโปรไฟล์...' : 'กำลังรีเฟรชฟีด...';
+        try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+        setTimeout(() => {
+          try {
+            if (activeTab === 'home') {
+              if (typeof renderFeedPosts === 'function') renderFeedPosts();
+              if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+              if (typeof renderStoriesAndNotes === 'function') renderStoriesAndNotes();
+              if (typeof checkPendingFriendRequestAlerts === 'function') checkPendingFriendRequestAlerts();
+              showToast('รีเฟรชฟีดข่าวแล้วค่ะ ✓', 'success');
+            } else if (activeTab === 'profile') {
+              if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+              if (typeof renderProfileFacebookExtras === 'function') renderProfileFacebookExtras();
+              if (typeof renderAvatars === 'function') renderAvatars();
+              showToast('รีเฟรชหน้าโปรไฟล์แล้วค่ะ ✓', 'success');
+            }
+            if (typeof ensureLucideIcons === 'function') ensureLucideIcons(4);
+          } catch (e) {}
+          hidePill();
+        }, 380);
+      }, { passive: true });
+    })();
+
     ensureLucideIcons();
     window.addEventListener('DOMContentLoaded', () => { ensureLucideIcons(8); if (typeof renderAvatars === 'function') renderAvatars(); });
     window.addEventListener('load', () => { ensureLucideIcons(6); if (typeof renderAvatars === 'function') renderAvatars(); });
