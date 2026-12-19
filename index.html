@@ -349,7 +349,7 @@
       <div class="font-extrabold text-lg text-white tracking-tight truncate" id="mobilePersonaName">Yuko OS</div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnHeaderSuggestFeature" class="px-2.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="เสนอฟีเจอร์ใหม่ถึงทีมงาน">💡 เสนอฟีเจอร์</button>
-        <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="หลังบ้าน Admin / เข้าสู่ระบบ"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">Admin</span></button>
+        <button id="btnMobileAuth" class="px-2.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="หลังบ้าน Admin / เข้าสู่ระบบ"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="mobileRoleLabel">เข้าสู่ระบบ</span></button>
       </div>
       <!-- Hidden compatibility stubs so legacy listeners stay error-free -->
       <div class="hidden" aria-hidden="true">
@@ -485,6 +485,10 @@
                 <span>👥</span><span>คนที่คุณอาจรู้จัก</span>
               </h4>
               <button type="button" id="btnPymkSeeAll" class="text-[10px] text-sky-300 hover:underline font-semibold">ดูทั้งหมด</button>
+            </div>
+            <div class="relative">
+              <input id="pymkSearchInput" type="search" placeholder="🔍 ค้นหาเพื่อนด้วยชื่อ, @username หรืออีเมล..." class="w-full bg-[#18191a] border border-white/10 focus:border-[#0866FF] rounded-xl pl-3 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 outline-none transition" />
+              <button type="button" id="btnPymkSearchClear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-slate-200 flex items-center justify-center">✕</button>
             </div>
             <div id="pymkCarousel" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
           </div>
@@ -1109,7 +1113,7 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-sm text-white" id="currentUserDisplay">พี่แบงค์ (@bank)</span>
+                <span class="font-bold text-sm text-white" id="currentUserDisplay">ยังไม่ได้เข้าสู่ระบบ (Guest)</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold" id="currentUserRoleBadge">Admin / เจ้าของ</span>
               </div>
               <div class="text-[11px] text-slate-400 mt-0.5" id="currentUserPermSummary">สิทธิ์เต็มรูปแบบ: แชท • ความจำ • งาน • API • Google Drive • จัดการผู้ใช้</div>
@@ -2336,6 +2340,69 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
+  <!-- Modal: Share Yuko OS App (v2.43.0) -->
+  <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
+    <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#0866FF]/20 border border-[#0866FF]/40 flex items-center justify-center text-lg">📤</div>
+          <div>
+            <h3 class="text-sm font-bold text-white leading-tight">แชร์แอป Yuko OS</h3>
+            <p class="text-[11px] text-slate-400">ชวนเพื่อนเข้ามาเล่น สมัครใหม่ หรือเข้าสู่ระบบทันที</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseShareAppModal" class="w-8 h-8 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-200 flex items-center justify-center text-sm font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Link target tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-[#18191a] p-1 rounded-xl border border-white/5">
+          <button type="button" id="shareTabRegister" data-share-mode="register" class="share-mode-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-[#0866FF] text-white transition">✨ สมัครสมาชิก</button>
+          <button type="button" id="shareTabLogin" data-share-mode="login" class="share-mode-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/5 transition">🔑 เข้าสู่ระบบ</button>
+          <button type="button" id="shareTabHome" data-share-mode="home" class="share-mode-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/5 transition">🏠 หน้าหลัก</button>
+        </div>
+
+        <!-- Preview URL + Copy button -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-semibold text-slate-300">ลิงก์สำหรับแชร์</label>
+          <div class="flex items-center gap-2">
+            <input id="shareAppUrlInput" type="text" readonly class="flex-1 bg-[#18191a] border border-white/10 rounded-xl px-3 py-2.5 text-[11px] text-sky-200 outline-none select-all" value="https://bakatoonclub.github.io/Yuko-OS/index.html?mode=register" />
+            <button type="button" id="btnShareCopyUrl" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 text-xs font-bold transition whitespace-nowrap">📋 คัดลอก</button>
+          </div>
+        </div>
+
+        <!-- Editable invite message -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-semibold text-slate-300">ข้อความชวนเพื่อน (แก้ไขได้)</label>
+          <textarea id="shareAppMsgInput" rows="2" class="w-full bg-[#18191a] border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none focus:border-[#0866FF] resize-none"></textarea>
+        </div>
+
+        <!-- Primary native share button -->
+        <button type="button" id="btnShareNative" class="w-full py-3 rounded-xl bg-[#0866FF] hover:bg-[#0956d6] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition">
+          <span>📲 แชร์ผ่านแอปในเครื่อง (LINE / Messenger / อื่นๆ)</span>
+        </button>
+
+        <!-- Direct social share grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" id="btnShareLine" class="py-2.5 px-2 rounded-xl bg-[#06C755]/20 hover:bg-[#06C755]/35 border border-[#06C755]/45 text-[#7ef2a6] text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>LINE</span>
+          </button>
+          <button type="button" id="btnShareFacebook" class="py-2.5 px-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2]/35 border border-[#1877F2]/45 text-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Facebook</span>
+          </button>
+          <button type="button" id="btnShareX" class="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>X (Twitter)</span>
+          </button>
+          <button type="button" id="btnShareTelegram" class="py-2.5 px-2 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/35 border border-[#229ED9]/45 text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Telegram</span>
+          </button>
+        </div>
+
+        <p class="text-[10px] text-slate-400 text-center">เพื่อนที่ยังไม่มีบัญชีสามารถกดลิงก์สมัครได้ทันที หรือสลับไปแท็บ "เข้าสู่ระบบ" สำหรับคนที่มีบัญชีอยู่แล้วค่ะ</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Incoming Chat / Voice / Video Call Pop-Up -->
   <div id="incomingAlertModal" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[95] w-[92vw] max-w-sm">
     <div class="glass-accent rounded-3xl p-4 border border-emerald-400/50 shadow-2xl flex flex-col gap-3 animate-in">
@@ -2492,9 +2559,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.39.0';
+    const APP_VERSION = '2.43.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.43.0', date: '2026-12-19', items: ['อัปเกรดความปลอดภัยลิงก์แชร์: ถอด ?ref=<username> ออกจากลิงก์ที่แชร์สาธารณะ ไม่ให้ชื่อ/Username เจ้าของลิงก์หลุดออกไป', 'ล้างค่าเริ่มต้น DEFAULT_SETTINGS และข้อความ HTML เบื้องต้น (mobileRoleLabel, currentUserDisplay) เป็นกลาง เพื่อไม่ให้ข้อมูลส่วนตัวของผู้สร้างแสดงบนเครื่องคนอื่นที่เพิ่งเปิดลิงก์สมัครใหม่'] },
+      { v: '2.42.0', date: '2026-12-19', items: ['เพิ่มช่องค้นหาเพื่อนใน "คนที่คุณอาจรู้จัก" ค้นหาได้ทั้งชื่อแสดงผล, @username และอีเมล (พร้อมปุ่มล้างคำค้นหา)', 'สมาชิกที่สมัครหรือลงทะเบียนใหม่จะแสดงขึ้นใน "คนที่คุณอาจรู้จัก" ทันทีพร้อมป้าย "🆕 สมาชิกใหม่" และรีเฟรชอัตโนมัติหลังสมัคร', 'ล้างสถานะ state.loggedOut = false เมื่อสมัครสมาชิกใหม่เสร็จสมบูรณ์ ให้ล็อกอินเป็นบัญชีใหม่ของเพื่อนคนนั้นทันที'] },
+      { v: '2.41.0', date: '2026-12-19', items: ['แก้บั๊กสำคัญ: เมื่อเปิดลิงก์สมัครสมาชิกหรือเข้าสู่ระบบ (?mode=register / ?mode=login / ?signup=1) ระบบจะไม่เผลอล็อกอินเป็นชื่อเจ้าของลิงก์ (พี่แบงค์) อีกต่อไป', 'แก้ ensureAuthState() และ getCurrentUser() ไม่ให้ fallback ไปใช้ state.users[0] เมื่อยังไม่ได้ล็อกอินหรือเปิดลิงก์เชิญเพื่อน', 'ล้างช่องกรอกฟอร์มสมัคร/ล็อกอินให้ว่างพร้อมรับบัญชีใหม่ของเพื่อนทันที และรองรับโหมด Guest ปลอดภัยทุกหน้าจอ'] },
+      { v: '2.40.0', date: '2026-12-19', items: ['เพิ่มหน้าต่าง "แชร์ Yuko OS" (#shareAppModal) เลือกแชร์ลิงก์ได้ 3 แบบ: สมัครสมาชิกใหม่ (?mode=register), เข้าสู่ระบบ (?mode=login) หรือหน้าหลักแอป', 'เพิ่มปุ่มคัดลอกลิงก์ทันที + ปุ่มแชร์ตรงผ่าน LINE, Facebook, X (Twitter), Telegram และเมนูแชร์ของเครื่อง (Web Share API)', 'รองรับพารามิเตอร์ ?mode=login&ref=... เปิดหน้าเข้าสู่ระบบให้อัตโนมัติพร้อมข้อความต้อนรับจากเพื่อนที่ชวน'] },
       { v: '2.39.0', date: '2026-12-19', items: ['อัปเกรด "แชทผู้ช่วย" โหมด Offline ให้เรียนรู้หัวข้อที่ผู้ใช้ชอบและคุยบ่อยที่สุดอัตโนมัติ (state.chatTopicStats) พร้อมจดจำสิ่งที่ชอบ/ไม่ชอบเข้าสมองความจำทันที', 'ถามยูโกะแบบออฟไลน์ได้ว่า "คุยเรื่องอะไรบ่อยที่สุด", "สรุปสิ่งที่เธอจำได้", "ชอบเรื่องไหน" เพื่อดูสถิติหัวข้อจริงของตัวเอง', 'เพิ่มปุ่มลัด "🔑 ตั้งค่า Gemini API ฟรี" ในหน้าแชทผู้ช่วย (เปิดไปหน้ากรอกคีย์ในเครื่องอย่างปลอดภัย ไม่ฝังคีย์ลงไฟล์สาธารณะ)'] },
       { v: '2.38.0', date: '2026-12-19', items: ['ปรับแถบด้านบนมือถือให้คลีนสุดๆ เหลือเฉพาะชื่อแอป "Yuko OS" ปุ่ม "💡 เสนอฟีเจอร์" และปุ่ม "Admin" สำหรับผู้มีสิทธิ์เข้าหลังบ้าน', 'เพิ่ม Admin Usage Dashboard ในหน้าจัดการสมาชิก (แสดงสมาชิกทั้งหมด ออนไลน์ โพสต์ สตอรี่ ข้อเสนอฟีเจอร์ และรายงานโพสต์แบบสด) พร้อมกล่องรับข้อเสนอฟีเจอร์จากผู้ใช้ส่งถึง Admin & ทีมงานทันที'] },
       { v: '2.37.0', date: '2026-12-19', items: ['ปรับดีไซน์หน้าโปรไฟล์ตามแบบ Facebook iOS Dark Mode: รูปโปรไฟล์วงกลมกลางจอมีวงแหวน Story สีน้ำเงิน + ฟอง "เพิ่มสถานะ..." ด้านบน + ปุ่มกล้องบนรูปปกและรูปโปรไฟล์', 'จัดปุ่มหลักเป็น 2 ปุ่มคู่ (แก้ไขโปรไฟล์ สีฟ้า / ชวนเพื่อน สีเทาเข้ม) + แถบแท็บทรงแคปซูล + แถว "ภาพรวม" แสดงเมือง อาชีพ วันเกิด', 'เพิ่มการ์ด "ไฮไลท์" (Highlights) รวม Story/โพสต์เด่น พร้อมปุ่มสร้างไฮไลท์และดูย้อนหลังได้ทันที'] },
@@ -2666,10 +2737,10 @@
 
     const DEFAULT_SETTINGS = {
       personaName: 'Yuko OS',
-      userCall: 'พี่แบงค์',
-      userName: 'แบงค์',
-      userAge: '30',
-      userLikes: 'ชาอู่หลงร้อน, อนิเมะพากย์ไทย, ทำเพลงคัฟเวอร์, ห้องเกมเมอร์ไฟ RGB สีฟ้า, ขี่ Honda ADV 160',
+      userCall: 'คุณ',
+      userName: '',
+      userAge: '',
+      userLikes: '',
       playfulness: 75,
       concise: 90,
       autoLearn: true,
@@ -2997,7 +3068,7 @@
     function updateMemoryOwnerBadge() {
       const b = document.getElementById('memoryOwnerBadge');
       const u = (state.users || []).find(x => x.id === state.currentUserId);
-      if (b && u) b.textContent = `พื้นที่ส่วนตัวของ @${u.username}`;
+      if (b) b.textContent = u ? `พื้นที่ส่วนตัวของ @${u.username}` : 'ยังไม่ได้เข้าสู่ระบบ (สมัครหรือ Login เพื่อแยกพื้นที่ส่วนตัว)';
     }
 
     let lastAutoSyncTime = null;
@@ -5126,8 +5197,24 @@ ${memLines}
         nakanoUser.pwHash = NAKANO_HASH;
         nakanoUser.perms = defaultPermsForRole('admin');
       }
-      if (!state.currentUserId || !state.users.some(u => u.id === state.currentUserId)) {
-        state.currentUserId = state.users[0].id;
+      // v2.43.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      let __urlForcesGuestAuth = false;
+      try {
+        const __sp = new URLSearchParams(window.location.search);
+        const __m = (__sp.get('mode') || '').trim().toLowerCase();
+        __urlForcesGuestAuth = (__m === 'register' || __m === 'login' || __sp.get('signup') === '1' || Boolean(__sp.get('invite') || __sp.get('verify')));
+      } catch (e) {}
+      if (__urlForcesGuestAuth) {
+        state.currentUserId = null;
+        state.loggedOut = true;
+      } else if (state.loggedOut) {
+        state.currentUserId = null;
+      } else if (state.currentUserId && !state.users.some(u => u.id === state.currentUserId)) {
+        state.currentUserId = null;
+        state.loggedOut = true;
+      } else if (!state.currentUserId) {
+        // Brand-new browser / no active session: start in Guest state so friend signs up or logs in as themselves
+        state.loggedOut = true;
       }
       if (!Array.isArray(state.auditLog)) {
         state.auditLog = [{ ts: Date.now(), msg: 'เริ่มต้นระบบ Yuko OS Multi-User & Google Drive Sync' }];
@@ -5152,7 +5239,8 @@ ${memLines}
     }
     syncVersionBadges();
     ensureAuthState();
-      return state.users.find(u => u.id === state.currentUserId) || state.users[0];
+      if (state.loggedOut || !state.currentUserId) return null;
+      return state.users.find(u => u.id === state.currentUserId) || null;
     }
 
     function hasPerm(permKey) {
@@ -5162,7 +5250,7 @@ ${memLines}
 
     function requirePerm(permKey, label) {
       if (hasPerm(permKey)) return true;
-      showToast(`บัญชี "${getCurrentUser().displayName}" ไม่มีสิทธิ์${label}ค่ะ`, 'warn');
+      showToast(`บัญชี "${(getCurrentUser()?.displayName) || 'ผู้เยี่ยมชม'}" ไม่มีสิทธิ์${label}ค่ะ — กรุณาเข้าสู่ระบบก่อน`, 'warn');
       return false;
     }
 
@@ -5177,9 +5265,9 @@ ${memLines}
       const cur = getCurrentUser();
       document.getElementById('badgeUserCount').textContent = state.users.length;
       document.getElementById('totalUsersCount').textContent = state.users.length;
-      document.getElementById('mobileRoleLabel').textContent = cur.role === 'admin' ? 'Admin' : cur.role === 'guest' ? 'Guest' : 'Member';
-      document.getElementById('currentUserDisplay').textContent = `${cur.displayName} (@${cur.username})`;
-      document.getElementById('currentUserRoleBadge').textContent = ROLE_LABELS[cur.role] || cur.role;
+      document.getElementById('mobileRoleLabel').textContent = !cur ? 'เข้าสู่ระบบ' : (cur.role === 'admin' ? 'Admin' : cur.role === 'guest' ? 'Guest' : 'Member');
+      document.getElementById('currentUserDisplay').textContent = cur ? `${cur.displayName} (@${cur.username})` : 'ยังไม่ได้เข้าสู่ระบบ (Guest)';
+      document.getElementById('currentUserRoleBadge').textContent = cur ? (ROLE_LABELS[cur.role] || cur.role) : 'ผู้เยี่ยมชม';
       const activePermNames = PERM_LABELS.filter(([k]) => cur.perms?.[k]).map(([, lbl]) => lbl).join(' • ');
       document.getElementById('currentUserPermSummary').textContent = `สิทธิ์ที่มี: ${activePermNames || 'ไม่มีสิทธิ์แก้ไข'}`;
 
@@ -5782,10 +5870,14 @@ ${jsonBody}
         perms: defaultPermsForRole(matchedInv ? matchedInv.role : role)
       };
       state.users.push(newUser);
+      state.loggedOut = false;
       switchActiveWorkspace(newUser.id);
       addAudit(`สมัครสมาชิกใหม่ (สร้างพื้นที่ความจำส่วนตัว): ${displayName} (@${username})`);
       saveState();
       renderUsersTab();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
+      if (typeof scheduleAutoDriveSync === 'function') scheduleAutoDriveSync();
       document.getElementById('registerForm').reset();
       document.getElementById('authModal').classList.add('hidden');
       showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${displayName}!`, 'success');
@@ -7906,22 +7998,123 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
+    // v2.43.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    let currentShareMode = 'register';
+    const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
+
+    function buildShareAppPayload(mode) {
+      const m = mode || currentShareMode || 'register';
+      // Security (v2.43.0): clean public URLs with no sender username/ref leaked
+      const params = [];
+      if (m === 'register') params.push('mode=register');
+      else if (m === 'login') params.push('mode=login');
+      const url = params.length ? `${BASE_PUBLIC_APP_URL}?${params.join('&')}` : BASE_PUBLIC_APP_URL;
+
+      let text = '';
+      if (m === 'login') {
+        text = `ลิงก์เข้าสู่ระบบ Yuko OS สำหรับเพื่อนที่มีบัญชีอยู่แล้วค่ะ (รองรับ Google & Passkey)`;
+      } else if (m === 'home') {
+        text = `มาลองเล่น Yuko OS ด้วยกันค่ะ! ผู้ช่วย AI ส่วนตัว + ฟีดสังคมและแชทในแอปเดียว`;
+      } else {
+        text = `มาลองเล่น Yuko OS กันค่ะ! กดลิงก์นี้เพื่อสมัครสมาชิกหรือเข้าสู่ระบบได้ทันที (รองรับ Google & Passkey)`;
+      }
+      return { url, text };
+    }
+
+    function updateShareModalUI(mode) {
+      currentShareMode = mode || 'register';
+      document.querySelectorAll('.share-mode-btn').forEach(btn => {
+        const active = btn.getAttribute('data-share-mode') === currentShareMode;
+        btn.className = active
+          ? 'share-mode-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-[#0866FF] text-white transition'
+          : 'share-mode-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/5 transition';
+      });
+      const { url, text } = buildShareAppPayload(currentShareMode);
+      const urlEl = document.getElementById('shareAppUrlInput');
+      const msgEl = document.getElementById('shareAppMsgInput');
+      if (urlEl) urlEl.value = url;
+      if (msgEl) msgEl.value = text;
+    }
+
+    function openShareAppModal(mode) {
+      updateShareModalUI(mode || 'register');
+      const modal = document.getElementById('shareAppModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeShareAppModal() {
+      const modal = document.getElementById('shareAppModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     async function shareAppInviteLink() {
-      const cu = (state.users || []).find(x => x.id === state.currentUserId);
-      const refParam = (cu && cu.username) ? `&ref=${encodeURIComponent(cu.username)}` : '';
-      const url = `https://bakatoonclub.github.io/Yuko-OS/index.html?mode=register${refParam}`;
-      const text = `มาลองใช้ Yuko OS กันค่ะ! กดลิงก์นี้เพื่อสมัครหรือเข้าสู่ระบบได้ทันที (รองรับ Google & Passkey):
-${url}`;
+      openShareAppModal('register');
+    }
+
+    document.getElementById('btnCloseShareAppModal')?.addEventListener('click', closeShareAppModal);
+    document.getElementById('shareAppModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'shareAppModal') closeShareAppModal();
+    });
+    document.querySelectorAll('.share-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => updateShareModalUI(btn.getAttribute('data-share-mode')));
+    });
+
+    document.getElementById('btnShareCopyUrl')?.addEventListener('click', () => {
+      const urlEl = document.getElementById('shareAppUrlInput');
+      const copyBtn = document.getElementById('btnShareCopyUrl');
+      const url = (urlEl && urlEl.value) ? urlEl.value : buildShareAppPayload(currentShareMode).url;
+      copyText(url, 'คัดลอกลิงก์แชร์แอปแล้วค่ะ! ส่งให้เพื่อนเปิดเล่นได้เลย');
+      if (copyBtn) {
+        const oldTxt = copyBtn.textContent;
+        copyBtn.textContent = '✅ คัดลอกแล้ว!';
+        setTimeout(() => { copyBtn.textContent = oldTxt; }, 1800);
+      }
+    });
+
+    document.getElementById('btnShareNative')?.addEventListener('click', async () => {
+      const url = document.getElementById('shareAppUrlInput')?.value || buildShareAppPayload(currentShareMode).url;
+      const msg = document.getElementById('shareAppMsgInput')?.value || buildShareAppPayload(currentShareMode).text;
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'ชวนใช้ Yuko OS', text, url });
+          await navigator.share({ title: 'Yuko OS — ผู้ช่วย AI & ชุมชน', text: `${msg}
+${url}`, url });
           return;
-        } catch (e) {}
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
       }
-      copyText(url, 'คัดลอกลิงก์ชวนเพื่อนแล้วค่ะ! ส่งให้เพื่อนกดสมัคร/เข้าสู่ระบบได้เลย');
-    }
-    document.getElementById('btnPfInviteFriend')?.addEventListener('click', shareAppInviteLink);
-    document.getElementById('btnShareAppFeed')?.addEventListener('click', shareAppInviteLink);
+      copyText(`${msg}
+${url}`, 'เครื่องนี้ไม่รองรับเมนูแชร์โดยตรง คัดลอกข้อความและลิงก์ให้แล้วค่ะ');
+    });
+
+    document.getElementById('btnShareLine')?.addEventListener('click', () => {
+      const url = document.getElementById('shareAppUrlInput')?.value || buildShareAppPayload(currentShareMode).url;
+      const shareUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('btnShareFacebook')?.addEventListener('click', () => {
+      const url = document.getElementById('shareAppUrlInput')?.value || buildShareAppPayload(currentShareMode).url;
+      const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('btnShareX')?.addEventListener('click', () => {
+      const url = document.getElementById('shareAppUrlInput')?.value || buildShareAppPayload(currentShareMode).url;
+      const msg = document.getElementById('shareAppMsgInput')?.value || buildShareAppPayload(currentShareMode).text;
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}&url=${encodeURIComponent(url)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('btnShareTelegram')?.addEventListener('click', () => {
+      const url = document.getElementById('shareAppUrlInput')?.value || buildShareAppPayload(currentShareMode).url;
+      const msg = document.getElementById('shareAppMsgInput')?.value || buildShareAppPayload(currentShareMode).text;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(msg)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => openShareAppModal('register'));
+    document.getElementById('btnShareAppFeed')?.addEventListener('click', () => openShareAppModal('register'));
     document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
@@ -7937,12 +8130,38 @@ ${url}`;
         const sp = new URLSearchParams(window.location.search);
         const ref = (sp.get('ref') || '').trim();
         const mode = (sp.get('mode') || '').trim().toLowerCase();
-        if (ref && (mode === 'register' || sp.get('signup') === '1')) {
+        if (mode === 'login') {
+          state.currentUserId = null;
+          state.loggedOut = true;
+          try { if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge(); } catch (e) {}
+          try { if (typeof renderUsersTab === 'function') renderUsersTab(); } catch (e) {}
           setTimeout(() => {
             if (typeof openAuthModal === 'function') {
+              openAuthModal();
+              document.getElementById('authTabLogin')?.click();
+              const lu = document.getElementById('loginUser');
+              const lp = document.getElementById('loginPass');
+              if (lu) lu.value = '';
+              if (lp) lp.value = '';
+              if (ref && typeof showAuthFeedback === 'function') {
+                showAuthFeedback(`ยินดีต้อนรับกลับค่ะ! เพื่อนของคุณ (@${ref}) ส่งลิงก์เข้าสู่ระบบ Yuko OS มาให้ — ล็อกอินได้เลยค่ะ`, 'ok');
+              }
+            }
+          }, 400);
+        } else if (mode === 'register' || sp.get('signup') === '1') {
+          state.currentUserId = null;
+          state.loggedOut = true;
+          try { if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge(); } catch (e) {}
+          try { if (typeof renderUsersTab === 'function') renderUsersTab(); } catch (e) {}
+          setTimeout(() => {
+            if (typeof openAuthModal === 'function') {
+              openAuthModal();
               document.getElementById('authTabRegister')?.click();
+              if (!sp.get('name')) { const el = document.getElementById('regDisplayName'); if (el) el.value = ''; }
+              const ru = document.getElementById('regUsername'); if (ru) ru.value = '';
+              if (!sp.get('invite') && !sp.get('verify')) { const reEl = document.getElementById('regEmail'); if (reEl) reEl.value = ''; }
               if (typeof showAuthFeedback === 'function') {
-                showAuthFeedback(`ยินดีต้อนรับ! เพื่อนของคุณ (@${ref}) ชวนคุณเข้ามาใช้งาน Yuko OS — สมัครหรือกดเข้าสู่ระบบด้วย Google / Passkey ได้เลยค่ะ`, 'ok');
+                showAuthFeedback(`ยินดีต้อนรับ! สร้างบัญชีใหม่ของคุณได้เลยค่ะ (ได้รับคำเชิญจากเพื่อน) — หรือกดเข้าสู่ระบบด้วย Google / Passkey ของคุณเอง`, 'ok');
               }
             }
           }, 400);
@@ -8459,26 +8678,48 @@ ${viewUrl}`,
       const box = document.getElementById('pymkCarousel');
       if (!box) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
-      const others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      const qRaw = (document.getElementById('pymkSearchInput')?.value || '').trim().toLowerCase();
+      const qClean = qRaw.replace(/^@/, '');
+      const clearBtn = document.getElementById('btnPymkSearchClear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !qRaw);
+
+      let others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      if (qClean) {
+        others = others.filter(u => {
+          const dn = String(u.displayName || '').toLowerCase();
+          const un = String(u.username || '').toLowerCase();
+          const em = String(u.email || '').toLowerCase();
+          return dn.includes(qClean) || un.includes(qClean) || em.includes(qClean);
+        });
+      }
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
       if (!others.length) {
-        box.innerHTML = `<div class="text-xs text-slate-400 py-2 px-1">ยังไม่มีสมาชิกคนอื่น — กด "+ ชวนเพื่อน" ในหน้าโปรไฟล์เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>`;
+        box.innerHTML = qClean
+          ? `<div class="text-xs text-slate-400 py-3 px-2">ไม่พบสมาชิกที่ตรงกับ "${escapeHtml(qRaw)}" — ลองค้นหาด้วยชื่อ @username หรืออีเมลอื่นดูนะคะ</div>`
+          : `<div class="text-xs text-slate-400 py-2 px-1">ยังไม่มีสมาชิกคนอื่น — กด "📤 ชวนเพื่อน" เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>`;
         return;
       }
       const myLikesTokens = String((state.settings && state.settings.userLikes) || '').toLowerCase().split(/[\s,]+/).filter(x => x.length >= 2);
+      const nowTs = Date.now();
       const rankedOthers = others.map(u => {
         const theirFriends = Array.isArray(u.friends) ? u.friends : [];
         const mutualCount = cu ? myFriends.filter(fid => theirFriends.includes(fid)).length : 0;
         const uLikesStr = String(u.likes || u.bio || '').toLowerCase();
         const sharedLikes = myLikesTokens.filter(t => t && uLikesStr.includes(t)).length;
         const aff = (state.feedAffinities && state.feedAffinities[u.id]) ? (state.feedAffinities[u.id].score || 0) : 0;
-        return { u, mutualCount, sharedLikes, aff, score: mutualCount * 25 + sharedLikes * 30 + aff };
+        const isNewMember = u.createdAt && (nowTs - u.createdAt < 7 * 86400000);
+        const recencyBonus = isNewMember ? 40 : 0;
+        const emailMatched = Boolean(qClean && qClean.includes('@') && String(u.email || '').toLowerCase().includes(qClean));
+        return { u, mutualCount, sharedLikes, aff, isNewMember, emailMatched, score: mutualCount * 25 + sharedLikes * 30 + aff + recencyBonus };
       }).sort((a, b) => b.score - a.score);
 
-      box.innerHTML = rankedOthers.map(({ u, mutualCount, sharedLikes, aff }) => {
+      box.innerHTML = rankedOthers.map(({ u, mutualCount, sharedLikes, aff, isNewMember, emailMatched }) => {
         const fst = cu ? getFriendStatus(cu, u.id) : 'none';
         const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
-        const reasonTxt = aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : '@' + escapeHtml(u.username)));
+        const canShowEmail = u.email && (emailMatched || (u.profilePrivacy && u.profilePrivacy.email === 'public'));
+        const reasonTxt = emailMatched
+          ? escapeHtml(u.email)
+          : (isNewMember ? '🆕 สมาชิกใหม่' : (aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : (canShowEmail ? escapeHtml(u.email) : '@' + escapeHtml(u.username))))));
         let btnHtml = `<button type="button" data-pymk-act="add:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
         if (fst === 'friends') btnHtml = `<button type="button" data-pymk-dm="${u.id}" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">แชท</button>`;
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
@@ -8513,6 +8754,14 @@ ${viewUrl}`,
       });
     }
 
+    document.getElementById('pymkSearchInput')?.addEventListener('input', () => {
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+    });
+    document.getElementById('btnPymkSearchClear')?.addEventListener('click', () => {
+      const inp = document.getElementById('pymkSearchInput');
+      if (inp) { inp.value = ''; inp.focus(); }
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+    });
     document.getElementById('btnPymkSeeAll')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('profile');
       if (typeof switchPfSubtab === 'function') switchPfSubtab('friends');
@@ -9597,7 +9846,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.39.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.43.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
@@ -9612,7 +9861,18 @@ ${viewUrl}`,
         // Init
     ensureAuthState();
     ensureUserSpaces();
-    restoreUserVault(state.currentUserId);
+    if (state.currentUserId) {
+      restoreUserVault(state.currentUserId);
+    } else if (typeof openAuthModal === 'function') {
+      const __spInit = new URLSearchParams(window.location.search);
+      const __mInit = (__spInit.get('mode') || '').trim().toLowerCase();
+      setTimeout(() => {
+        openAuthModal();
+        if (__mInit === 'register' || __spInit.get('signup') === '1' || __spInit.get('invite') || __spInit.get('verify')) {
+          document.getElementById('authTabRegister')?.click();
+        }
+      }, 250);
+    }
     updateMemoryOwnerBadge();
     updateApiLockBadge();
     renderHomeHub();
