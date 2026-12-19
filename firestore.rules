@@ -1,0 +1,22 @@
+rules_version = '2';
+// Yuko OS Firestore Security Rules — ขยายทีละเวอร์ชันตาม docs/PLAN_BACKEND.md
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // โปรไฟล์สาธารณะ: สมาชิกที่ล็อกอินอ่านได้ / เขียนได้เฉพาะเจ้าของ
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid);
+    }
+    // ข้อมูลส่วนตัว (ความจำ งาน แชทกับยูโกะ settings): เจ้าของเท่านั้น
+    match /users/{uid}/private/{doc=**} {
+      allow read, write: if isOwner(uid);
+    }
+    // ทุกอย่างที่ไม่ได้ระบุ = ปฏิเสธ
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

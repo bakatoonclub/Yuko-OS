@@ -14,7 +14,7 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self';" />
   <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script id="lucideCdnScript" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -1864,6 +1864,7 @@
             </h3>
             <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.28.1</span>
           </div>
+          <p id="cloudStatusLabel" class="text-[11px] text-slate-400 -mt-1 mb-2">☁️ Cloud: ยังไม่ได้ตั้งค่า (ใช้งานในเครื่อง)</p>
           <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>เปิดไฟล์/ลิงก์ของ <strong>Yuko OS</strong> ด้วย <strong>Safari</strong> บน iPhone</li>
             <li>แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างจอ → เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
@@ -3054,9 +3055,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.83.0';
+    const APP_VERSION = '2.84.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.84.0', date: '2026-12-19', items: ['วางฐานระบบ Cloud (Firebase) สำหรับใช้งานร่วมกับเพื่อนข้ามเครื่อง: โหลดเฉพาะเมื่อตั้งค่าแล้ว ถ้ายังไม่ตั้งค่าหรือเน็ตล่ม แอปทำงานในเครื่องเหมือนเดิม', 'เพิ่มสถานะ "☁️ Cloud" ในหน้าตั้งค่า และอนุญาตโดเมน Firebase ใน Content-Security-Policy'] },
       { v: '2.83.0', date: '2026-12-19', items: ['แก้ฟีดข่าวพังทั้งหน้าเมื่อล็อกอิน (เรียก getFriendshipStatus ที่ไม่มีอยู่จริง) — โพสต์รูป/อัลบั้ม/แชร์ไลฟ์กลับมาแสดงในฟีดแล้ว', 'แก้ชื่อ "พี่แบงค์" โผล่ในเครื่องคนอื่น: ซ่อนบัญชีเจ้าของที่ระบบสร้างไว้ล่วงหน้า (ยังไม่เคยล็อกอินจริง) จาก "คนที่คุณอาจรู้จัก"/รายชื่อ และสแกน QR จะอัปเดตชื่อ/รูปล่าสุดของเจ้าของ QR เสมอ', 'แก้ล็อกอินด้วย Google บนเครื่องที่ค้างบัญชีคนอื่น ถูกผูกเข้าบัญชีนั้น (กลายเป็นพี่แบงค์) → ตอนนี้ผูกเฉพาะเมื่อกด "เชื่อม Google" ในตั้งค่า หรืออีเมลตรงกัน', 'ผู้เยี่ยมชมที่ยังไม่ล็อกอินไม่เห็นความจำส่วนตัวของเจ้าของระบบแล้ว', 'แท็บ "เกี่ยวกับ" ในโปรไฟล์เรียก renderRelationshipUi() ถูกต้อง (เดิมผูกกับ #pfSubtabAbout ที่ไม่มีอยู่)'] },
       { v: '2.82.0', date: '2026-12-19', items: ['แก้สแกน QR Code เพิ่มเพื่อน: สแกนในแอปได้ทุกเครื่องรวม iPhone (ใช้ jsQR สำรองเมื่อไม่มี BarcodeDetector), สแกนแล้วเป็นเพื่อนกันทันที พร้อมแจ้งเตือน และถ้ายังไม่ล็อกอินจะจำคำขอไว้แล้วเพิ่มเพื่อนให้อัตโนมัติหลังเข้าสู่ระบบ', 'แก้ระบบแจ้งเตือน: อัปเดตป้ายตัวเลขกระดิ่ง/ป๊อปอัปคำขอเพื่อนทันทีหลังล็อกอินหรือสลับบัญชี และตรวจซ้ำทุก 8 วินาที แก้ปุ่มยืนยันในป๊อปอัปแจ้งเตือนที่อ้าง ID ผิด', 'ฟีดข่าวเสถียรขึ้น: โหลดโพสต์ทีละ 12 แล้วโหลดเพิ่มอัตโนมัติเมื่อเลื่อนถึงท้าย, วาดฟีดแบบรวมครั้งเดียวไม่กระโดดตำแหน่งเลื่อน, ไม่ล่มทั้งหน้าเมื่อโพสต์ใดโพสต์หนึ่งเสีย, ย่อรูปโพสต์เก่าอัตโนมัติเมื่อพื้นที่เก็บข้อมูลเต็ม', 'กดรูปโปรไฟล์ที่มี Story ลงอยู่จะเปิด Story เต็มจอทันที (ทั้งโปรไฟล์ตัวเองและโปรไฟล์เพื่อน) และปรับ Story Viewer ให้รูปเต็มหน้าจอ', 'การ์ดคนที่คุณอาจรู้จักในฟีดเลื่อนดูสมาชิกได้ทั้งหมด (สูงสุด 30 คน) และแทรกห่างขึ้น: หลังโพสต์ที่ 5 แล้วทุก 12 โพสต์', 'แก้ปุ่ม ความทรงจำ ในเมนูตั้งค่าที่เรียกแท็บผิดชื่อ และแก้กดรูปโปรไฟล์แล้วเปิดคลังรูปซ้อนกับเมนู'] },
       { v: '2.81.0', date: '2026-12-19', items: ['เพิ่มช่องแก้ไข @Username ในหน้าต่างแก้ไขโปรไฟล์ (#profileModal) ให้ทุกยูสเซอร์เปลี่ยนเองได้เพื่อใช้ค้นหาเพื่อน พร้อมตรวจเช็กชื่อซ้ำแบบเรียลไทม์ ห้ามตั้งซ้ำกับคนอื่น และป้องกันชื่อสงวนของเจ้าของระบบ', 'อัปเดต @username บนโพสต์เดิมของตัวเอง ทะเบียนสมาชิก การ์ดแนะนำเพื่อน และฟีดข่าวให้อัตโนมัติทันทีหลังบันทึก'] },
@@ -12982,6 +12984,86 @@ ${viewUrl}`,
       } catch (e) {}
     })();
 
+
+    // v2.84.0 YukoCloud — ฐาน Firebase (ปิดอยู่จนกว่าจะใส่ FIREBASE_CONFIG) — แผน: docs/PLAN_BACKEND.md
+    // ถ้าไม่มี config หรือโหลดไม่สำเร็จ แอปทำงานแบบเดิม (localStorage) 100%
+    var FIREBASE_CONFIG = null; // ใส่ค่า firebaseConfig จาก Firebase Console (เป็นค่าสาธารณะ ไม่ใช่รหัสลับ)
+    var FIREBASE_SDK_VER = '11.10.0';
+    window.YukoCloud = (function () {
+      const C = { enabled: false, ready: false, status: 'off', error: '', app: null, auth: null, db: null, user: null, _p: null };
+      const LABELS = {
+        off: '☁️ Cloud: ยังไม่ได้ตั้งค่า (ใช้งานในเครื่อง)',
+        loading: '☁️ Cloud: กำลังเชื่อมต่อ...',
+        ready: '☁️ Cloud: เชื่อมต่อแล้ว',
+        error: '☁️ Cloud: เชื่อมต่อไม่สำเร็จ — ใช้งานในเครื่องไปก่อน'
+      };
+      function getConfig() {
+        try {
+          const o = JSON.parse(localStorage.getItem('yuko_firebase_config_override_v1') || 'null');
+          if (o && o.projectId && o.apiKey) return o;
+        } catch (e) {}
+        return (FIREBASE_CONFIG && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.apiKey) ? FIREBASE_CONFIG : null;
+      }
+      function setStatus(st, err) {
+        C.status = st;
+        C.error = err || '';
+        const el = document.getElementById('cloudStatusLabel');
+        if (el) el.textContent = LABELS[st] || '';
+        try { window.dispatchEvent(new CustomEvent('yukocloud:status', { detail: { status: st, error: C.error } })); } catch (e) {}
+      }
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[data-yc="${src}"]`)) return resolve();
+          const sc = document.createElement('script');
+          sc.src = src;
+          sc.async = true;
+          sc.dataset.yc = src;
+          sc.onload = () => resolve();
+          sc.onerror = () => reject(new Error('โหลด Firebase SDK ไม่สำเร็จ'));
+          document.head.appendChild(sc);
+        });
+      }
+      function init() {
+        if (C._p) return C._p;
+        const cfg = getConfig();
+        if (!cfg) { setStatus('off'); return Promise.resolve(null); }
+        C.enabled = true;
+        C._p = (async () => {
+          try {
+            setStatus('loading');
+            const base = `https://cdn.jsdelivr.net/npm/firebase@${FIREBASE_SDK_VER}/`;
+            await loadScript(base + 'firebase-app-compat.js');
+            await Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-firestore-compat.js')]);
+            const fb = window.firebase;
+            C.app = fb.apps.length ? fb.app() : fb.initializeApp(cfg);
+            C.auth = fb.auth();
+            C.db = fb.firestore();
+            const emuHost = localStorage.getItem('yuko_firebase_emulator_v1'); // ใช้เฉพาะตอนทดสอบ (tools/cloud_test.js)
+            if (emuHost) {
+              C.auth.useEmulator(`http://${emuHost}:9099`, { disableWarnings: true });
+              C.db.useEmulator(emuHost, 8080);
+            }
+            C.auth.onAuthStateChanged(u => {
+              C.user = u || null;
+              try { window.dispatchEvent(new CustomEvent('yukocloud:auth', { detail: { user: C.user } })); } catch (e) {}
+            });
+            C.ready = true;
+            setStatus('ready');
+            return C;
+          } catch (e) {
+            setStatus('error', (e && e.message) || String(e));
+            C._p = null;
+            return null;
+          }
+        })();
+        return C._p;
+      }
+      C.init = init;
+      C.getConfig = getConfig;
+      C.label = () => LABELS[C.status] || '';
+      return C;
+    })();
+    setTimeout(() => { try { window.YukoCloud.init(); } catch (e) {} }, 1200);
 
     // v2.69.0 Auto-learn Bug/Feature Resolution & Persistent Update Log
     const UPDATE_LOG_KEY = 'yuko_update_log_v1';

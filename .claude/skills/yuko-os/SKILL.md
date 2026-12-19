@@ -41,7 +41,10 @@ sed -n 1200,1260p index.html     # อ่านเฉพาะช่วง
 ```bash
 python3 tools/lint.py index.html     # DUPLICATE_IDS {} / BAD_TABS [] / MISSING_IDS(new) [] / UNDEFINED_CALLS [] / NODE_CHECK OK
 node tools/smoke_test.js             # จำลอง 2 เครื่อง: สมัคร, QR เพื่อน, โพสต์รูป, Story, อัลบั้ม, ไลฟ์, Google link
+# Cloud (Firebase Emulator — ไม่แตะข้อมูลจริง) ดูวิธีเตรียมที่หัวไฟล์ tools/cloud_test.js
+FIREBASE_SDK_DIR=/tmp/yfb/node_modules/firebase /tmp/yfb/node_modules/.bin/firebase emulators:exec --project demo-yuko "node tools/cloud_test.js"
 ```
+Cloud: โค้ดอยู่ใน `window.YukoCloud` (grep `v2.84.0 YukoCloud`), กฎความปลอดภัยใน `firestore.rules` — ทุกคอลเลกชันใหม่ต้องเพิ่มกฎ + เคสใน cloud_test.js
 เพิ่มฟีเจอร์ใหม่ → เพิ่มเคสใน `tools/smoke_test.js` ด้วย
 
 ## 5. ส่งมอบ
