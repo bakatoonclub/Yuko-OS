@@ -31,13 +31,29 @@
     * { box-sizing: border-box; }
     html.yuko-light-mode body { background: #f0f2f5 !important; color: #1c1e21 !important; }
     html.yuko-light-mode .glass, html.yuko-light-mode #fbLeftDrawerPanel { background: #ffffff !important; color: #1c1e21 !important; border-color: rgba(0,0,0,0.1) !important; }
-    /* v2.74.0 Android Lite GPU optimization (smooth scrolling on Helio G88 / realme UI 6.0) */
+    /* v2.79.0 Android Lite & Low-Spec GPU/Scroll optimization (realme C55 RMX3710 / Helio G88 / budget Android) */
+    html.yuko-android-lite,
+    html.yuko-android-lite body {
+      background: #090d16 !important;
+      background-image: none !important;
+    }
     html.yuko-android-lite .backdrop-blur-xl,
     html.yuko-android-lite .backdrop-blur-md,
-    html.yuko-android-lite .backdrop-blur-sm { -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
-    html.yuko-android-lite #feedPostsList > div { content-visibility: auto; contain-intrinsic-size: 360px; }
-    html.yuko-android-lite body { overscroll-behavior-y: contain; }
+    html.yuko-android-lite .backdrop-blur-sm,
+    html.yuko-android-lite .glass,
+    html.yuko-android-lite .fb-floating-nav {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    html.yuko-android-lite .glass { background: rgba(16, 23, 38, 0.96) !important; }
+    html.yuko-android-lite .fb-floating-nav { background: rgba(24, 25, 28, 0.96) !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important; }
+    html.yuko-android-lite #mobileHeader { background: rgba(24, 25, 26, 0.98) !important; }
+    html.yuko-android-lite #feedPostsList > div { contain: layout style; }
     html.yuko-android-lite .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 14px) !important; }
+    html.yuko-low-spec .glass-accent { box-shadow: none !important; }
+    html.yuko-low-spec .glow-ring { box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important; }
+    html.yuko-low-spec .animate-in { animation: none !important; }
+    html.yuko-low-spec * { transition-duration: 0.08s !important; }
     html, body {
       margin: 0;
       padding: 0;
@@ -58,7 +74,6 @@
       text-size-adjust: 100%;
       overflow-x: clip;
     }
-    body { overflow-x: clip; }
     .safe-top {
       padding-top: max(0.55rem, env(safe-area-inset-top));
       padding-left: max(0.75rem, env(safe-area-inset-left));
@@ -112,14 +127,27 @@
       .no-scrollbar::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
       .no-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.28) transparent; }
     }
-    /* Mobile clean vertical scrolling for all tabs */
+    /* Mobile single-root vertical scrolling (v2.79.0 fix for Android / realme C55 scroll lock) */
     @media (max-width: 1023px) {
-      body {
+      html {
         overflow-y: auto;
+        overflow-x: clip;
+        height: auto !important;
         -webkit-overflow-scrolling: touch;
       }
+      body {
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 100dvh;
+        touch-action: pan-y pinch-zoom;
+      }
+      main {
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 0;
+      }
       .tab-panel:not(#tab-chat) {
-        touch-action: pan-y;
+        touch-action: pan-y pinch-zoom;
       }
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -240,7 +268,7 @@
     }
   </style>
 </head>
-<body class="overflow-x-hidden">
+<body>
   <!-- Auto Update Notification Banner -->
   <div id="updateBanner" style="bottom: calc(74px + env(safe-area-inset-bottom));" class="hidden fixed inset-x-3 z-50 max-w-md mx-auto glass-accent rounded-2xl px-3.5 py-2.5 border border-emerald-400/50 shadow-2xl flex items-center justify-between gap-2 animate-in">
     <div class="min-w-0 text-xs">
@@ -3018,9 +3046,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.78.0';
+    const APP_VERSION = '2.79.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.79.0', date: '2026-12-19', items: ['แก้บั๊กเลื่อนหน้าจอ (Scrolling) ไม่ได้บน realme C55 (RMX3710) และ Android: ยกเลิก overflow-x-hidden/overflow-y-auto บน body เพื่อให้ html เป็นตัวเลื่อนเดียวที่ทำงานเสถียร ไม่ล็อกสัมผัส', 'เพิ่มโหมด yuko-android-lite / yuko-low-spec สำหรับมือถือ Android สเป็กเริ่มต้น-กลาง (Helio G88, RAM ≤ 4GB): ปิด real-time backdrop blur ทุกจุดรวมแถบล่างและหัวเว็บ, ตัด background gradient ที่กิน GPU, เปลี่ยน content-visibility เป็น contain: layout style ลดอาการค้าง/กระตุก', 'ปรับ Pull-to-Refresh และขอบปัดเปิดเมนูข้างไม่ให้ชนกับการเลื่อนหน้าจอและปัดย้อนกลับของระบบ Android'] },
       { v: '2.78.0', date: '2026-12-19', items: ['แก้บั๊กหน้าต่างโปรไฟล์สมาชิก (#memberProfileModal) รูปโปรไฟล์ใหญ่ล้นดันชื่อตกขอบ: เปลี่ยนคลาส w-18 h-18 ที่ไม่มีใน Tailwind v3 เป็น w-20 h-20 ล็อกขนาด 80px พร้อม flex-1 ให้ชื่อและ @username แสดงครบชัดเจน', 'แนบคำแนะนำตัว (bio) และ URL รูปโปรไฟล์ (กรณีเป็น https://) ไปกับลิงก์ QR เพิ่มเพื่อนอัตโนมัติ เพื่อให้เพื่อนที่สแกนเห็นข้อมูลโปรไฟล์ครบขึ้นทันที'] },
       { v: '2.77.0', date: '2026-12-19', items: ['แยกหน้ารูปกระดิ่ง 🔔 เป็นศูนย์รวมการแจ้งเตือนโดยเฉพาะ (#tab-notifications): รวมคำขอเพิ่มเพื่อน (กดยืนยัน/ลบได้ทันที), คอมเมนต์, การแท็กชื่อ, กิจกรรมต่างๆ และแจ้งเตือนจากระบบ พร้อมตัวกรองหมวดหมู่และป้ายตัวเลขแดงยังไม่อ่าน', 'เพิ่มเสียงกระดิ่ง + สั่นแจ้งเตือนอัตโนมัติ (pushSystemNotification) ทุกครั้งที่มีการเพิ่มเพื่อน, แท็กชื่อ, คอมเมนต์ หรือแจ้งเตือนระบบ', 'เพิ่มปุ่มลัด "ตั้งค่า" บนมุมขวาบนหน้าแจ้งเตือน (และยังคงเข้าเมนูตั้งค่าจากแถบด้านซ้าย ☰ ได้เหมือนเดิม)'] },
       { v: '2.76.0', date: '2026-12-19', items: ['เพิ่ม Pull-to-Refresh ปัด/รูดลงเพื่อรีเฟรชทั้งหน้าฟีดข่าว (#tab-home) และหน้าโปรไฟล์ (#tab-profile) พร้อมแถบแจ้งสถานะด้านบนหลบ Dynamic Island และสั่นตอบสนองเบาๆ'] },
@@ -12432,7 +12461,7 @@ ${viewUrl}`,
       if (!t) return;
       _ldTouchX = t.clientX;
       _ldTouchY = t.clientY;
-      _ldFromEdge = (t.clientX <= 30 && !e.target.closest('#pymkCarousel, #storiesNotesRow'));
+      _ldFromEdge = (t.clientX > 14 && t.clientX <= 42 && !e.target.closest('#pymkCarousel, #storiesNotesRow'));
     }, { passive: true });
     document.addEventListener('touchend', (e) => {
       const t = e.changedTouches && e.changedTouches[0];
@@ -12924,7 +12953,16 @@ ${viewUrl}`,
     document.getElementById('btnNotifOpenSettings')?.addEventListener('click', () => switchTab('settings'));
     updateNotifBadge();
 
-    if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('yuko-android-lite');
+    (function detectPerfProfile() {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const mem = Number(navigator.deviceMemory || 0);
+      const cores = Number(navigator.hardwareConcurrency || 0);
+      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const isLowSpecModel = /RMX3710|Helio|MT6769|Android\s(8|9|10|11)\b/i.test(ua) || (mem > 0 && mem <= 4) || (cores > 0 && cores <= 6) || reduced;
+      if (isAndroid) document.documentElement.classList.add('yuko-android-lite');
+      if (isAndroid && isLowSpecModel) document.documentElement.classList.add('yuko-low-spec');
+    })();
 
     // v2.76.0 Native-feel Pull-to-Refresh for Feed (#tab-home) and Profile (#tab-profile)
     (function initPullToRefresh() {
@@ -12957,7 +12995,7 @@ ${viewUrl}`,
 
       document.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
-        if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) { pulling = false; return; }
+        if (Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0) > 2) { pulling = false; return; }
         if (hasOpenOverlay()) { pulling = false; return; }
         const tab = currentRefreshableTab();
         if (!tab) { pulling = false; return; }
@@ -12973,7 +13011,7 @@ ${viewUrl}`,
         if (!pulling || !e.touches.length) return;
         const dy = e.touches[0].clientY - startY;
         const dx = Math.abs(e.touches[0].clientX - startX);
-        if (dy <= 10 || dx > dy) {
+        if (dy <= 16 || dx > dy * 0.6) {
           if (dy <= 0) hidePill();
           return;
         }
