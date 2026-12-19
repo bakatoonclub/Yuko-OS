@@ -153,6 +153,22 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   })());
   ok('กลุ่ม Rules: สมาชิก (ไม่ใช่แอดมิน) ลบสมาชิกคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('groups').doc(arg).update({memberUids: []});`, gid) === 'denied');
   ok('กลุ่ม: แอดมิน (A) ลบโพสต์ของสมาชิกได้', await A.evaluate(async (g) => { const sn = await YukoCloud.db.collection('groups').doc(g).collection('posts').get(); for (const d of sn.docs) await d.ref.delete(); return (await YukoCloud.db.collection('groups').doc(g).collection('posts').get()).size === 0; }, gid));
+  await A.evaluate(async () => { const u = YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u + '_delt').set({ authorUid: u, ts: Date.now(), day: new Date().toISOString().slice(0, 10), privacy: 'public', viewers: [], text: 'โพสต์ทดสอบการลบ' }); });
+  const delId = await A.evaluate(() => YukoCloud.user.uid + '_delt');
+  ok('ลบโพสต์ Rules: สมาชิกทั่วไปลบโพสต์คนอื่นไม่ได้เด็ดขาด', await tryD(`await YukoCloud.db.collection('posts').doc(arg).delete();`, delId) === 'denied');
+  ok('ความปลอดภัย Rules: ยัดรูปใหญ่เกิน 500KB ในโพสต์ไม่ได้', await A.evaluate(async () => { const u = YukoCloud.user.uid; try { await YukoCloud.db.collection('posts').doc(u + '_big').set({ authorUid: u, ts: Date.now(), day: '2026-01-01', privacy: 'public', viewers: [], text: 'x', msrc: 'a'.repeat(600000) }); return false; } catch (e) { return true; } }));
+  ok('ความปลอดภัย Rules: signups เขียนได้ครั้งเดียว แก้ไม่ได้', await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('signups').doc(u); try { const ex = (await r.get().catch(() => ({ exists: false }))).exists; } catch (e) {} try { await r.set({ uid: u, at: 1, method: 'password' }); } catch (e) {} try { await r.set({ uid: u, at: 2, method: 'hack' }); return false; } catch (e) { return true; } }));
+  ok('ความปลอดภัย Rules: สมาชิกทั่วไปอ่านที่มาการสมัครของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('signups').get();`) === 'denied');
+  // v2.102.0 เพจ
+  const pgid = await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('pages').doc(); await r.set({ name: 'เพจทดสอบ', desc: 'x', avatar: '', ownerUid: u, adminUids: [u], followerUids: [], sai: ['music'], createdAt: Date.now() }); await r.collection('posts').doc(u + '_1').set({ authorUid: u, ts: 1, text: 'โพสต์เพจ' }); return r.id; });
+  ok('เพจ: A สร้างเพจและโพสต์ในนามเพจได้', !!pgid);
+  ok('เพจ: D ติดตามเพจได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('pages').doc(arg).update({followerUids: firebase.firestore.FieldValue.arrayUnion(u)});`, pgid) === 'ok');
+  ok('เพจ: D อ่านโพสต์เพจได้', await tryD(`await YukoCloud.db.collection('pages').doc(arg).collection('posts').get();`, pgid) === 'ok');
+  ok('เพจ Rules: D โพสต์ในนามเพจไม่ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('pages').doc(arg).collection('posts').doc(u+'_1').set({authorUid:u,ts:1,text:'x'});`, pgid) === 'denied');
+  ok('เพจ Rules: D ตั้งตัวเองเป็นทีมงานเพจไม่ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('pages').doc(arg).update({adminUids: firebase.firestore.FieldValue.arrayUnion(u)});`, pgid) === 'denied');
+  ok('เพจ Rules: D ยัดคนอื่นเป็นผู้ติดตามไม่ได้', await tryD(`await YukoCloud.db.collection('pages').doc(arg).update({followerUids: ['x1','x2']});`, pgid) === 'denied');
+  ok('เพจ Rules: D ลบเพจไม่ได้', await tryD(`await YukoCloud.db.collection('pages').doc(arg).delete();`, pgid) === 'denied');
+  ok('เพจ: D เลิกติดตามได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('pages').doc(arg).update({followerUids: firebase.firestore.FieldValue.arrayRemove(u)});`, pgid) === 'ok');
   ok('Security Rules: ไม่ใช่เพื่อน ส่งข้อความหากันไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; const pid=[me,t].sort().join('_'); await YukoCloud.db.collection('chats').doc(pid).collection('messages').add({users:[me,t].sort(),from:me,to:t,text:'x',ts:1});`, uidA) === 'denied');
   ok('Security Rules: ปลอมเป็นเพื่อน (accepted) โดยไม่มีรหัส QR ไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('friendships').doc([me,t].sort().join('_')).set({users:[me,t],from:me,to:t,status:'accepted',qr:'0123456789abcdef0123',createdAt:1,updatedAt:1});`, uidA) === 'denied');
   ok('Security Rules: อ่านความสัมพันธ์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('friendships').doc([arg[0],arg[1]].sort().join('_')).get();`, [uidA, uidC]) === 'denied');
@@ -215,6 +231,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   const setRole = (uid, role) => O.evaluate(([uid, role]) => { const sel = document.querySelector(`[data-adm-role="${uid}"]`); sel.value = role; sel.dispatchEvent(new Event('change', { bubbles: true })); }, [uid, role]);
   await setRole(uidD, 'admin');
   ok('แต่งตั้ง D เป็นแอดมิน → เครื่อง D เปลี่ยนทันที', await D.waitForFunction(() => YukoCloud.myRole === 'admin' && !document.getElementById('btnOpenCloudAdmin').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  ok('ลบโพสต์ Rules: แอดมินลบโพสต์ของคนอื่นได้', await tryD(`await YukoCloud.db.collection('posts').doc(arg).delete();`, delId) === 'ok');
   await O.waitForTimeout(800);
   await setRole(uidC, 'suspended');
   ok('ระงับ C → C โพสต์ไม่ได้', await Cdev.waitForFunction(() => YukoCloud.myRole === 'suspended' && !yukoCan('post'), null, { timeout: 10000 }).then(() => true).catch(() => false));

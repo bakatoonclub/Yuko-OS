@@ -2,6 +2,7 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -587,6 +588,7 @@
             <button type="button" data-feed-filter="all" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/25 border border-sky-400/50 text-sky-100 shrink-0 transition">ทั้งหมด</button>
             <button type="button" data-feed-filter="media" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🖼️ รูป/วิดีโอ</button>
             <button type="button" data-feed-filter="live" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔴 ไลฟ์สด</button>
+            <button type="button" id="btnOpenPages" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-100 shrink-0 transition">📄 เพจ</button>
             <button type="button" id="btnOpenGroups" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-violet-500/25 border border-violet-400/50 text-violet-100 shrink-0 transition">👥 กลุ่ม</button>
             <button type="button" data-feed-filter="following" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">⭐ กำลังติดตาม</button>
             <button type="button" data-feed-filter="friends" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">👥 เพื่อน</button>
@@ -2945,6 +2947,16 @@
   </div>
 
   <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
+  <div id="pagesModal" class="hidden fixed inset-0 z-[9150] bg-slate-950 flex items-stretch justify-center">
+    <div class="w-full max-w-3xl flex flex-col min-h-0" style="padding-top:env(safe-area-inset-top)">
+      <div class="flex items-center gap-2 px-3 py-2 border-b border-slate-800">
+        <button type="button" id="pgBack" class="w-9 h-9 rounded-full bg-slate-800 text-white">←</button>
+        <div id="pgTitle" class="flex-1 font-bold text-white text-sm truncate">📄 เพจ</div>
+        <button type="button" id="pgClose" class="w-9 h-9 rounded-full bg-slate-800 text-white">✕</button>
+      </div>
+      <div id="pgBody" class="flex-1 overflow-y-auto p-3 space-y-3" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"></div>
+    </div>
+  </div>
   <div id="groupsModal" class="hidden fixed inset-0 z-[9150] bg-slate-950 flex items-stretch justify-center">
     <div class="w-full max-w-3xl flex flex-col min-h-0" style="padding-top:env(safe-area-inset-top)">
       <div class="flex items-center gap-2 px-3 py-2 border-b border-slate-800">
@@ -3308,9 +3320,28 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.101.0';
+    const APP_VERSION = '2.106.0';
+    // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
+    const YUKO_ORIGIN = (function () {
+      try {
+        let o = JSON.parse(localStorage.getItem('yuko_origin') || 'null');
+        if (!o) {
+          const q = new URLSearchParams(location.search);
+          let rh = ''; try { rh = document.referrer ? new URL(document.referrer).host : ''; } catch (e) {}
+          o = { firstAt: Date.now(), ref: (q.get('ref') || q.get('utm_source') || '').slice(0, 40), inviter: (q.get('cu') || '').slice(0, 40), addfriend: (q.get('addfriend') || '').slice(0, 40), via: rh === location.host ? '' : rh.slice(0, 80), landing: (location.pathname + (Array.from(q.keys()).length ? '?' + Array.from(q.keys()).join('&') : '')).slice(0, 80) };
+          localStorage.setItem('yuko_origin', JSON.stringify(o));
+        }
+        if (!localStorage.getItem('yuko_device_id')) { const a = new Uint8Array(12); crypto.getRandomValues(a); localStorage.setItem('yuko_device_id', 'dv_' + Array.from(a, b => b.toString(16).padStart(2, '0')).join('')); }
+        return Object.assign({}, o, { deviceId: localStorage.getItem('yuko_device_id') });
+      } catch (e) { return { deviceId: '' }; }
+    })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.106.0', date: '2026-12-20', items: ['ความปลอดภัย: กรองรูป/อวาตาร์/ปกที่มาจากผู้ใช้อื่นบน Cloud ให้เป็นรูป data:image หรือลิงก์ https ที่ปลอดภัยเท่านั้น (กันฝังโค้ดอันตราย XSS) ทุกจุดที่แสดงผล', 'เพิ่ม Content-Security-Policy พื้นฐาน (ห้าม object/base แปลก) • Firestore Rules จำกัดขนาดรูป/ข้อความ/จำนวนสมาชิก และบังคับชนิดข้อมูล', 'ต้องอัปเดต Firestore Rules'] },
+      { v: '2.105.0', date: '2026-12-20', items: ['แผงแอดมิน: เห็นที่มาของสมาชิก — สมัครด้วยอะไร (อีเมล/Google) เข้ามาจากลิงก์เชิญของใคร หรือเว็บไหน หรือเข้าตรง • ชนิดเครื่อง/เบราว์เซอร์/ภาษา/เขตเวลา • เตือนเมื่อหลายบัญชีสมัครจากเครื่องเดียวกัน', 'ต้องอัปเดต Firestore Rules (ส่วน signups) • ไม่เก็บ IP/พิกัด — ควรระบุในนโยบายความเป็นส่วนตัว'] },
+      { v: '2.104.0', date: '2026-12-20', items: ['สิทธิ์สมาชิกเป็นปุ่ม ✅ (ทำได้) / ❌ (ทำไม่ได้) แตะสลับได้ทันที มีค่าเริ่มต้นตามบทบาท (สมาชิกทั่วไป: ทำได้ทุกอย่างยกเว้นจัดการผู้ใช้/ลบโพสต์คนอื่น/ดูรายงาน) และปุ่ม "คืนค่าเริ่มต้น"', 'เพิ่มสิทธิ์: สร้างกลุ่ม, สร้างเพจ'] },
+      { v: '2.103.0', date: '2026-12-20', items: ['ห้ามผู้ใช้ทั่วไปลบโพสต์คนอื่นเด็ดขาด: ลบได้เฉพาะโพสต์ตัวเอง หรือทีมงาน (เจ้าของ/แอดมิน/ผู้ดูแลที่ติ๊กสิทธิ์ "ลบโพสต์คนอื่น") — ตรวจซ้ำตอนกดลบ และบังคับที่ Firestore Rules ด้วย (ฝั่งแอปปลอมสถานะแอดมินในเครื่องไม่ได้ผลอีก)', 'ต้องอัปเดต Firestore Rules'] },
+      { v: '2.102.0', date: '2026-12-20', items: ['เพจ: สร้างเพจ (ชื่อ คำอธิบาย รูปเพจ สาย) โพสต์ข้อความ+รูปในนามเพจ ผู้ใช้กดติดตาม/เลิกติดตามได้ เจ้าของเพจตั้ง/ถอดทีมงานเพจและลบเพจได้ • หน้าค้นหาเพจเรียงตามสายที่ตรงกับคุณ', 'ต้องอัปเดต Firestore Rules (ส่วน pages)'] },
       { v: '2.101.0', date: '2026-12-20', items: ['หน้าโปรไฟล์ตัวเอง: โพสต์ได้ครบ — ข้อความ รูป/วิดีโอ/อัลบั้ม ไลฟ์สด เช็กอินสถานที่ แท็กเพื่อน เลือกสาธารณะ/เพื่อน/เฉพาะฉัน และสร้าง Story ได้จากหน้าเดียว'] },
       { v: '2.100.2', date: '2026-12-20', items: ['แผงแอดมิน: สิทธิ์ของสมาชิกแต่ละคนแสดงเป็นช่องติ๊กกางไว้เลย (ติ๊กอยู่ = มีสิทธิ์) แอดมิน/เจ้าของติ๊กออกเพื่อถอนสิทธิ์ได้ทันที • ผู้ที่แก้ไม่ได้จะเห็นเป็นช่องติ๊กแบบอ่านอย่างเดียว'] },
       { v: '2.100.1', date: '2026-12-20', items: ['แผงแอดมิน: แสดงวันเวลาเข้าเป็นสมาชิกแบบละเอียด (วันที่ เวลา วินาที + นานมาแล้วกี่วัน) และเข้าใช้งานล่าสุด/ซิงก์ล่าสุดของแต่ละคน • ผู้ใช้เก่าที่ยังไม่มีข้อมูลจะเติมให้เองเมื่อเปิดแอปครั้งถัดไป'] },
@@ -6537,6 +6568,9 @@ ${memLines}
       }
     }
 
+    // v2.103.0 สิทธิ์ลบโพสต์: ของตัวเอง หรือทีมงานที่ Cloud ยืนยันบทบาทและมีสิทธิ์ deleteOthersPosts เท่านั้น
+    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts !== false); } catch (e) { return false; } }
+    function canDeletePost(p, cu) { return Boolean(p && cu && (p.authorId === cu.id || isCloudStaff())); }
     function getCurrentUser() {
       function syncVersionBadges() {
       const vText = `v${APP_VERSION}`;
@@ -9513,7 +9547,7 @@ ${msg}`;
 
       const __inlinePymkHtml = buildInlinePymkCardHtml();
       box.innerHTML = rankedPosts.map((p, __pIdx) => {
-        const canDel = isAdmin || (cu && p.authorId === cu.id);
+        const canDel = canDeletePost(p, cu);
         const timeStr = new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
         const rxMap = p.reactions || {};
 
@@ -9711,6 +9745,10 @@ ${msg}`;
             box.querySelectorAll('[data-del-post]').forEach(btn => {
         btn.addEventListener('click', async () => {
           if (!(await yukoConfirm('ยืนยันลบโพสต์นี้ใช่ไหมคะ?\nลบแล้วกู้คืนไม่ได้', 'ลบโพสต์'))) return;
+          const __dp = state.feedPosts.find(x => x.id === btn.dataset.delPost);
+          const __cu = (state.users || []).find(x => x.id === state.currentUserId);
+          if (!canDeletePost(__dp, __cu)) { showToast('ลบโพสต์ของคนอื่นไม่ได้ค่ะ — เฉพาะเจ้าของโพสต์หรือทีมงานเท่านั้น', 'warn'); return; }
+          if (__dp && __dp.authorId !== __cu.id && __dp.cloud && window.YukoCloud && YukoCloud.db) { try { await YukoCloud.db.collection('posts').doc(__dp.id).delete(); } catch (e) { showToast('ลบโพสต์บน Cloud ไม่สำเร็จ (สิทธิ์ไม่พอ)', 'warn'); return; } }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
           renderFeedPosts();
@@ -12392,6 +12430,14 @@ ${viewUrl}`,
     });
 
     // v2.97.0 @mention
+    // v2.106.0 กรอง src ที่มาจากผู้ใช้อื่น: รับเฉพาะ data:image (base64) หรือ https ที่ไม่มีอักขระหลุด attribute
+    function safeSrc(v) {
+      const t = String(v || '');
+      if (t.length > 700000) return '';
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=_-]+$/.test(t)) return t;
+      if (/^https:\/\/[^\s"'<>`\\]+$/.test(t) && t.length < 2000) return t;
+      return '';
+    }
     function mentionize(text) {
       const html = escapeHtml(text || '');
       return html.replace(/(^|[\s>])@([a-zA-Z0-9_.]{2,30})/g, (m, pre, un) => {
@@ -14296,12 +14342,12 @@ ${viewUrl}`,
         u._fp = u._fp || {};
         const curAv = u.avatar || (isCur && state.settings && state.settings.userAvatar) || '';
         if (p.avatar && p.avatar !== curAv && Number(p.avatarUpdatedAt || 0) >= Number(u.avatarUpdatedAt || 0)) {
-          u.avatar = p.avatar; u.avatarUpdatedAt = Number(p.avatarUpdatedAt || 0); u._fp.av = fpv(p.avatar);
+          u.avatar = safeSrc(p.avatar); u.avatarUpdatedAt = Number(p.avatarUpdatedAt || 0); u._fp.av = fpv(p.avatar);
           if (isCur && state.settings) state.settings.userAvatar = p.avatar;
         }
         const curCv = u.coverPhoto || (isCur && state.settings && state.settings.userCover) || '';
         if (p.cover && p.cover !== curCv && Number(p.coverUpdatedAt || 0) >= Number(u.coverUpdatedAt || 0)) {
-          u.coverPhoto = p.cover; u.coverUpdatedAt = Number(p.coverUpdatedAt || 0); u._fp.cv = fpv(p.cover);
+          u.coverPhoto = safeSrc(p.cover); u.coverUpdatedAt = Number(p.coverUpdatedAt || 0); u._fp.cv = fpv(p.cover);
           if (isCur && state.settings) state.settings.userCover = p.cover;
         }
         const rBio = Number(p.bioUpdatedAt || 0);
@@ -14567,8 +14613,8 @@ ${viewUrl}`,
           u.nameUpdatedAt = rTs;
           if (typeof savePermanentNameEntry === 'function') savePermanentNameEntry(u.id, u.displayName, u.userCall, rTs || Date.now());
         }
-        if (p.avatar) u.avatar = p.avatar;
-        if (p.cover) u.coverPhoto = p.cover;
+        if (p.avatar) u.avatar = safeSrc(p.avatar);
+        if (p.cover) u.coverPhoto = safeSrc(p.cover);
         if (typeof p.bio === 'string') u.bio = p.bio;
       }
 
@@ -14854,9 +14900,9 @@ ${viewUrl}`,
         if (!u) return false;
         if (!Array.isArray(state.stories)) state.stories = [];
         const ex = state.stories.find(x => x.id === d.id);
-        if (ex) { if (m.msrc && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: m.msrc }; return true; } return false; }
+        if (ex) { if (safeSrc(m.msrc) && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: safeSrc(m.msrc) }; return true; } return false; }
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
-        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: m.msrc ? { type: 'image', src: m.msrc } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
+        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
       }
       C.startStorySync = function () {
@@ -14913,7 +14959,7 @@ ${viewUrl}`,
         if (!u) return false;
         if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
         let p = state.feedPosts.find(x => x.id === d.id);
-        const media = m.msrc ? { type: m.mtype || 'image', src: m.msrc } : null;
+        const media = safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null;
         if (!p) {
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
@@ -15279,8 +15325,8 @@ ${viewUrl}`,
       const C = window.YukoCloud;
       if (!C) return;
       const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ' };
-      const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['viewReports', 'ดูรายงาน']];
-      const BLOCKED_WHEN_SUSPENDED = ['post', 'comment', 'chat', 'media', 'call', 'live', 'manageUsers', 'deleteOthersPosts', 'viewReports'];
+      const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ'], ['viewReports', 'ดูรายงาน']];
+      const BLOCKED_WHEN_SUSPENDED = ['createGroup', 'createPage', 'post', 'comment', 'chat', 'media', 'call', 'live', 'manageUsers', 'deleteOthersPosts', 'viewReports'];
       C.ROLE_LABELS = ROLES;
       C.PERM_LIST = PERMS;
       function defaultCloudPerms(role) {
@@ -15425,6 +15471,17 @@ ${viewUrl}`,
         roleUnsub = C.db.collection('roles').doc(uid).onSnapshot(sn => applyMyRole(sn.exists ? sn.data() : null), () => applyMyRole(null));
       };
       window.addEventListener('yukocloud:linked', () => { C.startRoleSync(); });
+      window.addEventListener('yukocloud:linked', async () => { // v2.105.0 บันทึกที่มาการสมัคร (ครั้งเดียวต่อบัญชี)
+        try {
+          const uid = myUid(); if (!uid || !C.db) return; const ref = C.db.collection('signups').doc(uid);
+          if ((await ref.get()).exists) return;
+          const pr = (C.user.providerData && C.user.providerData[0] && C.user.providerData[0].providerId) || 'password';
+          const ua = navigator.userAgent || '';
+          const dev = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'อื่นๆ';
+          const br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'อื่นๆ';
+          await ref.set({ uid, at: Date.now(), method: pr, deviceId: YUKO_ORIGIN.deviceId || '', ref: YUKO_ORIGIN.ref || '', inviter: YUKO_ORIGIN.inviter || '', addfriend: YUKO_ORIGIN.addfriend || '', via: YUKO_ORIGIN.via || '', landing: YUKO_ORIGIN.landing || '', firstSeenAt: YUKO_ORIGIN.firstAt || 0, device: dev, browser: br, pwa: Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches), lang: (navigator.language || '').slice(0, 12), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 40), screen: screen.width + 'x' + screen.height });
+        } catch (e) {}
+      });
       window.addEventListener('yukocloud:auth', () => { if (C.user) C.startRoleSync(); else C.stopRoleSync(); });
       const __signOut2 = C.signOut;
       C.signOut = async function () { C.stopRoleSync(); return __signOut2.apply(this, arguments); };
@@ -15437,7 +15494,9 @@ ${viewUrl}`,
       const GUARDS = [
         ['#btnPublishFeedPost', 'post', 'โพสต์'],
         ['[data-add-cmt],[data-send-sticker]', 'comment', 'คอมเมนต์'],
-        ['#btnOpenLiveStream,#btnOpenVdoPush', 'live', 'ไลฟ์สด']
+        ['#btnOpenLiveStream,#btnOpenVdoPush', 'live', 'ไลฟ์สด'],
+        ['#gcSave', 'createGroup', 'สร้างกลุ่ม'],
+        ['#pcSave', 'createPage', 'สร้างเพจ']
       ];
       function denyToast(label) {
         showToast(C.myRole === 'suspended' ? 'บัญชีของคุณถูกระงับชั่วคราว ทำรายการนี้ไม่ได้ค่ะ' : `บัญชีนี้ยังไม่มีสิทธิ์${label}ค่ะ (ติดต่อผู้ดูแลระบบ)`, 'warn');
@@ -15476,13 +15535,22 @@ ${viewUrl}`,
       // ---------- หน้าต่างจัดการผู้ใช้ ----------
       const admFmt = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'medium' });
       const admAgo = (t) => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'วันนี้' : d + ' วันที่แล้ว'; };
+      function admSrcInfo(r) {
+        const x = (window.__admSg || {})[r.uid]; if (!x) return '<div class="mt-1 text-[11px] text-slate-500">📍 ที่มาการสมัคร: ไม่มีข้อมูล (สมัครก่อนมีระบบนี้ — จะบันทึกเมื่อเขาเปิดแอปครั้งถัดไป)</div>';
+        const meth = x.method === 'google.com' ? 'Google' : (x.method === 'password' ? 'อีเมล+รหัสผ่าน' : x.method || '-');
+        const invName = x.inviter ? ((roster.find(q => q.uid === x.inviter) || {}).displayName || x.inviter) : '';
+        const from = invName ? `ลิงก์เชิญ/QR ของ ${escapeHtml(invName)}` : x.addfriend ? `ลิงก์เพิ่มเพื่อน @${escapeHtml(x.addfriend)}` : x.ref ? `ลิงก์ ref=${escapeHtml(x.ref)}` : x.via ? `มาจากเว็บ ${escapeHtml(x.via)}` : 'เข้าตรง (พิมพ์ลิงก์/บุ๊กมาร์ก/แอปที่ติดตั้ง)';
+        const same = x.deviceId ? ((window.__admDev || {})[x.deviceId] || []).filter(u => u !== r.uid) : [];
+        const sameTxt = same.length ? `<div class="text-amber-200">⚠️ สมัครจากเครื่องเดียวกับ ${same.length} บัญชีอื่น: ${same.map(u => escapeHtml((roster.find(q => q.uid === u) || {}).displayName || u)).join(', ')}</div>` : '<div class="text-emerald-300/80">✓ ไม่พบบัญชีอื่นที่ใช้เครื่องเดียวกัน</div>';
+        return `<div class="mt-1 rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-[11px] text-slate-300 space-y-0.5 break-all">📍 สมัครด้วย: ${escapeHtml(meth)}<br>🔗 เข้ามาจาก: ${from}<br>📱 เครื่อง: ${escapeHtml(x.device || '-')} • ${escapeHtml(x.browser || '-')}${x.pwa ? ' • แอปติดตั้ง (PWA)' : ''} • ${escapeHtml(x.lang || '')} • ${escapeHtml(x.tz || '')} • จอ ${escapeHtml(x.screen || '')}${x.firstSeenAt ? `<br>🕐 เปิดเว็บครั้งแรก: ${admFmt(x.firstSeenAt)}` : ''}${sameTxt}</div>`;
+      }
       function admJoinInfo(r) {
         const j = r.joinedAt || r.createdAt; const rows = [];
         rows.push(`📅 เข้าเป็นสมาชิก: ${j ? admFmt(j) + ' (' + admAgo(j) + ')' : 'ไม่ทราบ (จะเติมเมื่อผู้ใช้เปิดแอปครั้งถัดไป)'}`);
         if (r.lastLoginAt) rows.push(`🔑 เข้าสู่ระบบล่าสุด: ${admFmt(r.lastLoginAt)}`);
         if (r.updatedAt) rows.push(`🔄 ซิงก์ล่าสุด: ${admFmt(r.updatedAt)}`);
         rows.push(`🆔 uid: ${escapeHtml(r.uid)}`);
-        return `<div class="mt-2 rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-[11px] text-slate-300 space-y-0.5 break-all">${rows.join('<br>')}</div>`;
+        return `<div class="mt-2 rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-[11px] text-slate-300 space-y-0.5 break-all">${rows.join('<br>')}</div>` + admSrcInfo(r);
       }
       let roster = [];
       function canSetRole(targetRole, newRole, targetUid) {
@@ -15501,6 +15569,9 @@ ${viewUrl}`,
         const [us, rs] = await Promise.all([C.db.collection('users').limit(1000).get(), C.db.collection('roles').get()]);
         const roles = {};
         rs.forEach(d => { roles[d.id] = d.data(); });
+        let sg = {}; try { const ss = await C.db.collection('signups').limit(1000).get(); ss.forEach(d => { sg[d.id] = d.data() || {}; }); } catch (e) {}
+        const devCount = {}; Object.values(sg).forEach(x => { if (x.deviceId) (devCount[x.deviceId] = devCount[x.deviceId] || []).push(x.uid); });
+        window.__admSg = sg; window.__admDev = devCount;
         roster = [];
         us.forEach(d => {
           const p = d.data() || {};
@@ -15529,8 +15600,8 @@ ${viewUrl}`,
             ? `<select data-adm-role="${escapeHtml(r.uid)}" class="shrink-0 h-10 max-w-[44%] rounded-lg bg-slate-900 border border-slate-600 text-sm text-white px-2">${opts.map(k => `<option value="${k}" ${k === r.role ? 'selected' : ''}>${ROLES[k]}</option>`).join('')}</select>`
             : `<span class="shrink-0 text-xs text-slate-300 px-2">${ROLES[r.role]}${r.uid === mine ? ' (คุณ)' : ''}</span>`;
           const permBox = canEditPerms(r.role, r.uid)
-            ? `<details open class="mt-2"><summary class="text-[12px] text-sky-300 cursor-pointer py-1">✅ สิทธิ์ของสมาชิก (ติ๊กออก = ถอนสิทธิ์)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-200 bg-slate-900/70 rounded-lg px-2 py-2"><input type="checkbox" class="w-4 h-4" data-adm-perm="${escapeHtml(r.uid)}" data-perm-key="${k}" ${r.perms[k] !== false ? 'checked' : ''}>${lbl}</label>`).join('')}</div></details>`
-            : `<details class="mt-2"><summary class="text-[12px] text-slate-400 cursor-pointer py-1">สิทธิ์ (อ่านอย่างเดียว)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-300 bg-slate-900/50 rounded-lg px-2 py-2"><input type="checkbox" class="w-4 h-4" disabled ${r.perms[k] !== false ? 'checked' : ''}>${lbl}</label>`).join('')}</div></details>`;
+            ? `<details open class="mt-2"><summary class="text-[12px] text-sky-300 cursor-pointer py-1">✅ สิทธิ์ของสมาชิก (ติ๊กออก = ถอนสิทธิ์)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-200 bg-slate-900/70 rounded-lg px-2 py-2 cursor-pointer select-none"><input type="checkbox" class="peer hidden" data-adm-perm="${escapeHtml(r.uid)}" data-perm-key="${k}" ${r.perms[k] !== false ? 'checked' : ''}><span class="text-base peer-checked:hidden">❌</span><span class="text-base hidden peer-checked:inline">✅</span><span class="flex-1">${lbl}</span></label>`).join('')}</div><button type="button" data-adm-permreset="${escapeHtml(r.uid)}" class="mt-1.5 w-full h-8 rounded-lg bg-slate-900 border border-slate-600 text-[11px] text-slate-300">↩︎ คืนค่าเริ่มต้นของบทบาท ${ROLES[r.role]}</button></details>`
+            : `<details class="mt-2"><summary class="text-[12px] text-slate-400 cursor-pointer py-1">สิทธิ์ (อ่านอย่างเดียว)</summary><div class="grid grid-cols-2 gap-1.5 mt-1">${PERMS.map(([k, lbl]) => `<label class="flex items-center gap-2 text-[12px] text-slate-300 bg-slate-900/50 rounded-lg px-2 py-2"><span class="text-base">${r.perms[k] !== false ? '✅' : '❌'}</span><span class="flex-1">${lbl}</span></label>`).join('')}</div></details>`;
           const pending = r.mustRenameAt && r.mustRenameAt > r.renamedAt;
           const lookalike = r.role !== 'owner' && C.isReservedName(r.displayName, r.username);
           const tags = (lookalike ? '<span class="inline-block mt-1 mr-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px]">⚠️ ชื่อคล้ายเจ้าของ</span>' : '') + (pending ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px]">⏳ รอเจ้าของบัญชีเปลี่ยนชื่อ/รูป</span>' : '');
@@ -15583,6 +15654,8 @@ ${viewUrl}`,
       document.getElementById('btnCloudAdminReload')?.addEventListener('click', () => loadRoster().catch(() => {}));
       document.getElementById('cloudAdminSearch')?.addEventListener('input', renderRoster);
       document.getElementById('cloudAdminList')?.addEventListener('click', async (ev) => {
+        const rb = ev.target && ev.target.closest ? ev.target.closest('[data-adm-permreset]') : null;
+        if (rb) { const r0 = roster.find(x => x.uid === rb.dataset.admPermreset); if (r0 && canEditPerms(r0.role, r0.uid) && window.confirm(`คืนสิทธิ์ของ ${r0.displayName} เป็นค่าเริ่มต้นของบทบาท ${ROLES[r0.role]} ใช่ไหมคะ?`)) saveRole(r0.uid, r0.role, defaultCloudPerms(r0.role)); return; }
         const b = ev.target && ev.target.closest ? ev.target.closest('[data-adm-rename]') : null;
         if (!b) return;
         const r = roster.find(x => x.uid === b.dataset.admRename);
@@ -15683,7 +15756,7 @@ ${viewUrl}`,
       }
       function drawPosts() {
         const box = $('grPosts'); if (!box) return; const g = G.cur; const uid = myUid(); const isAdm = (g.adminUids || []).includes(uid);
-        box.innerHTML = G.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><b data-view-member="${p.authorUid}" class="text-white">${escapeHtml(p.authorName || nameOf(p.authorUid))}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${(p.authorUid === uid || isAdm) ? `<button data-gract="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${p.msrc}" data-lb-group="grp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}</div>`).join('') || (G.cur.privacy === 'public' || (G.cur.memberUids || []).includes(uid) ? '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์ — เป็นคนแรกเลย!</div>' : '');
+        box.innerHTML = G.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><b data-view-member="${p.authorUid}" class="text-white">${escapeHtml(p.authorName || nameOf(p.authorUid))}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${(p.authorUid === uid || isAdm) ? `<button data-gract="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="grp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}</div>`).join('') || (G.cur.privacy === 'public' || (G.cur.memberUids || []).includes(uid) ? '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์ — เป็นคนแรกเลย!</div>' : '');
       }
       function draw() {
         $('grTitle').textContent = G.view === 'group' && G.cur ? G.cur.name : G.view === 'create' ? 'สร้างกลุ่มใหม่' : '👥 กลุ่มคอมมูนิตี้';
@@ -15736,6 +15809,120 @@ ${viewUrl}`,
         if (e.target && e.target.id === 'grFile' && e.target.files[0]) {
           try { const r = await compressImageToMedia(e.target.files[0], 1024, 0.7); if (r.dataUrl.length > 450000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('grPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); }
         }
+      });
+    })();
+
+
+    // ===== v2.102.0 เพจ =====
+    (function () {
+      const C = window.YukoCloud; const $ = (id) => document.getElementById(id);
+      const meL = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      const myUid = () => { const u = meL(); return (C && C.ready && C.user && u && u.cloudUid === C.user.uid) ? C.user.uid : ''; };
+      const P = { view: 'list', tab: 'mine', mine: [], disc: [], cur: null, posts: [], unsub: null, unsubDoc: null, names: {}, pend: null, busy: false };
+      const col = () => C.db.collection('pages');
+      const saiName = (id) => ((SAI_LIST.find(x => x.id === id) || {}).n || '');
+      const initials = (n) => (typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(n || '?') : '';
+      function nameOf(uid) {
+        if (P.names[uid]) return P.names[uid]; P.names[uid] = '…';
+        try { C.userForUid(uid).then(u => { P.names[uid] = (u && (u.displayName || u.username)) || 'สมาชิก'; if (!$('pagesModal').classList.contains('hidden')) draw(); }).catch(() => {}); } catch (e) {}
+        return P.names[uid];
+      }
+      async function loadLists() {
+        const uid = myUid(); if (!uid) return;
+        try {
+          const a = await col().where('adminUids', 'array-contains', uid).limit(30).get();
+          const f = await col().where('followerUids', 'array-contains', uid).limit(50).get();
+          const seen = new Set(); P.mine = [];
+          a.docs.concat(f.docs).forEach(d => { if (!seen.has(d.id)) { seen.add(d.id); P.mine.push({ id: d.id, ...d.data() }); } });
+          const b = await col().orderBy('createdAt', 'desc').limit(40).get();
+          const sai = mySai();
+          P.disc = b.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !seen.has(x.id)).sort((x, y) => ((y.sai || []).filter(i => sai.includes(i)).length - (x.sai || []).filter(i => sai.includes(i)).length) || ((y.createdAt || 0) - (x.createdAt || 0)));
+        } catch (e) { showToast('โหลดเพจไม่สำเร็จ — ตรวจว่าอัปเดต Rules แล้ว', 'warn'); }
+        draw();
+      }
+      function stop() { ['unsub', 'unsubDoc'].forEach(k => { if (P[k]) { try { P[k](); } catch (e) {} P[k] = null; } }); P.posts = []; }
+      function openPage(g) {
+        P.cur = g; P.view = 'page'; P.pend = null; stop(); draw();
+        P.unsub = col().doc(g.id).collection('posts').orderBy('ts', 'desc').limit(40).onSnapshot(sn => { P.posts = sn.docs.map(d => ({ id: d.id, ...d.data() })); if (P.view === 'page') drawPosts(); }, () => {});
+        P.unsubDoc = col().doc(g.id).onSnapshot(d => { if (d.exists && P.cur && P.cur.id === d.id) { P.cur = { id: d.id, ...d.data() }; if (P.view === 'page') draw(); } }, () => {});
+      }
+      const avatarOf = (g) => g.avatar || initials(g.name);
+      const card = (g) => `<button type="button" data-pgop="${g.id}" class="w-full text-left rounded-2xl bg-slate-900/70 border border-slate-800 p-3 hover:border-pink-400/50"><div class="flex items-center gap-3"><img src="${escapeHtml(avatarOf(g))}" class="w-11 h-11 rounded-full object-cover bg-slate-800"><div class="min-w-0 flex-1"><div class="font-bold text-white text-sm truncate">${escapeHtml(g.name || '')}</div><div class="text-[11px] text-slate-400">${(g.followerUids || []).length} ผู้ติดตาม</div></div></div>${g.desc ? `<div class="text-[12px] text-slate-300 mt-1.5 line-clamp-2">${escapeHtml(g.desc)}</div>` : ''}${(g.sai || []).length ? `<div class="flex flex-wrap gap-1 mt-1.5">${g.sai.map(i => `<span class="px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-200 text-[10px]">${escapeHtml(saiName(i))}</span>`).join('')}</div>` : ''}</button>`;
+      function drawList() {
+        const items = P.tab === 'mine' ? P.mine : P.disc;
+        $('pgBody').innerHTML = `<div class="flex gap-2"><button data-pgtab="mine" class="flex-1 py-2 rounded-xl text-xs font-bold ${P.tab === 'mine' ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-300'}">เพจของฉัน/ที่ติดตาม</button><button data-pgtab="disc" class="flex-1 py-2 rounded-xl text-xs font-bold ${P.tab === 'disc' ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-300'}">ค้นหา/แนะนำ</button><button id="pgNew" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">＋ สร้างเพจ</button></div>`
+          + (items.length ? items.map(card).join('') : `<div class="text-center text-slate-400 text-sm py-10">${P.tab === 'mine' ? 'ยังไม่มีเพจ — ลองค้นหาเพจที่น่าสนใจ หรือสร้างเพจของคุณเลยค่ะ' : 'ยังไม่มีเพจแนะนำ'}</div>`);
+      }
+      let newSai = []; let newAvatar = '';
+      function drawCreate() {
+        $('pgBody').innerHTML = `<div class="space-y-2"><div class="flex items-center gap-3"><img id="pcAvPrev" src="${initials('เพจ')}" class="w-14 h-14 rounded-full object-cover bg-slate-800"><label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs cursor-pointer">เลือกรูปเพจ<input id="pcAvatar" type="file" accept="image/*" class="hidden"></label></div>
+          <input id="pcName" maxlength="60" placeholder="ชื่อเพจ" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white text-sm outline-none">
+          <textarea id="pcDesc" rows="3" maxlength="500" placeholder="เกี่ยวกับเพจนี้" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white text-sm outline-none"></textarea>
+          <div class="text-xs text-slate-400">สายของเพจ</div><div class="flex flex-wrap gap-1.5">${SAI_LIST.map(x => `<button type="button" data-pcsai="${x.id}" class="px-2.5 py-1 rounded-full text-[11px] border bg-slate-900/70 border-slate-700 text-slate-300">${x.n}</button>`).join('')}</div>
+          <button id="pcSave" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-bold text-sm">สร้างเพจ</button></div>`;
+      }
+      function drawPage() {
+        const g = P.cur; const uid = myUid(); const isAdm = (g.adminUids || []).includes(uid); const isOwner = g.ownerUid === uid; const fol = (g.followerUids || []).includes(uid);
+        let h = `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-3"><img src="${escapeHtml(avatarOf(g))}" class="w-16 h-16 rounded-full object-cover bg-slate-800"><div class="min-w-0"><div class="font-bold text-white">${escapeHtml(g.name || '')}</div><div class="text-[11px] text-slate-400">${(g.followerUids || []).length} ผู้ติดตาม • เจ้าของ ${escapeHtml(nameOf(g.ownerUid))}</div></div></div>${g.desc ? `<div class="text-[12px] text-slate-200 mt-2 whitespace-pre-wrap">${escapeHtml(g.desc)}</div>` : ''}
+          <div class="flex flex-wrap gap-2 mt-2">${isAdm ? '' : `<button data-pgact="${fol ? 'unfollow' : 'follow'}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${fol ? 'bg-slate-800 text-slate-200' : 'bg-pink-500 text-white'}">${fol ? '✓ ติดตามอยู่' : '＋ ติดตาม'}</button>`}
+          ${isAdm ? '<button data-pgact="team" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs">🛡️ ทีมงานเพจ</button>' : ''}${isOwner ? '<button data-pgact="delpage" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 text-xs">ลบเพจ</button>' : ''}</div></div>`;
+        if (P.pend === 'team' && isAdm) {
+          h += `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3 space-y-1.5"><div class="text-xs font-bold text-slate-300">ทีมงานเพจ ${isOwner ? '(ผู้ติดตามที่ตั้งเป็นทีมงานได้)' : ''}</div>${(g.adminUids || []).map(u => `<div class="flex items-center gap-2 text-sm text-white"><span class="flex-1 truncate">${escapeHtml(nameOf(u))} ${u === g.ownerUid ? '👑' : '🛡️'}</span>${isOwner && u !== g.ownerUid ? `<button data-pgact="rm:${u}" class="px-2 py-1 rounded bg-rose-500/25 text-rose-200 text-[11px]">ถอด</button>` : ''}</div>`).join('')}
+            ${isOwner ? `<hr class="border-slate-800"><div class="text-[11px] text-slate-400">ผู้ติดตาม</div>${(g.followerUids || []).filter(u => !(g.adminUids || []).includes(u)).slice(0, 30).map(u => `<div class="flex items-center gap-2 text-sm text-white"><span class="flex-1 truncate">${escapeHtml(nameOf(u))}</span><button data-pgact="add:${u}" class="px-2 py-1 rounded bg-slate-700 text-[11px]">ตั้งเป็นทีมงาน</button></div>`).join('')}` : ''}</div>`;
+        }
+        if (isAdm) h += `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3 space-y-2"><div class="text-[11px] text-pink-200">โพสต์ในนาม “${escapeHtml(g.name || '')}”</div><textarea id="pgText" rows="2" maxlength="3000" placeholder="เขียนโพสต์ของเพจ..." class="w-full rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-2 text-white text-sm outline-none"></textarea><div id="pgPrev"></div><div class="flex items-center gap-2"><label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs cursor-pointer">🖼️ รูป<input id="pgFile" type="file" accept="image/*" class="hidden"></label><button data-pgact="post" class="ml-auto px-4 py-1.5 rounded-lg bg-pink-500 text-white text-xs font-bold">โพสต์</button></div></div>`;
+        $('pgBody').innerHTML = h + '<div id="pgPosts" class="space-y-2"></div>'; drawPosts();
+      }
+      function drawPosts() {
+        const box = $('pgPosts'); if (!box) return; const g = P.cur; const isAdm = (g.adminUids || []).includes(myUid());
+        box.innerHTML = P.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><img src="${escapeHtml(avatarOf(g))}" class="w-6 h-6 rounded-full object-cover"><b class="text-white">${escapeHtml(g.name || '')}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${isAdm ? `<button data-pgact="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="pgp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}</div>`).join('') || '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์</div>';
+      }
+      function draw() {
+        $('pgTitle').textContent = P.view === 'page' && P.cur ? P.cur.name : P.view === 'create' ? 'สร้างเพจใหม่' : '📄 เพจ';
+        if (!myUid()) { $('pgBody').innerHTML = '<div class="text-center text-slate-300 text-sm py-10">ต้องเข้าสู่ระบบ Cloud ก่อนจึงจะใช้เพจได้ค่ะ</div>'; return; }
+        if (P.view === 'list') drawList(); else if (P.view === 'create') drawCreate(); else if (P.cur) drawPage();
+      }
+      let pendImg = '';
+      async function act(a) {
+        const g = P.cur; const uid = myUid(); if (!uid || P.busy) return; const ref = col().doc(g.id); const F = firebase.firestore.FieldValue; P.busy = true;
+        try {
+          if (a === 'follow') await ref.update({ followerUids: F.arrayUnion(uid) });
+          else if (a === 'unfollow') await ref.update({ followerUids: F.arrayRemove(uid) });
+          else if (a === 'team') { P.pend = P.pend === 'team' ? null : 'team'; draw(); }
+          else if (a === 'delpage') { if (!await yukoConfirm('ลบเพจนี้ถาวรใช่ไหม?', 'ลบเพจ', true)) return; await ref.delete(); P.view = 'list'; stop(); loadLists(); }
+          else if (a.startsWith('add:')) await ref.update({ adminUids: F.arrayUnion(a.slice(4)) });
+          else if (a.startsWith('rm:')) await ref.update({ adminUids: F.arrayRemove(a.slice(3)) });
+          else if (a.startsWith('delpost:')) { if (!await yukoConfirm('ลบโพสต์นี้?', 'ลบ', true)) return; await ref.collection('posts').doc(a.slice(8)).delete(); }
+          else if (a === 'post') {
+            const txt = ($('pgText').value || '').trim(); if (!txt && !pendImg) return;
+            const id = uid + '_' + Date.now().toString(36);
+            await ref.collection('posts').doc(id).set({ authorUid: uid, ts: Date.now(), text: txt.slice(0, 3000), mtype: pendImg ? 'image' : '', msrc: pendImg });
+            pendImg = ''; $('pgText').value = ''; if ($('pgPrev')) $('pgPrev').innerHTML = '';
+          }
+        } catch (e) { showToast('ทำรายการไม่สำเร็จ: ' + ((e && e.code) || 'ผิดพลาด'), 'warn'); }
+        finally { P.busy = false; }
+      }
+      document.addEventListener('click', async (e) => {
+        const t = e.target; if (!t.closest) return;
+        if (t.closest('#btnOpenPages')) { P.view = 'list'; $('pagesModal').classList.remove('hidden'); draw(); loadLists(); return; }
+        if (!t.closest('#pagesModal')) return;
+        if (t.closest('#pgClose')) { stop(); $('pagesModal').classList.add('hidden'); return; }
+        if (t.closest('#pgBack')) { if (P.view === 'list') $('pagesModal').classList.add('hidden'); else { P.view = 'list'; stop(); draw(); loadLists(); } return; }
+        const tab = t.closest('[data-pgtab]'); if (tab) { P.tab = tab.dataset.pgtab; draw(); return; }
+        if (t.closest('#pgNew')) { P.view = 'create'; newSai = []; newAvatar = ''; draw(); return; }
+        const sb = t.closest('[data-pcsai]'); if (sb) { const i = sb.dataset.pcsai; const k = newSai.indexOf(i); if (k >= 0) newSai.splice(k, 1); else newSai.push(i); sb.className = 'px-2.5 py-1 rounded-full text-[11px] border ' + (k >= 0 ? 'bg-slate-900/70 border-slate-700 text-slate-300' : 'bg-pink-500/30 border-pink-400/60 text-white font-bold'); return; }
+        if (t.closest('#pcSave')) {
+          const uid = myUid(); const name = ($('pcName').value || '').trim(); if (name.length < 2) { showToast('ตั้งชื่อเพจอย่างน้อย 2 ตัวอักษรค่ะ', 'warn'); return; }
+          try { const ref = col().doc(); await ref.set({ name, desc: ($('pcDesc').value || '').trim().slice(0, 500), avatar: newAvatar, ownerUid: uid, adminUids: [uid], followerUids: [], sai: newSai.slice(0, 5), createdAt: Date.now() }); showToast('สร้างเพจแล้วค่ะ 🎉', 'success'); const d = await ref.get(); openPage({ id: ref.id, ...d.data() }); } catch (er) { showToast('สร้างเพจไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
+          return;
+        }
+        const op = t.closest('[data-pgop]'); if (op) { const g = P.mine.concat(P.disc).find(x => x.id === op.dataset.pgop); if (g) openPage(g); return; }
+        const ac = t.closest('[data-pgact]'); if (ac) await act(ac.dataset.pgact);
+      });
+      document.addEventListener('change', async (e) => {
+        const f = e.target && e.target.files && e.target.files[0]; if (!f) return;
+        if (e.target.id === 'pcAvatar') { try { const r = await compressImageToMedia(f, 256, 0.75); newAvatar = r.dataUrl; $('pcAvPrev').src = newAvatar; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); } }
+        else if (e.target.id === 'pgFile') { try { const r = await compressImageToMedia(f, 1024, 0.7); if (r.dataUrl.length > 450000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('pgPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); } }
       });
     })();
 

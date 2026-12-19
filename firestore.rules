@@ -39,12 +39,21 @@ service cloud.firestore {
     }
     // v2.87.0 บทบาท/สิทธิ์ทั้งระบบ — เจ้าของ = อีเมลเจ้าของที่ยืนยันแล้ว (ปลอมจากแอปไม่ได้)
     function inc() { return request.resource.data; }
+    // v2.106.0 ตรวจชนิด/ขนาดรูปและข้อความ (กันยัดข้อมูลมหาศาลหรือผิดชนิดมาทำให้ระบบล่ม)
+    function okMsrc() { return !('msrc' in inc()) || (inc().msrc is string && inc().msrc.size() < 500000); }
+    function okText(n) { return !('text' in inc()) || (inc().text is string && inc().text.size() <= n); }
     function ownerAcct() { return signedIn() && request.auth.token.email == 'tetsuyatabasa@gmail.com' && request.auth.token.email_verified == true; }
     function roleOf(uid) {
       return exists(/databases/$(database)/documents/roles/$(uid))
         ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'member';
     }
     function myRole() { return ownerAcct() ? 'owner' : roleOf(request.auth.uid); }
+    // v2.103.0 ผู้ดูแลที่ลบโพสต์คนอื่นได้: เจ้าของ / แอดมิน / ผู้ดูแลที่ถูกติ๊กสิทธิ์ deleteOthersPosts (ผู้ใช้ทั่วไป = ไม่ได้เด็ดขาด)
+    function canModerate() {
+      return ownerAcct() || myRole() == 'admin'
+        || (myRole() == 'moderator' && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+            && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', false) == true);
+    }
     match /roles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
@@ -64,7 +73,7 @@ service cloud.firestore {
       allow create: if signedIn() && inc().from == request.auth.uid && inc().to is string && inc().to != inc().from
         && pid == (inc().from < inc().to ? inc().from + '_' + inc().to : inc().to + '_' + inc().from)
         && inc().users.size() == 2 && inc().from in inc().users && inc().to in inc().users
-        && (!('text' in inc()) || inc().text.size() <= 2000)
+        && okText(2000)
         && exists(/databases/$(database)/documents/friendships/$(pid))
         && get(/databases/$(database)/documents/friendships/$(pid)).data.status == 'accepted';
       allow update: if false;
@@ -74,9 +83,9 @@ service cloud.firestore {
     match /posts/{id} {
       allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
-        && inc().privacy in ['public', 'friends'] && inc().viewers.size() <= 400
-        && (!('text' in inc()) || inc().text.size() <= 3000);
-      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+        && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
+        && okText(3000) && okMsrc();
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate());
     }
     // v2.100.0 กลุ่มคอมมูนิตี้: ทุกคนที่ล็อกอินเห็นรายชื่อกลุ่มได้ / โพสต์เห็นเฉพาะสมาชิก (กลุ่ม public ใครก็อ่านได้)
     match /groups/{gid} {
@@ -107,11 +116,47 @@ service cloud.firestore {
           || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids);
         allow create: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids
-          && (!('text' in inc()) || inc().text.size() <= 3000);
+          && okText(3000) && okMsrc();
         allow update: if false;
-        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
           || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
       }
+    }
+    // v2.102.0 เพจ: ทุกคนที่ล็อกอินอ่านได้ / แอดมินเพจ (ทีมงานเพจ) เป็นผู้โพสต์ / ผู้ติดตามกดติดตาม-เลิกติดตามตัวเองได้
+    match /pages/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && inc().ownerUid == request.auth.uid && inc().adminUids == [request.auth.uid]
+        && inc().followerUids == [] && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 60
+        && (!('desc' in inc()) || inc().desc.size() <= 500)
+        && (!('avatar' in inc()) || inc().avatar.size() < 200000);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.adminUids && inc().ownerUid == resource.data.ownerUid
+          && inc().adminUids.hasAll([resource.data.ownerUid])
+          && (inc().adminUids == resource.data.adminUids || request.auth.uid == resource.data.ownerUid)
+          && inc().followerUids == resource.data.followerUids
+          && inc().name.size() >= 2 && inc().name.size() <= 60
+          && (!('avatar' in inc()) || inc().avatar.size() < 200000))
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['followerUids']) && inc().followerUids.hasAll(resource.data.followerUids)
+          && inc().followerUids.size() == resource.data.followerUids.size() + 1 && request.auth.uid in inc().followerUids
+          && resource.data.followerUids.size() < 5000)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['followerUids']) && resource.data.followerUids.hasAll(inc().followerUids)
+          && inc().followerUids.size() == resource.data.followerUids.size() - 1 && !(request.auth.uid in inc().followerUids))
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      match /posts/{id} {
+        allow read: if signedIn();
+        allow create: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids
+          && okText(3000) && okMsrc();
+        allow update: if false;
+        allow delete: if signedIn() && (canModerate() || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+      }
+    }
+    // v2.105.0 ที่มาการสมัคร: เจ้าของบัญชีเขียนได้ครั้งเดียว (สร้างแล้วแก้/ลบไม่ได้) / เจ้าของระบบและแอดมินอ่านได้
+    match /signups/{uid} {
+      allow read: if signedIn() && myRole() in ['owner', 'admin'];
+      allow create: if isOwner(uid) && inc().uid == request.auth.uid;
+      allow update, delete: if false;
     }
     // v2.93.0 โทร/วิดีโอคอล (สัญญาณ WebRTC): เฉพาะสองคน และต้องเป็นเพื่อนที่ยอมรับแล้ว
     match /calls/{cid} {
@@ -130,7 +175,7 @@ service cloud.firestore {
     // v2.94.0 Story: เพื่อนในรายชื่อผู้ชมอ่านได้ / เจ้าของเขียน-ลบ
     match /stories/{id} {
       allow read: if signedIn() && (request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
-      allow create, update: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers.size() <= 400;
+      allow create, update: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc();
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
     match /adminLog/{id} {
