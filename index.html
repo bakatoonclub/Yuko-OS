@@ -2684,10 +2684,37 @@
   <!-- Modal: Full-Screen Photo Lightbox -->
   <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] bg-black/95 flex items-center justify-center overflow-hidden" style="touch-action:none">
     <button type="button" id="btnCloseLightbox" style="top:max(env(safe-area-inset-top),14px);right:14px" class="absolute z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl font-bold flex items-center justify-center shadow-lg">✕</button>
+    <button type="button" id="lightboxTagBtn" style="top:max(env(safe-area-inset-top),14px)" class="absolute left-3 z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl flex items-center justify-center shadow-lg">🏷️</button>
+    <div id="lightboxInfo" class="hidden absolute left-0 right-0 bottom-0 z-10 px-4 text-white text-sm font-semibold text-center pointer-events-none" style="padding-bottom:max(env(safe-area-inset-bottom),16px);text-shadow:0 1px 6px #000"></div>
     <div id="lightboxCounter" style="top:max(env(safe-area-inset-top),14px)" class="hidden absolute left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold pointer-events-none"></div>
     <button type="button" id="lightboxPrev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">‹</button>
     <button type="button" id="lightboxNext" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">›</button>
     <img id="lightboxImg" src="" alt="preview" draggable="false" style="transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="max-w-full max-h-full object-contain" />
+  </div>
+
+  <!-- v2.96.0 แท็ก/สถานที่ของรูป + จัดเรียงอัลบั้ม -->
+  <div id="lbTagSheet" class="hidden fixed inset-0 z-[9850] bg-black/60 flex items-end justify-center">
+    <div class="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-[#242526] border-t border-white/10 p-4 space-y-3 text-white" style="padding-bottom:max(env(safe-area-inset-bottom),16px)">
+      <div class="flex items-center justify-between"><div class="text-sm font-bold">🏷️ แท็กและสถานที่ของรูป</div><button type="button" id="lbTagClose" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">เสร็จ</button></div>
+      <div id="lbTagReadonly" class="hidden text-[11px] text-amber-300">รูปนี้เป็นของคนอื่น ดูได้อย่างเดียว</div>
+      <div id="lbTagEdit" class="space-y-3">
+        <input id="lbTagSearch" type="text" placeholder="ค้นหาเพื่อนที่จะแท็ก..." class="w-full rounded-xl bg-[#18191a] border border-white/10 px-3 py-2 text-sm outline-none" />
+        <div id="lbTagList" class="space-y-1 max-h-48 overflow-y-auto"></div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] text-slate-300 font-bold">📍 สถานที่</div>
+          <input id="lbPlaceInput" type="text" placeholder="ชื่อสถานที่ (เช่น Siam Paragon)" class="w-full rounded-xl bg-[#18191a] border border-white/10 px-3 py-2 text-sm outline-none" />
+          <div class="flex gap-2 text-[11px] font-semibold"><a id="lbPlaceGoogle" href="#" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">ค้นใน Google Maps</a><a id="lbPlaceApple" href="#" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200">Apple Maps</a><button type="button" id="lbPlaceClear" class="px-3 rounded-xl bg-white/10">ล้าง</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="albumSortSheet" class="hidden fixed inset-0 z-[9840] bg-black/70 flex items-end justify-center">
+    <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-[#242526] border-t border-white/10 p-4 space-y-3 text-white" style="padding-bottom:max(env(safe-area-inset-bottom),16px)">
+      <div class="flex items-center justify-between"><div class="text-sm font-bold">↕️ จัดเรียงรูปในอัลบั้ม</div><button type="button" id="asDone" class="px-3 py-1 rounded-full bg-[#0866FF] text-xs font-bold">เสร็จ</button></div>
+      <div class="text-[11px] text-slate-300">แตะรูปที่ต้องการ แล้วกดตั้งเป็นรูปแรก หรือเลื่อนซ้าย/ขวา</div>
+      <div id="asGrid" class="grid grid-cols-3 gap-2"></div>
+      <div class="flex gap-2 text-xs font-bold"><button type="button" id="asFirst" class="flex-1 py-2.5 rounded-xl bg-[#0866FF]">⭐ ตั้งเป็นรูปแรก</button><button type="button" id="asLeft" class="px-4 rounded-xl bg-white/15">◀</button><button type="button" id="asRight" class="px-4 rounded-xl bg-white/15">▶</button></div>
+    </div>
   </div>
 
   <!-- v2.93.0 หน้าจอโทร/วิดีโอคอล -->
@@ -2902,7 +2929,7 @@
   </div>
 
   <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
-  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950 flex items-stretch justify-center">
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[9100] bg-slate-950 flex items-stretch justify-center">
     <div class="bg-[#18191a] w-full h-full max-w-3xl flex flex-col overflow-hidden animate-in" style="padding-bottom:env(safe-area-inset-bottom)">
       <div class="h-40 sm:h-56 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
@@ -3255,9 +3282,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.95.1';
+    const APP_VERSION = '2.97.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.97.0', date: '2026-12-20', items: ['พิมพ์ @ ตามด้วยตัวอักษรตัวแรกของชื่อ จะมีรายชื่อเด้งขึ้นให้เลือกแท็กทันที (แคปชันโพสต์ คอมเมนต์ Story อัลบั้ม แชต) คนที่ถูกแท็กในโพสต์ได้รับแจ้งเตือน และ @ชื่อ ในโพสต์/คอมเมนต์กดเปิดโปรไฟล์ได้'] },
+      { v: '2.96.2', date: '2026-12-20', items: ['กดรูปโปรไฟล์หรือชื่อของใครก็ได้ในทุกจุด (ฟีด คอมเมนต์ แจ้งเตือน รายชื่อผู้ชม Story หัวแชต หัว Story สมาชิกทั้งหมด การ์ดแนะนำเพื่อน) เพื่อเปิดโปรไฟล์คนนั้นเต็มจอได้ทันที'] },
+      { v: '2.96.1', date: '2026-12-20', items: ['ถามยืนยันก่อนลบโพสต์ ลบ Story และเลิกเป็นเพื่อน (กันกดพลาด)'] },
+      { v: '2.96.0', date: '2026-12-20', items: ['ดูรูปเต็มจอ: แตะสองครั้ง (หรือปุ่ม 🏷️) เพื่อแท็กเพื่อน/ตัวเอง และใส่สถานที่ (ค้น/เปิดใน Google Maps) แท็กและสถานที่แสดงใต้รูป เพื่อนที่ถูกแท็กได้แจ้งเตือน (ซูมใช้สองนิ้วหรือเลื่อนล้อเมาส์)', 'อัลบั้ม: ปุ่ม ↕️ จัดเรียงรูป เลือกรูปที่ต้องการแล้วตั้งเป็นรูปแรก หรือเลื่อนซ้าย-ขวาเพื่อจัดลำดับ โพสต์อัลบั้มในฟีดเรียงตามด้วย'] },
       { v: '2.95.1', date: '2026-12-20', items: ['เปิดโปรไฟล์คนอื่นแบบเต็มจอเหมือนโปรไฟล์ตัวเอง', 'เลิกเตือน "หน่วยความจำเบราว์เซอร์เต็ม": รูปของโพสต์/Story ที่มาจาก Cloud ไม่ถูกเก็บลงเครื่องแล้ว (ดึงจาก Cloud ใหม่ทุกครั้ง) และคนที่ล็อกอิน Cloud จะไม่เห็นข้อความเตือนนี้'] },
       { v: '2.95.0', date: '2026-12-20', items: ['หน้าต่างแชตและหน้าต่างอื่นๆ ขยายใช้พื้นที่หน้าจอตามอุปกรณ์ (มือถือ/iPad แนวตั้ง-แนวนอน) ไม่เหลือช่องว่างโล่ง และกดพื้นที่ว่างรอบหน้าต่างเพื่อปิดได้', 'เอาข้อความ Google Drive ออกจากหัวแชต'] },
       { v: '2.94.1', date: '2026-12-20', items: ['แก้วิดีโอคอลรับสายแล้วอีกฝั่งไม่เห็นภาพ (iPhone/Safari): ผูกภาพ+เสียงใหม่ทุกครั้งที่แทร็กมาถึง ซ่อนรูปโปรไฟล์ใหญ่เมื่อภาพขึ้น และแจ้งเตือนถ้า 8 วินาทีแล้วยังไม่มีภาพ'] },
@@ -9065,7 +9096,70 @@ ${msg}`;
       lbReset(); lbCounter();
       if (modal) modal.classList.remove('hidden');
     }
+    // v2.96.0 แท็ก/สถานที่ของรูป (เก็บบน item ของรูป: tags[], place)
+    function lbCurSrc() { return lb.list[lb.i] || ''; }
+    function lbHolders(src) { // ทุกที่ที่เก็บรูปนี้ (โพสต์ + อัลบั้ม) เพื่ออัปเดตให้ตรงกัน
+      const out = []; if (!src) return out;
+      (state.feedPosts || []).forEach(p => { const m = p.media; if (!m) return; if (Array.isArray(m.items)) m.items.forEach(it => { if (it && it.src === src) out.push({ h: it, owner: p }); }); if (m.src === src) out.push({ h: m, owner: p }); });
+      (state.albums || []).forEach(a => (a.items || []).forEach(it => { if (it && it.src === src) out.push({ h: it, owner: a }); }));
+      return out;
+    }
+    function lbRenderInfo() {
+      const el = document.getElementById('lightboxInfo'); if (!el) return;
+      const hs = lbHolders(lbCurSrc()); const h = (hs.find(x => (x.h.tags && x.h.tags.length) || x.h.place) || hs[0] || {}).h || {};
+      const parts = [];
+      if (h.tags && h.tags.length) parts.push('👤 ' + h.tags.map(t => escapeHtml(t.displayName || t.username)).join(', '));
+      if (h.place) parts.push('📍 ' + escapeHtml(h.place));
+      el.innerHTML = parts.join('<br>'); el.classList.toggle('hidden', !parts.length);
+    }
+    function lbOpenTagSheet() {
+      const src = lbCurSrc(); const hs = lbHolders(src); const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const mine = hs.filter(x => cu && x.owner.authorId === cu.id);
+      const sheet = document.getElementById('lbTagSheet'); if (!sheet) return;
+      const editable = mine.length > 0;
+      document.getElementById('lbTagEdit').classList.toggle('hidden', !editable);
+      document.getElementById('lbTagReadonly').classList.toggle('hidden', editable);
+      if (!hs.length) { showToast('รูปนี้ยังแท็กไม่ได้ค่ะ', 'info'); return; }
+      const cur = () => (mine[0] ? mine[0].h : hs[0].h);
+      const cands = () => { const q = (document.getElementById('lbTagSearch').value || '').trim().toLowerCase(); const ids = new Set([...(cu && cu.friends || []), cu && cu.id].filter(Boolean)); return (state.users || []).filter(u => ids.has(u.id) && (!q || String(u.displayName || '').toLowerCase().includes(q) || String(u.username || '').toLowerCase().includes(q))); };
+      const draw = () => {
+        const tags = cur().tags || [];
+        document.getElementById('lbTagList').innerHTML = cands().map(u => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/10"><input type="checkbox" data-tg="${u.id}" ${tags.some(t => t.id === u.id) ? 'checked' : ''} /><span class="text-sm">${escapeHtml(u.displayName || u.username)}${cu && u.id === cu.id ? ' (ฉัน)' : ''}</span><span class="text-[10px] text-slate-400">@${escapeHtml(u.username)}</span></label>`).join('') || '<div class="text-xs text-slate-400 py-2">ยังไม่มีเพื่อนให้แท็กค่ะ</div>';
+        document.getElementById('lbPlaceInput').value = cur().place || '';
+        lbPlaceLinks();
+      };
+      sheet.__draw = draw; document.getElementById('lbTagSearch').value = ''; draw(); sheet.classList.remove('hidden');
+    }
+    function lbPlaceLinks() { const q = encodeURIComponent((document.getElementById('lbPlaceInput').value || '').trim() || 'กรุงเทพมหานคร'); document.getElementById('lbPlaceGoogle').href = 'https://www.google.com/maps/search/?api=1&query=' + q; document.getElementById('lbPlaceApple').href = 'https://maps.apple.com/?q=' + q; }
+    (function initLbTag() {
+      const $ = (id) => document.getElementById(id);
+      $('lightboxTagBtn')?.addEventListener('click', (e) => { e.stopPropagation(); lbOpenTagSheet(); });
+      $('lightboxTagBtn')?.addEventListener('pointerdown', (e) => e.stopPropagation());
+      $('lbTagSheet')?.addEventListener('pointerdown', (e) => e.stopPropagation());
+      $('lbTagClose')?.addEventListener('click', () => { $('lbTagSheet').classList.add('hidden'); lbRenderInfo(); });
+      $('lbTagSheet')?.addEventListener('click', (e) => { if (e.target.id === 'lbTagSheet') { $('lbTagSheet').classList.add('hidden'); lbRenderInfo(); } });
+      $('lbTagSearch')?.addEventListener('input', () => $('lbTagSheet').__draw && $('lbTagSheet').__draw());
+      $('lbTagList')?.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-tg]'); if (!cb) return;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); const u = (state.users || []).find(x => x.id === cb.dataset.tg); if (!u || !cu) return;
+        const on = cb.checked; let notify = false;
+        lbHolders(lbCurSrc()).filter(x => x.owner.authorId === cu.id).forEach(x => {
+          x.h.tags = (x.h.tags || []).filter(t => t.id !== u.id);
+          if (on) { x.h.tags.push({ id: u.id, username: u.username, displayName: u.displayName || u.username }); notify = true; }
+        });
+        if (on && notify && u.id !== cu.id && typeof pushSystemNotification === 'function') {
+          const owner = (lbHolders(lbCurSrc()).find(x => x.owner.authorId === cu.id) || {}).owner;
+          pushSystemNotification({ type: 'tag', toUserId: u.id, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} แท็กคุณในรูปภาพ`, body: 'แตะเพื่อดูรูป', targetPostId: owner ? owner.id : '', playSound: true });
+        }
+        saveState(); lbRenderInfo();
+      });
+      const setPlace = (v) => { const cu = (state.users || []).find(x => x.id === state.currentUserId); lbHolders(lbCurSrc()).filter(x => cu && x.owner.authorId === cu.id).forEach(x => { if (v) x.h.place = v; else delete x.h.place; }); saveState(); lbRenderInfo(); lbPlaceLinks(); };
+      $('lbPlaceInput')?.addEventListener('change', () => setPlace(($('lbPlaceInput').value || '').trim().slice(0, 100)));
+      $('lbPlaceInput')?.addEventListener('input', lbPlaceLinks);
+      $('lbPlaceClear')?.addEventListener('click', () => { $('lbPlaceInput').value = ''; setPlace(''); });
+    })();
     function lbCounter() {
+      lbRenderInfo();
       const c = document.getElementById('lightboxCounter'); const n = lb.list.length;
       if (c) { c.textContent = n > 1 ? `${lb.i + 1} / ${n}` : ''; c.classList.toggle('hidden', n < 2); }
       document.getElementById('lightboxPrev')?.classList.toggle('hidden', n < 2);
@@ -9104,7 +9198,7 @@ ${msg}`;
         if (e.target.id === 'btnCloseLightbox' || e.target.id === 'lightboxPrev' || e.target.id === 'lightboxNext') return;
         const now = Date.now();
         if (e.target === img) { // ดับเบิลแตะที่รูป = ซูมเข้า/ออก
-          if (now - lb.last < 320) { lb.sc = lb.sc > 1 ? 1 : 2.5; lb.x = 0; lb.y = 0; lbApply(); lb.last = 0; } else lb.last = now;
+          if (now - lb.last < 320) { lb.last = 0; if (lbHolders(lbCurSrc()).length) lbOpenTagSheet(); else { lb.sc = lb.sc > 1 ? 1 : 2.5; lb.x = 0; lb.y = 0; lbApply(); } } else lb.last = now;
         } else lbClose(); // แตะพื้นที่ว่าง = ปิด
       };
       m.addEventListener('pointerup', up); m.addEventListener('pointercancel', e => { lb.pts.delete(e.pointerId); });
@@ -9133,7 +9227,23 @@ ${msg}`;
       if (!Array.isArray(u.friendRequestsReceived)) u.friendRequestsReceived = [];
     }
 
-    function performFriendAction(action, targetId) {
+    // v2.96.1 กล่องยืนยันในแอป (คืน Promise<boolean>)
+    function yukoConfirm(msg, okLabel, danger) {
+      return new Promise((resolve) => {
+        const w = document.createElement('div');
+        w.className = 'fixed inset-0 z-[9950] bg-black/70 flex items-center justify-center p-4';
+        w.innerHTML = `<div class="w-full max-w-xs rounded-2xl bg-[#242526] border border-white/10 p-5 text-white space-y-4 shadow-2xl"><div class="text-sm font-semibold text-center whitespace-pre-wrap">${escapeHtml(msg)}</div><div class="flex gap-2"><button type="button" data-c="0" class="flex-1 py-2.5 rounded-xl bg-white/15 text-sm font-bold">ยกเลิก</button><button type="button" data-c="1" class="flex-1 py-2.5 rounded-xl ${danger === false ? 'bg-[#0866FF]' : 'bg-rose-600'} text-sm font-bold">${escapeHtml(okLabel || 'ยืนยัน')}</button></div></div>`;
+        const done = (v) => { w.remove(); resolve(v); };
+        w.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1'); else if (e.target === w) done(false); });
+        document.body.appendChild(w);
+      });
+    }
+    function performFriendAction(action, targetId, confirmed) {
+      if (action === 'unfriend' && !confirmed) {
+        const t0 = (state.users || []).find(x => x.id === targetId);
+        yukoConfirm(`ยืนยันเลิกเป็นเพื่อนกับ ${t0 ? (t0.displayName || t0.username) : 'คนนี้'} ใช่ไหมคะ?`, 'เลิกเป็นเพื่อน').then(ok => { if (ok) performFriendAction(action, targetId, true); });
+        return;
+      }
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const target = (state.users || []).find(x => x.id === targetId);
       if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนจัดการเพื่อนค่ะ', 'warn'); return; }
@@ -9409,7 +9519,7 @@ ${msg}`;
           const cImg = c.image ? `<img src="${c.image}" alt="comment img" class="mt-1.5 rounded-lg max-h-40 object-contain border border-slate-800" />` : '';
           const cBody = c.sticker
             ? `<div class="text-3xl leading-none mt-0.5">${escapeHtml(c.sticker)}</div>`
-            : `<span class="text-slate-200">${escapeHtml(c.text || '')}</span>`;
+            : `<span class="text-slate-200">${mentionize(c.text || '')}</span>`;
           // v2.89.0 รูปโปรไฟล์คนคอมเมนต์ + เวลาแบบสั้น
           const cUser = (state.users || []).find(u => (c.authorId && u.id === c.authorId)) || (state.users || []).find(u => u.displayName === c.author);
           const cAv = (cUser && cUser.avatar) || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(c.author || '?') : '');
@@ -9463,7 +9573,7 @@ ${msg}`;
               </div>
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
-            ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(p.text)}</p>` : ''}
+            ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
             ${mediaHtml}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
@@ -9566,7 +9676,8 @@ ${msg}`;
         btn.addEventListener('click', () => toggleFollowUser(btn.dataset.toggleFollow));
       });
             box.querySelectorAll('[data-del-post]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
+          if (!(await yukoConfirm('ยืนยันลบโพสต์นี้ใช่ไหมคะ?\nลบแล้วกู้คืนไม่ได้', 'ลบโพสต์'))) return;
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
           renderFeedPosts();
@@ -9778,6 +9889,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         reactions: {},
         comments: []
       });
+      try { notifyMentions(txt, postId); } catch (e) {}
       if (inp) inp.value = '';
       pendingFeedMedia = null;
       document.getElementById('feedMediaPreview')?.classList.add('hidden');
@@ -9986,7 +10098,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
                   <span class="px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">${escapeHtml(p.tag || 'ทั่วไป')}</span>
                   <span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>
                 </div>
-                ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</p>` : ''}
+                ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap">${mentionize(p.text)}</p>` : ''}
                 ${mediaHtml}
               </div>
             `;
@@ -10565,6 +10677,7 @@ ${viewUrl}`,
       if (!peer) { showToast('ไม่พบผู้ใช้คนนี้ค่ะ', 'warn'); return; }
       activeDmPeerId = peer.id;
       document.getElementById('dmPeerName').textContent = peer.displayName || peer.username;
+      ['dmPeerAvatar', 'dmPeerName'].forEach(id => { const el = document.getElementById(id); if (el) { el.setAttribute('data-view-member', peer.id); el.classList.add('cursor-pointer'); } });
       document.getElementById('dmPeerAvatar').src = peer.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
       if (state.dmUnread && state.dmUnread[peer.id]) {
         delete state.dmUnread[peer.id];
@@ -10938,7 +11051,7 @@ ${viewUrl}`,
         else if (fst === 'received') actBtn = `<button type="button" data-am-act="accept:${u.id}" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ยืนยัน</button>`;
         return `
           <div data-am-profile="${u.id}" class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#18191a] hover:bg-[#2a2b2d] border border-white/5 cursor-pointer transition">
-            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0" />
+            <img src="${escapeHtml(avatar)}" data-view-member="${u.id}" alt="${escapeHtml(u.displayName || u.username)}" class="w-11 h-11 rounded-full object-cover bg-slate-900 shrink-0 cursor-pointer" />
             <div class="min-w-0 flex-1">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
               <div class="text-[10px] text-slate-400 truncate">${subTxt}</div>
@@ -11178,7 +11291,7 @@ ${viewUrl}`,
         const mutualDots = mutualCount > 0 ? `<span class="inline-flex -space-x-1.5 mr-1 align-middle"><span class="w-4 h-4 rounded-full bg-sky-500 border border-[#242526] inline-block"></span></span>` : '';
         return `
           <div class="w-[72vw] max-w-[265px] shrink-0 snap-start rounded-2xl bg-[#242526] border border-white/10 hover:border-sky-400/40 overflow-hidden flex flex-col shadow-xl cursor-pointer active:scale-[0.99] transition" data-pymk-card="${u.id}">
-            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-64 object-cover bg-slate-950 hover:opacity-95 transition" />
+            <img src="${escapeHtml(avatar)}" data-view-member="${u.id}" alt="${escapeHtml(u.displayName || u.username)}" class="w-full h-64 object-cover bg-slate-950 hover:opacity-95 transition" />
             <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
               <div class="min-w-0 space-y-0.5">
                 <div class="text-[15px] font-bold text-white hover:text-sky-300 truncate transition">${escapeHtml(u.displayName || u.username)}</div>
@@ -11902,6 +12015,7 @@ ${viewUrl}`,
       const fallbackAv = (typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(s.authorName || (u && u.displayName) || 'S') : '';
       document.getElementById('svAvatar').src = (u && u.avatar) || s.authorAvatar || fallbackAv;
       document.getElementById('svAuthorName').textContent = (u && u.displayName) || s.authorName || 'เพื่อน';
+      ['svAvatar', 'svAuthorName'].forEach(id => { const el = document.getElementById(id); if (el) { el.setAttribute('data-view-member', s.authorId || ''); el.classList.add('cursor-pointer'); } });
       document.getElementById('svTimeLeft').textContent = `${formatRemaining(s.expiresAt)} • ${s.durationHours || 24} ชม.`;
 
       const body = document.getElementById('svBody');
@@ -11961,9 +12075,9 @@ ${viewUrl}`,
           const tStr = v.ts ? new Date(v.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
           return `<div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-white/5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${av}" class="w-9 h-9 rounded-full object-cover bg-slate-800 shrink-0" />
+              <img src="${av}" data-view-member="${escapeHtml(v.userId || '')}" class="w-9 h-9 rounded-full object-cover bg-slate-800 shrink-0 cursor-pointer" />
               <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${escapeHtml(v.displayName || v.username || 'สมาชิก')}</div>
+                <div data-view-member="${escapeHtml(v.userId || '')}" class="text-xs font-bold text-white truncate cursor-pointer">${escapeHtml(v.displayName || v.username || 'สมาชิก')}</div>
                 <div class="text-[10px] text-slate-400">${tStr ? 'ดูเมื่อ ' + tStr : 'เข้าดูแล้ว'}</div>
               </div>
             </div>
@@ -12120,6 +12234,73 @@ ${viewUrl}`,
     document.querySelectorAll('[data-tab="friends-chat"]').forEach(btn => {
       btn.addEventListener('click', () => setTimeout(renderFriendsChatTab, 30));
     });
+
+    // v2.97.0 @mention
+    function mentionize(text) {
+      const html = escapeHtml(text || '');
+      return html.replace(/(^|[\s>])@([a-zA-Z0-9_.]{2,30})/g, (m, pre, un) => {
+        const u = (state.users || []).find(x => String(x.username || '').toLowerCase() === un.toLowerCase());
+        return u ? `${pre}<span data-view-member="${u.id}" class="text-sky-300 font-semibold cursor-pointer">@${un}</span>` : m;
+      });
+    }
+    function notifyMentions(text, postId) {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !text || typeof pushSystemNotification !== 'function') return;
+      const seen = new Set();
+      String(text).replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g, (m, pre, un) => {
+        const u = (state.users || []).find(x => String(x.username || '').toLowerCase() === un.toLowerCase());
+        if (u && u.id !== cu.id && !seen.has(u.id)) { seen.add(u.id); pushSystemNotification({ type: 'tag', toUserId: u.id, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} แท็กคุณในโพสต์`, body: String(text).slice(0, 60), targetPostId: postId || '', playSound: true }); }
+        return m;
+      });
+    }
+    (function initMentionPopup() {
+      const ALLOW = /^(feedComposerInput|storyTextInput|seTextInput|albumDescInput|dmChatInput|liveChatInput|cmt_in_.*|pf.*Composer.*)$/;
+      let pop = null, cur = null;
+      const hide = () => { if (pop) pop.classList.add('hidden'); };
+      const find = (el) => {
+        const v = el.value || ''; const pos = el.selectionStart == null ? v.length : el.selectionStart;
+        const m = /(^|\s)@([^\s@]{0,20})$/.exec(v.slice(0, pos)); if (!m) return null;
+        return { q: m[2].toLowerCase(), start: pos - m[2].length - 1, pos };
+      };
+      const cands = (q) => {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); const fr = new Set((cu && cu.friends) || []);
+        return (state.users || []).filter(u => u.id !== (cu && cu.id) && u.username && u.id !== 'guest').map(u => {
+          const nm = String(u.displayName || '').toLowerCase(), un = String(u.username || '').toLowerCase();
+          let sc = -1; if (!q) sc = 1; else if (nm.startsWith(q) || un.startsWith(q)) sc = 3; else if (nm.includes(q) || un.includes(q) || nm.split(/\s+/).some(w => w.startsWith(q))) sc = 2;
+          return { u, sc: sc < 0 ? -1 : sc + (fr.has(u.id) ? 1 : 0) };
+        }).filter(x => x.sc >= 0).sort((a, b) => b.sc - a.sc).slice(0, 6).map(x => x.u);
+      };
+      document.addEventListener('input', (e) => {
+        const el = e.target; if (!el || !el.tagName || !(el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') || !ALLOW.test(el.id || '')) return;
+        const f = find(el); if (!f) { hide(); return; }
+        const list = cands(f.q); if (!list.length) { hide(); return; }
+        if (!pop) { pop = document.createElement('div'); pop.id = 'mentionPop'; pop.className = 'hidden fixed z-[9990] rounded-xl bg-[#242526] border border-white/15 shadow-2xl overflow-hidden text-white'; document.body.appendChild(pop); }
+        cur = { el, f, list };
+        pop.innerHTML = list.map((u, i) => `<div data-mn="${i}" class="flex items-center gap-2 px-3 py-2 hover:bg-white/10 cursor-pointer"><img src="${escapeHtml(u.avatar || makeInitialsAvatar(u.displayName || u.username))}" class="w-7 h-7 rounded-full object-cover bg-slate-800" /><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(u.displayName || u.username)}</div><div class="text-[10px] text-slate-400">@${escapeHtml(u.username)}</div></div></div>`).join('');
+        const r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 248)) + 'px'; pop.style.width = '240px';
+        pop.classList.remove('hidden');
+        const h = pop.offsetHeight; pop.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+      }, true);
+      const pick = (i) => {
+        if (!cur) return; const { el, f, list } = cur; const u = list[i]; if (!u) return;
+        const v = el.value; el.value = v.slice(0, f.start) + '@' + u.username + ' ' + v.slice(f.pos);
+        const np = f.start + u.username.length + 2; try { el.setSelectionRange(np, np); } catch (e) {}
+        if (el.id === 'feedComposerInput' && typeof activeFeedTaggedIds !== 'undefined' && !activeFeedTaggedIds.includes(u.id)) { activeFeedTaggedIds.push(u.id); try { renderFeedMetaChips(); } catch (e) {} }
+        hide(); el.focus();
+      };
+      document.addEventListener('pointerdown', (e) => { const it = e.target.closest && e.target.closest('#mentionPop [data-mn]'); if (it) { e.preventDefault(); pick(Number(it.dataset.mn)); } else if (!(e.target.closest && e.target.closest('#mentionPop'))) hide(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); }, true);
+    })();
+
+    // v2.96.2 ตัวจับกลาง: รูป/ชื่อที่มี data-view-member เปิดโปรไฟล์ได้ทุกที่
+    document.addEventListener('click', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-view-member],[data-open-profile]') : null;
+      if (!el) return;
+      const id = el.getAttribute('data-view-member') || el.getAttribute('data-open-profile');
+      if (!id || id === 'guest' || !(state.users || []).some(u => u.id === id)) return;
+      e.stopPropagation(); e.preventDefault();
+      const sv = document.getElementById('storyViewerModal'); if (sv && el.closest('#storyViewerModal')) sv.classList.add('hidden');
+      openMemberProfile(id);
+    }, true);
 
     // v2.95.0 แตะพื้นที่ว่างรอบหน้าต่างเพื่อปิด (ยกเว้นหน้าต่างที่ห้ามปิดกลางคัน)
     (function initBackdropClose() {
@@ -12369,8 +12550,9 @@ ${viewUrl}`,
     });
 
     document.getElementById('btnCloseStoryViewer')?.addEventListener('click', () => document.getElementById('storyViewerModal')?.classList.add('hidden'));
-    document.getElementById('btnDeleteStory')?.addEventListener('click', () => {
+    document.getElementById('btnDeleteStory')?.addEventListener('click', async () => {
       if (!viewingStoryId) return;
+      if (!(await yukoConfirm('ยืนยันลบ Story นี้ใช่ไหมคะ?', 'ลบ Story'))) return;
       state.stories = (state.stories || []).filter(s => s.id !== viewingStoryId);
       viewingStoryId = null;
       document.getElementById('storyViewerModal')?.classList.add('hidden');
@@ -12968,10 +13150,11 @@ ${viewUrl}`,
                 </div>
                 ${a.location ? `<div class="flex gap-1 text-[10px] shrink-0"><a href="${gUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">GMaps</a><a href="${aUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">AMaps</a></div>` : ''}
               </div>
-              <div class="grid grid-cols-3 gap-1">${a.items.slice(0, 6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="w-full h-20 object-cover rounded-lg cursor-zoom-in" />`).join('')}${a.items.slice(6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="hidden" />`).join('')}</div>
+              ${(cu && a.authorId === cu.id && a.items.length > 1) ? `<div class="flex justify-end"><button type="button" data-alb-sort="${a.id}" class="px-2.5 py-1 rounded-full bg-[#0866FF]/25 border border-[#0866FF]/50 text-sky-200 text-[10px] font-bold">↕️ จัดเรียงรูป</button></div>` : ''}<div class="grid grid-cols-3 gap-1">${a.items.slice(0, 6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="w-full h-20 object-cover rounded-lg cursor-zoom-in" />`).join('')}${a.items.slice(6).map(it => `<img src="${it.src}" data-lightbox-src="${it.src}" data-lb-group="alb_${a.id}" class="hidden" />`).join('')}</div>
             </div>
           `;
         }).join('');
+        albList.querySelectorAll('[data-alb-sort]').forEach(b => b.addEventListener('click', () => openAlbumSort(b.dataset.albSort)));
         albList.querySelectorAll('[data-lightbox-src]').forEach(img => img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc)));
       } else {
         albList.classList.add('hidden');
@@ -13079,6 +13262,30 @@ ${viewUrl}`,
       if (typeof renderFeedPosts === 'function') renderFeedPosts();
       showToast(`สร้างอัลบั้ม "${title}" และโพสต์ขึ้นหน้าฟีดเรียบร้อยค่ะ! 📸`, 'success');
     });
+
+    // v2.96.0 จัดเรียงรูปในอัลบั้ม
+    let __asId = '', __asSel = 0;
+    function openAlbumSort(albumId) {
+      const a = (state.albums || []).find(x => x.id === albumId); if (!a) return;
+      __asId = albumId; __asSel = 0; document.getElementById('albumSortSheet')?.classList.remove('hidden'); drawAlbumSort();
+    }
+    function drawAlbumSort() {
+      const a = (state.albums || []).find(x => x.id === __asId); const g = document.getElementById('asGrid'); if (!a || !g) return;
+      g.innerHTML = a.items.map((it, i) => `<div data-as="${i}" class="relative rounded-xl overflow-hidden ${i === __asSel ? 'ring-4 ring-[#0866FF]' : ''}"><img src="${it.src}" draggable="false" class="w-full h-28 object-cover" /><span class="absolute top-1 left-1 min-w-[22px] h-[22px] px-1 rounded-full bg-black/75 text-white text-[11px] font-bold flex items-center justify-center">${i + 1}</span></div>`).join('');
+    }
+    function albumApplyOrder(a, oldSrcs) { // โพสต์อัลบั้มในฟีดที่เป็นชุดเดียวกันเรียงตามด้วย
+      const order = a.items.map(x => x.src);
+      (state.feedPosts || []).forEach(p => { const m = p.media; if (!m || m.type !== 'album' || !Array.isArray(m.items) || p.authorId !== a.authorId || m.items.length !== oldSrcs.length) return; const ss = m.items.map(x => x.src); if (!oldSrcs.every(x => ss.includes(x))) return; m.items = order.map(src => m.items.find(x => x.src === src)); m.src = order[0]; });
+    }
+    (function initAlbumSort() {
+      const $ = (id) => document.getElementById(id);
+      const mv = (to) => { const a = (state.albums || []).find(x => x.id === __asId); if (!a) return; const old = a.items.map(x => x.src); const i = __asSel; const j = to === 'first' ? 0 : Math.max(0, Math.min(a.items.length - 1, i + to)); if (i === j) return; const [it] = a.items.splice(i, 1); a.items.splice(j, 0, it); __asSel = j; albumApplyOrder(a, old); saveState(); drawAlbumSort(); };
+      $('asGrid')?.addEventListener('click', (e) => { const c = e.target.closest('[data-as]'); if (!c) return; __asSel = Number(c.dataset.as); drawAlbumSort(); });
+      $('asFirst')?.addEventListener('click', () => mv('first'));
+      $('asLeft')?.addEventListener('click', () => mv(-1));
+      $('asRight')?.addEventListener('click', () => mv(1));
+      $('asDone')?.addEventListener('click', () => { $('albumSortSheet').classList.add('hidden'); try { renderProfilePhotosSubView(); renderFeedPosts(); renderProfileTimeline(); } catch (e) {} showToast('จัดเรียงรูปในอัลบั้มแล้วค่ะ', 'success'); });
+    })();
 
     // v2.88.0 หน้าเมนูรวม
     function renderMenuHub() {
@@ -15490,7 +15697,7 @@ ${viewUrl}`,
         return `
           <div data-nf-read="${n.id}" data-nf-type="${n.type}" data-nf-from="${n.fromId || ''}" class="nf-item relative flex items-start gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition ${n.read ? 'hover:bg-white/5' : 'bg-[#263951]/45 hover:bg-[#263951]/60'}">
             <div class="relative shrink-0">
-              <img src="${escapeHtml(av)}" class="w-14 h-14 rounded-full object-cover bg-slate-900" />
+              <img src="${escapeHtml(av)}" ${n.fromId ? `data-view-member="${n.fromId}"` : ''} class="w-14 h-14 rounded-full object-cover bg-slate-900" />
               <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full ${bd[1]} border-2 border-[#18191a] flex items-center justify-center text-[11px] leading-none">${bd[0]}</span>
             </div>
             <div class="min-w-0 flex-1 pt-0.5">
