@@ -182,6 +182,17 @@
     .set-card-toggle { cursor: pointer; user-select: none; }
     .set-card-toggle .set-chev { transition: transform 0.2s ease; }
     .set-card-collapsed .set-card-toggle .set-chev { transform: rotate(-90deg); }
+    /* Dynamic Island & Notch Safe Area for iPhone 14/15/16 Pro Max and mobile */
+    .safe-top-popup {
+      top: max(env(safe-area-inset-top, 0px) + 14px, 56px) !important;
+    }
+    html[data-device="iphone-island"] header,
+    html[data-device="iphone-island"] #mobileHeader {
+      padding-top: max(env(safe-area-inset-top, 0px) + 8px, 14px);
+    }
+    html[data-device="iphone-island"] .modal-safe-top {
+      padding-top: max(env(safe-area-inset-top, 0px) + 16px, 58px);
+    }
   </style>
 </head>
 <body class="overflow-x-hidden">
@@ -386,9 +397,14 @@
                 <i data-lucide="newspaper" class="w-4 h-4 text-sky-300"></i>
                 <span>ฟีดข่าว &amp; โพสต์ชุมชน</span>
               </h3>
-              <button type="button" id="btnFeedDriveQuick" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 inline-flex items-center gap-1 transition">
-                <span>☁️ เชื่อมต่อ Drive เก็บรูป</span>
-              </button>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btnShareAppFeed" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-bold inline-flex items-center gap-1 transition">
+                  <span>📤 ชวนเพื่อน</span>
+                </button>
+                <button type="button" id="btnFeedDriveQuick" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 inline-flex items-center gap-1 transition">
+                  <span>☁️ เชื่อมต่อ Drive เก็บรูป</span>
+                </button>
+              </div>
             </div>
             <textarea id="feedComposerInput" rows="2" placeholder="คุณกำลังคิดอะไรอยู่...? แชร์ข่าวหรืออัปเดตให้เพื่อนเห็นได้เลย" class="w-full bg-slate-900/85 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-sky-400 resize-none"></textarea>
             <div id="feedMediaPreview" class="hidden relative rounded-xl overflow-hidden bg-slate-950/70 border border-slate-700/80 p-1.5">
@@ -488,7 +504,8 @@
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" id="btnPfDriveBackup" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition">☁️ Drive Media</button>
               <button type="button" id="btnPfEditInfo" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition">แก้ไขโปรไฟล์</button>
-              <button type="button" id="btnPfInviteFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">+ ชวนเพื่อน</button>
+              <button type="button" id="btnPfPasskeyShortcut" class="px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-[11px] font-bold transition">🔑 Passkey / 2FA</button>
+              <button type="button" id="btnPfInviteFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">📤 ชวนเพื่อน</button>
             </div>
           </div>
           <div class="px-5 pb-3 text-xs text-slate-300 border-t border-slate-800/70 pt-3 flex flex-wrap items-center gap-4">
@@ -569,6 +586,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" data-fc-mode="online" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 transition">🟢 ออนไลน์เท่านั้น</button>
             <button type="button" data-fc-mode="all" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 transition">👥 เพื่อนทั้งหมด</button>
+            <button type="button" data-fc-mode="requests" class="fc-mode-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-amber-200 transition">📩 คำขอแชท <span id="fcReqCount" class="ml-0.5 text-[10px]">(0)</span></button>
             <button type="button" id="btnFcGoAssistant" class="ml-auto px-3 py-1.5 rounded-full text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 transition">✨ ไปแชทผู้ช่วย (ยูโกะ)</button>
           </div>
         </div>
@@ -2066,12 +2084,18 @@
         <div id="liveBurstLayer" class="pointer-events-none absolute right-3 bottom-3 text-2xl"></div>
       </div>
 
-      <!-- Compact Controls Row -->
-      <div class="grid grid-cols-4 gap-1.5 px-3 py-2 border-b border-slate-800/80 shrink-0 text-[11px] bg-slate-950/60">
+      <!-- Prominent Go-Live CTA + Controls Row -->
+      <div class="px-3 pt-2.5 pb-1.5 bg-slate-950/75 shrink-0">
+        <button type="button" id="btnLivePrimaryStart" class="w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+          <span id="btnLivePrimaryLabel">เริ่มไลฟ์สดทันที</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 px-3 pb-2 border-b border-slate-800/80 shrink-0 text-[11px] bg-slate-950/75">
         <button type="button" id="btnStartLiveCam" class="h-8 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 font-bold transition">เปิดกล้อง</button>
         <button type="button" id="btnFlipLiveCam" class="h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">สลับกล้อง</button>
         <button type="button" id="btnToggleLiveRec" class="h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200 font-bold transition">อัด/หยุด</button>
-        <button type="button" id="btnOpenVdoPush" class="h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">ไลฟ์ในแอป</button>
+        <button type="button" id="btnOpenVdoPush" class="h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">เริ่มไลฟ์สด</button>
       </div>
 
       <!-- Live Comments & Community Chat -->
@@ -2157,7 +2181,7 @@
   </div>
 
   <!-- Modal: Incoming Chat / Voice / Video Call Pop-Up -->
-  <div id="incomingAlertModal" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[95] w-[92vw] max-w-sm">
+  <div id="incomingAlertModal" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[95] w-[92vw] max-w-sm">
     <div class="glass-accent rounded-3xl p-4 border border-emerald-400/50 shadow-2xl flex flex-col gap-3 animate-in">
       <div class="flex items-center gap-3">
         <div class="relative shrink-0">
@@ -2312,9 +2336,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.32.0';
+    const APP_VERSION = '2.34.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.34.0', date: '2026-12-19', items: ['เพิ่มปุ่ม "📤 ชวนเพื่อน" บนหน้าฟีดข่าวและหน้าโปรไฟล์ (ใช้ Web Share API หรือคัดลอกลิงก์ พร้อมแนบ ?mode=register&ref=ชื่อผู้ใช้ ให้เพื่อนกดสมัครหรือเข้าสู่ระบบได้ทันที)', 'แสดงข้อความต้อนรับชื่อผู้ชวนอัตโนมัติในหน้าต่าง Login/Register เมื่อเพื่อนกดเข้ามาผ่านลิงก์เชิญ', 'เพิ่มปุ่มลัด "🔑 Passkey / 2FA" บนหน้าโปรไฟล์ และแผงเตรียมความพร้อมผูกบัญชี (Google Live + ช่องบันทึก App ID สำหรับ Facebook / X / LINE)'] },
+      { v: '2.33.1', date: '2026-12-19', items: ['แก้บั๊กปุ่มออกจากระบบ (Logout): ปิดหน้าต่างที่ค้างอยู่ทั้งหมด ล้างสถานะเซสชัน รีเฟรชทุกหน้าเป็น Guest และเปิดหน้าต่างเข้าสู่ระบบ (Login) ให้ทันที', 'เพิ่มความเสถียรของหน้าต่าง Login และแสดงข้อความอธิบายชัดเจนภายในหน้าต่าง Login เมื่อแตะปุ่ม Facebook / X (Twitter) / LINE'] },
+      { v: '2.33.0', date: '2026-12-19', items: ['ปรับตำแหน่งเมนูและ Pop-Up ทั้งหมดหลบ Dynamic Island / รอยบากอัตโนมัติ (รองรับ iPhone 14 Pro Max และรุ่นจอเกาะ) พร้อมตรวจจับรุ่น/ขนาดอุปกรณ์อัตโนมัติ', 'ระบบแชท: ต้องเป็นเพื่อนกันเท่านั้นจึงจะโทรเสียง/วิดีโอคอลได้ ส่วนแชทจากคนที่ยังไม่เป็นเพื่อนจะเข้าหมวด "คำขอแชท" ให้กดยอมรับก่อน', 'แก้ปัญหารูปโปรไฟล์ขึ้นเครื่องหมาย ? บนมือถือให้ดึงรูปโปรไฟล์จริงหรือรูปสำรองเสมอ', 'โพสต์ไลฟ์สดจะแสดงบนหน้าฟีดเฉพาะเพื่อนเท่านั้น และอัปเกรด "คนที่คุณอาจรู้จัก" ให้จัดอันดับจากเพื่อนร่วมกัน + ความชอบที่คล้ายกัน + โปรไฟล์ที่ดูบ่อย', 'พับเก็บหน้าต่าง "ข้อมูลฉัน" ในเมนูตั้งค่าเป็นค่าเริ่มต้นให้ใช้งานง่าย, เพิ่มกฎเปลี่ยนชื่อได้ครั้งละ 14 วัน (ยกเว้นบัญชี Owner/Super Admin ของพี่แบงค์ที่ทำได้ทุกอย่างโดยไม่มีล็อก/ข้อจำกัด)'] },
+      { v: '2.32.1', date: '2026-12-19', items: ['แก้บั๊กปุ่มโพสต์รูป/ลง Story ค้าง: โพสต์ขึ้นฟีดและปิดหน้าต่าง/ล้างรูปตัวอย่างทันที แล้วค่อยสำรองไฟล์ขึ้น Google Drive ในพื้นหลังไม่ให้หน้าจอค้าง', 'เพิ่มปุ่ม "🔴 เริ่มไลฟ์สดทันที" ขนาดใหญ่เด่นชัดในหน้าต่างไลฟ์สด (สลับเป็นปุ่ม "⏹ จบไลฟ์สด" เมื่อกำลังถ่ายทอดสด)'] },
       { v: '2.32.0', date: '2026-12-19', items: ['แยกเมนู "แชท" (แชทกับเพื่อนที่ออนไลน์เท่านั้นเป็นค่าเริ่มต้น พร้อมจุดสีเขียวกดสลับสถานะออนไลน์ได้) ออกจากเมนู "แชทผู้ช่วย" (คุยกับยูโกะ AI)', 'เพิ่มระบบ Note (โน้ตข้อความสั้นบนรูปโปรไฟล์สไตล์ Messenger) และ Story (รูป/วิดีโอ/ข้อความ) เลือกระยะเวลาได้: 12 ชั่วโมง, 24 ชั่วโมง, 3 วัน หรือ 7 วัน พร้อมตัวดู Story นับเวลาถอยหลังอัตโนมัติ'] },
       { v: '2.31.0', date: '2026-12-19', items: ['เพิ่มระบบเรียนรู้ฟีดอัตโนมัติ (On-Device Feed Affinity): ยิ่งดูโปรไฟล์หรือโต้ตอบกับใครบ่อย โพสต์ของคนนั้นจะขึ้นฟีดบ่อยขึ้นแบบส่วนตัวในเครื่อง', 'เพิ่มปุ่ม "ติดตาม / กำลังติดตาม" (Follow) บนโพสต์ฟีด การ์ดแนะนำเพื่อน และหน้าต่างโปรไฟล์สมาชิก พร้อมตัวกรอง "กำลังติดตาม"', 'เพิ่มหน้าต่างดูโปรไฟล์สมาชิก (#memberProfileModal) และแผงความเป็นส่วนตัวของฟีด (ปิด/เปิดการเรียนรู้, ซ่อนยอดผู้ติดตาม, ล้างประวัติการดูโปรไฟล์ได้ทันที)'] },
       { v: '2.30.0', date: '2026-12-19', items: ['เพิ่มโหมดทำงานเบื้องหลังสไตล์แอป (ขอสิทธิ์ Notification อย่างปลอดภัย + ป้ายแจ้งเตือนบนชื่อแท็บ + ตรวจจับข้อความและสายเข้าอัตโนมัติ)', 'เพิ่ม Pop-Up แจ้งเตือนเมื่อมีแชทหรือสายโทร/วิดีโอคอลเข้า (แสดงรูปโปรไฟล์ ชื่อ พร้อมปุ่มรับสาย/ตอบกลับทันที และปุ่มทดสอบ Pop-Up)', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แบบรูปโปรไฟล์เลื่อนข้างสไตล์ Facebook ในหน้าฟีดข่าว กด "+ เพิ่มเพื่อน" ได้ทันที', 'ปิด/ซ่อนปุ่มไมค์ลอยผู้ช่วยไว้ชั่วคราว (ตั้งค่าเปิดกลับมาได้ทีหลังในเมนูตั้งค่า → ฟีเจอร์ เมื่อเชื่อมต่อ Gemini API Key พร้อมแล้ว)'] },
@@ -4327,7 +4355,24 @@ ${memLines}
       const nm = document.getElementById('setUserName').value.trim();
       const ag = document.getElementById('setUserAge').value.trim();
       const lk = document.getElementById('setUserLikes').value.trim();
-      if (nm) state.settings.userName = nm;
+      if (nm && nm !== (state.settings.userName || '')) {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        const isOwnerAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
+        const lastTs = (cu && cu.lastNameChangeTs) || state.settings.lastNameChangeTs || 0;
+        const cooldownMs = 14 * 24 * 60 * 60 * 1000;
+        const diff = Date.now() - lastTs;
+        if (!isOwnerAdmin && lastTs > 0 && diff < cooldownMs) {
+          const daysLeft = Math.ceil((cooldownMs - diff) / (24 * 60 * 60 * 1000));
+          showToast(`เปลี่ยนชื่อได้อีกครั้งในอีก ${daysLeft} วันค่ะ (กฎเปลี่ยนชื่อได้ครั้งละ 14 วัน)`, 'warn');
+          return;
+        }
+        state.settings.userName = nm;
+        state.settings.lastNameChangeTs = Date.now();
+        if (cu) {
+          cu.displayName = nm;
+          cu.lastNameChangeTs = Date.now();
+        }
+      }
       state.settings.userAge = ag;
       state.settings.userLikes = lk;
       syncProfileToMemory();
@@ -6182,28 +6227,58 @@ ${verifyUrl}`;
       try { saveState(); } catch (e) {}
       const oldUser = (state.users || []).find(u => u.id === state.currentUserId);
       state.currentUserId = null;
+      state.loggedOut = true;
       if (typeof addAudit === 'function' && oldUser) {
         addAudit(`ออกจากระบบ: ${oldUser.displayName} (@${oldUser.username})`);
       }
+      // Close any open modals safely
+      ['profileModal', 'privateChatModal', 'liveStreamModal', 'memberProfileModal', 'createStoryModal', 'createNoteModal', 'storyViewerModal', 'feedPrivacyModal', 'incomingAlertModal'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      if (typeof stopLiveCam === 'function') { try { stopLiveCam(); } catch (e) {} }
+      const dmFrame = document.getElementById('dmCallFrame');
+      if (dmFrame) dmFrame.src = 'about:blank';
+      activeDmPeerId = null;
+
       saveState();
-      updateStats();
-      renderHomeHub();
-      renderUsersTab();
-      renderChat();
+      if (typeof switchTab === 'function') switchTab('home');
+      if (typeof updateStats === 'function') updateStats();
+      if (typeof renderHomeHub === 'function') renderHomeHub();
+      if (typeof renderUsersTab === 'function') renderUsersTab();
+      if (typeof renderChat === 'function') renderChat();
+      if (typeof renderAvatars === 'function') renderAvatars();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
+      if (typeof renderStoriesAndNotes === 'function') renderStoriesAndNotes();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof updateDmUnreadBadge === 'function') updateDmUnreadBadge();
       if (window.lucide) lucide.createIcons();
+
+      // Immediately present Login modal cleanly
+      if (typeof openAuthModal === 'function') {
+        openAuthModal();
+        showAuthFeedback('ออกจากระบบเรียบร้อยแล้วค่ะ สามารถเลือกเข้าสู่ระบบด้วยบัญชีใหม่ได้เลย', 'ok');
+      }
       showToast('ออกจากระบบเรียบร้อยแล้วค่ะ (ข้อมูลของคุณยังอยู่ครบปลอดภัย)', 'success');
     }
 
     document.getElementById('btnMobileLogout')?.addEventListener('click', performUserLogout);
     document.getElementById('btnSettingsBottomLogout')?.addEventListener('click', performUserLogout);
     document.getElementById('btnAuthFacebook')?.addEventListener('click', () => {
-      showToast('Facebook Login ต้องสร้าง Meta App ID และเพิ่มโดเมนก่อนค่ะ ตอนนี้ใช้ Google หรือสมัครด้วยอีเมลได้เลย', 'info');
+      const msg = 'Facebook Login ต้องผูก Meta App ID + Backend Server ก่อนค่ะ ตอนนี้ใช้ Google หรือเข้าสู่ระบบด้วยอีเมล/รหัสผ่านได้เลย';
+      if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'warn');
+      showToast(msg, 'info');
     });
     document.getElementById('btnAuthX')?.addEventListener('click', () => {
-      showToast('X (Twitter) Login ต้องผูก OAuth 2.0 Client ID กับ Backend Server ก่อนค่ะ ตอนนี้ใช้ Google ได้เลย', 'info');
+      const msg = 'X (Twitter) Login ต้องผูก OAuth 2.0 Client ID กับ Backend Server ก่อนค่ะ ตอนนี้ใช้ Google หรือเข้าสู่ระบบด้วยอีเมล/รหัสผ่านได้เลย';
+      if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'warn');
+      showToast(msg, 'info');
     });
     document.getElementById('btnAuthLine')?.addEventListener('click', () => {
-      showToast('LINE Login ต้องสร้าง LINE Channel ID และ Callback URL บน Backend Server ก่อนค่ะ ตอนนี้ใช้ Google ได้เลย', 'info');
+      const msg = 'LINE Login ต้องผูก LINE Channel ID กับ Backend Server ก่อนค่ะ ตอนนี้ใช้ Google หรือเข้าสู่ระบบด้วยอีเมล/รหัสผ่านได้เลย';
+      if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'warn');
+      showToast(msg, 'info');
     });
     document.getElementById('btnGuestOpenRegister')?.addEventListener('click', () => {
       document.getElementById('loginForm').classList.add('hidden');
@@ -6451,7 +6526,7 @@ ${msg}`;
           document.getElementById('tab-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         card.appendChild(backRow);
-        if (idx > 0) card.classList.add('set-card-collapsed');
+        card.classList.add('set-card-collapsed');
         header.addEventListener('click', () => {
           card.classList.toggle('set-card-collapsed');
         });
@@ -7007,6 +7082,13 @@ ${msg}`;
 
       const myFollowing = getMyFollowingIds();
       const filteredPosts = state.feedPosts.filter(p => {
+        // Live stream posts are visible to friends & the author ONLY
+        const isLivePost = p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('กำลังไลฟ์สด'));
+        if (isLivePost && p.authorId && p.authorId !== 'guest') {
+          const isMine = cu && p.authorId === cu.id;
+          const isFriend = myFriends.includes(p.authorId);
+          if (!isMine && !isFriend && !isAdmin) return false;
+        }
         if (activeFeedFilter === 'media') return Boolean(p.media && (p.media.src || p.media.driveWebViewLink));
         if (activeFeedFilter === 'live') return p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('ไลฟ์สด'));
         if (activeFeedFilter === 'following') return myFollowing.includes(p.authorId);
@@ -7308,30 +7390,19 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       ensureFeedPosts();
 
-      let mediaPayload = null;
-      if (pendingFeedMedia) {
-        let driveFileId = null;
-        let driveWebViewLink = null;
-        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingFeedMedia.blob) {
-          showToast('กำลังอัปโหลดสื่อขึ้น Google Drive (Yuko OS Media)...', 'info');
-          const cat = pendingFeedMedia.type === 'video' ? 'videos' : 'posts';
-          const up = await uploadMediaToGoogleDrive(pendingFeedMedia.blob, pendingFeedMedia.name, pendingFeedMedia.mime, cat);
-          if (up && up.id) {
-            driveFileId = up.id;
-            driveWebViewLink = up.webViewLink;
-          }
-        }
-        mediaPayload = {
-          type: pendingFeedMedia.type,
-          src: pendingFeedMedia.type === 'image' ? pendingFeedMedia.src : (driveWebViewLink ? '' : pendingFeedMedia.src),
-          compressed: pendingFeedMedia.compressed,
-          driveFileId,
-          driveWebViewLink
-        };
-      }
+      const mediaSnap = pendingFeedMedia ? { ...pendingFeedMedia } : null;
+      const postId = 'post_' + Date.now();
+      const mediaPayload = mediaSnap ? {
+        type: mediaSnap.type,
+        src: mediaSnap.src,
+        compressed: mediaSnap.compressed,
+        driveFileId: null,
+        driveWebViewLink: null
+      } : null;
 
+      // Immediately publish to feed & clear composer/preview so UI NEVER hangs
       state.feedPosts.unshift({
-        id: 'post_' + Date.now(),
+        id: postId,
         authorId: cu ? cu.id : 'guest',
         authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
         authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
@@ -7347,12 +7418,32 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       if (inp) inp.value = '';
       pendingFeedMedia = null;
       document.getElementById('feedMediaPreview')?.classList.add('hidden');
+      const pvInner = document.getElementById('feedMediaPreviewInner');
+      if (pvInner) pvInner.innerHTML = '';
       const fmi = document.getElementById('feedMediaInput');
       if (fmi) fmi.value = '';
       saveState();
       renderFeedPosts();
       if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
-      showToast(mediaPayload && mediaPayload.driveFileId ? 'โพสต์และเก็บไฟล์ลง Google Drive เรียบร้อยค่ะ!' : 'โพสต์ขึ้นฟีดเรียบร้อยค่ะ!', 'success');
+      showToast('โพสต์ขึ้นฟีดเรียบร้อยค่ะ!', 'success');
+
+      // Background upload to Google Drive (non-blocking)
+      if (mediaSnap && typeof driveAccessToken !== 'undefined' && driveAccessToken && mediaSnap.blob) {
+        const cat = mediaSnap.type === 'video' ? 'videos' : 'posts';
+        uploadMediaToGoogleDrive(mediaSnap.blob, mediaSnap.name, mediaSnap.mime, cat).then(up => {
+          if (up && up.id) {
+            const p = state.feedPosts.find(x => x.id === postId);
+            if (p && p.media) {
+              p.media.driveFileId = up.id;
+              p.media.driveWebViewLink = up.webViewLink;
+              saveState();
+              renderFeedPosts();
+              if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+              showToast('สำรองรูป/วิดีโอขึ้น Google Drive แล้วค่ะ ☁️', 'success');
+            }
+          }
+        }).catch(() => {});
+      }
     });
 
         document.getElementById('btnProfileGoAdmin')?.addEventListener('click', () => {
@@ -7584,10 +7675,49 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => {
-      const url = 'https://bakatoonclub.github.io/Yuko-OS/index.html?mode=register';
-      copyText(url, 'คัดลอกลิงก์ชวนเพื่อนแล้วค่ะ! ส่งให้เพื่อนสมัครได้เลย');
+    async function shareAppInviteLink() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const refParam = (cu && cu.username) ? `&ref=${encodeURIComponent(cu.username)}` : '';
+      const url = `https://bakatoonclub.github.io/Yuko-OS/index.html?mode=register${refParam}`;
+      const text = `มาลองใช้ Yuko OS กันค่ะ! กดลิงก์นี้เพื่อสมัครหรือเข้าสู่ระบบได้ทันที (รองรับ Google & Passkey):
+${url}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'ชวนใช้ Yuko OS', text, url });
+          return;
+        } catch (e) {}
+      }
+      copyText(url, 'คัดลอกลิงก์ชวนเพื่อนแล้วค่ะ! ส่งให้เพื่อนกดสมัคร/เข้าสู่ระบบได้เลย');
+    }
+    document.getElementById('btnPfInviteFriend')?.addEventListener('click', shareAppInviteLink);
+    document.getElementById('btnShareAppFeed')?.addEventListener('click', shareAppInviteLink);
+    document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
+      if (typeof switchTab === 'function') switchTab('settings');
+      if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
+      setTimeout(() => {
+        document.getElementById('settingsPanelAccount')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      showToast('เปิดหน้าตั้งค่า Passkey (Face ID / Touch ID) & 2FA แล้วค่ะ', 'info');
     });
+
+    // Show inviter welcome banner when friend arrives via ?ref=username link
+    (function handleInviteRefParam() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const ref = (sp.get('ref') || '').trim();
+        const mode = (sp.get('mode') || '').trim().toLowerCase();
+        if (ref && (mode === 'register' || sp.get('signup') === '1')) {
+          setTimeout(() => {
+            if (typeof openAuthModal === 'function') {
+              document.getElementById('authTabRegister')?.click();
+              if (typeof showAuthFeedback === 'function') {
+                showAuthFeedback(`ยินดีต้อนรับ! เพื่อนของคุณ (@${ref}) ชวนคุณเข้ามาใช้งาน Yuko OS — สมัครหรือกดเข้าสู่ระบบด้วย Google / Passkey ได้เลยค่ะ`, 'ok');
+              }
+            }
+          }, 400);
+        }
+      } catch (e) {}
+    })();
     document.getElementById('btnPfChangeAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
     document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
     document.getElementById('btnPfChangeCover')?.addEventListener('click', () => document.getElementById('pfCoverInput')?.click());
@@ -7940,6 +8070,14 @@ ${viewUrl}`,
         saveState();
         updateDmUnreadBadge();
       }
+      const isOwnerNow = Boolean(cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL);
+      const isFriendNow = isOwnerNow || (Array.isArray(cu.friends) && cu.friends.includes(peer.id));
+      ['btnDmVoiceCall', 'btnDmVideoCall'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.style.opacity = isFriendNow ? '1' : '0.45';
+        b.title = isFriendNow ? (id === 'btnDmVoiceCall' ? 'โทรเสียง' : 'วิดีโอคอล') : 'ต้องเป็นเพื่อนกันก่อนจึงจะโทรได้';
+      });
       document.getElementById('privateChatModal')?.classList.remove('hidden');
       renderPrivateChat();
     }
@@ -8013,6 +8151,12 @@ ${viewUrl}`,
       if (!activeDmPeerId) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       if (!cu) return;
+      const isOwnerAdmin = Boolean(cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL);
+      const isFriend = Array.isArray(cu.friends) && cu.friends.includes(activeDmPeerId);
+      if (!isOwnerAdmin && !isFriend) {
+        showToast('ต้องเป็นเพื่อนกันก่อนเท่านั้นจึงจะโทรหรือวิดีโอคอลได้ค่ะ', 'warn');
+        return;
+      }
       const room = 'yuko_dm_' + dmRoomKey(cu.id, activeDmPeerId).slice(0, 24);
       const wrap = document.getElementById('dmCallWrap');
       const frame = document.getElementById('dmCallFrame');
@@ -8090,11 +8234,20 @@ ${viewUrl}`,
         box.innerHTML = `<div class="text-xs text-slate-400 py-2 px-1">ยังไม่มีสมาชิกคนอื่น — กด "+ ชวนเพื่อน" ในหน้าโปรไฟล์เพื่อส่งลิงก์เชิญได้เลยค่ะ</div>`;
         return;
       }
-      box.innerHTML = others.map(u => {
-        const fst = cu ? getFriendStatus(cu, u.id) : 'none';
+      const myLikesTokens = String((state.settings && state.settings.userLikes) || '').toLowerCase().split(/[\s,]+/).filter(x => x.length >= 2);
+      const rankedOthers = others.map(u => {
         const theirFriends = Array.isArray(u.friends) ? u.friends : [];
         const mutualCount = cu ? myFriends.filter(fid => theirFriends.includes(fid)).length : 0;
+        const uLikesStr = String(u.likes || u.bio || '').toLowerCase();
+        const sharedLikes = myLikesTokens.filter(t => t && uLikesStr.includes(t)).length;
+        const aff = (state.feedAffinities && state.feedAffinities[u.id]) ? (state.feedAffinities[u.id].score || 0) : 0;
+        return { u, mutualCount, sharedLikes, aff, score: mutualCount * 25 + sharedLikes * 30 + aff };
+      }).sort((a, b) => b.score - a.score);
+
+      box.innerHTML = rankedOthers.map(({ u, mutualCount, sharedLikes, aff }) => {
+        const fst = cu ? getFriendStatus(cu, u.id) : 'none';
         const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        const reasonTxt = aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : '@' + escapeHtml(u.username)));
         let btnHtml = `<button type="button" data-pymk-act="add:${u.id}" class="w-full py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-100 text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
         if (fst === 'friends') btnHtml = `<button type="button" data-pymk-dm="${u.id}" class="w-full py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">แชท</button>`;
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="w-full py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold transition">รอตอบรับ</button>`;
@@ -8105,7 +8258,7 @@ ${viewUrl}`,
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
-                <div class="text-[10px] text-slate-400 truncate">${mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : '@' + escapeHtml(u.username)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${reasonTxt}</div>
               </div>
               ${btnHtml}
             </div>
@@ -8662,8 +8815,20 @@ ${viewUrl}`,
       updateMyOnlineUi();
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
-      // List friends (or all other members if user has no friends yet so they can still chat easily)
-      const candidates = (state.users || []).filter(u => (!cu || u.id !== cu.id) && (myFriends.length === 0 || myFriends.includes(u.id)));
+      if (!state.acceptedMsgRequests) state.acceptedMsgRequests = [];
+      const nonFriendSenders = (state.users || []).filter(u => {
+        if (!cu || u.id === cu.id) return false;
+        if (myFriends.includes(u.id) || state.acceptedMsgRequests.includes(u.id)) return false;
+        const key = dmRoomKey(cu.id, u.id);
+        return Boolean(state.directChats && Array.isArray(state.directChats[key]) && state.directChats[key].length > 0);
+      });
+      const reqCountEl = document.getElementById('fcReqCount');
+      if (reqCountEl) reqCountEl.textContent = `(${nonFriendSenders.length})`;
+
+      const candidates = (state.users || []).filter(u => {
+        if (!cu || u.id === cu.id) return false;
+        return myFriends.includes(u.id) || state.acceptedMsgRequests.includes(u.id);
+      });
       const onlineUsers = candidates.filter(u => isUserOnline(u));
       const badge = document.getElementById('fcOnlineBadge');
       if (badge) badge.textContent = `${onlineUsers.length} ออนไลน์`;
@@ -8688,6 +8853,45 @@ ${viewUrl}`,
 
       const list = document.getElementById('fcFriendsList');
       if (!list) return;
+      if (fcFilterMode === 'requests') {
+        if (!nonFriendSenders.length) {
+          list.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีคำขอแชทจากคนที่ไม่ใช่เพื่อนค่ะ</div>';
+          return;
+        }
+        list.innerHTML = nonFriendSenders.map(u => `
+          <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-amber-400/35">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-10 h-10 rounded-full object-cover border border-amber-400/40 bg-slate-900" />
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</div>
+                <div class="text-[10px] text-amber-200/80">คำขอแชท (ยังไม่เป็นเพื่อน)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-accept-msgreq="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-bold">ยอมรับ</button>
+              <button type="button" data-decline-msgreq="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-[11px]">ลบ</button>
+            </div>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-accept-msgreq]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.acceptMsgreq;
+          if (!Array.isArray(state.acceptedMsgRequests)) state.acceptedMsgRequests = [];
+          if (!state.acceptedMsgRequests.includes(id)) state.acceptedMsgRequests.push(id);
+          saveState();
+          fcFilterMode = 'all';
+          renderFriendsChatTab();
+          openPrivateChat(id);
+          showToast('ยอมรับคำขอแชทแล้วค่ะ!', 'success');
+        }));
+        list.querySelectorAll('[data-decline-msgreq]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.declineMsgreq;
+          if (cu && state.directChats) delete state.directChats[dmRoomKey(cu.id, id)];
+          saveState();
+          renderFriendsChatTab();
+          showToast('ลบคำขอแชทแล้วค่ะ', 'info');
+        }));
+        return;
+      }
       const shown = fcFilterMode === 'online' ? onlineUsers : candidates;
       if (!shown.length) {
         list.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">${fcFilterMode === 'online' ? 'ยังไม่มีเพื่อนที่ออนไลน์ตอนนี้ — ลองกด "เพื่อนทั้งหมด" หรือแตะปุ่มสีเขียวเพื่อสลับสถานะได้ค่ะ' : 'ยังไม่มีเพื่อนในรายชื่อ — กด "+ เพิ่มเพื่อน" จากหน้าฟีดหรือโปรไฟล์ได้เลยค่ะ'}</div>`;
@@ -8781,23 +8985,20 @@ ${viewUrl}`,
         pv?.classList.remove('hidden');
       }
     });
-    document.getElementById('btnPublishStory')?.addEventListener('click', async () => {
+    document.getElementById('btnPublishStory')?.addEventListener('click', () => {
       ensureSocialExtras();
-      const txt = (document.getElementById('storyTextInput')?.value || '').trim();
+      const txtEl = document.getElementById('storyTextInput');
+      const txt = (txtEl?.value || '').trim();
       if (!txt && !pendingStoryMedia) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอก่อนนะคะ', 'info'); return; }
       const hrs = Number(document.getElementById('storyDurationSelect')?.value || 24);
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
-      let mediaPayload = null;
-      if (pendingStoryMedia) {
-        let driveId = null;
-        if (typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingStoryMedia.blob) {
-          const up = await uploadMediaToGoogleDrive(pendingStoryMedia.blob, pendingStoryMedia.name, pendingStoryMedia.mime, pendingStoryMedia.type === 'video' ? 'videos' : 'posts');
-          if (up && up.id) driveId = up.id;
-        }
-        mediaPayload = { type: pendingStoryMedia.type, src: pendingStoryMedia.src, driveFileId: driveId };
-      }
+      const mediaSnap = pendingStoryMedia ? { ...pendingStoryMedia } : null;
+      const storyId = 'st_' + Date.now();
+      const mediaPayload = mediaSnap ? { type: mediaSnap.type, src: mediaSnap.src, driveFileId: null } : null;
+
+      // Immediately publish story & CLOSE modal/clear preview so it NEVER stays stuck
       state.stories.unshift({
-        id: 'st_' + Date.now(),
+        id: storyId,
         authorId: cu ? cu.id : 'guest',
         authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
         authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
@@ -8807,13 +9008,27 @@ ${viewUrl}`,
         createdAt: Date.now(),
         expiresAt: Date.now() + hrs * 3600000
       });
-      document.getElementById('storyTextInput').value = '';
+      if (txtEl) txtEl.value = '';
       pendingStoryMedia = null;
       document.getElementById('storyMediaPreview')?.classList.add('hidden');
+      const smInner = document.getElementById('storyMediaPreviewInner');
+      if (smInner) smInner.innerHTML = '';
+      const smInp = document.getElementById('storyMediaInput');
+      if (smInp) smInp.value = '';
       document.getElementById('createStoryModal')?.classList.add('hidden');
       saveState();
       renderStoriesAndNotes();
       showToast(`เผยแพร่ Story แล้วค่ะ! (แสดงนาน ${hrs >= 48 ? (hrs / 24) + ' วัน' : hrs + ' ชม.'})`, 'success');
+
+      // Background backup to Google Drive (non-blocking)
+      if (mediaSnap && typeof driveAccessToken !== 'undefined' && driveAccessToken && mediaSnap.blob) {
+        uploadMediaToGoogleDrive(mediaSnap.blob, mediaSnap.name, mediaSnap.mime, mediaSnap.type === 'video' ? 'videos' : 'posts').then(up => {
+          if (up && up.id) {
+            const st = state.stories.find(x => x.id === storyId);
+            if (st && st.media) { st.media.driveFileId = up.id; saveState(); }
+          }
+        }).catch(() => {});
+      }
     });
 
     document.getElementById('btnOpenCreateNote')?.addEventListener('click', () => {
@@ -8862,6 +9077,80 @@ ${viewUrl}`,
     document.querySelectorAll('[data-sv-rx]').forEach(b => b.addEventListener('click', () => {
       showToast(`ส่งรีแอ็กชัน ${b.dataset.svRx} ให้ Story แล้วค่ะ!`, 'success');
     }));
+
+    // Wire prominent Start / Stop Live button (v2.32.1)
+    let isCurrentlyLiveBroadcast = false;
+    function setLivePrimaryUi(liveOn) {
+      isCurrentlyLiveBroadcast = Boolean(liveOn);
+      const btn = document.getElementById('btnLivePrimaryStart');
+      const lbl = document.getElementById('btnLivePrimaryLabel');
+      if (!btn || !lbl) return;
+      if (liveOn) {
+        btn.className = 'w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-rose-600 border border-rose-400/60 text-rose-100 text-sm font-bold shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98]';
+        lbl.textContent = '⏹ จบไลฟ์สด';
+      } else {
+        btn.className = 'w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 transition active:scale-[0.98]';
+        lbl.textContent = 'เริ่มไลฟ์สดทันที';
+      }
+    }
+    document.getElementById('btnLivePrimaryStart')?.addEventListener('click', () => {
+      if (isCurrentlyLiveBroadcast) {
+        if (typeof stopLiveCam === 'function') stopLiveCam();
+        setLivePrimaryUi(false);
+        showToast('จบการไลฟ์สดแล้วค่ะ', 'info');
+      } else {
+        document.getElementById('btnOpenVdoPush')?.click();
+        setLivePrimaryUi(true);
+      }
+    });
+    document.getElementById('btnCloseLiveStream')?.addEventListener('click', () => setLivePrimaryUi(false));
+    document.getElementById('btnOpenVdoPush')?.addEventListener('click', () => setLivePrimaryUi(true));
+
+    // ---- Device Detection (Dynamic Island / Safe Area) & Broken Avatar Guard (v2.33.0) ----
+    function detectUserDevice() {
+      const ua = navigator.userAgent || '';
+      const w = Math.min(screen.width || 0, screen.height || 0);
+      const h = Math.max(screen.width || 0, screen.height || 0);
+      const dpr = window.devicePixelRatio || 1;
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      let label = 'Desktop / PC';
+      let tag = 'desktop';
+      if (isIOS && /iPhone/i.test(ua)) {
+        if ((w === 430 && h === 932) || (w === 440 && h === 956)) {
+          label = 'iPhone Pro Max (Dynamic Island)';
+          tag = 'iphone-island';
+        } else if ((w === 393 && h === 852) || (w === 402 && h === 874)) {
+          label = 'iPhone Pro (Dynamic Island)';
+          tag = 'iphone-island';
+        } else if (dpr >= 3 && h >= 812) {
+          label = 'iPhone (Notch / Safe Area)';
+          tag = 'iphone-island';
+        } else {
+          label = 'iPhone';
+          tag = 'iphone';
+        }
+      } else if (/Android/i.test(ua)) {
+        label = `Android (${w}×${h})`;
+        tag = 'android';
+      } else if (/iPad/i.test(ua)) {
+        label = 'iPad';
+        tag = 'tablet';
+      }
+      document.documentElement.setAttribute('data-device', tag);
+      window.__yukoDeviceInfo = { label, tag, width: w, height: h, dpr };
+    }
+    detectUserDevice();
+
+    // Global broken <img> fallback so NO avatar ever renders as a question mark (?)
+    document.addEventListener('error', ev => {
+      const el = ev.target;
+      if (!el || el.tagName !== 'IMG') return;
+      if (el.dataset.fallbackApplied === '1') return;
+      if (typeof AVATAR_URL !== 'undefined' && AVATAR_URL) {
+        el.dataset.fallbackApplied = '1';
+        el.src = AVATAR_URL;
+      }
+    }, true);
 
         // Init
     ensureAuthState();
