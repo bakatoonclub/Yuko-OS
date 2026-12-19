@@ -92,6 +92,12 @@ service cloud.firestore {
         allow create: if signedIn() && inc().from == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
       }
     }
+    // v2.94.0 Story: เพื่อนในรายชื่อผู้ชมอ่านได้ / เจ้าของเขียน-ลบ
+    match /stories/{id} {
+      allow read: if signedIn() && (request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
+      allow create, update: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers.size() <= 400;
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
     match /adminLog/{id} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
