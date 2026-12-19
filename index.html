@@ -327,6 +327,10 @@
           <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
           <span>Home</span>
         </button>
+        <button data-tab="menu" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="menu" class="w-4 h-4 shrink-0"></i>
+          <span>เมนู</span>
+        </button>
         <button data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="user-round" class="w-4 h-4 shrink-0"></i>
           <span>โปรไฟล์ &amp; ไทม์ไลน์</span>
@@ -970,6 +974,95 @@
       </section>
 
       <!-- TAB: NOTIFICATIONS CENTER (v2.77.0) -->
+      <!-- v2.88.0 หน้าเมนูรวม -->
+      <section id="tab-menu" class="tab-panel hidden max-w-6xl w-full mx-auto p-4 safe-x sm:p-6 pb-28 lg:pb-12">
+        <div class="flex items-center justify-between mb-3"><h2 class="text-2xl font-extrabold text-white">เมนู</h2></div>
+        <button type="button" id="menuCloudWarn" class="hidden w-full mb-3 p-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 text-left text-sm text-amber-100">⚠️ บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง — แตะเพื่อยืนยันครั้งเดียว แล้วชื่อ รูป และเพื่อนจะตรงกันทุกเครื่อง</button>
+        <div class="md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-5">
+          <div class="space-y-3 min-w-0">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button type="button" id="menuProfileCard" class="flex-1 min-w-0 flex items-center gap-3 p-3 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] border border-white/10 text-left transition">
+                <img id="menuProfileAvatar" src="" alt="" class="w-11 h-11 rounded-full object-cover bg-slate-800 shrink-0">
+                <span class="min-w-0"><span id="menuProfileName" class="block text-base font-bold text-white truncate">ผู้เยี่ยมชม</span><span id="menuProfileSub" class="block text-[11px] text-slate-400 truncate">ดูโปรไฟล์ของคุณ</span></span>
+              </button>
+              <label class="sm:w-64 flex items-center gap-2 px-3 h-12 rounded-2xl bg-[#3a3b3c] text-slate-300"><i data-lucide="search" class="w-4 h-4 shrink-0"></i><input id="menuSearch" type="search" autocomplete="off" placeholder="ค้นหาเมนู" class="flex-1 min-w-0 bg-transparent outline-none text-base text-white placeholder:text-slate-400"></label>
+            </div>
+            <div id="menuCardGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <button type="button" data-menu-go="friends" data-menu-label="เพื่อน ค้นหา / คำขอเป็นเพื่อน" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="users" class="w-6 h-6 text-sky-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">เพื่อน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ค้นหา / คำขอเป็นเพื่อน</span></span>
+            </button>
+            <button type="button" data-menu-go="qr" data-menu-label="QR เพิ่มเพื่อน สแกนครั้งเดียวเป็นเพื่อนกัน" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="qr-code" class="w-6 h-6 text-emerald-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">QR เพิ่มเพื่อน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">สแกนครั้งเดียวเป็นเพื่อนกัน</span></span>
+            </button>
+            <button type="button" data-menu-go="dm" data-menu-label="แชทเพื่อน คุยกับเพื่อนในแอป" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="messages-square" class="w-6 h-6 text-violet-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">แชทเพื่อน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">คุยกับเพื่อนในแอป</span></span>
+            </button>
+            <button type="button" data-menu-go="ai" data-menu-label="ยูโกะ AI ผู้ช่วยส่วนตัว" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="sparkles" class="w-6 h-6 text-pink-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ยูโกะ AI</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ผู้ช่วยส่วนตัว</span></span>
+            </button>
+            <button type="button" data-menu-go="live" data-menu-label="ไลฟ์สด ออกอากาศในแอปทันที" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="radio" class="w-6 h-6 text-rose-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ไลฟ์สด</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ออกอากาศในแอปทันที</span></span>
+            </button>
+            <button type="button" data-menu-go="story" data-menu-label="สร้างสตอรี่ รูป / วิดีโอ 24 ชม." class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="circle-plus" class="w-6 h-6 text-amber-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">สร้างสตอรี่</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">รูป / วิดีโอ 24 ชม.</span></span>
+            </button>
+            <button type="button" data-menu-go="album" data-menu-label="อัลบั้มรูป สร้างอัลบั้มใหม่" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="images" class="w-6 h-6 text-cyan-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">อัลบั้มรูป</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">สร้างอัลบั้มใหม่</span></span>
+            </button>
+            <button type="button" data-menu-go="saved" data-menu-label="ที่บันทึกไว้ โพสต์ที่เก็บไว้" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="bookmark" class="w-6 h-6 text-fuchsia-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ที่บันทึกไว้</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">โพสต์ที่เก็บไว้</span></span>
+            </button>
+            <button type="button" data-menu-go="memory" data-menu-label="ความจำ สิ่งที่ยูโกะจำได้" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="brain" class="w-6 h-6 text-sky-300"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ความจำ</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">สิ่งที่ยูโกะจำได้</span></span>
+            </button>
+            <button type="button" data-menu-go="tasks" data-menu-label="งานและฟีเจอร์ รายการสิ่งที่ต้องทำ" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="layout-grid" class="w-6 h-6 text-lime-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">งานและฟีเจอร์</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">รายการสิ่งที่ต้องทำ</span></span>
+            </button>
+            <button type="button" data-menu-go="invite" data-menu-label="ชวนเพื่อน ส่งลิงก์สมัคร" class="menu-card  min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="user-plus" class="w-6 h-6 text-teal-400"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">ชวนเพื่อน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ส่งลิงก์สมัคร</span></span>
+            </button>
+            <button type="button" data-menu-go="admin" data-menu-label="จัดการผู้ใช้ บทบาทและสิทธิ์" class="menu-card hidden min-h-[76px] p-3.5 rounded-2xl bg-[#242526] hover:bg-[#3a3b3c] active:scale-[0.98] border border-white/10 text-left flex flex-col justify-between gap-2 transition">
+              <i data-lucide="shield-check" class="w-6 h-6 text-amber-300"></i>
+              <span class="block"><span class="block text-sm font-semibold text-white leading-tight">จัดการผู้ใช้</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">บทบาทและสิทธิ์</span></span>
+            </button>
+            </div>
+            <p id="menuNoResult" class="hidden text-center text-sm text-slate-400 py-4">ไม่พบเมนูที่ค้นหา</p>
+            <details class="menu-group rounded-2xl bg-[#242526] border border-white/10 px-2"><summary class="flex items-center gap-3 px-2 py-3.5 cursor-pointer text-sm font-semibold text-white list-none"><i data-lucide="circle-help" class="w-5 h-5 text-slate-300"></i><span class="flex-1">ความช่วยเหลือและการสนับสนุน</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i></summary><div class="pb-2">
+              <button type="button" data-menu-go="feedback" data-menu-label="แจ้งปัญหา / เสนอฟีเจอร์" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="bug" class="w-5 h-5 text-slate-300 shrink-0"></i>แจ้งปัญหา / เสนอฟีเจอร์</button>
+              <button type="button" data-menu-go="changelog" data-menu-label="ประวัติการอัปเดต" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="history" class="w-5 h-5 text-slate-300 shrink-0"></i>ประวัติการอัปเดต</button>
+              <button type="button" data-menu-go="checkupdate" data-menu-label="เช็กเวอร์ชันใหม่" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="refresh-cw" class="w-5 h-5 text-slate-300 shrink-0"></i>เช็กเวอร์ชันใหม่</button>
+              <button type="button" data-menu-go="install" data-menu-label="ติดตั้งเป็นแอปบนหน้าจอโฮม" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="smartphone" class="w-5 h-5 text-slate-300 shrink-0"></i>ติดตั้งเป็นแอปบนหน้าจอโฮม</button>
+            </div></details>
+            <details class="menu-group rounded-2xl bg-[#242526] border border-white/10 px-2"><summary class="flex items-center gap-3 px-2 py-3.5 cursor-pointer text-sm font-semibold text-white list-none"><i data-lucide="settings" class="w-5 h-5 text-slate-300"></i><span class="flex-1">การตั้งค่าและความเป็นส่วนตัว</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i></summary><div class="pb-2">
+              <button type="button" data-menu-go="settings" data-menu-label="การตั้งค่า (ชื่อ รูป เสียง ยูโกะ)" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="settings" class="w-5 h-5 text-slate-300 shrink-0"></i>การตั้งค่า (ชื่อ รูป เสียง ยูโกะ)</button>
+              <button type="button" data-menu-go="notifications" data-menu-label="การแจ้งเตือน" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="bell" class="w-5 h-5 text-slate-300 shrink-0"></i>การแจ้งเตือน</button>
+              <button type="button" data-menu-go="terms" data-menu-label="ข้อกำหนดและความเป็นส่วนตัว" class="menu-card w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/5 text-left text-sm text-slate-100 transition"><i data-lucide="file-text" class="w-5 h-5 text-slate-300 shrink-0"></i>ข้อกำหนดและความเป็นส่วนตัว</button>
+            </div></details>
+            <button type="button" id="menuLogoutBtn" class="w-full h-12 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-sm font-semibold transition">ออกจากระบบ</button>
+            <button type="button" id="menuLoginBtn" class="hidden w-full h-12 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">เข้าสู่ระบบ / สมัครสมาชิก</button>
+            <p id="menuVersionLabel" class="text-center text-[11px] text-slate-500 pt-1"></p>
+          </div>
+          <aside class="hidden md:block">
+            <div class="sticky top-4 rounded-2xl bg-[#242526] border border-white/10 p-3">
+              <div class="flex items-center justify-between mb-2"><h3 class="text-base font-bold text-white">แชท</h3><button type="button" data-menu-go="dm" class="w-8 h-8 rounded-full hover:bg-white/10 text-slate-300 flex items-center justify-center" title="เปิดแชท"><i data-lucide="square-pen" class="w-4 h-4"></i></button></div>
+              <input id="menuChatSearch" type="search" autocomplete="off" placeholder="ค้นหาเพื่อน" class="w-full h-10 px-3 mb-2 rounded-full bg-[#3a3b3c] outline-none text-base text-white placeholder:text-slate-400">
+              <div id="menuChatList" class="space-y-0.5 max-h-[65vh] overflow-y-auto"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
       <section id="tab-notifications" class="tab-panel hidden max-w-2xl w-full mx-auto p-4 safe-x sm:p-6 pb-28 lg:pb-12 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -1865,6 +1958,17 @@
             <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono" id="settingsVersionBadge">v2.28.1</span>
           </div>
           <p id="cloudStatusLabel" class="text-[11px] text-slate-400 -mt-1 mb-2">☁️ Cloud: ยังไม่ได้ตั้งค่า (ใช้งานในเครื่อง)</p>
+          <div id="cloudLinkBox" class="hidden mb-3 p-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 space-y-2">
+            <p class="text-sm font-semibold text-amber-200">⚠️ บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง</p>
+            <p class="text-[12px] text-slate-300">ชื่อ รูป เพื่อน และข้อมูลจะไม่ตรงกับเครื่องอื่นจนกว่าจะยืนยันกับบัญชี Cloud (<span id="cloudLinkEmail"></span>) ครั้งเดียว</p>
+            <input id="cloudLinkPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านที่ใช้บนเครื่องอื่น" class="w-full h-11 px-3 rounded-xl bg-slate-900 border border-slate-600 text-base text-white outline-none focus:border-sky-400">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnCloudLinkPw" class="h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold">☁️ ซิงก์ด้วยรหัสผ่าน</button>
+              <button type="button" id="btnCloudLinkGoogle" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold">G ซิงก์ด้วย Google</button>
+              <button type="button" id="btnCloudLinkReset" class="h-10 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">ลืมรหัสผ่าน Cloud</button>
+            </div>
+            <p id="cloudLinkMsg" class="text-[12px] text-slate-300"></p>
+          </div>
           <div id="cloudAdminBox" class="hidden mb-3 flex flex-wrap gap-2">
             <button type="button" id="btnOpenCloudAdmin" class="hidden h-10 px-4 rounded-xl bg-amber-500/90 hover:bg-amber-400 text-slate-900 text-sm font-bold">👑 จัดการผู้ใช้ทั้งระบบ</button>
             <button type="button" id="btnVerifyOwnerEmail" class="hidden h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold">✉️ ยืนยันอีเมลเจ้าของ</button>
@@ -1958,8 +2062,8 @@
       <button data-tab="chat" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
       </button>
-      <button data-tab="tasks" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="งาน &amp; ฟีเจอร์">
-        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      <button data-tab="menu" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="เมนู">
+        <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
       <button data-tab="notifications" class="nav-btn touch-target relative flex flex-col items-center justify-center py-2 text-slate-300" title="การแจ้งเตือน">
         <i data-lucide="bell" class="w-5 h-5"></i>
@@ -3073,9 +3177,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.87.0';
+    const APP_VERSION = '2.88.1';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.88.1', date: '2026-12-19', items: ['แก้บั๊ก: ใช้อีเมลเดียวกันคนละเครื่อง (เช่น iPhone กับ iPad) แต่ชื่อ/รูป/เพื่อนไม่ตรงกัน — สาเหตุคือเครื่องนั้นยังไม่ได้ผูกกับบัญชี Cloud (ล็อกอินค้างจากเวอร์ชันเก่า / รหัสผ่านไม่ตรง / เครื่องอื่นเข้าด้วย Google)', 'เพิ่มแถบ "⚠️ บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง" ในเมนูและตั้งค่า: ยืนยันด้วยรหัสผ่าน หรือ Google ครั้งเดียว + ปุ่มลืมรหัสผ่าน Cloud', 'รูปโปรไฟล์ รูปปก และคำแนะนำตัว ซิงก์ข้ามเครื่องแล้ว (อันที่แก้ล่าสุดชนะ)', 'สถานะ Cloud ในตั้งค่าบอกชัดว่าบัญชีซิงก์แล้วหรือยัง'] },
+      { v: '2.88.0', date: '2026-12-19', items: ['หน้า "เมนู" ใหม่ (ปุ่ม ☰ แถบล่าง): โปรไฟล์ + ค้นหาเมนู + การ์ดทางลัด เพื่อน / QR / แชท / ยูโกะ AI / ไลฟ์สด / สตอรี่ / อัลบั้ม / ที่บันทึกไว้ / ความจำ / งาน / ชวนเพื่อน / จัดการผู้ใช้ (แอดมิน)', 'หมวดพับได้: ความช่วยเหลือ (แจ้งปัญหา ประวัติอัปเดต เช็กเวอร์ชัน ติดตั้งแอป) และการตั้งค่าและความเป็นส่วนตัว + ปุ่มออกจากระบบ', 'บน iPad และคอม มีรายชื่อแชทเพื่อนด้านขวา แตะเพื่อคุยได้ทันที'] },
       { v: '2.87.0', date: '2026-12-19', items: ['เจ้าของจัดการผู้ใช้ได้ทั้งระบบ: หน้าตั้งค่า → 👑 จัดการผู้ใช้ทั้งระบบ เห็นสมาชิกทุกคน ค้นหาได้', 'แต่งตั้งบทบาท: แอดมิน / ผู้ดูแล / สมาชิก / ระงับ และเปิด-ปิดสิทธิ์รายคน (โพสต์ คอมเมนต์ แชท ส่งไฟล์ โทร ไลฟ์ ยูโกะ AI จัดการผู้ใช้ ลบโพสต์ ดูรายงาน) มีผลกับเครื่องของคนนั้นทันที', 'บันทึกการแต่งตั้งทุกครั้ง • แอดมินแต่งตั้งได้เฉพาะตำแหน่งที่ต่ำกว่า ไม่มีใครถอดเจ้าของได้', 'อัปเดตเวอร์ชันใหม่: ไม่เด้งหน้าต่างทับตอนไลฟ์สด และเก็บแคปชันโพสต์ที่พิมพ์ค้างไว้ให้หลังอัปเดต'] },
       { v: '2.86.0', date: '2026-12-19', items: ['เพื่อนข้ามเครื่องจริง: สแกน QR ครั้งเดียว เป็นเพื่อนกันทั้งสองฝั่งทันที (อีกเครื่องเห็นเองภายในไม่กี่วินาที)', 'กดแอดเพื่อน / พิมพ์ @username → ส่งคำขอเป็นเพื่อนผ่าน Cloud อีกฝ่ายได้แจ้งเตือนแบบ realtime กดยืนยัน/ปฏิเสธได้', 'ยกเลิกคำขอ / เลิกเป็นเพื่อน อัปเดตทั้งสองฝั่ง', 'QR มีรหัสลับประจำบัญชี กันคนอื่นปลอมเป็นเพื่อนโดยไม่ได้สแกนจริง', 'ข้อความแจ้งสถานะ (เช่น รีเฟรชสำเร็จ) ย้ายมาอยู่ล่างกลางจอ ไม่โดนมุมจอ/รอยบากบังบน iPhone iPad', 'แก้บั๊ก: ล็อกอินอีเมลเดียวกันบนอีกเครื่อง (เช่น iPad) แล้วชื่อกลายเป็น "พี่แบงค์" — ตอนนี้ใช้ชื่อจริงจาก Cloud เสมอ และเปลี่ยนชื่อที่เครื่องหนึ่ง อีกเครื่องเปลี่ยนตามทันที'] },
       { v: '2.85.0', date: '2026-12-19', items: ['บัญชีเดียวกันทุกเครื่อง: สมัคร/ล็อกอินแล้วสร้างบัญชีบน Cloud ให้อัตโนมัติ ชื่อ รูป ความจำ งาน และแชทกับยูโกะตามไปทุกเครื่อง', 'เครื่องใหม่: เข้าสู่ระบบด้วย "อีเมล + รหัสผ่าน" ระบบดึงบัญชีจาก Cloud มาให้ทันที', 'บัญชีเดิมในเครื่องย้ายขึ้น Cloud อัตโนมัติเมื่อล็อกอินครั้งถัดไป (รวมความจำ/งานจากทุกเครื่อง)', 'เข้าสู่ระบบด้วย Google ผ่าน Firebase (ได้บัญชีเดียวกันทุกเครื่อง) ถ้าเปิดหน้าต่างไม่ได้จะใช้วิธีเดิม', 'แก้ช่องโหว่: บัญชีที่ไม่มีรหัสผ่าน (สมัครด้วย Google) เคยล็อกอินด้วยรหัสอะไรก็ได้ในเครื่องเดียวกัน', 'API Key ของ Gemini ไม่ถูกส่งขึ้น Cloud (เก็บเฉพาะในเครื่อง)'] },
@@ -4871,6 +4977,7 @@ ${memLines}
       });
 
       if (tabName === 'home') renderHomeHub();
+      if (tabName === 'menu' && typeof renderMenuHub === 'function') renderMenuHub(); // v2.88.0
       if (tabName === 'memory') renderMemories();
       if (tabName === 'users') renderUsersTab();
       if (tabName === 'notifications' && typeof renderNotificationsTab === 'function') renderNotificationsTab();
@@ -12557,6 +12664,97 @@ ${viewUrl}`,
       showToast(`สร้างอัลบั้ม "${title}" และโพสต์ขึ้นหน้าฟีดเรียบร้อยค่ะ! 📸`, 'success');
     });
 
+    // v2.88.0 หน้าเมนูรวม
+    function renderMenuHub() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const nm = cu ? (cu.displayName || cu.username) : 'ผู้เยี่ยมชม';
+      const av = (cu && (cu.avatar || (state.settings && state.settings.userAvatar))) || makeInitialsAvatar(nm);
+      const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+      set('menuProfileAvatar', el => { el.src = av; });
+      set('menuProfileName', el => { el.textContent = nm; });
+      set('menuProfileSub', el => { el.textContent = cu ? `@${cu.username} • ดูโปรไฟล์ของคุณ` : 'แตะเพื่อเข้าสู่ระบบ'; });
+      set('menuLogoutBtn', el => el.classList.toggle('hidden', !cu));
+      set('menuLoginBtn', el => el.classList.toggle('hidden', !!cu));
+      set('menuVersionLabel', el => { el.textContent = `Yuko OS v${APP_VERSION}`; });
+      const C = window.YukoCloud;
+      const isAdmin = Boolean(cu && ((cu.perms && cu.perms.isAdmin) || cu.role === 'admin' || (C && ['owner', 'admin', 'moderator'].includes(C.myRole))));
+      document.querySelector('[data-menu-go="admin"]')?.classList.toggle('hidden', !isAdmin);
+      try { if (C && C.refreshLinkUi) C.refreshLinkUi(); } catch (e) {}
+      renderMenuChatList();
+    }
+
+    function renderMenuChatList() {
+      const box = document.getElementById('menuChatList');
+      if (!box) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!cu) { box.innerHTML = '<p class="text-xs text-slate-400 px-2 py-3">เข้าสู่ระบบเพื่อแชทกับเพื่อน</p>'; return; }
+      const q = String(document.getElementById('menuChatSearch')?.value || '').trim().toLowerCase();
+      const friends = (Array.isArray(cu.friends) ? cu.friends : []).map(id => (state.users || []).find(x => x.id === id)).filter(Boolean)
+        .filter(f => !q || String(f.displayName || '').toLowerCase().includes(q) || String(f.username || '').toLowerCase().includes(q));
+      if (!friends.length) { box.innerHTML = `<p class="text-xs text-slate-400 px-2 py-3">${q ? 'ไม่พบเพื่อน' : 'ยังไม่มีเพื่อน — สแกน QR เพื่อเพิ่มเพื่อนได้เลย'}</p>`; return; }
+      box.innerHTML = friends.map(f => `<button type="button" data-menu-chat="${escapeHtml(f.id)}" class="w-full flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/5 text-left"><img src="${escapeHtml(f.avatar || makeInitialsAvatar(f.displayName || f.username))}" alt="" class="w-9 h-9 rounded-full object-cover shrink-0"><span class="text-sm text-white truncate">${escapeHtml(f.displayName || f.username)}</span></button>`).join('');
+    }
+
+    function runMenuAction(k) {
+      const click = (id) => document.getElementById(id)?.click();
+      const needLogin = ['friends', 'qr', 'dm', 'live', 'story', 'album', 'saved', 'invite'];
+      if (needLogin.includes(k) && !state.currentUserId) { if (typeof openAuthModal === 'function') openAuthModal(); return; }
+      if (k === 'friends') { if (typeof openAllMembersModal === 'function') openAllMembersModal(); else click('btnPymkSeeAll'); }
+      else if (k === 'qr') openQrFriendModal('myqr');
+      else if (k === 'dm') switchTab('friends-chat');
+      else if (k === 'ai') switchTab('chat');
+      else if (k === 'live') click('btnOpenLiveStream');
+      else if (k === 'story') click('btnOpenCreateStory');
+      else if (k === 'album') click('btnOpenCreateAlbum');
+      else if (k === 'saved') { switchTab('home'); document.querySelector('[data-feed-filter="saved"]')?.click(); }
+      else if (k === 'memory') switchTab('memory');
+      else if (k === 'tasks') switchTab('tasks');
+      else if (k === 'invite') click('btnOpenInviteModal');
+      else if (k === 'admin') {
+        const C = window.YukoCloud;
+        if (C && C.openAdminPanel && ['owner', 'admin', 'moderator'].includes(C.myRole)) C.openAdminPanel(); else switchTab('users');
+      }
+      else if (k === 'feedback') click('btnOpenFeedbackModal');
+      else if (k === 'changelog') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
+      else if (k === 'checkupdate') checkForNewVersion(true);
+      else if (k === 'install') click('btnShowInstallTip');
+      else if (k === 'settings') switchTab('settings');
+      else if (k === 'notifications') switchTab('notifications');
+      else if (k === 'terms') click('btnOpenTermsFromSettings');
+    }
+
+    document.getElementById('tab-menu')?.addEventListener('click', (ev) => {
+      const t = ev.target && ev.target.closest ? ev.target : null;
+      if (!t) return;
+      const go = t.closest('[data-menu-go]');
+      if (go) { runMenuAction(go.dataset.menuGo); return; }
+      const ch = t.closest('[data-menu-chat]');
+      if (ch) { switchTab('friends-chat'); if (typeof openPrivateChat === 'function') openPrivateChat(ch.dataset.menuChat); }
+    });
+    document.getElementById('menuProfileCard')?.addEventListener('click', () => {
+      if (!state.currentUserId) { if (typeof openAuthModal === 'function') openAuthModal(); return; }
+      switchTab('profile');
+    });
+    document.getElementById('menuLoginBtn')?.addEventListener('click', () => { if (typeof openAuthModal === 'function') openAuthModal(); });
+    document.getElementById('menuLogoutBtn')?.addEventListener('click', () => {
+      if (window.confirm('ออกจากระบบใช่ไหมคะ?')) performUserLogout();
+    });
+    document.getElementById('menuChatSearch')?.addEventListener('input', renderMenuChatList);
+    document.getElementById('menuSearch')?.addEventListener('input', () => {
+      const q = String(document.getElementById('menuSearch').value || '').trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('#tab-menu .menu-card').forEach(el => {
+        if (el.dataset.menuGo === 'admin' && el.dataset.adminHidden === undefined) el.dataset.adminHidden = el.classList.contains('hidden') ? '1' : '0';
+        const match = !q || String(el.dataset.menuLabel || '').toLowerCase().includes(q);
+        const adminOff = el.dataset.menuGo === 'admin' && el.dataset.adminHidden === '1';
+        el.classList.toggle('hidden', !match || adminOff);
+        if (match && !adminOff) shown++;
+      });
+      document.querySelectorAll('#tab-menu details.menu-group').forEach(d => { if (q) d.open = true; });
+      document.getElementById('menuNoResult')?.classList.toggle('hidden', shown > 0);
+    });
+    window.addEventListener('yukocloud:role', () => { if (getCurrentTabName && getCurrentTabName() === 'menu') renderMenuHub(); });
+
     // Settings 2-column Facebook Menu Shortcuts
     document.querySelectorAll('[data-fb-menu]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -13176,13 +13374,27 @@ ${viewUrl}`,
     // หลักการ: อัปเดตในเครื่องก่อนเสมอ แล้วซิงก์เบื้องหลัง — Cloud ล่มแอปยังใช้ได้
     (function () {
       const C = window.YukoCloud;
-      const SKIP_SETTING_KEYS = ['apiKey', 'userAvatar', 'aiAvatar', 'googleToken'];
+      const SKIP_SETTING_KEYS = ['apiKey', 'userAvatar', 'aiAvatar', 'googleToken', 'userCover']; // v2.88.1 รูปปกไปทางโปรไฟล์ (มีเวลาแก้ไข)
       let syncTimer = null;
       let syncing = false;
+      let pushAgain = false;
 
       function localUserById(id) { return (state.users || []).find(x => x.id === id) || null; }
       function currentLocalUser() { return state.currentUserId ? localUserById(state.currentUserId) : null; }
       function smallStr(v, max) { return (typeof v === 'string' && v.length <= max) ? v : ''; }
+
+      function stampProfileChanges(u) {
+        const isCur = u.id === state.currentUserId;
+        const fpv = (v) => (v ? v.length + ':' + String(v).slice(-48) : '');
+        const vals = { av: u.avatar || (isCur && state.settings && state.settings.userAvatar) || '', cv: u.coverPhoto || (isCur && state.settings && state.settings.userCover) || '', bio: u.bio || '' };
+        const tsKey = { av: 'avatarUpdatedAt', cv: 'coverUpdatedAt', bio: 'bioUpdatedAt' };
+        u._fp = u._fp || {};
+        Object.keys(vals).forEach(k => {
+          const f = fpv(vals[k]);
+          if (u._fp[k] === undefined) { u._fp[k] = f; return; }
+          if (u._fp[k] !== f) { u._fp[k] = f; u[tsKey[k]] = Date.now(); }
+        });
+      }
 
       function profileFromLocal(u) {
         return {
@@ -13190,7 +13402,11 @@ ${viewUrl}`,
           displayName: u.displayName || u.username || '',
           userCall: u.userCall || '',
           bio: smallStr(u.bio, 500),
-          avatar: smallStr(u.avatar, 250000),
+          avatar: smallStr(u.avatar || ((u.id === state.currentUserId && state.settings && state.settings.userAvatar) || ''), 250000),
+          avatarUpdatedAt: Number(u.avatarUpdatedAt || 0), // v2.88.1
+          cover: smallStr(u.coverPhoto || ((u.id === state.currentUserId && state.settings && state.settings.userCover) || ''), 300000),
+          coverUpdatedAt: Number(u.coverUpdatedAt || 0),
+          bioUpdatedAt: Number(u.bioUpdatedAt || 0),
           nameUpdatedAt: Math.max(Number(u.nameUpdatedAt || u.lastNameChangeTs || 0), (u.id === state.currentUserId && state.settings && state.settings.userName === u.displayName) ? Number(state.settings.nameUpdatedAt || 0) : 0),
           createdAt: Number(u.createdAt || Date.now()),
           updatedAt: Date.now()
@@ -13263,6 +13479,7 @@ ${viewUrl}`,
 
       function applyRemoteProfile(u, p) {
         if (!u || !p) return;
+        stampProfileChanges(u); // v2.88.1 บันทึกเวลาการแก้ในเครื่องก่อนเทียบ ไม่ให้ของเก่าบน Cloud ทับ
         const rTs = Number(p.nameUpdatedAt || 0);
         const lTs = Number(u.nameUpdatedAt || u.lastNameChangeTs || 0);
         const PH = ['', 'พี่แบงค์', 'คุณ']; // v2.86.0 ชื่อเริ่มต้นที่ระบบใส่ให้ ห้ามชนะชื่อจริงบน Cloud
@@ -13279,14 +13496,28 @@ ${viewUrl}`,
             state.settings.nameUpdatedAt = rTs;
           }
         }
-        if (p.avatar && !u.avatar) {
-          u.avatar = p.avatar;
-          if (u.id === state.currentUserId && state.settings && !state.settings.userAvatar) state.settings.userAvatar = p.avatar;
+        // v2.88.1 รูปโปรไฟล์ / ปก / คำแนะนำตัว: ค่าที่แก้ล่าสุดชนะ (เท่ากัน = Cloud ชนะ)
+        const isCur = u.id === state.currentUserId;
+        const fpv = (v) => (v ? v.length + ':' + String(v).slice(-48) : '');
+        u._fp = u._fp || {};
+        const curAv = u.avatar || (isCur && state.settings && state.settings.userAvatar) || '';
+        if (p.avatar && p.avatar !== curAv && Number(p.avatarUpdatedAt || 0) >= Number(u.avatarUpdatedAt || 0)) {
+          u.avatar = p.avatar; u.avatarUpdatedAt = Number(p.avatarUpdatedAt || 0); u._fp.av = fpv(p.avatar);
+          if (isCur && state.settings) state.settings.userAvatar = p.avatar;
         }
-        if (p.bio && !u.bio) u.bio = p.bio;
+        const curCv = u.coverPhoto || (isCur && state.settings && state.settings.userCover) || '';
+        if (p.cover && p.cover !== curCv && Number(p.coverUpdatedAt || 0) >= Number(u.coverUpdatedAt || 0)) {
+          u.coverPhoto = p.cover; u.coverUpdatedAt = Number(p.coverUpdatedAt || 0); u._fp.cv = fpv(p.cover);
+          if (isCur && state.settings) state.settings.userCover = p.cover;
+        }
+        const rBio = Number(p.bioUpdatedAt || 0);
+        if (typeof p.bio === 'string' && p.bio !== (u.bio || '') && ((p.bio && rBio >= Number(u.bioUpdatedAt || 0)) || rBio > Number(u.bioUpdatedAt || 0))) {
+          u.bio = p.bio; u.bioUpdatedAt = rBio; u._fp.bio = fpv(p.bio);
+        }
         if (u.id === state.currentUserId) {
-          try { if (typeof syncSettingsForm === 'function') syncSettingsForm(); } catch (e) {}
-          try { if (typeof renderProfileTimeline === 'function') renderProfileTimeline(); } catch (e) {}
+          ['syncSettingsForm', 'renderAvatars', 'applyUserAvatarFrame', 'renderProfileTimeline', 'renderProfileFacebookExtras'].forEach(fn => {
+            try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+          });
         }
       }
 
@@ -13300,12 +13531,15 @@ ${viewUrl}`,
       }
 
       async function pushNow() {
-        if (!C.ready || !C.user || syncing) return;
+        if (!C.ready || !C.user) return;
+        if (syncing) { pushAgain = true; return; } // v2.88.1 ไม่ทิ้งการซิงก์ที่มาระหว่างกำลังส่ง
         const u = currentLocalUser();
         if (!u || u.cloudUid !== C.user.uid) return;
         syncing = true;
         try {
           const uid = C.user.uid;
+          stampProfileChanges(u); // v2.88.1
+          try { const rp = await C.db.collection('users').doc(uid).get(); if (rp.exists) applyRemoteProfile(u, rp.data()); } catch (e) {} // v2.88.1 ไม่เขียนทับของใหม่กว่าจากเครื่องอื่น
           const ws = workspaceFromLocal(u.id);
           await C.db.collection('users').doc(uid).set(profileFromLocal(u), { merge: true });
           await C.db.collection('users').doc(uid).collection('private').doc('workspace').set(ws);
@@ -13316,6 +13550,7 @@ ${viewUrl}`,
           C.lastSyncError = (e && (e.code || e.message)) || String(e);
         } finally {
           syncing = false;
+          if (pushAgain) { pushAgain = false; setTimeout(pushNow, 300); }
         }
       }
 
@@ -13379,7 +13614,7 @@ ${viewUrl}`,
                 try { cred = await C.auth.createUserWithEmailAndPassword(email, password); }
                 catch (e2) {
                   if (e2.code === 'auth/email-already-in-use') {
-                    showToast('อีเมลนี้มีบัญชีบน Cloud แล้วแต่รหัสผ่านไม่ตรง — ใช้งานในเครื่องไปก่อน หรือเข้าสู่ระบบด้วยรหัสผ่านของบัญชี Cloud ค่ะ', 'warn');
+                    showToast('บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง (รหัสไม่ตรงกับ Cloud) — ไปที่ เมนู หรือ ตั้งค่า → ⚠️ ซิงก์บัญชีนี้ ค่ะ', 'warn');
                   }
                   return null;
                 }
@@ -13465,9 +13700,10 @@ ${viewUrl}`,
         profUnsub = C.db.collection('users').doc(uid).onSnapshot(snap => {
           const cu = currentLocalUser();
           if (!snap.exists || !cu || cu.cloudUid !== uid) return;
-          const before = cu.displayName + '|' + (cu.userCall || '');
+          const sig = () => [cu.displayName, cu.userCall, (cu.avatar || '').length, (cu.coverPhoto || '').length, cu.bio].join('|');
+          const before = sig();
           applyRemoteProfile(cu, snap.data());
-          if (before !== cu.displayName + '|' + (cu.userCall || '')) {
+          if (before !== sig()) {
             try { saveState(); } catch (e) {}
             if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
             try { if (typeof renderFeedPosts === 'function') renderFeedPosts(); } catch (e) {}
@@ -13528,6 +13764,7 @@ ${viewUrl}`,
           if (typeof savePermanentNameEntry === 'function') savePermanentNameEntry(u.id, u.displayName, u.userCall, rTs || Date.now());
         }
         if (p.avatar) u.avatar = p.avatar;
+        if (p.cover) u.coverPhoto = p.cover;
         if (typeof p.bio === 'string') u.bio = p.bio;
       }
 
@@ -13666,6 +13903,97 @@ ${viewUrl}`,
         try { await ref.set(doc()); return true; } catch (e) { fsErr(e); }
         return C.mirrorFriendAction('add', target);
       };
+    })();
+
+    // v2.88.1 YukoCloud Link — บัญชีที่ล็อกอินในเครื่องแต่ยังไม่ผูก Cloud (ล็อกอินค้างก่อน v2.85 / รหัสไม่ตรง / เคยเข้าด้วย Google)
+    (function () {
+      const C = window.YukoCloud;
+      if (!C) return;
+      const me = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      const linked = () => { const u = me(); return Boolean(u && C.user && u.cloudUid === C.user.uid); };
+      const msg = (t) => { const el = document.getElementById('cloudLinkMsg'); if (el) el.textContent = t; };
+      const mask = (em) => String(em || '').replace(/^(.{2}).*(@.*)$/, '$1•••$2');
+      C.isLinked = linked;
+      C.refreshLinkUi = function () {
+        const u = me();
+        const need = Boolean(C.ready && u && u.email && !linked());
+        document.getElementById('cloudLinkBox')?.classList.toggle('hidden', !need);
+        document.getElementById('menuCloudWarn')?.classList.toggle('hidden', !need);
+        const em = document.getElementById('cloudLinkEmail');
+        if (em && u) em.textContent = mask(u.email);
+        const g = document.getElementById('btnCloudLinkGoogle');
+        if (g && u) g.classList.toggle('hidden', !/@(gmail|googlemail)\.com$/i.test(u.email || ''));
+        const lbl = document.getElementById('cloudStatusLabel');
+        if (lbl && C.ready && u) lbl.textContent = linked() ? `☁️ Cloud: ซิงก์บัญชีแล้ว (${mask(u.email || u.username)}) — ข้อมูลตรงกันทุกเครื่อง` : (u.email ? '⚠️ Cloud: บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง' : '☁️ Cloud: เชื่อมต่อแล้ว (บัญชีนี้ไม่มีอีเมล จึงใช้ได้เฉพาะเครื่องนี้)');
+      };
+      async function adopt(fbUser) {
+        const u = me();
+        C.user = fbUser;
+        await C.adoptFirebaseUser(u, fbUser);
+        C.refreshLinkUi();
+        ['renderMenuHub', 'renderProfileTimeline', 'renderAvatars'].forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} });
+        showToast('ซิงก์บัญชีแล้ว ✓ ชื่อ รูป และเพื่อนจะตรงกันทุกเครื่อง', 'success');
+      }
+      async function autoLink() {
+        const u = me();
+        if (C.ready && C.user && u && u.email && !linked() && String(C.user.email || '').toLowerCase() === String(u.email).toLowerCase()) {
+          try { await C.adoptFirebaseUser(u, C.user); } catch (e) {}
+        }
+        C.refreshLinkUi();
+      }
+      ['yukocloud:auth', 'yukocloud:linked', 'yukocloud:status'].forEach(ev => window.addEventListener(ev, () => { setTimeout(autoLink, 50); }));
+      document.addEventListener('click', (ev) => { if (ev.target && ev.target.closest && ev.target.closest('[data-tab]')) setTimeout(C.refreshLinkUi, 60); }, true);
+      document.getElementById('menuCloudWarn')?.addEventListener('click', () => { switchTab('settings'); setTimeout(() => document.getElementById('cloudLinkBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120); });
+
+      document.getElementById('btnCloudLinkPw')?.addEventListener('click', async () => {
+        const u = me();
+        const pw = String(document.getElementById('cloudLinkPassword')?.value || '');
+        if (!u || !u.email) return;
+        if (pw.length < 6) { msg('กรอกรหัสผ่าน (อย่างน้อย 6 ตัว)'); return; }
+        msg('กำลังซิงก์...');
+        await C.init();
+        if (!C.ready) { msg('เชื่อมต่อ Cloud ไม่ได้ ลองใหม่เมื่อมีเน็ต'); return; }
+        const email = String(u.email).toLowerCase();
+        let cred = null;
+        try { cred = await C.auth.signInWithEmailAndPassword(email, pw); }
+        catch (e1) {
+          try { cred = await C.auth.createUserWithEmailAndPassword(email, pw); }
+          catch (e2) {
+            msg(e2.code === 'auth/email-already-in-use'
+              ? 'รหัสผ่านไม่ตรงกับบัญชี Cloud — ถ้าเครื่องอื่นเข้าด้วย Google ให้กด "ซิงก์ด้วย Google" หรือกด "ลืมรหัสผ่าน Cloud"'
+              : 'ซิงก์ไม่สำเร็จ: ' + (e2.code || e2.message));
+            return;
+          }
+        }
+        try { u.pwHash = await hashPassword(pw); } catch (e) {}
+        document.getElementById('cloudLinkPassword').value = '';
+        msg('');
+        await adopt(cred.user);
+      });
+      document.getElementById('btnCloudLinkGoogle')?.addEventListener('click', async () => {
+        const u = me();
+        if (!u || !u.email) return;
+        try {
+          const fbUser = await C.signInWithGooglePopup();
+          if (!fbUser) { msg('เชื่อมต่อ Cloud ไม่ได้'); return; }
+          if (String(fbUser.email || '').toLowerCase() !== String(u.email).toLowerCase()) {
+            await C.auth.signOut(); C.user = null;
+            msg(`บัญชี Google ที่เลือก (${mask(fbUser.email)}) ไม่ตรงกับอีเมลของบัญชีนี้`);
+            return;
+          }
+          msg('');
+          await adopt(fbUser);
+        } catch (e) {
+          if (e && /popup-closed|cancelled-popup/.test(e.code || '')) return;
+          msg('เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ' + ((e && (e.code || e.message)) || ''));
+        }
+      });
+      document.getElementById('btnCloudLinkReset')?.addEventListener('click', async () => {
+        const u = me();
+        if (!u || !u.email) return;
+        try { await C.init(); await C.auth.sendPasswordResetEmail(String(u.email).toLowerCase()); msg(`ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ${mask(u.email)} แล้ว — ตั้งเสร็จกลับมากรอกรหัสใหม่ที่นี่`); }
+        catch (e) { msg('ส่งลิงก์ไม่สำเร็จ: ' + ((e && (e.code || e.message)) || '')); }
+      });
     })();
 
     // v2.87.0 YukoCloud Admin — บทบาท/สิทธิ์ทั้งระบบ: roles/{uid} {role, perms?, updatedBy, updatedAt} • adminLog/{id}
