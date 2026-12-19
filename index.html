@@ -1349,11 +1349,11 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.53.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.54.0) -->
             </div>
           </div>
 
-          <!-- 1.5 Change Username (v2.53.0) -->
+          <!-- 1.5 Change Username (v2.54.0) -->
           <div class="glass rounded-2xl p-5 space-y-3">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="at-sign" class="w-4 h-4"></i>
@@ -1751,7 +1751,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.53.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.54.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -2361,7 +2361,7 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.53.0) -->
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.54.0) -->
   <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
@@ -2377,7 +2377,7 @@
     </div>
   </div>
 
-  <!-- Modal: All Members Directory (v2.53.0) -->
+  <!-- Modal: All Members Directory (v2.54.0) -->
   <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
@@ -2394,7 +2394,7 @@
     </div>
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.53.0) -->
+  <!-- Modal: Share Yuko OS App (v2.54.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2613,9 +2613,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.53.0';
+    const APP_VERSION = '2.54.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.54.0', date: '2026-12-19', items: ['แก้บั๊กการ์ด "พี่แบงค์ / สมาชิกใหม่" โผล่ซ้ำใน "คนที่คุณอาจรู้จัก": ซ่อนและรวมบัญชีตัวอย่างเก่า (u_bank) ที่ไม่มีอีเมลไม่ให้โผล่เป็นโคลนซ้ำของเจ้าของระบบ', 'เปลี่ยน createdAt ของบัญชีระบบที่สร้างอัตโนมัติ (u_nakanochan / u_bank) เป็นค่าคงที่เก่า ไม่ให้ขึ้นป้าย "🆕 สมาชิกใหม่"', 'เลิกใช้รูปอวตารยูโกะ (AVATAR_URL) แทนรูปโปรไฟล์สมาชิกที่ยังไม่อัปโหลดรูป — ใช้รูปตัวอักษรย่อชื่อจริงของคนนั้นๆ แทน (makeInitialsAvatar)'] },
       { v: '2.53.0', date: '2026-12-19', items: ['แตะรูปโปรไฟล์หรือชื่อบนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" และหน้า "สมาชิกทั้งหมด" เพื่อเปิดดูโปรไฟล์ของคนนั้น (openMemberProfile) ได้ทันที'] },
       { v: '2.52.0', date: '2026-12-19', items: ['เพิ่มฟังก์ชัน deduplicateUsers() กัน User ซ้ำเด็ดขาดทั้ง id, @username และ email (รวมข้อมูลเพื่อน/โพสต์อัตโนมัติ) รันทั้งใน ensureAuthState(), คนที่คุณอาจรู้จัก และหน้าสมาชิกทั้งหมด', 'ให้สมาชิกที่สมัครใหม่หรือเชื่อมต่อบัญชี Google เด้งขึ้นใน "คนที่คุณอาจรู้จัก" ทันทีพร้อมส่งสัญญาณข้ามแท็บและรีเฟรชอัตโนมัติเมื่อสลับกลับมาเปิดแอป (visibilitychange)'] },
       { v: '2.51.0', date: '2026-12-19', items: ['แก้บั๊กอัปเดตวนซ้ำบน iPhone (กดอัปเดตแล้วปัดแอปทิ้ง เข้าใหม่ยังเด้งให้อัปเดตอีก): เพิ่ม meta no-cache ใน <head>, บังคับ fetch(baseUrl, { cache: "reload" }) ทับ cache ของ URL หลักก่อนรีโหลด และล้าง Service Worker เก่าทั้งหมด', 'เพิ่มระบบกันอัปเดตวนลูป (yuko_updating_to_v) และข้อความแนะนำชัดเจนหาก Safari/iOS ยังค้างไฟล์เก่าอยู่', 'ล้างพารามิเตอร์ ?v=... ออกจาก URL อัตโนมัติหลังอัปเดตสำเร็จ'] },
@@ -3154,7 +3155,7 @@
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.53.0 Fix: never overwrite another user's displayName with leftover settings.userName
+      // v2.54.0 Fix: never overwrite another user's displayName with leftover settings.userName
       if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
@@ -5019,7 +5020,7 @@ ${memLines}
       } catch (e) {}
       const cleanUrl = location.origin + location.pathname;
       const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-      // v2.53.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
+      // v2.54.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
       try {
         if (typeof detectedNewVersion !== 'undefined' && detectedNewVersion) {
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
@@ -5278,7 +5279,32 @@ ${memLines}
       }
     }
 
-    // v2.53.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.54.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.54.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
+    function makeInitialsAvatar(name) {
+      const label = String(name || '?').trim();
+      const ch = label.charAt(0).toUpperCase() || '?';
+      const colors = ['#0866FF', '#059669', '#7c3aed', '#d97706', '#dc2626', '#0284c7', '#db2777'];
+      let h = 0;
+      for (let i = 0; i < label.length; i++) h = ((h << 5) - h) + label.charCodeAt(i);
+      const bg = colors[Math.abs(h) % colors.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="108" font-weight="700">${ch}</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function isLegacyOwnerPlaceholder(u) {
+      return Boolean(u && u.id === 'u_bank' && String(u.username || '').toLowerCase() === 'bank' && !u.email);
+    }
+
+    function isSameOwnerAccount(cu, target) {
+      if (!cu || !target) return false;
+      const cuMail = String(cu.email || '').toLowerCase();
+      const tgMail = String(target.email || '').toLowerCase();
+      const cuIsOwner = cu.isSuperAdmin || cuMail === OWNER_EMAIL || cu.id === 'u_nakanochan' || cu.id === 'u_bank';
+      const tgIsOwner = target.isSuperAdmin || tgMail === OWNER_EMAIL || target.id === 'u_nakanochan' || target.id === 'u_bank';
+      return cuIsOwner && tgIsOwner;
+    }
+
     function deduplicateUsers() {
       if (!Array.isArray(state.users)) return;
       const seenIds = new Set();
@@ -5328,13 +5354,16 @@ ${memLines}
           displayName: 'พี่แบงค์',
           role: 'admin',
           pwHash: '',
-          createdAt: Date.now(),
+          createdAt: 1700000000000,
           perms: defaultPermsForRole('admin')
         }];
         hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
       }
       const _bankU = state.users.find(u => u.id === 'u_bank' || String(u.username || '').toLowerCase() === 'bank');
-      if (_bankU && (!_bankU.displayName || _bankU.displayName === 'คุณ')) _bankU.displayName = 'พี่แบงค์';
+      if (_bankU) {
+        if (!_bankU.displayName || _bankU.displayName === 'คุณ') _bankU.displayName = 'พี่แบงค์';
+        if (!_bankU.email) _bankU.createdAt = 1700000000000;
+      }
       // Ensure `nakanochan` exists as Super Admin with salted SHA-256 password hash (never plaintext)
       const NAKANO_HASH = '40d2de9d6958285bf6c9b8d0c51015016c96a9b5f97d4680583d9c7082f3920c';
       let nakanoUser = state.users.find(u => String(u.username || '').toLowerCase() === 'nakanochan');
@@ -5346,13 +5375,14 @@ ${memLines}
           role: 'admin',
           isSuperAdmin: true,
           pwHash: NAKANO_HASH,
-          createdAt: Date.now(),
+          createdAt: 1700000000000,
           perms: defaultPermsForRole('admin')
         };
         state.users.push(nakanoUser);
       } else {
         nakanoUser.role = 'admin';
         if (!nakanoUser.displayName || nakanoUser.displayName === 'คุณ') nakanoUser.displayName = 'พี่แบงค์';
+        if (nakanoUser.createdAt && nakanoUser.createdAt > 1700000000000 && !nakanoUser.avatar) nakanoUser.createdAt = 1700000000000;
         nakanoUser.email = OWNER_EMAIL;
         nakanoUser.emailVerified = true;
         nakanoUser.verified = true;
@@ -5362,7 +5392,7 @@ ${memLines}
         nakanoUser.perms = defaultPermsForRole('admin');
       }
       deduplicateUsers();
-      // v2.53.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.54.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -7135,7 +7165,7 @@ ${msg}`;
       refreshAccountSecurityPanel();
     });
 
-    // v2.53.0 Change Username with live duplicate & reserved-name check
+    // v2.54.0 Change Username with live duplicate & reserved-name check
     function validateCandidateUsername(raw, currentUser) {
       const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
       if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)', tone: 'warn' };
@@ -7270,7 +7300,7 @@ ${msg}`;
       }
     });
 
-    // v2.53.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.54.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -8468,13 +8498,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.53.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.54.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.53.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.54.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -9144,7 +9174,7 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
-    // v2.53.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    // v2.54.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
     function playFriendReqChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -9244,11 +9274,11 @@ ${viewUrl}`,
       if (!listEl) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const q = (document.getElementById('allMembersSearchInput')?.value || '').trim();
-      const others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      const others = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u));
       const nowTs = Date.now();
       const matched = others.map(u => {
         const m = scoreMemberMatch(u, q);
-        const isNew = u.createdAt && (nowTs - u.createdAt < 7 * 86400000);
+        const isNew = Boolean(u.createdAt && u.id !== 'u_bank' && u.id !== 'u_nakanochan' && (nowTs - u.createdAt < 7 * 86400000));
         return { u, ...m, isNew, total: m.score + (isNew ? 15 : 0) };
       }).filter(x => x.matched).sort((a, b) => b.total - a.total);
       if (cntEl) cntEl.textContent = q ? `พบ ${matched.length} คนจากทั้งหมด ${others.length} คน` : `สมาชิกทั้งหมด ${others.length} คน`;
@@ -9258,7 +9288,7 @@ ${viewUrl}`,
       }
       listEl.innerHTML = matched.map(({ u, isNew, emailMatched }) => {
         const fst = cu ? getFriendStatus(cu, u.id) : 'none';
-        const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        const avatar = u.avatar || makeInitialsAvatar(u.displayName || u.username);
         const subTxt = emailMatched ? escapeHtml(u.email) : (isNew ? '🆕 สมาชิกใหม่ • @' + escapeHtml(u.username) : '@' + escapeHtml(u.username));
         let actBtn = `<button type="button" data-am-act="add:${u.id}" class="px-3 py-1.5 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-[11px] font-bold transition">+ เพิ่มเพื่อน</button>`;
         if (fst === 'friends') actBtn = `<button type="button" data-am-dm="${u.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">แชท</button>`;
@@ -9307,7 +9337,7 @@ ${viewUrl}`,
       const clearBtn = document.getElementById('btnPymkSearchClear');
       if (clearBtn) clearBtn.classList.toggle('hidden', !qRaw);
 
-      let others = (state.users || []).filter(u => !cu || u.id !== cu.id);
+      let others = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u));
       const matchMap = new Map();
       if (qClean) {
         others = others.filter(u => {
@@ -9331,7 +9361,7 @@ ${viewUrl}`,
         const uLikesStr = String(u.likes || u.bio || '').toLowerCase();
         const sharedLikes = myLikesTokens.filter(t => t && uLikesStr.includes(t)).length;
         const aff = (state.feedAffinities && state.feedAffinities[u.id]) ? (state.feedAffinities[u.id].score || 0) : 0;
-        const isNewMember = u.createdAt && (nowTs - u.createdAt < 7 * 86400000);
+        const isNewMember = Boolean(u.createdAt && u.id !== 'u_bank' && u.id !== 'u_nakanochan' && (nowTs - u.createdAt < 7 * 86400000));
         const recencyBonus = isNewMember ? 40 : 0;
         const mm = matchMap.get(u.id) || { score: 0, emailMatched: false };
         const emailMatched = Boolean(mm.emailMatched);
@@ -9340,7 +9370,7 @@ ${viewUrl}`,
 
       box.innerHTML = rankedOthers.map(({ u, mutualCount, sharedLikes, aff, isNewMember, emailMatched }) => {
         const fst = cu ? getFriendStatus(cu, u.id) : 'none';
-        const avatar = u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
+        const avatar = u.avatar || makeInitialsAvatar(u.displayName || u.username);
         const canShowEmail = u.email && (emailMatched || (u.profilePrivacy && u.profilePrivacy.email === 'public'));
         const reasonTxt = emailMatched
           ? escapeHtml(u.email)
@@ -10525,7 +10555,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.53.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.54.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
