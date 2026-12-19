@@ -1349,11 +1349,11 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <!-- Logout button moved to bottom of Settings (v2.55.0) -->
+              <!-- Logout button moved to bottom of Settings (v2.57.0) -->
             </div>
           </div>
 
-          <!-- 1.5 Change Username (v2.55.0) -->
+          <!-- 1.5 Change Username (v2.57.0) -->
           <div class="glass rounded-2xl p-5 space-y-3">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="at-sign" class="w-4 h-4"></i>
@@ -1751,7 +1751,7 @@
         </details>
         </div>
 
-        <!-- Bottom Account Switch & Red Logout Bar (v2.55.0) -->
+        <!-- Bottom Account Switch & Red Logout Bar (v2.57.0) -->
         <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
           <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
             <i data-lucide="repeat" class="w-4 h-4"></i>
@@ -1964,6 +1964,10 @@
         <button type="button" id="btnAuthPasskeyLogin" class="w-full py-2 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-100 text-xs font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="fingerprint" class="w-4 h-4 text-sky-300"></i>
           <span>เข้าสู่ระบบด้วย Passkey (Face ID / Touch ID)</span>
+        </button>
+        <button type="button" id="btnAuthPasskeyQR" class="w-full py-2 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-100 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="qr-code" class="w-4 h-4 text-indigo-300"></i>
+          <span>สแกน QR Code / Passkey จากมือถือเครื่องอื่น</span>
         </button>
         <div class="grid grid-cols-3 gap-1.5">
           <button type="button" id="btnAuthFacebook" class="py-2 px-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2]/30 border border-[#1877F2]/45 text-blue-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
@@ -2361,7 +2365,7 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.55.0) -->
+  <!-- Banner: Friend Request Notification Pop-Up with Sound (v2.57.0) -->
   <div id="friendReqAlertBanner" class="hidden fixed safe-top-popup left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-sm">
     <div class="rounded-2xl bg-[#242526]/95 backdrop-blur-md border border-[#0866FF]/60 shadow-2xl p-3.5 flex items-center gap-3">
       <img id="frAlertAvatar" src="" alt="avatar" class="w-11 h-11 rounded-full object-cover border border-sky-400/50 bg-slate-900 shrink-0" />
@@ -2377,7 +2381,7 @@
     </div>
   </div>
 
-  <!-- Modal: All Members Directory (v2.55.0) -->
+  <!-- Modal: All Members Directory (v2.57.0) -->
   <div id="allMembersModal" class="hidden fixed inset-0 z-[93] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md max-h-[82vh] rounded-3xl bg-[#242526] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
@@ -2394,7 +2398,7 @@
     </div>
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.55.0) -->
+  <!-- Modal: Share Yuko OS App (v2.57.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2613,9 +2617,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.55.0';
+    const APP_VERSION = '2.57.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.57.0', date: '2026-12-19', items: ['เพิ่มทะเบียนสมาชิกขนาดเล็กแยกถาวร (yuko_member_registry_v1): บันทึกบัญชี อีเมลที่ผูก Google/บัญชีอื่น รหัสผ่าน SHA-256 สิทธิ์ เพื่อน และ Passkey แยกจากรูปภาพขนาดใหญ่ ป้องกันข้อมูลสมาชิกหายเมื่อ localStorage เต็ม 5MB', 'ผสานข้อมูลจาก yuko_member_registry_v1 กลับเข้า state.users อัตโนมัติทุกครั้งที่เปิดแอป (ไม่ต้องสมัครใหม่ซ้ำซ้อน)', 'เพิ่มปุ่ม "เข้าสู่ระบบด้วย Passkey / QR Code ข้ามเครื่อง" (#btnAuthPasskeyQR) เรียกหน้าต่าง Hybrid WebAuthn QR ของ OS (iOS/macOS/Windows/Chrome) โดยตรง'] },
+      { v: '2.56.0', date: '2026-12-19', items: ['อุดรอยรั่วการแยกข้อมูลส่วนตัว 100%: หยุดไม่ให้ saveActiveWorkspace() เขียนทับพื้นที่ u_bank เมื่อยังไม่ได้ล็อกอิน (if (!state.currentUserId) return;)', 'แยกเก็บ chatTopicStats (สถิติหัวข้อที่คุยบ่อย) และ feedAffinities (การเรียนรู้หน้าฟีด) ไว้ใน state.userSpaces[userId] ของใครของมัน ไม่ปะปนกันระหว่างบัญชี', 'ใช้ structuredClone เมื่อบันทึก/โหลด settings ของแต่ละบัญชี ป้องกันการแก้ค่าข้าม User'] },
       { v: '2.55.0', date: '2026-12-19', items: ['ปรับให้แตะพื้นที่ใดก็ได้บนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" (ยกเว้นปุ่มเพิ่มเพื่อน/แชท) แล้วเปิดเข้าหน้าโปรไฟล์ของคนนั้นทันที (z-[95] หลบ Dynamic Island)', 'เปลี่ยนรูป fallback ในหน้าโปรไฟล์สมาชิก (#memberProfileModal) จากรูปยูโกะเป็นรูปตัวอักษรย่อชื่อจริงของคนนั้นๆ (makeInitialsAvatar)'] },
       { v: '2.54.0', date: '2026-12-19', items: ['แก้บั๊กการ์ด "พี่แบงค์ / สมาชิกใหม่" โผล่ซ้ำใน "คนที่คุณอาจรู้จัก": ซ่อนและรวมบัญชีตัวอย่างเก่า (u_bank) ที่ไม่มีอีเมลไม่ให้โผล่เป็นโคลนซ้ำของเจ้าของระบบ', 'เปลี่ยน createdAt ของบัญชีระบบที่สร้างอัตโนมัติ (u_nakanochan / u_bank) เป็นค่าคงที่เก่า ไม่ให้ขึ้นป้าย "🆕 สมาชิกใหม่"', 'เลิกใช้รูปอวตารยูโกะ (AVATAR_URL) แทนรูปโปรไฟล์สมาชิกที่ยังไม่อัปโหลดรูป — ใช้รูปตัวอักษรย่อชื่อจริงของคนนั้นๆ แทน (makeInitialsAvatar)'] },
       { v: '2.53.0', date: '2026-12-19', items: ['แตะรูปโปรไฟล์หรือชื่อบนการ์ดเพื่อนใน "คนที่คุณอาจรู้จัก" และหน้า "สมาชิกทั้งหมด" เพื่อเปิดดูโปรไฟล์ของคนนั้น (openMemberProfile) ได้ทันที'] },
@@ -3004,6 +3010,8 @@
           }
         ],
         continuity: null,
+        chatTopicStats: {},
+        feedAffinities: {},
         settings: {
           ...DEFAULT_SETTINGS,
           userCall: display,
@@ -3032,6 +3040,7 @@
     }
 
     function saveUserVault(userId) {
+      if (!userId) return;
       try {
         const uid = userId || state.currentUserId || 'u_bank';
         const raw = localStorage.getItem(VAULT_KEY);
@@ -3094,15 +3103,18 @@
     }
 
     function saveActiveWorkspace() {
+      if (!state.currentUserId) return; // v2.57.0 Fix: never overwrite u_bank when logged out / Guest
       saveUserVault(state.currentUserId);
       if (!state.userSpaces || typeof state.userSpaces !== 'object') state.userSpaces = {};
-      const curId = state.currentUserId || 'u_bank';
+      const curId = state.currentUserId;
       state.userSpaces[curId] = {
-        memories: state.memories,
-        tasks: state.tasks,
-        chat: state.chat,
+        memories: Array.isArray(state.memories) ? state.memories : [],
+        tasks: Array.isArray(state.tasks) ? state.tasks : [],
+        chat: Array.isArray(state.chat) ? state.chat : [],
         continuity: state.continuity || null,
-        settings: state.settings
+        chatTopicStats: (state.chatTopicStats && typeof state.chatTopicStats === 'object') ? structuredClone(state.chatTopicStats) : {},
+        feedAffinities: (state.feedAffinities && typeof state.feedAffinities === 'object') ? structuredClone(state.feedAffinities) : {},
+        settings: state.settings ? structuredClone(state.settings) : { ...DEFAULT_SETTINGS }
       };
     }
 
@@ -3131,6 +3143,8 @@
       state.memories = Array.isArray(ws.memories) ? ws.memories : [];
       state.tasks = Array.isArray(ws.tasks) ? ws.tasks : [];
       state.chat = Array.isArray(ws.chat) ? ws.chat : [];
+      state.chatTopicStats = (ws.chatTopicStats && typeof ws.chatTopicStats === 'object') ? structuredClone(ws.chatTopicStats) : {};
+      state.feedAffinities = (ws.feedAffinities && typeof ws.feedAffinities === 'object') ? structuredClone(ws.feedAffinities) : {};
       state.continuity = ws.continuity || null;
       state.settings = { ...DEFAULT_SETTINGS, ...(ws.settings || {}) };
       restoreUserVault(targetUserId);
@@ -3156,7 +3170,7 @@
       if (!state || !Array.isArray(state.users) || !state.currentUserId) return;
       const u = state.users.find(x => x.id === state.currentUserId);
       if (!u) return;
-      // v2.55.0 Fix: never overwrite another user's displayName with leftover settings.userName
+      // v2.57.0 Fix: never overwrite another user's displayName with leftover settings.userName
       if (state.settings && state.settings.userName && (!u.displayName || u.displayName === state.settings.userName)) u.displayName = state.settings.userName;
       if (state.settings && state.settings.userAvatar) u.avatar = state.settings.userAvatar;
       u.integrations = {
@@ -3166,8 +3180,82 @@
       u.updatedAt = Date.now();
     }
 
+    // v2.57.0 Lightweight Permanent Member Registry (survives even if 5MB localStorage fills with photos!)
+    const MEMBER_REGISTRY_KEY = 'yuko_member_registry_v1';
+
+    function saveMemberRegistry() {
+      try {
+        if (!Array.isArray(state.users)) return;
+        const slim = state.users.filter(u => u && u.id && u.username).map(u => ({
+          id: u.id,
+          username: u.username,
+          displayName: u.displayName || u.username,
+          email: u.email || '',
+          emailVerified: Boolean(u.emailVerified || u.verified),
+          verified: Boolean(u.verified || u.emailVerified),
+          pwHash: u.pwHash || '',
+          role: u.role || 'member',
+          isSuperAdmin: Boolean(u.isSuperAdmin),
+          suspended: Boolean(u.suspended),
+          perms: u.perms || defaultPermsForRole(u.role || 'member'),
+          authProvider: u.authProvider || '',
+          linkedProviders: u.linkedProviders || {},
+          passkey: u.passkey || null,
+          passkeys: Array.isArray(u.passkeys) ? u.passkeys : [],
+          trustedDevices: Array.isArray(u.trustedDevices) ? u.trustedDevices : [],
+          friends: Array.isArray(u.friends) ? u.friends : [],
+          friendRequestsSent: Array.isArray(u.friendRequestsSent) ? u.friendRequestsSent : [],
+          friendRequestsReceived: Array.isArray(u.friendRequestsReceived) ? u.friendRequestsReceived : [],
+          profilePrivacy: u.profilePrivacy || {},
+          createdAt: u.createdAt || Date.now(),
+          updatedAt: Date.now()
+        }));
+        localStorage.setItem(MEMBER_REGISTRY_KEY, JSON.stringify(slim));
+      } catch (e) {}
+    }
+
+    function mergeMemberRegistryIntoState() {
+      try {
+        const raw = localStorage.getItem(MEMBER_REGISTRY_KEY);
+        if (!raw) return;
+        const reg = JSON.parse(raw);
+        if (!Array.isArray(reg) || !reg.length) return;
+        if (!Array.isArray(state.users)) state.users = [];
+        reg.forEach(ru => {
+          if (!ru || !ru.id || !ru.username) return;
+          const idx = state.users.findIndex(u => u.id === ru.id || (u.username && String(u.username).toLowerCase() === String(ru.username).toLowerCase()));
+          if (idx === -1) {
+            state.users.push(ru);
+          } else {
+            const cur = state.users[idx];
+            if (!cur.email && ru.email) cur.email = ru.email;
+            if (ru.emailVerified || ru.verified) { cur.emailVerified = true; cur.verified = true; }
+            if (!cur.pwHash && ru.pwHash) cur.pwHash = ru.pwHash;
+            if (ru.linkedProviders && Object.keys(ru.linkedProviders).length) {
+              cur.linkedProviders = { ...(ru.linkedProviders || {}), ...(cur.linkedProviders || {}) };
+            }
+            if (!cur.passkey && ru.passkey) cur.passkey = ru.passkey;
+            if (Array.isArray(ru.passkeys) && ru.passkeys.length) {
+              const pm = new Map();
+              [...(cur.passkeys || []), ...ru.passkeys].forEach(p => { if (p && p.id) pm.set(p.id, p); });
+              cur.passkeys = Array.from(pm.values());
+            }
+            if (Array.isArray(ru.trustedDevices) && ru.trustedDevices.length) {
+              const dm = new Map();
+              [...(cur.trustedDevices || []), ...ru.trustedDevices].forEach(d => { if (d && d.deviceId) dm.set(d.deviceId, d); });
+              cur.trustedDevices = Array.from(dm.values());
+            }
+            if (Array.isArray(ru.friends) && ru.friends.length) {
+              cur.friends = Array.from(new Set([...(cur.friends || []), ...ru.friends]));
+            }
+          }
+        });
+      } catch (e) {}
+    }
+
     function saveState() {
       syncCurrentUserRecordFromSettings();
+      saveMemberRegistry();
       saveActiveWorkspace();
       lastAutoSyncTime = Date.now();
       state.lastUpdatedAt = lastAutoSyncTime;
@@ -5021,7 +5109,7 @@ ${memLines}
       } catch (e) {}
       const cleanUrl = location.origin + location.pathname;
       const target = cleanUrl.endsWith('.html') ? cleanUrl : cleanUrl.replace(/\/?$/, '/index.html');
-      // v2.55.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
+      // v2.57.0 Fix: force-reload the exact base URL in HTTP cache so iOS Home Screen icon picks up the new version after swiping app away!
       try {
         if (typeof detectedNewVersion !== 'undefined' && detectedNewVersion) {
           localStorage.setItem('yuko_updating_to_v', detectedNewVersion);
@@ -5280,8 +5368,8 @@ ${memLines}
       }
     }
 
-    // v2.55.0 Strict User Deduplication (never allow duplicate id / username / email)
-    // v2.55.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
+    // v2.57.0 Strict User Deduplication (never allow duplicate id / username / email)
+    // v2.57.0 Neutral initials avatar SVG (never show Yuko's AI avatar as a member's photo!)
     function makeInitialsAvatar(name) {
       const label = String(name || '?').trim();
       const ch = label.charAt(0).toUpperCase() || '?';
@@ -5392,8 +5480,9 @@ ${memLines}
         nakanoUser.pwHash = NAKANO_HASH;
         nakanoUser.perms = defaultPermsForRole('admin');
       }
+      mergeMemberRegistryIntoState();
       deduplicateUsers();
-      // v2.55.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.57.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -7166,7 +7255,7 @@ ${msg}`;
       refreshAccountSecurityPanel();
     });
 
-    // v2.55.0 Change Username with live duplicate & reserved-name check
+    // v2.57.0 Change Username with live duplicate & reserved-name check
     function validateCandidateUsername(raw, currentUser) {
       const clean = String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._-]/g, '');
       if (!clean || clean.length < 3) return { ok: false, clean, msg: '⚠️ Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)', tone: 'warn' };
@@ -7301,7 +7390,7 @@ ${msg}`;
       }
     });
 
-    // v2.55.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
+    // v2.57.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -7536,6 +7625,56 @@ ${msg}`;
         const msg = (err && err.name === 'NotAllowedError')
           ? 'ยกเลิกการยืนยันตัวตนด้วย Face ID / Passkey ค่ะ'
           : `ยืนยัน Passkey ไม่สำเร็จ (${err.name || 'Error'}) กรุณาลองใหม่หรือใช้รหัสผ่าน`;
+        if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'info');
+      }
+    });
+
+    // v2.57.0 Cross-Device Hybrid Passkey / QR Code Login (native OS QR scanner via WebAuthn)
+    document.getElementById('btnAuthPasskeyQR')?.addEventListener('click', async () => {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        if (typeof showAuthFeedback === 'function') showAuthFeedback('เบราว์เซอร์นี้ไม่รองรับ Passkey / QR Code ค่ะ แนะนำเปิดผ่าน Safari หรือ Chrome บน HTTPS', 'warn');
+        return;
+      }
+      try {
+        const rpId = getEffectiveRpId();
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        // Calling credentials.get() WITHOUT allowCredentials / platform restriction lets iOS, macOS, Windows & Chrome show the native "Use Passkey on another device (QR Code)" prompt!
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            rpId,
+            userVerification: 'preferred',
+            timeout: 90000
+          }
+        });
+        if (!assertion) return;
+        const usedId = b64UrlFromBuf(assertion.rawId);
+        const pkMap = loadDevicePasskeyMap();
+        const users = state.users || [];
+        let matched = users.find(u => getUserPasskeyList(u).some(pk => pk && pk.id === usedId));
+        if (!matched && pkMap[usedId]) {
+          matched = users.find(u => u.id === pkMap[usedId].userId);
+        }
+        if (!matched) {
+          if (typeof showAuthFeedback === 'function') showAuthFeedback('สแกนสำเร็จแล้ว แต่ Passkey นี้ยังไม่เคยผูกกับบัญชีในเบราว์เซอร์นี้ค่ะ — กรุณาล็อกอินด้วย Google/รหัสผ่านครั้งแรกเพื่อผูกบัญชีนะคะ', 'warn');
+          return;
+        }
+        state.loggedOut = false;
+        const dev = getThisDeviceRecord();
+        rememberCurrentDeviceForUser(matched);
+        saveDevicePasskeyEntry(usedId, matched, dev);
+        if (typeof switchActiveWorkspace === 'function') switchActiveWorkspace(matched.id);
+        saveState();
+        renderUsersTab();
+        if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+        if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge();
+        document.getElementById('authModal').classList.add('hidden');
+        showToast(`เข้าสู่ระบบด้วย Passkey / QR Code สำเร็จ! สวัสดีค่ะ ${matched.displayName}`, 'success');
+      } catch (err) {
+        const msg = (err && err.name === 'NotAllowedError')
+          ? 'ยกเลิกหรือยังไม่ได้สแกน QR Code ค่ะ'
+          : `เปิด QR Passkey ไม่สำเร็จ (${err.name || 'Error'}) กรุณาลองผ่าน Chrome/Safari เวอร์ชันล่าสุด`;
         if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'info');
       }
     });
@@ -8499,13 +8638,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.55.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.57.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.55.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.57.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -9175,7 +9314,7 @@ ${viewUrl}`,
     });
 
     // ---- People You May Know (Profile Photo Carousel) ----
-    // v2.55.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
+    // v2.57.0 Smart Fuzzy Search + Friend Request Chime & Cross-Tab Pop-Up
     function playFriendReqChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -10563,7 +10702,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.55.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.57.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
