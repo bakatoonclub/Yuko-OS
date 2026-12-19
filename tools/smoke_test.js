@@ -119,6 +119,35 @@ function serve() {
   await B.evaluate(() => { switchTab('menu'); document.querySelector('[data-menu-go="qr"]').click(); });
   ok('การ์ด "QR เพิ่มเพื่อน" เปิดหน้าต่าง QR', await B.evaluate(() => !document.getElementById('qrFriendModal').classList.contains('hidden')));
   await B.evaluate(() => { if (typeof stopQrScanner === 'function') stopQrScanner(); document.getElementById('qrFriendModal').classList.add('hidden'); });
+  // v2.89.0 แจ้งเตือนแบบกลุ่ม + เมนู ••• / คอมเมนต์มีรูป+เวลา / ฟีดใหม่อยู่บน / ข้อความคอมเมนต์ค้างไม่หาย
+  const nf = await B.evaluate(async () => {
+    state.appNotifications = [];
+    pushSystemNotification({ type: 'comment', fromName: 'อาร์ต', title: 'อาร์ต แสดงความคิดเห็นในโพสต์ของคุณ', playSound: false });
+    state.appNotifications.push({ id: 'an_old', type: 'friend', fromName: 'บี', title: 'บี ตอบรับคำขอ', read: true, ts: Date.now() - 3 * 86400000 });
+    switchTab('notifications'); renderNotificationsTab();
+    const heads = [...document.querySelectorAll('#notifCenterList .nf-group-h')].map(e => e.textContent);
+    const id = state.appNotifications[0].id;
+    document.querySelector(`[data-nf-more="${id}"]`).click();
+    const menuOpen = !document.querySelector(`[data-nf-menu="${id}"]`).classList.contains('hidden');
+    document.querySelector(`[data-nf-act="del:${id}"]`).click();
+    return { heads, menuOpen, left: state.appNotifications.length, time: nfRelTime(Date.now() - 5 * 60000) };
+  });
+  ok('แจ้งเตือนแบ่งกลุ่ม ใหม่/ก่อนหน้านี้ + ••• ลบได้', nf.heads.join(',') === 'ใหม่,ก่อนหน้านี้' && nf.menuOpen && nf.left === 1 && nf.time === '5 นาที', JSON.stringify(nf));
+  const fd = await B.evaluate(async () => {
+    switchTab('home');
+    const now = Date.now();
+    state.feedPosts.unshift({ id: 'p_old_t', authorId: state.currentUserId, authorName: 'x', text: 'โพสต์เก่ามาก', ts: now - 9 * 86400000, comments: [] });
+    state.feedPosts.push({ id: 'p_new_t', authorId: 'guest', authorName: 'y', text: 'โพสต์ใหม่ล่าสุด', ts: now + 1000, comments: [{ author: 'อาร์ต', text: 'เยี่ยม', ts: now - 2 * 3600000 }] });
+    activeFeedFilter = 'all'; renderFeedPosts(); await new Promise(r => setTimeout(r, 300));
+    const first = document.querySelector('#feedPostsList article')?.textContent || '';
+    const inp = document.getElementById('cmt_in_p_new_t'); inp.value = 'กำลังพิมพ์อยู่'; inp.focus();
+    renderFeedPosts(); await new Promise(r => setTimeout(r, 300));
+    const kept = document.getElementById('cmt_in_p_new_t').value;
+    const art = document.querySelector('#feedPostsList article');
+    return { newestTop: first.includes('โพสต์ใหม่ล่าสุด'), cmtAvatar: Boolean(art.querySelector('img.w-8.h-8')), cmtTime: art.textContent.includes('2 ชม.'), kept };
+  });
+  ok('ฟีดใหม่ล่าสุดอยู่บนสุด + คอมเมนต์มีรูปและเวลา', fd.newestTop && fd.cmtAvatar && fd.cmtTime, JSON.stringify(fd));
+  ok('ฟีดรีเฟรชแล้วข้อความคอมเมนต์ที่พิมพ์ค้างไม่หาย', fd.kept === 'กำลังพิมพ์อยู่', JSON.stringify(fd));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();
