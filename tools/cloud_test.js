@@ -117,27 +117,27 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   })());
   // v2.86.0 บั๊กจริง: อีเมลเดียวกันบน iPad ที่มีบัญชีชื่อ "พี่แบงค์" ค้างในเครื่อง → ต้องได้ชื่อจริงจาก Cloud
   const P1 = await device('iPhone');
-  await register(P1, 'Nakano Tabasa', 'nakanot', 'nt@example.com');
+  await register(P1, 'โนวา ทาบี', 'novat', 'nt@example.com');
   await waitLinked(P1);
   const P2 = await device('iPad');
   await P2.evaluate(async () => {
-    state.users.push({ id: 'u_old_ipad', username: 'nakanot', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('pass1234'), nameUpdatedAt: Date.now() + 60000, role: 'member', perms: defaultPermsForRole('member') });
+    state.users.push({ id: 'u_old_ipad', username: 'novat', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('pass1234'), nameUpdatedAt: Date.now() + 60000, role: 'member', perms: defaultPermsForRole('member') });
     saveState();
     openAuthModal(); document.getElementById('loginUsername').value = 'nt@example.com'; document.getElementById('loginPassword').value = 'pass1234'; document.getElementById('loginForm').requestSubmit();
   });
   await waitLinked(P2);
   await P2.waitForTimeout(1500);
   const ipadName = await P2.evaluate(() => ({ u: state.users.find(x => x.id === state.currentUserId).displayName, s: state.settings.userName }));
-  ok('iPad ล็อกอินอีเมลเดียวกัน ได้ชื่อจริง ไม่ใช่ "พี่แบงค์"', ipadName.u === 'Nakano Tabasa' && ipadName.s === 'Nakano Tabasa', JSON.stringify(ipadName));
-  ok('Cloud ไม่ถูกเขียนทับเป็น "พี่แบงค์"', await P1.evaluate(async () => (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data().displayName) === 'Nakano Tabasa');
+  ok('iPad ล็อกอินอีเมลเดียวกัน ได้ชื่อจริง ไม่ใช่ "พี่แบงค์"', ipadName.u === 'โนวา ทาบี' && ipadName.s === 'โนวา ทาบี', JSON.stringify(ipadName));
+  ok('Cloud ไม่ถูกเขียนทับเป็น "พี่แบงค์"', await P1.evaluate(async () => (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data().displayName) === 'โนวา ทาบี');
   await P1.evaluate(async () => { applyPermanentDisplayName('นากาโนะ'); saveState(); await YukoCloud.pushNow(); });
   ok('เปลี่ยนชื่อที่ iPhone แล้ว iPad เปลี่ยนตามเอง (realtime)', await P2.waitForFunction(() => state.users.find(x => x.id === state.currentUserId).displayName === 'นากาโนะ', null, { timeout: 10000 }).then(() => true).catch(() => false));
   // v2.88.1 เครื่องที่ล็อกอินค้าง (ยังไม่ผูก Cloud, รหัสในเครื่องต่างจาก Cloud) → แถบเตือน + ซิงก์ด้วยรหัสผ่าน
   await P1.evaluate(async () => { const u = state.users.find(x => x.id === state.currentUserId); u.avatar = 'data:image/png;base64,AVATAR_IPHONE'; u.coverPhoto = 'data:image/png;base64,COVER_IPHONE'; u.bio = 'ไบโอจาก iPhone'; saveState(); await YukoCloud.pushNow(); await new Promise(r => setTimeout(r, 200)); await YukoCloud.pushNow(); });
   const P3 = await device('iPad2');
   await P3.evaluate(async () => {
-    state.users.push({ id: 'u_stale', username: 'nakanot', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('localonly'), avatar: 'data:image/png;base64,OLD', role: 'member', perms: defaultPermsForRole('member') });
-    openAuthModal(); document.getElementById('loginUsername').value = 'nakanot'; document.getElementById('loginPassword').value = 'localonly'; document.getElementById('loginForm').requestSubmit();
+    state.users.push({ id: 'u_stale', username: 'novat', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('localonly'), avatar: 'data:image/png;base64,OLD', role: 'member', perms: defaultPermsForRole('member') });
+    openAuthModal(); document.getElementById('loginUsername').value = 'novat'; document.getElementById('loginPassword').value = 'localonly'; document.getElementById('loginForm').requestSubmit();
   });
   await P3.waitForTimeout(2500);
   await P3.evaluate(() => switchTab('menu'));
@@ -193,6 +193,22 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   }, OWNER);
   ok('ปุ่ม Google ทางสำรองเข้าบัญชี Cloud เดียวกับเครื่องแรก', o2.ok && o2.uid === ownerUid, JSON.stringify(o2) + ' owner=' + ownerUid);
   ok('iPad ได้ชื่อ Nakano Tabasa ไม่ใช่ "พี่แบงค์"', o2.name === 'Nakano Tabasa', JSON.stringify(o2));
+  // v2.88.3 เจ้าของขอให้สมาชิกเปลี่ยนชื่อ/ยูสเซอร์เนม/รูป
+  const uidP1 = await P1.evaluate(() => YukoCloud.user.uid);
+  await O.evaluate(() => YukoCloud.openAdminPanel());
+  await O.waitForSelector(`[data-adm-rename="${uidP1}"]`, { timeout: 10000 });
+  await O.evaluate(uid => document.querySelector(`[data-adm-rename="${uid}"]`).click(), uidP1);
+  ok('สมาชิกที่ถูกขอ ขึ้นหน้าให้ตั้งชื่อ/รูปใหม่', await P1.waitForFunction(() => !document.getElementById('forceRenameModal').classList.contains('hidden'), null, { timeout: 12000 }).then(() => true).catch(() => false));
+  await P1.evaluate(() => { document.getElementById('frName').value = 'พี่แบงค์ตัวจริง'; document.getElementById('frUsername').value = 'nova_new'; });
+  await P1.setInputFiles('#frAvatarFile', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+  await P1.waitForTimeout(500);
+  await P1.evaluate(() => document.getElementById('btnFrSave').click());
+  ok('ตั้งชื่อเลียนแบบเจ้าของไม่ได้', /สงวน/.test(await P1.evaluate(() => document.getElementById('frMsg').textContent)));
+  await P1.evaluate(() => { document.getElementById('frName').value = 'โนวาใหม่'; document.getElementById('btnFrSave').click(); });
+  const fr = await P1.waitForFunction(() => document.getElementById('forceRenameModal').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true).catch(() => false);
+  const frCloud = await P1.evaluate(async () => { await YukoCloud.pushNow(); const d = (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data(); const c = await YukoCloud.db.collection('usernames').doc('nova_new').get(); return { name: d.displayName, un: d.username, av: (d.avatar || '').slice(0, 15), claim: c.exists && c.data().uid === YukoCloud.user.uid }; });
+  ok('บันทึกชื่อ/ยูสเซอร์เนม/รูปใหม่ขึ้น Cloud', fr && frCloud.name === 'โนวาใหม่' && frCloud.un === 'nova_new' && /^data:image/.test(frCloud.av) && frCloud.claim, JSON.stringify(frCloud) + ' ' + await P1.evaluate(() => document.getElementById('frMsg').textContent));
+  ok('สมัครด้วยชื่อ "พี่แบงค์" ไม่ได้', await (async () => { const X = await device('X'); await register(X, 'พี่แบงค์', 'fakebank', 'fake@example.com'); await X.waitForTimeout(1500); return X.evaluate(() => !state.users.some(u => u.username === 'fakebank')); })());
   ok('เจ้าของเห็นบันทึกการแต่งตั้ง', await O.evaluate(async () => (await YukoCloud.db.collection('adminLog').get()).size) >= 2);
   await Cdev.evaluate(() => performUserLogout());
   ok('ออกจากระบบแล้วออกจาก Cloud ด้วย', await Cdev.waitForFunction(() => !YukoCloud.user, null, { timeout: 8000 }).then(() => true).catch(() => false));
