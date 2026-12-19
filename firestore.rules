@@ -78,6 +78,41 @@ service cloud.firestore {
         && (!('text' in inc()) || inc().text.size() <= 3000);
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
+    // v2.100.0 กลุ่มคอมมูนิตี้: ทุกคนที่ล็อกอินเห็นรายชื่อกลุ่มได้ / โพสต์เห็นเฉพาะสมาชิก (กลุ่ม public ใครก็อ่านได้)
+    match /groups/{gid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && inc().ownerUid == request.auth.uid && inc().adminUids == [request.auth.uid]
+        && inc().memberUids == [request.auth.uid] && inc().pending == [] && inc().privacy in ['public', 'closed']
+        && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 60
+        && (!('desc' in inc()) || inc().desc.size() <= 500);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.adminUids && inc().ownerUid == resource.data.ownerUid
+          && inc().adminUids.hasAll([resource.data.ownerUid]) && inc().memberUids.size() <= 500 && inc().memberUids.hasAll([resource.data.ownerUid])
+          && (inc().adminUids == resource.data.adminUids || request.auth.uid == resource.data.ownerUid)
+          && inc().name.size() >= 2 && inc().name.size() <= 60)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['memberUids']) && resource.data.privacy == 'public'
+          && inc().memberUids.hasAll(resource.data.memberUids) && inc().memberUids.size() == resource.data.memberUids.size() + 1
+          && request.auth.uid in inc().memberUids && resource.data.memberUids.size() < 500)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['memberUids', 'adminUids']) && request.auth.uid in resource.data.memberUids
+          && request.auth.uid != resource.data.ownerUid && !(request.auth.uid in inc().memberUids) && !(request.auth.uid in inc().adminUids)
+          && resource.data.memberUids.hasAll(inc().memberUids) && inc().memberUids.size() == resource.data.memberUids.size() - 1)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['pending']) && inc().pending.hasAll(resource.data.pending)
+          && inc().pending.size() == resource.data.pending.size() + 1 && request.auth.uid in inc().pending)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['pending']) && resource.data.pending.hasAll(inc().pending)
+          && inc().pending.size() == resource.data.pending.size() - 1 && !(request.auth.uid in inc().pending))
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      match /posts/{id} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/groups/$(gid)).data.privacy == 'public'
+          || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids);
+        allow create: if signedIn() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids
+          && (!('text' in inc()) || inc().text.size() <= 3000);
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
+      }
+    }
     // v2.93.0 โทร/วิดีโอคอล (สัญญาณ WebRTC): เฉพาะสองคน และต้องเป็นเพื่อนที่ยอมรับแล้ว
     match /calls/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.users;
