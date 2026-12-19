@@ -21,6 +21,47 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if false;
     }
+    // v2.86.0 เพื่อน: friendships/{uidเล็ก_uidใหญ่} — อ่าน/ลบได้เฉพาะสองคนในคู่
+    // สร้าง pending ได้เสมอ / สร้าง accepted ได้เมื่อมีรหัส QR ตรงกับของอีกฝ่าย / ผู้รับเท่านั้นเปลี่ยน pending → accepted
+    match /friendships/{pid} {
+      function nd() { return request.resource.data; }
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && nd().from == request.auth.uid && nd().to is string && nd().to != nd().from
+        && nd().users.size() == 2 && nd().from in nd().users && nd().to in nd().users
+        && pid == (nd().from < nd().to ? nd().from + '_' + nd().to : nd().to + '_' + nd().from)
+        && (nd().status == 'pending'
+            || (nd().status == 'accepted' && nd().qr is string && nd().qr.size() >= 16
+                && exists(/databases/$(database)/documents/users/$(nd().to)/private/qr)
+                && get(/databases/$(database)/documents/users/$(nd().to)/private/qr).data.token == nd().qr));
+      allow update: if signedIn() && resource.data.to == request.auth.uid && resource.data.status == 'pending'
+        && nd().status == 'accepted' && nd().diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if signedIn() && request.auth.uid in resource.data.users;
+    }
+    // v2.87.0 บทบาท/สิทธิ์ทั้งระบบ — เจ้าของ = อีเมลเจ้าของที่ยืนยันแล้ว (ปลอมจากแอปไม่ได้)
+    function inc() { return request.resource.data; }
+    function ownerAcct() { return signedIn() && request.auth.token.email == 'tetsuyatabasa@gmail.com' && request.auth.token.email_verified == true; }
+    function roleOf(uid) {
+      return exists(/databases/$(database)/documents/roles/$(uid))
+        ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'member';
+    }
+    function myRole() { return ownerAcct() ? 'owner' : roleOf(request.auth.uid); }
+    match /roles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
+        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended'] && (
+          (ownerAcct() && (inc().role != 'owner' || uid == request.auth.uid)
+            && (resource == null || resource.data.role != 'owner' || uid == request.auth.uid))
+          || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended']
+            && (resource == null || resource.data.role in ['moderator', 'member', 'suspended']))
+          || (myRole() == 'moderator' && uid != request.auth.uid && inc().role in ['member', 'suspended'] && !('perms' in inc())
+            && (resource == null || resource.data.role in ['member', 'suspended']))
+        );
+      allow delete: if ownerAcct() && resource.data.role != 'owner';
+    }
+    match /adminLog/{id} {
+      allow read: if signedIn() && myRole() in ['owner', 'admin'];
+      allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
+    }
     // ทุกอย่างที่ไม่ได้ระบุ = ปฏิเสธ
     match /{document=**} {
       allow read, write: if false;

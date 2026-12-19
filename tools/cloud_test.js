@@ -85,6 +85,83 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   ok('Security Rules: แก้โปรไฟล์คนอื่นไม่ได้', await Cdev.evaluate(async uid => { try { await YukoCloud.db.collection('users').doc(uid).set({ displayName: 'พี่แบงค์', username: 'x' }); return false; } catch (e) { return true; } }, uidA));
   ok('Security Rules: อ่านพื้นที่ส่วนตัวคนอื่นไม่ได้', await Cdev.evaluate(async uid => { try { await YukoCloud.db.collection('users').doc(uid).collection('private').doc('workspace').get(); return false; } catch (e) { return true; } }, uidA));
   ok('Security Rules: แย่ง @username คนอื่นไม่ได้', await Cdev.evaluate(async () => { try { await YukoCloud.db.collection('usernames').doc('art01').set({ uid: YukoCloud.user.uid }); return false; } catch (e) { return true; } }));
+  // v2.86.0 เพื่อนข้ามเครื่อง: C สแกน QR ของ A (เครื่อง A) → เป็นเพื่อนทั้งสองฝั่ง
+  const uidC = await Cdev.evaluate(() => YukoCloud.user.uid);
+  await A.waitForFunction(() => { const u = state.users.find(x => x.id === state.currentUserId); return u && u.qrTokenSaved; }, null, { timeout: 10000 }).catch(() => {});
+  const qrA = await A.evaluate(() => buildMyFriendQrUrl());
+  ok('QR มี uid Cloud และรหัสลับ', /[?&]cu=/.test(qrA) && /[?&]ct=[0-9a-f]{32}/.test(qrA), qrA);
+  await Cdev.evaluate(async url => { processIncomingFriendLinkOrHandle(url); }, qrA);
+  const friendOf = (p, uid, rel) => p.waitForFunction(([uid, rel]) => { const t = state.users.find(x => x.cloudUid === uid); return t && getFriendshipStatus(t.id) === rel; }, [uid, rel], { timeout: 12000 }).then(() => true).catch(() => false);
+  ok('สแกน QR แล้ว Cloud บันทึกเป็นเพื่อน (accepted)', await Cdev.evaluate(async (a) => { for (let i = 0; i < 30; i++) { try { const s = await YukoCloud.db.collection('friendships').doc([a, YukoCloud.user.uid].sort().join('_')).get(); if (s.exists) return s.data().status === 'accepted'; } catch (e) {} await new Promise(r => setTimeout(r, 300)); } return false; }, uidA));
+  ok('เครื่อง A เห็น C เป็นเพื่อนเอง (realtime ไม่ต้องสแกนกลับ)', await friendOf(A, uidC, 'friends'));
+  ok('ชื่อ C ที่เครื่อง A ถูกต้อง', await A.evaluate(uid => (state.users.find(x => x.cloudUid === uid) || {}).displayName, uidC) === 'ซี');
+  // เลิกเป็นเพื่อนที่ A → C เห็นด้วย
+  await A.evaluate(uid => performFriendAction('unfriend', state.users.find(x => x.cloudUid === uid).id), uidC);
+  ok('เลิกเป็นเพื่อนแล้วอีกฝั่งอัปเดตเอง', await friendOf(Cdev, uidA, 'none'));
+  // คำขอแบบไม่มี QR: C แอด A → A ได้คำขอ → A ยอมรับ → C เป็นเพื่อน
+  await Cdev.evaluate(uid => performFriendAction('add', state.users.find(x => x.cloudUid === uid).id), uidA);
+  ok('กดแอดแล้วอีกฝั่งได้คำขอ realtime', await friendOf(A, uidC, 'received'));
+  await A.evaluate(uid => performFriendAction('accept', state.users.find(x => x.cloudUid === uid).id), uidC);
+  ok('ยอมรับคำขอแล้วทั้งสองฝั่งเป็นเพื่อน', await friendOf(Cdev, uidA, 'friends'), await A.evaluate(() => YukoCloud.lastFriendError || ''));
+  // Rules
+  const D = await device('D');
+  await register(D, 'ดี', 'dee01', 'd@example.com');
+  await waitLinked(D);
+  const tryD = (fn, arg) => D.evaluate(async ([src, arg]) => { try { await (new Function('arg', 'return (async()=>{' + src + '})()'))(arg); return 'ok'; } catch (e) { return 'denied'; } }, [fn, arg]);
+  ok('Security Rules: ปลอมเป็นเพื่อน (accepted) โดยไม่มีรหัส QR ไม่ได้', await tryD(`const me=YukoCloud.user.uid; const t=arg; await YukoCloud.db.collection('friendships').doc([me,t].sort().join('_')).set({users:[me,t],from:me,to:t,status:'accepted',qr:'0123456789abcdef0123',createdAt:1,updatedAt:1});`, uidA) === 'denied');
+  ok('Security Rules: อ่านความสัมพันธ์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('friendships').doc([arg[0],arg[1]].sort().join('_')).get();`, [uidA, uidC]) === 'denied');
+  ok('Security Rules: ส่งคำขอในนามคนอื่นไม่ได้', await tryD(`const t=arg[0], f=arg[1]; await YukoCloud.db.collection('friendships').doc([f,t].sort().join('_')).set({users:[f,t],from:f,to:t,status:'pending',createdAt:1,updatedAt:1});`, [uidA, uidC]) === 'denied');
+  ok('Security Rules: ยอมรับคำขอแทนผู้รับไม่ได้ (ผู้ส่งกด accept เอง)', await (async () => {
+    await D.evaluate(async t => { const me = YukoCloud.user.uid; await YukoCloud.db.collection('friendships').doc([me, t].sort().join('_')).set({ users: [me, t], from: me, to: t, status: 'pending', createdAt: 1, updatedAt: 1 }); }, uidA);
+    return (await tryD(`const me=YukoCloud.user.uid; await YukoCloud.db.collection('friendships').doc([me,arg].sort().join('_')).update({status:'accepted',updatedAt:2});`, uidA)) === 'denied';
+  })());
+  // v2.86.0 บั๊กจริง: อีเมลเดียวกันบน iPad ที่มีบัญชีชื่อ "พี่แบงค์" ค้างในเครื่อง → ต้องได้ชื่อจริงจาก Cloud
+  const P1 = await device('iPhone');
+  await register(P1, 'Nakano Tabasa', 'nakanot', 'nt@example.com');
+  await waitLinked(P1);
+  const P2 = await device('iPad');
+  await P2.evaluate(async () => {
+    state.users.push({ id: 'u_old_ipad', username: 'nakanot', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('pass1234'), nameUpdatedAt: Date.now() + 60000, role: 'member', perms: defaultPermsForRole('member') });
+    saveState();
+    openAuthModal(); document.getElementById('loginUsername').value = 'nt@example.com'; document.getElementById('loginPassword').value = 'pass1234'; document.getElementById('loginForm').requestSubmit();
+  });
+  await waitLinked(P2);
+  await P2.waitForTimeout(1500);
+  const ipadName = await P2.evaluate(() => ({ u: state.users.find(x => x.id === state.currentUserId).displayName, s: state.settings.userName }));
+  ok('iPad ล็อกอินอีเมลเดียวกัน ได้ชื่อจริง ไม่ใช่ "พี่แบงค์"', ipadName.u === 'Nakano Tabasa' && ipadName.s === 'Nakano Tabasa', JSON.stringify(ipadName));
+  ok('Cloud ไม่ถูกเขียนทับเป็น "พี่แบงค์"', await P1.evaluate(async () => (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data().displayName) === 'Nakano Tabasa');
+  await P1.evaluate(async () => { applyPermanentDisplayName('นากาโนะ'); saveState(); await YukoCloud.pushNow(); });
+  ok('เปลี่ยนชื่อที่ iPhone แล้ว iPad เปลี่ยนตามเอง (realtime)', await P2.waitForFunction(() => state.users.find(x => x.id === state.currentUserId).displayName === 'นากาโนะ', null, { timeout: 10000 }).then(() => true).catch(() => false));
+  // v2.87.0 จัดการผู้ใช้ทั้งระบบ
+  const OWNER = await A.evaluate(() => OWNER_EMAIL);
+  const O = await device('Owner');
+  O.on('dialog', d => d.accept());
+  const ownerUid = await O.evaluate(async em => { const c = await YukoCloud.auth.createUserWithEmailAndPassword(em, 'ownerpw1'); const id = c.user.uid; await YukoCloud.auth.signOut(); return id; }, OWNER);
+  await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-yuko/accounts:update', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ localId: ownerUid, emailVerified: true }) });
+  await O.evaluate(em => { openAuthModal(); document.getElementById('loginUsername').value = em; document.getElementById('loginPassword').value = 'ownerpw1'; document.getElementById('loginForm').requestSubmit(); }, OWNER);
+  await waitLinked(O);
+  ok('เจ้าของ (อีเมลยืนยันแล้ว) ได้บทบาท 👑 เจ้าของ', await O.waitForFunction(() => YukoCloud.myRole === 'owner', null, { timeout: 10000 }).then(() => true).catch(() => false), await O.evaluate(() => YukoCloud.myRole));
+  ok('ปุ่ม "จัดการผู้ใช้ทั้งระบบ" แสดงให้เจ้าของ', await O.evaluate(() => !document.getElementById('btnOpenCloudAdmin').classList.contains('hidden')));
+  ok('สมาชิกทั่วไปไม่เห็นปุ่มจัดการผู้ใช้', await D.evaluate(() => document.getElementById('btnOpenCloudAdmin').classList.contains('hidden')));
+  await O.evaluate(() => YukoCloud.openAdminPanel());
+  await O.waitForSelector('[data-adm-role]', { timeout: 10000 });
+  const uidD = await D.evaluate(() => YukoCloud.user.uid);
+  ok('หน้าจัดการเห็นสมาชิกทั้งระบบ', await O.evaluate(() => document.querySelectorAll('#cloudAdminList > div').length) >= 4);
+  const setRole = (uid, role) => O.evaluate(([uid, role]) => { const sel = document.querySelector(`[data-adm-role="${uid}"]`); sel.value = role; sel.dispatchEvent(new Event('change', { bubbles: true })); }, [uid, role]);
+  await setRole(uidD, 'admin');
+  ok('แต่งตั้ง D เป็นแอดมิน → เครื่อง D เปลี่ยนทันที', await D.waitForFunction(() => YukoCloud.myRole === 'admin' && !document.getElementById('btnOpenCloudAdmin').classList.contains('hidden'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await O.waitForTimeout(800);
+  await setRole(uidC, 'suspended');
+  ok('ระงับ C → C โพสต์ไม่ได้', await Cdev.waitForFunction(() => YukoCloud.myRole === 'suspended' && !yukoCan('post'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  ok('C ที่ถูกระงับกดโพสต์แล้วโพสต์ไม่ขึ้น', await Cdev.evaluate(async () => { switchTab && switchTab('feed'); const n = (state.feedPosts || []).length; const i = document.getElementById('feedComposerInput'); if (i) i.value = 'ทดสอบโพสต์ตอนถูกระงับ'; document.getElementById('btnPublishFeedPost')?.click(); await new Promise(r => setTimeout(r, 400)); return (state.feedPosts || []).length === n; }));
+  const tryP = (p, src, arg) => p.evaluate(async ([src, arg]) => { try { await (new Function('arg', 'return (async()=>{' + src + '})()'))(arg); return 'ok'; } catch (e) { return 'denied'; } }, [src, arg]);
+  const W = `await YukoCloud.db.collection('roles').doc(arg[0]).set({ role: arg[1], updatedBy: YukoCloud.user.uid, updatedAt: Date.now() });`;
+  ok('Security Rules: สมาชิกตั้งตัวเองเป็นแอดมินไม่ได้', await tryP(P1, W, [await P1.evaluate(() => YukoCloud.user.uid), 'admin']) === 'denied');
+  ok('Security Rules: แอดมินแต่งตั้งแอดมินคนอื่นไม่ได้', await tryP(D, W, [uidA, 'admin']) === 'denied');
+  ok('Security Rules: แอดมินแก้บทบาทเจ้าของไม่ได้', await tryP(D, W, [ownerUid, 'suspended']) === 'denied');
+  ok('Security Rules: แอดมินตั้งผู้ดูแลได้', await tryP(D, W, [uidC, 'moderator']) === 'ok');
+  ok('Security Rules: สมาชิกอ่านบันทึกการแต่งตั้งไม่ได้', await tryP(P1, `await YukoCloud.db.collection('adminLog').limit(1).get();`, null) === 'denied');
+  ok('เจ้าของเห็นบันทึกการแต่งตั้ง', await O.evaluate(async () => (await YukoCloud.db.collection('adminLog').get()).size) >= 2);
   await Cdev.evaluate(() => performUserLogout());
   ok('ออกจากระบบแล้วออกจาก Cloud ด้วย', await Cdev.waitForFunction(() => !YukoCloud.user, null, { timeout: 8000 }).then(() => true).catch(() => false));
   ok('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | '));
