@@ -1346,10 +1346,7 @@
                 <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
                 <span>ผู้ใช้ &amp; สิทธิ์</span>
               </button>
-              <button type="button" id="btnAccSecLogout" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                <span>ออกจากระบบ</span>
-              </button>
+              <!-- Logout button moved to bottom of Settings (v2.47.0) -->
             </div>
           </div>
 
@@ -1734,8 +1731,12 @@
         </details>
         </div>
 
-        <!-- Bottom Red Logout Button -->
-        <div id="settingsBottomLogoutWrap" class="pt-3 border-t border-slate-800/80">
+        <!-- Bottom Account Switch & Red Logout Bar (v2.47.0) -->
+        <div id="settingsBottomLogoutWrap" class="pt-4 pb-24 sm:pb-6 border-t border-slate-800/80 space-y-2.5">
+          <button type="button" id="btnSettingsSwitchAccount" class="w-full py-3 px-4 rounded-2xl bg-[#3a3b3c] hover:bg-[#4e4f50] active:scale-[0.99] border border-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 shadow transition">
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+            <span>สลับบัญชี / เข้าสู่ระบบบัญชีอื่น</span>
+          </button>
           <button type="button" id="btnSettingsBottomLogout" class="w-full py-3.5 px-4 rounded-2xl bg-rose-600/90 hover:bg-rose-500 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-rose-950/50 transition">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span>ออกจากระบบ (Logout)</span>
@@ -2340,7 +2341,7 @@
     <img id="lightboxImg" src="" alt="preview" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-slate-800" />
   </div>
 
-  <!-- Modal: Share Yuko OS App (v2.43.0) -->
+  <!-- Modal: Share Yuko OS App (v2.47.0) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[94] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]">
     <div class="w-full max-w-md rounded-3xl bg-[#242526] border border-white/10 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2559,9 +2560,13 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.43.0';
+    const APP_VERSION = '2.47.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.47.0', date: '2026-12-19', items: ['แก้บั๊กด่วน renderUsersTab() Crash เมื่อยังไม่ได้ล็อกอิน (cur เป็น null ทำให้ cur.perms / cur.id error จนรายชื่อบัญชีพี่แบงค์และบัญชีอื่นหายไปจากหน้าจอ)', 'กู้คืนชื่อแสดงผลของบัญชีพี่แบงค์ (@bank / @nakanochan) ที่อาจถูกตั้งเป็น "คุณ" กลับมาเป็น "พี่แบงค์" อัตโนมัติ'] },
+      { v: '2.46.0', date: '2026-12-19', items: ['แก้บั๊กวิกฤต Login ทุกช่องทาง (Google Account, Username/Email + รหัสผ่าน, สมัครสมาชิก, Passkey): ตั้งค่า state.loggedOut = false ทันทีใน switchActiveWorkspace() และทุกฟังก์ชันล็อกอิน ไม่ให้ระบบดีดกลับไปเป็น Guest', 'ล้างพารามิเตอร์ ?mode=login / ?mode=register / ?signup=1 ออกจาก URL หลังเข้าสู่ระบบสำเร็จ เพื่อไม่ให้รีเฟรชแล้วหลุดออกจากระบบ', 'แสดงข้อความ error ชัดเจนในหน้าต่าง Login สำหรับ Google Account และแก้ ID ช่องกรอกตอนกดปุ่ม "สลับบัญชี" (loginUsername / loginPassword)'] },
+      { v: '2.45.0', date: '2026-12-19', items: ['แก้บั๊กใหญ่ Passkey บนมือถือ (iPhone Safari): เพิ่ม bufFromB64Url() เติม padding "=" ก่อน atob(), เพิ่ม rpId ให้ตรงกับโดเมน, และเคลียร์ state.loggedOut = false หลังล็อกอินด้วย Passkey', 'รองรับการจดจำอุปกรณ์หลายเครื่อง (u.passkeys[] + yuko_device_id_v1 + yuko_device_passkeys_v1) ผูก Passkey กับบัญชีและเครื่องที่ใช้งานอยู่จริง', 'แก้ไขข้อความข้อผิดพลาด Passkey ให้บอกสาเหตุชัดเจนบน iOS Safari และแก้ตัวอักษรเสีย'] },
+      { v: '2.44.0', date: '2026-12-19', items: ['จัดระเบียบปุ่ม "สลับบัญชี" และ "ออกจากระบบ (Logout)" มารวมไว้ล่างสุดของหน้าตั้งค่า (#settingsBottomLogoutWrap) พร้อมระยะเว้นด้านล่างกันแถบเมนูลอยบังบน iPhone', 'ถอดปุ่ม Logout ซ้ำซ้อนออกจากส่วนบนของการ์ดบัญชีเพื่อให้ใช้งานง่ายขึ้น'] },
       { v: '2.43.0', date: '2026-12-19', items: ['อัปเกรดความปลอดภัยลิงก์แชร์: ถอด ?ref=<username> ออกจากลิงก์ที่แชร์สาธารณะ ไม่ให้ชื่อ/Username เจ้าของลิงก์หลุดออกไป', 'ล้างค่าเริ่มต้น DEFAULT_SETTINGS และข้อความ HTML เบื้องต้น (mobileRoleLabel, currentUserDisplay) เป็นกลาง เพื่อไม่ให้ข้อมูลส่วนตัวของผู้สร้างแสดงบนเครื่องคนอื่นที่เพิ่งเปิดลิงก์สมัครใหม่'] },
       { v: '2.42.0', date: '2026-12-19', items: ['เพิ่มช่องค้นหาเพื่อนใน "คนที่คุณอาจรู้จัก" ค้นหาได้ทั้งชื่อแสดงผล, @username และอีเมล (พร้อมปุ่มล้างคำค้นหา)', 'สมาชิกที่สมัครหรือลงทะเบียนใหม่จะแสดงขึ้นใน "คนที่คุณอาจรู้จัก" ทันทีพร้อมป้าย "🆕 สมาชิกใหม่" และรีเฟรชอัตโนมัติหลังสมัคร', 'ล้างสถานะ state.loggedOut = false เมื่อสมัครสมาชิกใหม่เสร็จสมบูรณ์ ให้ล็อกอินเป็นบัญชีใหม่ของเพื่อนคนนั้นทันที'] },
       { v: '2.41.0', date: '2026-12-19', items: ['แก้บั๊กสำคัญ: เมื่อเปิดลิงก์สมัครสมาชิกหรือเข้าสู่ระบบ (?mode=register / ?mode=login / ?signup=1) ระบบจะไม่เผลอล็อกอินเป็นชื่อเจ้าของลิงก์ (พี่แบงค์) อีกต่อไป', 'แก้ ensureAuthState() และ getCurrentUser() ไม่ให้ fallback ไปใช้ state.users[0] เมื่อยังไม่ได้ล็อกอินหรือเปิดลิงก์เชิญเพื่อน', 'ล้างช่องกรอกฟอร์มสมัคร/ล็อกอินให้ว่างพร้อมรับบัญชีใหม่ของเพื่อนทันที และรองรับโหมด Guest ปลอดภัยทุกหน้าจอ'] },
@@ -3043,6 +3048,15 @@
     function switchActiveWorkspace(targetUserId) {
       saveActiveWorkspace();
       state.currentUserId = targetUserId;
+      state.loggedOut = false;
+      try {
+        const __u = new URL(window.location.href);
+        let __changed = false;
+        ['mode', 'signup', 'invite', 'verify'].forEach(k => {
+          if (__u.searchParams.has(k)) { __u.searchParams.delete(k); __changed = true; }
+        });
+        if (__changed) window.history.replaceState({}, document.title, __u.pathname + (__u.search ? __u.search : '') + __u.hash);
+      } catch (e) {}
       const userObj = (state.users || []).find(u => u.id === targetUserId) || { id: targetUserId, username: targetUserId, displayName: targetUserId };
       if (!state.userSpaces[targetUserId]) {
         state.userSpaces[targetUserId] = createFreshWorkspaceForUser(userObj);
@@ -5164,7 +5178,7 @@ ${memLines}
         state.users = [{
           id: 'u_bank',
           username: 'bank',
-          displayName: state.settings.userCall || 'พี่แบงค์',
+          displayName: (state.settings.userCall && state.settings.userCall !== 'คุณ') ? state.settings.userCall : 'พี่แบงค์',
           role: 'admin',
           pwHash: '',
           createdAt: Date.now(),
@@ -5172,6 +5186,8 @@ ${memLines}
         }];
         hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
       }
+      const _bankU = state.users.find(u => u.id === 'u_bank' || String(u.username || '').toLowerCase() === 'bank');
+      if (_bankU && (!_bankU.displayName || _bankU.displayName === 'คุณ')) _bankU.displayName = 'พี่แบงค์';
       // Ensure `nakanochan` exists as Super Admin with salted SHA-256 password hash (never plaintext)
       const NAKANO_HASH = '40d2de9d6958285bf6c9b8d0c51015016c96a9b5f97d4680583d9c7082f3920c';
       let nakanoUser = state.users.find(u => String(u.username || '').toLowerCase() === 'nakanochan');
@@ -5179,7 +5195,7 @@ ${memLines}
         nakanoUser = {
           id: 'u_nakanochan',
           username: 'nakanochan',
-          displayName: state.settings.userCall || 'พี่แบงค์',
+          displayName: (state.settings.userCall && state.settings.userCall !== 'คุณ') ? state.settings.userCall : 'พี่แบงค์',
           role: 'admin',
           isSuperAdmin: true,
           pwHash: NAKANO_HASH,
@@ -5189,6 +5205,7 @@ ${memLines}
         state.users.push(nakanoUser);
       } else {
         nakanoUser.role = 'admin';
+        if (!nakanoUser.displayName || nakanoUser.displayName === 'คุณ') nakanoUser.displayName = 'พี่แบงค์';
         nakanoUser.email = OWNER_EMAIL;
         nakanoUser.emailVerified = true;
         nakanoUser.verified = true;
@@ -5197,7 +5214,7 @@ ${memLines}
         nakanoUser.pwHash = NAKANO_HASH;
         nakanoUser.perms = defaultPermsForRole('admin');
       }
-      // v2.43.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
+      // v2.47.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
         const __sp = new URLSearchParams(window.location.search);
@@ -5268,24 +5285,25 @@ ${memLines}
       document.getElementById('mobileRoleLabel').textContent = !cur ? 'เข้าสู่ระบบ' : (cur.role === 'admin' ? 'Admin' : cur.role === 'guest' ? 'Guest' : 'Member');
       document.getElementById('currentUserDisplay').textContent = cur ? `${cur.displayName} (@${cur.username})` : 'ยังไม่ได้เข้าสู่ระบบ (Guest)';
       document.getElementById('currentUserRoleBadge').textContent = cur ? (ROLE_LABELS[cur.role] || cur.role) : 'ผู้เยี่ยมชม';
-      const activePermNames = PERM_LABELS.filter(([k]) => cur.perms?.[k]).map(([, lbl]) => lbl).join(' • ');
-      document.getElementById('currentUserPermSummary').textContent = `สิทธิ์ที่มี: ${activePermNames || 'ไม่มีสิทธิ์แก้ไข'}`;
+      const curId = cur ? cur.id : null;
+      const activePermNames = cur ? PERM_LABELS.filter(([k]) => cur.perms?.[k]).map(([, lbl]) => lbl).join(' • ') : '';
+      document.getElementById('currentUserPermSummary').textContent = cur ? `สิทธิ์ที่มี: ${activePermNames || 'ไม่มีสิทธิ์แก้ไข'}` : 'กรุณาเข้าสู่ระบบเพื่อใช้งานสิทธิ์ของบัญชี';
 
       const isAdmin = hasPerm('isAdmin');
       const list = document.getElementById('userManagementList');
-      list.innerHTML = state.users.map(u => `
-        <div class="glass rounded-2xl p-4 space-y-3 ${u.id === cur.id ? 'border border-emerald-400/40' : ''}">
+      list.innerHTML = (state.users || []).map(u => `
+        <div class="glass rounded-2xl p-4 space-y-3 ${curId && u.id === curId ? 'border border-emerald-400/40' : ''}">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-sm text-white">${escapeHtml(u.displayName)}</span>
                 <span class="text-[11px] text-slate-400">@${escapeHtml(u.username)}</span>
-                ${u.id === cur.id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">กำลังใช้งาน</span>' : ''}
+                ${curId && u.id === curId ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">กำลังใช้งาน</span>' : ''}
               </div>
               <div class="text-[11px] text-sky-300 mt-0.5">${u.isSuperAdmin ? 'แอดมินสูงสุด (Super Admin)' : (ROLE_LABELS[u.role] || u.role)}${u.email ? ` • ${escapeHtml(u.email)} ` + (u.emailVerified ? '<span class="text-emerald-300">✅</span>' : '<span class="text-amber-300">⏳รอยืนยัน</span>') : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${u.id !== cur.id ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
+              ${u.id !== curId ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
               ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-suspend-user="${u.id}" class="px-2 py-1 rounded-lg ${u.suspended ? 'bg-emerald-500/20 text-emerald-200' : 'bg-amber-500/20 text-amber-200'} text-[11px] font-medium">${u.suspended ? 'ปลดระงับ' : 'ระงับ'}</button>` : ''}
               ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
@@ -5778,7 +5796,7 @@ ${jsonBody}
       const u = state.users.find(x => String(x.username || '').toLowerCase() === un || (x.email && String(x.email).toLowerCase() === un));
       const h = await hashPassword(pw);
       if (u && u.suspended) {
-        showAuthFeedback('บัญชีนี้ถูกผู้ดูแลระบบ (Admin) ระงับการใช้งานชั่วคราวค่ะ', 'error');
+        showAuthFeedback('บัญชีนี้ถูกผู้ดูแลระบบ (Admin) ระงับการใช้งานชั่วคราวค่ะะ', 'error');
         return;
       }
       if (!u || (u.pwHash && u.pwHash !== h)) {
@@ -5796,10 +5814,15 @@ ${jsonBody}
         return;
       }
       loginGuard.fails = 0;
+      state.loggedOut = false;
       switchActiveWorkspace(u.id);
+      if (typeof rememberCurrentDeviceForUser === 'function') rememberCurrentDeviceForUser(u);
       addAudit(`เข้าสู่ระบบ: ${u.displayName} (@${u.username})`);
       saveState();
       renderUsersTab();
+      if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
       document.getElementById('authModal').classList.add('hidden');
       showToast(`ยินดีต้อนรับค่ะ ${u.displayName}!`, 'success');
     });
@@ -6493,7 +6516,7 @@ ${verifyUrl}`;
         return;
       }
       if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-        showToast('กำลังโหลดบริการ Google กรุณาลองอีกครั้งใน 2 วินาทีค่ะ', 'info');
+        if (typeof showAuthFeedback === 'function') showAuthFeedback('กำลังโหลดบริการ Google กรุณารอสักครู่แล้วกดอีกครั้งค่ะ (ต้องเปิดบน HTTPS / GitHub Pages)', 'warn'); showToast('กำลังโหลดบริการ Google กรุณาลองอีกครั้งใน 2 วินาทีค่ะ', 'info');
         return;
       }
       try {
@@ -6502,7 +6525,7 @@ ${verifyUrl}`;
           scope: 'openid email profile',
           callback: async (resp) => {
             if (resp.error || !resp.access_token) {
-              showToast('ยกเลิกหรือเข้าด้วย Google ไม่สำเร็จค่ะ', 'info');
+              if (typeof showAuthFeedback === 'function') showAuthFeedback('ยกเลิกหรือเข้าด้วย Google ไม่สำเร็จ: ' + (resp.error_description || resp.error || ''), 'warn'); showToast('ยกเลิกหรือเข้าด้วย Google ไม่สำเร็จค่ะ', 'info');
               return;
             }
             try {
@@ -6511,6 +6534,7 @@ ${verifyUrl}`;
               });
               if (!r.ok) throw new Error('HTTP ' + r.status);
               const prof = await r.json();
+              state.loggedOut = false;
               const resLink = linkOrLoginExternalAccount({
                 provider: 'google',
                 providerId: String(prof.sub || prof.email || ''),
@@ -6518,7 +6542,16 @@ ${verifyUrl}`;
                 name: String(prof.name || '').trim(),
                 avatar: prof.picture || ''
               });
+              state.loggedOut = false;
+              if (typeof rememberCurrentDeviceForUser === 'function') {
+                const _gu = (state.users || []).find(x => x.id === state.currentUserId);
+                if (_gu) rememberCurrentDeviceForUser(_gu);
+              }
+              saveState();
               document.getElementById('authModal').classList.add('hidden');
+              if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge();
+              if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+              if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
               updateStats();
               renderHomeHub();
               renderUsersTab();
@@ -6530,7 +6563,7 @@ ${verifyUrl}`;
           if (typeof updateDmUnreadBadge === 'function') updateDmUnreadBadge();
               showToast(resLink.message, 'success');
             } catch (err) {
-              showToast('ดึงข้อมูลบัญชี Google ไม่สำเร็จ: ' + (err.message || err), 'error');
+              if (typeof showAuthFeedback === 'function') showAuthFeedback('ดึงข้อมูลบัญชี Google ไม่สำเร็จ: ' + (err.message || err), 'error'); showToast('ดึงข้อมูลบัญชี Google ไม่สำเร็จ: ' + (err.message || err), 'error');
             }
           }
         });
@@ -6584,6 +6617,20 @@ ${verifyUrl}`;
 
     document.getElementById('btnMobileLogout')?.addEventListener('click', performUserLogout);
     document.getElementById('btnSettingsBottomLogout')?.addEventListener('click', performUserLogout);
+    document.getElementById('btnSettingsSwitchAccount')?.addEventListener('click', () => {
+      try { saveState(); } catch (e) {}
+      if (typeof openAuthModal === 'function') {
+        openAuthModal();
+        document.getElementById('authTabLogin')?.click();
+        const lu = document.getElementById('loginUsername');
+        const lp = document.getElementById('loginPassword');
+        if (lu) lu.value = '';
+        if (lp) lp.value = '';
+        if (typeof showAuthFeedback === 'function') {
+          showAuthFeedback('เลือกบัญชีที่ต้องการสลับ หรือเข้าสู่ระบบด้วย Google / Passkey / บัญชีอื่นได้เลยค่ะ', 'ok');
+        }
+      }
+    });
     document.getElementById('btnAuthFacebook')?.addEventListener('click', () => {
       const msg = 'Facebook Login ต้องผูก Meta App ID + Backend Server ก่อนค่ะ ตอนนี้ใช้ Google หรือเข้าสู่ระบบด้วยอีเมล/รหัสผ่านได้เลย';
       if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'warn');
@@ -7001,8 +7048,95 @@ ${msg}`;
       }
     });
 
+    // v2.47.0 Mobile-Safe WebAuthn Passkey + Trusted Device Binding
     function b64UrlFromBuf(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function bufFromB64Url(str) {
+      const clean = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      const padLen = (4 - (clean.length % 4)) % 4;
+      const padded = clean + '='.repeat(padLen);
+      const bin = atob(padded);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function getThisDeviceRecord() {
+      let devId = '';
+      try { devId = localStorage.getItem('yuko_device_id_v1') || ''; } catch (e) {}
+      if (!devId) {
+        devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem('yuko_device_id_v1', devId); } catch (e) {}
+      }
+      let label = (window.__yukoDeviceInfo && window.__yukoDeviceInfo.label) || '';
+      if (!label) {
+        const ua = navigator.userAgent || '';
+        if (/iPhone/i.test(ua)) label = 'iPhone (Safari)';
+        else if (/iPad/i.test(ua)) label = 'iPad';
+        else if (/Android/i.test(ua)) label = 'Android';
+        else if (/Macintosh/i.test(ua)) label = 'Mac';
+        else if (/Windows/i.test(ua)) label = 'Windows PC';
+        else label = 'อุปกรณ์นี้';
+      }
+      return { deviceId: devId, deviceLabel: label };
+    }
+
+    function loadDevicePasskeyMap() {
+      try {
+        const raw = localStorage.getItem('yuko_device_passkeys_v1');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveDevicePasskeyEntry(credId, userObj, devRec) {
+      try {
+        const map = loadDevicePasskeyMap();
+        map[credId] = {
+          userId: userObj.id,
+          username: userObj.username,
+          displayName: userObj.displayName || userObj.username,
+          deviceId: devRec.deviceId,
+          deviceLabel: devRec.deviceLabel,
+          boundAt: new Date().toLocaleString('th-TH')
+        };
+        localStorage.setItem('yuko_device_passkeys_v1', JSON.stringify(map));
+        localStorage.setItem('yuko_remembered_device_user_v1', userObj.id);
+      } catch (e) {}
+    }
+
+    function getUserPasskeyList(u) {
+      if (!u) return [];
+      const arr = Array.isArray(u.passkeys) ? u.passkeys.filter(x => x && x.id) : [];
+      if (u.passkey && u.passkey.id && !arr.some(x => x.id === u.passkey.id)) {
+        arr.unshift(u.passkey);
+      }
+      return arr;
+    }
+
+    function rememberCurrentDeviceForUser(u) {
+      if (!u) return;
+      const dev = getThisDeviceRecord();
+      if (!Array.isArray(u.trustedDevices)) u.trustedDevices = [];
+      const existing = u.trustedDevices.find(d => d.deviceId === dev.deviceId);
+      const nowStr = new Date().toLocaleString('th-TH');
+      if (existing) {
+        existing.deviceLabel = dev.deviceLabel;
+        existing.lastUsedAt = nowStr;
+      } else {
+        u.trustedDevices.push({ deviceId: dev.deviceId, deviceLabel: dev.deviceLabel, addedAt: nowStr, lastUsedAt: nowStr });
+      }
+      try { localStorage.setItem('yuko_remembered_device_user_v1', u.id); } catch (e) {}
+    }
+
+    function getEffectiveRpId() {
+      const h = (location.hostname || '').trim();
+      if (!h || h === '127.0.0.1') return 'localhost';
+      return h;
     }
 
     document.getElementById('btnSecCreatePasskey')?.addEventListener('click', async () => {
@@ -7013,87 +7147,165 @@ ${msg}`;
         return;
       }
       try {
+        const dev = getThisDeviceRecord();
+        const rpId = getEffectiveRpId();
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const userIdBytes = new TextEncoder().encode(u.id);
+        const userIdBytes = new TextEncoder().encode(String(u.id));
+        const existingCreds = getUserPasskeyList(u).map(pk => {
+          try { return { type: 'public-key', id: bufFromB64Url(pk.id) }; } catch (e) { return null; }
+        }).filter(Boolean);
+
         const cred = await navigator.credentials.create({
           publicKey: {
             challenge,
-            rp: { name: 'Yuko OS', id: location.hostname || 'localhost' },
-            user: { id: userIdBytes, name: u.email || u.username, displayName: u.displayName || u.username },
-            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+            rp: { name: 'Yuko OS', id: rpId },
+            user: {
+              id: userIdBytes,
+              name: u.email || u.username || u.id,
+              displayName: u.displayName || u.username || 'สมาชิก Yuko OS'
+            },
+            pubKeyCredParams: [
+              { alg: -7, type: 'public-key' },   // ES256 (iPhone Face ID / Touch ID)
+              { alg: -257, type: 'public-key' }  // RS256 fallback
+            ],
+            excludeCredentials: existingCreds,
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              residentKey: 'preferred',
+              userVerification: 'preferred'
+            },
             timeout: 60000
           }
         });
         if (!cred) throw new Error('ยกเลิกการสร้าง Passkey');
-        u.passkey = {
-          id: b64UrlFromBuf(cred.rawId),
+        const credId = b64UrlFromBuf(cred.rawId);
+        const entry = {
+          id: credId,
+          deviceId: dev.deviceId,
+          deviceLabel: dev.deviceLabel,
+          rpId,
           createdAt: new Date().toLocaleDateString('th-TH'),
-          deviceLabel: (window.__yukoDeviceInfo && window.__yukoDeviceInfo.label) || 'อุปกรณ์นี้'
+          lastUsedAt: new Date().toLocaleString('th-TH')
         };
+        if (!Array.isArray(u.passkeys)) u.passkeys = [];
+        // Replace old entry from this same device to avoid stale duplicates
+        u.passkeys = u.passkeys.filter(x => x && x.id !== credId && x.deviceId !== dev.deviceId);
+        u.passkeys.unshift(entry);
+        u.passkey = entry;
+        rememberCurrentDeviceForUser(u);
+        saveDevicePasskeyEntry(credId, u, dev);
         if (typeof saveUserVault === 'function') saveUserVault(u.id);
-        if (typeof addAudit === 'function') addAudit(`สร้าง Passkey บนเครื่องสำหรับ @${u.username}`);
+        if (typeof addAudit === 'function') addAudit(`สร้าง Passkey และจดจำเครื่อง "${dev.deviceLabel}" สำหรับ @${u.username}`);
         saveState();
         refreshAccountSecurityPanel();
-        showToast('สร้าง Passkey บนเครื่องนี้สำเร็จแล้วค่ะ! 🔐', 'success');
+        showToast(`สร้าง Passkey และจำเครื่อง "${dev.deviceLabel}" ผูกกับ @${u.username} แล้วค่ะ! 🔐`, 'success');
       } catch (err) {
-        showToast('สร้าง Passkey ไม่สำเร็จ (ต้องเปิดบน HTTPS จริง เช่น GitHub Pages): ' + (err.message || err.name || ''), 'info');
+        const msg = (err && err.name === 'NotAllowedError')
+          ? 'คุณยกเลิกหรือเวลาหมด กรุณาลองใหม่อีกครั้งค่ะ'
+          : (err && err.name === 'InvalidStateError')
+            ? 'เครื่องนี้มี Passkey ของบัญชีนี้อยู่แล้วค่ะ ลองกดปุ่ม "ทดสอบ Passkey" ได้เลย'
+            : `สร้าง Passkey ไม่สำเร็จ (${err.name || 'Error'}: ${err.message || 'ต้องเปิดบน HTTPS เช่น GitHub Pages'})`;
+        showToast(msg, 'info');
       }
     });
 
-        document.getElementById('btnAuthPasskeyLogin')?.addEventListener('click', async () => {
-      const usersWithPk = (state.users || []).filter(u => u.passkey && u.passkey.id);
-      if (!usersWithPk.length) {
-        if (typeof showAuthFeedback === 'function') showAuthFeedback('ยังไม่มีบัญชีที่สร้าง Passkey บนเครื่องนี้ค่ะ เข้าสู่ระบบแล้วไปสร้างได้ที่ ตั้งค่า → บัญชี Account', 'warn');
-        else showToast('ยังไม่มีบัญชีที่สร้าง Passkey บนเครื่องนี้ค่ะ', 'warn');
-        return;
-      }
+    document.getElementById('btnAuthPasskeyLogin')?.addEventListener('click', async () => {
       if (!window.PublicKeyCredential || !navigator.credentials) {
         if (typeof showAuthFeedback === 'function') showAuthFeedback('เบราว์เซอร์นี้ไม่รองรับ Passkey ค่ะ แนะนำเปิดผ่าน Safari (HTTPS)', 'warn');
         return;
       }
+      const pkMap = loadDevicePasskeyMap();
+      const users = state.users || [];
+      const allowMap = new Map();
+      // Collect from current state.users passkeys AND device-bound passkey map
+      users.forEach(u => {
+        getUserPasskeyList(u).forEach(pk => {
+          if (pk && pk.id) allowMap.set(pk.id, { user: u, pk });
+        });
+      });
+      Object.keys(pkMap).forEach(cid => {
+        if (!allowMap.has(cid)) {
+          const rec = pkMap[cid];
+          const u = users.find(x => x.id === rec.userId);
+          if (u) allowMap.set(cid, { user: u, pk: { id: cid, deviceId: rec.deviceId, deviceLabel: rec.deviceLabel } });
+        }
+      });
+      if (!allowMap.size) {
+        if (typeof showAuthFeedback === 'function') showAuthFeedback('ยังไม่มี Passkey ที่ผูกไว้กับเครื่องนี้ค่ะ กรุณาเข้าสู่ระบบแล้วไปกดสร้างได้ที่ ตั้งค่า → บัญชี Account', 'warn');
+        else showToast('ยังไม่มี Passkey ที่ผูกไว้กับเครื่องนี้ค่ะ', 'warn');
+        return;
+      }
       try {
+        const rpId = getEffectiveRpId();
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const allowCredentials = usersWithPk.map(u => ({
-          type: 'public-key',
-          id: Uint8Array.from(atob(u.passkey.id.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
-        }));
+        const allowCredentials = [];
+        allowMap.forEach((_, cid) => {
+          try { allowCredentials.push({ type: 'public-key', id: bufFromB64Url(cid) }); } catch (e) {}
+        });
+        if (!allowCredentials.length) {
+          if (typeof showAuthFeedback === 'function') showAuthFeedback('ข้อมูล Passkey เดิมเสียหาย กรุณาล็อกอินด้วยรหัสผ่านแล้วสร้างใหม่ค่ะ', 'warn');
+          return;
+        }
         const assertion = await navigator.credentials.get({
-          publicKey: { challenge, allowCredentials, userVerification: 'preferred', timeout: 60000 }
+          publicKey: {
+            challenge,
+            rpId,
+            allowCredentials,
+            userVerification: 'preferred',
+            timeout: 60000
+          }
         });
         if (!assertion) return;
         const usedId = b64UrlFromBuf(assertion.rawId);
-        const matched = usersWithPk.find(u => u.passkey.id === usedId);
-      if (!matched) {
-        if (typeof showAuthFeedback === 'function') showAuthFeedback('Passkey นี้ไม่ได้ผูกกับบัญชีในเครื่องนี้ค่ะ (ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต)', 'err');
-        showToast('Passkey ไม่ตรงกับบัญชีใดในเครื่องนี้ค่ะ', 'warn');
-        return;
-      }
+        const hit = allowMap.get(usedId);
+        if (!hit || !hit.user) {
+          if (typeof showAuthFeedback === 'function') showAuthFeedback('Passkey นี้ไม่ได้ผูกกับบัญชีในเครื่องนี้ค่ะ (ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต)', 'err');
+          showToast('Passkey ไม่ตรงกับบัญชีใดในเครื่องนี้ค่ะ', 'warn');
+          return;
+        }
+        const matched = hit.user;
+        const dev = getThisDeviceRecord();
+        matched.passkey = { ...(hit.pk || {}), id: usedId, deviceId: dev.deviceId, deviceLabel: dev.deviceLabel, lastUsedAt: new Date().toLocaleString('th-TH') };
+        rememberCurrentDeviceForUser(matched);
+        saveDevicePasskeyEntry(usedId, matched, dev);
+        state.loggedOut = false;
         if (typeof switchActiveWorkspace === 'function') switchActiveWorkspace(matched.id);
-        if (typeof addAudit === 'function') addAudit(`เข้าสู่ระบบด้วย Passkey: ${matched.displayName} (@${matched.username})`);
+        if (typeof addAudit === 'function') addAudit(`เข้าสู่ระบบด้วย Passkey บน "${dev.deviceLabel}": ${matched.displayName} (@${matched.username})`);
         saveState();
         renderUsersTab();
+        if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+        if (typeof updateMemoryOwnerBadge === 'function') updateMemoryOwnerBadge();
         document.getElementById('authModal').classList.add('hidden');
-        showToast(`เข้าสู่ระบบด้วย Passkey สำเร็จ! สวัสดีค่ะ ${matched.displayName}`, 'success');
+        showToast(`เข้าสู่ระบบด้วย Passkey สำเร็จ! สวัสดีค่ะ ${matched.displayName} (${dev.deviceLabel})`, 'success');
       } catch (err) {
-        if (typeof showAuthFeedback === 'function') showAuthFeedback('ยกเลิกหรือยืนยัน Passkey ไม่สำเร็จค่ะ', 'info');
+        const msg = (err && err.name === 'NotAllowedError')
+          ? 'ยกเลิกการยืนยันตัวตนด้วย Face ID / Passkey ค่ะ'
+          : `ยืนยัน Passkey ไม่สำเร็จ (${err.name || 'Error'}) กรุณาลองใหม่หรือใช้รหัสผ่าน`;
+        if (typeof showAuthFeedback === 'function') showAuthFeedback(msg, 'info');
       }
     });
 
     document.getElementById('btnSecTestPasskey')?.addEventListener('click', async () => {
       const u = (state.users || []).find(x => x.id === state.currentUserId);
-      if (!u || !u.passkey || !u.passkey.id) { showToast('ยังไม่ได้สร้าง Passkey ค่ะ', 'info'); return; }
+      const list = getUserPasskeyList(u);
+      if (!u || !list.length) { showToast('ยังไม่ได้สร้าง Passkey ค่ะ', 'info'); return; }
       if (!window.PublicKeyCredential || !navigator.credentials) { showToast('อุปกรณ์นี้ไม่รองรับ Passkey', 'warn'); return; }
       try {
+        const rpId = getEffectiveRpId();
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const raw = Uint8Array.from(atob(u.passkey.id.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        const allowCredentials = list.map(pk => {
+          try { return { type: 'public-key', id: bufFromB64Url(pk.id) }; } catch (e) { return null; }
+        }).filter(Boolean);
         await navigator.credentials.get({
-          publicKey: { challenge, allowCredentials: [{ type: 'public-key', id: raw }], userVerification: 'preferred', timeout: 60000 }
+          publicKey: { challenge, rpId, allowCredentials, userVerification: 'preferred', timeout: 60000 }
         });
-        showToast('ยืนยันตัวตนด้วย Passkey สำเร็จค่ะ! ✅', 'success');
+        const dev = getThisDeviceRecord();
+        rememberCurrentDeviceForUser(u);
+        saveState();
+        showToast(`ยืนยันตัวตนด้วย Passkey บน "${dev.deviceLabel}" สำเร็จค่ะ! ✅`, 'success');
       } catch (err) {
         showToast('ยกเลิกหรือยืนยัน Passkey ไม่สำเร็จค่ะ', 'info');
       }
@@ -7102,10 +7314,22 @@ ${msg}`;
     document.getElementById('btnSecDeletePasskey')?.addEventListener('click', () => {
       const u = (state.users || []).find(x => x.id === state.currentUserId);
       if (!u) return;
-      delete u.passkey;
+      const dev = getThisDeviceRecord();
+      const map = loadDevicePasskeyMap();
+      getUserPasskeyList(u).forEach(pk => {
+        if (pk && pk.id && pk.deviceId === dev.deviceId) delete map[pk.id];
+      });
+      try { localStorage.setItem('yuko_device_passkeys_v1', JSON.stringify(map)); } catch (e) {}
+      if (Array.isArray(u.passkeys)) {
+        u.passkeys = u.passkeys.filter(pk => pk && pk.deviceId !== dev.deviceId);
+        u.passkey = u.passkeys[0] || null;
+      } else {
+        delete u.passkey;
+      }
+      if (!u.passkey) delete u.passkey;
       saveState();
       refreshAccountSecurityPanel();
-      showToast('ลบ Passkey ของบัญชีนี้แล้วค่ะ', 'info');
+      showToast(`ลบ Passkey ของเครื่อง "${dev.deviceLabel}" แล้วค่ะ`, 'info');
     });
 
         // Terms of Use & Privacy Policy + Right to Erasure (v2.14.0)
@@ -7998,13 +8222,13 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
     document.getElementById('btnPfEditInfo')?.addEventListener('click', () => {
       if (typeof openProfileModal === 'function') openProfileModal();
     });
-    // v2.43.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
+    // v2.47.0 Rich Share App Modal (Register / Login / Home + LINE / Facebook / X / Telegram + Copy)
     let currentShareMode = 'register';
     const BASE_PUBLIC_APP_URL = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
 
     function buildShareAppPayload(mode) {
       const m = mode || currentShareMode || 'register';
-      // Security (v2.43.0): clean public URLs with no sender username/ref leaked
+      // Security (v2.47.0): clean public URLs with no sender username/ref leaked
       const params = [];
       if (m === 'register') params.push('mode=register');
       else if (m === 'login') params.push('mode=login');
@@ -8139,8 +8363,8 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
             if (typeof openAuthModal === 'function') {
               openAuthModal();
               document.getElementById('authTabLogin')?.click();
-              const lu = document.getElementById('loginUser');
-              const lp = document.getElementById('loginPass');
+              const lu = document.getElementById('loginUsername');
+              const lp = document.getElementById('loginPassword');
               if (lu) lu.value = '';
               if (lp) lp.value = '';
               if (ref && typeof showAuthFeedback === 'function') {
@@ -9846,7 +10070,7 @@ ${viewUrl}`,
     document.getElementById('btnAdminNewFeedback')?.addEventListener('click', openSuggestFeatureModal);
     document.querySelectorAll('[data-tab="users"]').forEach(b => b.addEventListener('click', () => setTimeout(renderAdminDashboard, 40)));
 
-    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.43.0)
+    // Quick Gemini Free API Setup shortcut from Assistant Chat (v2.47.0)
     document.getElementById('btnChatQuickGeminiSetup')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('general');
