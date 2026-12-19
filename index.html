@@ -31,6 +31,13 @@
     * { box-sizing: border-box; }
     html.yuko-light-mode body { background: #f0f2f5 !important; color: #1c1e21 !important; }
     html.yuko-light-mode .glass, html.yuko-light-mode #fbLeftDrawerPanel { background: #ffffff !important; color: #1c1e21 !important; border-color: rgba(0,0,0,0.1) !important; }
+    /* v2.74.0 Android Lite GPU optimization (smooth scrolling on Helio G88 / realme UI 6.0) */
+    html.yuko-android-lite .backdrop-blur-xl,
+    html.yuko-android-lite .backdrop-blur-md,
+    html.yuko-android-lite .backdrop-blur-sm { -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
+    html.yuko-android-lite #feedPostsList > div { content-visibility: auto; contain-intrinsic-size: 360px; }
+    html.yuko-android-lite body { overscroll-behavior-y: contain; }
+    html.yuko-android-lite .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 14px) !important; }
     html, body {
       margin: 0;
       padding: 0;
@@ -2982,9 +2989,11 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.72.0';
+    const APP_VERSION = '2.74.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.74.0', date: '2026-12-19', items: ['ปรับแต่งเฉพาะ Android (เช่น realme C55 / realme UI 6.0 / Helio G88): เพิ่มโหมดเบา GPU ลดความหนัก backdrop-blur ให้เลื่อนฟีดและเปิดหน้าต่างลื่นขึ้น พร้อมกันขอบล่างชนแถบ gesture bar', 'แก้บั๊กกดอัปเดตเวอร์ชันบน Android ไม่ผ่าน/วนซ้ำ: ล้าง Cache Storage API (caches.keys) ก่อนโหลดใหม่และแนบพารามิเตอร์ ?v=&_t= บังคับดึงไฟล์สดจาก GitHub Pages ทุกครั้ง'] },
+      { v: '2.73.0', date: '2026-12-19', items: ['แก้หน้าต่าง Update Log (#changelogModal) ไม่ให้ว่างเปล่าหลังอัปเดต: เพิ่ม openChangelogModal() ที่เรียก renderChangelogModal() ทุกครั้งก่อนเปิด', 'แสดงแบนเนอร์สรุปชัดเจนหลังอัปเดต "🎉 อัปเดตสำเร็จ vเก่า → vใหม่" พร้อมรายการอัปเดต/แก้ไขและรายการบั๊กที่ปิดแล้วจาก yuko_update_log_v1'] },
       { v: '2.72.0', date: '2026-12-19', items: ['แก้บั๊กไอคอนเมนูหาย/ขึ้นไม่ครบ (แถบล่าง, ปุ่มรูป/วิดีโอ, ปุ่มโพสต์): เพิ่มระบบสำรอง CDN Lucide (unpkg → jsDelivr) และตัวรีทราย ensureLucideIcons() วาดไอคอนซ้ำอัตโนมัติจนขึ้นครบ 100% พร้อมวาดรูปโปรไฟล์มุมขวาล่างซ้ำเมื่อโหลดเสร็จ'] },
       { v: '2.71.0', date: '2026-12-19', items: ['แก้บั๊กภาพขึ้นไม่ครบหลังกดอัปเดตเวอร์ชันบนมือถือ: ถอด document.open()/write()/close() ที่ทำให้ WebView ค้าง/ถอดรหัสรูปพลาด เปลี่ยนเป็นรีเฟรช cache แล้วโหลดหน้าใหม่อย่างสะอาด (location.replace) พร้อมล้างพารามิเตอร์ _v อัตโนมัติ และเพิ่มตัวกู้ภาพโหลดไม่ขึ้น retryBrokenImages()'] },
       { v: '2.70.0', date: '2026-12-19', items: ['แก้เมนูแถบด้านซ้าย (#fbLeftDrawer) ให้ใช้งานได้จริงครบทุกปุ่ม: เพิ่มสวิตช์สลับโหมดมืด/สว่างจริง, สลับภาษา ไทย/EN, ปิด Drawer ทันทีเมื่อกดเมนูเพื่อไม่ให้บังหน้าต่างปลายทาง', 'แก้ปุ่ม "การแจ้งเตือน" ให้เลื่อนไปที่การ์ดแจ้งเตือนพื้นหลังจริงพร้อมไฮไลต์, ปุ่ม "Passkey" และ "สำรอง JSON" เลื่อนไปการ์ดตั้งค่าจริง และปุ่ม "จัดการ Drive" เรียกเชื่อมต่อ/ซิงก์โดยตรงสำหรับแอดมิน'] },
@@ -5616,14 +5625,19 @@ ${memLines}
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.allSettled(regs.map(r => r.unregister()));
         }
+        if ('caches' in window && typeof caches.keys === 'function') {
+          const ckeys = await caches.keys();
+          await Promise.allSettled(ckeys.map(k => caches.delete(k)));
+        }
         await Promise.allSettled([
           fetch(target, { cache: 'reload', credentials: 'same-origin' }),
           fetch(cleanUrl, { cache: 'reload', credentials: 'same-origin' })
         ]);
       } catch (e) {}
-      // v2.71.0: True clean navigation (never use document.write which corrupts WebView image decoders!)
+      // v2.74.0: Android Chrome/realme UI + iOS safe clean reload with cache-busting timestamp
       const sep = target.includes('?') ? '&' : '?';
-      location.replace(`${target}${sep}v=${encodeURIComponent(detectedNewVersion || Date.now())}`);
+      const vTag = encodeURIComponent(detectedNewVersion || Date.now());
+      location.replace(`${target}${sep}v=${vTag}&_t=${Date.now()}`);
     }
 
     function compareVersions(a, b) {
@@ -5678,6 +5692,7 @@ ${memLines}
           u.searchParams.delete('v');
           u.searchParams.delete('_v');
           u.searchParams.delete('_upd');
+          u.searchParams.delete('_t');
           window.history.replaceState({}, document.title, u.pathname + (u.search ? u.search : '') + u.hash);
         }
         const targetV = localStorage.getItem('yuko_updating_to_v');
@@ -5736,12 +5751,27 @@ ${memLines}
       }
     }
 
-    function renderChangelogModal() {
+    function renderChangelogModal(prevVersion) {
       const box = document.getElementById('changelogList');
       const cur = document.getElementById('clCurrentVersion');
       if (cur) cur.textContent = `v${APP_VERSION}`;
       if (!box) return;
-      box.innerHTML = APP_CHANGELOG.map((rel, i) => `
+      const banner = (prevVersion && prevVersion !== APP_VERSION)
+        ? `<div class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3 py-2.5 text-center space-y-0.5">
+            <div class="text-xs font-extrabold text-emerald-300">🎉 อัปเดตสำเร็จแล้ว!</div>
+            <div class="font-mono text-[11px] text-white">v${escapeHtml(prevVersion)} → v${escapeHtml(APP_VERSION)}</div>
+           </div>`
+        : '';
+      const resolvedLogs = (typeof loadUpdateResolutionLog === 'function') ? loadUpdateResolutionLog().slice(0, 6) : [];
+      const resolvedHtml = resolvedLogs.length
+        ? `<div class="rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 space-y-1.5">
+            <div class="text-[11px] font-bold text-sky-300">✅ บั๊ก / ฟีเจอร์ที่แจ้งไว้และแก้ไขเรียบร้อยแล้ว</div>
+            <ul class="text-[11px] text-slate-200 space-y-1 list-disc list-inside leading-relaxed">
+              ${resolvedLogs.map(r => `<li><span class="font-mono text-emerald-300">v${escapeHtml(r.version || APP_VERSION)}</span> — ${escapeHtml(r.summary || '')}</li>`).join('')}
+            </ul>
+           </div>`
+        : '';
+      box.innerHTML = banner + APP_CHANGELOG.map((rel, i) => `
         <div class="rounded-xl bg-slate-900/80 border ${i === 0 ? 'border-emerald-400/40' : 'border-slate-800'} p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-xs font-bold ${i === 0 ? 'text-emerald-300' : 'text-sky-300'}">v${escapeHtml(rel.v)}${i === 0 ? ' • ล่าสุด' : ''}</span>
@@ -5751,7 +5781,12 @@ ${memLines}
             ${rel.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
           </ul>
         </div>
-      `).join('');
+      `).join('') + resolvedHtml;
+    }
+
+    function openChangelogModal(prevVersion) {
+      renderChangelogModal(prevVersion);
+      document.getElementById('changelogModal')?.classList.remove('hidden');
     }
     document.getElementById('btnOpenChangelog').addEventListener('click', () => {
       renderChangelogModal();
@@ -12580,8 +12615,7 @@ ${viewUrl}`,
         if (lastV !== APP_VERSION) {
           localStorage.setItem(LAST_SEEN_CL_KEY, APP_VERSION);
           setTimeout(() => {
-            if (typeof openChangelogModal === 'function') openChangelogModal();
-            else document.getElementById('changelogModal')?.classList.remove('hidden');
+            openChangelogModal(lastV);
             if (autoCount > 0) showToast(`ระบบตรวจพบว่ารายการแจ้งบั๊ก/ฟีเจอร์ ${autoCount} รายการถูกแก้ไขแล้วใน v${APP_VERSION}!`, 'success');
           }, 900);
         }
@@ -12630,6 +12664,7 @@ ${viewUrl}`,
       }
       setTimeout(() => ensureLucideIcons(maxTries - 1), 350);
     }
+    if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('yuko-android-lite');
     ensureLucideIcons();
     window.addEventListener('DOMContentLoaded', () => { ensureLucideIcons(8); if (typeof renderAvatars === 'function') renderAvatars(); });
     window.addEventListener('load', () => { ensureLucideIcons(6); if (typeof renderAvatars === 'function') renderAvatars(); });
