@@ -158,6 +158,12 @@ service cloud.firestore {
       allow create: if isOwner(uid) && inc().uid == request.auth.uid;
       allow update, delete: if false;
     }
+    // v2.107.0 บัญชีทางการ ✔️: ทุกคนที่ล็อกอินอ่านได้ / เฉพาะเจ้าของระบบ (อีเมลยืนยันแล้ว) เป็นผู้มอบ-ถอน
+    match /verified/{uid} {
+      allow read: if signedIn();
+      allow create, update: if ownerAcct() && inc().by == request.auth.uid;
+      allow delete: if ownerAcct();
+    }
     // v2.93.0 โทร/วิดีโอคอล (สัญญาณ WebRTC): เฉพาะสองคน และต้องเป็นเพื่อนที่ยอมรับแล้ว
     match /calls/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.users;
