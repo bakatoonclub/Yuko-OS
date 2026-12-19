@@ -2861,15 +2861,15 @@
     </div>
 
     <!-- Center full-bleed media area with tap navigation zones -->
-    <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-black">
-      <div id="svBody" class="w-full h-full flex flex-col items-center justify-center text-center"></div>
+    <div class="absolute inset-0 z-10 flex items-center justify-center overflow-hidden bg-black">
+      <div id="svBody" class="relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-center"></div>
       <button type="button" id="svPrevZone" aria-label="สตอรี่ก่อนหน้า" class="absolute inset-y-0 left-0 w-1/3 z-10 bg-transparent"></button>
       <button type="button" id="svNextZone" aria-label="สตอรี่ถัดไป" class="absolute inset-y-0 right-0 w-1/3 z-10 bg-transparent"></button>
       <div id="svRxFloat" class="pointer-events-none fixed inset-0 z-30 flex items-center justify-center text-6xl opacity-0 transition-all duration-500"></div>
     </div>
 
     <!-- Bottom reactions & viewers bar -->
-    <div class="relative z-20 px-3 pt-2 safe-bottom bg-gradient-to-t from-black/85 via-black/50 to-transparent flex flex-col gap-2">
+    <div class="relative z-20 mt-auto px-3 pt-2 safe-bottom bg-gradient-to-t from-black/85 via-black/50 to-transparent flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2 pb-1">
         <button type="button" id="btnSvViewers" class="hidden px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
           <span>👁️</span><span id="svViewersCount">ดูแล้ว 0 คน</span>
@@ -3054,9 +3054,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.81.0';
+    const APP_VERSION = '2.82.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.82.0', date: '2026-12-19', items: ['แก้สแกน QR Code เพิ่มเพื่อน: สแกนในแอปได้ทุกเครื่องรวม iPhone (ใช้ jsQR สำรองเมื่อไม่มี BarcodeDetector), สแกนแล้วเป็นเพื่อนกันทันที พร้อมแจ้งเตือน และถ้ายังไม่ล็อกอินจะจำคำขอไว้แล้วเพิ่มเพื่อนให้อัตโนมัติหลังเข้าสู่ระบบ', 'แก้ระบบแจ้งเตือน: อัปเดตป้ายตัวเลขกระดิ่ง/ป๊อปอัปคำขอเพื่อนทันทีหลังล็อกอินหรือสลับบัญชี และตรวจซ้ำทุก 8 วินาที แก้ปุ่มยืนยันในป๊อปอัปแจ้งเตือนที่อ้าง ID ผิด', 'ฟีดข่าวเสถียรขึ้น: โหลดโพสต์ทีละ 12 แล้วโหลดเพิ่มอัตโนมัติเมื่อเลื่อนถึงท้าย, วาดฟีดแบบรวมครั้งเดียวไม่กระโดดตำแหน่งเลื่อน, ไม่ล่มทั้งหน้าเมื่อโพสต์ใดโพสต์หนึ่งเสีย, ย่อรูปโพสต์เก่าอัตโนมัติเมื่อพื้นที่เก็บข้อมูลเต็ม', 'กดรูปโปรไฟล์ที่มี Story ลงอยู่จะเปิด Story เต็มจอทันที (ทั้งโปรไฟล์ตัวเองและโปรไฟล์เพื่อน) และปรับ Story Viewer ให้รูปเต็มหน้าจอ', 'การ์ดคนที่คุณอาจรู้จักในฟีดเลื่อนดูสมาชิกได้ทั้งหมด (สูงสุด 30 คน) และแทรกห่างขึ้น: หลังโพสต์ที่ 5 แล้วทุก 12 โพสต์', 'แก้ปุ่ม ความทรงจำ ในเมนูตั้งค่าที่เรียกแท็บผิดชื่อ และแก้กดรูปโปรไฟล์แล้วเปิดคลังรูปซ้อนกับเมนู'] },
       { v: '2.81.0', date: '2026-12-19', items: ['เพิ่มช่องแก้ไข @Username ในหน้าต่างแก้ไขโปรไฟล์ (#profileModal) ให้ทุกยูสเซอร์เปลี่ยนเองได้เพื่อใช้ค้นหาเพื่อน พร้อมตรวจเช็กชื่อซ้ำแบบเรียลไทม์ ห้ามตั้งซ้ำกับคนอื่น และป้องกันชื่อสงวนของเจ้าของระบบ', 'อัปเดต @username บนโพสต์เดิมของตัวเอง ทะเบียนสมาชิก การ์ดแนะนำเพื่อน และฟีดข่าวให้อัตโนมัติทันทีหลังบันทึก'] },
       { v: '2.80.0', date: '2026-12-19', items: ['แก้บั๊กสแกน QR Code เพิ่มเพื่อน (?addfriend=...) ไม่ทำงาน: เดิมโค้ดลบ query string ออกจาก URL ก่อนครบ 600ms ทำให้ตัวนำเข้าเพื่อนอ่านค่าว่าง แก้ให้จำ URL ก่อนล้างและอัปเดต bio/avatar เข้าโปรไฟล์อัตโนมัติ', 'เชื่อมระบบแจ้งเตือนคำขอเพิ่มเพื่อนให้ครบวงจร: อัปเดตทะเบียนสมาชิกถาวร (#navNotifBadge), หน้ากระดิ่ง (#tab-notifications), หน้าสมาชิกทั้งหมด และโปรไฟล์ทันทีหลังกดเพิ่ม/ยืนยัน/ลบคำขอ', 'เพิ่มการ์ด "คนที่คุณอาจรู้จัก" แทรกในฟีดข่าวอัตโนมัติหลังโพสต์ที่ 3 และซ้ำทุกๆ 10 โพสต์เมื่อฟีดยาว พร้อมปุ่มเพิ่มเพื่อน/ยืนยัน/แชท/ดูทั้งหมด/QR ที่ใช้งานได้จริง'] },
       { v: '2.79.0', date: '2026-12-19', items: ['แก้บั๊กเลื่อนหน้าจอ (Scrolling) ไม่ได้บน realme C55 (RMX3710) และ Android: ยกเลิก overflow-x-hidden/overflow-y-auto บน body เพื่อให้ html เป็นตัวเลื่อนเดียวที่ทำงานเสถียร ไม่ล็อกสัมผัส', 'เพิ่มโหมด yuko-android-lite / yuko-low-spec สำหรับมือถือ Android สเป็กเริ่มต้น-กลาง (Helio G88, RAM ≤ 4GB): ปิด real-time backdrop blur ทุกจุดรวมแถบล่างและหัวเว็บ, ตัด background gradient ที่กิน GPU, เปลี่ยน content-visibility เป็น contain: layout style ลดอาการค้าง/กระตุก', 'ปรับ Pull-to-Refresh และขอบปัดเปิดเมนูข้างไม่ให้ชนกับการเลื่อนหน้าจอและปัดย้อนกลับของระบบ Android'] },
@@ -3626,6 +3627,15 @@
         if (!state.settings.userLikes && _freshUser.likes) state.settings.userLikes = _freshUser.likes;
       }
       restoreUserVault(targetUserId);
+      setTimeout(() => {
+        try {
+          if (typeof updateNotifBadge === 'function') updateNotifBadge();
+          if (typeof processPendingAddFriend === 'function') processPendingAddFriend();
+          if (typeof checkPendingFriendRequestAlerts === 'function') checkPendingFriendRequestAlerts();
+          if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+          if (typeof renderFeedPosts === 'function') renderFeedPosts();
+        } catch (e) {}
+      }, 350);
       updateMemoryOwnerBadge();
       updateApiLockBadge();
       if (typeof updateFeedDriveBadge === 'function') updateFeedDriveBadge();
@@ -3841,7 +3851,9 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        if (typeof showToast === 'function') showToast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
+        let __ok = false;
+        try { if (typeof compactStateForStorage === 'function') { compactStateForStorage(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); __ok = true; } } catch (e2) {}
+        if (typeof showToast === 'function') showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
       }
       updateStats();
       const syncLbl = document.getElementById('accSecLastSync');
@@ -8781,6 +8793,7 @@ ${msg}`;
     }
 
     function ensureFeedPosts() {
+      if (Array.isArray(state.feedPosts)) state.feedPosts = state.feedPosts.filter(p => p && p.id);
       if (!Array.isArray(state.feedPosts) || !state.feedPosts.length) {
         state.feedPosts = [{
           id: 'post_welcome',
@@ -8796,6 +8809,21 @@ ${msg}`;
       }
     }
 
+    window.__feedVisible = 12;
+    function renderFeedPosts() {
+      if (window.__feedRaf) return;
+      window.__feedRaf = requestAnimationFrame(() => {
+        window.__feedRaf = 0;
+        const y = window.scrollY;
+        try { _renderFeedPostsImpl(); }
+        catch (err) {
+          console.error('renderFeedPosts', err);
+          const b = document.getElementById('feedPostsList');
+          if (b) b.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-amber-200">แสดงฟีดไม่สำเร็จชั่วคราว ลองดึงลงเพื่อรีเฟรชอีกครั้งนะคะ</div>';
+        }
+        if (Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y);
+      });
+    }
     let activeFeedFilter = 'all';
     // v2.63.0 Post Visibility / Privacy check (public / friends / onlyme)
     function canViewerSeePost(p, cu) {
@@ -8839,7 +8867,7 @@ ${msg}`;
           return { u, mutual, fst, score: bonus + mutual * 20 };
         })
         .sort((a, b) => b.score - a.score)
-        .slice(0, 8);
+        .slice(0, 30);
       const cards = ranked.map(({ u, mutual, fst }) => {
         const av = (u.avatar && String(u.avatar).trim()) ? u.avatar : makeInitialsAvatar(u.displayName || u.username);
         const sub = mutual > 0 ? `มีเพื่อนร่วมกัน ${mutual} คน` : ('@' + escapeHtml(u.username || 'member'));
@@ -8866,11 +8894,11 @@ ${msg}`;
               <button type="button" data-inpymk-seeall="1" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200">ดูทั้งหมด ›</button>
             </div>
           </div>
-          <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory">${cards}</div>
+          <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory" style="-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;">${cards}<div data-inpymk-seeall="1" class="w-28 shrink-0 snap-start rounded-2xl bg-[#18191a] border border-dashed border-sky-400/40 flex flex-col items-center justify-center gap-1 text-sky-300 text-xs font-bold cursor-pointer">ดูทั้งหมด<span class="text-lg">›</span></div></div>
         </section>`;
     }
 
-    function renderFeedPosts() {
+    function _renderFeedPostsImpl() {
       ensureFeedPosts();
       updateFeedDriveBadge();
       const box = document.getElementById('feedPostsList');
@@ -8899,7 +8927,9 @@ ${msg}`;
         return true;
       });
 
-      const rankedPosts = sortFeedByAffinity(filteredPosts, cu);
+      const rankedAll = sortFeedByAffinity(filteredPosts, cu);
+      const rankedPosts = rankedAll.slice(0, window.__feedVisible || 12);
+      const feedHasMore = rankedAll.length > rankedPosts.length;
 
       if (!rankedPosts.length) {
         box.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีโพสต์ในหมวดนี้ค่ะ</div>';
@@ -9013,9 +9043,20 @@ ${msg}`;
               <button type="button" data-add-cmt="${p.id}" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold transition">ส่ง</button>
             </div>
           </article>
-        ` + ((__inlinePymkHtml && ((__pIdx === 2) || (__pIdx > 2 && (__pIdx - 2) % 10 === 0) || (rankedPosts.length < 3 && __pIdx === rankedPosts.length - 1))) ? __inlinePymkHtml : '');
+        ` + ((__inlinePymkHtml && ((__pIdx === 4) || (__pIdx > 4 && (__pIdx - 4) % 12 === 0) || (rankedPosts.length < 5 && __pIdx === rankedPosts.length - 1))) ? __inlinePymkHtml : '');
       }).join('');
 
+      if (feedHasMore) {
+        box.insertAdjacentHTML('beforeend', '<div id="feedLoadMoreWrap" class="text-center py-3"><button type="button" id="btnFeedLoadMore" class="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold">โหลดโพสต์เพิ่ม</button></div>');
+        const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; renderFeedPosts(); };
+        document.getElementById('btnFeedLoadMore')?.addEventListener('click', _loadMore);
+        if ('IntersectionObserver' in window) {
+          if (window.__feedIO) window.__feedIO.disconnect();
+          window.__feedIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) _loadMore(); }, { rootMargin: '400px' });
+          const wrapEl = document.getElementById('feedLoadMoreWrap');
+          if (wrapEl) window.__feedIO.observe(wrapEl);
+        }
+      }
       box.querySelectorAll('[data-inpymk-open]').forEach(el => {
         el.addEventListener('click', () => { if (typeof openMemberProfile === 'function') openMemberProfile(el.dataset.inpymkOpen); });
       });
@@ -9729,7 +9770,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       } catch (e) {}
     })();
     document.getElementById('btnPfChangeAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
-    document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => document.getElementById('pfAvatarInput')?.click());
+    
     // btnPfChangeCover is a native <label for="pfCoverInput"> for reliable iOS Safari file picker
     document.getElementById('btnPfDriveBackup')?.addEventListener('click', async () => {
       if (typeof driveAccessToken === 'undefined' || !driveAccessToken) {
@@ -9755,6 +9796,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
     document.querySelectorAll('.feed-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activeFeedFilter = btn.dataset.feedFilter || 'all';
+        window.__feedVisible = 12;
         document.querySelectorAll('.feed-filter-btn').forEach(b => {
           const on = b.dataset.feedFilter === activeFeedFilter;
           b.className = `feed-filter-btn px-3 py-1.5 rounded-full text-[11px] shrink-0 transition ${on ? 'font-bold bg-sky-500/25 border border-sky-400/50 text-sky-100' : 'font-semibold bg-slate-900/80 border border-slate-800 text-slate-300'}`;
@@ -10300,7 +10342,7 @@ ${viewUrl}`,
       const banner = document.getElementById('friendReqAlertBanner');
       const av = document.getElementById('frAlertAvatar');
       const tx = document.getElementById('frAlertText');
-      const acceptBtn = document.getElementById('btnFrAccept');
+      const acceptBtn = document.getElementById('btnFrAlertAccept');
       const fallbackAv = (typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(fromUser.displayName || fromUser.username || 'F') : '';
       if (av) {
         av.src = fromUser.avatar || fallbackAv;
@@ -11369,7 +11411,7 @@ ${viewUrl}`,
       const body = document.getElementById('svBody');
       if (body) {
         if (s.media && s.media.type === 'image' && s.media.src) {
-          body.innerHTML = `<img src="${s.media.src}" class="w-full h-full object-contain bg-black" />` + (s.text ? `<div class="absolute bottom-2 inset-x-4 text-center text-sm sm:text-base font-bold text-white bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-xl whitespace-pre-wrap">${escapeHtml(s.text)}</div>` : '');
+          body.innerHTML = `<img src="${s.media.src}" class="absolute inset-0 w-full h-full object-cover opacity-60" style="filter:blur(28px);transform:scale(1.15)" /><img src="${s.media.src}" class="relative w-full h-full object-contain" />` + (s.text ? `<div class="absolute bottom-32 inset-x-4 text-center text-sm sm:text-base font-bold text-white bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-xl whitespace-pre-wrap">${escapeHtml(s.text)}</div>` : '');
         } else if (s.media && s.media.type === 'video' && s.media.src) {
           body.innerHTML = `<video src="${s.media.src}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>` + (s.text ? `<div class="absolute bottom-14 inset-x-4 text-center text-sm font-bold text-white bg-black/45 px-3 py-1.5 rounded-xl">${escapeHtml(s.text)}</div>` : '');
         } else {
@@ -12208,6 +12250,9 @@ ${viewUrl}`,
     }
 
     document.getElementById('pfTimelineAvatar')?.addEventListener('click', () => {
+      const _cuS = (state.users || []).find(x => x.id === state.currentUserId);
+      const _st = (_cuS && typeof getActiveStoriesList === 'function') ? getActiveStoriesList().find(x => x.authorId === _cuS.id) : null;
+      if (_st) { openStoryViewer(_st.id); return; }
       document.getElementById('profileAvatarMenuSheet')?.classList.remove('hidden');
       document.getElementById('pamFramePickerRow')?.classList.add('hidden');
     });
@@ -12408,7 +12453,7 @@ ${viewUrl}`,
         else if (k === 'saved') {
           if (typeof switchTab === 'function') switchTab('home');
           document.querySelector('[data-feed-filter="saved"]')?.click();
-        } else if (k === 'memories' && typeof switchTab === 'function') switchTab('memories');
+        } else if (k === 'memories' && typeof switchTab === 'function') switchTab('memory');
         else if (k === 'ai' && typeof switchTab === 'function') switchTab('chat');
         else if (k === 'feedback') document.getElementById('btnOpenFeedbackModal')?.click();
       });
@@ -12664,9 +12709,15 @@ ${viewUrl}`,
       const txt = String(rawInput || '').trim();
       if (!txt) return false;
       let un = '', name = '', uid = '', bio = '', avUrl = '';
+      const isUrl = /^https?:/i.test(txt);
+      if (isUrl && !txt.includes('addfriend=')) {
+        const nowT = Date.now();
+        if (nowT - (window.__qrBadTs || 0) > 3000) { window.__qrBadTs = nowT; showToast('QR นี้ไม่ใช่ QR เพิ่มเพื่อนของ Yuko OS ค่ะ', 'warn'); }
+        return false;
+      }
       try {
         if (txt.includes('addfriend=')) {
-          const u = new URL(txt.startsWith('http') ? txt : (window.location.origin + '/' + txt.replace(/^\//, '')));
+          const u = new URL(isUrl ? txt : (window.location.origin + '/' + txt.replace(/^\//, '')));
           un = (u.searchParams.get('addfriend') || '').trim();
           name = (u.searchParams.get('name') || '').trim();
           uid = (u.searchParams.get('uid') || '').trim();
@@ -12680,8 +12731,22 @@ ${viewUrl}`,
       }
       if (!un) { showToast('ไม่พบรหัสเพื่อนจากลิงก์/QR นี้ค่ะ', 'warn'); return false; }
       const lowerUn = un.toLowerCase();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (!cu) {
+        try { localStorage.setItem('yuko_pending_addfriend_v1', JSON.stringify({ raw: txt, ts: Date.now() })); } catch (e) {}
+        stopQrScanner();
+        document.getElementById('qrFriendModal')?.classList.add('hidden');
+        if (typeof openAuthModal === 'function') openAuthModal();
+        if (typeof showAuthFeedback === 'function') showAuthFeedback(`พบ QR เพิ่มเพื่อน @${lowerUn} แล้วค่ะ — เข้าสู่ระบบหรือสมัครสมาชิก ระบบจะเพิ่มเพื่อนให้อัตโนมัติ`, 'success');
+        return true;
+      }
       if (!Array.isArray(state.users)) state.users = [];
       let target = state.users.find(x => (uid && x.id === uid) || String(x.username || '').toLowerCase() === lowerUn);
+      if (target && target.id === cu.id) {
+        stopQrScanner();
+        showToast('นี่คือ QR ของคุณเองค่ะ ให้เพื่อนเป็นคนสแกนนะคะ', 'info');
+        return false;
+      }
       if (!target) {
         target = {
           id: uid || ('u_qr_' + lowerUn.replace(/[^a-z0-9_]/g, '') + '_' + Date.now().toString(36)),
@@ -12697,32 +12762,65 @@ ${viewUrl}`,
           perms: defaultPermsForRole('member')
         };
         state.users.push(target);
-        deduplicateUsers();
-        saveState();
-        if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
-        if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
-        if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
-        if (typeof renderFeedPosts === 'function') renderFeedPosts();
-        showToast(`เพิ่มข้อมูลโปรไฟล์ @${target.username} เข้าเครื่องเรียบร้อยค่ะ!`, 'success');
       } else {
-        let updated = false;
-        if (name && (!target.displayName || target.displayName === target.username)) { target.displayName = name; updated = true; }
-        if (bio && !target.bio) { target.bio = bio; updated = true; }
-        if (avUrl && /^https?:\/\//i.test(avUrl) && !target.avatar) { target.avatar = avUrl; updated = true; }
-        ensureFriendArrays(target);
-        if (updated) {
-          saveState();
-          if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
-          if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
-          if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
-        }
-        showToast(`เปิดโปรไฟล์ @${target.username} เรียบร้อยค่ะ`, 'info');
+        if (name && (!target.displayName || target.displayName === target.username)) target.displayName = name;
+        if (bio && !target.bio) target.bio = bio;
+        if (avUrl && /^https?:\/\//i.test(avUrl) && !target.avatar) target.avatar = avUrl;
       }
+      ensureFriendArrays(cu);
+      ensureFriendArrays(target);
+      // สแกน QR ต่อหน้า = ยินยอมทั้งสองฝ่าย จึงเป็นเพื่อนกันทันที
+      cu.friendRequestsSent = cu.friendRequestsSent.filter(x => x !== target.id);
+      cu.friendRequestsReceived = cu.friendRequestsReceived.filter(x => x !== target.id);
+      target.friendRequestsSent = target.friendRequestsSent.filter(x => x !== cu.id);
+      target.friendRequestsReceived = target.friendRequestsReceived.filter(x => x !== cu.id);
+      const already = cu.friends.includes(target.id);
+      if (!cu.friends.includes(target.id)) cu.friends.push(target.id);
+      if (!target.friends.includes(cu.id)) target.friends.push(cu.id);
+      deduplicateUsers();
+      saveState();
+      if (typeof saveMemberRegistry === 'function') saveMemberRegistry();
+      if (!already && typeof pushSystemNotification === 'function') {
+        pushSystemNotification({ type: 'friend', toUserId: cu.id, fromId: target.id, fromName: target.displayName || target.username, fromAvatar: target.avatar || '', title: `เพิ่ม ${target.displayName || target.username} เป็นเพื่อนแล้ว 🎉`, body: 'สแกน QR Code สำเร็จ', playSound: true });
+        pushSystemNotification({ type: 'friend', toUserId: target.id, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} สแกน QR และเป็นเพื่อนกับคุณแล้ว`, body: `@${cu.username}`, playSound: false });
+      }
+      if (typeof updateNotifBadge === 'function') updateNotifBadge();
+      if (typeof renderPeopleYouMayKnow === 'function') renderPeopleYouMayKnow();
+      if (typeof renderAllMembersModal === 'function') renderAllMembersModal();
+      if (typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
+      showToast(already ? `@${target.username} เป็นเพื่อนกันอยู่แล้วค่ะ` : `เป็นเพื่อนกับ ${target.displayName || target.username} แล้วค่ะ! 🎉`, 'success');
       stopQrScanner();
       document.getElementById('qrFriendModal')?.classList.add('hidden');
       document.getElementById('allMembersModal')?.classList.add('hidden');
       if (typeof openMemberProfile === 'function') openMemberProfile(target.id);
       return true;
+    }
+
+    function processPendingAddFriend() {
+      try {
+        const raw = localStorage.getItem('yuko_pending_addfriend_v1');
+        if (!raw) return;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (!cu) return;
+        localStorage.removeItem('yuko_pending_addfriend_v1');
+        const p = JSON.parse(raw);
+        if (!p || !p.raw || (Date.now() - (p.ts || 0)) > 24 * 3600 * 1000) return;
+        document.getElementById('authModal')?.classList.add('hidden');
+        processIncomingFriendLinkOrHandle(p.raw);
+      } catch (e) {}
+    }
+
+    function loadJsQrLib() {
+      return new Promise(resolve => {
+        if (window.jsQR) return resolve(true);
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+        sc.onload = () => resolve(Boolean(window.jsQR));
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
     }
 
     async function startQrScanner() {
@@ -12736,20 +12834,39 @@ ${viewUrl}`,
       try {
         _qrScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         v.srcObject = _qrScanStream;
-        if ('BarcodeDetector' in window) {
-          const det = new BarcodeDetector({ formats: ['qr_code'] });
-          _qrScanTimer = setInterval(async () => {
-            try {
-              const codes = await det.detect(v);
-              if (codes && codes.length && codes[0].rawValue) {
-                processIncomingFriendLinkOrHandle(codes[0].rawValue);
-              }
-            } catch (e) {}
-          }, 500);
-          if (hint) hint.textContent = 'กำลังสแกน QR Code...';
-        } else {
-          if (hint) hint.textContent = 'ใช้กล้องหลัก iPhone สแกนได้เลย หรือวางลิงก์ด้านล่างค่ะ';
+        try { await v.play(); } catch (e) {}
+        let det = null;
+        if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+        if (!det) {
+          if (hint) hint.textContent = 'กำลังโหลดตัวสแกน...';
+          const ok = await loadJsQrLib();
+          if (!ok) { if (hint) hint.textContent = 'โหลดตัวสแกนไม่สำเร็จ — ใช้กล้องมือถือสแกนหรือวางลิงก์ด้านล่างค่ะ'; return; }
         }
+        const cv = document.createElement('canvas');
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        let busy = false;
+        if (hint) hint.textContent = 'กำลังสแกน QR Code...';
+        _qrScanTimer = setInterval(async () => {
+          if (busy || !v.videoWidth) return;
+          busy = true;
+          try {
+            let raw = '';
+            if (det) {
+              const codes = await det.detect(v);
+              raw = (codes && codes[0] && codes[0].rawValue) || '';
+            } else if (window.jsQR) {
+              const w = Math.min(v.videoWidth, 640);
+              const h = Math.round(v.videoHeight * w / v.videoWidth);
+              cv.width = w; cv.height = h;
+              ctx.drawImage(v, 0, 0, w, h);
+              const img = ctx.getImageData(0, 0, w, h);
+              const r = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+              raw = r ? r.data : '';
+            }
+            if (raw) processIncomingFriendLinkOrHandle(raw);
+          } catch (e) {}
+          busy = false;
+        }, 400);
       } catch (err) {
         if (hint) hint.textContent = 'กรุณาอนุญาตกล้อง หรือวางลิงก์เพื่อนด้านล่างค่ะ';
       }
@@ -13221,6 +13338,46 @@ ${viewUrl}`,
         }, 380);
       }, { passive: true });
     })();
+
+    document.getElementById('mpAvatarImg')?.addEventListener('click', () => {
+      if (!activeMemberProfileId || typeof getActiveStoriesList !== 'function') return;
+      const st = getActiveStoriesList().find(x => x.authorId === activeMemberProfileId);
+      if (!st) return;
+      document.getElementById('memberProfileModal')?.classList.add('hidden');
+      openStoryViewer(st.id);
+    });
+
+    function compactStateForStorage() {
+      const posts = Array.isArray(state.feedPosts) ? state.feedPosts : [];
+      if (posts.length > 150) state.feedPosts = posts.slice(0, 150);
+      (state.feedPosts || []).forEach((p, i) => {
+        if (!p) return;
+        if (i >= 15 && p.media) { p.media = null; p.mediaPruned = true; }
+        if (i >= 8 && Array.isArray(p.comments)) p.comments.forEach(c => { if (c && c.image) delete c.image; });
+      });
+      if (Array.isArray(state.albums)) state.albums = state.albums.slice(0, 6);
+      if (state.directChats && typeof state.directChats === 'object') {
+        Object.keys(state.directChats).forEach(k => {
+          const arr = state.directChats[k];
+          if (Array.isArray(arr)) {
+            if (arr.length > 80) state.directChats[k] = arr.slice(-80);
+            state.directChats[k].forEach((m, i, a) => { if (m && m.image && i < a.length - 15) delete m.image; });
+          }
+        });
+      }
+      if (Array.isArray(state.chat) && state.chat.length > 80) state.chat = state.chat.slice(-80);
+    }
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        updateNotifBadge();
+        const nt = document.getElementById('tab-notifications');
+        if (nt && !nt.classList.contains('hidden')) renderNotificationsTab();
+        checkPendingFriendRequestAlerts();
+      } catch (e) {}
+    }, 8000);
+    setTimeout(() => { try { processPendingAddFriend(); checkPendingFriendRequestAlerts(); } catch (e) {} }, 1400);
 
     ensureLucideIcons();
     window.addEventListener('DOMContentLoaded', () => { ensureLucideIcons(8); if (typeof renderAvatars === 'function') renderAvatars(); });
