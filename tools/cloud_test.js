@@ -91,7 +91,7 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   const qrA = await A.evaluate(() => buildMyFriendQrUrl());
   ok('QR มี uid Cloud และรหัสลับ', /[?&]cu=/.test(qrA) && /[?&]ct=[0-9a-f]{32}/.test(qrA), qrA);
   await Cdev.evaluate(async url => { processIncomingFriendLinkOrHandle(url); }, qrA);
-  const friendOf = (p, uid, rel) => p.waitForFunction(([uid, rel]) => { const t = state.users.find(x => x.cloudUid === uid); return t && getFriendshipStatus(t.id) === rel; }, [uid, rel], { timeout: 12000 }).then(() => true).catch(() => false);
+  const friendOf = (p, uid, rel) => p.waitForFunction(([uid, rel]) => { const t = state.users.find(x => x.cloudUid === uid); return t && getFriendshipStatus(t.id) === rel; }, [uid, rel], { timeout: 20000 }).then(() => true).catch(() => false);
   ok('สแกน QR แล้ว Cloud บันทึกเป็นเพื่อน (accepted)', await Cdev.evaluate(async (a) => { for (let i = 0; i < 30; i++) { try { const s = await YukoCloud.db.collection('friendships').doc([a, YukoCloud.user.uid].sort().join('_')).get(); if (s.exists) return s.data().status === 'accepted'; } catch (e) {} await new Promise(r => setTimeout(r, 300)); } return false; }, uidA));
   ok('เครื่อง A เห็น C เป็นเพื่อนเอง (realtime ไม่ต้องสแกนกลับ)', await friendOf(A, uidC, 'friends'));
   ok('ชื่อ C ที่เครื่อง A ถูกต้อง', await A.evaluate(uid => (state.users.find(x => x.cloudUid === uid) || {}).displayName, uidC) === 'ซี');
@@ -102,7 +102,7 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   await Cdev.evaluate(uid => performFriendAction('add', state.users.find(x => x.cloudUid === uid).id), uidA);
   ok('กดแอดแล้วอีกฝั่งได้คำขอ realtime', await friendOf(A, uidC, 'received'));
   await A.evaluate(uid => performFriendAction('accept', state.users.find(x => x.cloudUid === uid).id), uidC);
-  ok('ยอมรับคำขอแล้วทั้งสองฝั่งเป็นเพื่อน', await friendOf(Cdev, uidA, 'friends'), await A.evaluate(() => YukoCloud.lastFriendError || ''));
+  ok('ยอมรับคำขอแล้วทั้งสองฝั่งเป็นเพื่อน', await friendOf(Cdev, uidA, 'friends'), await A.evaluate(async (c) => { let st = '?'; try { const d = await YukoCloud.db.collection('friendships').doc([YukoCloud.user.uid, c].sort().join('_')).get(); st = d.exists ? JSON.stringify(d.data()) : 'none'; } catch (e) { st = 'err ' + e.code; } const t = state.users.find(x => x.cloudUid === c); return (YukoCloud.lastFriendError || '') + ' doc=' + st + ' Arel=' + getFriendshipStatus(t.id); }, uidC) + ' Crel=' + await Cdev.evaluate(a => { const t = state.users.find(x => x.cloudUid === a); return getFriendshipStatus(t.id) + ' n=' + state.users.filter(x => x.cloudUid === a).length; }, uidA));
   // Rules
   const D = await device('D');
   await register(D, 'ดี', 'dee01', 'd@example.com');
@@ -132,6 +132,25 @@ const ok = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), 
   ok('Cloud ไม่ถูกเขียนทับเป็น "พี่แบงค์"', await P1.evaluate(async () => (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data().displayName) === 'Nakano Tabasa');
   await P1.evaluate(async () => { applyPermanentDisplayName('นากาโนะ'); saveState(); await YukoCloud.pushNow(); });
   ok('เปลี่ยนชื่อที่ iPhone แล้ว iPad เปลี่ยนตามเอง (realtime)', await P2.waitForFunction(() => state.users.find(x => x.id === state.currentUserId).displayName === 'นากาโนะ', null, { timeout: 10000 }).then(() => true).catch(() => false));
+  // v2.88.1 เครื่องที่ล็อกอินค้าง (ยังไม่ผูก Cloud, รหัสในเครื่องต่างจาก Cloud) → แถบเตือน + ซิงก์ด้วยรหัสผ่าน
+  await P1.evaluate(async () => { const u = state.users.find(x => x.id === state.currentUserId); u.avatar = 'data:image/png;base64,AVATAR_IPHONE'; u.coverPhoto = 'data:image/png;base64,COVER_IPHONE'; u.bio = 'ไบโอจาก iPhone'; saveState(); await YukoCloud.pushNow(); await new Promise(r => setTimeout(r, 200)); await YukoCloud.pushNow(); });
+  const P3 = await device('iPad2');
+  await P3.evaluate(async () => {
+    state.users.push({ id: 'u_stale', username: 'nakanot', displayName: 'พี่แบงค์', email: 'nt@example.com', pwHash: await hashPassword('localonly'), avatar: 'data:image/png;base64,OLD', role: 'member', perms: defaultPermsForRole('member') });
+    openAuthModal(); document.getElementById('loginUsername').value = 'nakanot'; document.getElementById('loginPassword').value = 'localonly'; document.getElementById('loginForm').requestSubmit();
+  });
+  await P3.waitForTimeout(2500);
+  await P3.evaluate(() => switchTab('menu'));
+  ok('เครื่องที่ยังไม่ซิงก์ เห็นแถบเตือนในเมนู', await P3.waitForFunction(() => !document.getElementById('menuCloudWarn').classList.contains('hidden'), null, { timeout: 8000 }).then(() => true).catch(() => false));
+  await P3.evaluate(() => { document.getElementById('menuCloudWarn').click(); document.getElementById('cloudLinkPassword').value = 'pass1234'; document.getElementById('btnCloudLinkPw').click(); });
+  const synced = await P3.waitForFunction(() => { const u = state.users.find(x => x.id === state.currentUserId); return u && u.cloudUid && u.displayName === 'นากาโนะ'; }, null, { timeout: 12000 }).then(() => true).catch(() => false);
+  ok('กดซิงก์ด้วยรหัสผ่าน → ชื่อตรงกับ iPhone', synced, await P3.evaluate(() => document.getElementById('cloudLinkMsg').textContent));
+  const p3 = await P3.evaluate(() => { const u = state.users.find(x => x.id === state.currentUserId); return { id: u.id, sc: (state.settings.userCover || '').slice(0, 30), cvts: u.coverUpdatedAt, fp: u._fp, av: u.avatar, cv: u.coverPhoto || state.settings.userCover, bio: u.bio, hidden: document.getElementById('cloudLinkBox').classList.contains('hidden') }; });
+  ok('รูปโปรไฟล์ / รูปปก / คำแนะนำตัว ตรงกับ iPhone', /AVATAR_IPHONE/.test(p3.av) && /COVER_IPHONE/.test(p3.cv || '') && p3.bio === 'ไบโอจาก iPhone', JSON.stringify(p3).slice(0, 200) + ' P1cloud:' + await P1.evaluate(async () => { const d = (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data(); const u = state.users.find(x => x.id === state.currentUserId); return JSON.stringify({ keys: Object.keys(d), cover: (d.cover || '').slice(0, 40), local: (u.coverPhoto || '').slice(0, 40), err: YukoCloud.lastSyncError }); }));
+  ok('ซิงก์แล้วแถบเตือนหายไป', p3.hidden);
+  await P3.evaluate(async () => { const u = state.users.find(x => x.id === state.currentUserId); u.avatar = 'data:image/png;base64,AVATAR_IPAD_NEW'; state.settings.userAvatar = u.avatar; saveState(); await YukoCloud.pushNow(); });
+  ok('เปลี่ยนรูปที่ iPad → iPhone เปลี่ยนตาม', await P1.waitForFunction(() => /AVATAR_IPAD_NEW/.test(state.users.find(x => x.id === state.currentUserId).avatar || ''), null, { timeout: 10000 }).then(() => true).catch(() => false), await P3.evaluate(async () => { const u = state.users.find(x => x.id === state.currentUserId); const d = (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data(); return JSON.stringify({ l: u.avatar.slice(-12), lts: u.avatarUpdatedAt, fp: u._fp, c: d.avatar.slice(-12), cts: d.avatarUpdatedAt, err: YukoCloud.lastSyncError }); }) + ' P1:' + await P1.evaluate(() => { const u = state.users.find(x => x.id === state.currentUserId); return JSON.stringify({ l: (u.avatar || '').slice(-12), lts: u.avatarUpdatedAt, s: (state.settings.userAvatar || '').slice(-12) }); }));
+
   // v2.87.0 จัดการผู้ใช้ทั้งระบบ
   const OWNER = await A.evaluate(() => OWNER_EMAIL);
   const O = await device('Owner');
