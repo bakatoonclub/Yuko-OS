@@ -267,7 +267,12 @@
       border-color: rgba(255, 255, 255, 0.08);
     }
   </style>
-<style>/* v2.90.1 พักผู้ช่วย AI — เปิดคืน: document.body.classList.add("ai-on") */ body:not(.ai-on) .ai-feature{display:none!important} body:not(.is-staff) .admin-only{display:none!important}</style>
+<style>/* v2.90.1 พักผู้ช่วย AI — เปิดคืน: document.body.classList.add("ai-on") */ body:not(.ai-on) .ai-feature{display:none!important}
+/* v2.95.0 หน้าต่างขยายตามหน้าจอ */
+.fixed.inset-0 > div[class*="max-w-"]:not(.overflow-hidden){max-height:94dvh;overflow-y:auto}
+@media (min-width:768px){.fixed.inset-0 > div.max-w-sm{max-width:30rem}.fixed.inset-0 > div.max-w-md{max-width:38rem}}
+@media (orientation:landscape) and (min-width:900px){.fixed.inset-0 > div.max-w-sm{max-width:38rem}.fixed.inset-0 > div.max-w-md{max-width:48rem}}
+#privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}</style>
 </head>
 <body>
   <!-- Auto Update Notification Banner -->
@@ -2632,13 +2637,13 @@
 
     <!-- Modal: Private 1-on-1 Chat + Voice/Video Call (Embedded WebRTC) -->
   <div id="privateChatModal" class="hidden fixed inset-0 z-[74] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="glass-accent rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col border border-sky-400/40 shadow-2xl overflow-hidden animate-in">
+    <div class="glass-accent rounded-3xl w-full max-w-md max-h-[94dvh] flex flex-col border border-sky-400/40 shadow-2xl overflow-hidden animate-in">
       <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <img id="dmPeerAvatar" src="" alt="peer" class="w-8 h-8 rounded-full object-cover border border-sky-400/40 shrink-0" />
           <div class="min-w-0">
             <div id="dmPeerName" class="text-sm font-bold text-white truncate">แชทส่วนตัว</div>
-            <div class="text-[10px] text-emerald-300">เชื่อมต่อ &amp; ซิงก์เข้า Google Drive</div>
+            <div class="text-[10px] text-emerald-300">● ออนไลน์</div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -2655,7 +2660,7 @@
       </div>
 
       <!-- Messages -->
-      <div id="dmMessagesList" class="flex-1 min-h-[200px] max-h-80 overflow-y-auto px-3 py-3 space-y-2 text-xs"></div>
+      <div id="dmMessagesList" class="flex-1 min-h-[200px] overflow-y-auto px-3 py-3 space-y-2 text-xs"></div>
 
       <!-- DM Sticker Bar -->
       <div id="dmStickerBar" class="hidden px-3 py-2 border-t border-slate-800 bg-slate-950/90 flex flex-wrap gap-1.5 shrink-0"></div>
@@ -2897,11 +2902,11 @@
   </div>
 
   <!-- Modal: Member Profile Preview (with Follow, Add Friend, Chat & Private View Counter) -->
-  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 pt-[max(env(safe-area-inset-top),16px)] pb-[max(env(safe-area-inset-bottom),16px)]">
-    <div class="glass-accent rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border border-sky-400/35 shadow-2xl overflow-hidden animate-in">
-      <div class="h-24 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[95] bg-slate-950 flex items-stretch justify-center">
+    <div class="bg-[#18191a] w-full h-full max-w-3xl flex flex-col overflow-hidden animate-in" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="h-40 sm:h-56 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
-        <button type="button" id="btnCloseMemberProfile" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
+        <button type="button" id="btnCloseMemberProfile" style="top:max(env(safe-area-inset-top),12px)" class="absolute right-3 w-10 h-10 rounded-full bg-slate-950/75 text-white text-sm font-bold hover:bg-rose-500 transition">✕</button>
       </div>
       <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
         <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
@@ -3250,9 +3255,12 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.94.0';
+    const APP_VERSION = '2.95.1';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.95.1', date: '2026-12-20', items: ['เปิดโปรไฟล์คนอื่นแบบเต็มจอเหมือนโปรไฟล์ตัวเอง', 'เลิกเตือน "หน่วยความจำเบราว์เซอร์เต็ม": รูปของโพสต์/Story ที่มาจาก Cloud ไม่ถูกเก็บลงเครื่องแล้ว (ดึงจาก Cloud ใหม่ทุกครั้ง) และคนที่ล็อกอิน Cloud จะไม่เห็นข้อความเตือนนี้'] },
+      { v: '2.95.0', date: '2026-12-20', items: ['หน้าต่างแชตและหน้าต่างอื่นๆ ขยายใช้พื้นที่หน้าจอตามอุปกรณ์ (มือถือ/iPad แนวตั้ง-แนวนอน) ไม่เหลือช่องว่างโล่ง และกดพื้นที่ว่างรอบหน้าต่างเพื่อปิดได้', 'เอาข้อความ Google Drive ออกจากหัวแชต'] },
+      { v: '2.94.1', date: '2026-12-20', items: ['แก้วิดีโอคอลรับสายแล้วอีกฝั่งไม่เห็นภาพ (iPhone/Safari): ผูกภาพ+เสียงใหม่ทุกครั้งที่แทร็กมาถึง ซ่อนรูปโปรไฟล์ใหญ่เมื่อภาพขึ้น และแจ้งเตือนถ้า 8 วินาทีแล้วยังไม่มีภาพ'] },
       { v: '2.94.0', date: '2026-12-20', items: ['Story ใหม่: กด Story ของฉันแล้วเลือกรูป/วิดีโอได้ทันทีในหน้าเต็มจอ วิดีโอตัดช่วงที่ต้องการได้ (สูงสุด 60 วินาที) เพิ่มข้อความและสติกเกอร์ ลากจัดตำแหน่ง ย่อ/ขยายได้', 'Story (รูป/ข้อความ) ขึ้น Cloud แล้ว เพื่อนเห็นข้ามเครื่อง — วิดีโอ Story ยังเห็นเฉพาะในเครื่องผู้โพสต์จนกว่าจะเปิดที่เก็บไฟล์ (Storage)', 'ต้อง Publish กฎ Firestore อีกครั้ง (เพิ่มส่วน stories)'] },
       { v: '2.93.1', date: '2026-12-20', items: ['ซ่อนเมนูภายในจากผู้ใช้ทั่วไป: ปุ่มเชื่อมต่อ Google Drive, ระดับความรู้จัก, สมองความจำ, งาน & กิจวัตร, ผู้ใช้ & สิทธิ์, โครงสร้าง & ทดสอบสมอง, ป้ายโหมดสมอง — เห็นเฉพาะเจ้าของ/แอดมิน/ผู้ดูแล'] },
       { v: '2.93.0', date: '2026-12-20', items: ['โทรเสียงและวิดีโอคอลหาเพื่อนได้จริงในแอป (ต่อกันตรงผ่าน WebRTC): สายเรียกเข้าขึ้นหน้าจอเต็มพร้อมเสียงเรียกและสั่น มีปุ่มรับ/วางสาย ปิดไมค์ ปิดกล้อง และตัวจับเวลา ไม่ต้องพึ่งเว็บภายนอก', 'สายที่ไม่ได้รับขึ้นในแจ้งเตือน', 'ต้อง Publish กฎ Firestore อีกครั้ง (เพิ่มส่วน calls)'] },
@@ -4067,6 +4075,11 @@
       } catch (e) {}
     }
 
+    // v2.95.1 โพสต์/Story ที่ดึงมาจาก Cloud ไม่เก็บรูปลง localStorage (ดึงใหม่จาก Cloud ได้เสมอ) กันพื้นที่เต็ม
+    function __slimState() {
+      const strip = (p) => (p && p.cloud && p.media) ? Object.assign({}, p, { media: Object.assign({}, p.media, { src: undefined, items: undefined }) }) : p;
+      return Object.assign({}, state, { feedPosts: (state.feedPosts || []).map(strip), stories: (state.stories || []).map(strip) });
+    }
     function saveState() {
       syncCurrentUserRecordFromSettings();
       saveMemberRegistry();
@@ -4074,11 +4087,11 @@
       lastAutoSyncTime = Date.now();
       state.lastUpdatedAt = lastAutoSyncTime;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(__slimState()));
       } catch (e) {
         let __ok = false;
         try { if (typeof compactStateForStorage === 'function') { compactStateForStorage(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); __ok = true; } } catch (e2) {}
-        if (typeof showToast === 'function') showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
+        if (typeof showToast === 'function' && !(window.YukoCloud && window.YukoCloud.user)) showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
       }
       updateStats();
       const syncLbl = document.getElementById('accSecLastSync');
@@ -12108,6 +12121,20 @@ ${viewUrl}`,
       btn.addEventListener('click', () => setTimeout(renderFriendsChatTab, 30));
     });
 
+    // v2.95.0 แตะพื้นที่ว่างรอบหน้าต่างเพื่อปิด (ยกเว้นหน้าต่างที่ห้ามปิดกลางคัน)
+    (function initBackdropClose() {
+      const SKIP = /live|force|imgCrop|storyEditor|call|photoLightbox|storyViewer|loading|splash/i;
+      let downOn = null;
+      document.addEventListener('pointerdown', (e) => { downOn = e.target; }, true);
+      document.addEventListener('click', (e) => {
+        const el = e.target;
+        if (!el || !el.id || el !== downOn || !el.classList || !el.classList.contains('fixed') || !el.classList.contains('inset-0') || el.classList.contains('hidden')) return;
+        if (SKIP.test(el.id) || !/modal|sheet|drawer/i.test(el.id)) return;
+        const closeBtn = el.querySelector('[id^="btnClose"],[id^="btnCancel"]');
+        if (closeBtn) closeBtn.click(); else el.classList.add('hidden');
+      });
+    })();
+
     // ===== v2.94.0 Story ใหม่ =====
     function yIdb() { return new Promise((res, rej) => { const r = indexedDB.open('yuko_media_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
     async function yIdbPut(k, b) { const db = await yIdb(); return new Promise((res, rej) => { const t = db.transaction('blobs', 'readwrite'); t.objectStore('blobs').put(b, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
@@ -14303,6 +14330,7 @@ ${viewUrl}`,
         CALL.unsubs.forEach(f => { try { f(); } catch (e) {} }); CALL.unsubs = [];
         if (CALL.stream) { CALL.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }
         if (CALL.pc) { try { CALL.pc.close(); } catch (e) {} }
+        clearTimeout(CALL.vtmr); CALL.remote = null; { const av = $c('callPeerAvatar'); if (av) av.classList.remove('hidden'); }
         CALL.pc = null; CALL.stream = null; CALL.id = ''; CALL.role = ''; CALL.iceQ = []; CALL.rIce = []; CALL.docReady = false;
         ['callRemoteVideo', 'callLocalVideo'].forEach(id => { const v = $c(id); if (v) { v.srcObject = null; } });
         $c('callLocalVideo') && $c('callLocalVideo').classList.add('hidden');
@@ -14315,7 +14343,15 @@ ${viewUrl}`,
       function callMakePc(ref, uid) {
         const pc = new RTCPeerConnection(ICE_CFG); CALL.pc = pc;
         CALL.stream.getTracks().forEach(t => pc.addTrack(t, CALL.stream));
-        pc.ontrack = (e) => { const v = $c('callRemoteVideo'); if (v && e.streams[0]) { v.srcObject = e.streams[0]; v.play && v.play().catch(() => {}); } };
+        pc.ontrack = (e) => { // v2.94.1 สร้างสตรีมเอง + ผูกใหม่ทุกครั้งที่แทร็กมา (Safari ไม่หยิบวิดีโอที่มาทีหลังเสียง)
+          const v = $c('callRemoteVideo'); if (!v) return;
+          if (!CALL.remote) CALL.remote = new MediaStream();
+          if (!CALL.remote.getTracks().includes(e.track)) CALL.remote.addTrack(e.track);
+          v.playsInline = true; v.setAttribute('webkit-playsinline', ''); v.srcObject = null; v.srcObject = CALL.remote;
+          v.onresize = v.onloadedmetadata = () => { if (v.videoWidth > 0) { const av = $c('callPeerAvatar'); if (av) av.classList.add('hidden'); clearTimeout(CALL.vtmr); } };
+          v.play && v.play().catch(() => {});
+          if (e.track.kind === 'video') { clearTimeout(CALL.vtmr); CALL.vtmr = setTimeout(() => { if (CALL.id && v.videoWidth === 0) showToast('ยังไม่ได้รับภาพจากอีกฝั่ง — ลองวางสายแล้วโทรใหม่ หรือโทรเสียงแทนค่ะ', 'warn'); }, 8000); }
+        };
         pc.onicecandidate = (e) => { if (!e.candidate) return; const c = JSON.stringify(e.candidate); if (!CALL.docReady) CALL.iceQ.push(c); else ref.collection('ice').add({ from: uid, c, ts: Date.now() }).catch(() => {}); };
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'connected') { ringStop(); clearTimeout(CALL.tmr); CALL.t0 = Date.now(); callShow('active'); clearInterval(CALL.tick); CALL.tick = setInterval(() => { const sec = Math.floor((Date.now() - CALL.t0) / 1000); callStatus(String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')); }, 500); }
@@ -14447,7 +14483,8 @@ ${viewUrl}`,
         if (!u) { try { u = await localUserForUid(m.authorUid, false); } catch (e) { return false; } }
         if (!u) return false;
         if (!Array.isArray(state.stories)) state.stories = [];
-        if (state.stories.some(x => x.id === d.id)) return false;
+        const ex = state.stories.find(x => x.id === d.id);
+        if (ex) { if (m.msrc && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: m.msrc }; return true; } return false; }
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
         state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: m.msrc ? { type: 'image', src: m.msrc } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
@@ -14511,9 +14548,10 @@ ${viewUrl}`,
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
         }
-        const before = [p.text, p.privacy, p.location].join('|');
+        const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
+        if (media && !(p.media && p.media.src)) p.media = media;
         p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username;
-        return before !== [p.text, p.privacy, p.location].join('|');
+        return before !== [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
       }
       let postQ = Promise.resolve();
       function onPostSnap(snap) {
