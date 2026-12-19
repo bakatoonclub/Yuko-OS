@@ -2210,6 +2210,10 @@
           <label class="text-xs text-slate-400 block mb-1">สิ่งที่ชอบ (คั่นด้วยจุลภาค)</label>
           <textarea id="pmLikes" rows="3" placeholder="เช่น กาแฟ, ดูหนัง, เล่นเกม, ท่องเที่ยว" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400"></textarea>
         </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">สาย / ด้อมของฉัน (เลือกได้หลายอัน — ฟีดจะแสดงตรงสายมากขึ้น)</label>
+          <div id="pmSaiBox" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-white text-sm font-bold transition">บันทึก &amp; ให้ยูโกะเรียนรู้เลย</button>
       </form>
     </div>
@@ -3282,9 +3286,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.98.0';
+    const APP_VERSION = '2.99.0';
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.99.0', date: '2026-12-20', items: ['เลือก "สาย/ด้อม" ของตัวเองได้ (ในแก้ข้อมูลโปรไฟล์) เช่น ไก่ชน อนิเมะ/คอสเพลย์ นักดนตรี/นักร้อง สายแต่งรถ/มอไซค์ ออกทริป ฯลฯ', 'ฟีดฉลาดขึ้น: เพื่อนยังขึ้นก่อนเสมอ แต่โพสต์คนอื่นเรียงตามสายที่ตรงกัน และเรียนรู้จากสิ่งที่คุณรีแอค/คอมเมนต์/เข้าไปดู'] },
       { v: '2.98.0', date: '2026-12-20', items: ['Story ดูทีละคน: แตะซ้าย/ขวาเลื่อนไป Story ก่อนหน้า/ถัดไปของคนเดิมจนหมด แล้วจึงขึ้นคนใหม่พร้อมแอนิเมชันเลื่อนให้รู้ว่าเปลี่ยนคน • ปัดซ้าย/ขวาเพื่อข้ามไปคนถัดไป/ก่อนหน้าทันที • แถบ Story แสดงหนึ่งวงกลมต่อหนึ่งคน', 'โปรไฟล์คนอื่น: รีแอค คอมเมนต์ และแชร์โพสต์ได้ในหน้าโปรไฟล์'] },
       { v: '2.97.0', date: '2026-12-20', items: ['พิมพ์ @ ตามด้วยตัวอักษรตัวแรกของชื่อ จะมีรายชื่อเด้งขึ้นให้เลือกแท็กทันที (แคปชันโพสต์ คอมเมนต์ Story อัลบั้ม แชต) คนที่ถูกแท็กในโพสต์ได้รับแจ้งเตือน และ @ชื่อ ในโพสต์/คอมเมนต์กดเปิดโปรไฟล์ได้'] },
       { v: '2.96.2', date: '2026-12-20', items: ['กดรูปโปรไฟล์หรือชื่อของใครก็ได้ในทุกจุด (ฟีด คอมเมนต์ แจ้งเตือน รายชื่อผู้ชม Story หัวแชต หัว Story สมาชิกทั้งหมด การ์ดแนะนำเพื่อน) เพื่อเปิดโปรไฟล์คนนั้นเต็มจอได้ทันที'] },
@@ -5582,6 +5587,7 @@ ${memLines}
       return { ok: true, clean, msg: `✅ สามารถใช้ "@${clean}" ได้ค่ะ` };
     }
     function openProfileModal() {
+      try { renderSaiPicker(); } catch (e) {}
       const curU = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
       document.getElementById('pmName').value = state.settings.userName || (curU && curU.displayName) || '';
       document.getElementById('pmAge').value = state.settings.userAge || '';
@@ -11649,7 +11655,7 @@ ${viewUrl}`,
       if (!state.privacy.allowFeedLearning) return;
       if (!targetId || targetId === 'guest' || targetId === state.currentUserId) return;
       const cur = state.feedAffinities[targetId] || { views: 0, reacts: 0, score: 0, lastTs: 0 };
-      if (kind === 'view') { cur.views += 1; cur.score += 18; }
+      if (kind === 'view') { cur.views += 1; cur.score += 18; try { (state.feedPosts || []).filter(p => p.authorId === targetId).slice(0, 5).forEach(p => learnSai(p, 3)); } catch (e) {} }
       else if (kind === 'react') { cur.reacts += 1; cur.score += 12; }
       else if (kind === 'follow') { cur.score += 40; }
       cur.lastTs = Date.now();
@@ -11657,6 +11663,48 @@ ${viewUrl}`,
       saveState();
     }
 
+    // v2.99.0 สาย/ด้อม
+    const SAI_LIST = [
+      { id: 'cock', n: '🐓 ไก่ชน/ไก่สวยงาม', kw: ['ไก่ชน', 'ไก่แจ้', 'ไก่สวย', 'ไก่ตัวผู้', 'สนามไก่', 'ไก่'] },
+      { id: 'anime', n: '🎌 อนิเมะ/มังงะ', kw: ['อนิเมะ', 'anime', 'มังงะ', 'manga', 'โอตาคุ', 'otaku', 'วิบู'] },
+      { id: 'cosplay', n: '🎭 คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอสเพล', 'cos '] },
+      { id: 'music', n: '🎸 นักดนตรี/นักร้อง', kw: ['ดนตรี', 'เพลง', 'ร้องเพลง', 'กีตาร์', 'guitar', 'กลอง', 'คอนเสิร์ต', 'band', 'วงดนตรี', 'cover', 'คัฟเวอร์', 'นักร้อง'] },
+      { id: 'car', n: '🚗 สายแต่งรถยนต์', kw: ['แต่งรถ', 'รถแต่ง', 'ซิ่ง', 'รถยนต์', 'ล้อแม็ก', 'เทอร์โบ', 'turbo', 'jdm', 'ช่วงล่าง'] },
+      { id: 'bike', n: '🏍️ มอเตอร์ไซค์/บิ๊กไบค์', kw: ['มอไซค์', 'มอเตอร์ไซค์', 'บิ๊กไบค์', 'bigbike', 'ไบค์', 'ซิ่งมอ', 'แต่งมอ', 'wave', 'cb650'] },
+      { id: 'trip', n: '🏕️ สายออกทริป/เที่ยว', kw: ['ทริป', 'trip', 'เที่ยว', 'แคมป์', 'camp', 'เดินป่า', 'ภูเขา', 'ทะเล', 'ท่องเที่ยว', 'ขับรถเที่ยว'] },
+      { id: 'game', n: '🎮 เกม/อีสปอร์ต', kw: ['เกม', 'game', 'gaming', 'rov', 'valorant', 'minecraft', 'อีสปอร์ต', 'สตรีม'] },
+      { id: 'food', n: '🍜 กิน/คาเฟ่/ทำอาหาร', kw: ['อาหาร', 'กินข้าว', 'คาเฟ่', 'ร้านอร่อย', 'ทำอาหาร', 'กาแฟ', 'ขนม', 'บุฟเฟ่ต์'] },
+      { id: 'pet', n: '🐶 สัตว์เลี้ยง', kw: ['หมา', 'แมว', 'สัตว์เลี้ยง', 'น้องหมา', 'น้องแมว', 'pet'] },
+      { id: 'fish', n: '🎣 ตกปลา/เลี้ยงปลา', kw: ['ตกปลา', 'ปลากัด', 'ปลาสวยงาม', 'ตู้ปลา', 'บ่อปลา'] },
+      { id: 'fit', n: '💪 ฟิตเนส/กีฬา', kw: ['ฟิตเนส', 'ออกกำลัง', 'วิ่ง', 'ยิม', 'gym', 'ฟุตบอล', 'มวย', 'กีฬา', 'ปั่นจักรยาน'] },
+      { id: 'art', n: '🎨 ศิลปะ/วาดรูป/ถ่ายภาพ', kw: ['วาดรูป', 'ศิลปะ', 'ถ่ายภาพ', 'กล้อง', 'drawing', 'illustration', 'งานศิลป์'] },
+      { id: 'tech', n: '💻 ไอที/โค้ด/แกดเจ็ต', kw: ['โค้ด', 'code', 'โปรแกรม', 'ไอที', 'แกดเจ็ต', 'คอมพิวเตอร์', 'ai ', 'เอไอ'] },
+      { id: 'plant', n: '🌳 ต้นไม้/เกษตร/สวน', kw: ['ต้นไม้', 'ปลูก', 'สวน', 'เกษตร', 'ไม้ด่าง', 'แคคตัส'] },
+      { id: 'kpop', n: '⭐ ไอดอล/K-pop/T-pop', kw: ['kpop', 'k-pop', 'ไอดอล', 'idol', 'bts', 'blackpink', 'ติ่ง', 'ศิลปิน'] },
+      { id: 'invest', n: '📈 ลงทุน/ธุรกิจ/ขายของ', kw: ['ลงทุน', 'หุ้น', 'คริปโต', 'ธุรกิจ', 'ขายของ', 'ร้านค้า', 'หารายได้'] },
+      { id: 'movie', n: '🎬 หนัง/ซีรีส์', kw: ['หนัง', 'ซีรีส์', 'ซีรีย์', 'netflix', 'ภาพยนตร์'] }
+    ];
+    function mySai() { return Array.isArray(state.settings.userSai) ? state.settings.userSai : []; }
+    function postSai(p) { // สายของโพสต์ = ที่ระบุ หรือเดาจากข้อความ/แท็ก
+      if (Array.isArray(p.sai) && p.sai.length) return p.sai;
+      if (p._saiC !== undefined && p._saiT === (p.text || '') + '|' + (p.tag || '')) return p._saiC;
+      const t = ((p.text || '') + ' ' + (p.tag || '') + ' ' + (p.location || '')).toLowerCase();
+      const out = SAI_LIST.filter(x => x.kw.some(k => t.includes(k.toLowerCase()))).map(x => x.id);
+      try { Object.defineProperty(p, '_saiC', { value: out, writable: true, enumerable: false, configurable: true }); Object.defineProperty(p, '_saiT', { value: (p.text || '') + '|' + (p.tag || ''), writable: true, enumerable: false, configurable: true }); } catch (e) {}
+      return out;
+    }
+    function learnSai(p, w) { // เรียนรู้ความสนใจจากพฤติกรรม
+      try { ensurePrivacyState(); if (!state.privacy.allowFeedLearning || !p) return; const ids = postSai(p); if (!ids.length) return; state.feedAffinities = state.feedAffinities || {}; const sa = state.feedAffinities.__sai = state.feedAffinities.__sai || {}; ids.forEach(i => { sa[i] = Math.min(300, (sa[i] || 0) + w); }); } catch (e) {}
+    }
+    function renderSaiPicker() {
+      const box = document.getElementById('pmSaiBox'); if (!box) return; const mine = mySai();
+      box.innerHTML = SAI_LIST.map(x => `<button type="button" data-sai="${x.id}" class="px-2.5 py-1 rounded-full text-[11px] border ${mine.includes(x.id) ? 'bg-sky-500/30 border-sky-400/60 text-white font-bold' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">${x.n}</button>`).join('');
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-sai]'); if (!b || !document.getElementById('pmSaiBox')?.contains(b)) return;
+      const cur = mySai().slice(); const i = cur.indexOf(b.dataset.sai); if (i >= 0) cur.splice(i, 1); else cur.push(b.dataset.sai);
+      state.settings.userSai = cur; saveState(); renderSaiPicker();
+    });
     // v2.63.0 Friends-First + Community Discovery Feed Ranking
     function sortFeedByAffinity(posts, cu) {
       ensurePrivacyState();
@@ -11686,15 +11734,19 @@ ${viewUrl}`,
           const reactCnt = p.reactions ? Object.keys(p.reactions).length : 0;
           const cmtCnt = Array.isArray(p.comments) ? p.comments.length : 0;
           const mediaBoost = p.media ? (p.media.type === 'album' ? 30 : (p.media.type === 'video' ? 28 : 18)) : 0;
-          boost += shared.length * 45 + reactCnt * 12 + cmtCnt * 15 + mediaBoost;
-          reason = shared.length ? `สนใจ${shared[0]}เหมือนกัน` : 'แนะนำจากชุมชน';
+          const ps = postSai(p); const mine = mySai(); const aff = (state.feedAffinities && state.feedAffinities.__sai) || {};
+          const match = ps.filter(i => mine.includes(i));
+          const learned = ps.reduce((a, i) => a + Math.min(aff[i] || 0, 200), 0);
+          boost += shared.length * 45 + reactCnt * 12 + cmtCnt * 15 + mediaBoost + match.length * 220 + Math.min(learned, 260);
+          const nm = (id) => ((SAI_LIST.find(x => x.id === id) || {}).n || '').replace(/^\S+\s/, '');
+          reason = match.length ? `ตรงสาย ${nm(match[0])}` : (learned > 40 ? `คุณสนใจ ${nm(ps[0])}` : (shared.length ? `สนใจ${shared[0]}เหมือนกัน` : 'แนะนำจากชุมชน'));
         }
         if (learnOn && p.authorId && p.authorId !== 'guest' && !isMine) {
           const aff = state.feedAffinities[p.authorId];
           if (aff) boost += Math.min(aff.score || 0, 120);
         }
         return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery' };
-      }).sort((a, b) => ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (Number(b.ts || 0) - Number(a.ts || 0)) || (b._rankScore - a._rankScore)); // v2.91.1 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
+      }).sort((a, b) => ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (a._feedTier === 'friend' ? (Number(b.ts || 0) - Number(a.ts || 0)) : 0) || (b._rankScore - a._rankScore) || (Number(b.ts || 0) - Number(a.ts || 0))); // v2.91.1+v2.99 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
     }
 
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
@@ -11711,9 +11763,9 @@ ${viewUrl}`,
         const cu = (state.users || []).find(x => x.id === state.currentUserId);
         if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
         const rb = e.target.closest('[data-mprx]');
-        if (rb) { const [pid, rk] = rb.dataset.mprx.split(':'); const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; p.reactions = p.reactions || {}; const a = p.reactions[rk] = Array.isArray(p.reactions[rk]) ? p.reactions[rk] : []; const i = a.indexOf(cu.id); if (i >= 0) a.splice(i, 1); else { a.push(cu.id); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: rk === 'heart' ? 'love' : 'like', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} รีแอคโพสต์ของคุณ`, body: (FEED_REACTIONS.find(r => r.k === rk) || {}).e || '', targetPostId: p.id, playSound: false }); } redraw(); return; }
+        if (rb) { const [pid, rk] = rb.dataset.mprx.split(':'); const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; p.reactions = p.reactions || {}; const a = p.reactions[rk] = Array.isArray(p.reactions[rk]) ? p.reactions[rk] : []; const i = a.indexOf(cu.id); if (i >= 0) a.splice(i, 1); else { a.push(cu.id); learnSai(p, 25); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: rk === 'heart' ? 'love' : 'like', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} รีแอคโพสต์ของคุณ`, body: (FEED_REACTIONS.find(r => r.k === rk) || {}).e || '', targetPostId: p.id, playSound: false }); } redraw(); return; }
         const sb = e.target.closest('[data-mpsend]');
-        if (sb) { const pid = sb.dataset.mpsend; const inp = document.getElementById('mpc_' + pid); const txt = (inp && inp.value || '').trim(); if (!txt) return; const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; if (!Array.isArray(p.comments)) p.comments = []; p.comments.push({ author: cu.displayName || cu.username, authorId: cu.id, text: txt, ts: Date.now() }); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'comment', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} คอมเมนต์โพสต์ของคุณ`, body: txt.slice(0, 60), targetPostId: p.id, playSound: false }); try { notifyMentions(txt, p.id); } catch (er) {} redraw(); return; }
+        if (sb) { const pid = sb.dataset.mpsend; const inp = document.getElementById('mpc_' + pid); const txt = (inp && inp.value || '').trim(); if (!txt) return; const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; if (!Array.isArray(p.comments)) p.comments = []; p.comments.push({ author: cu.displayName || cu.username, authorId: cu.id, text: txt, ts: Date.now() }); learnSai(p, 30); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'comment', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} คอมเมนต์โพสต์ของคุณ`, body: txt.slice(0, 60), targetPostId: p.id, playSound: false }); try { notifyMentions(txt, p.id); } catch (er) {} redraw(); return; }
         const sh = e.target.closest('[data-mpshare]');
         if (sh) { const p = (state.feedPosts || []).find(x => x.id === sh.dataset.mpshare); if (!p) return; const t = `${p.authorName || 'Yuko OS'}: ${p.text || '(รูป/วิดีโอ)'}\nhttps://bakatoonclub.github.io/Yuko-OS/index.html`; if (navigator.share) { try { await navigator.share({ title: 'Yuko OS', text: t }); return; } catch (er) {} } copyText(t, 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!'); }
       });
