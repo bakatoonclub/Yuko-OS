@@ -124,7 +124,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   await A.evaluate(async (c) => { const t = state.users.find(x => x.cloudUid === c); window.__callP = YukoCloud.callStart(t.id, 'video'); await window.__callP; }, uidC);
   ok('โทร: C เห็นสายเข้า (หน้าจอรับสาย)', await Cdev.waitForFunction(() => { const o = document.getElementById('callOverlay'); return o && !o.classList.contains('hidden') && !document.getElementById('callBtnAccept').classList.contains('hidden'); }, null, { timeout: 15000 }).then(() => true).catch(() => false));
   await Cdev.evaluate(() => document.getElementById('callBtnAccept').click());
-  ok('โทร: รับสายแล้วทั้งสองฝั่งเชื่อมต่อกัน (WebRTC connected)', await Promise.all([A, Cdev].map(pg => pg.waitForFunction(() => { const v = document.getElementById('callRemoteVideo'); return v && v.srcObject && v.srcObject.getTracks().length > 0 && /^\d\d:\d\d$/.test(document.getElementById('callStatus').textContent); }, null, { timeout: 25000 }).then(() => true).catch(() => false))).then(r => r.every(Boolean)));
+  ok('โทร: รับสายแล้วทั้งสองฝั่งเชื่อมต่อกัน (WebRTC connected)', await Promise.all([A, Cdev].map(pg => pg.waitForFunction(() => { const v = document.getElementById('callRemoteVideo'); return v && v.srcObject && v.srcObject.getTracks().length > 0 && /^\d\d:\d\d$/.test(document.getElementById('callStatus').textContent) && v.videoWidth > 0; }, null, { timeout: 25000 }).then(() => true).catch(() => false))).then(r => r.every(Boolean)));
   await A.evaluate(() => document.getElementById('callBtnEnd').click());
   ok('โทร: ผู้โทรวางสาย → อีกฝั่งปิดหน้าจอสายอัตโนมัติ', await Cdev.waitForFunction(() => document.getElementById('callOverlay').classList.contains('hidden'), null, { timeout: 12000 }).then(() => true).catch(() => false));
   // โทรแล้วปฏิเสธ
@@ -240,7 +240,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   await P1.evaluate(() => { document.getElementById('frName').value = 'พี่แบงค์ตัวจริง'; document.getElementById('frUsername').value = 'nova_new'; });
   await P1.setInputFiles('#frAvatarFile', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
   await P1.waitForTimeout(500);
-  await P1.evaluate(() => document.querySelector('#imgCropModal [data-crop="ok"]')?.click()); await P1.waitForTimeout(2000); // v2.90 หน้าจัดตำแหน่งรูป
+  await P1.waitForFunction(() => { const m = document.getElementById('imgCropModal'); const i = m && m.querySelector('img'); return i && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {}); await P1.evaluate(() => document.querySelector('#imgCropModal [data-crop="ok"]')?.click()); await P1.waitForTimeout(2500); // v2.90 หน้าจัดตำแหน่งรูป
   await P1.evaluate(() => document.getElementById('btnFrSave').click());
   ok('ตั้งชื่อเลียนแบบเจ้าของไม่ได้', /สงวน/.test(await P1.evaluate(() => document.getElementById('frMsg').textContent)));
   await P1.evaluate(() => { document.getElementById('frName').value = 'โนวาใหม่'; document.getElementById('btnFrSave').click(); });
