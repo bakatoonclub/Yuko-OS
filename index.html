@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.151.0';
+    const APP_VERSION = '2.152.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.152.0', date: '2026-12-20', pub: ['โปรไฟล์ของทุกคนแสดงวันที่สร้างบัญชี'], items: ['yukoJoinedText(u): วันที่สร้างบัญชีจาก createdAt (ซิงก์จาก Cloud) แสดงในภาพรวมโปรไฟล์ตัวเอง (#pfOverviewRows) และโปรไฟล์สมาชิก (#mpJoined)', 'บัญชีเจ้าของที่สร้างล่วงหน้า (createdAt ค่าตั้งต้น) ไม่แสดงวันที่ปลอม'] },
       { v: '2.151.0', date: '2026-12-20', pub: ['ต้องเข้าสู่ระบบหรือสมัครสมาชิกก่อนจึงจะใช้งานระบบและผู้ช่วย AI ได้ มีหน้าต้อนรับสำหรับเข้าสู่ระบบ/สมัคร'], items: ['หน้าต้อนรับ #welcomeGate ครอบทั้งแอปเมื่อ getCurrentUser() เป็น null (z 9000, หน้าต่างล็อกอิน/ข้อกำหนดอยู่เหนือกว่า)', 'ปุ่ม: เข้าสู่ระบบ / สมัครสมาชิก / ดำเนินการต่อด้วย Google', 'ปิดอัตโนมัติทันทีที่ล็อกอินสำเร็จ (sync ทุก 0.8 วิ + หลัง login)'] },
       { v: '2.150.0', date: '2026-12-20', pub: ['บนมือถือ ให้เลือกว่าใช้ iPhone/iPad หรือ Android เพื่อดูวิธีสร้างทางลัดลงหน้าจอ หรือกด ฉันทราบวิธีแล้ว เข้าใช้งานต่อได้เลย'], items: ['#a2hsGate เปลี่ยนเป็นเลือกระบบก่อน: 🍎 iOS / 🤖 Android → แสดงขั้นตอนแบบละเอียด, ปุ่ม ฉันทราบวิธีติดตั้งแล้ว (จำไว้ 14 วัน)', 'คอมพิวเตอร์/แอปที่ติดตั้งแล้วไม่ถามเลย', 'ปุ่มติดตั้งตรง (beforeinstallprompt) ยังใช้ได้บน Android'] },
       { v: '2.149.0', date: '2026-12-20', pub: ['ย้ายการปิด/ลบบัญชีไปไว้ที่ตั้งค่า ต้องยืนยันตามขั้นตอน', 'แอดมินมีบันทึกการทำงาน (log) ที่แอดมินทุกคนดูได้'], items: ['ปุ่มปิดบัญชีย้ายจาก ข้อมูลของฉัน ไป ตั้งค่า (#btnCloseAccount) → หน้าต่าง #closeAcctModal 3 ขั้น: อ่านผลกระทบ/ส่งออกข้อมูล → ติ๊กยืนยัน+พิมพ์คำว่า ลบบัญชี → กดปิดบัญชีถาวร', 'adminLog: เพิ่ม action delpost/delcmt/delmarket บันทึกเมื่อทีมงานลบของคนอื่น (yukoAdminLog) แสดงในแผงแอดมิน Cloud ล่าสุด 100 รายการ', 'ระงับ/แบน/ตั้งบทบาท ถูกบันทึกอยู่แล้ว (moderate/role)'] },
@@ -6865,6 +6866,14 @@ ${memLines}
         C.db.collection('adminLog').add({ by: C.user.uid, byName: me.displayName || me.username || '', target: targetUid || '', targetName: targetName || '', action, detail: String(detail || '').slice(0, 200), role: C.myRole, perms: null, ts: Date.now() }).catch(() => {});
       } catch (e) {}
     };
+    // v2.152: วันที่สร้างบัญชี
+    function yukoJoinedText(u) {
+      try {
+        const t = Number(u && u.createdAt || 0);
+        if (!t || t === 1700000000000) return '';
+        return '🗓️ สร้างบัญชีเมื่อ ' + new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) { return ''; }
+    }
     function canDeletePost(p, cu) { return Boolean(p && cu && (p.authorId === cu.id || isCloudStaff())); }
     function getCurrentUser() {
       function syncVersionBadges() {
@@ -12532,6 +12541,9 @@ ${viewUrl}`,
       { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
       document.getElementById('mpUsername').textContent = '@' + target.username;
+      { let jEl = document.getElementById('mpJoined'); const uEl = document.getElementById('mpUsername');
+        if (!jEl && uEl) { jEl = document.createElement('div'); jEl.id = 'mpJoined'; jEl.className = 'text-[11px] text-slate-400 mt-0.5'; uEl.insertAdjacentElement('afterend', jEl); }
+        if (jEl) jEl.textContent = yukoJoinedText(target); }
 
       const fBtn = document.getElementById('btnMpFollow');
       const frBtn = document.getElementById('btnMpFriend');
@@ -13765,6 +13777,7 @@ ${viewUrl}`,
         if (about.work) rows.push(`<div>💼 ${escapeHtml(about.work)}</div>`);
         if (about.birthday) rows.push(`<div>🎂 เกิด ${escapeHtml(about.birthday)}</div>`);
         if (about.bio) rows.push(`<div>✨ ${escapeHtml(about.bio)}</div>`);
+        { const jt = yukoJoinedText(cu); if (jt) rows.push(`<div class="text-slate-300">${jt}</div>`); }
         if (!rows.length) rows.push('<div class="text-slate-400">ยังไม่ได้เพิ่มรายละเอียด — กด "ดูทั้งหมด" เพื่อเพิ่มข้อมูลส่วนตัวได้เลยค่ะ</div>');
         ov.innerHTML = rows.join('');
       }
