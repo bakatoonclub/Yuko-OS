@@ -131,6 +131,18 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
           || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
+        function gRead() { return get(/databases/$(database)/documents/groups/$(gid)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids; }
+        match /likes/{lu} {
+          allow read: if signedIn() && gRead();
+          allow create: if isOwner(lu) && !blocked() && gRead();
+          allow delete: if isOwner(lu);
+        }
+        match /comments/{cid} {
+          allow read: if signedIn() && gRead();
+          allow create: if signedIn() && !blocked() && gRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
+            || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
+        }
       }
     }
     // v2.102.0 เพจ: ทุกคนที่ล็อกอินอ่านได้ / แอดมินเพจ (ทีมงานเพจ) เป็นผู้โพสต์ / ผู้ติดตามกดติดตาม-เลิกติดตามตัวเองได้
@@ -161,6 +173,17 @@ service cloud.firestore {
           && okText(3000) && okMsrc();
         allow update: if false;
         allow delete: if signedIn() && (canModerate() || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+        match /likes/{lu} {
+          allow read: if signedIn();
+          allow create: if isOwner(lu) && !blocked();
+          allow delete: if isOwner(lu);
+        }
+        match /comments/{cid} {
+          allow read: if signedIn();
+          allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
+            || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+        }
       }
     }
     // v2.105.0 ที่มาการสมัคร: เจ้าของบัญชีเขียนได้ครั้งเดียว (สร้างแล้วแก้/ลบไม่ได้) / เจ้าของระบบและแอดมินอ่านได้
