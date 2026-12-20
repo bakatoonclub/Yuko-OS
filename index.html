@@ -3796,7 +3796,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.190.0';
+    const APP_VERSION = '2.191.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3813,6 +3813,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.191.0', date: '2026-12-20', how: ['สร้างกลุ่มได้ที่ โปรไฟล์ > กลุ่ม > สร้างกลุ่มใหม่ ผู้สร้างเป็นเจ้าของและผู้ดูแลอัตโนมัติ', 'ในกลุ่ม: ปุ่ม ✏️ ตั้งค่ากลุ่ม (ชื่อ/คำอธิบาย/รูปกลุ่ม/รูปปก/เปิด-ปิด), ➕ ชวนเพื่อน, 👥 สมาชิก (ตั้งเป็นผู้ดูแล/นำออก/อนุมัติคำขอ)', 'ถ้าลง Story ไว้ รูปโปรไฟล์ในไทม์ไลน์จะมีวงแหวนสีและปุ่ม ▶ ดู Story ของฉัน'], pub: ['กลุ่มคอมมูนิตี้ของตัวเอง: รูปกลุ่ม รูปปก แก้ไขตั้งค่า ชวนเพื่อนเข้ากลุ่ม ตั้งผู้ดูแลกลุ่ม', 'หน้าโปรไฟล์ส่วนตัวมีวงแหวน Story และปุ่มดู Story ของฉัน พร้อมเวลาที่เหลือ'], items: ['groups: edit panel (avatar/cover/privacy/name/desc) ผ่าน rules เดิม, invite ผ่าน rwSendReply, labels ผู้ดูแล', 'rwProfRing: wrap renderProfileTimeline/renderAvatars/renderStoriesAndNotes'] },
       { v: '2.190.0', date: '2026-12-20', how: ['กดปุ่มโฮม/แชต/เมนูที่หน้าปัจจุบันซ้ำสองครั้งติดกัน = รีเฟรชทันที', 'ส่งคอมเมนต์/ตอบคอมเมนต์/โพสต์แล้วจะมีเสียง ประกาย และโพสต์สั่นเบาๆ'], pub: ['กดแท็บซ้ำ (ดับเบิลคลิก) เพื่อรีเฟรชฟีด/แชต/โปรไฟล์/แจ้งเตือน', 'คอมเมนต์ ตอบคอมเมนต์ และโพสต์มีแอนิเมชันสั่น เสียง และเอฟเฟกต์ประกายแบบเวทมนตร์', 'ถ้าหน้าเลื่อนหนีหลังส่งคอมเมนต์ จะเลื่อนกลับมาที่โพสต์นั้นให้อัตโนมัติ'], items: ['rwTabAndCmtFx: capture click บน .nav-btn[data-tab] (ซ้ำ <600ms → refresh), fx สำหรับ [data-add-cmt], [data-eng=csend], #btnPublishFeedPost, scrollIntoView หลังรีเรนเดอร์'] },
       { v: '2.189.0', date: '2026-12-20', how: ['ก่อนเริ่มไลฟ์เลือกคุณภาพ: อัตโนมัติ / 720p / 1080p (เครื่องแรง iPhone เลือก 1080p ได้)', 'ถ้าเน็ตหรือเครื่องไม่ไหว ระบบลดความละเอียดให้เองเพื่อให้ภาพไม่กระตุก แล้วคืนความคมเมื่อลื่น'], pub: ['ไลฟ์สดเลือก 720p และ 1080p ได้ พร้อมบิตเรตสูงขึ้นให้ภาพคม (720p 2.5 Mbps, 1080p 5 Mbps)', 'ภาพเสถียรขึ้น: ปรับความละเอียดอัตโนมัติตามเครื่องและเน็ต, iPhone ทุกรุ่นได้อย่างน้อย 720p', 'ขนาดภาพจากกล้องคำนวณจากด้านสั้น 720/1080 ตามอัตราส่วนเซนเซอร์ ไม่ครอป'], items: ['LV_Q + lvQSel (localStorage rw_live_q), lvMedia ใช้ T.s, maxFramerate + degradationPreference balanced', 'ตัวเฝ้า getStats ทุก 4 วินาที: qualityLimitationReason cpu/bandwidth → scaleResolutionDownBy ขั้น 0.34 สูงสุด 2'] },
       { v: '2.188.2', date: '2026-12-20', pub: ['หน้าโปรไฟล์และไทม์ไลน์ไม่แสดง @username และอีเมลอีกต่อไป (เห็นเฉพาะชื่อที่แสดง)'], items: ['pfTimelineHandle/mpUsername ซ่อน'] },
@@ -13448,6 +13449,21 @@ ${viewUrl}`,
       }, true);
     })();
 
+    // v2.191 ไทม์ไลน์ส่วนตัว: วงแหวน Story รอบรูปโปรไฟล์ + ปุ่มดู Story ของฉัน
+    function rwProfRing() {
+      try {
+        const wrap = document.getElementById('pfAvatarRingWrap'); if (!wrap) return;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return;
+        const my = typeof getActiveStoriesList === 'function' ? getActiveStoriesList().filter(x => x.authorId === cu.id).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
+        let chip = document.getElementById('pfStoryChip');
+        if (!my.length) { wrap.style.backgroundImage = ''; wrap.style.boxShadow = ''; if (chip) chip.remove(); return; }
+        wrap.style.backgroundImage = 'linear-gradient(45deg,#fbbf24,#fb7185,#a855f7,#38bdf8)'; wrap.style.boxShadow = '0 0 28px rgba(251,113,133,.55)';
+        if (!chip) { chip = document.createElement('button'); chip.type = 'button'; chip.id = 'pfStoryChip'; chip.className = 'mt-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400/90 via-rose-400/90 to-violet-500/90 text-white text-[11px] font-extrabold shadow-lg active:scale-95 transition'; wrap.insertAdjacentElement('afterend', chip); chip.addEventListener('click', () => { const l = getActiveStoriesList().filter(x => x.authorId === state.currentUserId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); if (l.length) openStoryViewer(l[0].id); }); }
+        chip.textContent = '▶ ดู Story ของฉัน' + (my.length > 1 ? ' (' + my.length + ' เรื่อง)' : '') + ' · ' + formatRemaining(my[my.length - 1].expiresAt);
+      } catch (e) {}
+    }
+    ['renderProfileTimeline', 'renderAvatars', 'renderStoriesAndNotes'].forEach(fn => { const o = window[fn]; if (typeof o === 'function' && !o.__rwr) { const w = function () { const r = o.apply(this, arguments); rwProfRing(); return r; }; w.__rwr = 1; window[fn] = w; } });
+    setTimeout(rwProfRing, 1200); setInterval(rwProfRing, 30000);
     // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
     (function feedAutoplayAndReveal() {
       const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -18972,8 +18988,9 @@ ${viewUrl}`,
         G.unsub = col().doc(g.id).collection('posts').orderBy('ts', 'desc').limit(40).onSnapshot(sn => { G.posts = sn.docs.map(d => ({ id: d.id, ...d.data() })); if (G.view === 'group') drawPosts(); }, () => {});
         col().doc(g.id).onSnapshot(d => { if (d.exists && G.cur && G.cur.id === d.id) { G.cur = { id: d.id, ...d.data() }; if (G.view === 'group') draw(); } }, () => {});
       }
+      const gAv = (g) => g.avatar ? `<img src="${escapeHtml(g.avatar)}" class="w-11 h-11 rounded-2xl object-cover border border-white/15 shrink-0" />` : `<div class="text-2xl">${g.privacy === 'public' ? '🌐' : '🔒'}</div>`;
       const card = (g) => `<button type="button" data-grop="${g.id}" class="w-full text-left rounded-2xl bg-slate-900/70 border border-slate-800 p-3 hover:border-violet-400/50">
-        <div class="flex items-center gap-2"><div class="text-2xl">${g.privacy === 'public' ? '🌐' : '🔒'}</div><div class="min-w-0 flex-1"><div class="font-bold text-white text-sm truncate">${escapeHtml(g.name || '')}</div>
+        <div class="flex items-center gap-2">${gAv(g)}<div class="min-w-0 flex-1"><div class="font-bold text-white text-sm truncate">${escapeHtml(g.name || '')}</div>
         <div class="text-[11px] text-slate-400">${(g.memberUids || []).length} สมาชิก • ${g.privacy === 'public' ? 'เข้าร่วมได้เลย' : 'ต้องขออนุมัติ'}</div></div></div>
         ${g.desc ? `<div class="text-[12px] text-slate-300 mt-1.5 line-clamp-2">${escapeHtml(g.desc)}</div>` : ''}
         ${(g.sai || []).length ? `<div class="flex flex-wrap gap-1 mt-1.5">${g.sai.map(i => `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 text-[10px]">${escapeHtml(saiName(i))}</span>`).join('')}</div>` : ''}</button>`;
@@ -18991,14 +19008,29 @@ ${viewUrl}`,
       }
       function drawGroup() {
         const g = G.cur; const uid = myUid(); const isMem = (g.memberUids || []).includes(uid); const isAdm = (g.adminUids || []).includes(uid); const isOwner = g.ownerUid === uid; const isPend = (g.pending || []).includes(uid);
-        let head = `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="font-bold text-white">${g.privacy === 'public' ? '🌐' : '🔒'} ${escapeHtml(g.name || '')}</div><div class="text-[11px] text-slate-400">${(g.memberUids || []).length} สมาชิก • เจ้าของ ${escapeHtml(nameOf(g.ownerUid))}</div>${g.desc ? `<div class="text-[12px] text-slate-200 mt-1.5 whitespace-pre-wrap">${escapeHtml(g.desc)}</div>` : ''}
+        let head = `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 overflow-hidden">${g.cover ? `<img src="${escapeHtml(g.cover)}" class="w-full h-32 object-cover" />` : '<div class="h-14 bg-gradient-to-r from-violet-600/50 via-fuchsia-500/40 to-sky-500/40"></div>'}<div class="p-3"><div class="flex items-center gap-2.5">${g.avatar ? `<img src="${escapeHtml(g.avatar)}" class="w-14 h-14 rounded-2xl object-cover border-2 border-slate-950 -mt-9 bg-slate-900" />` : ''}<div class="min-w-0"><div class="font-bold text-white">${g.privacy === 'public' ? '🌐' : '🔒'} ${escapeHtml(g.name || '')}</div><div class="text-[11px] text-slate-400">${(g.memberUids || []).length} สมาชิก • เจ้าของ ${escapeHtml(nameOf(g.ownerUid))}${isMem ? ' • คุณเป็น ' + (isOwner ? '👑 เจ้าของ' : isAdm ? '🛡️ ผู้ดูแล' : 'สมาชิก') : ''}</div></div></div>${g.desc ? `<div class="text-[12px] text-slate-200 mt-1.5 whitespace-pre-wrap">${escapeHtml(g.desc)}</div>` : ''}
           <div class="flex flex-wrap gap-2 mt-2">${isMem ? (isOwner ? '' : '<button data-gract="leave" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs">ออกจากกลุ่ม</button>') : isPend ? '<button data-gract="cancel" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-200 text-xs">⏳ รออนุมัติ (กดเพื่อยกเลิก)</button>' : `<button data-gract="join" class="px-3 py-1.5 rounded-lg bg-violet-500 text-white text-xs font-bold">${g.privacy === 'public' ? 'เข้าร่วมกลุ่ม' : 'ขอเข้าร่วม'}</button>`}
           ${isMem ? '<button data-gract="members" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs">👥 สมาชิก' + (isAdm && (g.pending || []).length ? ` (${g.pending.length} รออนุมัติ)` : '') + '</button>' : ''}
-          ${isOwner ? '<button data-gract="delgrp" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 text-xs">ลบกลุ่ม</button>' : ''}</div></div>`;
+          ${isMem ? '<button data-gract="invite" class="px-3 py-1.5 rounded-lg bg-sky-500/25 text-sky-100 text-xs">➕ ชวนเพื่อน</button>' : ''}
+          ${isAdm ? '<button data-gract="edit" class="px-3 py-1.5 rounded-lg bg-violet-500/25 text-violet-100 text-xs">✏️ ตั้งค่ากลุ่ม</button>' : ''}
+          ${isOwner ? '<button data-gract="delgrp" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 text-xs">ลบกลุ่ม</button>' : ''}</div></div></div>`;
+        if (G.pend === 'edit' && isAdm) {
+          head += `<div class="rounded-2xl bg-slate-900/70 border border-violet-500/30 p-3 space-y-2"><div class="text-xs font-bold text-violet-200">✏️ ตั้งค่ากลุ่ม (คอมมูนิตี้ของคุณ)</div>
+            <input id="geName" maxlength="60" value="${escapeHtml(g.name || '')}" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white text-sm outline-none" />
+            <textarea id="geDesc" rows="3" maxlength="500" placeholder="คำอธิบาย / กติกากลุ่ม" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white text-sm outline-none">${escapeHtml(g.desc || '')}</textarea>
+            <select id="gePriv" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white text-sm"><option value="public" ${g.privacy === 'public' ? 'selected' : ''}>🌐 เปิดเสรี — ใครก็เข้าร่วมได้</option><option value="closed" ${g.privacy !== 'public' ? 'selected' : ''}>🔒 ปิด — ต้องให้ผู้ดูแลอนุมัติ</option></select>
+            <div class="flex gap-2"><label class="flex-1 text-center px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs cursor-pointer">🖼️ รูปกลุ่ม<input id="geAv" type="file" accept="image/*" class="hidden"></label><label class="flex-1 text-center px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs cursor-pointer">🌄 รูปปก<input id="geCv" type="file" accept="image/*" class="hidden"></label></div>
+            <div id="gePrev" class="text-[11px] text-emerald-300"></div>
+            <button data-gract="saveedit" class="w-full py-2.5 rounded-xl bg-violet-500 text-white font-bold text-sm">บันทึก</button></div>`;
+        }
+        if (G.pend === 'invite' && isMem) {
+          const cuI = meL(); const fr = (state.users || []).filter(u => cuI && Array.isArray(cuI.friends) && cuI.friends.includes(u.id) && u.cloudUid && !(g.memberUids || []).includes(u.cloudUid));
+          head += `<div class="rounded-2xl bg-slate-900/70 border border-sky-500/30 p-3 space-y-1.5"><div class="text-xs font-bold text-sky-200">➕ ชวนเพื่อนเข้ากลุ่ม (ส่งข้อความเข้าแชต)</div>${fr.length ? fr.map(u => `<div class="flex items-center gap-2 text-sm text-white"><img src="${escapeHtml(u.avatar || '')}" class="w-8 h-8 rounded-full object-cover bg-slate-800" /><span class="flex-1 truncate">${escapeHtml(u.displayName || u.username)}</span><button data-gract="inv:${u.id}" class="px-3 py-1 rounded-lg bg-sky-500 text-white text-[11px] font-bold">ชวน</button></div>`).join('') : '<div class="text-[12px] text-slate-400">ไม่มีเพื่อนที่ยังไม่ได้อยู่ในกลุ่มนี้</div>'}</div>`;
+        }
         if (G.pend === 'members') {
           const mem = g.memberUids || [];
           head += `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3 space-y-1.5">${isAdm && (g.pending || []).length ? `<div class="text-xs font-bold text-amber-200">คำขอเข้ากลุ่ม</div>${g.pending.map(u => `<div class="flex items-center gap-2 text-sm text-white"><span data-view-member="${u}" class="flex-1 truncate">${escapeHtml(nameOf(u))}</span><button data-gract="ok:${u}" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold">อนุมัติ</button><button data-gract="no:${u}" class="px-2 py-1 rounded bg-slate-700 text-xs">ปฏิเสธ</button></div>`).join('')}<hr class="border-slate-800">` : ''}
-            <div class="text-xs font-bold text-slate-300">สมาชิก</div>${mem.map(u => `<div class="flex items-center gap-2 text-sm text-white"><span class="flex-1 truncate">${escapeHtml(nameOf(u))} ${u === g.ownerUid ? '👑' : (g.adminUids || []).includes(u) ? '🛡️' : ''}</span>${isAdm && u !== uid && u !== g.ownerUid && !((g.adminUids || []).includes(u) && !isOwner) ? `${isOwner ? `<button data-gract="adm:${u}" class="px-2 py-1 rounded bg-slate-700 text-[11px]">${(g.adminUids || []).includes(u) ? 'ถอดแอดมิน' : 'ตั้งแอดมิน'}</button>` : ''}<button data-gract="kick:${u}" class="px-2 py-1 rounded bg-rose-500/25 text-rose-200 text-[11px]">นำออก</button>` : ''}</div>`).join('')}</div>`;
+            <div class="text-xs font-bold text-slate-300">สมาชิก</div>${mem.map(u => `<div class="flex items-center gap-2 text-sm text-white"><span class="flex-1 truncate">${escapeHtml(nameOf(u))} ${u === g.ownerUid ? '👑' : (g.adminUids || []).includes(u) ? '🛡️' : ''}</span>${isAdm && u !== uid && u !== g.ownerUid && !((g.adminUids || []).includes(u) && !isOwner) ? `${isOwner ? `<button data-gract="adm:${u}" class="px-2 py-1 rounded bg-slate-700 text-[11px]">${(g.adminUids || []).includes(u) ? 'ถอดผู้ดูแล' : '🛡️ ตั้งเป็นผู้ดูแล'}</button>` : ''}<button data-gract="kick:${u}" class="px-2 py-1 rounded bg-rose-500/25 text-rose-200 text-[11px]">นำออก</button>` : ''}</div>`).join('')}</div>`;
         }
         if (isMem) head += `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3 space-y-2"><textarea id="grText" rows="2" maxlength="3000" placeholder="เขียนโพสต์ในกลุ่ม..." class="w-full rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-2 text-white text-sm outline-none"></textarea><div id="grPrev"></div><div class="flex items-center gap-2"><label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs cursor-pointer">🖼️ รูป<input id="grFile" type="file" accept="image/*" class="hidden"></label><button data-gract="post" class="ml-auto px-4 py-1.5 rounded-lg bg-violet-500 text-white text-xs font-bold">โพสต์</button></div></div>`;
         else if (g.privacy !== 'public') head += '<div class="text-center text-slate-400 text-sm py-6">🔒 กลุ่มปิด — เข้าร่วมแล้วจึงจะเห็นโพสต์</div>';
@@ -19023,6 +19055,15 @@ ${viewUrl}`,
           else if (a === 'cancel') await ref.update({ pending: F.arrayRemove(uid) });
           else if (a === 'leave') { if (!await yukoConfirm('ออกจากกลุ่มนี้ใช่ไหม?', 'ออกจากกลุ่ม', true)) return; await ref.update({ memberUids: F.arrayRemove(uid), adminUids: F.arrayRemove(uid) }); G.view = 'list'; stopPosts(); loadLists(); }
           else if (a === 'members') { G.pend = G.pend === 'members' ? null : 'members'; draw(); }
+          else if (a === 'edit') { G.pend = G.pend === 'edit' ? null : 'edit'; G.edit = {}; draw(); }
+          else if (a === 'invite') { G.pend = G.pend === 'invite' ? null : 'invite'; draw(); }
+          else if (a.startsWith('inv:')) { const pid = a.slice(4); const ok = rwSendReply(pid, 'ชวนเข้ากลุ่ม', 'ชวนเข้ากลุ่ม "' + (g.name || '') + '" 👥 เปิดโปรไฟล์ > กลุ่ม > ค้นหาชื่อกลุ่มนี้แล้วกดเข้าร่วมได้เลย'); if (ok) { const b0 = document.querySelector('[data-gract="' + a + '"]'); if (b0) { b0.textContent = 'ส่งแล้ว ✓'; b0.disabled = true; } } }
+          else if (a === 'saveedit') {
+            const nm = ($('geName').value || '').trim(); if (nm.length < 2) { showToast('ชื่อกลุ่มอย่างน้อย 2 ตัวอักษรค่ะ', 'warn'); return; }
+            const up = { name: nm.slice(0, 60), desc: ($('geDesc').value || '').trim().slice(0, 500), privacy: $('gePriv').value };
+            if (G.edit && G.edit.av) up.avatar = G.edit.av; if (G.edit && G.edit.cv) up.cover = G.edit.cv;
+            await ref.update(up); G.pend = null; G.edit = {}; showToast('บันทึกการตั้งค่ากลุ่มแล้ว ✨', 'success');
+          }
           else if (a === 'delgrp') { if (!await yukoConfirm('ลบกลุ่มนี้ถาวรใช่ไหม? (โพสต์ในกลุ่มจะเข้าถึงไม่ได้)', 'ลบกลุ่ม', true)) return; await ref.delete(); G.view = 'list'; stopPosts(); loadLists(); }
           else if (a.startsWith('ok:')) await ref.update({ pending: F.arrayRemove(a.slice(3)), memberUids: F.arrayUnion(a.slice(3)) });
           else if (a.startsWith('no:')) await ref.update({ pending: F.arrayRemove(a.slice(3)) });
@@ -19057,6 +19098,10 @@ ${viewUrl}`,
         const ac = t.closest('[data-gract]'); if (ac) { await act(ac.dataset.gract); }
       });
       document.addEventListener('change', async (e) => {
+        if (e.target && (e.target.id === 'geAv' || e.target.id === 'geCv') && e.target.files[0]) {
+          try { const isAv = e.target.id === 'geAv'; const r = await compressImageToMedia(e.target.files[0], isAv ? 256 : 900, isAv ? 0.75 : 0.7); if (r.dataUrl.length > 200000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } G.edit = G.edit || {}; G.edit[isAv ? 'av' : 'cv'] = r.dataUrl; const pv = $('gePrev'); if (pv) pv.textContent = (G.edit.av ? '✓ เลือกรูปกลุ่มแล้ว ' : '') + (G.edit.cv ? '✓ เลือกรูปปกแล้ว' : '') + ' (กดบันทึก)'; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); }
+          return;
+        }
         if (e.target && e.target.id === 'grFile' && e.target.files[0]) {
           try { const r = await compressImageToMedia(e.target.files[0], 1024, 0.7); if (r.dataUrl.length > 480000) { showToast('รูปใหญ่เกินไป ลองรูปเล็กลงค่ะ', 'warn'); return; } pendImg = r.dataUrl; $('grPrev').innerHTML = `<img src="${pendImg}" class="max-h-40 rounded-lg">`; } catch (er) { showToast('อ่านรูปไม่สำเร็จ', 'warn'); }
         }
