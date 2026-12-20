@@ -310,3 +310,5 @@
 - v2.267.1: pushPub() ไม่เคยถูกเรียก (หลุดตอนล้างบล็อกซ้ำ v2.249) → เรียกหลัง 8 วิ + ทุก 60 วิ + ตอนซ่อนแท็บ; viewPet แยกข้อความ permission-denied
 - v2.268.0: การ์ดพรีวิวลิงก์ฝั่งแอป (window.rwLinkPreview, Worker op:preview ที่ live อยู่แล้ว, cache meta rw_lpv_v1, YouTube thumb จาก i.ytimg.com)
 - v2.269.0: สายพันธุ์ 30 ตัวใน MK.chr (sp/rar/diff/st/story/skill/tip), สเตตัสติดตัวรวม totalStats, ตัวละครแบ่งตามความหายาก, preview แสดงประวัติ, emblem บนตัวน้อง
+- v2.270.0: น้องซิงก์ข้ามอุปกรณ์ (users/{uid}/private/pet, rules เดิมรองรับ) + สำเนาตาม cloudUid กันรีเซ็ตชื่อ/สิทธิ์เปลี่ยนชื่อ; ชนะด้วย upd (impSig) ไม่ใช่เวลา passive; ห้ามส่ง default ทับ
+- v2.270.0 (เพิ่ม): แก้สมาชิกจากคลาวด์ไม่มี perms → ชิปสิทธิ์ปิดหมด; deduplicateUsers เติมสิทธิ์ตาม role ให้คนที่ข้อมูลเสีย
