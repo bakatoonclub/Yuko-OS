@@ -338,6 +338,22 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if ownerAcct();
     }
+    match /donations/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || ownerAcct());
+      allow create: if signedIn() && !blocked() && emailOk() && inc().uid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().status == 'pending' && inc().amount is number && inc().amount >= 1 && inc().amount <= 100000
+        && inc().slip is string && inc().slip.size() < 400000 && inc().hash is string && inc().hash.size() == 64
+        && inc().keys().hasOnly(['uid', 'amount', 'slip', 'status', 'ts', 'hash', 'name']);
+      allow update, delete: if ownerAcct();
+    }
+    match /slips/{h} {
+      allow create: if signedIn() && !blocked() && h.size() == 64 && inc().uid == request.auth.uid && inc().keys().hasOnly(['uid', 'ts']);
+      allow read: if ownerAcct();
+    }
+    match /supporters/{uid} {
+      allow read: if signedIn();
+      allow write: if ownerAcct();
+    }
     match /adminLog/{id} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
