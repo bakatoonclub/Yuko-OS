@@ -113,3 +113,5 @@
 - ทำแล้ว: v2.255 layout module (--rw-top/--rw-nav), v2.264 ลดการวาดฟีดซ้ำ, v2.265 หน้าต่างกว้างเดสก์ท็อป, v2.266 modal ใช้ dvh ไม่ล้นแถบเบราว์เซอร์
 - ต้องทำต่อ: ไล่ตรวจ modal/แผงทุกตัวทีละตัวบน 3 ขนาด (มือถือ 390 / แท็บเล็ต 820 / เดสก์ท็อป 1366+) + เบราว์เซอร์ vs PWA, จูน tier ตามข้อมูลเครื่องจริง (iOS ก่อน แล้ว Android — รอแคป Admin › สเป็กเครื่องผู้ใช้), ตั้งงบเฟรมต่อ tier
 - กฎ: modal ใหม่ต้องใช้ dvh/safe-area เสมอ ห้าม vh ล้วน (บันทึกใน LESSONS แล้ว)
+- ✅ อัปเดต 2026-12-20: `realworld-worker` (…4edf) พี่แบงค์ลบแล้ว → เหลือ 2 ตัว: `RealWorld Worker Deploy 2026-12` (…2e2e, ลบหลัง deploy Worker preview เสร็จ) และ `yuko-os build token` (…7585, ห้ามลบ)
+- 📌 วิธีตั้งชื่อ/สร้าง token ใหม่ (จำไว้ ไม่ต้องถามอีก): ชื่อ `RealWorld <งาน> <ปี-เดือน>` เช่น `RealWorld Worker Deploy 2027-01` • https://dash.cloudflare.com/profile/api-tokens → Create token → เทมเพลต "Edit Cloudflare Workers" → Account = บัญชีของพี่ → TTL หมดอายุ 30 วัน → Create → ส่งให้ Claude ผ่านฟอร์ม request_credential (ห้ามแปะในแชท) → ใช้เสร็จลบทันที

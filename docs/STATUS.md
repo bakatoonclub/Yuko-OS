@@ -306,3 +306,4 @@
 - v2.264.0: กันค้าง: เลื่อน renderFeedPosts ตอนเปิดโปรไฟล์ไปหลังปิด
 - v2.265.0: scrollbar ม่วง-ชมพูทั้งแอป + หน้าต่างตลาด/ภารกิจ/ยศ กว้างบนเดสก์ท็อป (auto-fill grid)
 - v2.266.0: modal ใช้ dvh (max-height:Nvh+Ndvh, max-h-[Nvh] override), ลบข้อความขยะ amber x6 ในข้อกำหนด, --rw-vh
+- v2.267.0: ไอเท็มพรีเมียม 100 ชิ้น (PTH×PTY ใน MK.cos, pr/rar/fx), statOf ×1.5, ออร่า .rwaura ที่น้อง/โปรไฟล์, premFx ตอนสวม, แท็บ 💎 พรีเมียม + ตัวกรองช่อง
