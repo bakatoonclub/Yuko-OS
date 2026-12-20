@@ -72,3 +72,5 @@
 - สิทธิ์ในหน้า UI ต้องอิงบทบาทที่ Cloud ยืนยัน (C.myRole) ด้วย ไม่ใช่แค่ perms ในเครื่อง ไม่งั้นเจ้าของที่ล็อกอินด้วยบัญชีใหม่จะจัดการอะไรไม่ได้
 - เบราว์เซอร์ในแอป (Messenger/LINE/IG/FB) เปิด popup/handler ของ Firebase ไม่ได้ ('requested action is invalid') → ตรวจ UA แล้วให้เปิดใน Chrome/Safari ก่อนล็อกอิน Google
 - แอปไฟล์เดียวส่งอีเมลเองไม่ได้ (mailto เปิดแอปเมลของผู้ใช้ ไม่ใช่การส่ง) → ใช้ Firebase Auth sendEmailVerification เท่านั้น
+
+- **Google login บนมือถือ:** อย่าใช้ signInWithPopup/Redirect กับ Firebase handler บน Android/iOS (Custom Tab, storage แยก → 'requested action is invalid') ใช้ GIS + signInWithCredential

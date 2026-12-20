@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.156.0';
+    const APP_VERSION = '2.157.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.157.0', date: '2026-12-20', pub: ['แก้ล็อกอินด้วย Google บนมือถือที่ขึ้น The requested action is invalid'], items: ['มือถือ/แท็บเล็ตเลิกใช้ signInWithPopup (หน้า firebaseapp.com ส่งผลกลับไม่ได้) ใช้ Google Identity Services ตรง', 'ถ้า popup ล้มเหลวด้วย error อื่นบนคอม ก็ fallback ไป GIS'] },
       { v: '2.156.0', date: '2026-12-20', pub: ['สมัครสมาชิกแล้วระบบส่งอีเมลยืนยันให้จริงอัตโนมัติ (กดลิงก์ในอีเมล) และกดส่งซ้ำได้'], items: ['เดิมปุ่ม ขอ OTP แค่สร้างรหัสในเครื่องแล้วเปิด mailto ไม่เคยส่งอีเมลจริง → เปลี่ยนเป็น Firebase sendEmailVerification', 'afterLocalLogin: สร้างบัญชี Cloud ใหม่สำเร็จ → ส่งอีเมลยืนยันทันที + แจ้งให้ตรวจสแปม', 'sendEmailVerificationLink (โปรไฟล์): ถ้าผูก Cloud แล้วใช้ Firebase แทน mailto', 'ปุ่ม ขอ OTP ในฟอร์มสมัครกลายเป็นข้อมูลอธิบาย; ช่องรหัส = รหัสเชิญ (ถ้ามี)'] },
       { v: '2.155.0', date: '2026-12-20', pub: ['จับได้ว่าเปิดลิงก์มาจากแอปอื่น (เช่น Messenger บน Android) แล้วแนะนำให้เปิดใน Chrome เพื่อล็อกอิน Google'], items: ['yukoIsInAppBrowser เพิ่มเช็ค document.referrer = android-app://<แพ็กเกจแอปอื่น> (Chrome Custom Tab ที่ UA เหมือน Chrome ปกติ) เก็บใน sessionStorage yuko_ref_app', 'ยกเว้นแอปที่เป็น Chrome / Google Search'] },
       { v: '2.154.0', date: '2026-12-20', pub: ['เปิดลิงก์จากแอปไหนก็สมัคร/ล็อกอินได้ด้วยอีเมลทันที ไม่ต้องเปิดเบราว์เซอร์อื่น'], items: ['หน้าต่าง เปิดใน Chrome/Safari เพิ่มปุ่ม ใช้อีเมลสมัคร/ล็อกอินในหน้านี้เลย (ไม่พึ่ง popup Google)', 'แถบเตือนหน้าต้อนรับในเบราว์เซอร์ในแอป: ชี้ว่าอีเมลใช้ได้ทันที', 'หมายเหตุ: Google บล็อกการล็อกอินในเบราว์เซอร์ฝังตัวเอง (disallowed_useragent) แก้ฝั่งเราไม่ได้'] },
@@ -8265,11 +8266,16 @@ ${verifyUrl}`;
       // v2.85.0: ใช้ Google ผ่าน Firebase ก่อน → ได้บัญชีเดียวกันทุกเครื่อง
       if (window.YukoCloud && window.YukoCloud.getConfig()) {
         let __fbUser = null;
-        try { __fbUser = preFbUser || await window.YukoCloud.signInWithGooglePopup(); }
+        const __mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+        try {
+          if (preFbUser) __fbUser = preFbUser;
+          else if (__mobile) { const e0 = new Error('mobile-gis'); e0.code = 'auth/operation-not-supported-in-this-environment'; throw e0; }
+          else __fbUser = await window.YukoCloud.signInWithGooglePopup();
+        }
         catch (err) {
           const __code = (err && err.code) || '';
           if (__code === 'auth/popup-closed-by-user' || __code === 'auth/cancelled-popup-request') { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
-          if (__code === 'auth/popup-blocked' || __code === 'auth/operation-not-supported-in-this-environment' || __code === 'auth/web-storage-unsupported') {
+          if (__code === 'auth/popup-blocked' || __code === 'auth/operation-not-supported-in-this-environment' || __code === 'auth/web-storage-unsupported' || __code === 'auth/internal-error' || __code === 'auth/network-request-failed' || !__code) {
             try {
               const gu = await window.YukoCloud.signInWithGoogleGis();
               if (gu) { __fbUser = gu; err = null; }
