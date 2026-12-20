@@ -3851,7 +3851,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.199.0';
+    const APP_VERSION = '2.199.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3868,6 +3868,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.199.1', date: '2026-12-20', how: ['ในหน้าโปรไฟล์สมาชิก แตะ ดูว่าใครรีแอค / แชร์ ใต้โพสต์ได้แล้ว'], pub: ['หน้าโปรไฟล์สมาชิกดูรายชื่อคนรีแอคและยอดแชร์ได้'], items: ['mpActionsHtml + rwWho'] },
       { v: '2.199.0', date: '2026-12-20', how: ['แตะที่ สรุปรีแอค (เช่น 👍❤️ 5 · ดูว่าใคร) ใต้โพสต์ เพื่อดูว่าใครกดอะไร แยกตามอีโมจิ', 'แตะ 🔁 N แชร์ เพื่อดูว่าใครแชร์ แชร์แบบไหน และเขียนแคปชันว่าอะไร'], pub: ['ดูรายชื่อคนที่รีแอคโพสต์ได้', 'ดูยอดแชร์ พร้อมรายละเอียดผู้แชร์ วิธีแชร์ และแคปชัน'], items: ['rwWho.rx/sh; shareLog (dm/ext) บน post'] },
       { v: '2.198.0', date: '2026-12-20', how: ['แตะ 1 ครั้งที่ปุ่ม ไลก์ ใต้โพสต์ = กดไลก์ แตะซ้ำ = ยกเลิก', 'กดค้างที่ปุ่มไลก์ = มีอีโมจิเด้งขึ้นมาให้เลือก (ปล่อยนิ้วบนอีโมจิเพื่อเลือกได้เลย)'], pub: ['ปุ่มรีแอคชันรวมเหลือปุ่มเดียวให้เรียบง่าย', 'กดค้างเลือกอารมณ์ได้ พร้อมเอฟเฟกต์ประกายเวทมนตร์และเสียงแบบน่ารัก'], items: ['rwRx module: fx/picker/snd; data-rxmain + rxApply (1 คน 1 รีแอค)'] },
       { v: '2.197.0', date: '2026-12-20', how: ['ดู/ถอน/ลบข้อมูลเครื่องได้ที่ เมนู › บัญชี & ความปลอดภัย › ข้อมูลเครื่องของฉัน', 'ข้อกำหนดฉบับใหม่ ข้อ 10ก. อธิบายว่าเก็บอะไร เพื่ออะไร ยินยอมได้อะไร ไม่ยินยอมเสียอะไร (ต้องกดยอมรับใหม่)'], pub: ['ขอความยินยอมอ่านข้อมูลเครื่อง (รุ่น CPU RAM หน้าจอ กราฟิก ความลื่น) อย่างชัดเจน พร้อมบอกว่ายินยอมได้อะไร / ไม่ยินยอมเสียอะไร และรวมในข้อกำหนดการใช้งาน', 'เก็บสเป็กเครื่องของผู้ที่ยินยอมในฐานข้อมูล (เห็นเฉพาะเจ้าของ/แอดมิน ลบได้ทุกเมื่อ) เพื่อปรับประสิทธิภาพให้เหมาะกับ Android/iOS ทุกรุ่น ทั้งสเป็กต่ำ กลาง สูง', 'เครื่องสเป็กต่ำเข้าโหมดประหยัด (ปิดเอฟเฟกต์เบลอ ลดแอนิเมชัน) ไลฟ์/คุณภาพปรับตามระดับและค่าที่แอดมินตั้ง', 'ไม่ยินยอม = ใช้ไลฟ์สดไม่ได้ ฟีเจอร์อื่นใช้ได้ตามปกติ'], items: ['TERMS_VERSION 2026-12-20.3 (10ก.), rwDevice module: probe+fps+iOS model map, sync → devices/{uid}, config/perf → lvTier, rw-lite, rwDevStats (admin)', 'rules: devices (owner write/delete, staff read), config (read signedIn, owner write)'] },
@@ -13789,7 +13790,7 @@ ${viewUrl}`,
       const my = cu ? cu.id : 'guest'; const rx = p.reactions || {};
       const btns = FEED_REACTIONS.map(r => { const a = Array.isArray(rx[r.k]) ? rx[r.k] : []; const on = a.includes(my); return `<button type="button" data-mprx="${p.id}:${r.k}" title="${r.label}" class="px-1.5 py-0.5 rounded-full text-[11px] border ${on ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">${r.e}${a.length ? ' ' + a.length : ''}</button>`; }).join('');
       const cm = (p.comments || []).slice(-3).map(c => `<div class="text-[11px] text-slate-300"><b class="text-white">${escapeHtml(c.author || '')}</b> ${c.sticker ? escapeHtml(c.sticker) : mentionize(c.text || '')}</div>`).join('');
-      return `<div class="pt-1.5 space-y-1.5"><div class="flex flex-wrap items-center gap-1">${btns}<button type="button" data-mpshare="${p.id}" class="ml-auto px-2 py-0.5 rounded-full text-[11px] bg-slate-800 border border-slate-700 text-slate-200">↗ แชร์</button></div>${cm}<div class="flex gap-1.5"><input id="mpc_${p.id}" type="text" placeholder="เขียนคอมเมนต์..." class="flex-1 min-w-0 rounded-lg bg-slate-950/70 border border-slate-700 px-2 py-1 text-[11px] text-white outline-none" /><button type="button" data-mpsend="${p.id}" class="px-2.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ส่ง</button></div></div>`;
+      return `<div class="pt-1.5 space-y-1.5"><div class="flex flex-wrap items-center gap-1">${btns}${(() => { const tot = FEED_REACTIONS.reduce((a, r) => a + (Array.isArray(rx[r.k]) ? rx[r.k].length : 0), 0); const sc = (state.feedPosts || []).filter(x => x.sharedFrom && x.sharedFrom.id === p.id).length + (p.shareLog || []).length; return (tot ? `<button type="button" data-rxwho="${p.id}" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-900/70 border border-slate-800 text-slate-300">👀 ดูว่าใครรีแอค ${tot}</button>` : '') + (sc ? `<button type="button" data-sharewho="${p.id}" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-900/70 border border-slate-800 text-slate-300">🔁 ${sc} แชร์</button>` : ''); })()}<button type="button" data-mpshare="${p.id}" class="ml-auto px-2 py-0.5 rounded-full text-[11px] bg-slate-800 border border-slate-700 text-slate-200">↗ แชร์</button></div>${cm}<div class="flex gap-1.5"><input id="mpc_${p.id}" type="text" placeholder="เขียนคอมเมนต์..." class="flex-1 min-w-0 rounded-lg bg-slate-950/70 border border-slate-700 px-2 py-1 text-[11px] text-white outline-none" /><button type="button" data-mpsend="${p.id}" class="px-2.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ส่ง</button></div></div>`;
     }
     (function initMpActions() {
       const box = document.getElementById('mpPostsList'); if (!box) return;
@@ -13797,6 +13798,8 @@ ${viewUrl}`,
       box.addEventListener('click', async (e) => {
         const cu = (state.users || []).find(x => x.id === state.currentUserId);
         if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
+        const wr = e.target.closest('[data-rxwho]'); if (wr) { window.rwWho.rx(wr.dataset.rxwho); return; }
+        const ws = e.target.closest('[data-sharewho]'); if (ws) { window.rwWho.sh(ws.dataset.sharewho); return; }
         const rb = e.target.closest('[data-mprx]');
         if (rb) { const [pid, rk] = rb.dataset.mprx.split(':'); const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; p.reactions = p.reactions || {}; const a = p.reactions[rk] = Array.isArray(p.reactions[rk]) ? p.reactions[rk] : []; const i = a.indexOf(cu.id); if (i >= 0) a.splice(i, 1); else { a.push(cu.id); learnSai(p, 25); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: rk === 'heart' ? 'love' : 'like', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} รีแอคโพสต์ของคุณ`, body: (FEED_REACTIONS.find(r => r.k === rk) || {}).e || '', targetPostId: p.id, playSound: false }); } redraw(); return; }
         const sb = e.target.closest('[data-mpsend]');
