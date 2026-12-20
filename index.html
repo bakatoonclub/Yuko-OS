@@ -516,7 +516,7 @@
 .fixed.inset-0 > div[class*="max-w-"]:not(.overflow-hidden){max-height:94dvh;overflow-y:auto}
 @media (min-width:768px){.fixed.inset-0 > div.max-w-sm{max-width:30rem}.fixed.inset-0 > div.max-w-md{max-width:38rem}}
 @media (orientation:landscape) and (min-width:900px){.fixed.inset-0 > div.max-w-sm{max-width:38rem}.fixed.inset-0 > div.max-w-md{max-width:48rem}}
-#privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}  .rw-logo { font-family: "Avenir Next","Montserrat","Poppins","SF Pro Display","Segoe UI","Roboto","Inter",system-ui,sans-serif !important; font-weight: 900 !important; letter-spacing: -0.035em; color: #fff !important; text-shadow: 0 2px 14px rgba(125,170,255,.45); line-height: 1.05; }
+#privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}  .rw-logo { font-family: ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Varela Round","Arial Rounded MT Bold","Quicksand","Avenir Next","Segoe UI","Roboto",system-ui,sans-serif !important; font-weight: 900 !important; letter-spacing: -0.02em; color: #fff !important; -webkit-text-stroke: 0.04em #fff; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 2px 14px rgba(125,170,255,.5); line-height: 1.05; }
   </style>
 </head>
 <body>
@@ -914,7 +914,6 @@
             </div>
             <div id="pfRelationshipBadge" class="hidden mt-2 text-center"></div>
             <div class="mt-2 w-full flex items-center justify-center gap-2 flex-wrap">
-              <button type="button" id="btnPfPasskeyShortcut" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-violet-200 text-[10px] font-semibold transition">🔑 Passkey / 2FA</button>
               <button type="button" id="btnPfDriveBackup" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[10px] font-semibold transition">☁️ Drive Media</button>
             </div>
           </div>
@@ -2879,7 +2878,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">Feedback &amp; ขอฟีเจอร์ใหม่</h3>
-            <p class="text-[11px] text-slate-400">ส่งตรงถึงผู้พัฒนา (RealWorld v<span id="fbVerLabel">2.9.0</span>)</p>
+            <p class="text-[11px] text-slate-400">ส่งตรงถึงผู้พัฒนาในแอป (RealWorld v<span id="fbVerLabel">2.9.0</span>)</p>
           </div>
         </div>
         <button type="button" id="btnCloseFeedbackModal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
@@ -2908,7 +2907,7 @@
         <div class="grid grid-cols-1 gap-2 pt-1">
           <button type="button" id="btnSendFbEmail" class="w-full py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="mail" class="w-4 h-4"></i>
-            <span>บันทึก &amp; ส่งทางอีเมลหาพี่แบงค์</span>
+            <span>ส่งถึงผู้พัฒนาในแอป (ไม่ต้องใช้อีเมล)</span>
           </button>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="btnCopyFbText" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-medium flex items-center justify-center gap-1 transition">
@@ -3476,6 +3475,10 @@
           </div>
           <input id="chkAllowFeedLearning" type="checkbox" class="w-5 h-5 accent-emerald-400 shrink-0" />
         </label>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1.5">
+          <div class="font-bold text-white">ใครเพิ่มฉันเป็นเพื่อนได้</div>
+          <select id="selFriendAdd" class="w-full rounded-lg bg-slate-800 border border-slate-600 px-2.5 py-2 text-white text-xs"><option value="everyone">🌍 ทุกคน</option><option value="fof">👥 เฉพาะเพื่อนของเพื่อน (คนอื่นกดติดตามได้)</option></select>
+        </div>
         <label class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/80 border border-slate-800 p-3 cursor-pointer">
           <div>
             <div class="font-bold text-white">ซ่อนยอดผู้ติดตามของฉัน</div>
@@ -3789,7 +3792,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.184.0';
+    const APP_VERSION = '2.185.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3806,7 +3809,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
-      { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
+      { v: '2.185.0', date: '2026-12-20', how: ['กดปุ่ม ไลฟ์สด ในช่องโพสต์ → ตั้งชื่อ → กด เริ่มไลฟ์สด','คนอื่นเห็นแถบสีแดง 🔴 LIVE บนฟีด แตะเพื่อเข้าดู','ผู้ชมแตะหน้าจอรัวๆ เพื่อส่งหัวใจ กด 🎁 เพื่อส่งสติกเกอร์'], pub: ['โลโก้ RealWorld ตัวอักษรโค้งมนใหม่','ติดต่อผู้พัฒนาส่งในแอปได้โดยตรง ไม่ต้องผ่านอีเมล','คนที่คุณอาจรู้จัก: ไม่ขึ้นคนที่เป็นเพื่อนแล้ว มีปุ่มเพิ่มเพื่อนหรือติดตามตามที่เจ้าตัวตั้งไว้ (ตั้งได้ที่ ความเป็นส่วนตัวของฟีด)','ไลฟ์สดผ่านระบบของเราเอง ไม่ต้องใช้เว็บภายนอก หน้าจอเต็มสวยงาม ปุ่มใหญ่กดง่าย เริ่ม/หยุดไลฟ์ได้ทันที','ผู้ชมคอมเมนต์ ส่งรีแอค ส่งสติกเกอร์ และแตะจอรัวๆ ส่งหัวใจ ทุกคนเห็นแอนิเมชันลอยขึ้นพร้อมกัน','มีแถบ 🔴 LIVE บนหน้าฟีดให้เพื่อนกดเข้าดู','จบไลฟ์แล้วเลือกบันทึกคลิปไว้โพสต์ลงฟีดได้'], items: ['C.liveOpenHost/C.liveJoin (WebRTC host→viewer, สัญญาณผ่าน lives/{hid}/sig + ice, สูงสุด 8 คน)','lives/{hid} (status/hb/viewers) + chat (msg/react/sticker/join) + Rules ใหม่','ปุ่มไลฟ์เดิม (VDO.Ninja) ถูกดักไปใช้ระบบใหม่; โค้ดเก่ายังอยู่แต่ไม่ถูกเรียก','คนที่คุณอาจรู้จัก: ไม่แสดงคนที่เป็นเพื่อนแล้ว; ปุ่ม เพิ่มเพื่อน/ติดตาม ตามที่อีกฝ่ายตั้ง (friendAdd everyone|fof → field fa บน users doc); performFriendAction add ตรวจ fof','ติดต่อผู้พัฒนา: ปุ่มหลักส่งในแอป (feedback collection) ไม่ผ่านอีเมล','โลโก้ RealWorld ฟอนต์โค้งมน (ui-rounded + stroke โค้ง)'] },
+      { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','ลบปุ่ม Passkey / 2FA ออกจากหน้าโปรไฟล์ (ใช้ที่ ตั้งค่า → บัญชี & ความปลอดภัย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
       { v: '2.183.0', date: '2026-12-20', how: ["พิมพ์ข้อความหรือเลือกรูปก่อน แผงตัวเลือกจะขึ้นเอง", "เลือก 🌐 ทั่วไป หรือ 🔞 18+ ดูกล่องสรุปด้านล่างว่าใครเห็นโพสต์"], pub: ['ช่องโพสต์: ซ่อนตัวเลือกไว้ก่อน พอพิมพ์ข้อความหรือเลือกรูป/คลิป ค่อยแสดงแผง "โพสต์นี้เกี่ยวกับอะไร"', 'เลือกหมวด / ทั่วไป หรือ 18+ ด้วยการ์ดใหญ่ชัดเจน มีเครื่องหมายถูก และมีคำเตือนบอกว่าใครเห็นโพสต์บ้าง'], items: ['#feedAudPanel ย้าย feedComposerTag/Privacy/btnFeedSai/feedSaiPanel เข้าแผง; feedAdultChk เป็น input ซ่อน คุมด้วยการ์ด data-aud','สรุปผู้เห็นตาม privacy + 18+ + หมวด (feedAudWho)'] },
       { v: '2.182.0', date: '2026-12-20', how: ["เมนูซ้าย → เพื่อน & สมาชิก กดปุ่มลบที่คนที่ไม่อยากเพิ่มเป็นเพื่อน"], pub: ['หน้า "เพื่อน & สมาชิก" ดีไซน์ใหม่: บอกจำนวนเพื่อนร่วมกันและวันที่เป็นสมาชิก ไม่โชว์ username', 'ปุ่ม เพิ่มเพื่อน / ลบ — กดลบแล้วคนนั้นจะไม่โผล่ให้เห็นอีก'], items: ['renderAllMembersModal: การ์ดใหม่ (เพื่อนร่วม N คน • สมาชิกตั้งแต่ ...), ปุ่ม ✕ ใส่ state.dismissedPymkIds (ใช้ร่วมกับ คนที่คุณอาจรู้จัก)','ค้นด้วย @username ยังได้ แต่ไม่แสดง'] },
       { v: '2.181.0', date: '2026-12-20', how: ["เปลี่ยนรูปโปรไฟล์/รูปปก → ใส่แคปชันหรือเว้นว่างก็ได้ → กด แชร์ลงฟีด"], pub: ['เปลี่ยนรูปโปรไฟล์/รูปปก ไม่ต้องใส่แคปชัน — ถ้าไม่ใส่จะขึ้นเป็นการ์ดสวยๆ "คุณ/เธอ/เขา ได้เปลี่ยนรูปประจำตัวแล้ว"', 'ใส่แคปชันเองได้ก่อนแชร์ หรือเลือกไม่แชร์ก็ได้'], items: ['pcAsk(kind,src) แผ่นตัวอย่าง+แคปชันไม่บังคับ → postProfileChange(kind,src,caption)','pcAutoOf/pcCardHtml: โพสต์ profileChange ที่ไม่มีแคปชัน (รวมโพสต์เก่าที่เป็นข้อความอัตโนมัติ) แสดงเป็นการ์ด สรรพนามตามเพศ/เจ้าของโพสต์'] },
@@ -8989,10 +8993,16 @@ ${msg}`;
       const { cat, sender, msg, body } = buildFeedbackPayload();
       if (!msg) { showToast('พิมพ์รายละเอียดก่อนส่งนะคะ', 'info'); return; }
       saveFeedbackLocal(cat, sender, msg);
-      const subject = `[RealWorld v${APP_VERSION}] ${cat}`;
-      window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      document.getElementById('fbMessage').value = '';
-      showToast('บันทึกไว้แล้ว และกำลังเปิดแอปอีเมลเพื่อส่งให้พี่แบงค์ค่ะ', 'success');
+      const C0 = window.YukoCloud; const cu0 = (state.users || []).find(x => x.id === state.currentUserId);
+      if (C0 && C0.ready && C0.user && C0.db && cu0 && cu0.cloudUid === C0.user.uid) {
+        const ua = navigator.userAgent || ''; const dev = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'อื่นๆ';
+        const txt = ((sender ? '[' + sender + '] ' : '') + msg).slice(0, 1500).padEnd(5, ' ');
+        C0.db.collection('feedback').add({ uid: C0.user.uid, type: cat.indexOf('ฟีเจอร์') >= 0 ? 'feature' : (cat.indexOf('บั๊ก') >= 0 ? 'bug' : 'other'), text: txt, ver: APP_VERSION, device: dev + ' ' + screen.width + 'x' + screen.height, at: Date.now(), status: 'new', note: '' })
+          .then(() => { document.getElementById('fbMessage').value = ''; showToast('ส่งถึงผู้พัฒนาในแอปแล้วค่ะ ขอบคุณมาก 💙', 'success'); })
+          .catch(() => showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'warn'));
+      } else {
+        showToast('ต้องเข้าสู่ระบบบัญชี Cloud ก่อนถึงจะส่งในแอปได้ค่ะ (บันทึกไว้ในเครื่องแล้ว)', 'warn');
+      }
     });
     document.getElementById('btnCopyFbText')?.addEventListener('click', () => {
       const { cat, sender, msg, body } = buildFeedbackPayload();
@@ -10152,6 +10162,7 @@ ${msg}`;
       ensureFriendArrays(cu);
       ensureFriendArrays(target);
       if (action === 'add') {
+        if (target.friendAdd === 'fof' && !(Array.isArray(target.friends) ? target.friends : []).some(f => (cu.friends || []).includes(f))) { showToast('คนนี้รับเพื่อนเฉพาะเพื่อนของเพื่อน — กดติดตามแทนได้ค่ะ', 'info'); return; }
         if (!cu.friends.includes(targetId) && !cu.friendRequestsSent.includes(targetId)) {
           cu.friendRequestsSent.push(targetId);
           if (!target.friendRequestsReceived.includes(cu.id)) target.friendRequestsReceived.push(cu.id);
@@ -11251,14 +11262,14 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
     };
     document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => window.quickShareApp());
     document.getElementById('btnShareAppFeed')?.addEventListener('click', () => window.quickShareApp());
-    document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
+    window.openPasskeySettings = () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
       setTimeout(() => {
         document.getElementById('settingsPanelAccount')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
       showToast('เปิดหน้าตั้งค่า Passkey (Face ID / Touch ID) & 2FA แล้วค่ะ', 'info');
-    });
+    };
 
     // Show inviter welcome banner when friend arrives via ?ref=username link
     (function handleInviteRefParam() {
@@ -12305,7 +12316,7 @@ ${viewUrl}`,
       if (clearBtn) clearBtn.classList.toggle('hidden', !qRaw);
 
       const dismissedIds = Array.isArray(state.dismissedPymkIds) ? state.dismissedPymkIds : [];
-      let others = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u) && !dismissedIds.includes(u.id));
+      let others = (state.users || []).filter(u => (!cu || u.id !== cu.id) && !isLegacyOwnerPlaceholder(u) && !isSameOwnerAccount(cu, u) && !dismissedIds.includes(u.id) && (qClean || !cu || getFriendStatus(cu, u.id) !== 'friends'));
       const matchMap = new Map();
       if (qClean) {
         others = others.filter(u => {
@@ -12344,7 +12355,9 @@ ${viewUrl}`,
         const reasonTxt = emailMatched
           ? escapeHtml(u.email)
           : (sharedStyles.length ? `🎯 ชอบ${sharedStyles.slice(0, 2).join(', ')}เหมือนกัน` : (isNewMember ? '🆕 สมาชิกใหม่' : (aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : (canShowEmail ? escapeHtml(u.email) : '@' + escapeHtml(u.username)))))));
-        let btnHtml = `<button type="button" data-pymk-act="add:${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">👤+ เพิ่มเพื่อน</button>`;
+        const canAddF = !(u.friendAdd === 'fof' && mutualCount === 0);
+        const isFol = (typeof getMyFollowingIds === 'function') && getMyFollowingIds().includes(u.id);
+        let btnHtml = canAddF ? `<button type="button" data-pymk-act="add:${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">👤+ เพิ่มเพื่อน</button>` : `<button type="button" data-pymk-follow="${u.id}" class="flex-1 py-2 px-3 rounded-lg ${isFol ? 'bg-slate-600' : 'bg-violet-500 hover:bg-violet-400'} text-white text-xs font-bold transition">${isFol ? '✓ ติดตามแล้ว' : '⭐ ติดตาม'}</button>`;
         if (fst === 'friends') btnHtml = `<button type="button" data-pymk-dm="${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 text-xs font-bold transition">💬 แชท</button>`;
         else if (fst === 'sent') btnHtml = `<button type="button" data-pymk-act="cancel:${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-semibold transition">รอตอบรับ</button>`;
         else if (fst === 'received') btnHtml = `<button type="button" data-pymk-act="accept:${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-[#0866FF] text-white text-xs font-bold transition">ยืนยัน</button>`;
@@ -12372,6 +12385,9 @@ ${viewUrl}`,
           performFriendAction(act, fid);
           renderPeopleYouMayKnow();
         });
+      });
+      box.querySelectorAll('[data-pymk-follow]').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof toggleFollowUser === 'function') toggleFollowUser(btn.dataset.pymkFollow); renderPeopleYouMayKnow(); });
       });
       box.querySelectorAll('[data-pymk-dm]').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -13546,6 +13562,7 @@ ${viewUrl}`,
       const c2 = document.getElementById('chkHideFollowCounts');
       if (c1) c1.checked = Boolean(state.privacy.allowFeedLearning);
       if (c2) c2.checked = Boolean(state.privacy.hideFollowCounts);
+      { const cuF = (state.users || []).find(x => x.id === state.currentUserId); const sf = document.getElementById('selFriendAdd'); if (sf) sf.value = (cuF && cuF.friendAdd === 'fof') ? 'fof' : 'everyone'; }
       const cnt = Object.keys(state.feedAffinities || {}).length;
       const sum = document.getElementById('fpAffinitySummary');
       if (sum) sum.textContent = `กำลังเรียนรู้โปรไฟล์ในเครื่อง: ${cnt} คน`;
@@ -13557,6 +13574,7 @@ ${viewUrl}`,
       ensurePrivacyState();
       state.privacy.allowFeedLearning = Boolean(document.getElementById('chkAllowFeedLearning')?.checked);
       state.privacy.hideFollowCounts = Boolean(document.getElementById('chkHideFollowCounts')?.checked);
+      { const cuF = (state.users || []).find(x => x.id === state.currentUserId); const sf = document.getElementById('selFriendAdd'); if (cuF && sf) cuF.friendAdd = sf.value === 'fof' ? 'fof' : 'everyone'; }
       saveState();
       document.getElementById('feedPrivacyModal')?.classList.add('hidden');
       if (typeof renderFeedPosts === 'function') renderFeedPosts();
@@ -15927,7 +15945,7 @@ ${viewUrl}`,
         else if (act === 'passkey') {
           switchTab('settings');
           setTimeout(() => {
-            const pk = document.getElementById('btnRegisterPasskey') || document.getElementById('secPasskeyStatus') || document.getElementById('btnPfPasskeyShortcut');
+            const pk = document.getElementById('btnRegisterPasskey') || document.getElementById('secPasskeyStatus') || null;
             _ldScrollFlash(pk ? (pk.closest('.glass, section, div.rounded-2xl') || pk) : document.getElementById('tab-settings'));
           }, 120);
         }
@@ -16286,7 +16304,7 @@ ${viewUrl}`,
       document.getElementById('qrFriendModal')?.classList.add('hidden');
       const pkBtn = document.getElementById('btnAuthPasskeyQR');
       if (pkBtn) pkBtn.click();
-      else document.getElementById('btnPfPasskeyShortcut')?.click();
+      else if (window.openPasskeySettings) window.openPasskeySettings();
     });
 
     // Auto-import friend when opening a scanned ?addfriend=... QR URL
@@ -16449,6 +16467,7 @@ ${viewUrl}`,
           coverUpdatedAt: Number(u.coverUpdatedAt || 0),
           bioUpdatedAt: Number(u.bioUpdatedAt || 0),
           renamedAt: Number(u.renamedAt || 0), // v2.88.3
+          fa: u.friendAdd === 'fof' ? 'f' : 'e', // v2.185 ใครเพิ่มเพื่อนได้
           nameLower: String(u.displayName || u.username || '').trim().toLowerCase().slice(0, 80), // v2.90.4 ใช้ค้นหาเพื่อน
           nameKeys: Array.from(new Set(String(u.displayName || '').toLowerCase().split(/\s+/).filter(Boolean).concat([String(u.username || '').toLowerCase()]).filter(Boolean))).slice(0, 8),
           nameUpdatedAt: Math.max(Number(u.nameUpdatedAt || u.lastNameChangeTs || 0), (u.id === state.currentUserId && state.settings && state.settings.userName === u.displayName) ? Number(state.settings.nameUpdatedAt || 0) : 0),
@@ -16525,6 +16544,7 @@ ${viewUrl}`,
 
       function applyRemoteProfile(u, p) {
         if (!u || !p) return;
+        if (p.fa && u.id !== state.currentUserId) u.friendAdd = p.fa === 'f' ? 'fof' : 'everyone';
         // v2.90.5 เปลี่ยน @username ที่เครื่องหนึ่ง → เครื่องอื่นของบัญชีเดียวกันรับตาม (ไม่ดันชื่อเก่ากลับขึ้น Cloud)
         if (p.username && p.username !== u.username && Number(p.renamedAt || 0) > Number(u.renamedAt || 0)) {
           u.username = String(p.username).toLowerCase(); u.renamedAt = Number(p.renamedAt);
@@ -17043,6 +17063,323 @@ ${viewUrl}`,
       }
       function callFlushRemote() { const q = CALL.rIce; CALL.rIce = []; q.forEach(c => { try { CALL.pc.addIceCandidate(c).catch(() => {}); } catch (e) {} }); }
       C.callBusy = () => Boolean(CALL.id);
+      // ===== v2.185 ไลฟ์สดผ่านระบบของเรา: lives/{hostUid} + chat + sig (WebRTC เจ้าของไลฟ์ → ผู้ชมโดยตรง) =====
+      const LV_MAX = 8;
+      const LV = { open: false, host: false, hid: '', hdoc: null, stream: null, pcs: {}, unsubs: [], rec: null, chunks: [], recOk: true, hbT: 0, joinTs: 0, tapN: 0, tapT: 0, mic: true, cam: true, facing: 'user', pc: null, rIce: [], live: false, stripUn: null, lastStrip: [], vTmr: 0, started: 0 };
+      const LV_STK = ['🥰', '😍', '🤩', '🎉', '💖', '🌹', '🦄', '👑', '🔥', '💯', '🍀', '🎈', '🧸', '🍓', '🐱', '✨'];
+      const LV_RE = ['❤️', '🔥', '😂', '👏', '😮', '😭'];
+      const lvQ = (id) => document.getElementById(id);
+      const lvEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const lvRef = (hid) => C.db.collection('lives').doc(hid);
+      function lvStyle() {
+        if (lvQ('rwLiveCss')) return;
+        const st = document.createElement('style'); st.id = 'rwLiveCss';
+        st.textContent = `
+        @keyframes rwFloat{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1;transform:translate(0,-30px) scale(1.15)}100%{transform:translate(var(--dx),-300px) scale(1.5) rotate(var(--rot));opacity:0}}
+        @keyframes rwPop{0%{transform:translate(-50%,0) scale(0);opacity:0}25%{transform:translate(-50%,-30px) scale(1.5);opacity:1}60%{transform:translate(-50%,-70px) scale(1.2);opacity:1}100%{transform:translate(-50%,-190px) scale(1.7);opacity:0}}
+        @keyframes rwIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+        @keyframes rwPulse{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,.6)}50%{box-shadow:0 0 0 10px rgba(244,63,94,0)}}
+        .rw-fx{position:absolute;font-size:32px;pointer-events:none;animation:rwFloat 1.8s ease-out forwards;will-change:transform,opacity;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+        .rw-stk{position:absolute;left:50%;bottom:32%;text-align:center;pointer-events:none;animation:rwPop 2.3s ease-out forwards;font-size:74px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+        .rw-stk small{display:block;font-size:12px;font-weight:800;color:#fff;margin-top:4px;text-shadow:0 1px 6px #000}
+        .rw-msg{animation:rwIn .25s ease-out;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:16px;padding:5px 10px;font-size:13px;line-height:1.35;max-width:88%;width:fit-content;color:#fff;word-break:break-word}
+        .rw-msg b{color:#7dd3fc;margin-right:5px}.rw-msg.sys{background:rgba(255,255,255,.14);color:#e2e8f0;font-size:11px}
+        .rw-live-btn{height:44px;min-width:44px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#fff;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;transition:transform .12s}
+        .rw-live-btn:active{transform:scale(.88)}
+        #rwLiveGo{animation:rwPulse 1.6s infinite}
+        #rwLive.rw-viewer .rw-hostonly{display:none!important}#rwLive:not(.rw-viewer) .rw-vieweronly{display:none!important}
+        #rwLive:not(.rw-on) .rw-onlive{display:none!important}#rwLive.rw-on .rw-setup{display:none!important}
+        .rw-strip-card{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;background:linear-gradient(135deg,rgba(244,63,94,.28),rgba(168,85,247,.28));border:1px solid rgba(244,63,94,.5);color:#fff;font-size:12px;font-weight:700}`;
+        document.head.appendChild(st);
+      }
+      function lvBuild() {
+        if (lvQ('rwLive')) return;
+        lvStyle();
+        const d = document.createElement('div'); d.id = 'rwLive'; d.className = 'hidden fixed inset-0 bg-black text-white select-none'; d.style.cssText = 'z-index:9150;touch-action:manipulation';
+        d.innerHTML = `
+          <video id="rwLiveVid" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover bg-slate-950"></video>
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 28%,transparent 55%,rgba(0,0,0,.78))"></div>
+          <div id="rwLiveWait" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-8 pointer-events-none"><div class="text-5xl animate-pulse">📡</div><div id="rwLiveWaitTx" class="text-sm text-slate-300">กำลังเชื่อมต่อ...</div></div>
+          <div id="rwLiveTap" class="absolute inset-0"></div>
+          <div id="rwLiveFx" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+          <div class="absolute left-0 right-0 flex items-center gap-2 px-3" style="top:max(env(safe-area-inset-top),12px)">
+            <div class="flex items-center gap-2 rounded-full bg-black/40 backdrop-blur px-2.5 py-1.5 min-w-0">
+              <span id="rwLiveAv" class="w-8 h-8 rounded-full bg-gradient-to-br from-fuchsia-500 to-rose-500 flex items-center justify-center text-sm font-black shrink-0">R</span>
+              <div class="min-w-0"><div id="rwLiveHost" class="text-[13px] font-extrabold truncate max-w-[34vw]">ไลฟ์สด</div><div id="rwLiveTitle" class="text-[10px] text-slate-300 truncate max-w-[34vw]"></div></div>
+            </div>
+            <span id="rwLiveBadge" class="rw-onlive px-2.5 py-1 rounded-full bg-rose-600 text-[11px] font-black tracking-wider">● LIVE</span>
+            <span id="rwLiveCnt" class="rw-onlive px-2.5 py-1 rounded-full bg-black/45 text-[11px] font-bold">👁 0</span>
+            <button type="button" id="rwLiveClose" class="ml-auto w-10 h-10 rounded-full bg-black/45 text-lg font-bold">✕</button>
+          </div>
+          <div class="rw-setup rw-hostonly absolute left-0 right-0 px-5 space-y-3" style="bottom:max(env(safe-area-inset-bottom),20px)">
+            <div class="text-center text-lg font-black">📹 เตรียมไลฟ์สด</div>
+            <input id="rwLiveTitleIn" maxlength="60" placeholder="ตั้งชื่อไลฟ์ (ไม่ใส่ก็ได้)" class="w-full h-12 rounded-2xl bg-white/15 backdrop-blur px-4 text-sm text-white placeholder-slate-300 outline-none border border-white/20">
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" id="rwLiveFlip" class="rw-live-btn">🔄</button>
+              <button type="button" id="rwLiveMic" class="rw-live-btn">🎙️</button>
+              <button type="button" id="rwLiveCamB" class="rw-live-btn">📷</button>
+            </div>
+            <button type="button" id="rwLiveGo" class="w-full h-14 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white text-lg font-black tracking-wide">🔴 เริ่มไลฟ์สด</button>
+            <div class="text-[10px] text-center text-slate-300 leading-relaxed">ผู้ชมเชื่อมต่อตรงกับเครื่องคุณ (สูงสุด ${LV_MAX} คนพร้อมกัน) • ห้ามเนื้อหาผิดกฎหมาย/อนาจาร ตามข้อกำหนด RealWorld</div>
+          </div>
+          <div class="rw-onlive absolute left-0 right-0 px-3 space-y-2" style="bottom:max(env(safe-area-inset-bottom),10px)">
+            <div id="rwLiveChat" class="space-y-1 overflow-hidden flex flex-col justify-end" style="max-height:34vh;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%)"></div>
+            <div id="rwLiveTray" class="hidden grid grid-cols-8 gap-1 rounded-2xl bg-black/55 backdrop-blur p-2"></div>
+            <div class="flex items-center gap-2">
+              <input id="rwLiveIn" maxlength="150" placeholder="พิมพ์คอมเมนต์..." class="flex-1 min-w-0 h-11 rounded-full bg-white/15 backdrop-blur px-4 text-[14px] text-white placeholder-slate-300 outline-none border border-white/20">
+              <button type="button" id="rwLiveSend" class="rw-live-btn" style="background:#0ea5e9">➤</button>
+              <button type="button" id="rwLiveStk" class="rw-live-btn">🎁</button>
+              <button type="button" id="rwLiveHeart" class="rw-live-btn" style="background:linear-gradient(135deg,#f43f5e,#ec4899);font-size:22px">❤️</button>
+            </div>
+            <div id="rwLiveRe" class="flex items-center justify-center gap-2"></div>
+            <div class="rw-hostonly flex items-center justify-center gap-3 pt-1">
+              <button type="button" id="rwLiveFlip2" class="rw-live-btn">🔄</button>
+              <button type="button" id="rwLiveMic2" class="rw-live-btn">🎙️</button>
+              <button type="button" id="rwLiveCam2" class="rw-live-btn">📷</button>
+              <button type="button" id="rwLiveStop" class="h-11 px-6 rounded-full bg-rose-600 text-white font-black text-sm">⏹ หยุดไลฟ์</button>
+            </div>
+          </div>`;
+        document.body.appendChild(d);
+        lvQ('rwLiveTray').innerHTML = LV_STK.map(s => `<button type="button" data-lvstk="${s}" class="text-2xl h-10 rounded-xl active:scale-75 transition">${s}</button>`).join('');
+        lvQ('rwLiveRe').innerHTML = LV_RE.map(s => `<button type="button" data-lvre="${s}" class="w-11 h-11 rounded-full bg-black/35 backdrop-blur text-xl active:scale-75 transition">${s}</button>`).join('');
+        d.addEventListener('click', lvClick);
+        lvQ('rwLiveTap').addEventListener('pointerdown', (e) => { lvTap(e.clientX, e.clientY); });
+        lvQ('rwLiveIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lvSendText(); } });
+      }
+      function lvFx(em, x, y, big) {
+        const fx = lvQ('rwLiveFx'); if (!fx) return;
+        if (big) { const s = document.createElement('div'); s.className = 'rw-stk'; s.innerHTML = lvEsc(em) + (big === true ? '' : '<small>' + lvEsc(big) + '</small>'); fx.appendChild(s); setTimeout(() => s.remove(), 2400); return; }
+        const e = document.createElement('div'); e.className = 'rw-fx'; e.textContent = em;
+        const W = fx.clientWidth || 360, H = fx.clientHeight || 640;
+        e.style.left = Math.max(8, Math.min(W - 40, (x == null ? W - 60 - Math.random() * 30 : x - 16))) + 'px';
+        e.style.top = Math.max(60, Math.min(H - 60, (y == null ? H - 120 : y - 16))) + 'px';
+        e.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px'); e.style.setProperty('--rot', (Math.random() * 50 - 25) + 'deg');
+        fx.appendChild(e); setTimeout(() => e.remove(), 1900);
+        while (fx.childElementCount > 70) fx.firstChild.remove();
+      }
+      function lvTap(x, y) {
+        if (!LV.live && LV.host) return;
+        lvFx('❤️', x, y); LV.tapN++;
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+        if (!LV.tapT) LV.tapT = setTimeout(() => { const n = LV.tapN; LV.tapN = 0; LV.tapT = 0; if (n > 0) lvPost('react', '❤️', n); }, 800);
+      }
+      function lvName() { const u = me(); return String((u && (u.displayName || u.username)) || 'ผู้ชม').slice(0, 40); }
+      function lvPost(t, text, n) {
+        if (!LV.hid || !C.db) return;
+        if (window.rwNeedTerms && window.rwNeedTerms()) return;
+        const uid = myUid(); if (!uid) return;
+        const body = { from: uid, fn: lvName(), t, text: String(text).slice(0, 150), ts: Date.now() };
+        if (n) body.n = Math.min(n, 30);
+        lvRef(LV.hid).collection('chat').add(body).catch(fsErr);
+      }
+      function lvSendText() { const i = lvQ('rwLiveIn'); const v = (i.value || '').trim(); if (!v) return; i.value = ''; lvPost('msg', v); }
+      function lvAddMsg(d, recent) {
+        const box = lvQ('rwLiveChat'); if (!box) return;
+        const uid = myUid();
+        if (d.t === 'react') { if (d.from !== uid && recent) { const n = Math.min(d.n || 1, 8); for (let i = 0; i < n; i++) setTimeout(() => lvFx(d.text || '❤️'), i * 110); } return; }
+        if (d.t === 'sticker') { if (d.from !== uid && recent) lvFx(d.text, null, null, d.fn || true); }
+        const el = document.createElement('div'); el.className = 'rw-msg' + (d.t === 'join' ? ' sys' : '');
+        el.innerHTML = d.t === 'join' ? '👋 ' + lvEsc(d.fn) + ' เข้าร่วมไลฟ์' : '<b>' + lvEsc(d.fn) + '</b>' + (d.t === 'sticker' ? '<span style="font-size:22px">' + lvEsc(d.text) + '</span>' : lvEsc(d.text));
+        box.appendChild(el); while (box.childElementCount > 7) box.firstChild.remove();
+      }
+      function lvClick(e) {
+        const t = e.target.closest('button'); if (!t) return;
+        const id = t.id;
+        if (t.dataset.lvstk) { lvQ('rwLiveTray').classList.add('hidden'); lvFx(t.dataset.lvstk, null, null, lvName()); lvPost('sticker', t.dataset.lvstk); return; }
+        if (t.dataset.lvre) { lvFx(t.dataset.lvre, null, null); lvPost('react', t.dataset.lvre, 1); return; }
+        if (id === 'rwLiveClose') { LV.host && LV.live ? lvAskStop() : lvClose(); }
+        else if (id === 'rwLiveGo') lvGoLive();
+        else if (id === 'rwLiveStop') lvAskStop();
+        else if (id === 'rwLiveSend') lvSendText();
+        else if (id === 'rwLiveStk') lvQ('rwLiveTray').classList.toggle('hidden');
+        else if (id === 'rwLiveHeart') { const r = t.getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => lvTap(r.left + r.width / 2 + (Math.random() * 30 - 15), r.top - 6), i * 70); }
+        else if (id === 'rwLiveFlip' || id === 'rwLiveFlip2') lvFlip();
+        else if (id === 'rwLiveMic' || id === 'rwLiveMic2') { LV.mic = !LV.mic; (LV.stream ? LV.stream.getAudioTracks() : []).forEach(x => { x.enabled = LV.mic; }); ['rwLiveMic', 'rwLiveMic2'].forEach(k => { const b = lvQ(k); if (b) { b.textContent = LV.mic ? '🎙️' : '🔇'; b.style.opacity = LV.mic ? 1 : .55; } }); }
+        else if (id === 'rwLiveCamB' || id === 'rwLiveCam2') { LV.cam = !LV.cam; (LV.stream ? LV.stream.getVideoTracks() : []).forEach(x => { x.enabled = LV.cam; }); ['rwLiveCamB', 'rwLiveCam2'].forEach(k => { const b = lvQ(k); if (b) { b.textContent = LV.cam ? '📷' : '🚫'; b.style.opacity = LV.cam ? 1 : .55; } }); }
+        else if (id === 'rwLiveRetry') lvJoin(LV.hid, true);
+      }
+      async function lvMedia() {
+        if (LV.stream) { LV.stream.getTracks().forEach(x => x.stop()); LV.stream = null; }
+        LV.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: LV.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+        const v = lvQ('rwLiveVid'); v.srcObject = LV.stream; v.muted = true; v.style.transform = LV.facing === 'user' ? 'scaleX(-1)' : ''; v.play().catch(() => {});
+        LV.stream.getAudioTracks().forEach(x => { x.enabled = LV.mic; }); LV.stream.getVideoTracks().forEach(x => { x.enabled = LV.cam; });
+      }
+      async function lvFlip() {
+        if (!LV.host) return;
+        LV.facing = LV.facing === 'user' ? 'environment' : 'user';
+        try {
+          const old = LV.stream; await lvMedia();
+          const nv = LV.stream.getVideoTracks()[0];
+          Object.values(LV.pcs).forEach(pc => { pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') s.replaceTrack(nv).catch(() => {}); }); });
+          if (LV.rec) { LV.recOk = false; try { LV.rec.stop(); } catch (e) {} LV.rec = null; }
+          if (old) old.getTracks().forEach(x => x.stop());
+        } catch (e) { showToast('สลับกล้องไม่ได้ค่ะ', 'warn'); LV.facing = LV.facing === 'user' ? 'environment' : 'user'; }
+      }
+      function lvShow(host) {
+        lvBuild(); const d = lvQ('rwLive');
+        d.classList.remove('hidden'); d.classList.toggle('rw-viewer', !host); d.classList.remove('rw-on');
+        LV.open = true; LV.host = host; LV.joinTs = Date.now(); LV.live = false;
+        lvQ('rwLiveChat').innerHTML = ''; lvQ('rwLiveFx').innerHTML = ''; lvQ('rwLiveTray').classList.add('hidden');
+        lvQ('rwLiveWait').classList.toggle('hidden', false);
+      }
+      function lvTeardown() {
+        LV.unsubs.splice(0).forEach(f => { try { f(); } catch (e) {} });
+        Object.values(LV.pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); LV.pcs = {};
+        if (LV.pc) { try { LV.pc.close(); } catch (e) {} LV.pc = null; }
+        if (LV.stream) { LV.stream.getTracks().forEach(x => x.stop()); LV.stream = null; }
+        clearInterval(LV.hbT); clearTimeout(LV.vTmr); LV.rIce = [];
+        const v = lvQ('rwLiveVid'); if (v) { v.srcObject = null; }
+      }
+      function lvClose() {
+        const wasViewer = !LV.host && LV.hid; const hid = LV.hid; const uid = myUid();
+        if (wasViewer && uid && C.db) { try { lvRef(hid).collection('sig').doc(uid).delete().catch(() => {}); } catch (e) {} }
+        lvTeardown(); LV.open = false; LV.hid = ''; LV.live = false;
+        lvQ('rwLive')?.classList.add('hidden');
+      }
+      // ---------- เจ้าของไลฟ์ ----------
+      C.liveOpenHost = async function () {
+        const uid = myUid();
+        if (!uid || !C.db) { showToast('ต้องเข้าสู่ระบบบัญชี Cloud ก่อนถึงจะไลฟ์ได้ค่ะ', 'warn'); return; }
+        if (typeof RTCPeerConnection === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('เบราว์เซอร์นี้ไม่รองรับการไลฟ์สดค่ะ (ลอง Safari/Chrome เวอร์ชันล่าสุด)', 'warn'); return; }
+        if (LV.open) return;
+        lvShow(true); LV.hid = uid;
+        lvQ('rwLiveHost').textContent = lvName(); lvQ('rwLiveAv').textContent = lvName().slice(0, 1).toUpperCase(); lvQ('rwLiveTitle').textContent = 'เตรียมไลฟ์';
+        lvQ('rwLiveWaitTx').textContent = 'กำลังเปิดกล้อง...';
+        try { await lvMedia(); lvQ('rwLiveWait').classList.add('hidden'); }
+        catch (e) { lvClose(); showToast('เปิดกล้อง/ไมค์ไม่ได้ — อนุญาตสิทธิ์ในเบราว์เซอร์ก่อนค่ะ', 'warn'); }
+      };
+      async function lvGoLive() {
+        const uid = myUid(); if (!uid || !LV.stream) return;
+        if (window.rwNeedTerms && window.rwNeedTerms()) return;
+        const title = (lvQ('rwLiveTitleIn').value || '').trim().slice(0, 60);
+        try { await lvRef(uid).set({ host: uid, name: lvName(), title, status: 'live', startedAt: Date.now(), hb: Date.now(), viewers: 0 }); }
+        catch (e) { fsErr(e); showToast('เริ่มไลฟ์ไม่ได้ — ต้องอัปเดต Firestore Rules (lives) ก่อนค่ะ', 'warn'); return; }
+        LV.live = true; LV.started = Date.now(); LV.joinTs = Date.now();
+        lvQ('rwLive').classList.add('rw-on'); lvQ('rwLiveTitle').textContent = title || 'กำลังไลฟ์'; lvQ('rwLiveCnt').textContent = '👁 0';
+        lvQ('rwLiveIn').placeholder = 'คุยกับผู้ชม...';
+        // บันทึกคลิปไว้ให้เจ้าของโพสต์ย้อนหลังได้
+        try { LV.chunks = []; LV.recOk = true; LV.rec = new MediaRecorder(LV.stream); LV.rec.ondataavailable = (e) => { if (e.data && e.data.size) LV.chunks.push(e.data); }; LV.rec.start(3000); } catch (e) { LV.rec = null; LV.recOk = false; }
+        LV.unsubs.push(lvRef(uid).collection('sig').onSnapshot(snap => {
+          snap.docChanges().forEach(ch => {
+            const vid = ch.doc.id, d = ch.doc.data() || {};
+            if (ch.type === 'removed') { lvHostDrop(vid); return; }
+            if (d.want) { const cur = LV.pcs[vid]; if (cur && cur.__ts === d.ts) return; if (!cur && Object.keys(LV.pcs).length >= LV_MAX) { ch.doc.ref.update({ want: false, full: true }).catch(() => {}); return; } lvHostOffer(vid, d.ts); }
+            else if (d.answer && LV.pcs[vid] && !LV.pcs[vid].remoteDescription) LV.pcs[vid].setRemoteDescription(d.answer).then(() => lvFlush(LV.pcs[vid])).catch(() => {});
+          });
+        }, fsErr));
+        LV.unsubs.push(lvChatListen(uid));
+        LV.hbT = setInterval(() => { const n = Object.values(LV.pcs).filter(p => p.connectionState === 'connected').length; lvQ('rwLiveCnt').textContent = '👁 ' + n; lvRef(uid).update({ hb: Date.now(), viewers: n }).catch(() => {}); }, 10000);
+        try { window.__lvHostNote && window.__lvHostNote(); } catch (e) {}
+      }
+      function lvFlush(pc) { const q = pc.__rq || []; pc.__rq = []; q.forEach(c => { try { pc.addIceCandidate(c).catch(() => {}); } catch (e) {} }); }
+      function lvHostDrop(vid) { const pc = LV.pcs[vid]; if (pc) { try { pc.close(); } catch (e) {} delete LV.pcs[vid]; } if (pc && pc.__un) pc.__un(); }
+      async function lvHostOffer(vid, ts) {
+        const uid = myUid(); lvHostDrop(vid);
+        const pc = new RTCPeerConnection(ICE_CFG); pc.__ts = ts; pc.__rq = []; LV.pcs[vid] = pc;
+        const sref = lvRef(uid).collection('sig').doc(vid);
+        LV.stream.getTracks().forEach(t => pc.addTrack(t, LV.stream));
+        pc.onicecandidate = (e) => { if (e.candidate) sref.collection('ice').add({ from: uid, c: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {}); };
+        pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { lvHostDrop(vid); } };
+        pc.__un = sref.collection('ice').onSnapshot(s => s.docChanges().forEach(ch => { if (ch.type !== 'added') return; const d = ch.doc.data(); if (d.from === uid) return; let c; try { c = JSON.parse(d.c); } catch (e) { return; } if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else pc.__rq.push(c); }), () => {});
+        try { const off = await pc.createOffer(); await pc.setLocalDescription(off); await sref.update({ offer: { type: off.type, sdp: off.sdp }, want: false, answer: null }); } catch (e) { fsErr(e); lvHostDrop(vid); }
+      }
+      function lvAskStop() {
+        const go = () => lvStopHost();
+        if (typeof yukoConfirm === 'function') yukoConfirm('หยุดไลฟ์สดตอนนี้เลยไหมคะ?', 'หยุดไลฟ์', true).then(ok => { if (ok) go(); }); else go();
+      }
+      async function lvStopHost() {
+        const uid = myUid(); const rec = LV.rec; const dur = Date.now() - LV.started;
+        let blob = null;
+        if (rec && LV.recOk) { blob = await new Promise(res => { rec.onstop = () => res(LV.chunks.length ? new Blob(LV.chunks, { type: LV.chunks[0].type || 'video/webm' }) : null); try { rec.stop(); } catch (e) { res(null); } }); }
+        LV.rec = null;
+        try { await lvRef(uid).update({ status: 'ended', hb: Date.now() }); } catch (e) {}
+        try { const cs = await lvRef(uid).collection('chat').limit(300).get(); const b = C.db.batch(); cs.forEach(x => b.delete(x.ref)); await b.commit(); } catch (e) {}
+        try { const ss = await lvRef(uid).collection('sig').get(); ss.forEach(x => x.ref.delete().catch(() => {})); } catch (e) {}
+        lvClose();
+        showToast('จบไลฟ์แล้วค่ะ 🎉 (ไลฟ์นาน ' + Math.max(1, Math.round(dur / 60000)) + ' นาที)', 'success');
+        if (blob && blob.size > 50000 && dur > 15000 && typeof yukoConfirm === 'function') {
+          yukoConfirm('บันทึกคลิปไลฟ์นี้ไว้โพสต์ลงฟีดไหมคะ?', 'เตรียมโพสต์').then(ok => {
+            if (!ok) return;
+            try {
+              const url = URL.createObjectURL(blob);
+              pendingFeedMedia = { type: 'video', src: url, blob, mime: blob.type, name: 'rw_live_' + Date.now() + '.webm', compressed: false, sizeBytes: blob.size };
+              const inn = document.getElementById('feedMediaPreviewInner'); if (inn) inn.innerHTML = '<video src="' + url + '" controls playsinline class="max-h-56 rounded-lg"></video>';
+              const mt = document.getElementById('feedMediaMeta'); if (mt) mt.textContent = 'คลิปไลฟ์ ' + (blob.size / 1048576).toFixed(1) + ' MB • กด "โพสต์" เพื่อแชร์ลงฟีด';
+              document.getElementById('feedMediaPreview')?.classList.remove('hidden');
+              if (typeof switchTab === 'function') switchTab('home');
+            } catch (e) {}
+          });
+        }
+      }
+      // ---------- แชท / รีแอค ----------
+      function lvChatListen(hid) {
+        return lvRef(hid).collection('chat').orderBy('ts').limitToLast(60).onSnapshot(snap => {
+          snap.docChanges().forEach(ch => { if (ch.type !== 'added') return; const d = ch.doc.data(); lvAddMsg(d, (d.ts || 0) >= LV.joinTs - 2500); });
+        }, fsErr);
+      }
+      // ---------- ผู้ชม ----------
+      async function lvJoin(hid, retry) {
+        const uid = myUid();
+        if (!uid || !C.db) { showToast('ต้องเข้าสู่ระบบบัญชี Cloud ก่อนถึงจะดูไลฟ์ได้ค่ะ', 'warn'); return; }
+        if (hid === uid) return;
+        if (!retry) { if (LV.open) return; lvShow(false); LV.hid = hid; }
+        lvTeardownPeer();
+        lvQ('rwLiveWait').classList.remove('hidden'); lvQ('rwLiveWaitTx').textContent = 'กำลังเชื่อมต่อวิดีโอ...';
+        const hd = await lvRef(hid).get().catch(() => null); const h = hd && hd.exists ? hd.data() : null;
+        if (!h || h.status !== 'live') { lvClose(); showToast('ไลฟ์นี้จบไปแล้วค่ะ', 'info'); return; }
+        lvQ('rwLiveHost').textContent = h.name || 'ไลฟ์สด'; lvQ('rwLiveAv').textContent = String(h.name || 'R').slice(0, 1).toUpperCase(); lvQ('rwLiveTitle').textContent = h.title || '';
+        lvQ('rwLive').classList.add('rw-on'); lvQ('rwLiveCnt').textContent = '👁 ' + (h.viewers || 0);
+        LV.live = true;
+        if (!retry) {
+          LV.unsubs.push(lvRef(hid).onSnapshot(s => { const d = s.data(); if (!d) return; lvQ('rwLiveCnt').textContent = '👁 ' + (d.viewers || 0); if (d.status === 'ended') { showToast('เจ้าของไลฟ์จบการถ่ายทอดแล้วค่ะ', 'info'); lvClose(); } }, () => {}));
+          LV.unsubs.push(lvChatListen(hid)); setTimeout(() => lvPost('join', 'join'), 600);
+        }
+        const sref = lvRef(hid).collection('sig').doc(uid);
+        const pc = new RTCPeerConnection(ICE_CFG); LV.pc = pc; LV.rIce = [];
+        pc.ontrack = (e) => {
+          const v = lvQ('rwLiveVid'); v.srcObject = e.streams[0]; v.style.transform = ''; v.muted = false;
+          v.play().then(() => {}).catch(() => { v.muted = true; v.play().catch(() => {}); showToast('แตะหน้าจอเพื่อเปิดเสียงค่ะ', 'info'); });
+          lvQ('rwLiveWait').classList.add('hidden'); clearTimeout(LV.vTmr);
+        };
+        pc.onicecandidate = (e) => { if (e.candidate) sref.collection('ice').add({ from: uid, c: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {}); };
+        LV.unsubs.push(sref.collection('ice').onSnapshot(s => s.docChanges().forEach(ch => { if (ch.type !== 'added') return; const d = ch.doc.data(); if (d.from === uid) return; let c; try { c = JSON.parse(d.c); } catch (e) { return; } if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else LV.rIce.push(c); }), () => {}));
+        LV.unsubs.push(sref.onSnapshot(async s => {
+          const d = s.data(); if (!d) return;
+          if (d.full) { lvQ('rwLiveWaitTx').textContent = 'ห้องไลฟ์เต็มแล้ว (ดูวิดีโอไม่ได้) — ยังคอมเมนต์/ส่งรีแอคได้ค่ะ'; return; }
+          if (d.offer && !pc.remoteDescription) {
+            try { await pc.setRemoteDescription(d.offer); LV.rIce.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => {})); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await sref.update({ answer: { type: ans.type, sdp: ans.sdp } }); } catch (e) { fsErr(e); }
+          }
+        }, fsErr));
+        try { await sref.set({ want: true, ts: Date.now(), offer: null, answer: null, full: false }); } catch (e) { fsErr(e); lvClose(); showToast('เข้าไลฟ์ไม่ได้ — ต้องอัปเดต Firestore Rules (lives) ก่อนค่ะ', 'warn'); return; }
+        LV.vTmr = setTimeout(() => {
+          if (!LV.open || LV.host) return; const v = lvQ('rwLiveVid'); if (v && v.srcObject) return;
+          lvQ('rwLiveWaitTx').innerHTML = 'เชื่อมต่อวิดีโอไม่สำเร็จ (เครือข่ายอาจบล็อกการเชื่อมต่อตรง)<br><button type="button" id="rwLiveRetry" class="mt-2 px-4 py-2 rounded-full bg-sky-500 text-slate-950 font-bold pointer-events-auto">ลองใหม่</button><div class="text-[11px] mt-2 text-slate-400">ยังคอมเมนต์ได้ตามปกติ</div>';
+        }, 20000);
+      }
+      function lvTeardownPeer() { clearTimeout(LV.vTmr); if (LV.pc) { try { LV.pc.close(); } catch (e) {} LV.pc = null; } }
+      C.liveJoin = (hid) => lvJoin(hid, false);
+      // ---------- แถบ "กำลังไลฟ์" บนฟีด ----------
+      function lvStripRender() {
+        const list = document.getElementById('feedPostsList'); if (!list || !list.parentNode) return;
+        let s = lvQ('rwLiveStrip');
+        const now = Date.now(), uid = myUid();
+        const items = LV.lastStrip.filter(x => now - (x.hb || 0) < 120000 && x.host !== uid);
+        if (!items.length) { if (s) s.remove(); return; }
+        lvStyle();
+        if (!s) { s = document.createElement('div'); s.id = 'rwLiveStrip'; s.className = 'flex gap-2 overflow-x-auto no-scrollbar pb-2'; list.parentNode.insertBefore(s, list); s.addEventListener('click', (e) => { const b = e.target.closest('[data-lv-join]'); if (b) { if (window.rwNeedTerms && window.rwNeedTerms()) return; lvJoin(b.dataset.lvJoin, false); } }); }
+        s.innerHTML = items.map(x => `<button type="button" data-lv-join="${lvEsc(x.host)}" class="rw-strip-card"><span style="width:30px;height:30px;border-radius:999px;background:linear-gradient(135deg,#f43f5e,#a855f7);display:inline-flex;align-items:center;justify-content:center;font-weight:900">${lvEsc(String(x.name || 'R').slice(0, 1).toUpperCase())}</span><span style="text-align:left"><span style="display:block">${lvEsc(x.name || 'ไลฟ์สด')}</span><span style="display:block;font-size:10px;color:#fecdd3">🔴 LIVE • 👁 ${x.viewers || 0}${x.title ? ' • ' + lvEsc(x.title) : ''}</span></span></button>`).join('');
+      }
+      setInterval(() => {
+        try {
+          if (!(C.ready && C.user && C.db)) return;
+          if (!LV.stripUn) LV.stripUn = C.db.collection('lives').where('status', '==', 'live').onSnapshot(s => { LV.lastStrip = s.docs.map(d => d.data()); lvStripRender(); }, () => {});
+          else lvStripRender();
+        } catch (e) {}
+      }, 5000);
+      document.addEventListener('click', (e) => {
+        const b = e.target && e.target.closest && e.target.closest('#btnOpenLiveStream,#btnOpenVdoPush,#btnLivePrimaryStart');
+        if (b) { e.preventDefault(); e.stopImmediatePropagation(); if (myUid()) C.liveOpenHost(); else showToast('ต้องเข้าสู่ระบบบัญชี Cloud ก่อนถึงจะไลฟ์ได้ค่ะ', 'warn'); }
+      }, true);
       // คืน true = จัดการแล้ว (เริ่มสายผ่าน Cloud) / false = ใช้ไม่ได้ ให้ใช้วิธีสำรอง
       C.callStart = async function (peerLocalId, type) {
         const uid = myUid(), cu = me(); const peer = (state.users || []).find(x => x.id === peerLocalId);
