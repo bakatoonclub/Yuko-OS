@@ -44,7 +44,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
     await p.evaluate(([dn, un, em]) => {
       openAuthModal(); document.getElementById('authTabRegister').click();
       const f = (id, v) => { document.getElementById(id).value = v; };
-      f('regDisplayName', dn); f('regEmail', em); f('regUsername', un); f('regPassword', 'pass1234');
+      f('regDisplayName', dn); f('regEmail', em); f('regUsername', un); f('regPassword', 'pass1234'); f('regBirthday', '1995-05-05'); f('regGender', 'ไม่ระบุ'); f('regLocation', 'กรุงเทพฯ');
       const t = document.getElementById('regAcceptTerms'); if (t) t.checked = true;
       document.getElementById('registerForm').requestSubmit();
     }, [dn, un, email]);

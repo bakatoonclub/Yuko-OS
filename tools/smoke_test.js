@@ -36,7 +36,7 @@ function serve() {
     await p.evaluate(([dn, un]) => {
       openAuthModal(); document.getElementById('authTabRegister').click();
       const s = (id, v) => { document.getElementById(id).value = v; };
-      s('regDisplayName', dn); s('regEmail', un + '@example.com'); s('regUsername', un); s('regPassword', 'pass1234');
+      s('regDisplayName', dn); s('regEmail', un + '@example.com'); s('regUsername', un); s('regPassword', 'pass1234'); s('regBirthday', '1995-05-05'); s('regGender', 'ไม่ระบุ'); s('regLocation', 'กรุงเทพฯ');
       const t = document.getElementById('regAcceptTerms'); if (t) t.checked = true;
       document.getElementById('registerForm').requestSubmit();
     }, [displayName, username]);

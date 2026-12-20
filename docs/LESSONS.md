@@ -76,3 +76,4 @@
 - **Google login บนมือถือ:** อย่าใช้ signInWithPopup/Redirect กับ Firebase handler บน Android/iOS (Custom Tab, storage แยก → 'requested action is invalid') ใช้ GIS + signInWithCredential
 - **loadScript:** สคริปต์ที่ onerror ต้อง remove() ออกจาก DOM ไม่งั้นการลองใหม่จะถูกมองว่าโหลดแล้ว; CDN เจ้าเดียวเสี่ยงโดน adblock (Opera/Brave) ต้องมีตัวสำรอง
 - **ปลดแบนเฉพาะเจ้าของ:** บังคับที่ canSetRole (ฝั่งแอป) เท่านั้น; Rules roles ยังให้ admin เขียน banned→member ได้ ถ้าต้องการกันถึงหลังบ้านให้เพิ่มเงื่อนไข resource.data.role != 'banned' ในสาขา admin
+- **ฟอร์มสมัครเปลี่ยน → ต้องอัปเดต smoke_test.js/cloud_test.js ที่กรอกฟอร์มด้วย** (เพิ่ม regBirthday/regGender/regLocation)

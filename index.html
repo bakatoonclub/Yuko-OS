@@ -2443,6 +2443,20 @@
         <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัสเชิญ 6 หลัก (ถ้ามี — ไม่ต้องกรอกก็ได้) อีเมล)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono tracking-widest" />
         <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <div class="rounded-xl bg-slate-900/60 border border-slate-700 p-2.5 space-y-2">
+          <div class="text-[11px] font-bold text-emerald-300">🪪 ข้อมูลส่วนตัว (กรอกครั้งเดียวตอนสมัคร)</div>
+          <div><div class="text-[10px] text-slate-400 mb-1">🎂 วันเกิด <span class="text-rose-300">*</span> <span id="regAgeHint" class="text-emerald-300 font-bold"></span></div>
+            <input id="regBirthday" required type="date" min="1900-01-01" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><div class="text-[10px] text-slate-400 mb-1">เพศ <span class="text-rose-300">*</span></div>
+              <select id="regGender" required class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-2.5 py-2.5 text-slate-200 outline-none"><option value="">เลือก...</option><option value="หญิง">หญิง</option><option value="ชาย">ชาย</option><option value="LGBTQ+">LGBTQ+</option><option value="ไม่ระบุ">ไม่ระบุ</option></select></div>
+            <div><div class="text-[10px] text-slate-400 mb-1">จังหวัด/เมืองที่อยู่ <span class="text-rose-300">*</span></div>
+              <input id="regLocation" required type="text" maxlength="80" placeholder="เช่น กรุงเทพฯ" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none" /></div>
+          </div>
+          <div><div class="text-[10px] text-slate-400 mb-1">อาชีพ / สถานะ (ไม่บังคับ)</div>
+            <input id="regWork" type="text" maxlength="80" placeholder="เช่น นักเรียน, Creator, คอสเพลย์เยอร์" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none" /></div>
+          <div class="text-[10px] text-slate-500">วันเกิดและที่อยู่ เห็นเฉพาะเพื่อน (ปรับได้ในโปรไฟล์) • ต้องอายุ 13 ปีขึ้นไป</div>
+        </div>
         <select id="regRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
           <option value="member">สมาชิกทั่วไป (Member)</option>
           <option value="guest">ผู้เยี่ยมชม / ดูอย่างเดียว (Guest)</option>
@@ -3541,7 +3555,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.161.0';
+    const APP_VERSION = '2.162.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3572,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.162.0', date: '2026-12-20', pub: ['สมัครสมาชิกต้องเลือกวันเกิด (แสดงอายุให้ทันที) เพศ และจังหวัด/ที่อยู่ + อาชีพ (ไม่บังคับ) ตั้งแต่แรก', 'สมัครด้วย Google ครั้งแรกจะมีหน้าให้กรอกข้อมูลเหล่านี้ก่อนเริ่มใช้งาน'], items: ['regBirthday/regGender/regLocation/regWork บังคับ 3 อย่างแรก อายุต่ำกว่า 13 ปีสมัครไม่ได้', 'บันทึกลง user.about + aboutPrivacy (วันเกิด/ที่อยู่ = เพื่อนเห็น) และ settings.userAge', 'บัญชี Google ใหม่ตั้ง needProfile → #profGate ต้องกรอกก่อนใช้งาน'] },
       { v: '2.161.0', date: '2026-12-20', pub: ['เปิดรายงานแล้วกด ดำเนินการ ได้ทันที: ระงับกี่นาที/ชั่วโมง/วัน, แบนถาวร, ลบโพสต์ หรือไม่ทำอะไรเลย — รายงานนั้นหายจากรายการทันที'], items: ['ปุ่ม data-fbact ในหน้าข้อเสนอ/รายงาน (เฉพาะรายงานที่มีผู้ถูกรายงาน)', 'เจ้าของ: ลบเอกสารรายงานจริง / แอดมิน: ตั้งสถานะ done|rejected (Rules ให้ลบได้เฉพาะเจ้าของ)', 'ปฏิเสธการลงโทษบัญชีที่เป็นเจ้าของ/แอดมิน/ผู้ดูแล (ต้องปรับบทบาทในแผงแอดมินก่อน)', 'บันทึกใน adminLog action=moderate'] },
       { v: '2.160.0', date: '2026-12-20', pub: ['เจ้าของถูกคุ้มครองเต็มที่: แอดมินลบโพสต์/คอมเมนต์/ประกาศของเจ้าของไม่ได้ แบนหรือแก้บทบาทเจ้าของไม่ได้'], items: ['Rules: canModOver(targetUid) = canModerate() && roleOf(target) != owner ใช้กับ delete ของ posts/comments/groups/pages/market', 'ทุกปุ่ม Google บนมือถือใช้ GIS (signInWithGooglePopup เองตรวจมือถือ → GIS) แก้ Brave/Android ที่ยังเจอหน้า firebaseapp.com', 'cloud_test: เทสต์ PDPA ตามปุ่มลบบัญชีใหม่ + เทสต์คุ้มครองเจ้าของ 4 ข้อ (118/118)'] },
       { v: '2.159.0', date: '2026-12-20', pub: ['เจ้าของได้แจ้งเตือน (พร้อมเสียง) เมื่อมีคนถูกรายงาน หรือแอดมินคนอื่นแบน/ระงับ/ปลดโทษสมาชิก', 'การปลดแบนทำได้เฉพาะเจ้าของ'], items: ['แจ้งเตือนรายงาน (feedback type=report) เฉพาะเจ้าของ แอดมินยังได้แจ้งเตือนข้อเสนอ/บั๊กตามเดิม', 'ตัวเฝ้า adminLog action=moderate ของคนอื่น → แจ้งเตือนเจ้าของ (dedupe ใน localStorage)', 'canSetRole: เปลี่ยนจาก banned เป็นอย่างอื่นได้เฉพาะ owner (ฝั่งแอป; Rules ยังไม่ได้เปลี่ยน)'] },
@@ -7485,6 +7500,14 @@ ${jsonBody}
       showToast(`ยินดีต้อนรับค่ะ ${u.displayName}!`, 'success');
       if (window.YukoCloud && window.YukoCloud.afterLocalLogin) window.YukoCloud.afterLocalLogin(u, pw); // v2.85.0 เบื้องหลัง
     });
+    function yukoAgeFromBirthday(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); if (!m) return -1;
+      const b = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])); if (isNaN(b.getTime()) || b.getTime() > Date.now()) return -1;
+      const n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a;
+    }
+    window.yukoAgeFromBirthday = yukoAgeFromBirthday;
+    document.getElementById('regBirthday')?.setAttribute('max', new Date().toISOString().slice(0, 10));
+    document.getElementById('regBirthday')?.addEventListener('input', () => { const a = yukoAgeFromBirthday(document.getElementById('regBirthday').value); const h = document.getElementById('regAgeHint'); if (h) h.textContent = a >= 0 ? '(อายุ ' + a + ' ปี)' : ''; });
     document.getElementById('registerForm').addEventListener('submit', async e => {
       e.preventDefault();
       const displayName = document.getElementById('regDisplayName').value.trim();
@@ -7493,7 +7516,16 @@ ${jsonBody}
       const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
       const password = document.getElementById('regPassword').value;
       const role = document.getElementById('regRole').value;
+      const regBirthday = (document.getElementById('regBirthday')?.value || '').trim();
+      const regGender = (document.getElementById('regGender')?.value || '').trim();
+      const regLocation = (document.getElementById('regLocation')?.value || '').trim().slice(0, 80);
+      const regWork = (document.getElementById('regWork')?.value || '').trim().slice(0, 80);
+      const regAge = yukoAgeFromBirthday(regBirthday);
       showAuthFeedback('');
+      if (regAge < 0 || regAge > 120) { showAuthFeedback('กรุณาเลือกวันเกิดให้ถูกต้องค่ะ (ระบบจะคำนวณอายุให้)', 'warn'); return; }
+      if (regAge < 13) { showAuthFeedback('ขออภัยค่ะ ต้องมีอายุ 13 ปีขึ้นไปจึงจะสมัครสมาชิกได้', 'warn'); return; }
+      if (!regGender) { showAuthFeedback('กรุณาเลือกเพศค่ะ (เลือก "ไม่ระบุ" ได้)', 'warn'); return; }
+      if (!regLocation) { showAuthFeedback('กรุณากรอกจังหวัด/เมืองที่อยู่ค่ะ', 'warn'); return; }
       if (!displayName) {
         showAuthFeedback('กรุณากรอกชื่อแสดงผลค่ะ', 'warn');
         return;
@@ -7559,11 +7591,14 @@ ${jsonBody}
         role: safeRole,
         pwHash: await hashPassword(password),
         createdAt: Date.now(),
+        about: { email: '', birthday: regBirthday, location: regLocation, work: regWork, bio: '', gender: regGender },
+        aboutPrivacy: { email: 'onlyme', birthday: 'friends', location: 'friends', work: 'public', bio: 'public' },
         perms: defaultPermsForRole(safeRole)
       };
       state.users.push(newUser);
       state.loggedOut = false;
       switchActiveWorkspace(newUser.id);
+      try { state.settings = state.settings || {}; state.settings.userAge = String(regAge); } catch (e) {}
       addAudit(`สมัครสมาชิกใหม่ (สร้างพื้นที่ความจำส่วนตัว): ${displayName} (@${username})`);
       saveState();
       renderUsersTab();
@@ -7572,6 +7607,7 @@ ${jsonBody}
       if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab();
       if (typeof scheduleAutoDriveSync === 'function') scheduleAutoDriveSync();
       document.getElementById('registerForm').reset();
+      try { document.getElementById('regAgeHint').textContent = ''; } catch (e) {}
       document.getElementById('authModal').classList.add('hidden');
       showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${displayName}!`, 'success');
       if (window.YukoCloud && window.YukoCloud.afterLocalLogin) window.YukoCloud.afterLocalLogin(newUser, password); // v2.85.0 เบื้องหลัง
@@ -8133,6 +8169,43 @@ ${verifyUrl}`;
     });
 
         // Auto Account Linking Engine (v2.19.0) — links Google / Facebook / X / LINE to existing user without duplicates
+    // v2.162 บัญชี Google ใหม่: ต้องกรอกวันเกิด/เพศ/ที่อยู่ก่อนใช้งาน
+    function yukoShowProfGate(u) {
+      if (document.getElementById('profGate')) return;
+      const el = document.createElement('div'); el.id = 'profGate';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(2,6,23,.96);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto';
+      const inp = 'width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px 12px;color:#fff;outline:none;font-size:14px';
+      el.innerHTML = `<div style="max-width:360px;width:100%;color:#fff"><div style="font-size:34px;text-align:center">🪪</div><div style="font-weight:800;font-size:17px;text-align:center;margin:4px 0 6px">กรอกข้อมูลส่วนตัวก่อนเริ่มใช้งาน</div>
+        <p style="font-size:12px;color:#94a3b8;text-align:center;margin-bottom:12px">กรอกครั้งเดียว วันเกิดและที่อยู่เห็นเฉพาะเพื่อน • ต้องอายุ 13 ปีขึ้นไป</p>
+        <div style="font-size:11px;color:#94a3b8;margin:8px 0 3px">🎂 วันเกิด * <b id="pgAge" style="color:#6ee7b7"></b></div><input id="pgBirth" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" style="${inp}">
+        <div style="font-size:11px;color:#94a3b8;margin:8px 0 3px">เพศ *</div><select id="pgGender" style="${inp}"><option value="">เลือก...</option><option>หญิง</option><option>ชาย</option><option>LGBTQ+</option><option>ไม่ระบุ</option></select>
+        <div style="font-size:11px;color:#94a3b8;margin:8px 0 3px">จังหวัด/เมืองที่อยู่ *</div><input id="pgLoc" maxlength="80" placeholder="เช่น กรุงเทพฯ" style="${inp}">
+        <div style="font-size:11px;color:#94a3b8;margin:8px 0 3px">อาชีพ / สถานะ (ไม่บังคับ)</div><input id="pgWork" maxlength="80" placeholder="เช่น นักเรียน, Creator" style="${inp}">
+        <div id="pgMsg" style="font-size:12px;color:#fca5a5;min-height:18px;margin-top:8px"></div>
+        <button id="pgOk" type="button" style="width:100%;padding:12px;border-radius:14px;background:#10b981;color:#052e1b;font-weight:800;margin-top:4px">บันทึกและเริ่มใช้งาน</button>
+        <button id="pgOut" type="button" style="width:100%;margin-top:10px;font-size:12px;color:#94a3b8;text-decoration:underline">ออกจากระบบ</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('#pgBirth').addEventListener('input', () => { const a = yukoAgeFromBirthday(el.querySelector('#pgBirth').value); el.querySelector('#pgAge').textContent = a >= 0 ? '(อายุ ' + a + ' ปี)' : ''; });
+      el.querySelector('#pgOut').onclick = () => { try { const b = document.getElementById('btnProfileLogout') || document.getElementById('btnAccSecLogout'); if (b) b.click(); else { state.loggedOut = true; saveState(); location.reload(); } } catch (e) {} el.remove(); };
+      el.querySelector('#pgOk').onclick = () => {
+        const bd = el.querySelector('#pgBirth').value; const a = yukoAgeFromBirthday(bd); const g = el.querySelector('#pgGender').value; const loc = el.querySelector('#pgLoc').value.trim();
+        const msg = (t) => { el.querySelector('#pgMsg').textContent = t; };
+        if (a < 0 || a > 120) return msg('เลือกวันเกิดให้ถูกต้องค่ะ');
+        if (a < 13) return msg('ต้องมีอายุ 13 ปีขึ้นไปค่ะ');
+        if (!g) return msg('เลือกเพศค่ะ (เลือก "ไม่ระบุ" ได้)');
+        if (!loc) return msg('กรอกจังหวัด/เมืองที่อยู่ค่ะ');
+        u.about = Object.assign({}, u.about || {}, { birthday: bd, location: loc, work: el.querySelector('#pgWork').value.trim().slice(0, 80), gender: g });
+        u.aboutPrivacy = Object.assign({ email: 'onlyme', birthday: 'friends', location: 'friends', work: 'public', bio: 'public' }, u.aboutPrivacy || {});
+        try { state.settings = state.settings || {}; state.settings.userAge = String(a); } catch (e) {}
+        delete u.needProfile; saveState(); el.remove(); showToast('บันทึกข้อมูลแล้วค่ะ ยินดีต้อนรับ 💜', 'success');
+      };
+    }
+    setInterval(() => {
+      try {
+        const u = (state.users || []).find(x => x.id === state.currentUserId);
+        if (u && u.needProfile && !state.loggedOut && !u.about?.birthday) yukoShowProfGate(u); else if (u && u.needProfile && u.about?.birthday) { delete u.needProfile; saveState(); }
+      } catch (e) {}
+    }, 1500);
     function linkOrLoginExternalAccount({ provider, providerId, email, name, avatar, linkCurrent }) {
       if (!email) throw new Error('ไม่พบอีเมลจากบัญชีที่เชื่อมต่อ');
       if (!Array.isArray(state.users)) state.users = [];
@@ -8182,6 +8255,7 @@ ${verifyUrl}`;
           role: 'member',
           pwHash: '',
           createdAt: now,
+          needProfile: true,
           linkedProviders: {},
           integrations: { google: provider === 'google', gemini: false },
           perms: defaultPermsForRole('member')
@@ -13760,7 +13834,8 @@ ${viewUrl}`,
         birthday: (document.getElementById('pfAboutBirthday')?.value || '').trim(),
         location: (document.getElementById('pfAboutLocation')?.value || '').trim(),
         work: (document.getElementById('pfAboutWork')?.value || '').trim(),
-        bio: (document.getElementById('pfAboutBio')?.value || '').trim()
+        bio: (document.getElementById('pfAboutBio')?.value || '').trim(),
+        gender: (cu && cu.about && cu.about.gender) || ''
       };
       ['hometown', 'instagram', 'tiktok', 'facebook', 'website'].forEach(k => { const el = document.getElementById('pfAbout_' + k); if (el) about[k] = el.value.trim().slice(0, 120); });
       const aboutPrivacy = {
