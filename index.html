@@ -2427,7 +2427,7 @@
         <input id="regDisplayName" required type="text" placeholder="ชื่อแสดงผล (เช่น พี่นิว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <div class="flex gap-2">
           <input id="regEmail" required type="email" placeholder="อีเมล (เช่น friend@gmail.com)" class="flex-1 min-w-0 bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
-          <button type="button" id="btnSendRegOtp" class="shrink-0 px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold whitespace-nowrap transition">ขอ OTP</button>
+          <button type="button" id="btnSendRegOtp" class="shrink-0 px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold whitespace-nowrap transition">ℹ️ ยืนยันอีเมล</button>
         </div>
         <div id="regOtpPanel" class="hidden rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 space-y-2 text-[11px]">
           <div class="flex items-center justify-between gap-2">
@@ -2440,7 +2440,7 @@
           </div>
           <p class="text-[10px] text-slate-400 leading-relaxed">* แอปไฟล์เดี่ยวบน GitHub Pages ยังส่งอีเมลอัตโนมัติเองไม่ได้ (ต้องเชื่อม Firebase/Supabase/EmailJS) — หากต้องการยืนยันอัตโนมัติทันที แนะนำปุ่ม <b>Google Account</b> ด้านบนค่ะ</p>
         </div>
-        <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัส OTP / รหัสเชิญ 6 หลัก (กรอกเพื่อยืนยันอีเมล)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono tracking-widest" />
+        <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัสเชิญ 6 หลัก (ถ้ามี — ไม่ต้องกรอกก็ได้) อีเมล)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono tracking-widest" />
         <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <select id="regRole" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 outline-none">
@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.155.0';
+    const APP_VERSION = '2.156.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.156.0', date: '2026-12-20', pub: ['สมัครสมาชิกแล้วระบบส่งอีเมลยืนยันให้จริงอัตโนมัติ (กดลิงก์ในอีเมล) และกดส่งซ้ำได้'], items: ['เดิมปุ่ม ขอ OTP แค่สร้างรหัสในเครื่องแล้วเปิด mailto ไม่เคยส่งอีเมลจริง → เปลี่ยนเป็น Firebase sendEmailVerification', 'afterLocalLogin: สร้างบัญชี Cloud ใหม่สำเร็จ → ส่งอีเมลยืนยันทันที + แจ้งให้ตรวจสแปม', 'sendEmailVerificationLink (โปรไฟล์): ถ้าผูก Cloud แล้วใช้ Firebase แทน mailto', 'ปุ่ม ขอ OTP ในฟอร์มสมัครกลายเป็นข้อมูลอธิบาย; ช่องรหัส = รหัสเชิญ (ถ้ามี)'] },
       { v: '2.155.0', date: '2026-12-20', pub: ['จับได้ว่าเปิดลิงก์มาจากแอปอื่น (เช่น Messenger บน Android) แล้วแนะนำให้เปิดใน Chrome เพื่อล็อกอิน Google'], items: ['yukoIsInAppBrowser เพิ่มเช็ค document.referrer = android-app://<แพ็กเกจแอปอื่น> (Chrome Custom Tab ที่ UA เหมือน Chrome ปกติ) เก็บใน sessionStorage yuko_ref_app', 'ยกเว้นแอปที่เป็น Chrome / Google Search'] },
       { v: '2.154.0', date: '2026-12-20', pub: ['เปิดลิงก์จากแอปไหนก็สมัคร/ล็อกอินได้ด้วยอีเมลทันที ไม่ต้องเปิดเบราว์เซอร์อื่น'], items: ['หน้าต่าง เปิดใน Chrome/Safari เพิ่มปุ่ม ใช้อีเมลสมัคร/ล็อกอินในหน้านี้เลย (ไม่พึ่ง popup Google)', 'แถบเตือนหน้าต้อนรับในเบราว์เซอร์ในแอป: ชี้ว่าอีเมลใช้ได้ทันที', 'หมายเหตุ: Google บล็อกการล็อกอินในเบราว์เซอร์ฝังตัวเอง (disallowed_useragent) แก้ฝั่งเราไม่ได้'] },
       { v: '2.153.0', date: '2026-12-20', pub: ['ถ้าเปิดลิงก์จาก Messenger/LINE/Facebook/Instagram แล้วล็อกอิน Google ไม่ได้ ระบบจะพาไปเปิดใน Chrome หรือ Safari ให้'], items: ['ตรวจ in-app browser / Android WebView (FBAN, FBAV, Messenger, Line, Instagram, TikTok, wv) ก่อนล็อกอิน Google', 'Android: ปุ่มเปิดใน Chrome ด้วย intent://; iOS: ขั้นตอนเปิดใน Safari + ปุ่มคัดลอกลิงก์', 'หน้าต้อนรับแสดงแถบเตือนเมื่ออยู่ในเบราว์เซอร์ในแอป'] },
@@ -8062,6 +8063,8 @@ ${jsonBody}
         showToast('กรุณากรอกอีเมลให้ถูกต้องก่อนกดขอ OTP ค่ะ', 'warn');
         return;
       }
+      showToast('ไม่ต้องขอ OTP แล้วค่ะ — พอสมัครเสร็จ ระบบจะส่งอีเมลยืนยันให้อัตโนมัติ (กดลิงก์ในอีเมล เช็คสแปมด้วย)', 'info');
+      return;
       const otp = generateSecureOtp6();
       const exp = Date.now() + 5 * 60 * 1000;
       const hash = await hashPassword(otp);
@@ -13717,6 +13720,14 @@ ${viewUrl}`,
       crypto.getRandomValues(arr);
       const code = String(100000 + (arr[0] % 900000));
       sessionStorage.setItem('yuko_email_verify_v1', JSON.stringify({ email, code, exp: Date.now() + 10 * 60 * 1000 }));
+      try {
+        const C0 = window.YukoCloud;
+        if (C0 && C0.ready && C0.user && String(C0.user.email || '').toLowerCase() === email) {
+          if (C0.user.emailVerified) { showToast('อีเมลนี้ยืนยันแล้วค่ะ ✅', 'success'); return; }
+          await C0.user.sendEmailVerification();
+          showToast('ส่งอีเมลยืนยันไปที่ ' + email + ' แล้วค่ะ — เปิดอีเมล (เช็คสแปมด้วย) แล้วกดลิงก์', 'success'); return;
+        }
+      } catch (e0) { showToast('ส่งอีเมลยืนยันไม่สำเร็จ: ' + ((e0 && (e0.code || e0.message)) || 'ลองใหม่'), 'warn'); return; }
       const verifyUrl = `https://bakatoonclub.github.io/Yuko-OS/index.html?verify_email=${encodeURIComponent(email)}&code=${code}`;
       const body = `คลิกลิงก์เพื่อยืนยันอีเมลของคุณบน Yuko OS:\n${verifyUrl}\n\nหรือกรอกรหัสยืนยัน: ${code} (หมดอายุใน 10 นาที)`;
       try { await navigator.clipboard.writeText(verifyUrl); } catch (e) {}
@@ -15652,7 +15663,8 @@ ${viewUrl}`,
             try { cred = await C.auth.signInWithEmailAndPassword(email, password); }
             catch (e1) {
               if (['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(e1.code)) {
-                try { cred = await C.auth.createUserWithEmailAndPassword(email, password); }
+                try { cred = await C.auth.createUserWithEmailAndPassword(email, password);
+                  try { await cred.user.sendEmailVerification(); showToast('ส่งอีเมลยืนยันไปที่ ' + email + ' แล้วค่ะ — เปิดอีเมล (เช็คสแปมด้วย) แล้วกดลิงก์', 'success'); } catch (e3) {} }
                 catch (e2) {
                   if (e2.code === 'auth/email-already-in-use') {
                     showToast('บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง (รหัสไม่ตรงกับ Cloud) — ไปที่ เมนู หรือ ตั้งค่า → ⚠️ ซิงก์บัญชีนี้ ค่ะ', 'warn');
