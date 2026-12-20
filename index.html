@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.145.0';
+    const APP_VERSION = '2.146.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.146.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้ใช้รหัสของระบบ Firebase โดยตรง'], items: ['แผ่นปุ่ม Google (GIS) ใช้ Web client ID ของ Firebase 375277405735-… (ตรงกับ audience ที่ Firebase ยอมรับ) แทน Client ID ของ Drive', 'แสดง error.message ประกอบรหัสเมื่อ GIS ล้มเหลว'] },
       { v: '2.145.0', date: '2026-12-20', pub: ['ส่งคอมเมนต์แล้วช่องพิมพ์จะล้างทันที', 'มีคนคอมเมนต์หรือถูกใจ/รีแอคโพสต์ของคุณ จะขึ้นแจ้งเตือนที่กระดิ่นพร้อมเสียง'], items: ['แก้ข้อความค้างในช่องคอมเมนต์: handler ล้าง input ก่อน renderFeedPosts (กลไก __keep เดิมเก็บข้อความไว้)', 'คอมเมนต์/รีแอคโพสต์ในเครื่อง → pushSystemNotification ไปหาเจ้าของโพสต์', 'Cloud: ฟัง posts/{uid_pid}/likes|comments ของโพสต์ตัวเอง 15 โพสต์ล่าสุด แจ้งเฉพาะรายการใหม่ (dedupe ด้วย localStorage yuko_ntf_seen_<uid>)', 'ปลดล็อกเสียงเตือนบน iOS ด้วยการแตะครั้งแรก'] },
       { v: '2.144.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้เปิดหน้าต่างเลือกบัญชีได้บน iPad/iPhone'], items: ['signInWithGooglePopup: เรียก signInWithPopup แบบ synchronous ทันทีที่กด (ไม่มี await ก่อนหน้า) เพื่อไม่ให้ Safari บล็อก popup', 'เตรียม Firebase ล่วงหน้าตอนโหลดแอป', 'ถ้ายังไม่พร้อมจึงรอ init แล้วตกไปแผ่นปุ่ม Google (GIS)'] },
       { v: '2.143.0', date: '2026-12-20', pub: ['ถ้ายังไม่ได้ล็อกอิน จะไม่แสดงรูป/โปรไฟล์ค้างของคนอื่นอีก และปุ่มโปรไฟล์จะเด้งหน้าเข้าสู่ระบบแทน'], items: ['โหมดผู้เยี่ยมชม (body.y-guest): ซ่อนปุ่มแจ้งเตือน, รูปโปรไฟล์ในแถบล่าง/เมนูเปลี่ยนเป็นไอคอนล็อกอิน', 'กดปุ่มโปรไฟล์/แจ้งเตือน (capture) → openAuthModal แทนเปิดหน้า', 'switchTab profile/notifications ถูกกันเมื่อไม่ได้ล็อกอิน'] },
@@ -8168,6 +8169,7 @@ ${verifyUrl}`;
           }
           if (__fbUser) { /* ok */ } else {
           const __c2 = (err && err.code) || (err && err.message) || __code || 'unknown';
+          try { console.warn('google login error', err); } catch (e0) {}
           const __hint = __c2 === 'auth/unauthorized-domain' ? 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase (Authentication > Settings > Authorized domains > เพิ่ม bakatoonclub.github.io)'
             : __c2 === 'auth/network-request-failed' ? 'เน็ตมีปัญหา ลองใหม่อีกครั้ง'
             : __c2 === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Google ใน Firebase (Authentication > Sign-in method)'
@@ -15613,7 +15615,7 @@ ${viewUrl}`,
         return new Promise(async (resolve, reject) => {
           try {
             await C.init(); if (!C.ready) return reject(new Error('cloud not ready'));
-            const cid = ((state.drive && state.drive.clientId) || '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com').trim();
+            const cid = '375277405735-mp0dogc7b686k9kj81e5p9nukgugs63b.apps.googleusercontent.com'; // Web client ID ของ Firebase (Authentication > Google > Web SDK configuration)
             for (let i = 0; i < 30 && !(window.google && window.google.accounts && window.google.accounts.id); i++) await new Promise(r => setTimeout(r, 200));
             if (!(window.google && window.google.accounts && window.google.accounts.id)) return reject(new Error('gis not loaded'));
             document.getElementById('gisSheet')?.remove();
