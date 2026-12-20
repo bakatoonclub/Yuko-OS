@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.234.1';
+    const APP_VERSION = '2.235.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.235.0', date: '2026-12-20', how: ['ไฮไลท์ของจริง: กด + สร้างไฮไลท์ → ตั้งชื่อ เลือกรูป/คลิปจาก Story และโพสต์ของตัวเอง (สูงสุด 12) จัดลำดับด้วย ◀ ▶', 'เลือกรูป/คลิปเป็นหน้าปก (⭐) และจัดวางหน้าปกได้ ซูม/ซ้าย-ขวา/บน-ล่าง พร้อมตัวอย่างสด', 'แตะไฮไลท์เพื่อดูแบบเลื่อนอัตโนมัติ (แตะขวา/ซ้ายเพื่อข้าม) • ปุ่ม ⋯ แก้ไข/ย้ายตำแหน่ง/ลบ • เก็บถาวร ไม่หายตาม Story 24 ชม.'], pub: ['ไฮไลท์เลือกหน้าปกและตั้งชื่อได้'], items: ['rwHl'] },
       { v: '2.234.1', date: '2026-12-20', how: ['แก้การ์ด Story ของฉัน (หน้าโปรไฟล์) ที่เป็นวิดีโอแต่ขึ้นเป็นกรอบสีม่วงว่างๆ: ดึงภาพตัวอย่างจากไฟล์วิดีโอในเครื่องมาโชว์ และเปิดดูวิดีโอ Story แบบเก่าจากไฟล์ในเครื่องได้'], pub: ['แก้ Story วิดีโอไม่ขึ้นภาพตัวอย่างในโปรไฟล์'], items: ['pfMyStories idb video'] },
       { v: '2.234.0', date: '2026-12-20', how: ['ระบบอัปโหลดคลิป (โพสต์+Story) ทนต่อการปิดจอ/ปัดแอปทิ้ง: จำตำแหน่งชิ้นที่อัปโหลดสำเร็จล่าสุด พอกลับเข้าแอปจะอัปโหลดต่อจากจุดเดิม (ไม่เริ่มใหม่)', 'ตรวจจับการกลับเข้าแอป (เปิดจอ/สลับแอปกลับมา/ต่ออินเทอร์เน็ต/ล็อกอินเสร็จ) แล้วเริ่มอัปโหลดคลิปที่ค้างอัตโนมัติ พร้อมแจ้งจำนวนที่ค้าง', 'ขอให้จอไม่ดับระหว่างอัปโหลด (Wake Lock) และเตือนก่อนปิดหน้าเว็บถ้ากำลังอัปโหลดอยู่', 'กันอัปโหลดค้างเงียบหลังเครื่องหลับ: ถ้าไม่มีความคืบหน้านานจะปลดล็อกแล้วเริ่มต่อให้เอง'], pub: ['อัปโหลดคลิปต่อเองเมื่อกลับเข้าแอป'], items: ['rwKickUploads', 'vidUploadChunked resume'] },
       { v: '2.233.1', date: '2026-12-20', how: ['แก้ Story วิดีโอที่เพื่อนดูไม่ได้ (ขึ้น วิดีโอนี้เก็บอยู่ในเครื่องของผู้โพสต์): สาเหตุคืออัปโหลดขึ้น Cloud ครั้งเดียวแล้วเงียบ ถ้าสัญญาณหลุด/ปิดแอปกลางทางก็ไม่ลองใหม่ ตอนนี้มีระบบอัปโหลดต่อให้เองทุก 75 วินาที (แบ่งชิ้น+ลองซ้ำ) และข้อความฝั่งผู้ดูบอกสถานะชัดขึ้น'], pub: ['แก้ Story วิดีโอที่เพื่อนบางคนดูไม่ได้'], items: ['resumeStoryUploads'] },
@@ -21081,6 +21082,226 @@ ${viewUrl}`,
       window.addEventListener('yukocloud:auth', () => setTimeout(() => kick('auth'), 3000));
       setInterval(() => kick('timer'), 30000);
       window.addEventListener('beforeunload', (e) => { if (busy()) { e.preventDefault(); e.returnValue = ''; } });
+    })();
+    // ===== v2.235 ไฮไลท์จริง: เลือกคลิป/รูป ตั้งชื่อ เลือกและจัดวางหน้าปก (เก็บถาวรในเครื่อง ไม่หายตาม Story 24 ชม.) =====
+    (function () {
+      const MAXI = 12;
+      function me() { return (state.users || []).find(x => x.id === state.currentUserId); }
+      function esc(t) { return escapeHtml(String(t == null ? '' : t)); }
+      function list() { if (!Array.isArray(state.highlights)) state.highlights = []; return state.highlights; }
+      function cldThumb(u) { return String(u || '').split('/video/upload/').join('/video/upload/so_0,w_480,h_640,c_fill,f_jpg/').split('.mp4').join('.jpg'); }
+      function shrink(src, mx, q) {
+        return new Promise(function (res) {
+          try {
+            const im = new Image(); im.onload = function () {
+              try { const k = Math.min(1, mx / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q || 0.78)); } catch (e) { res(src); }
+            }; im.onerror = function () { res(''); }; im.src = src;
+          } catch (e) { res(''); }
+        });
+      }
+      function frameOf(blob) {
+        return new Promise(function (res) {
+          try {
+            const u = URL.createObjectURL(blob); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+            const done = function (r) { try { URL.revokeObjectURL(u); } catch (e) {} res(r || ''); };
+            v.onloadeddata = function () { try { v.currentTime = 0.1; } catch (e) { done(''); } };
+            v.onseeked = function () { try { const k = Math.min(1, 480 / Math.max(v.videoWidth || 480, v.videoHeight || 480)); const c = document.createElement('canvas'); c.width = Math.round((v.videoWidth || 480) * k); c.height = Math.round((v.videoHeight || 480) * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', 0.78)); } catch (e) { done(''); } };
+            v.onerror = function () { done(''); }; setTimeout(function () { done(''); }, 6000); v.src = u;
+          } catch (e) { res(''); }
+        });
+      }
+      function coverStyle(c) {
+        const z = Number(c && c.z) || 1, x = c && c.x != null ? Number(c.x) : 50, y = c && c.y != null ? Number(c.y) : 50;
+        return 'background-image:url(' + JSON.stringify(String((c && c.src) || '')).split('"').join("'") + ');background-size:' + Math.round(z * 100) + '%;background-position:' + x + '% ' + y + '%;background-repeat:no-repeat;background-color:#1e293b;';
+      }
+      function srcThumbHtml(it) {
+        if (it.t === 'image' && it.src) return '<img src="' + esc(it.src) + '" style="width:100%;height:100%;object-fit:cover">';
+        if (it.t === 'video' && it.vurl) return '<img src="' + esc(cldThumb(it.vurl)) + '" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;top:3px;right:3px;font-size:11px;background:rgba(0,0,0,.55);border-radius:999px;padding:0 5px">▶</span>';
+        if (it.t === 'video') return '<video data-hlblob="' + esc(it.key) + '" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;background:#1a1a2e"></video><span style="position:absolute;top:3px;right:3px;font-size:11px;background:rgba(0,0,0,.55);border-radius:999px;padding:0 5px">▶</span>';
+        return '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;font-size:10px;font-weight:700;background:' + esc(it.bg || 'linear-gradient(135deg,#a855f7,#ec4899)') + '">' + esc(String(it.text || '').slice(0, 30)) + '</div>';
+      }
+      async function collectSources() {
+        const cu = me(); const out = []; if (!cu) return out;
+        const now = Date.now();
+        for (const st of (state.stories || [])) {
+          if (!st || st.authorId !== cu.id || (st.expiresAt && st.expiresAt < now)) continue;
+          const m = st.media;
+          if (m && m.type === 'image' && m.src) out.push({ key: 's:' + st.id, t: 'image', src: m.src, text: st.text || '', ts: st.createdAt || 0, from: 'Story' });
+          else if (m && m.type === 'video') out.push({ key: 's:' + st.id, t: 'video', vurl: m.vurl || '', idb: m.idb || '', text: st.text || '', ts: st.createdAt || 0, from: 'Story' });
+          else if (!m) out.push({ key: 's:' + st.id, t: 'text', text: st.text || '', bg: st.bg || '', ts: st.createdAt || 0, from: 'Story' });
+        }
+        (state.feedPosts || []).filter(function (p) { return p && p.authorId === cu.id && p.media; }).slice(0, 40).forEach(function (p) {
+          const m = p.media;
+          if (m.type === 'image' && m.src) out.push({ key: 'p:' + p.id, t: 'image', src: m.src, text: p.text || '', ts: p.ts || 0, from: 'โพสต์' });
+          else if (m.type === 'video') out.push({ key: 'p:' + p.id, t: 'video', vurl: m.vurl || '', vidKey: m.idbKey || '', text: p.text || '', ts: p.ts || 0, from: 'โพสต์' });
+          else if (m.type === 'album' && Array.isArray(m.items)) m.items.slice(0, 4).forEach(function (a, i) { if (a && a.src) out.push({ key: 'p:' + p.id + ':' + i, t: 'image', src: a.src, text: p.text || '', ts: p.ts || 0, from: 'อัลบั้ม' }); });
+        });
+        return out;
+      }
+      async function blobOf(it) {
+        try { if (it.idb) return await yIdbGet(it.idb); if (it.vidKey) return await vidGet(it.vidKey); } catch (e) {}
+        return null;
+      }
+      function closeEd() { const e = document.getElementById('rwHlEd'); if (e) e.remove(); }
+      async function openEditor(hid) {
+        closeEd();
+        const cu = me(); if (!cu) return;
+        const meta = hid ? list().find(function (h) { return h.id === hid; }) : null;
+        const src = await collectSources();
+        const sel = []; /* คีย์ที่เลือกตามลำดับ */
+        let name = meta ? meta.name : '', cov = meta && meta.cover ? { x: meta.cover.x, y: meta.cover.y, z: meta.cover.z } : { x: 50, y: 50, z: 1 }, coverKey = '';
+        let existing = null;
+        if (meta) { try { existing = await yIdbGet('hl_' + meta.id); } catch (e) {} }
+        const exItems = existing && Array.isArray(existing.items) ? existing.items : [];
+        const pool = {}; src.forEach(function (s) { pool[s.key] = s; });
+        exItems.forEach(function (it, i) { const k = 'x:' + i; pool[k] = Object.assign({ key: k, from: 'ในไฮไลท์' }, it); sel.push(k); if (meta && meta.coverIdx === i) coverKey = k; });
+        const all = exItems.map(function (it, i) { return pool['x:' + i]; }).concat(src);
+        if (!coverKey && sel.length) coverKey = sel[0];
+        const d = document.createElement('div'); d.id = 'rwHlEd'; d.style.cssText = 'position:fixed;inset:0;z-index:9860;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center';
+        d.innerHTML = '<div style="width:100%;max-width:520px;max-height:94dvh;overflow-y:auto;background:#15161b;border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;padding:16px 16px 28px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:17px">' + (meta ? '✏️ แก้ไขไฮไลท์' : '✨ สร้างไฮไลท์') + '</b><button type="button" id="hlX" style="width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,.1);font-size:18px">✕</button></div>'
+          + '<div style="margin-top:10px;font-size:12px;color:#cbd5e1">ชื่อไฮไลท์</div><input id="hlName" maxlength="24" placeholder="เช่น คอสเพลย์, ทริปเชียงใหม่" style="width:100%;margin-top:4px;padding:10px 12px;border-radius:14px;background:#0f1014;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:15px">'
+          + '<div style="margin-top:14px;font-size:12px;color:#cbd5e1">เลือกคลิป/รูป (แตะเพื่อเลือก สูงสุด ' + MAXI + ') <span id="hlCnt" style="color:#7dd3fc"></span></div><div id="hlGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px"></div>'
+          + '<div style="margin-top:14px;font-size:12px;color:#cbd5e1">ลำดับและหน้าปก (◀ ▶ ย้ายลำดับ • ⭐ ตั้งเป็นหน้าปก)</div><div id="hlOrder" style="display:flex;gap:6px;overflow-x:auto;padding:6px 0" class="no-scrollbar"></div>'
+          + '<div style="margin-top:8px;font-size:12px;color:#cbd5e1">จัดวางหน้าปก</div><div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div id="hlPrev" style="width:84px;height:120px;border-radius:16px;flex:none;border:2px solid #f472b6"></div><div style="flex:1;font-size:12px;color:#cbd5e1"><label>ซูม <input id="hlZ" type="range" min="100" max="300" value="100" style="width:100%"></label><label>ซ้าย-ขวา <input id="hlX2" type="range" min="0" max="100" value="50" style="width:100%"></label><label>บน-ล่าง <input id="hlY" type="range" min="0" max="100" value="50" style="width:100%"></label></div></div>'
+          + '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" id="hlSave" style="flex:1;height:46px;border-radius:999px;font-weight:800;font-size:15px;background:linear-gradient(90deg,#ec4899,#8b5cf6)">บันทึกไฮไลท์</button>' + (meta ? '<button type="button" id="hlDel" style="width:92px;height:46px;border-radius:999px;font-weight:700;background:rgba(244,63,94,.18);color:#fda4af;border:1px solid rgba(244,63,94,.4)">🗑️ ลบ</button>' : '') + '</div></div>';
+        document.body.appendChild(d);
+        const q = function (i) { return d.querySelector('#' + i); };
+        q('hlName').value = name; q('hlZ').value = Math.round((cov.z || 1) * 100); q('hlX2').value = cov.x != null ? cov.x : 50; q('hlY').value = cov.y != null ? cov.y : 50;
+        const blobUrls = {};
+        function loadBlobThumbs(root) {
+          root.querySelectorAll('video[data-hlblob]').forEach(function (v) {
+            const it = pool[v.dataset.hlblob]; if (!it) return;
+            if (blobUrls[it.key]) { v.src = blobUrls[it.key]; return; }
+            blobOf(it).then(function (b) { if (b) { blobUrls[it.key] = URL.createObjectURL(b) + '#t=0.1'; v.src = blobUrls[it.key]; } });
+          });
+        }
+        function drawCover() {
+          const it = pool[coverKey]; const box = q('hlPrev');
+          if (!it) { box.setAttribute('style', 'width:84px;height:120px;border-radius:16px;flex:none;border:2px dashed #64748b'); box.innerHTML = ''; return; }
+          box.setAttribute('style', 'width:84px;height:120px;border-radius:16px;flex:none;border:2px solid #f472b6;overflow:hidden;position:relative');
+          if (it.t === 'image') { box.innerHTML = '<div style="position:absolute;inset:0;' + coverStyle({ src: it.src, x: cov.x, y: cov.y, z: cov.z }) + '"></div>'; }
+          else if (it.t === 'video' && it.vurl) { box.innerHTML = '<div style="position:absolute;inset:0;' + coverStyle({ src: cldThumb(it.vurl), x: cov.x, y: cov.y, z: cov.z }) + '"></div>'; }
+          else if (it.t === 'video') { box.innerHTML = '<video data-hlblob="' + esc(it.key) + '" muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(' + (cov.z || 1) + ');object-position:' + cov.x + '% ' + cov.y + '%"></video>'; loadBlobThumbs(box); }
+          else { box.innerHTML = srcThumbHtml(it); }
+        }
+        function redraw() {
+          q('hlCnt').textContent = '(' + sel.length + '/' + MAXI + ')';
+          q('hlGrid').innerHTML = all.map(function (it) {
+            const n = sel.indexOf(it.key);
+            return '<button type="button" data-k="' + esc(it.key) + '" style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0f1014;border:2px solid ' + (n >= 0 ? '#f472b6' : 'transparent') + '">' + srcThumbHtml(it) + '<span style="position:absolute;left:3px;bottom:3px;font-size:9px;background:rgba(0,0,0,.6);border-radius:6px;padding:0 4px">' + esc(it.from) + '</span>' + (n >= 0 ? '<span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#ec4899;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">' + (n + 1) + '</span>' : '') + '</button>';
+          }).join('') || '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:18px">ยังไม่มี Story/โพสต์ที่มีรูปหรือคลิปให้เลือก — ลง Story หรือโพสต์ก่อนนะคะ</div>';
+          q('hlOrder').innerHTML = sel.map(function (k, i) {
+            const it = pool[k]; if (!it) return '';
+            return '<div style="flex:none;width:74px"><div style="position:relative;width:74px;height:98px;border-radius:12px;overflow:hidden;border:2px solid ' + (k === coverKey ? '#fbbf24' : 'rgba(255,255,255,.15)') + '">' + srcThumbHtml(it) + '</div><div style="display:flex;justify-content:space-between;margin-top:3px"><button type="button" data-mv="' + i + ':-1" style="font-size:14px;padding:0 6px">◀</button><button type="button" data-cv="' + esc(k) + '" style="font-size:14px">' + (k === coverKey ? '⭐' : '☆') + '</button><button type="button" data-mv="' + i + ':1" style="font-size:14px;padding:0 6px">▶</button></div></div>';
+          }).join('') || '<div style="color:#94a3b8;font-size:12px">ยังไม่ได้เลือก</div>';
+          loadBlobThumbs(d); drawCover();
+        }
+        q('hlGrid').addEventListener('click', function (e) {
+          const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; const i = sel.indexOf(k);
+          if (i >= 0) { sel.splice(i, 1); if (coverKey === k) coverKey = sel[0] || ''; } else { if (sel.length >= MAXI) { showToast('เลือกได้สูงสุด ' + MAXI + ' รายการค่ะ', 'warn'); return; } sel.push(k); if (!coverKey) coverKey = k; }
+          redraw();
+        });
+        q('hlOrder').addEventListener('click', function (e) {
+          const m = e.target.closest('[data-mv]'); const c = e.target.closest('[data-cv]');
+          if (c) { coverKey = c.dataset.cv; redraw(); return; }
+          if (m) { const p = m.dataset.mv.split(':'); const i = Number(p[0]), j = i + Number(p[1]); if (j >= 0 && j < sel.length) { const t = sel[i]; sel[i] = sel[j]; sel[j] = t; redraw(); } }
+        });
+        ['hlZ', 'hlX2', 'hlY'].forEach(function (id) { q(id).addEventListener('input', function () { cov.z = Number(q('hlZ').value) / 100; cov.x = Number(q('hlX2').value); cov.y = Number(q('hlY').value); drawCover(); }); });
+        q('hlX').onclick = function () { Object.keys(blobUrls).forEach(function (k) { try { URL.revokeObjectURL(blobUrls[k].split('#')[0]); } catch (e) {} }); closeEd(); };
+        if (q('hlDel')) q('hlDel').onclick = async function () {
+          if (!confirm('ลบไฮไลท์นี้ใช่ไหมคะ?')) return;
+          try { const o = await yIdbGet('hl_' + meta.id); (o && o.items || []).forEach(function (it) { if (it.idb) { /* ปล่อยไว้ ไม่กระทบ */ } }); } catch (e) {}
+          state.highlights = list().filter(function (h) { return h.id !== meta.id; }); saveState(); closeEd(); render(); showToast('ลบไฮไลท์แล้วค่ะ', 'info');
+        };
+        q('hlSave').onclick = async function () {
+          const nm = q('hlName').value.trim().slice(0, 24);
+          if (!nm) { showToast('ตั้งชื่อไฮไลท์ก่อนนะคะ', 'warn'); q('hlName').focus(); return; }
+          if (!sel.length) { showToast('เลือกอย่างน้อย 1 รูป/คลิปค่ะ', 'warn'); return; }
+          const btn = q('hlSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+          try {
+            const id = meta ? meta.id : 'hl' + Date.now().toString(36);
+            const items = []; let coverIdx = 0, coverSrc = '';
+            for (let i = 0; i < sel.length; i++) {
+              const it = pool[sel[i]]; if (!it) continue;
+              const o = { t: it.t, text: it.text || '', bg: it.bg || '' };
+              if (it.t === 'image') { o.src = String(it.src || '').length > 300000 ? (await shrink(it.src, 1080, 0.75)) || it.src : it.src; }
+              else if (it.t === 'video') {
+                if (it.vurl) o.vurl = it.vurl;
+                else { const b = await blobOf(it); if (!b) { continue; } const ik = 'hlv_' + id + '_' + i; await yIdbPut(ik, b); o.idb = ik; }
+              }
+              if (sel[i] === coverKey) coverIdx = items.length;
+              items.push(o);
+            }
+            if (!items.length) throw new Error('ไม่มีไฟล์ที่ใช้ได้');
+            const ci = items[coverIdx] || items[0];
+            if (ci.t === 'image') coverSrc = await shrink(ci.src, 480, 0.8) || ci.src;
+            else if (ci.t === 'video' && ci.vurl) coverSrc = cldThumb(ci.vurl);
+            else if (ci.t === 'video') { const b = await yIdbGet(ci.idb); coverSrc = b ? await frameOf(b) : ''; }
+            await yIdbPut('hl_' + id, { items: items });
+            const rec = { id: id, name: nm, n: items.length, coverIdx: coverIdx, cover: { src: coverSrc, x: cov.x, y: cov.y, z: cov.z }, ts: meta ? meta.ts : Date.now() };
+            if (meta) state.highlights = list().map(function (h) { return h.id === id ? rec : h; }); else list().push(rec);
+            saveState(); closeEd(); render(); showToast('บันทึกไฮไลท์ "' + nm + '" แล้วค่ะ ✨', 'success');
+          } catch (e) { btn.disabled = false; btn.textContent = 'บันทึกไฮไลท์'; showToast('บันทึกไม่สำเร็จ: ' + ((e && e.message) || ''), 'error'); }
+        };
+        redraw();
+      }
+      async function openViewer(hid) {
+        const meta = list().find(function (h) { return h.id === hid; }); if (!meta) return;
+        let data = null; try { data = await yIdbGet('hl_' + hid); } catch (e) {}
+        const items = data && Array.isArray(data.items) ? data.items : []; if (!items.length) { showToast('ไม่พบไฟล์ของไฮไลท์นี้ในเครื่องนี้ค่ะ', 'warn'); return; }
+        document.getElementById('rwHlView')?.remove();
+        const v = document.createElement('div'); v.id = 'rwHlView'; v.style.cssText = 'position:fixed;inset:0;z-index:9870;background:#000;display:flex;align-items:center;justify-content:center;color:#fff';
+        v.innerHTML = '<div id="hvBars" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;right:10px;display:flex;gap:4px;z-index:3"></div><div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);left:12px;right:60px;z-index:3;font-weight:800;font-size:15px;text-shadow:0 1px 4px #000">' + esc(meta.name) + '</div><button type="button" id="hvX" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:10px;z-index:4;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.18);font-size:20px">✕</button><div id="hvStage" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"></div><div id="hvL" style="position:absolute;left:0;top:70px;bottom:0;width:35%;z-index:2"></div><div id="hvR" style="position:absolute;right:0;top:70px;bottom:0;width:65%;z-index:2"></div>';
+        document.body.appendChild(v);
+        let i = 0, tm = null, url = '';
+        const stage = v.querySelector('#hvStage'), bars = v.querySelector('#hvBars');
+        bars.innerHTML = items.map(function () { return '<div style="flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden"><div style="height:100%;width:0;background:#fff"></div></div>'; }).join('');
+        function close() { clearTimeout(tm); if (url) { try { URL.revokeObjectURL(url); } catch (e) {} } v.remove(); }
+        async function show(n) {
+          clearTimeout(tm); if (n < 0) n = 0; if (n >= items.length) { close(); return; } i = n;
+          Array.prototype.forEach.call(bars.children, function (b, k) { b.firstChild.style.transition = 'none'; b.firstChild.style.width = k < i ? '100%' : '0'; });
+          const it = items[i]; let dur = 5000;
+          if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = ''; }
+          if (it.t === 'image') stage.innerHTML = '<img src="' + esc(it.src) + '" style="max-width:100%;max-height:100%;object-fit:contain">';
+          else if (it.t === 'video') {
+            let s = it.vurl || ''; if (!s && it.idb) { const b = await yIdbGet(it.idb); if (b) { url = URL.createObjectURL(b); s = url; } }
+            stage.innerHTML = s ? '<video src="' + esc(s) + '" autoplay playsinline style="max-width:100%;max-height:100%;object-fit:contain"></video>' : '<div style="padding:24px;text-align:center;color:#cbd5e1">ไม่พบไฟล์วิดีโอในเครื่องนี้</div>';
+            const vd = stage.querySelector('video'); if (vd) { vd.onended = function () { show(i + 1); }; vd.onloadedmetadata = function () { const bar = bars.children[i].firstChild; bar.style.transition = 'width ' + (vd.duration || 8) + 's linear'; bar.style.width = '100%'; }; vd.onerror = function () { tm = setTimeout(function () { show(i + 1); }, 1500); }; return; }
+            dur = 1500;
+          } else stage.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;font-size:24px;font-weight:800;background:' + esc(it.bg || 'linear-gradient(135deg,#6366f1,#0ea5e9)') + '">' + esc(it.text || '') + '</div>';
+          const bar = bars.children[i].firstChild; requestAnimationFrame(function () { bar.style.transition = 'width ' + dur + 'ms linear'; bar.style.width = '100%'; });
+          tm = setTimeout(function () { show(i + 1); }, dur);
+        }
+        v.querySelector('#hvX').onclick = close; v.querySelector('#hvR').onclick = function () { show(i + 1); }; v.querySelector('#hvL').onclick = function () { show(i - 1); };
+        show(0);
+      }
+      function actionSheet(hid) {
+        document.getElementById('rwHlAct')?.remove();
+        const meta = list().find(function (h) { return h.id === hid; }); if (!meta) return;
+        const d = document.createElement('div'); d.id = 'rwHlAct'; d.style.cssText = 'position:fixed;inset:0;z-index:9865;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+        d.innerHTML = '<div style="width:100%;max-width:520px;background:#1c1d22;border-radius:22px 22px 0 0;padding:14px 14px 26px;color:#fff"><div style="text-align:center;font-weight:800;margin-bottom:8px">' + esc(meta.name) + '</div>' + [['edit', '✏️ แก้ไข / เปลี่ยนหน้าปก / ตั้งชื่อ'], ['left', '◀ ย้ายไปทางซ้าย'], ['right', '▶ ย้ายไปทางขวา'], ['cancel', 'ปิด']].map(function (a) { return '<button type="button" data-a="' + a[0] + '" style="display:block;width:100%;height:46px;margin-top:6px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700">' + a[1] + '</button>'; }).join('') + '</div>';
+        document.body.appendChild(d);
+        d.addEventListener('click', function (e) {
+          const b = e.target.closest('[data-a]'); if (!b && e.target !== d) return; const a = b ? b.dataset.a : 'cancel'; d.remove();
+          const arr = list(); const i = arr.findIndex(function (h) { return h.id === hid; });
+          if (a === 'edit') openEditor(hid);
+          else if ((a === 'left' && i > 0) || (a === 'right' && i < arr.length - 1)) { const j = a === 'left' ? i - 1 : i + 1; const t = arr[i]; arr[i] = arr[j]; arr[j] = t; saveState(); render(); }
+        });
+      }
+      function render() {
+        const hl = document.getElementById('pfHighlightsRow'); if (!hl) return;
+        const add = '<div id="pfAddHighlightCard" style="width:96px;height:144px;flex:none;border-radius:18px;background:rgba(27,54,93,.7);border:1px solid rgba(56,189,248,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,.1);color:#7dd3fc;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center">+</span><span style="font-size:11px;font-weight:800;color:#bae6fd">สร้างไฮไลท์</span></div>';
+        const cards = list().map(function (h) {
+          return '<div style="width:96px;flex:none"><div data-hl-open="' + esc(h.id) + '" style="position:relative;width:96px;height:144px;border-radius:18px;overflow:hidden;cursor:pointer;border:2px solid #f472b6;box-shadow:0 6px 16px rgba(0,0,0,.4);' + coverStyle(h.cover) + '"><button type="button" data-hl-menu="' + esc(h.id) + '" style="position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:1">⋯</button><span style="position:absolute;left:5px;bottom:5px;font-size:10px;background:rgba(0,0,0,.55);border-radius:999px;padding:1px 6px">' + h.n + ' รายการ</span></div><div style="margin-top:5px;font-size:12px;font-weight:800;color:#fff;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(h.name) + '</div></div>';
+        }).join('');
+        hl.innerHTML = add + cards;
+        const a = document.getElementById('pfAddHighlightCard'); if (a) a.onclick = function () { openEditor(''); };
+        hl.querySelectorAll('[data-hl-open]').forEach(function (el) { el.onclick = function (e) { if (e.target.closest('[data-hl-menu]')) return; openViewer(el.dataset.hlOpen); }; });
+        hl.querySelectorAll('[data-hl-menu]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); actionSheet(b.dataset.hlMenu); }; });
+      }
+      window.rwHlRender = render; window.rwHlOpenEditor = openEditor;
+      const o0 = renderProfileFacebookExtras; renderProfileFacebookExtras = function () { o0(); try { render(); } catch (e) {} };
+      try { render(); } catch (e) {}
     })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {

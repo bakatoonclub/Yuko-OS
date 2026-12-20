@@ -247,3 +247,4 @@
 - v2.233.1: Story วิดีโอค้างไม่ขึ้น Cloud → resumeStoryUploads (IDB + chunk + retry)
 - v2.234.0: ตัวคุมอัปโหลดคลิป (resume chunk ด้วย localStorage rw_upst_*, kick เมื่อกลับเข้าแอป, wake lock, watchdog)
 - v2.234.1: การ์ด Story ของฉันแสดงภาพจากวิดีโอใน IDB
+- v2.235.0: ไฮไลท์จริง (ชื่อ/หน้าปก/จัดวาง/ลำดับ, เก็บใน IDB hl_*, meta ใน state.highlights) — ยังเห็นเฉพาะเจ้าของ (ยังไม่ sync Cloud ให้เพื่อน)
