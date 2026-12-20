@@ -125,3 +125,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 ## ป๊อปอัปอัปเดต (v2.236.2)
 - `APP_CHANGELOG` แถวบนสุด `items[0]` ถูกดึงไปโชว์ผู้ใช้ทุกคนเป็น "ใหม่: …" → ต้องเป็นประโยคภาษาคน ห้ามใส่ชื่อฟังก์ชัน
 - `getActiveWorkItems()` นับ `video/img[src^=blob:]` + `[id*=Preview]` เป็นงานค้าง → โมดูลใหม่ที่ใช้ blob URL ทำภาพตัวอย่างต้องใส่ data-attr แล้วยกเว้นใน selector ไม่งั้นบล็อกอัปเดตอัตโนมัติของทุกคน
+- localStorage quota: ห้ามพึ่ง toast เตือนอย่างเดียว ต้องมีตัวย่อ/ย้ายรูป data: อัตโนมัติ (v2.239.1)

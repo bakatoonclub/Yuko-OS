@@ -257,3 +257,7 @@
 - v2.237.3: การ์ดคนที่คุณอาจรู้จักย่อ (42vw/รูป h-32) เห็น 2-3 คน + แก้ lint PerformanceObserver
 - v2.237.4: เปิดใช้ Discord (RW_DISCORD ตั้งแล้ว; มือถือ universal link, คอมลอง discord:// ก่อน fallback เว็บ) — เหลือ: แจ้งบั๊กเด้งเข้าห้อง (ต้อง Webhook ใน Worker)
 - v2.238.0: โปรไฟล์สมาชิกแสดง video/album + ใช้ engage cloud comment (cloud posts) + คอมเมนต์แนบรูป/วิดีโอ (ลิงก์ Cloudinary ใน text ≤500) + Discord ข้างผู้ช่วยอัจฉริยะ
+- v2.239.0: เดสก์ท็อปจอกว้าง (>=1400px+เมาส์): แผงข้างซ้าย/ขวา, aurora, แสงตามเมาส์, การ์ดลอย, คีย์ลัด N / 1-4 (toggle desk)
+- v2.239.1: rwStorageGuard ย่อรูป data: ใหญ่ใน state อัตโนมัติเมื่อ localStorage>3.2MB หรือ quota error; toast เก่าเงียบ แจ้งเฉพาะแก้ไม่ได้
+- v2.239.2: แถบเตือนไม่ได้เชื่อม Cloud เหนือฟีด (เหตุ: คอมที่ไม่ล็อกอิน Cloud ไม่เห็นโพสต์คนอื่น)
+- v2.239.3: Discord แทรกติดหลังปุ่มผู้ช่วยอัจฉริยะ (insertAdjacentElement)
