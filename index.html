@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.231.1';
+    const APP_VERSION = '2.231.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.231.2', date: '2026-12-20', how: ['แก้ล็อกอิน Google บนคอมที่ขึ้นหน้าต่าง The requested action is invalid (พบใน Brave): Brave ใช้ตัวเลือกบัญชี Google แบบเดียวกับมือถือ และเบราว์เซอร์อื่นถ้า popup พังจะสลับมาใช้วิธีนี้อัตโนมัติ'], pub: ['แก้เข้าสู่ระบบด้วย Google ไม่ได้บนคอม/Brave'], items: ['signInWithGooglePopup'] },
       { v: '2.231.1', date: '2026-12-20', how: ['เพิ่มชั้นปรับความคมชัดตัวอักษรทั้งแอป: ตัวเทาจางที่จมกับพื้นมืด (ไว้ทีหลัง, คำอธิบายเล็ก, @ชื่อ, placeholder ฯลฯ) ถูกยกให้สว่างอ่านชัดขึ้น'], pub: ['ตัวอักษรอ่านง่ายขึ้น'], items: ['rwContrast'] },
       { v: '2.231.0', date: '2026-12-20', how: ['แก้เช็กลิสต์ ทำโปรไฟล์ให้น่ารู้จัก ที่ขึ้นค้างทั้งที่กรอกข้อมูลครบแล้ว: เดิมอ่านผิดที่ (cu.bio/cu.likes) แต่ข้อมูลจริงเก็บใน แก้ไขโปรไฟล์ (about.bio/about.work) และ ข้อมูลของพี่ (สิ่งที่ชอบ) ตอนนี้อ่านครบทุกที่', 'การ์ดข้อมูลในโปรไฟล์คนอื่นแสดงแนะนำตัว/งานที่เขากรอกใน แก้ไขโปรไฟล์ ตามสิทธิ์ความเป็นส่วนตัว (สาธารณะ/เฉพาะเพื่อน)', 'ป้ายผู้ก่อตั้ง: ตัวหนังสืออ่านชัดขึ้น (พื้นทองเข้ม ตัวสีน้ำตาลเข้ม ใหญ่ขึ้น)'], pub: ['แก้เช็กลิสต์โปรไฟล์ที่ไม่หายหลังกรอกครบ'], items: ['rwProfComplete', 'rwMpExtra about', 'rw-founder'] },
       { v: '2.230.1', date: '2026-12-20', how: ['ตอบ Story: มีแถบแสดงชัดว่า แนบ Story นี้ไปกับข้อความ พร้อมรูปย่อ และ ตอบในนาม <ชื่อเรา> → <เจ้าของ Story>', 'ช่องพิมพ์ตอบไม่ถูกแป้นพิมพ์บัง (ปรับตามพื้นที่เหนือแป้นพิมพ์) และหยุดวิดีโอ Story ชั่วคราวระหว่างพิมพ์', 'เจ้าของ Story เห็นในแชทเป็นการ์ด 📖 Story ที่ถูกตอบ + ข้อความ (ระบบเดิม v2.188/2.203)'], pub: ['ตอบ Story ชัดเจนและพิมพ์ง่ายขึ้น'], items: ['svAttach'] },
@@ -17527,9 +17528,16 @@ ${viewUrl}`,
         // iOS: popup ต้องเปิดในจังหวะที่ผู้ใช้กด → ถ้า init เสร็จแล้วห้าม await ก่อน signInWithPopup
         if (!(C.ready && C.auth)) { await C.init(); if (!C.ready) return null; }
         if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform))) return C.signInWithGoogleGis(); // v2.160 มือถือห้ามใช้ popup ของ Firebase
+        if (navigator.brave) return C.signInWithGoogleGis(); /* v2.231.2 Brave บล็อก popup ของ Firebase → ขึ้น The requested action is invalid */
         const provider = new window.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await C.auth.signInWithPopup(provider);
+        let cred;
+        try { cred = await C.auth.signInWithPopup(provider); }
+        catch (e) {
+          const cd = String((e && e.code) || '');
+          if (cd === 'auth/popup-closed-by-user' || cd === 'auth/popup-blocked' || cd === 'auth/internal-error' || cd === 'auth/web-storage-unsupported' || cd === 'auth/invalid-action-code') return C.signInWithGoogleGis();
+          throw e;
+        }
         C.user = cred.user;
         return cred.user;
       };
