@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.157.0';
+    const APP_VERSION = '2.158.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.158.0', date: '2026-12-20', pub: ['ระบบสมาชิกทำงานได้ทุกเบราว์เซอร์มากขึ้น (Chrome, Edge, Firefox, Opera, Samsung, Safari)'], items: ['Firebase SDK โหลดจาก jsDelivr → gstatic → unpkg ตามลำดับ (กัน adblock/เครือข่ายบล็อก)', 'สคริปต์ที่โหลดล้มเหลวถูกลบทิ้ง ลองใหม่ได้จริง', 'GIS โหลดซ้ำเองถ้าถูกบล็อก + ข้อความแนะนำใช้อีเมลแทน', 'ทดสอบสมัคร/ล็อกอินอีเมลด้วย UA 11 แบบผ่านหมด'] },
       { v: '2.157.0', date: '2026-12-20', pub: ['แก้ล็อกอินด้วย Google บนมือถือที่ขึ้น The requested action is invalid'], items: ['มือถือ/แท็บเล็ตเลิกใช้ signInWithPopup (หน้า firebaseapp.com ส่งผลกลับไม่ได้) ใช้ Google Identity Services ตรง', 'ถ้า popup ล้มเหลวด้วย error อื่นบนคอม ก็ fallback ไป GIS'] },
       { v: '2.156.0', date: '2026-12-20', pub: ['สมัครสมาชิกแล้วระบบส่งอีเมลยืนยันให้จริงอัตโนมัติ (กดลิงก์ในอีเมล) และกดส่งซ้ำได้'], items: ['เดิมปุ่ม ขอ OTP แค่สร้างรหัสในเครื่องแล้วเปิด mailto ไม่เคยส่งอีเมลจริง → เปลี่ยนเป็น Firebase sendEmailVerification', 'afterLocalLogin: สร้างบัญชี Cloud ใหม่สำเร็จ → ส่งอีเมลยืนยันทันที + แจ้งให้ตรวจสแปม', 'sendEmailVerificationLink (โปรไฟล์): ถ้าผูก Cloud แล้วใช้ Firebase แทน mailto', 'ปุ่ม ขอ OTP ในฟอร์มสมัครกลายเป็นข้อมูลอธิบาย; ช่องรหัส = รหัสเชิญ (ถ้ามี)'] },
       { v: '2.155.0', date: '2026-12-20', pub: ['จับได้ว่าเปิดลิงก์มาจากแอปอื่น (เช่น Messenger บน Android) แล้วแนะนำให้เปิดใน Chrome เพื่อล็อกอิน Google'], items: ['yukoIsInAppBrowser เพิ่มเช็ค document.referrer = android-app://<แพ็กเกจแอปอื่น> (Chrome Custom Tab ที่ UA เหมือน Chrome ปกติ) เก็บใน sessionStorage yuko_ref_app', 'ยกเว้นแอปที่เป็น Chrome / Google Search'] },
@@ -8287,6 +8288,7 @@ ${verifyUrl}`;
           try { console.warn('google login error', err); } catch (e0) {}
           const __hint = __c2 === 'auth/unauthorized-domain' ? 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase (Authentication > Settings > Authorized domains > เพิ่ม bakatoonclub.github.io)'
             : __c2 === 'auth/network-request-failed' ? 'เน็ตมีปัญหา ลองใหม่อีกครั้ง'
+            : (__c2 === 'gis not loaded' || __c2 === 'cloud not ready' || /Firebase SDK/.test(String(__c2))) ? 'เบราว์เซอร์/ตัวบล็อกโฆษณาบล็อก Google ไว้ — ปิดตัวบล็อก หรือสมัคร/ล็อกอินด้วยอีเมลแทนได้เลย'
             : __c2 === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Google ใน Firebase (Authentication > Sign-in method)'
             : __c2 === 'auth/internal-error' || __c2 === 'auth/invalid-api-key' ? 'Firebase ตอบผิดพลาด ลองใหม่หรือเปิดใน Safari/Chrome ปกติ'
             : 'ลองใหม่หรือเปิดลิงก์ใน Safari/Chrome ปกติ';
@@ -15361,7 +15363,7 @@ ${viewUrl}`,
           sc.async = true;
           sc.dataset.yc = src;
           sc.onload = () => resolve();
-          sc.onerror = () => reject(new Error('โหลด Firebase SDK ไม่สำเร็จ'));
+          sc.onerror = () => { try { sc.remove(); } catch (e) {} reject(new Error('โหลด Firebase SDK ไม่สำเร็จ')); };
           document.head.appendChild(sc);
         });
       }
@@ -15373,9 +15375,16 @@ ${viewUrl}`,
         C._p = (async () => {
           try {
             setStatus('loading');
-            const base = `https://cdn.jsdelivr.net/npm/firebase@${FIREBASE_SDK_VER}/`;
-            await loadScript(base + 'firebase-app-compat.js');
-            await Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-firestore-compat.js')]);
+            const bases = [`https://cdn.jsdelivr.net/npm/firebase@${FIREBASE_SDK_VER}/`, `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}/`, `https://unpkg.com/firebase@${FIREBASE_SDK_VER}/`];
+            let base = bases[0], lastErr = null, okLoad = false;
+            for (const b of bases) {
+              try {
+                await loadScript(b + 'firebase-app-compat.js');
+                await Promise.all([loadScript(b + 'firebase-auth-compat.js'), loadScript(b + 'firebase-firestore-compat.js')]);
+                base = b; okLoad = true; break;
+              } catch (e) { lastErr = e; }
+            }
+            if (!okLoad) { const eL = lastErr || new Error('โหลด Firebase SDK ไม่สำเร็จ'); throw eL; }
             const fb = window.firebase;
             C.app = fb.apps.length ? fb.app() : fb.initializeApp(cfg);
             // App Check: เปิดเฉพาะเมื่อมี site key, ไม่ใช่โหมดทดสอบ/emulator, และไม่ใช่ localhost
@@ -15748,7 +15757,11 @@ ${viewUrl}`,
           try {
             await C.init(); if (!C.ready) return reject(new Error('cloud not ready'));
             const cid = '375277405735-mp0dogc7b686k9kj81e5p9nukgugs63b.apps.googleusercontent.com'; // Web client ID ของ Firebase (Authentication > Google > Web SDK configuration)
-            for (let i = 0; i < 30 && !(window.google && window.google.accounts && window.google.accounts.id); i++) await new Promise(r => setTimeout(r, 200));
+            for (let i = 0; i < 20 && !(window.google && window.google.accounts && window.google.accounts.id); i++) await new Promise(r => setTimeout(r, 200));
+            if (!(window.google && window.google.accounts && window.google.accounts.id)) {
+              try { await new Promise((res, rej) => { const g = document.createElement('script'); g.src = 'https://accounts.google.com/gsi/client?r=' + Date.now(); g.onload = res; g.onerror = rej; document.head.appendChild(g); }); } catch (e) {}
+              for (let i = 0; i < 15 && !(window.google && window.google.accounts && window.google.accounts.id); i++) await new Promise(r => setTimeout(r, 200));
+            }
             if (!(window.google && window.google.accounts && window.google.accounts.id)) return reject(new Error('gis not loaded'));
             document.getElementById('gisSheet')?.remove();
             const sh = document.createElement('div'); sh.id = 'gisSheet';

@@ -74,3 +74,4 @@
 - แอปไฟล์เดียวส่งอีเมลเองไม่ได้ (mailto เปิดแอปเมลของผู้ใช้ ไม่ใช่การส่ง) → ใช้ Firebase Auth sendEmailVerification เท่านั้น
 
 - **Google login บนมือถือ:** อย่าใช้ signInWithPopup/Redirect กับ Firebase handler บน Android/iOS (Custom Tab, storage แยก → 'requested action is invalid') ใช้ GIS + signInWithCredential
+- **loadScript:** สคริปต์ที่ onerror ต้อง remove() ออกจาก DOM ไม่งั้นการลองใหม่จะถูกมองว่าโหลดแล้ว; CDN เจ้าเดียวเสี่ยงโดน adblock (Opera/Brave) ต้องมีตัวสำรอง
