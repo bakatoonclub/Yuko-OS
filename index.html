@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.258.1';
+    const APP_VERSION = '2.259.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.259.2', date: '2026-12-20', how: ['แก้ช่องพิมพ์คุยกับน้องที่ข้อความค้างหลังกดส่ง (คีย์บอร์ดไทยบน iPhone)'], pub: ['แก้ช่องคุยกับน้องไม่ล้างข้อความหลังส่ง'], items: ['แก้ช่องพิมพ์คุยกับน้องให้ล้างข้อความทันทีหลังกดส่ง'] },
+      { v: '2.259.1', date: '2026-12-20', how: ['โปรไฟล์น้อง: ใช้หลายนิ้วพร้อมกันได้ลื่นๆ — 1 นิ้วหมุน, 2 นิ้วบีบซูม+บิดหมุน+ลากเลื่อน, 3 นิ้วเอียงขึ้นลง ดับเบิลแตะเพื่อซูมเข้า/ออก'], pub: ['โปรไฟล์น้องรองรับสัมผัสหลายนิ้วพร้อมกัน'], items: ['ปรับโปรไฟล์น้องให้หมุนและซูมด้วยหลายนิ้วพร้อมกันได้ลื่นและเสถียร'] },
+      { v: '2.259.0', date: '2026-12-20', how: ['แก้โปรไฟล์สมาชิกบนมือถือเลื่อนไม่ได้/ค้าง: ตอนนี้เลื่อนได้ทั้งหน้าลื่นๆ และปุ่ม ✕ ติดจอเสมอ', 'เลื่อนสุดรายการโพสต์จะมีเอฟเฟกต์เด้งดึ๋งและข้อความ ไม่มีโพสต์อื่นแล้วนะ'], pub: ['แก้โปรไฟล์คนอื่นเลื่อนไม่ได้บนมือถือ และมีเอฟเฟกต์เมื่อสุดรายการ'], items: ['แก้ปัญหาเลื่อนดูโปรไฟล์คนอื่นไม่ได้บนมือถือ และเพิ่มเอฟเฟกต์เด้งเมื่อสุดโพสต์'] },
       { v: '2.258.1', date: '2026-12-20', how: ['ของโปรดของน้องต้องลองป้อนเอง: ยังไม่รู้จนกว่าจะเจอ พอป้อนถูกน้องดีใจสองเท่าและระบบจดไว้ให้'], pub: ['ของโปรดน้องต้องลองหาเอง'], items: ['ของโปรดของน้องต้องลองป้อนเอง เจอแล้วระบบจดไว้ให้'] },
       { v: '2.258.0', date: '2026-12-20', how: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง หลังจากนั้นใช้ 🏷️ บัตรเปลี่ยนชื่อ (150 RW) จากตลาด', 'แตะปุ่มเหรียญ RW (ในแผงน้อง ตลาด) ดูว่าได้เหรียญจากไหน และยอดที่ได้วันนี้'], pub: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง และดูแหล่งที่มาของ RW ได้'], items: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง มีบัตรเปลี่ยนชื่อ และกดดูแหล่งที่มาของเหรียญ RW ได้'] },
       { v: '2.257.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยง: แถบหมวดหมู่ (อาหาร ขนม ยา ของเล่น ศีรษะ ใบหน้า ชุด หลัง ตกแต่งฉาก) หาของง่ายขึ้น', 'แตะรูปไอเท็มเพื่อหมุนดู 360° (ของแต่งตัวจะสวมบนตัวน้องให้ดูก่อนซื้อ) ลากเพื่อหมุนเองได้'], pub: ['ตลาดมีหมวดหมู่และหมุนดูไอเท็ม 360 องศา'], items: ['ตลาดสัตว์เลี้ยงจัดหมวดหมู่ และแตะไอเท็มเพื่อหมุนดู 360 องศาได้'] },
@@ -22173,7 +22176,7 @@ ${viewUrl}`,
         let p = document.getElementById('rwPetPnl'); if (!p) { p = document.createElement('div'); p.id = 'rwPetPnl'; document.body.appendChild(p); }
         const have = (S.inv.food_basic || 0) + (S.ration || 0);
         let body = '';
-        if (tab === 'chat') body = '<div id="rwPetLog" style="max-height:150px;overflow:auto;display:flex;flex-direction:column">' + (chatLog.length ? chatLog.map(function (c) { return '<div class="ms ' + c[0] + '">' + escapeHtml(c[1]) + '</div>'; }).join('') : '<div class="ms p">สวัสดี~ มาคุยกันนะ 💫</div>') + '</div><div style="display:flex;gap:6px;margin-top:8px"><input id="rwPetIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกับ' + escapeHtml(S.name) + '…" style="flex:1;min-width:0;font-size:16px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;outline:none"><button type="button" data-pa="say" class="bt" style="padding:9px 14px;background:#6366f1">ส่ง</button></div><div style="font-size:10px;color:#64748b;margin-top:5px">🤖 น้องคิดคำตอบเองด้วย AI (ข้อความที่พิมพ์ส่งไปประมวลผลที่ Cloudflare AI) ปิดได้ที่ ลูกเล่น & ธีม • น้องจำได้ ' + ((S.mem && S.mem.facts.length) || 0) + ' เรื่องเกี่ยวกับคุณ</div>';
+        if (tab === 'chat') body = '<div id="rwPetLog" style="max-height:150px;overflow:auto;display:flex;flex-direction:column">' + (chatLog.length ? chatLog.map(function (c) { return '<div class="ms ' + c[0] + '">' + escapeHtml(c[1]) + '</div>'; }).join('') : '<div class="ms p">สวัสดี~ มาคุยกันนะ 💫</div>') + '</div><div style="display:flex;gap:6px;margin-top:8px"><input id="rwPetIn" maxlength="120" autocomplete="off" enterkeyhint="send" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คุยกับ' + escapeHtml(S.name) + '…" style="flex:1;min-width:0;font-size:16px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;outline:none"><button type="button" data-pa="say" class="bt" style="padding:9px 14px;background:#6366f1">ส่ง</button></div><div style="font-size:10px;color:#64748b;margin-top:5px">🤖 น้องคิดคำตอบเองด้วย AI (ข้อความที่พิมพ์ส่งไปประมวลผลที่ Cloudflare AI) ปิดได้ที่ ลูกเล่น & ธีม • น้องจำได้ ' + ((S.mem && S.mem.facts.length) || 0) + ' เรื่องเกี่ยวกับคุณ</div>';
         else if (tab === 'guide') body = guideHtml();
         else body = '<div style="max-height:200px;overflow:auto">' + (S.inbox.length ? S.inbox.map(function (x) { return '<div style="padding:8px 10px;margin-top:6px;border-radius:12px;background:' + (x.r ? 'rgba(255,255,255,.05)' : 'rgba(99,102,241,.3)') + ';font-size:12px">' + escapeHtml(x.t) + '<div style="font-size:10px;color:#94a3b8;margin-top:2px">' + new Date(x.ts).toLocaleString('th-TH') + '</div></div>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:10px">ยังไม่มีแจ้งเตือนจากน้อง</div>') + '</div>';
         p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • <span data-coin="1" style="cursor:pointer"><span class="rwc">RW</span> ' + (S.coins || 0) + ' ⓘ</span>' + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
@@ -22421,7 +22424,7 @@ ${viewUrl}`,
           '#rwPf .pc{width:min(520px,100%);max-height:calc(100dvh - var(--rw-top,56px) - 8px);display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:#0f172a;border:1px solid rgba(165,180,252,.25);color:#e2e8f0;translate:0 100%;opacity:.4;transition:translate .5s cubic-bezier(.2,1.1,.3,1),opacity .35s;overflow:hidden}#rwPf.on .pc{translate:0 0;opacity:1}' +
           '@media(min-width:700px){#rwPf{align-items:center}#rwPf .pc{border-radius:26px}}' +
           '#rwPf .ph{display:flex;align-items:center;gap:8px;padding:12px 14px;flex:none}#rwPf .ph b{flex:1;font-size:16px;font-weight:900}#rwPf .px{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08)}' +
-          '#rwPf .st{position:relative;flex:none;height:min(44vh,330px);overflow:hidden;touch-action:none;cursor:grab;perspective:700px;user-select:none;-webkit-user-select:none}#rwPf .st:active{cursor:grabbing}' +
+          '#rwPf .st{position:relative;flex:none;height:min(44vh,330px);overflow:hidden;touch-action:none;-webkit-touch-callout:none;cursor:grab;perspective:700px;user-select:none;-webkit-user-select:none}#rwPf .st:active{cursor:grabbing}' +
           '#rwPf .fl{position:absolute;left:-10%;right:-10%;bottom:0;height:30%;transform:rotateX(62deg);transform-origin:50% 100%}' +
           '#rwPf .pz{position:absolute;left:50%;top:50%;width:92px;height:104px;margin:-60px 0 0 -46px;transform-style:preserve-3d;will-change:transform}' +
           '#rwPf .pr{position:absolute;font-size:34px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));animation:pfBob 3.4s ease-in-out infinite}@keyframes pfBob{50%{translate:0 -5px}}' +
@@ -22450,8 +22453,8 @@ ${viewUrl}`,
           + '<div class="pz ' + (POSE[m] || 'pz-ok') + '" id="rwPfPz"><div class="pzi"><div class="rwpv on" data-m="' + m + '" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bed"></div><div class="bd">' + SVG + '</div><div class="rwdeco">' + pfDeco() + '</div></div></div></div>'
           + '<div class="mb">' + LABEL[m] + '</div><div class="zb"><button type="button" data-pf="zf">🔍 หน้า/ผม</button><button type="button" data-pf="zb">👕 ชุด</button><button type="button" data-pf="za">↺ ทั้งตัว</button></div></div>';
       }
-      const pfv = { ry: 0, s: 1, x: 0, y: 0, vr: 0 };
-      function pfApply() { const z = document.getElementById('rwPfPz'); if (z) z.style.transform = 'translate(' + pfv.x + 'px,' + pfv.y + 'px) scale(' + pfv.s + ') rotateY(' + pfv.ry + 'deg)'; }
+      const pfv = { ry: 0, rx: 0, s: 1, x: 0, y: 0, vr: 0 };
+      function pfApply() { const z = document.getElementById('rwPfPz'); if (z) z.style.transform = 'translate(' + pfv.x + 'px,' + pfv.y + 'px) scale(' + pfv.s + ') rotateX(' + (pfv.rx || 0) + 'deg) rotateY(' + pfv.ry + 'deg)'; }
       function pfBody() {
         mkInit(); const t = totalStats(), l = lvl(); let h = '';
         if (pfTab === 'info') {
@@ -22486,27 +22489,39 @@ ${viewUrl}`,
       }
       function openProfile() {
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
-        ensureCss(); mkCss(); pfCss(); mkInit(); closeProfile(true); pfTab = 'info'; pfSlot = ''; pfv.ry = 0; pfv.s = 1; pfv.x = 0; pfv.y = 0; act();
+        ensureCss(); mkCss(); pfCss(); mkInit(); closeProfile(true); pfTab = 'info'; pfSlot = ''; pfv.ry = 0; pfv.rx = 0; pfv.s = 1; pfv.x = 0; pfv.y = 0; act();
         pfEl = document.createElement('div'); pfEl.id = 'rwPf';
         pfEl.innerHTML = '<div class="pc"><div class="ph"><b>🐾 โปรไฟล์น้อง</b><button type="button" class="px" data-pf="x">✕</button></div>' + pfStage() + '<div class="pt"><button type="button" data-pf="tab" data-t="info">📋 ข้อมูล</button><button type="button" data-pf="tab" data-t="item">🎒 ไอเท็ม</button><button type="button" data-pf="tab" data-t="scene">🏞️ ฉาก</button></div><div class="pb"></div></div>';
         document.body.appendChild(pfEl); pfDraw(false); pfApply();
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (pfEl) pfEl.classList.add('on'); }); });
         clearInterval(pfT); pfT = setInterval(function () { try { pfMood(); if (pfTab === 'info') { const pb = pfEl && pfEl.querySelector('.pb'); if (pb && !pb.matches(':hover')) pfDraw(false); } } catch (e) {} }, 4000);
-        let dn = null, inertia = 0;
-        const st = function () { return pfEl && pfEl.querySelector('.st'); };
-        pfEl.addEventListener('pointerdown', function (e) { const s0 = e.target.closest('.st'); if (!s0 || e.target.closest('.zb')) return; dn = { x: e.clientX, y: e.clientY, ry: pfv.ry, px: pfv.x, py: pfv.y }; cancelAnimationFrame(inertia); try { s0.setPointerCapture(e.pointerId); } catch (x) {} });
-        pfEl.addEventListener('pointermove', function (e) { if (!dn) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (pfv.s > 1.25) { pfv.x = dn.px + dx; pfv.y = dn.py + dy; } else { pfv.vr = dx * 0.6 + dn.ry - pfv.ry; pfv.ry = dn.ry + dx * 0.6; } pfApply(); });
-        const up = function () { if (!dn) return; dn = null; if (pfv.s <= 1.25) { const spin = function () { if (!pfEl || dn || Math.abs(pfv.vr) < 0.3) return; pfv.ry += pfv.vr; pfv.vr *= 0.94; pfApply(); inertia = requestAnimationFrame(spin); }; spin(); } };
-        pfEl.addEventListener('pointerup', up); pfEl.addEventListener('pointercancel', up);
-        pfEl.addEventListener('wheel', function (e) { if (!e.target.closest('.st')) return; e.preventDefault(); pfv.s = Math.max(1, Math.min(3, pfv.s * (e.deltaY < 0 ? 1.12 : 0.89))); if (pfv.s <= 1.02) { pfv.x = 0; pfv.y = 0; } pfApply(); }, { passive: false });
-        let pinch = null;
-        pfEl.addEventListener('touchstart', function (e) { if (e.touches.length === 2 && e.target.closest('.st')) pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), s: pfv.s }; }, { passive: true });
-        pfEl.addEventListener('touchmove', function (e) { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pfv.s = Math.max(1, Math.min(3, pinch.s * d / pinch.d)); dn = null; pfApply(); } }, { passive: true });
-        pfEl.addEventListener('touchend', function () { pinch = null; }, { passive: true });
+        /* ท่าทางหลายนิ้วพร้อมกัน: 1 นิ้ว=หมุน(ซูมแล้วเลื่อน) • 2 นิ้ว=บีบซูม+บิดหมุน+ลากเลื่อน • 3 นิ้ว=เอียงขึ้นลง */
+        const ptrs = new Map(); let g = null, inertia = 0, raf = 0;
+        const stg = function () { return pfEl && pfEl.querySelector('.st'); };
+        const clampV = function () { pfv.s = Math.max(1, Math.min(3.2, pfv.s)); pfv.rx = Math.max(-35, Math.min(35, pfv.rx || 0)); const lim = 120 * pfv.s; pfv.x = Math.max(-lim, Math.min(lim, pfv.x)); pfv.y = Math.max(-lim, Math.min(lim, pfv.y)); if (pfv.s <= 1.02) { pfv.x *= 0.8; pfv.y *= 0.8; } };
+        const paint = function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; clampV(); pfApply(); }); };
+        const snap = function () { const a = Array.from(ptrs.values()); const n = a.length; const cx = a.reduce(function (t, q) { return t + q.x; }, 0) / (n || 1), cy = a.reduce(function (t, q) { return t + q.y; }, 0) / (n || 1); let d = 0, ang = 0; if (n >= 2) { d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); ang = Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x) * 180 / Math.PI; } return { n: n, cx: cx, cy: cy, d: d, ang: ang }; };
+        const reset = function () { const sn = snap(); g = { n: sn.n, cx: sn.cx, cy: sn.cy, d: sn.d, ang: sn.ang, s: pfv.s, ry: pfv.ry, rx: pfv.rx || 0, x: pfv.x, y: pfv.y, lx: sn.cx, lt: Date.now() }; };
+        pfEl.addEventListener('pointerdown', function (e) { const s0 = e.target.closest('.st'); if (!s0 || e.target.closest('.zb')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { s0.setPointerCapture(e.pointerId); } catch (x) {} cancelAnimationFrame(inertia); pfv.vr = 0; reset(); });
+        pfEl.addEventListener('pointermove', function (e) {
+          if (!ptrs.has(e.pointerId) || !g) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); const sn = snap(); if (sn.n !== g.n) { reset(); return; }
+          if (sn.n === 1) { const dx = sn.cx - g.cx, dy = sn.cy - g.cy; if (pfv.s > 1.25) { pfv.x = g.x + dx; pfv.y = g.y + dy; } else { const nr = g.ry + dx * 0.6; pfv.vr = nr - pfv.ry; pfv.ry = nr; pfv.rx = g.rx - dy * 0.15; } }
+          else if (sn.n === 2) { pfv.s = g.s * sn.d / Math.max(1, g.d); pfv.ry = g.ry + (sn.ang - g.ang) * 1.2; pfv.x = g.x + (sn.cx - g.cx); pfv.y = g.y + (sn.cy - g.cy); }
+          else { pfv.rx = g.rx - (sn.cy - g.cy) * 0.3; pfv.ry = g.ry + (sn.cx - g.cx) * 0.4; }
+          paint();
+        });
+        const up = function (e) {
+          ptrs.delete(e.pointerId); const left = ptrs.size; if (left) { reset(); return; } g = null;
+          if (pfv.s <= 1.25 && Math.abs(pfv.vr) > 0.3) { const spin = function () { if (!pfEl || g || Math.abs(pfv.vr) < 0.3) return; pfv.ry += pfv.vr; pfv.vr *= 0.94; pfApply(); inertia = requestAnimationFrame(spin); }; spin(); }
+          if (Math.abs(pfv.rx || 0) > 1) { const back = function () { if (!pfEl || g) return; pfv.rx *= 0.85; if (Math.abs(pfv.rx) < 0.5) pfv.rx = 0; pfApply(); if (pfv.rx) requestAnimationFrame(back); }; back(); }
+        };
+        pfEl.addEventListener('pointerup', up); pfEl.addEventListener('pointercancel', up); pfEl.addEventListener('lostpointercapture', function (e) { if (ptrs.has(e.pointerId)) up(e); });
+        pfEl.addEventListener('wheel', function (e) { if (!e.target.closest('.st')) return; e.preventDefault(); pfv.s *= (e.deltaY < 0 ? 1.12 : 0.89); if (e.shiftKey) pfv.rx = (pfv.rx || 0) + e.deltaY * 0.1; clampV(); pfApply(); }, { passive: false });
+        pfEl.addEventListener('dblclick', function (e) { if (e.target.closest('.st') && !e.target.closest('.zb')) { pfv.s = pfv.s > 1.2 ? 1 : 2.2; pfv.x = 0; pfv.y = pfv.s > 1 ? 40 : 0; pfApply(); } });
         pfEl.addEventListener('click', function (e) {
           if (e.target === pfEl) { closeProfile(); return; } const b = e.target.closest('[data-pf]'); if (!b) return; const k = b.getAttribute('data-pf'), id = b.getAttribute('data-id');
           if (k === 'x') closeProfile(); else if (k === 'tab') { pfTab = b.getAttribute('data-t'); pfDraw(false); beep(500, 600); }
-          else if (k === 'zf') { pfv.s = 2.4; pfv.x = 0; pfv.y = 70; pfApply(); } else if (k === 'zb') { pfv.s = 2; pfv.x = 0; pfv.y = -20; pfApply(); } else if (k === 'za') { pfv.s = 1; pfv.x = 0; pfv.y = 0; pfv.ry = 0; pfApply(); }
+          else if (k === 'zf') { pfv.s = 2.4; pfv.x = 0; pfv.y = 70; pfApply(); } else if (k === 'zb') { pfv.s = 2; pfv.x = 0; pfv.y = -20; pfApply(); } else if (k === 'za') { pfv.s = 1; pfv.x = 0; pfv.y = 0; pfv.ry = 0; pfv.rx = 0; pfApply(); }
           else if (k === 'slot') { pfSlot = pfSlot === b.getAttribute('data-sl') ? '' : b.getAttribute('data-sl'); pfDraw(false); }
           else if (k === 'wear') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = id; save(); render(); pfDraw(true); beep(600, 900); } }
           else if (k === 'strip') { S.eq[pfSlot] = ''; save(); render(); pfDraw(true); }
@@ -22543,7 +22558,7 @@ ${viewUrl}`,
           const k = a.getAttribute('data-pa');
           if (k === 'close') closePanel(); else if (k === 'feed') feed(); else if (k === 'play') play(); else if (k === 'med') medicine();
           else if (k === 'tchat') { tab = 'chat'; panel(); } else if (k === 'tguide') { tab = 'guide'; panel(); } else if (k === 'market') openMarket(); else if (k === 'profile') openProfile(); else if (k === 'tinbox') { tab = 'inbox'; S.inbox.forEach(function (x) { x.r = 1; }); save(); panel(); render(); }
-          else if (k === 'say') { if (petBusy) return; const i = document.getElementById('rwPetIn'); const t = i && i.value.trim(); if (!t) return; i.value = ''; chatLog.push(['u', t]); const ix = chatLog.push(['p', '…']) - 1; act(); S.mood = clamp(S.mood + 0.8); petBusy = true; panel(); const j0 = document.getElementById('rwPetIn'); if (j0) j0.focus(); let rp = ''; try { rp = await respond(t, function (part) { chatLog[ix][1] = part || '…'; const ns = document.querySelectorAll('#rwPetLog .ms.p'); const n = ns[ns.length - 1]; if (n) n.textContent = chatLog[ix][1]; const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight; }); } catch (e) { rp = reply(t); } petBusy = false; chatLog[ix][1] = rp || reply(t); if (chatLog.length > 30) chatLog.splice(0, chatLog.length - 30); save(); panel(); const j = document.getElementById('rwPetIn'); if (j) j.focus(); }
+          else if (k === 'say') { if (petBusy) return; const i = document.getElementById('rwPetIn'); const t = i && i.value.trim(); if (!t) return; i.value = ''; i.blur(); chatLog.push(['u', t]); const ix = chatLog.push(['p', '…']) - 1; act(); S.mood = clamp(S.mood + 0.8); petBusy = true; panel(); const clr = function () { const q = document.getElementById('rwPetIn'); if (q && q.value.trim() === t) q.value = ''; }; const j0 = document.getElementById('rwPetIn'); if (j0) { j0.value = ''; j0.focus(); } setTimeout(clr, 60); setTimeout(clr, 250); let rp = ''; try { rp = await respond(t, function (part) { chatLog[ix][1] = part || '…'; const ns = document.querySelectorAll('#rwPetLog .ms.p'); const n = ns[ns.length - 1]; if (n) n.textContent = chatLog[ix][1]; const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight; }); } catch (e) { rp = reply(t); } petBusy = false; chatLog[ix][1] = rp || reply(t); if (chatLog.length > 30) chatLog.splice(0, chatLog.length - 30); save(); panel(); const j = document.getElementById('rwPetIn'); if (j) { j.value = ''; j.focus(); } clr(); }
           else if (k === 'rename') { const free = (S.renames || 0) < 2; if (!free && !(S.inv && S.inv.i_rename > 0)) { toast('เปลี่ยนชื่อฟรีครบ 2 ครั้งแล้ว ซื้อ 🏷️ บัตรเปลี่ยนชื่อได้ที่ตลาด'); return; } const nn = window.prompt('ตั้งชื่อน้อง (ไม่เกิน 16 ตัวอักษร)' + (free ? ' — เหลือเปลี่ยนฟรี ' + (2 - (S.renames || 0)) + ' ครั้ง' : ' — ใช้บัตรเปลี่ยนชื่อ 1 ใบ'), S.name); if (nn && nn.trim()) { if (free) S.renames = (S.renames || 0) + 1; else S.inv.i_rename--; S.name = nn.trim().slice(0, 16); note('info', 'ตั้งชื่อน้องใหม่เป็น ' + S.name); save(); panel(); bubble('ชอบชื่อนี้จัง! ' + S.name + ' 💫', 2500); } }
           else if (k === 'forget') { if (window.confirm('ให้น้องลืมเรื่องของเจ้าของที่จำไว้ทั้งหมด?')) { S.mem = { facts: [] }; save(); toast('น้องลืมแล้ว (ความสนิทยังอยู่)'); } }
           else if (k === 'reset') { if (window.confirm('รีเซ็ตน้องกลับเป็นค่าเริ่มต้น? (ชื่อ ของ และแจ้งเตือนจะหายหมด)')) { try { localStorage.removeItem(KEY0 + uid()); } catch (x) {} S = load(); closePanel(); render(); } }
@@ -22865,6 +22880,36 @@ ${viewUrl}`,
       let mt = 0; function sched() { clearTimeout(mt); mt = setTimeout(measure, 120); }
       window.addEventListener('resize', sched); window.addEventListener('orientationchange', sched); if (window.visualViewport) window.visualViewport.addEventListener('resize', sched);
       setInterval(measure, 2500); setTimeout(measure, 500);
+    })();
+    // ===== v2.259 โปรไฟล์สมาชิก: เลื่อนได้ทั้งหน้า (มือถือ) + เด้งดึ๋งและข้อความ "ไม่มีโพสต์อื่นแล้ว" ตอนสุดรายการ =====
+    (function () {
+      const css = document.createElement('style'); css.id = 'rwEndCss';
+      css.textContent = '#memberProfileModal>div{overflow-y:auto!important;display:block!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}#memberProfileModal>div>.overflow-y-auto{overflow:visible!important}#btnCloseMemberProfile{position:fixed!important;right:12px!important;z-index:9310!important}' +
+        '.rwEnd{text-align:center;padding:22px 12px 34px;color:#64748b;font-size:12.5px;font-weight:700}.rwEnd span{display:inline-block;font-size:26px;margin-bottom:4px}' +
+        '.rwBnc{animation:rwBnc .55s cubic-bezier(.2,1.6,.4,1)}@keyframes rwBnc{0%{translate:0 0}30%{translate:0 -26px}60%{translate:0 6px}100%{translate:0 0}}' +
+        '.rwEnd.pop span{animation:rwEndP .6s cubic-bezier(.2,1.8,.4,1)}@keyframes rwEndP{0%{scale:1}40%{scale:1.6;rotate:-12deg}100%{scale:1;rotate:0deg}}@media(prefers-reduced-motion:reduce){.rwBnc,.rwEnd.pop span{animation:none}}';
+      document.head.appendChild(css);
+      const LISTS = ['mpPostsList', 'pfTimelinePosts'];
+      function ensure() {
+        LISTS.forEach(function (id) {
+          const l = document.getElementById(id); if (!l) return; const has = l.querySelector('article[data-pid]');
+          let m = l.parentNode.querySelector(':scope>.rwEnd[data-for="' + id + '"]');
+          if (has && !m) { m = document.createElement('div'); m.className = 'rwEnd'; m.setAttribute('data-for', id); m.innerHTML = '<span>🐾</span><br>ไม่มีโพสต์อื่นแล้วนะ'; l.insertAdjacentElement('afterend', m); }
+          else if (!has && m) m.remove();
+        });
+      }
+      setInterval(ensure, 1500);
+      function scroller(el) { let x = el; while (x && x !== document.documentElement) { const cs = getComputedStyle(x); if (/(auto|scroll)/.test(cs.overflowY) && x.scrollHeight > x.clientHeight + 2) return x; x = x.parentElement; } return document.scrollingElement || document.documentElement; }
+      let sy = 0, sc = null, fired = false;
+      document.addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; sc = scroller(e.target); fired = false; }, { passive: true });
+      document.addEventListener('touchmove', function (e) {
+        if (fired || !sc) return; const dy = e.touches[0].clientY - sy; if (dy > -18) return;
+        const atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2; if (!atEnd) return;
+        const m = document.querySelector('.rwEnd'); if (!m || !(sc.contains(m) || sc === document.scrollingElement)) return;
+        fired = true; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+        const t = m; t.classList.remove('rwBnc'); void t.offsetWidth; t.classList.add('rwBnc'); setTimeout(function () { t.classList.remove('rwBnc'); }, 650);
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (er) {}
+      }, { passive: true });
     })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
