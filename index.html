@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.154.0';
+    const APP_VERSION = '2.155.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.155.0', date: '2026-12-20', pub: ['จับได้ว่าเปิดลิงก์มาจากแอปอื่น (เช่น Messenger บน Android) แล้วแนะนำให้เปิดใน Chrome เพื่อล็อกอิน Google'], items: ['yukoIsInAppBrowser เพิ่มเช็ค document.referrer = android-app://<แพ็กเกจแอปอื่น> (Chrome Custom Tab ที่ UA เหมือน Chrome ปกติ) เก็บใน sessionStorage yuko_ref_app', 'ยกเว้นแอปที่เป็น Chrome / Google Search'] },
       { v: '2.154.0', date: '2026-12-20', pub: ['เปิดลิงก์จากแอปไหนก็สมัคร/ล็อกอินได้ด้วยอีเมลทันที ไม่ต้องเปิดเบราว์เซอร์อื่น'], items: ['หน้าต่าง เปิดใน Chrome/Safari เพิ่มปุ่ม ใช้อีเมลสมัคร/ล็อกอินในหน้านี้เลย (ไม่พึ่ง popup Google)', 'แถบเตือนหน้าต้อนรับในเบราว์เซอร์ในแอป: ชี้ว่าอีเมลใช้ได้ทันที', 'หมายเหตุ: Google บล็อกการล็อกอินในเบราว์เซอร์ฝังตัวเอง (disallowed_useragent) แก้ฝั่งเราไม่ได้'] },
       { v: '2.153.0', date: '2026-12-20', pub: ['ถ้าเปิดลิงก์จาก Messenger/LINE/Facebook/Instagram แล้วล็อกอิน Google ไม่ได้ ระบบจะพาไปเปิดใน Chrome หรือ Safari ให้'], items: ['ตรวจ in-app browser / Android WebView (FBAN, FBAV, Messenger, Line, Instagram, TikTok, wv) ก่อนล็อกอิน Google', 'Android: ปุ่มเปิดใน Chrome ด้วย intent://; iOS: ขั้นตอนเปิดใน Safari + ปุ่มคัดลอกลิงก์', 'หน้าต้อนรับแสดงแถบเตือนเมื่ออยู่ในเบราว์เซอร์ในแอป'] },
       { v: '2.152.0', date: '2026-12-20', pub: ['โปรไฟล์ของทุกคนแสดงวันที่สร้างบัญชี'], items: ['yukoJoinedText(u): วันที่สร้างบัญชีจาก createdAt (ซิงก์จาก Cloud) แสดงในภาพรวมโปรไฟล์ตัวเอง (#pfOverviewRows) และโปรไฟล์สมาชิก (#mpJoined)', 'บัญชีเจ้าของที่สร้างล่วงหน้า (createdAt ค่าตั้งต้น) ไม่แสดงวันที่ปลอม'] },
@@ -8224,8 +8225,15 @@ ${verifyUrl}`;
     // v2.153: เบราว์เซอร์ในแอป (Messenger/LINE/IG/FB/WebView) ทำให้หน้า Google/Firebase ใช้ไม่ได้
     function yukoIsInAppBrowser() {
       const ua = navigator.userAgent || '';
-      return /FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|MicroMessenger|TikTok|Twitter|; wv\)|GSA\//.test(ua);
+      if (/FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|MicroMessenger|TikTok|Twitter|; wv\)|GSA\//.test(ua)) return true;
+      try {
+        let r = sessionStorage.getItem('yuko_ref_app');
+        if (r === null) { const ref = document.referrer || ''; r = /^android-app:\/\//.test(ref) ? ref : ''; sessionStorage.setItem('yuko_ref_app', r); }
+        if (r && /Android/.test(ua) && !/^android-app:\/\/(com\.android\.chrome|com\.google\.android\.googlequicksearchbox|com\.google\.android\.gm)/.test(r)) return true;
+      } catch (e) {}
+      return false;
     }
+    try { yukoIsInAppBrowser(); } catch (e) {}
     function yukoShowOpenExternal() {
       document.getElementById('openExtSheet')?.remove();
       const ua = navigator.userAgent || ''; const isAnd = /Android/.test(ua);
