@@ -117,3 +117,4 @@
 - 📌 วิธีตั้งชื่อ/สร้าง token ใหม่ (จำไว้ ไม่ต้องถามอีก): ชื่อ `RealWorld <งาน> <ปี-เดือน>` เช่น `RealWorld Worker Deploy 2027-01` • https://dash.cloudflare.com/profile/api-tokens → Create token → เทมเพลต "Edit Cloudflare Workers" → Account = บัญชีของพี่ → TTL หมดอายุ 30 วัน → Create → ส่งให้ Claude ผ่านฟอร์ม request_credential (ห้ามแปะในแชท) → ใช้เสร็จลบทันที
 
 - ✅ 2026-12-20: Worker op:preview อยู่บน Cloudflare (live) แล้ว ตรวจด้วย token Deploy 2026-12 — ไม่ต้อง deploy ใหม่; ฝั่งแอปทำแล้ว v2.268.0 → **พี่แบงค์ลบ token `RealWorld Worker Deploy 2026-12` ได้เลย** (เหลือแค่ `yuko-os build token` ห้ามลบ)
+- [แผน] ระบบเพลง: docs/MUSIC_PLAN.md (อัปไฟล์ใหญ่ lossless, 5 ระดับคุณภาพ+อัตโนมัติ, กล่องมีเดีย, น้องเต้นกับตู้เพลง, เพลงประจำตัว, ใช้ต่อใน Story/โพสต์) รอสั่งเริ่ม
