@@ -3904,7 +3904,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.263.1';
+    const APP_VERSION = '2.265.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3921,6 +3921,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.265.0', date: '2026-12-20', how: ['แถบเลื่อนเปลี่ยนจากสีขาวแบบเดิมเป็นแถบไล่สีม่วงชมพูโค้งมนทั้งแอป และหน้าต่างตลาด/ภารกิจ/ยศขยายกว้างขึ้นบนจอคอมพิวเตอร์ ตลาดแสดงสินค้าหลายคอลัมน์ตามความกว้างจอ'], pub: ['ปรับแถบเลื่อนให้สวยและขยายหน้าต่างบนเดสก์ท็อป'], items: ['ปรับแถบเลื่อนให้สวยเป็นสไตล์เดียวกัน และขยายหน้าต่างให้กว้างขึ้นบนจอคอมพิวเตอร์'] },
+      { v: '2.264.0', date: '2026-12-20', how: ['แก้อาการค้างตอนไถฟีดและกดเข้าโปรไฟล์: ไม่วาดฟีดทั้งหมดใหม่ทุกครั้งที่เปิดโปรไฟล์ และข้ามการวาดโพสต์ที่อยู่นอกจอ ทำให้ลื่นขึ้นและกินหน่วยความจำน้อยลง'], pub: ['ลดอาการค้างตอนไถฟีดและเปิดโปรไฟล์'], items: ['แก้อาการค้างตอนไถฟีดและเปิดโปรไฟล์ ให้ลื่นขึ้นและกินหน่วยความจำน้อยลง'] },
       { v: '2.263.1', date: '2026-12-20', how: ['เรียบเรียงคำตอบเรื่องน้องสัตว์เลี้ยงของยูโกะใหม่เป็นภาษาไทยที่อ่านง่าย จัดเป็นการ์ดหัวข้อ ไอคอน และเคล็ดลับ'], pub: ['ปรับคำตอบของยูโกะให้สวยและอ่านง่าย'], items: ['ปรับคำตอบของยูโกะเรื่องน้องสัตว์เลี้ยงให้เป็นการ์ดภาษาไทยสวยงามอ่านง่าย'] },
       { v: '2.263.0', date: '2026-12-20', how: ['ผู้ช่วยยูโกะตอบเรื่องน้องสัตว์เลี้ยงได้แล้ว เช่น เลี้ยงน้องยังไง น้องหิว น้องงอน น้องป่วย ได้เหรียญ RW จากไหน ภารกิจ ตลาด เปลี่ยนชื่อน้อง พร้อมปุ่มพาไปหน้านั้นให้เลย'], pub: ['ยูโกะตอบคำถามเรื่องสัตว์เลี้ยง'], items: ['ผู้ช่วยยูโกะตอบคำถามเรื่องน้องสัตว์เลี้ยงและพาไปหน้าที่ต้องการได้'] },
       { v: '2.262.1', date: '2026-12-20', how: ['แชร์ลิงก์ RealWorld ไปที่ Facebook, LINE, Discord จะขึ้นภาพปกสวยๆ พร้อมคำอธิบาย'], pub: ['เพิ่มภาพปกตัวอย่างเวลาแชร์ลิงก์'], items: ['เพิ่มภาพปกและคำอธิบายสวยๆ เวลาแชร์ลิงก์ไปที่ Facebook และแอปอื่น'] },
@@ -14243,7 +14245,7 @@ ${viewUrl}`,
       }
       try { if (pList && window.yukoEngage) window.yukoEngage.hydrate(pList); } catch (e) {}
       document.getElementById('memberProfileModal')?.classList.remove('hidden');
-      if (!skipCount && typeof renderFeedPosts === 'function') renderFeedPosts();
+      if (!skipCount && typeof renderFeedPosts === 'function') window.__rwFeedDirty = 1; /* v2.264: ไม่วาดฟีดทั้งหมดใหม่ตอนเปิดโปรไฟล์ (ทำให้ค้าง) รอจนปิดโปรไฟล์ค่อยวาดครั้งเดียว */
       // v2.90.8 ดึงรูป/ปก/ชื่อ/ไบโอล่าสุดจาก Cloud แล้ววาดซ้ำ (ครั้งเดียวต่อการเปิด)
       if (target.cloudUid && window.YukoCloud && window.YukoCloud.userForUid && !openMemberProfile.__busy) {
         openMemberProfile.__busy = true;
@@ -23089,6 +23091,25 @@ ${viewUrl}`,
       let mt = 0; function sched() { clearTimeout(mt); mt = setTimeout(measure, 120); }
       window.addEventListener('resize', sched); window.addEventListener('orientationchange', sched); if (window.visualViewport) window.visualViewport.addEventListener('resize', sched);
       setInterval(measure, 2500); setTimeout(measure, 500);
+    })();
+    // ===== v2.265 แถบเลื่อน (scrollbar) สไตล์เดียวกันทั้งแอป + หน้าต่างกว้างขึ้นบนเดสก์ท็อป =====
+    (function () {
+      const st = document.createElement('style'); st.id = 'rwScroll265';
+      st.textContent = '*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:99px}*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#818cf8,#c084fc 60%,#f472b6);border-radius:99px;border:2px solid rgba(11,16,32,.85)}*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#a5b4fc,#d8b4fe 60%,#f9a8d4)}*::-webkit-scrollbar-corner{background:transparent}'
+        + '@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#a78bfa rgba(15,23,42,.45)}}'
+        + '.no-scrollbar::-webkit-scrollbar{display:none}'
+        /* หน้าต่างกว้างตามจอเดสก์ท็อป */
+        + '@media(min-width:900px){#rwMk .mkc{width:min(1040px,94vw)}#rwMk .mkg{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}#rwQs .qp{max-width:640px}#rwRk .rp{max-width:620px}#rwPf .pfc,#rwPf>div{max-width:min(860px,94vw)}#rwPetVw>div{max-width:520px!important}}'
+        + '@media(min-width:1400px){#rwMk .mkc{width:min(1280px,92vw)}#rwMk .mkg{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}#rwQs .qp{max-width:720px}}';
+      document.head.appendChild(st);
+    })();
+    // ===== v2.264 กันค้าง/ลดภาระเครื่อง: ไม่วาดฟีดซ้ำตอนเปิดโปรไฟล์, ข้ามการวาดโพสต์นอกจอ =====
+    (function () {
+      /* 2) วาดฟีดใหม่ครั้งเดียวหลังปิดโปรไฟล์สมาชิก */
+      try {
+        const mm = document.getElementById('memberProfileModal');
+        if (mm) new MutationObserver(function () { if (mm.classList.contains('hidden') && window.__rwFeedDirty) { window.__rwFeedDirty = 0; setTimeout(function () { try { renderFeedPosts(); } catch (e) {} }, 300); } }).observe(mm, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
     })();
     // ===== v2.262 ปุ่มยศบนไทม์ไลน์: กดแล้วมีเวทมนตร์ + ตารางยศทั้งหมด =====
     (function () {
