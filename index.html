@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.272.2';
+    const APP_VERSION = '2.273.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.273.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยงปรับราคาให้แพงขึ้น เพราะเหรียญหาได้จากการออนไลน์ทุกวัน (สเตตัสของไอเทมไม่เปลี่ยน)', 'เลเวลน้องสูงสุด 1000 แสดง Lv. ในแผงน้อง', 'ถ้าน้องป่วย เลเวลจะลดทันที (และลดต่อทุก 6 ชั่วโมงถ้าไม่ให้ยา) โดยมีคำเตือนตอนสุขภาพต่ำก่อน'], pub: ['ราคาตลาดแพงขึ้น • เลเวลสูงสุด 1000 • น้องป่วยเลเวลลด'], items: ['ตลาดแพงขึ้น เลเวลน้องสูงสุด 1000 และถ้าน้องป่วยเลเวลจะลด ดูแลน้องดีๆ นะ'] },
       { v: '2.272.2', date: '2026-12-20', how: ['Story และโน้ตที่คุณโพสต์ ตอนนี้ผู้ใช้ทุกคนเห็นได้ (ไม่ใช่แค่เพื่อน) และรูป Story ขนาดใหญ่ถูกย่อให้อัตโนมัติ ไม่ถูกข้ามไปเงียบๆ อีก'], pub: ['Story/โน้ตทุกคนเห็นได้'], items: ['Story และโน้ตของคุณทุกคนมองเห็นได้แล้ว'] },
       { v: '2.272.1', date: '2026-12-20', how: ['ช่องข้อเสนอ/แจ้งบั๊ก ไม่ต้องใส่ชื่อ แค่เล่าว่าเกิดอะไรขึ้น ระบบรู้ผู้ส่งจากโปรไฟล์ และรายงานจากระบบตรวจจับอัตโนมัติจะระบุชื่อโปรไฟล์ผู้ส่งชัดเจนให้ทีมงาน'], pub: ['ข้อเสนอไม่ต้องใส่ชื่อ'], items: ['ช่องข้อเสนอไม่ต้องใส่ชื่อ แค่เล่าว่าเกิดอะไรขึ้น'] },
       { v: '2.272.0', date: '2026-12-20', how: ['ระบบผู้ติดตามใหม่: การ์ดยอดผู้ติดตาม/กำลังติดตามสวยเรืองแสงบนโปรไฟล์ตัวเองและคนอื่น มีระดับ (ดาวรุ่ง ขวัญใจ ยอดนิยม ตำนาน) แตะดูรายชื่อ ค้นหา และติดตามกลับได้ ซิงก์ข้ามอุปกรณ์ แจ้งเตือนเมื่อมีคนติดตาม และฉลองเมื่อครบ 10/50/100/500/1000 คน'], pub: ['ระบบผู้ติดตามใหม่ สวยและซิงก์ข้ามเครื่อง'], items: ['ระบบผู้ติดตามใหม่: ดูยอด รายชื่อ แจ้งเตือน และฉลองหมุดหมาย'] },
@@ -22081,7 +22082,9 @@ ${viewUrl}`,
           }
           t0 += sl;
         }
-        if (!S.sick && S.health <= PET_CFG.sickBelow) { S.sick = true; note('sick', 'น้องไม่สบายแล้ว 🤒 ต้องให้ยานะ'); }
+        if (!S.sick && S.health <= PET_CFG.sickBelow) { S.sick = true; S.lastSickLoss = now; note('sick', 'น้องไม่สบายแล้ว 🤒 ต้องให้ยานะ'); sickDrop('น้องป่วยแล้ว'); }
+        else if (S.sick) { if (!S.lastSickLoss) S.lastSickLoss = now; let g = 0; while (now - (S.lastSickLoss || now) >= 6 * 3600000 && g++ < 4) { S.lastSickLoss = (S.lastSickLoss || now) + 6 * 3600000; sickDrop('น้องป่วยมานานแล้ว'); } }
+        else if (S.health <= 50 && now - (S.warnAt || 0) > 6 * 3600000) { S.warnAt = now; note('sick', '⚠️ สุขภาพน้องต่ำแล้ว ถ้าป่วยเลเวลจะลดทันที ให้อาหารและดูแลด่วน'); }
         const ds = new Date().toDateString(); if (S.lastRation !== ds) { S.lastRation = ds; S.ration = Math.min(PET_CFG.rationMax, (S.ration || 0) + PET_CFG.dailyRation); S.coins = (S.coins || 0) + 5; S.hello = ''; note('info', 'ปันส่วนอาหารวันนี้มาแล้ว 🍙 +' + PET_CFG.dailyRation + ' และเหรียญ +5'); }
         save();
       }
@@ -22254,6 +22257,12 @@ ${viewUrl}`,
       const LVN = ['คนแปลกหน้า', 'เพื่อนใหม่', 'เพื่อนสนิท', 'คนพิเศษ', 'คู่ใจ'], LVT = [0, 10, 40, 100, 250];
       const LVTONE = ['ยังเขินๆ พูดสุภาพ เรียกเจ้าของสุภาพ ถามไถ่ทำความรู้จัก', 'เป็นกันเอง ร่าเริง เริ่มจำเรื่องของเจ้าของได้', 'สนิทกันแล้ว หยอกล้อได้ ใช้คำลงท้ายน่ารัก ห่วงใย', 'อ้อน ห่วงใยมาก เรียกชื่อเล่น ขี้งอนเล็กๆ เมื่อถูกทิ้งไว้นาน', 'ผูกพันลึกซึ้งเหมือนคนรู้ใจ จำเรื่องราวร่วมกันได้ พูดอบอุ่น จริงใจ'];
       function lvl() { let l = 0; for (let i = 0; i < LVT.length; i++) if (S.bond >= LVT[i]) l = i; return l; }
+      /* v2.273 เลเวลสูงสุด 1000 (1 เลเวล = 10 ความสนิท) • ป่วยแล้วเลเวลลด มีคำเตือนก่อน */
+      const plvOf = function () { return Math.min(1000, 1 + Math.floor((S.bond || 0) / 10)); };
+      function sickDrop(why) {
+        if (!S || (S.bond || 0) < 50) return; const loss = Math.max(10, Math.floor(S.bond * 0.01)); const a = plvOf(); S.bond = Math.max(0, S.bond - loss); const b = plvOf();
+        note('sick', '🤒 ' + why + ' เลเวลลดจาก Lv.' + a + ' เหลือ Lv.' + b + ' ให้ยาด่วน!'); try { toast('เลเวลน้องลด Lv.' + a + ' → Lv.' + b + ' เพราะน้องป่วย'); } catch (e) {}
+      }
       function addBond(v) { const l0 = lvl(); S.bond = Math.min(9999, (S.bond || 0) + v); const l1 = lvl(); if (l1 > l0) { note('info', 'ความสนิทขึ้นเป็นระดับ "' + LVN[l1] + '" 💞'); setTimeout(function () { try { fx('💞', 6); boing(); beep(520, 1200); bubble('เรากลายเป็น "' + LVN[l1] + '" แล้วนะ! 💞', 4500); } catch (e) {} }, 200); } }
       function learn(t) {
         try {
@@ -22325,7 +22334,7 @@ ${viewUrl}`,
         if (tab === 'chat') body = '<div id="rwPetLog" style="flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column">' + (chatLog.length ? chatLog.map(function (c) { return '<div class="ms ' + c[0] + '">' + escapeHtml(c[1]) + '</div>'; }).join('') : '<div class="ms p">สวัสดี~ มาคุยกันนะ 💫</div>') + '</div><div style="display:flex;gap:6px;margin-top:8px"><input id="rwPetIn" maxlength="120" autocomplete="off" enterkeyhint="send" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คุยกับ' + escapeHtml(S.name) + '…" style="flex:1;min-width:0;font-size:16px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;outline:none"><button type="button" data-pa="say" class="bt" style="padding:9px 14px;background:#6366f1">ส่ง</button></div>';
         else if (tab === 'guide') body = guideHtml();
         else body = '<div style="max-height:200px;overflow:auto">' + (S.inbox.length ? S.inbox.map(function (x) { return '<div style="padding:8px 10px;margin-top:6px;border-radius:12px;background:' + (x.r ? 'rgba(255,255,255,.05)' : 'rgba(99,102,241,.3)') + ';font-size:12px">' + escapeHtml(x.t) + '<div style="font-size:10px;color:#94a3b8;margin-top:2px">' + new Date(x.ts).toLocaleString('th-TH') + '</div></div>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:10px">ยังไม่มีแจ้งเตือนจากน้อง</div>') + '</div>';
-        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • <span data-coin="1" style="cursor:pointer"><span class="rwc">RW</span> ' + (S.coins || 0) + ' ⓘ</span>' + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
+        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • Lv.' + plvOf() + (S.sick ? ' <span style="color:#fda4af">⚠️ ป่วยอยู่ เลเวลกำลังลด!</span>' : (S.health <= 50 ? ' <span style="color:#fde68a">⚠️ สุขภาพต่ำ ระวังป่วย</span>' : '')) + ' • <span data-coin="1" style="cursor:pointer"><span class="rwc">RW</span> ' + (S.coins || 0) + ' ⓘ</span>' + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
           + (tab === 'chat' ? '' : bars() + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"><button type="button" class="bt" data-pa="feed">🍙 ให้อาหาร<br><span style="font-size:10px;color:#fde68a">เหลือ ' + have + '</span></button><button type="button" class="bt" data-pa="play">🎾 เล่นด้วย</button><button type="button" class="bt" data-pa="med"' + (S.sick ? '' : ' disabled') + '>💊 ให้ยา</button></div>') + '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="tb' + (tab === 'chat' ? ' a' : '') + '" data-pa="tchat">💬 คุย</button><button type="button" class="tb" data-pa="profile">🐾 โปรไฟล์</button><button type="button" class="tb" data-pa="market">🛍️ ตลาด</button><button type="button" class="tb' + (tab === 'guide' ? ' a' : '') + '" data-pa="tguide">📖 คู่มือ</button><button type="button" class="tb' + (tab === 'inbox' ? ' a' : '') + '" data-pa="tinbox">🔔 แจ้งเตือนน้อง' + (unread() ? ' (' + unread() + ')' : '') + '</button></div><div style="margin-top:6px;' + (tab === 'chat' ? 'flex:1 1 auto;min-height:0;display:flex;flex-direction:column' : '') + '">' + body + '</div>'
           + (tab === 'chat' ? '' : '<div style="margin-top:10px;font-size:10.5px;color:#64748b;text-align:center">ชุดเริ่มต้นฟรี: เบาะนอน • บ้านหลังเล็ก • อาหาร ไปช้อปได้ที่ปุ่ม 🛍️ ตลาด</div>');
         p.classList.toggle('cf', tab === 'chat');
@@ -22446,10 +22455,12 @@ ${viewUrl}`,
       PTH.forEach(function (th) { PTY.forEach(function (ty) { const p = Math.round(ty[4] * th[4] / 10) * 10; const rar = p < 700 ? 1 : (p < 1500 ? 2 : (p < 3000 ? 3 : 4)); MK.cos.push({ id: 'p_' + th[0] + '_' + ty[0], ic: ty[3], n: ty[1] + th[1], p: p, s: ty[2], big: ty[5] || undefined, pr: 1, rar: rar, fx: th[0], col: th[2], hue: th[3], pt: th[5] }); }); });
       const premFilter = function (it) { return 'hue-rotate(' + (it.hue || 0) + 'deg) saturate(1.3) drop-shadow(0 0 6px ' + it.col + ')'; };
       const MK_ALL = {}; Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); });
+      /* v2.273 ปรับราคาตลาดให้แพงขึ้น (ออนไลน์ได้เหรียญทุกวัน) — เก็บราคาเดิมไว้ใน p0 เพื่อให้สเตตัสไม่พองตามราคา */
+      Object.keys(MK_ALL).forEach(function (id) { const x = MK_ALL[id]; if (!(x.p > 0) || x.p0) return; const m = (x.g === 'cos' || x.g === 'deco') ? (x.pr ? 2 : 2.5) : 2; x.p0 = x.p; x.p = Math.max(5, Math.round(x.p * m / 5) * 5); });
       /* สเตตัสจากของที่สวมใส่: คำนวณจากราคา/ช่อง เท่ากันทุกคน (ไม่ pay-to-win: ซื้อได้ด้วย RW ที่หาในแอปเท่านั้น) */
       const STN = { atk: '⚔️ โจมตี', def: '🛡️ ป้องกัน', cha: '💖 เสน่ห์', luk: '🍀 โชค' };
       function statOf(it) {
-        if (!it || !it.s) return {}; const v = Math.max(1, Math.ceil(it.p / 40 * (it.pr ? 1.5 : 1)));
+        if (!it || !it.s) return {}; const v = Math.max(1, Math.ceil((it.p0 || it.p) / 40 * (it.pr ? 1.5 : 1)));
         if (it.s === 'head') return { cha: v, luk: Math.ceil(v / 2) }; if (it.s === 'face') return { luk: v, cha: Math.ceil(v / 2) };
         if (it.s === 'body') return { def: v, cha: Math.ceil(v / 2) }; return { atk: v, def: Math.ceil(v / 2) };
       }
@@ -22889,7 +22900,7 @@ ${viewUrl}`,
       async function pushPub() {
         try {
           const C = window.YukoCloud; const cu = getCurrentUser(); if (!(S && C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid)) return;
-          const m = mood(); const d = { name: String(S.name).slice(0, 16), owner: String(cu.displayName || cu.username || '').slice(0, 30), plv: Math.min(999, 1 + Math.floor((S.bond || 0) / 10)), lv: lvl(), bond: Math.min(99999, Math.floor(S.bond || 0)), m: LABEL[m] ? m : 'ok' };
+          const m = mood(); const d = { name: String(S.name).slice(0, 16), owner: String(cu.displayName || cu.username || '').slice(0, 30), plv: Math.min(1000, 1 + Math.floor((S.bond || 0) / 10)), lv: lvl(), bond: Math.min(99999, Math.floor(S.bond || 0)), m: LABEL[m] ? m : 'ok' };
           const sig = JSON.stringify(d); if (sig === pubSig) return; d.ts = Date.now(); await C.db.collection('pets').doc(C.user.uid).set(d); pubSig = sig; window.__rwPetPubErr = '';
         } catch (e) { window.__rwPetPubErr = (e && e.code) || 'err'; }
       }
