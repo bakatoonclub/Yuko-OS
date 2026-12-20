@@ -3881,7 +3881,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.219.0';
+    const APP_VERSION = '2.220.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3898,6 +3898,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.220.1', date: '2026-12-20', how: ['แก้รูปในฟีดที่เคยโพสต์หายเหลือแต่แคปชัน: เจอสาเหตุคือระบบประหยัดพื้นที่ลบรูปโพสต์เก่า (ลำดับที่ 16 ขึ้นไป) ทิ้งถาวร ตอนนี้ไม่ลบแล้ว', 'โพสต์ตัวเองที่รูปหายไปแล้ว ระบบกู้จากสำเนาบน Cloud ให้อัตโนมัติ (ถ้าเคยซิงก์ไว้)'], pub: ['แก้รูปโพสต์หาย'], items: ['compactStateForStorage', 'mirrorPosts recover'] },
+      { v: '2.220.0', date: '2026-12-20', how: ['ไม่ขึ้นข้อความ กู้คืนข้อความที่พิมพ์ค้าง ถ้าไม่มีช่องที่มองเห็นและมีข้อความจริง (กันผู้ใช้งง)'], pub: ['แก้ข้อความแจ้งเตือนที่ทำให้งง'], items: ['rwDrafts toast'] },
       { v: '2.219.0', date: '2026-12-20', how: ['หน้าต่างประวัติการอัปเดตปิดได้แน่นอน: ปุ่ม ✕ ใหญ่สีสันมีวงคลื่นและหมุนตอนกด + ปุ่ม ปิดหน้าต่าง ด้านล่าง + แตะพื้นหลัง/ปัดลง/ปุ่มย้อนกลับ/Esc', 'เปิด-ปิดมีแอนิเมชันเลื่อนขึ้น-ลงและจางพื้นหลัง', 'แก้หน้าต่างถูกบังด้วยองค์ประกอบอื่น (เพิ่มชั้นให้อยู่บนสุด)'], pub: ['ปิดหน้าต่างประวัติอัปเดตได้ง่ายและสวยขึ้น'], items: ['#changelogModal z-[9800]', 'rwCloseChangelog'] },
       { v: '2.218.0', date: '2026-12-20', how: ['เข้าดูโปรไฟล์คนอื่น: โพสต์ล่าสุดอยู่บนสุดเสมอ (เดิมเรียงตามลำดับในเครื่อง)', 'ปักหมุดโพสต์ของตัวเองได้ 1 โพสต์: กดปุ่ม 📌 บนโพสต์ → ขึ้นบนสุดของโปรไฟล์ ทุกคนเห็นป้าย 📌 ปักหมุด (กดอีกครั้งเพื่อเลิกปัก)'], pub: ['โปรไฟล์เรียงโพสต์ล่าสุดก่อน และปักหมุดโพสต์ได้'], items: ['rwPinSort', 'data-pin-post', 'cloud post pinned/pinnedAt'] },
       { v: '2.217.0', date: '2026-12-20', how: ['วันที่ทั้งแอปเปลี่ยนเป็นรูปแบบ 2026-12-20 (ค.ศ.) เวลา 24 ชม. เช่น 2026-12-20 15:25'], pub: ['ปรับรูปแบบวันที่เป็น ปี-เดือน-วัน'], items: ['Date.prototype.toLocaleString/DateString override (th-TH)'] },
@@ -4877,7 +4879,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(__slimState()));
       } catch (e) {
         let __ok = false;
-        try { if (typeof compactStateForStorage === 'function') { compactStateForStorage(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); __ok = true; } } catch (e2) {}
+        try { if (typeof compactStateForStorage === 'function') { compactStateForStorage(); const __sl = __slimState(); __sl.feedPosts = (__sl.feedPosts || []).map((q, i) => (i >= 15 && q && q.media && !q.media.vurl) ? Object.assign({}, q, { media: null, mediaPruned: true }) : q); localStorage.setItem(STORAGE_KEY, JSON.stringify(__sl)); __ok = true; } } catch (e2) {}
         if (typeof showToast === 'function' && !(window.YukoCloud && window.YukoCloud.user)) showToast(__ok ? 'พื้นที่เก็บข้อมูลใกล้เต็ม ระบบย่อรูปเก่าให้อัตโนมัติแล้วค่ะ' : 'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม แนะนำสำรอง JSON และลบแชท/รูปที่ใหญ่เกินไปค่ะ', 'warn');
       }
       updateStats();
@@ -18471,6 +18473,7 @@ ${viewUrl}`,
           for (const p of mine) {
             const docId = uid + '_' + p.id;
             want.push(docId);
+            if (p.mediaPruned && !p.media) { try { const sn = await C.db.collection('posts').doc(docId).get(); const dd = sn.exists ? sn.data() : null; if (dd) { const mi = Array.isArray(dd.mitems) ? dd.mitems.filter(x => typeof x === 'string') : []; if (dd.vurl) p.media = { type: 'video', src: dd.vurl, vurl: dd.vurl }; else if (mi.length > 1) p.media = { type: 'album', items: mi.map(src => ({ type: 'image', src, compressed: true })), count: mi.length, layout: 'grid' }; else if (dd.msrc) p.media = { type: 'image', src: dd.msrc }; if (p.media) { delete p.mediaPruned; p._cs = null; try { saveState(); renderFeedPosts(); } catch (e) {} } } } catch (e) {} if (!p.media) continue; }
             const priv = p.privacy || 'public';
             let img = ''; let mitems = [];
             if (p.media && p.media.type === 'image' && p.media.src) img = String(p.media.src).length < 450000 ? p.media.src : await shrinkImg(p.media.src, 440000);
@@ -19916,8 +19919,8 @@ ${viewUrl}`,
         try {
           const o = load(); let n = 0;
           $all().forEach(el => {
-            if (!el.id || el.value || el.disabled) return; const k = keyOf(el); const d = o[k]; if (!d || !d.v) return;
-            el.value = d.v; n++; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
+            if (!el.id || el.value || el.disabled) return; const k = keyOf(el); const d = o[k]; if (!d || !d.v || !d.v.trim()) return;
+            el.value = d.v; if (el.offsetParent !== null) n++; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
           });
           if (n && !toasted) { toasted = true; showToast('กู้คืนข้อความที่พิมพ์ค้างไว้ให้แล้วค่ะ ✍️', 'success'); setTimeout(() => { toasted = false; }, 20000); }
         } catch (e) {}
@@ -21657,7 +21660,7 @@ ${viewUrl}`,
       if (posts.length > 150) state.feedPosts = posts.slice(0, 150);
       (state.feedPosts || []).forEach((p, i) => {
         if (!p) return;
-        if (i >= 15 && p.media) { p.media = null; p.mediaPruned = true; }
+        /* v2.220 ไม่ลบรูปของโพสต์เก่าทิ้งในหน่วยความจำอีก (เคยทำให้รูปหายเหลือแต่แคปชัน) */
         if (i >= 8 && Array.isArray(p.comments)) p.comments.forEach(c => { if (c && c.image) delete c.image; });
       });
       if (Array.isArray(state.albums)) state.albums = state.albums.slice(0, 6);
