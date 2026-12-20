@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.233.1';
+    const APP_VERSION = '2.234.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.234.1', date: '2026-12-20', how: ['แก้การ์ด Story ของฉัน (หน้าโปรไฟล์) ที่เป็นวิดีโอแต่ขึ้นเป็นกรอบสีม่วงว่างๆ: ดึงภาพตัวอย่างจากไฟล์วิดีโอในเครื่องมาโชว์ และเปิดดูวิดีโอ Story แบบเก่าจากไฟล์ในเครื่องได้'], pub: ['แก้ Story วิดีโอไม่ขึ้นภาพตัวอย่างในโปรไฟล์'], items: ['pfMyStories idb video'] },
+      { v: '2.234.0', date: '2026-12-20', how: ['ระบบอัปโหลดคลิป (โพสต์+Story) ทนต่อการปิดจอ/ปัดแอปทิ้ง: จำตำแหน่งชิ้นที่อัปโหลดสำเร็จล่าสุด พอกลับเข้าแอปจะอัปโหลดต่อจากจุดเดิม (ไม่เริ่มใหม่)', 'ตรวจจับการกลับเข้าแอป (เปิดจอ/สลับแอปกลับมา/ต่ออินเทอร์เน็ต/ล็อกอินเสร็จ) แล้วเริ่มอัปโหลดคลิปที่ค้างอัตโนมัติ พร้อมแจ้งจำนวนที่ค้าง', 'ขอให้จอไม่ดับระหว่างอัปโหลด (Wake Lock) และเตือนก่อนปิดหน้าเว็บถ้ากำลังอัปโหลดอยู่', 'กันอัปโหลดค้างเงียบหลังเครื่องหลับ: ถ้าไม่มีความคืบหน้านานจะปลดล็อกแล้วเริ่มต่อให้เอง'], pub: ['อัปโหลดคลิปต่อเองเมื่อกลับเข้าแอป'], items: ['rwKickUploads', 'vidUploadChunked resume'] },
       { v: '2.233.1', date: '2026-12-20', how: ['แก้ Story วิดีโอที่เพื่อนดูไม่ได้ (ขึ้น วิดีโอนี้เก็บอยู่ในเครื่องของผู้โพสต์): สาเหตุคืออัปโหลดขึ้น Cloud ครั้งเดียวแล้วเงียบ ถ้าสัญญาณหลุด/ปิดแอปกลางทางก็ไม่ลองใหม่ ตอนนี้มีระบบอัปโหลดต่อให้เองทุก 75 วินาที (แบ่งชิ้น+ลองซ้ำ) และข้อความฝั่งผู้ดูบอกสถานะชัดขึ้น'], pub: ['แก้ Story วิดีโอที่เพื่อนบางคนดูไม่ได้'], items: ['resumeStoryUploads'] },
       { v: '2.233.0', date: '2026-12-20', how: ['หน้าแชต: ปักหมุดได้ 3 แบบ (💖 แฟน/คนสำคัญ, ⭐ เพื่อนสนิท, 🔖 คนโปรด) กดปุ่ม 📌 ที่แถวเพื่อนวนเปลี่ยนได้ — คนที่ปักจะอยู่บนสุด ขอบทอง', 'ระบบเรียนรู้เอง: คนที่คุยบ่อยใน 14 วันล่าสุด (สูงสุด 3 คน) ขึ้นป้าย 🔥 คุยบ่อย และอยู่ต่อจากคนที่ปักหมุด; ที่เหลือเรียงแชตล่าสุดก่อน'], pub: ['หน้าแชตปักหมุดเพื่อนสนิทได้ + ระบบเรียนรู้คนที่คุยบ่อย'], items: ['chatPins', 'renderFriendsChatTab'] },
       { v: '2.232.0', date: '2026-12-20', how: ['เตรียมล็อกอินด้วย Facebook ให้พร้อม: ใช้ Facebook SDK แล้วส่ง token ให้ Firebase (ไม่พึ่ง popup ของ Firebase ที่ถูกบล็อกในหลายเบราว์เซอร์) เปิดใช้ได้ทันทีเมื่อใส่ FB_APP_ID'], pub: ['เตรียมระบบล็อกอิน Facebook'], items: ['fbSdkLogin', 'FB_APP_ID'] },
@@ -13353,8 +13355,10 @@ ${viewUrl}`,
         return `<div ${base}bg-amber-500/15 border border-amber-400/40 text-amber-100"><span>⚠️ คลิปนี้ยังไม่ขึ้น Cloud เพื่อนจึงยังไม่เห็น${p.media.upMsg ? ' (' + escapeHtml(String(p.media.upMsg).slice(0, 60)) + ')' : ''}</span><button type="button" data-vretry="${escapeHtml(p.id)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold">ลองอัปโหลดใหม่</button></div>`;
       } catch (e) { return ''; }
     }
-    async function vidUploadChunked(blob, onp) {
-      const CH = 6 * 1024 * 1024, total = blob.size, id = 'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); let pos = 0, last = null;
+    async function vidUploadChunked(blob, onp, key) {
+      const CH = 6 * 1024 * 1024, total = blob.size; let id = 'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); let pos = 0, last = null;
+      const sk = key ? 'rw_upst_' + key : ''; let resumed = false;
+      if (sk) { try { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (o && o.total === total && o.id && o.pos > 0 && o.pos < total && Date.now() - o.ts < 20 * 3600000) { id = o.id; pos = o.pos; resumed = true; } } catch (e) {} }
       let folder = ''; try { const u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (u) folder = 'yuko/video/' + u; } catch (e) {}
       while (pos < total) {
         const end = Math.min(pos + CH, total), part = blob.slice(pos, end); let ok = false, err = null;
@@ -13371,16 +13375,19 @@ ${viewUrl}`,
             ok = true;
           } catch (e) { err = e; if (e && e.fatal) break; await new Promise(r => setTimeout(r, 1500 * (a + 1))); }
         }
-        if (!ok) { if (err) err.firstChunk = (pos === 0); throw err || new Error('อัปโหลดไม่สำเร็จ'); }
-        pos = end;
+        if (!ok) { if (sk && resumed) { try { localStorage.removeItem(sk); } catch (e) {} } if (err) err.firstChunk = (pos === 0); throw err || new Error('อัปโหลดไม่สำเร็จ'); }
+        pos = end; window.__rwUpBeat = Date.now();
+        if (sk) { try { localStorage.setItem(sk, JSON.stringify({ id, pos, total, ts: Date.now() })); } catch (e) {} }
       }
+      if (sk) { try { localStorage.removeItem(sk); } catch (e) {} }
       if (!last || !last.public_id) throw new Error('อัปโหลดไม่สมบูรณ์');
       onp(100); return last.public_id;
     }
-    async function vidUploadOnce(blob, onp) {
+    async function vidUploadOnce(blob, onp, key) {
+      const __o = onp; onp = (pc) => { window.__rwUpBeat = Date.now(); __o(pc); };
       try { window.__rwLastUp = { name: 'video', type: blob.type || '', size: blob.size }; } catch (e) {}
       if (blob.size <= 10 * 1024 * 1024) return vidUploadSingle(blob, onp);
-      try { return await vidUploadChunked(blob, onp); }
+      try { return await vidUploadChunked(blob, onp, key); }
       catch (e) { if (e && e.firstChunk) return vidUploadSingle(blob, onp); throw e; }
     }
     function vidUploadSingle(blob, onp) {
@@ -13402,7 +13409,7 @@ ${viewUrl}`,
       try {
         let pid = null, lastErr = null;
         for (let a = 1; a <= 3 && !pid; a++) {
-          try { cldPill('⬆️ กำลังอัปโหลดวิดีโอ 0%' + (a > 1 ? ' (ครั้งที่ ' + a + ')' : '')); pid = await vidUploadOnce(blob, (pc) => cldPill('⬆️ กำลังอัปโหลดวิดีโอ ' + pc + '%' + (a > 1 ? ' (ครั้งที่ ' + a + ')' : ''))); }
+          try { cldPill('⬆️ กำลังอัปโหลดวิดีโอ 0%' + (a > 1 ? ' (ครั้งที่ ' + a + ')' : '')); pid = await vidUploadOnce(blob, (pc) => cldPill('⬆️ กำลังอัปโหลดวิดีโอ ' + pc + '%' + (a > 1 ? ' (ครั้งที่ ' + a + ')' : '')), 'post_' + postId); }
           catch (e) { lastErr = e; if (e && e.fatal) break; await new Promise(r => setTimeout(r, 2500 * a)); }
         }
         if (!pid) { const eL = lastErr || new Error('อัปโหลดไม่สำเร็จ'); throw eL; }
@@ -13815,12 +13822,14 @@ ${viewUrl}`,
         const card = (st) => {
           const m = st.media && st.media.src ? safeSrc(st.media.src) : '';
           const bgOk = typeof st.bg === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(st.bg) ? st.bg : 'linear-gradient(135deg,#a855f7,#ec4899)';
-          const inner = m ? (st.media.type === 'video' ? `<video src="${escapeHtml(m)}#t=0.1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video><div style="position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.5);border-radius:999px;padding:1px 6px">▶</div>` : `<img src="${escapeHtml(m)}" style="width:100%;height:100%;object-fit:cover" loading="lazy">`) : `<div style="width:100%;height:100%;background:${bgOk};display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:13px;font-weight:700;word-break:break-word">${escapeHtml(String(st.text || '').slice(0, 60))}</div>`;
+          const idbV = !m && st.media && st.media.type === 'video' && st.media.idb ? st.media.idb : '';
+          const inner = idbV ? `<video data-idbvid="${escapeHtml(idbV)}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none;background:#1a1a2e"></video><div style="position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.5);border-radius:999px;padding:1px 6px">▶</div>` : m ? (st.media.type === 'video' ? `<video src="${escapeHtml(m)}#t=0.1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video><div style="position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.5);border-radius:999px;padding:1px 6px">▶</div>` : `<img src="${escapeHtml(m)}" style="width:100%;height:100%;object-fit:cover" loading="lazy">`) : `<div style="width:100%;height:100%;background:${bgOk};display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:13px;font-weight:700;word-break:break-word">${escapeHtml(String(st.text || '').slice(0, 60))}</div>`;
           return `<button type="button" data-my-story="${escapeHtml(st.id)}" style="position:relative;flex:none;width:96px;height:150px;border-radius:16px;overflow:hidden;background:#111;border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #f472b6,0 6px 16px rgba(0,0,0,.4);color:#fff;text-align:left">${inner}<div style="position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:10px;line-height:1.3"><b>ลง${window.rwAgo(st.createdAt)}</b><br><span style="opacity:.8">${formatRemaining(st.expiresAt)}</span></div></button>`;
         };
         box.classList.remove('hidden');
         box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px;color:#fff">📖 Story ของฉัน <span style="font-size:11px;color:#94a3b8;font-weight:500">(อยู่ได้ 24 ชม.)</span></b></div><div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px" class="no-scrollbar">${my.map(card).join('')}</div>`;
         box.querySelectorAll('[data-my-story]').forEach(b => b.addEventListener('click', () => openStoryViewer(b.dataset.myStory)));
+        box.querySelectorAll('video[data-idbvid]').forEach(v => { yIdbGet(v.dataset.idbvid).then(bl => { if (bl) { v.src = URL.createObjectURL(bl) + '#t=0.1'; } }).catch(() => {}); });
       } catch (e) {}
     }
     window.rwMyStories = rwMyStories;
@@ -14531,6 +14540,9 @@ ${viewUrl}`,
         if (s.v === 2) { storyV2Render(body, s); }
         else if (s.media && s.media.type === 'image' && s.media.src) {
           body.innerHTML = `<img src="${s.media.src}" class="absolute inset-0 w-full h-full object-cover opacity-60" style="filter:blur(28px);transform:scale(1.15)" /><img src="${s.media.src}" class="relative w-full h-full object-contain" />` + (s.text ? `<div class="absolute bottom-32 inset-x-4 text-center text-sm sm:text-base font-bold text-white bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-xl whitespace-pre-wrap">${escapeHtml(s.text)}</div>` : '');
+        } else if (s.media && s.media.type === 'video' && !s.media.src && s.media.idb) {
+          body.innerHTML = '<video id="svLegacyIdb" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>';
+          yIdbGet(s.media.idb).then(bl => { const v = document.getElementById('svLegacyIdb'); if (v && bl) v.src = URL.createObjectURL(bl); else if (v) v.outerHTML = '<div class="text-white/80 text-sm p-6 text-center">ไม่พบไฟล์วิดีโอในเครื่องนี้</div>'; }).catch(() => {});
         } else if (s.media && s.media.type === 'video' && s.media.src) {
           body.innerHTML = `<video src="${s.media.src}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>` + (s.text ? `<div class="absolute bottom-14 inset-x-4 text-center text-sm font-bold text-white bg-black/45 px-3 py-1.5 rounded-xl">${escapeHtml(s.text)}</div>` : '');
         } else {
@@ -21020,7 +21032,7 @@ ${viewUrl}`,
           if (b.size > CLD_MAX) { st.media.upFails = 99; continue; }
           try {
             cldPill('⬆️ Story วิดีโอขึ้น Cloud 0%');
-            const pid = await vidUploadOnce(b, (pc) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + pc + '%'));
+            const pid = await vidUploadOnce(b, (pc) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + pc + '%'), 'story_' + st.id);
             st.media.vurl = cldUrl(pid); st.media.upFails = 0; saveState(); cldPill('');
             try { C.mirrorStories(); } catch (e) {}
             showToast('Story วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅', 'success');
@@ -21033,6 +21045,43 @@ ${viewUrl}`,
     setTimeout(() => resumeStoryUploads(), 7000); setInterval(() => resumeStoryUploads(), 75000);
     window.addEventListener('online', () => setTimeout(() => resumeStoryUploads(true), 1500));
     window.addEventListener('yukocloud:auth', () => setTimeout(() => resumeStoryUploads(), 2500));
+    // ===== v2.234 ตัวคุมการอัปโหลดคลิป: กลับเข้าแอป/เปิดจอ/ต่อเน็ต → อัปโหลดต่อจากชิ้นที่ค้าง + กันจอดับ + กันค้างเงียบ =====
+    (function () {
+      let wl = null, lastKick = 0, notified = 0;
+      function pendingCount() {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return 0; let n = 0;
+        (state.feedPosts || []).forEach(p => { if (p && p.authorId === cu.id && p.media && p.media.type === 'video' && !p.media.vurl && p.media.idbKey && p.media.up !== 'big') n++; });
+        (state.stories || []).forEach(st => { if (st && !st.cloud && st.authorId === cu.id && st.media && st.media.type === 'video' && !st.media.vurl && st.media.idb && (st.expiresAt || 0) > Date.now() && Number(st.media.upFails || 0) < 6) n++; });
+        return n;
+      }
+      window.rwPendingUploads = pendingCount;
+      function busy() { return Date.now() - (window.__rwUpBeat || 0) < 20000; }
+      async function lock() { try { if (!wl && navigator.wakeLock && document.visibilityState === 'visible') { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) { wl = null; } }
+      function unlock() { try { if (wl) { wl.release(); } } catch (e) {} wl = null; }
+      async function kick(reason) {
+        const now = Date.now(); if (now - lastKick < 4000) return; lastKick = now;
+        try {
+          const C = window.YukoCloud; if (!(C && C.ready && C.user)) return;
+          const n = pendingCount(); if (!n) return;
+          /* กันค้างเงียบ: ถ้าระบบถูกแช่แข็งตอนจอดับ แล้วไม่มีความคืบหน้านาน → ปลดล็อกให้เริ่มใหม่ (ต่อจากชิ้นที่ค้าง) */
+          if (!busy()) { try { __vidUp.clear(); } catch (e) {} try { __resuming = false; } catch (e) {} try { __stResuming = false; } catch (e) {} }
+          if (reason !== 'timer' && now - notified > 60000) { notified = now; showToast('มีคลิป ' + n + ' รายการที่ยังไม่ขึ้น Cloud กำลังอัปโหลดต่อให้ค่ะ ⬆️ (เปิดหน้าจอค้างไว้)', 'info'); }
+          for (let i = 0; i < n + 1 && pendingCount() > 0; i++) {
+            await lock();
+            await resumeVideoUploads(); await resumeStoryUploads();
+            if (!busy() && i > 0) break;
+          }
+        } catch (e) {} finally { if (!busy()) unlock(); }
+      }
+      window.rwKickUploads = kick;
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => kick('visible'), 600); else if (!busy()) unlock(); });
+      window.addEventListener('pageshow', () => setTimeout(() => kick('pageshow'), 800));
+      window.addEventListener('focus', () => setTimeout(() => kick('focus'), 800));
+      window.addEventListener('online', () => setTimeout(() => kick('online'), 1200));
+      window.addEventListener('yukocloud:auth', () => setTimeout(() => kick('auth'), 3000));
+      setInterval(() => kick('timer'), 30000);
+      window.addEventListener('beforeunload', (e) => { if (busy()) { e.preventDefault(); e.returnValue = ''; } });
+    })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};

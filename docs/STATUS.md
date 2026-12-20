@@ -245,3 +245,5 @@
 - v2.232.0: ล็อกอิน Facebook ผ่าน FB SDK + signInWithCredential พร้อมใช้ รอใส่ FB_APP_ID (ค้าง: สร้าง Meta App + เปิด Firebase Facebook provider)
 - v2.233.0: หน้าแชตปักหมุด (แฟน/สนิท/โปรด) + 🔥 คุยบ่อย (เรียนรู้ 14 วัน)
 - v2.233.1: Story วิดีโอค้างไม่ขึ้น Cloud → resumeStoryUploads (IDB + chunk + retry)
+- v2.234.0: ตัวคุมอัปโหลดคลิป (resume chunk ด้วย localStorage rw_upst_*, kick เมื่อกลับเข้าแอป, wake lock, watchdog)
+- v2.234.1: การ์ด Story ของฉันแสดงภาพจากวิดีโอใน IDB
