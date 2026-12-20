@@ -271,3 +271,7 @@
 - v2.246.0: น้องสัตว์เลี้ยง idle → มือถือแอบขอบจอ (peek) / คอมเดินไปข้างนาฬิกา (dock); หิว/ป่วยไม่หลบ
 - v2.247.0: ไอคอนแอปใหม่ icons/ (tools/make_icons.py + render_icons.js), manifest.webmanifest ไฟล์จริง, apple-touch-icon/favicon; ลบการสร้าง manifest ด้วย data URI
 - v2.248.0: น้อง AI agent (rwAi.chat สตรีม) + ความจำเจ้าของ S.mem.facts + ระดับสนิท 5 ขั้น (LVT) + toggle petai; fallback คำตอบสำเร็จรูป
+- v2.249.0: ดูสัตว์เลี้ยงคนอื่น (pets/{uid}) ปุ่มในโปรไฟล์สมาชิก + mini greeting; **ต้อง publish Firestore rules ใหม่ (docs/firestore.rules.clean.txt)**
+- v2.249.1: หัวแอปมือถือปรับตามความกว้างจริง (rw-hdrc/rw-hdrc2) ให้ชื่อ RealWorld แสดงครบ ไม่พึ่งฐานข้อมูลเครื่อง
+- v2.249.2: โน้ต: กดรูปโปรไฟล์ → openMemberProfile (แถบโน้ต + หน้าตอบโน้ต)
+- v2.249.3: ปุ่มจัดการผู้ใช้นี้ focus ตาม uid + fallback; ปุ่มติ๊กถูกซิงก์ YUKO_VERIFIED

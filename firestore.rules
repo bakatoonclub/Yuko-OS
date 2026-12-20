@@ -361,6 +361,17 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
+    match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && request.resource.data.owner is string && request.resource.data.owner.size() <= 40
+        && request.resource.data.plv is int && request.resource.data.plv >= 1 && request.resource.data.plv <= 999
+        && request.resource.data.lv is int && request.resource.data.lv >= 0 && request.resource.data.lv <= 4
+        && request.resource.data.bond is int && request.resource.data.bond >= 0 && request.resource.data.bond <= 99999
+        && request.resource.data.m in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat'];
+      allow delete: if isOwner(uid);
+    }
     match /devices/{uid} {
       allow read: if isOwner(uid) || ownerAcct() || canModerate();
       allow create, update: if isOwner(uid) && request.resource.size() < 4 && request.resource.data.keys().hasOnly(['os', 'osv', 'model', 'browser', 'cores', 'mem', 'w', 'h', 'dpr', 'gpu', 'fps', 'net', 'tier', 'ver', 'consentVer', 'live', 'at'])

@@ -127,3 +127,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - `getActiveWorkItems()` นับ `video/img[src^=blob:]` + `[id*=Preview]` เป็นงานค้าง → โมดูลใหม่ที่ใช้ blob URL ทำภาพตัวอย่างต้องใส่ data-attr แล้วยกเว้นใน selector ไม่งั้นบล็อกอัปเดตอัตโนมัติของทุกคน
 - localStorage quota: ห้ามพึ่ง toast เตือนอย่างเดียว ต้องมีตัวย่อ/ย้ายรูป data: อัตโนมัติ (v2.239.1)
 - คลิปต้องรอ Cloud แปลงไฟล์เสร็จ (cldReady) ก่อนตั้ง vurl เสมอ; อย่าตั้ง vurl ทันทีหลังอัปโหลด (v2.244)
+- UI ที่ขึ้นกับความกว้าง/ขนาดตัวอักษรของเครื่องต้องวัดจริงตอนรัน (overflow check) ไม่เดาจากรุ่นเครื่อง (v2.249.1)
