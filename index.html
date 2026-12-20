@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.146.0';
+    const APP_VERSION = '2.147.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.147.0', date: '2026-12-20', pub: ['แก้หน้าจัดการผู้ใช้ให้เจ้าของระบบปรับบทบาทและให้สิทธิ์ได้'], items: ['hasPerm: เจ้าของ (Cloud ยืนยันอีเมล) ได้ทุกสิทธิ์, แอดมิน Cloud ได้ isAdmin', 'ensureAuthState: บัญชีที่ใช้อีเมลเจ้าของ (verified) ได้ role admin + isSuperAdmin + adminGrantedBy อัตโนมัติ', 'ปุ่มสลับสิทธิ์/ระงับ/ลบ ใช้ hasPerm ตัวใหม่ (ทำงานทั้งแท็บจัดการผู้ใช้ในเครื่อง และแผงแอดมิน Cloud)'] },
       { v: '2.146.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้ใช้รหัสของระบบ Firebase โดยตรง'], items: ['แผ่นปุ่ม Google (GIS) ใช้ Web client ID ของ Firebase 375277405735-… (ตรงกับ audience ที่ Firebase ยอมรับ) แทน Client ID ของ Drive', 'แสดง error.message ประกอบรหัสเมื่อ GIS ล้มเหลว'] },
       { v: '2.145.0', date: '2026-12-20', pub: ['ส่งคอมเมนต์แล้วช่องพิมพ์จะล้างทันที', 'มีคนคอมเมนต์หรือถูกใจ/รีแอคโพสต์ของคุณ จะขึ้นแจ้งเตือนที่กระดิ่นพร้อมเสียง'], items: ['แก้ข้อความค้างในช่องคอมเมนต์: handler ล้าง input ก่อน renderFeedPosts (กลไก __keep เดิมเก็บข้อความไว้)', 'คอมเมนต์/รีแอคโพสต์ในเครื่อง → pushSystemNotification ไปหาเจ้าของโพสต์', 'Cloud: ฟัง posts/{uid_pid}/likes|comments ของโพสต์ตัวเอง 15 โพสต์ล่าสุด แจ้งเฉพาะรายการใหม่ (dedupe ด้วย localStorage yuko_ntf_seen_<uid>)', 'ปลดล็อกเสียงเตือนบน iOS ด้วยการแตะครั้งแรก'] },
       { v: '2.144.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้เปิดหน้าต่างเลือกบัญชีได้บน iPad/iPhone'], items: ['signInWithGooglePopup: เรียก signInWithPopup แบบ synchronous ทันทีที่กด (ไม่มี await ก่อนหน้า) เพื่อไม่ให้ Safari บล็อก popup', 'เตรียม Firebase ล่วงหน้าตอนโหลดแอป', 'ถ้ายังไม่พร้อมจึงรอ init แล้วตกไปแผ่นปุ่ม Google (GIS)'] },
@@ -6774,7 +6775,11 @@ ${memLines}
       // v2.137: ถอนแอดมินปลอม (ไม่ใช่เจ้าของ และไม่เคยถูกแอดมินแต่งตั้ง) — ฝั่ง Cloud ยังคุมด้วย Rules อยู่แล้ว
       try {
         (state.users || []).forEach(u => {
-          const owner = u.isSuperAdmin && (u.id === 'u_nakanochan' || u.id === 'u_bank') || u.id === 'u_nakanochan' || u.id === 'u_bank' || String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          const ownerMail = String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          const owner = u.id === 'u_nakanochan' || u.id === 'u_bank' || ownerMail;
+          if (ownerMail && (u.emailVerified || u.verified) && (u.role !== 'admin' || !u.isSuperAdmin || !(u.perms && u.perms.isAdmin))) {
+            u.role = 'admin'; u.isSuperAdmin = true; u.perms = defaultPermsForRole('admin'); u.adminGrantedBy = 'owner';
+          }
           if (owner) return;
           if ((u.role === 'admin' || u.isSuperAdmin || (u.perms && u.perms.isAdmin)) && !u.adminGrantedBy) {
             u.role = (u.role === 'guest') ? 'guest' : 'member'; u.isSuperAdmin = false; u.perms = defaultPermsForRole(u.role);
@@ -6832,6 +6837,13 @@ ${memLines}
 
     function hasPerm(permKey) {
       const u = getCurrentUser();
+      try {
+        const C = window.YukoCloud;
+        if (u && C && C.ready && C.user && u.cloudUid === C.user.uid) {
+          if (C.myRole === 'owner') return true; // เจ้าของที่ Cloud ยืนยันอีเมลแล้ว
+          if (C.myRole === 'admin' && (permKey === 'isAdmin' || u.perms?.[permKey])) return true;
+        }
+      } catch (e) {}
       return Boolean(u && (u.perms?.isAdmin || u.perms?.[permKey]));
     }
 
