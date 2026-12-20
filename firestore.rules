@@ -45,6 +45,13 @@ service cloud.firestore {
     // v2.117: ลิงก์วิดีโอต้องเป็นของ Cloudinary ของเราเท่านั้น
     function okVurl() { return !('vurl' in inc()) || (inc().vurl is string && inc().vurl.size() < 600 && (inc().vurl == '' || inc().vurl.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*'))); }
     function okChatMedia() { return !('murl' in inc()) || (inc().murl is string && inc().murl.size() < 600 && inc().murl.matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*') && inc().mkind in ['image', 'video', 'audio'] && inc().mpid is string && inc().mpid.size() < 200 && inc().mpid.matches('yuko/chat/' + request.auth.uid + '/.*')); }
+    // v2.167: อัลบั้มในโพสต์ (mitems ≤4 รูป ต่อรูป <200KB) + mlayout สั้นๆ
+    function okMitems() { return !('mitems' in inc()) || (inc().mitems is list && inc().mitems.size() <= 4
+      && (inc().mitems.size() < 1 || (inc().mitems[0] is string && inc().mitems[0].size() < 200000))
+      && (inc().mitems.size() < 2 || (inc().mitems[1] is string && inc().mitems[1].size() < 200000))
+      && (inc().mitems.size() < 3 || (inc().mitems[2] is string && inc().mitems[2].size() < 200000))
+      && (inc().mitems.size() < 4 || (inc().mitems[3] is string && inc().mitems[3].size() < 200000))
+      && (!('mlayout' in inc()) || (inc().mlayout is string && inc().mlayout.size() <= 20))); }
     // v2.135.0 บังคับยืนยันอีเมลหลัง 3 ม.ค. 2027 (ผ่อนผันก่อนหน้านั้น); บัญชี Google/เจ้าของถือว่ายืนยันแล้ว
     function emailOk() { return request.time < timestamp.date(2027, 1, 3) || request.auth.token.email_verified == true; }
     function okText(n) { return !('text' in inc()) || (inc().text is string && inc().text.size() <= n); }
@@ -60,6 +67,8 @@ service cloud.firestore {
         || (myRole() == 'moderator' && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
             && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', false) == true);
     }
+    // v2.160 เจ้าของคือบัญชีที่ไม่มีใครลบคอนเทนต์ได้ (roles/{uid}.role == 'owner' แอปเขียนให้ตอนเจ้าของล็อกอิน)
+    function canModOver(targetUid) { return canModerate() && roleOf(targetUid) != 'owner'; }
     // v2.110.0 บัญชีที่ถูกระงับ(ยังไม่หมดอายุ)/ถูกแบน เขียนข้อมูลไม่ได้ — บังคับที่หลังบ้าน ปลอมจากแอปไม่ได้
     function blocked() {
       return !ownerAcct() && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && (
@@ -98,8 +107,8 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
         && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
-        && okText(3000) && okMsrc() && okVurl();
-      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate());
+        && okText(3000) && okMsrc() && okVurl() && okMitems();
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
       match /likes/{lu} {
         allow read: if signedIn() && pRead();
@@ -109,7 +118,7 @@ service cloud.firestore {
       match /comments/{cid} {
         allow read: if signedIn() && pRead();
         allow create: if signedIn() && !blocked() && pRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
-        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid || canModerate());
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       }
     }
     // v2.100.0 กลุ่มคอมมูนิตี้: ทุกคนที่ล็อกอินเห็นรายชื่อกลุ่มได้ / โพสต์เห็นเฉพาะสมาชิก (กลุ่ม public ใครก็อ่านได้)
@@ -143,7 +152,7 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids
           && okText(3000) && okMsrc();
         allow update: if false;
-        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
           || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
         function gRead() { return get(/databases/$(database)/documents/groups/$(gid)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids; }
         match /likes/{lu} {
@@ -154,7 +163,7 @@ service cloud.firestore {
         match /comments/{cid} {
           allow read: if signedIn() && gRead();
           allow create: if signedIn() && !blocked() && gRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
-          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
             || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
         }
       }
@@ -186,7 +195,7 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids
           && okText(3000) && okMsrc();
         allow update: if false;
-        allow delete: if signedIn() && (canModerate() || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+        allow delete: if signedIn() && (canModOver(resource.data.authorUid) || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
         match /likes/{lu} {
           allow read: if signedIn();
           allow create: if isOwner(lu) && !blocked();
@@ -195,7 +204,7 @@ service cloud.firestore {
         match /comments/{cid} {
           allow read: if signedIn();
           allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
-          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate()
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
             || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
         }
       }
@@ -243,6 +252,34 @@ service cloud.firestore {
       allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc() && okVurl();
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
+    // v2.163 ผลงานคอสเพลย์ (Photobook): รูปเดี่ยว/อัลบั้ม/คลิปสั้น — ลิงก์ต้องเป็น Cloudinary ของเราเท่านั้น
+    match /cosworks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().keys().hasOnly(['authorUid', 'authorName', 'ts', 'title', 'character', 'text', 'kind', 'urls', 'kinds', 'coverIdx', 'poster', 'n'])
+        && inc().title is string && inc().title.size() >= 2 && inc().title.size() <= 80 && okText(1000)
+        && (!('character' in inc()) || (inc().character is string && inc().character.size() <= 60))
+        && (!('authorName' in inc()) || (inc().authorName is string && inc().authorName.size() <= 60))
+        && inc().kind in ['single', 'album']
+        && inc().urls is list && inc().kinds is list && inc().urls.size() >= 1 && inc().urls.size() <= 12 && inc().kinds.size() == inc().urls.size()
+        && (inc().kind == 'album' || inc().urls.size() == 1)
+        && inc().coverIdx is int && inc().coverIdx >= 0 && inc().coverIdx < inc().urls.size()
+        && (!('poster' in inc()) || inc().poster == '' || (inc().poster is string && inc().poster.size() < 600 && inc().poster.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*')))
+        && (inc().urls.size() < 1 || inc().urls[0].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 2 || inc().urls[1].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 3 || inc().urls[2].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 4 || inc().urls[3].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 5 || inc().urls[4].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 6 || inc().urls[5].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 7 || inc().urls[6].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 8 || inc().urls[7].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 9 || inc().urls[8].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 10 || inc().urls[9].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 11 || inc().urls[10].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 12 || inc().urls[11].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
+    }
     match /market/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && emailOk() && inc().sellerUid == request.auth.uid && id.split('_')[0] == request.auth.uid
@@ -256,7 +293,7 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
         && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'price', 'title', 'text'])
         && inc().status in ['open', 'sold'] && inc().price is number && inc().price >= 0 && inc().price <= 10000000 && okText(1000);
-      allow delete: if signedIn() && (resource.data.sellerUid == request.auth.uid || canModerate());
+      allow delete: if signedIn() && (resource.data.sellerUid == request.auth.uid || canModOver(resource.data.sellerUid));
     }
     match /notes/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || request.auth.uid in resource.data.viewers);

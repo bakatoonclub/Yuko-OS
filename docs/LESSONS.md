@@ -76,3 +76,9 @@
 - **Google login บนมือถือ:** อย่าใช้ signInWithPopup/Redirect กับ Firebase handler บน Android/iOS (Custom Tab, storage แยก → 'requested action is invalid') ใช้ GIS + signInWithCredential
 - **loadScript:** สคริปต์ที่ onerror ต้อง remove() ออกจาก DOM ไม่งั้นการลองใหม่จะถูกมองว่าโหลดแล้ว; CDN เจ้าเดียวเสี่ยงโดน adblock (Opera/Brave) ต้องมีตัวสำรอง
 - **ปลดแบนเฉพาะเจ้าของ:** บังคับที่ canSetRole (ฝั่งแอป) เท่านั้น; Rules roles ยังให้ admin เขียน banned→member ได้ ถ้าต้องการกันถึงหลังบ้านให้เพิ่มเงื่อนไข resource.data.role != 'banned' ในสาขา admin
+- **ฟอร์มสมัครเปลี่ยน → ต้องอัปเดต smoke_test.js/cloud_test.js ที่กรอกฟอร์มด้วย** (เพิ่ม regBirthday/regGender/regLocation)
+- **คลิปเงียบๆ ไม่ขึ้น Cloud:** อย่า `return` เงียบๆ เมื่อ Cloud ไม่พร้อม/ไฟล์ใหญ่ — ต้องมีสถานะที่ผู้ใช้เห็น + ลองซ้ำ + เก็บ blob ไว้ (IndexedDB) เพื่อกู้ภายหลัง
+- **เสียง autoplay:** เบราว์เซอร์ (โดยเฉพาะ iOS) บล็อกเสียงที่ไม่ได้เกิดจากการแตะ → ต้อง fallback เล่นแบบปิดเสียง + ปุ่มแตะเปิดเสียง; renderFeedPosts วาดใหม่ทำให้ <video> ถูกแทนที่ ต้องจำตำแหน่งแล้วเล่นต่อ
+- **รหัสผ่านต้องตรงกฎของ Firebase (≥6):** ถ้าแอปอนุญาตสั้นกว่า createUserWithEmailAndPassword จะล้มเงียบ → บัญชีเป็น local-only → โพสต์ไม่ขึ้นให้คนอื่น; ทุก `return null` ที่กลืน error ต้องบอกผู้ใช้/เก็บ lastLinkError
+- **งาน mirror ต้องไม่พึ่งงานก่อนหน้า:** อย่าเรียก mirrorPosts หลัง await ที่อาจ throw (workspace >1MB) — แยก try/catch
+- **ฟีด:** ลำดับต้องนิ่งระหว่างเซสชัน (ใช้ snapshot seenAtStart) ไม่งั้นการ์ดกระโดดตอนเลื่อน

@@ -44,7 +44,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
     await p.evaluate(([dn, un, em]) => {
       openAuthModal(); document.getElementById('authTabRegister').click();
       const f = (id, v) => { document.getElementById(id).value = v; };
-      f('regDisplayName', dn); f('regEmail', em); f('regUsername', un); f('regPassword', 'pass1234');
+      f('regDisplayName', dn); f('regEmail', em); f('regUsername', un); f('regPassword', 'pass1234'); f('regBirthday', '1995-05-05'); f('regGender', 'ไม่ระบุ'); f('regLocation', 'กรุงเทพฯ');
       const t = document.getElementById('regAcceptTerms'); if (t) t.checked = true;
       document.getElementById('registerForm').requestSubmit();
     }, [dn, un, email]);
@@ -183,7 +183,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('PDPA Rules: ลบข้อมูลที่มาการสมัครของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('signups').doc(arg).delete();`, uidA) === 'denied');
   ok('PDPA Rules: ลบโปรไฟล์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('users').doc(arg).delete();`, uidA) === 'denied');
   ok('รายงาน: สมาชิกส่งรายงานโพสต์/ผู้ใช้ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('feedback').add({uid:u,type:'report',text:'[สแปม] ทดสอบรายงาน',targetType:'post',targetId:'x',targetUid:arg,ver:'x',device:'',at:1,status:'new',note:''});`, uidA) === 'ok');
-  ok('PDPA: ปุ่มข้อมูลของฉัน/ส่งออก/ลบบัญชี มีในหน้าโปรไฟล์', await A.evaluate(() => !!document.getElementById('btnPfMyData') && !!document.getElementById('mdExport') && !!document.getElementById('mdDelete')));
+  ok('PDPA: ปุ่มข้อมูลของฉัน/ส่งออก/ลบบัญชี มีในหน้าโปรไฟล์', await A.evaluate(() => !!document.getElementById('btnPfMyData') && !!document.getElementById('mdExport') && !!document.getElementById('btnCloseAccount') && !!document.getElementById('caDelete')));
   ok('PDPA: ส่งออกข้อมูลของฉันสร้างไฟล์ JSON ได้', await A.evaluate(async () => { document.getElementById('btnPfMyData').click(); const dl = []; const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) dl.push(this.download); else oc.call(this); }; document.getElementById('mdExport').click(); await new Promise(r => setTimeout(r, 2500)); HTMLAnchorElement.prototype.click = oc; return dl.length === 1 && /my-data/.test(dl[0]); }));
   // v2.102.0 เพจ
   const pgid = await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('pages').doc(); await r.set({ name: 'เพจทดสอบ', desc: 'x', avatar: '', ownerUid: u, adminUids: [u], followerUids: [], sai: ['music'], createdAt: Date.now() }); await r.collection('posts').doc(u + '_1').set({ authorUid: u, ts: 1, text: 'โพสต์เพจ' }); return r.id; });
@@ -318,6 +318,12 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   const frCloud = await P1.evaluate(async () => { await YukoCloud.pushNow(); const d = (await YukoCloud.db.collection('users').doc(YukoCloud.user.uid).get()).data(); const c = await YukoCloud.db.collection('usernames').doc('nova_new').get(); return { name: d.displayName, un: d.username, av: (d.avatar || '').slice(0, 15), claim: c.exists && c.data().uid === YukoCloud.user.uid }; });
   ok('บันทึกชื่อ/ยูสเซอร์เนม/รูปใหม่ขึ้น Cloud', fr && frCloud.name === 'โนวาใหม่' && frCloud.un === 'nova_new' && /^data:image/.test(frCloud.av) && frCloud.claim, JSON.stringify(frCloud) + ' ' + await P1.evaluate(() => document.getElementById('frMsg').textContent));
   ok('สมัครด้วยชื่อ "พี่แบงค์" ไม่ได้', await (async () => { const X = await device('X'); await register(X, 'พี่แบงค์', 'fakebank', 'fake@example.com'); await X.waitForTimeout(1500); return X.evaluate(() => !state.users.some(u => u.username === 'fakebank')); })());
+  // v2.160 เจ้าของลบ/ถูกแตะโดยแอดมินไม่ได้
+  await O.evaluate(async () => { const u = YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u + '_own1').set({ authorUid: u, ts: Date.now(), day: new Date().toISOString().slice(0, 10), privacy: 'public', viewers: [], text: 'โพสต์เจ้าของ' }); await YukoCloud.db.collection('posts').doc(u + '_own1').collection('comments').doc('c1').set({ authorUid: u, ts: Date.now(), text: 'คอมเมนต์เจ้าของ' }); });
+  ok('เจ้าของ: แอดมินลบโพสต์เจ้าของไม่ได้', await tryP(D, `await YukoCloud.db.collection('posts').doc(arg+'_own1').delete();`, ownerUid) === 'denied');
+  ok('เจ้าของ: แอดมินลบคอมเมนต์เจ้าของไม่ได้', await tryP(D, `await YukoCloud.db.collection('posts').doc(arg+'_own1').collection('comments').doc('c1').delete();`, ownerUid) === 'denied');
+  ok('เจ้าของ: แอดมินแบนเจ้าของไม่ได้', await tryP(D, W, [ownerUid, 'banned']) === 'denied');
+  ok('เจ้าของ: เจ้าของลบโพสต์ตัวเองได้', await tryP(O, `await YukoCloud.db.collection('posts').doc(arg+'_own1').delete();`, ownerUid) === 'ok');
   ok('เจ้าของเห็นบันทึกการแต่งตั้ง', await O.evaluate(async () => (await YukoCloud.db.collection('adminLog').get()).size) >= 2);
   await Cdev.evaluate(() => performUserLogout());
   ok('ออกจากระบบแล้วออกจาก Cloud ด้วย', await Cdev.waitForFunction(() => !YukoCloud.user, null, { timeout: 8000 }).then(() => true).catch(() => false));
@@ -330,6 +336,42 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ค้นหาเพื่อนบน Cloud ด้วยชื่อและ @username เจอคนที่อยู่คนละเครื่อง', srch.byName.includes('nova_new') && srch.byUser.includes('nova_new'), JSON.stringify(srch));
   const sug = await A.evaluate(async () => { state.users = state.users.filter(u => u.username !== 'nova_new' && u.username !== 'novat'); await YukoCloud.loadSuggestions(true); return state.users.filter(u => u.cloudUid && u.id !== state.currentUserId).map(u => u.username); });
   ok('คนที่คุณอาจรู้จัก ดึงสมาชิกจาก Cloud (รวมคนที่ไม่เคยเจอในเครื่อง)', sug.includes('nova_new'), JSON.stringify(sug));
+  // v2.163 ผลงานคอสเพลย์ (cosworks)
+  const CL = 'https://res.cloudinary.com/v2kacv7m';
+  const wkSrc = `const u=YukoCloud.user.uid; await YukoCloud.db.collection('cosworks').doc(u+'_'+arg.id).set(Object.assign({authorUid:u,authorName:'ทดสอบ',ts:Date.now(),title:'ผลงานทดสอบ',character:'Mikasa',text:'x',kind:'album',urls:[arg.v,arg.i],kinds:['video','image'],coverIdx:0,poster:arg.po,n:2}, arg.extra||{}));`;
+  const good = { id: 'w1', v: CL + '/video/upload/vc_h264/abc.mp4', i: CL + '/image/upload/q_auto/def', po: CL + '/video/upload/so_0/abc.jpg' };
+  ok('ผลงาน Rules: สมาชิกลงอัลบั้ม (คลิปเป็นปก + รูป) ได้', await tryP(P1, wkSrc, good) === 'ok');
+  ok('ผลงาน Rules: ลิงก์นอก Cloudinary ถูกปฏิเสธ', await tryP(P1, wkSrc, { ...good, id: 'w2', i: 'https://evil.example/a.png' }) === 'denied');
+  ok('ผลงาน Rules: ปกชี้เกินจำนวนไฟล์ / คีย์แปลกปลอมถูกปฏิเสธ', await tryP(P1, wkSrc, { ...good, id: 'w3', extra: { coverIdx: 5 } }) === 'denied' && await tryP(P1, wkSrc, { ...good, id: 'w4', extra: { evil: 1 } }) === 'denied');
+  ok('ผลงาน Rules: โพสต์แทนคนอื่นไม่ได้', await tryP(P1, `await YukoCloud.db.collection('cosworks').doc(arg[0]+'_zz').set({authorUid:arg[0],authorName:'x',ts:1,title:'ปลอม',kind:'single',urls:[arg[1]],kinds:['image'],coverIdx:0,poster:'',n:1});`, [uidA, CL + '/image/upload/x']) === 'denied');
+  await tryP(O, wkSrc.replace(/'ทดสอบ'/, "'เจ้าของ'"), { ...good, id: 'ow1' });
+  ok('ผลงาน Rules: สมาชิกอื่นลบผลงานคนอื่นไม่ได้', await tryP(A, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, uidP1 + '_w1') === 'denied');
+  ok('ผลงาน Rules: แอดมินลบผลงานเจ้าของไม่ได้', await tryP(D, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, ownerUid + '_ow1') === 'denied');
+  await A.evaluate(() => document.getElementById('btnOpenCosplay')?.click());
+  const gal = await A.waitForSelector('[data-cpwork]', { timeout: 8000 }).then(() => true).catch(() => false);
+  ok('ผลงาน: แกลเลอรีแสดงการ์ดผลงาน และปกเป็นคลิป', gal && await A.evaluate(() => !!document.querySelector('#cpBody video[data-cpvid]') && /📚/.test(document.querySelector('[data-cpwork]').textContent)));
+  await A.evaluate(() => document.querySelector('[data-cpwork]').click());
+  ok('ผลงาน: เปิดดูอัลบั้ม มีคลิป+รูป และปุ่มรายงาน', await A.evaluate(() => { const d = document.getElementById('cpWorkDlg'); return !!d && d.querySelectorAll('video').length === 1 && d.querySelectorAll('img').length === 1 && !!d.querySelector('[data-report^="cosw|"]'); }));
+  await A.evaluate(() => { document.querySelector('[data-cpwclose]')?.click(); document.getElementById('cpClose')?.click(); });
+  ok('ผลงาน Rules: แอดมินลบผลงานสมาชิกได้ / เจ้าของผลงานลบเองได้', await tryP(D, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, uidP1 + '_w1') === 'ok');
+  // v2.167 อัลบั้มในโพสต์ (mitems)
+  const alb = (extra) => `const u=YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u+'_alb'+arg.id).set(Object.assign({authorUid:u,ts:Date.now(),day:new Date().toISOString().slice(0,10),privacy:'public',viewers:[],text:'อัลบั้ม',mtype:'album',msrc:'data:image/png;base64,AAAA',mitems:['data:image/png;base64,AAAA','data:image/png;base64,BBBB'],mlayout:'grid'}, ${extra}));`;
+  ok('โพสต์อัลบั้ม Rules: mitems ≤4 รูปขึ้นได้', await tryP(P1, alb('{}'), { id: 1 }) === 'ok');
+  ok('โพสต์อัลบั้ม Rules: 5 รูป / รูปใหญ่เกิน 200KB ถูกปฏิเสธ', await tryP(P1, alb("{mitems:['a','b','c','d','e']}"), { id: 2 }) === 'denied' && await tryP(P1, alb("{mitems:['x'.repeat(250000)]}"), { id: 3 }) === 'denied');
+  // v2.161 ดำเนินการกับรายงาน
+  const p1uid = await P1.evaluate(() => YukoCloud.user.uid);
+  await P1.evaluate(async (t) => { await YukoCloud.db.collection('feedback').add({ uid: YukoCloud.user.uid, type: 'report', text: '[สแปม] ทดสอบรายงาน — x', targetType: 'user', targetId: '', targetUid: t, ver: 'x', device: '', at: Date.now(), status: 'new', note: '' }); }, uidA);
+  await O.evaluate(() => document.getElementById('btnAdminFeedback').click());
+  const hasAct = await O.waitForSelector('[data-fbact]', { timeout: 8000 }).then(() => true).catch(() => false);
+  ok('รายงาน: เจ้าของเห็นปุ่ม ดำเนินการ', hasAct);
+  if (hasAct) {
+    await O.evaluate(() => document.querySelector('[data-fbact]').click());
+    await O.selectOption('#raAct', 'sus'); await O.fill('#raNum', '5'); await O.selectOption('#raUnit', '60000'); await O.fill('#raReason', 'ทดสอบ');
+    await O.evaluate(() => document.getElementById('raOk').click());
+    await O.waitForFunction(() => !document.getElementById('repActDlg'), null, { timeout: 8000 }).catch(() => {});
+    const rr = await O.evaluate(async (t) => { const r = await YukoCloud.db.collection('roles').doc(t).get(); const f = await YukoCloud.db.collection('feedback').where('type', '==', 'report').get(); return { role: r.exists && r.data().role, left: f.docs.filter(d => String(d.data().text).includes('ทดสอบรายงาน — x')).length, until: r.exists && r.data().suspendedUntil - Date.now(), ui: document.querySelectorAll('[data-fbact]').length }; }, uidA);
+    ok('รายงาน: กดระงับ 5 นาที → บัญชีถูกระงับ + รายงานหายทันที', rr.role === 'suspended' && rr.until > 200000 && rr.until < 400000 && rr.left === 0, JSON.stringify(rr));
+  }
   ok('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   await browser.close(); srv.close();
