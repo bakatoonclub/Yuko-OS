@@ -242,3 +242,4 @@
 - v2.231.2: ล็อกอิน Google บน Brave/คอม ขึ้น The requested action is invalid → Brave ใช้ GIS, popup พังให้ fallback GIS
 - v2.231.3: ล็อกอิน Google คอมทุกเบราว์เซอร์ใช้ GIS เป็นหลัก (popup Firebase เป็นสำรอง)
 - v2.231.4: โพสต์คลิปของคนอื่นที่ยังไม่ขึ้น Cloud ขึ้นกล่องสถานะ + onerror fallback
+- v2.232.0: ล็อกอิน Facebook ผ่าน FB SDK + signInWithCredential พร้อมใช้ รอใส่ FB_APP_ID (ค้าง: สร้าง Meta App + เปิด Firebase Facebook provider)

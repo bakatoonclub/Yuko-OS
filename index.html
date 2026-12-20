@@ -16,7 +16,7 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://graph.facebook.com https://*.fbcdn.net https://*.workers.dev https://api.cloudinary.com https://res.cloudinary.com https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://graph.facebook.com https://*.fbcdn.net https://www.facebook.com https://*.workers.dev https://api.cloudinary.com https://res.cloudinary.com https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.facebook.com https://web.facebook.com; object-src 'none'; base-uri 'self';" />
   <title>RealWorld — โซเชียลคอมมูนิตี้ แชต และผู้ช่วยอัจฉริยะ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script id="yukoThemeJs">
@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.231.4';
+    const APP_VERSION = '2.232.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.232.0', date: '2026-12-20', how: ['เตรียมล็อกอินด้วย Facebook ให้พร้อม: ใช้ Facebook SDK แล้วส่ง token ให้ Firebase (ไม่พึ่ง popup ของ Firebase ที่ถูกบล็อกในหลายเบราว์เซอร์) เปิดใช้ได้ทันทีเมื่อใส่ FB_APP_ID'], pub: ['เตรียมระบบล็อกอิน Facebook'], items: ['fbSdkLogin', 'FB_APP_ID'] },
       { v: '2.231.4', date: '2026-12-20', how: ['คลิปวิดีโอของคนอื่น: ถ้าเจ้าของยังอัปโหลดขึ้น Cloud ไม่เสร็จ จะขึ้นกล่องบอกสถานะแทนที่จะว่างเปล่า และพอเสร็จจะกลายเป็นคลิปที่เล่นได้เอง; ถ้าโหลดคลิปไม่ได้ขึ้นข้อความให้รีเฟรช'], pub: ['แก้คลิปวิดีโอที่เพื่อนมองไม่เห็นในโพสต์'], items: ['importPostDoc', 'video render'] },
       { v: '2.231.3', date: '2026-12-20', how: ['ล็อกอิน Google บนคอมทุกเบราว์เซอร์ (Chrome, Edge, Brave, Firefox, Opera, Safari) ใช้หน้าเลือกบัญชีของ Google โดยตรงแทน popup ของ Firebase ที่ถูกบล็อกจาก storage ข้ามโดเมน ถ้าโหลดไม่ได้จึงค่อยลอง popup เดิม'], pub: ['แก้เข้าสู่ระบบด้วย Google ไม่ได้บนคอมทุกเบราว์เซอร์'], items: ['signInWithGooglePopup'] },
       { v: '2.231.2', date: '2026-12-20', how: ['แก้ล็อกอิน Google บนคอมที่ขึ้นหน้าต่าง The requested action is invalid (พบใน Brave): Brave ใช้ตัวเลือกบัญชี Google แบบเดียวกับมือถือ และเบราว์เซอร์อื่นถ้า popup พังจะสลับมาใช้วิธีนี้อัตโนมัติ'], pub: ['แก้เข้าสู่ระบบด้วย Google ไม่ได้บนคอม/Brave'], items: ['signInWithGooglePopup'] },
@@ -20257,7 +20258,8 @@ ${viewUrl}`,
       document.head.appendChild(st);
     })();
     // ===== v2.213 เข้าสู่ระบบด้วย Facebook (ปิดไว้จนกว่าจะตั้งค่า Meta App + Firebase แล้วเปลี่ยน FB_LOGIN_ENABLED) + รายการงานค้างสำหรับเจ้าของ =====
-    const FB_LOGIN_ENABLED = false;
+    const FB_APP_ID = ''; /* ใส่ App ID ของ Meta App (ตัวเลข ไม่ใช่ความลับ) แล้วระบบเปิดล็อกอิน Facebook ให้เอง — App Secret ห้ามใส่ในโค้ด ให้ใส่ที่ Firebase Console เท่านั้น */
+    const FB_LOGIN_ENABLED = !!FB_APP_ID;
     (function () {
       const btn = document.getElementById('btnAuthFacebook'); // ปุ่มเดิมในกริดโซเชียล: ตอนเปิดใช้จริงจะเรียกล็อกอิน Facebook แทนข้อความ "ยังไม่พร้อม"
       function consent() {
@@ -20283,11 +20285,35 @@ ${viewUrl}`,
           return true;
         } catch (e) { return false; }
       }
+      let __fbSdk = null;
+      function loadFbSdk() {
+        if (__fbSdk) return __fbSdk;
+        __fbSdk = new Promise((res, rej) => {
+          const init = () => { try { window.FB.init({ appId: FB_APP_ID, cookie: false, xfbml: false, version: 'v19.0' }); res(window.FB); } catch (e) { rej(e); } };
+          if (window.FB) return init();
+          window.fbAsyncInit = init;
+          const sc = document.createElement('script'); sc.async = true; sc.src = 'https://connect.facebook.net/th_TH/sdk.js'; sc.onerror = () => { __fbSdk = null; rej(new Error('fb sdk blocked')); }; document.head.appendChild(sc);
+          setTimeout(() => { if (!window.FB) { __fbSdk = null; rej(new Error('fb sdk timeout')); } }, 12000);
+        });
+        return __fbSdk;
+      }
+      if (FB_LOGIN_ENABLED) { try { setTimeout(() => loadFbSdk().catch(() => {}), 2500); } catch (e) {} }
+      /* ล็อกอินผ่าน Facebook SDK แล้วส่ง token ให้ Firebase — ไม่พึ่ง popup/storage ข้ามโดเมนของ Firebase จึงใช้ได้ทั้ง Chrome/Edge/Brave/Firefox/มือถือ */
+      async function fbSdkLogin() {
+        const C = window.YukoCloud; if (!(C.ready && C.auth)) { await C.init(); if (!C.ready) return null; }
+        const FB = await loadFbSdk();
+        const r = await new Promise(res => FB.login(x => res(x), { scope: 'email,public_profile' }));
+        if (!r || !r.authResponse || !r.authResponse.accessToken) { const e = new Error('cancel'); e.code = 'auth/popup-closed-by-user'; throw e; }
+        const cred = window.firebase.auth.FacebookAuthProvider.credential(r.authResponse.accessToken);
+        const out = await C.auth.signInWithCredential(cred);
+        C.user = out.user; try { out.user.__fbToken = r.authResponse.accessToken; } catch (e) {}
+        return out.user;
+      }
       window.startFacebookLogin = async function () {
         if (typeof yukoIsInAppBrowser === 'function' && yukoIsInAppBrowser()) { yukoShowOpenExternal(); return; }
         const cs = await consent(); if (!cs.ok) return;
         let u = null;
-        try { u = await window.YukoCloud.signInWithFacebookPopup(); }
+        try { u = FB_APP_ID ? await fbSdkLogin() : await window.YukoCloud.signInWithFacebookPopup(); }
         catch (err) {
           const c = (err && err.code) || '';
           if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') { showToast('ยกเลิกการเข้าสู่ระบบด้วย Facebook ค่ะ', 'info'); return; }
