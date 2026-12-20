@@ -3723,7 +3723,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.179.0';
+    const APP_VERSION = '2.181.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3740,6 +3740,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.181.0', date: '2026-12-20', pub: ['เปลี่ยนรูปโปรไฟล์/รูปปก ไม่ต้องใส่แคปชัน — ถ้าไม่ใส่จะขึ้นเป็นการ์ดสวยๆ "คุณ/เธอ/เขา ได้เปลี่ยนรูปประจำตัวแล้ว"', 'ใส่แคปชันเองได้ก่อนแชร์ หรือเลือกไม่แชร์ก็ได้'], items: ['pcAsk(kind,src) แผ่นตัวอย่าง+แคปชันไม่บังคับ → postProfileChange(kind,src,caption)','pcAutoOf/pcCardHtml: โพสต์ profileChange ที่ไม่มีแคปชัน (รวมโพสต์เก่าที่เป็นข้อความอัตโนมัติ) แสดงเป็นการ์ด สรรพนามตามเพศ/เจ้าของโพสต์'] },
+      { v: '2.180.0', date: '2026-12-20', pub: ['ลบโพสต์/คลิปของตัวเองได้เสมอ ไม่ติดข้อความ ลบวิดีโอบน Cloud ไม่สำเร็จ อีกต่อไป', 'ไฟล์บน Cloud ที่ลบไม่ทัน ระบบลบให้เบื้องหลังจนเสร็จ (รวมเพลงและผลงานคอสเพลย์) คลิปใหม่เก็บเป็นโฟลเดอร์ของเจ้าของเพื่อลบได้แม้โพสต์หายไปแล้ว'], items: ['cldWorker/cldDeleteTargets/คิว yuko_cld_delq_v1','Worker op pid (ต้อง deploy ใหม่)','อัปโหลดคลิปเข้า yuko/video/<uid>'] },
       { v: '2.179.0', date: '2026-12-20', pub: ['กดถูกใจ/รีแอคอิโมจิให้คอมเมนต์ได้ และกดตอบกลับใต้คอมเมนต์ได้ (ตอบซ้อนเป็นเธรด)', 'แจ้งเตือนข้ามเครื่องทุกการโต้ตอบ: ถูกใจโพสต์ คอมเมนต์ ตอบกลับ รีแอค และกล่าวถึง @ — เด้งในแอปของเจ้าของทันที'], items: ['creacts/{cid_uid} + parent ใน comments','inbox/{uid}/items (Rules ใหม่) + startInbox','ต้องวาง Rules ใหม่'] },
       { v: '2.178.0', date: '2026-12-20', pub: ['จำกัดเนื้อหา 18+: ผู้โพสต์ติ๊ก 🔞 เนื้อหา 18+ ได้ (เฉพาะผู้ที่อายุ 18 ขึ้นไปจากวันเกิดตอนสมัคร) คนอายุต่ำกว่า 18 หรือไม่ทราบอายุจะไม่เห็นโพสต์นั้นเลย ผู้ใหญ่ต้องกดยืนยันก่อนดู', 'เลือก สาย/ด้อม ได้ตั้งแต่สมัคร และเลือกสายของโพสต์ตอนโพสต์ (สูงสุด 3) แก้สายของตัวเองได้ในโปรไฟล์'], items: ['viewerIsAdult/adultGate/settings.dobSignup ล็อก','mirror adult/sai ไปกับโพสต์ + importPostDoc กรอง','SAI_LIST เพิ่ม vtuber/bl/fashion/book/meme + saiChipsHtml'] },
       { v: '2.177.0', date: '2026-12-20', pub: ['ฟีดเรียนรู้แรงขึ้น: นอกจากหยุดดู ยังนับ ถูกใจ/คอมเมนต์/บันทึก/แชร์ เป็นความสนใจ และเลื่อนผ่านเร็วๆ จะลดความสนใจลง', 'ปุ่ม 🎯 ฟีดของคุณ ดูได้ว่าสนใจหมวดอะไร/โพสต์ของใครบ่อยสุด + ปิด/ล้างได้'], items: ['yukoInterest.strong/skip/insights/setOn','modal feedInsightModal'] },
@@ -7926,15 +7928,47 @@ ${jsonBody}
     });
 
     // v2.139: เปลี่ยนรูปโปรไฟล์/รูปปก → โพสต์ลงฟีด (ลบได้ปกติ)
-    function postProfileChange(kind, src) {
+    // v2.181 ถามแคปชัน (ไม่บังคับ) ก่อนแชร์รูปประจำตัวใหม่ลงฟีด
+    function pcAsk(kind, src) {
+      try {
+        const w = document.createElement('div');
+        w.className = 'fixed inset-0 z-[9950] bg-black/75 flex items-center justify-center p-4';
+        const isC = kind === 'cover';
+        w.innerHTML = `<div class="w-full max-w-sm rounded-3xl bg-[#242526] border border-white/10 p-5 text-white space-y-3 shadow-2xl">
+          <div class="text-center text-sm font-bold">✨ แชร์${isC ? 'รูปปก' : 'รูปโปรไฟล์'}ใหม่ลงฟีด?</div>
+          <div class="flex justify-center">${isC ? `<img src="${escapeHtml(src)}" class="w-full h-28 rounded-2xl object-cover border border-white/10">` : `<img src="${escapeHtml(src)}" class="w-28 h-28 rounded-full object-cover ring-4 ring-fuchsia-400/60 shadow-lg">`}</div>
+          <textarea id="pcCap" rows="2" maxlength="300" placeholder="เขียนแคปชัน (ไม่ใส่ก็ได้ — จะขึ้นเป็นการ์ดสวยๆ ให้เอง)" class="w-full rounded-2xl bg-slate-900/80 border border-slate-700 px-3 py-2 text-sm outline-none focus:border-fuchsia-400"></textarea>
+          <div class="flex gap-2"><button type="button" data-c="0" class="flex-1 h-11 rounded-2xl bg-slate-700 text-sm">ไม่แชร์</button><button type="button" data-c="1" class="flex-1 h-11 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-sm font-bold">แชร์ลงฟีด</button></div></div>`;
+        w.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; const cap = (w.querySelector('#pcCap') || {}).value || ''; w.remove(); if (b.dataset.c === '1') postProfileChange(kind, src, cap); });
+        document.body.appendChild(w);
+      } catch (e) { postProfileChange(kind, src, ''); }
+    }
+    function pcAutoOf(p) {
+      if (!p || !(p.profileChange || p.tag === 'รูปโปรไฟล์ใหม่' || p.tag === 'รูปปกใหม่')) return false;
+      const t = String(p.text || '').trim();
+      return !t || /เปลี่ยนรูป(โปรไฟล์|ปก)ใหม่$/.test(t);
+    }
+    function pcCardHtml(p, cu) {
+      const src = p.media && p.media.src ? escapeHtml(safeSrc(p.media.src)) : '';
+      const isC = p.profileChange === 'cover' || p.tag === 'รูปปกใหม่';
+      const self = cu && p.authorId === cu.id;
+      let pr = 'เขา';
+      if (self) pr = 'คุณ'; else { const a = (state.users || []).find(x => x.id === p.authorId); const g = (p.authorGender || (a && a.about && a.about.gender) || ''); pr = g === 'หญิง' ? 'เธอ' : 'เขา'; }
+      const what = isC ? 'รูปปก' : 'รูปประจำตัว';
+      return `<div class="rounded-2xl overflow-hidden border border-fuchsia-400/25 bg-gradient-to-br from-fuchsia-500/15 via-indigo-500/10 to-sky-500/15 p-4 text-center space-y-2">
+        ${src ? (isC ? `<img src="${src}" data-lightbox-src="${src}" class="w-full h-36 rounded-xl object-cover cursor-zoom-in shadow-lg" loading="lazy">` : `<img src="${src}" data-lightbox-src="${src}" class="w-32 h-32 mx-auto rounded-full object-cover ring-4 ring-fuchsia-400/60 shadow-xl cursor-zoom-in" loading="lazy">`) : ''}
+        <div class="text-sm font-bold text-white">✨ ${pr}ได้เปลี่ยน${what}ของ${pr}แล้ว</div>
+        <div class="text-[10px] text-slate-400">แตะรูปเพื่อดูภาพใหญ่</div></div>`;
+    }
+    function postProfileChange(kind, src, caption) {
       try {
         const cu = (state.users || []).find(x => x.id === state.currentUserId);
         if (!cu || !src) return;
         state.feedPosts.unshift({
           id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username,
           authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '',
-          tag: kind === 'cover' ? 'รูปปกใหม่' : 'รูปโปรไฟล์ใหม่', privacy: 'public',
-          text: kind === 'cover' ? (cu.displayName || cu.username) + ' เปลี่ยนรูปปกใหม่' : (cu.displayName || cu.username) + ' เปลี่ยนรูปโปรไฟล์ใหม่',
+          tag: kind === 'cover' ? 'รูปปกใหม่' : 'รูปโปรไฟล์ใหม่', privacy: 'public', authorGender: (cu.about && cu.about.gender) || '',
+          text: String(caption || '').trim().slice(0, 300),
           location: '', taggedUsers: [], media: { type: 'image', src }, profileChange: kind, ts: Date.now(), reactions: {}, comments: []
         });
         saveState();
@@ -7969,7 +8003,7 @@ ${jsonBody}
         renderChat();
         if (typeof renderFeedPosts === 'function') renderFeedPosts();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
-        postProfileChange('avatar', c.dataUrl);
+        pcAsk('avatar', c.dataUrl);
         showToast(`เปลี่ยนรูปโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
       } catch (err) {
         showToast(err && err.message ? err.message : 'อัปโหลดรูปโปรไฟล์ไม่สำเร็จค่ะ', 'warn');
@@ -8008,7 +8042,7 @@ ${jsonBody}
         if (cvImg) { cvImg.src = c.dataUrl; cvImg.classList.remove('hidden'); }
         saveState();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
-        postProfileChange('cover', c.dataUrl);
+        pcAsk('cover', c.dataUrl);
         showToast('เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!', 'success');
 
         // Background non-blocking Drive backup (only when active token exists)
@@ -10366,7 +10400,7 @@ ${msg}`;
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
-            ${adultGate(p, cu, mediaHtml + audioHtmlOf(p))}
+            ${adultGate(p, cu, pcAutoOf(p) ? pcCardHtml(p, cu) : mediaHtml + audioHtmlOf(p))}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
             ${(window.yukoEngage && window.YukoCloud && window.YukoCloud.ready && window.YukoCloud.user && (p.cloud || (p.authorId === (cu && cu.id) && p._cs))) ? window.yukoEngage.bar('f', '', { id: p.cloud ? p.id : (window.YukoCloud.user.uid + '_' + p.id), authorUid: p.cloud ? ((((state.users || []).find(u => u.id === p.authorId)) || {}).cloudUid || '') : window.YukoCloud.user.uid }) : ''}
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
@@ -10486,7 +10520,7 @@ ${msg}`;
           if (!canDeletePost(__dp, __cu)) { showToast('ลบโพสต์ของคนอื่นไม่ได้ค่ะ — เฉพาะเจ้าของโพสต์หรือทีมงานเท่านั้น', 'warn'); return; }
           if (__dp && __dp.authorId !== __cu.id && typeof yukoAdminLog === 'function') yukoAdminLog('delpost', 'ลบโพสต์: ' + String(__dp.text || '[สื่อ]').slice(0, 80), (((state.users || []).find(u => u.id === __dp.authorId) || {}).cloudUid) || '', __dp.authorName || '');
           if (__dp && __dp.authorId !== __cu.id && __dp.cloud && window.YukoCloud && YukoCloud.db) { try { await YukoCloud.db.collection('posts').doc(__dp.id).delete(); } catch (e) { showToast('ลบโพสต์บน Cloud ไม่สำเร็จ (สิทธิ์ไม่พอ)', 'warn'); return; } }
-          if (__dp && __dp.media && __dp.media.vurl && !(await cldDeleteVideo(__dp))) { showToast('ลบไฟล์วิดีโอที่ Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; }
+          if (__dp && ((__dp.media && __dp.media.vurl) || (__dp.audio && __dp.audio.pid))) { const __f = await cldDeleteVideo(__dp); if (!__f) showToast('ลบโพสต์แล้ว — ไฟล์บน Cloud ระบบจะลบให้เบื้องหลังจนเสร็จ' + (window.__cldDelErr ? ' (' + window.__cldDelErr + ')' : ''), 'info'); }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
           renderFeedPosts();
@@ -12698,16 +12732,55 @@ ${viewUrl}`,
     // v2.117.0 อัปโหลดวิดีโอขึ้น Cloudinary (unsigned preset)
     const CLD_CLOUD = 'v2kacv7m', CLD_PRESET = 'yuko_unsigned', CLD_MAX = 50 * 1048576;
     const CLD_WORKER = 'https://yuko-media-app.tetsuyatabasa.workers.dev'; // URL ของ Cloudflare Worker (tools/worker/delete-video.js) — ว่าง = ไม่ลบไฟล์ที่ Cloud
-    async function cldDeleteVideo(p) {
+    // v2.180 ลบไฟล์บน Cloud: ลบโพสต์ได้เสมอ (ไม่ถูกบล็อก) ไฟล์ที่ลบไม่สำเร็จเข้าคิว ลองใหม่เบื้องหลังจนสำเร็จ
+    async function cldWorker(body) {
+      const C = window.YukoCloud; if (!(CLD_WORKER && C && C.ready && C.user)) return { ok: false, status: 0, j: { error: 'ยังไม่ได้เชื่อม Cloud' } };
       try {
-        if (!CLD_WORKER || !p || !p.media || !p.media.vurl) return true;
-        const C = window.YukoCloud; if (!(C && C.ready && C.user)) return true;
-        const docId = p.cloud ? p.id : (C.user.uid + '_' + p.id);
         const tok = await C.user.getIdToken();
-        const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ docId }) });
-        return r.ok;
-      } catch (e) { return false; }
+        const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
+        let j = {}; try { j = await r.json(); } catch (e) {}
+        return { ok: r.ok, status: r.status, j };
+      } catch (e) { return { ok: false, status: 0, j: { error: 'เครือข่าย' } }; }
     }
+    const CLD_PID_RX = /(yuko\/(?:chat|market|story|audio|cos|video)\/[A-Za-z0-9]+\/[A-Za-z0-9_-]+)/;
+    function cldPidOf(url) { const m = CLD_PID_RX.exec(String(url || '')); return m ? m[1] : ''; }
+    function cldTargetsOfPost(p) {
+      const out = [];
+      try {
+        const C = window.YukoCloud; const u = C && C.user ? C.user.uid : '';
+        if (p && p.media && p.media.vurl) { const pid = cldPidOf(p.media.vurl); out.push(pid ? { pid, rt: 'video' } : { docId: p.cloud ? p.id : (u + '_' + p.id) }); }
+        if (p && p.audio && p.audio.pid) out.push({ pid: p.audio.pid, rt: 'video' });
+      } catch (e) {}
+      return out;
+    }
+    function cldQ() { try { return JSON.parse(localStorage.getItem('yuko_cld_delq_v1') || '[]'); } catch (e) { return []; } }
+    function cldQSave(a) { try { localStorage.setItem('yuko_cld_delq_v1', JSON.stringify(a.slice(-100))); } catch (e) {} }
+    async function cldDeleteOne(t) {
+      const body = t.pid ? { op: 'pid', pid: t.pid, rt: t.rt || 'video' } : { docId: t.docId };
+      const r = await cldWorker(body);
+      if (r.ok) return true;
+      window.__cldDelErr = `${r.status || ''} ${(r.j && (r.j.error || '')) || ''} ${(r.j && r.j.detail) || ''}`.trim();
+      return false;
+    }
+    // ใช้ตอนลบโพสต์/ผลงาน: ลองลบทันที ถ้าไม่สำเร็จเข้าคิว — คืน true เสมอเพื่อให้ลบรายการในแอปได้
+    async function cldDeleteTargets(targets) {
+      let failed = 0;
+      for (const t of targets) { if (!(await cldDeleteOne(t))) { const q = cldQ(); q.push(Object.assign({ tries: 1, at: Date.now() }, t)); cldQSave(q); failed++; } }
+      return failed;
+    }
+    async function cldDeleteVideo(p) { const f = await cldDeleteTargets(cldTargetsOfPost(p)); return f === 0; }
+    let __cldQBusy = false;
+    async function cldQueueRun() {
+      if (__cldQBusy) return; const q = cldQ(); if (!q.length) return; __cldQBusy = true;
+      try {
+        const keep = [];
+        for (const t of q) { if (await cldDeleteOne(t)) continue; t.tries = (t.tries || 1) + 1; if (t.tries <= 12) keep.push(t); }
+        cldQSave(keep);
+      } finally { __cldQBusy = false; }
+    }
+    window.cldDeleteTargets = cldDeleteTargets; window.cldPidOf = cldPidOf;
+    setInterval(() => { if (document.visibilityState === 'visible') cldQueueRun(); }, 120000);
+    setTimeout(cldQueueRun, 15000); window.addEventListener('online', () => setTimeout(cldQueueRun, 2000));
     function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
     function cldUploadRaw(blob, rtype, folder, tags, onp) {
       return new Promise((resolve, reject) => {
@@ -12757,6 +12830,7 @@ ${viewUrl}`,
     function vidUploadOnce(blob, onp) {
       return new Promise((resolve, reject) => {
         const fd = new FormData(); fd.append('file', blob, 'v'); fd.append('upload_preset', CLD_PRESET);
+        try { const __u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (__u) fd.append('folder', 'yuko/video/' + __u); } catch (e) {}
         const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`); x.timeout = 10 * 60 * 1000;
         x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.round(e.loaded / e.total * 100)); };
         x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else { const er = new Error((j.error && j.error.message) || ('HTTP ' + x.status)); er.fatal = x.status >= 400 && x.status < 500; reject(er); } } catch (e) { reject(e); } };
@@ -15405,7 +15479,7 @@ ${viewUrl}`,
         const dl = t.closest('[data-cpwdel]'); if (dl) {
           const id = dl.dataset.cpwdel; const w = CP.works.find(x => x.id === id); if (!w) return;
           if (!await yukoConfirm('ลบผลงานนี้?', 'ลบ', true)) return;
-          try { await C().db.collection('cosworks').doc(id).delete(); if (w.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcosw', 'ลบผลงาน: ' + String(w.title || '').slice(0, 60), w.authorUid || '', w.authorName || ''); CP.works = CP.works.filter(x => x.id !== id); dlg.remove(); showToast('ลบผลงานแล้วค่ะ', 'success'); if (CP.tab === 'gallery') drawGallery(); } catch (er) { showToast('ลบไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
+          try { await C().db.collection('cosworks').doc(id).delete(); try { const __t = (w.urls || []).map((u0, i0) => { const pid0 = cldPidOf(u0); return pid0 ? { pid: pid0, rt: (w.kinds && w.kinds[i0] === 'video') ? 'video' : 'image' } : null; }).filter(Boolean); if (w.poster) { const pp = cldPidOf(w.poster); if (pp) __t.push({ pid: pp, rt: 'video' }); } if (__t.length) cldDeleteTargets(__t); } catch (e9) {} if (w.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcosw', 'ลบผลงาน: ' + String(w.title || '').slice(0, 60), w.authorUid || '', w.authorName || ''); CP.works = CP.works.filter(x => x.id !== id); dlg.remove(); showToast('ลบผลงานแล้วค่ะ', 'success'); if (CP.tab === 'gallery') drawGallery(); } catch (er) { showToast('ลบไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
         }
       });
       document.addEventListener('input', (e) => { if (e.target && e.target.id === 'cpSearch') { CP.q = e.target.value; const pos = e.target.selectionStart; drawMarket(); const n = $('cpSearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } });
