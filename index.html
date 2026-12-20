@@ -3898,7 +3898,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.269.0';
+    const APP_VERSION = '2.270.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3915,6 +3915,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.270.0', date: '2026-12-20', how: ['น้องสัตว์เลี้ยงจำชื่อและข้อมูลทั้งหมดข้ามอุปกรณ์ได้แล้ว (มือถือ คอมพิวเตอร์ แท็บเล็ต) เมื่อล็อกอินบัญชีเดียวกัน ไม่ต้องตั้งชื่อน้องใหม่อีก และสิทธิ์เปลี่ยนชื่อฟรีไม่ถูกรีเซ็ต'], pub: ['น้องซิงก์ข้ามอุปกรณ์ จำชื่อได้'], items: ['น้องสัตว์เลี้ยงจำชื่อและข้อมูลข้ามมือถือและคอมพิวเตอร์ได้แล้ว', 'แก้บั๊กสมาชิกที่ดึงมาจากคลาวด์ไม่มีสิทธิ์พื้นฐาน (แชท/ความจำ/งาน/AI) ในหน้าจัดการผู้ใช้'] },
       { v: '2.269.0', date: '2026-12-20', how: ['ตลาด › ตัวละคร: เพิ่มสายพันธุ์ต่างโลก 30 ตัว เช่น สไลม์ กระต่ายจันทรา นกฮูก หมาป่า จิ้งจอกเก้าหาง ไดโนเสาร์หลายพันธุ์ มังกรน้ำแข็ง กริฟฟิน ยูนิคอร์น ฟีนิกซ์ แบ่งความหายาก ฟรี ถึง ตำนาน', 'แตะรูปเพื่ออ่านประวัติ ความสามารถ วิธีเลี้ยง และความยาก แต่ละสายพันธุ์มีสเตตัสติดตัว'], pub: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว'], items: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว พร้อมประวัติ ความสามารถ และสเตตัสติดตัว'] },
       { v: '2.268.0', date: '2026-12-20', how: ['โพสต์ที่มีลิงก์ YouTube TikTok Instagram Facebook X Spotify และอื่นๆ จะขึ้นเป็นการ์ดตัวอย่างสวยๆ มีภาพปก ชื่อคลิป และช่อง แตะเพื่อเปิดดูได้ทันที'], pub: ['ลิงก์ในโพสต์ขึ้นเป็นการ์ดตัวอย่าง'], items: ['ลิงก์ YouTube TikTok Instagram Facebook ในโพสต์ขึ้นเป็นการ์ดตัวอย่างพร้อมภาพปก'] },
       { v: '2.267.1', date: '2026-12-20', how: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้: เดิมข้อมูลน้องไม่ถูกส่งขึ้น Cloud เลย ตอนนี้ส่งให้อัตโนมัติหลังเปิดแอป และอัปเดตทุก 1 นาทีเมื่อน้องเปลี่ยน เพื่อนจึงเห็นน้องของคุณได้'], pub: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้'], items: ['แก้ปัญหาดูสัตว์เลี้ยงของคนอื่นไม่ได้ ตอนนี้น้องของทุกคนซิงก์ขึ้น Cloud อัตโนมัติแล้ว'] },
@@ -7359,6 +7360,7 @@ ${memLines}
         seenUns.add(un);
         if (em && !isOwnerPair) seenEmails.add(em);
         byId.set(id, u);
+        if (!u.perms || typeof u.perms !== 'object' || !Object.keys(u.perms).length) u.perms = defaultPermsForRole(u.role || 'member'); /* v2.270.1 */
         clean.push(u);
       }
       state.users = clean;
@@ -18974,7 +18976,7 @@ ${viewUrl}`,
             let u = (state.users || []).find(x => x.cloudUid === d.id);
             if (!u) {
               u = (state.users || []).find(x => !x.cloudUid && x.id !== state.currentUserId && String(x.username || '').toLowerCase() === String(p.username).toLowerCase());
-              if (!u) { u = { id: 'u_c_' + d.id, username: String(p.username).toLowerCase(), displayName: p.displayName || p.username, userCall: p.userCall || '', bio: '', avatar: '', role: 'member', createdAt: Number(p.createdAt || Date.now()), friends: [], friendRequestsSent: [], friendRequestsReceived: [] }; state.users.push(u); n++; }
+              if (!u) { u = { id: 'u_c_' + d.id, username: String(p.username).toLowerCase(), displayName: p.displayName || p.username, userCall: p.userCall || '', bio: '', avatar: '', role: 'member', createdAt: Number(p.createdAt || Date.now()), friends: [], friendRequestsSent: [], friendRequestsReceived: [], perms: defaultPermsForRole('member') }; state.users.push(u); n++; }
               u.cloudUid = d.id;
             }
             refreshFromProfile(u, p);
@@ -21974,13 +21976,51 @@ ${viewUrl}`,
       function load() {
         const id = uid(); if (!id) return null;
         let o = null; try { o = JSON.parse(localStorage.getItem(KEY0 + id) || 'null'); } catch (e) { o = null; }
+        if (!o || typeof o !== 'object') { const cu0 = cuid(); if (cu0) { try { o = JSON.parse(localStorage.getItem('rw_pet_cu_' + cu0) || 'null'); } catch (e) { o = null; } } }
         const now = Date.now();
         if (!o || typeof o !== 'object') o = { v: 1, name: 'น้องแสง', born: now, food: 80, mood: 70, health: 100, bond: 0, sick: false, ts: now, lastAct: now, lastRation: '', ration: 8, coins: 30, inv: { food_basic: 8 }, owned: ['bed_basic', 'home_small'], wear: {}, deco: [], inbox: [], hungryAt: 0, sickAt: 0, missAt: 0, x: null, y: null, hello: '' };
-        if (!o.v) o.v = 1;
+        if (!o.v) o.v = 1; delete o.__csync;
         o.inbox = Array.isArray(o.inbox) ? o.inbox : []; o.inv = o.inv || { food_basic: 0 }; o.owned = o.owned || [];
         return o;
       }
-      function save() { try { if (S) localStorage.setItem(KEY0 + uid(), JSON.stringify(S)); } catch (e) {} }
+      /* v2.270 น้องข้ามอุปกรณ์/ข้ามบัญชีในเครื่อง: เก็บสำเนาตาม cloudUid + ซิงก์ขึ้น Cloud (users/{uid}/private/pet — กฎเดิมรองรับ ไม่ต้องแก้ rules) */
+      function cuid() { try { const u = getCurrentUser(); return u && u.cloudUid ? u.cloudUid : ''; } catch (e) { return ''; } }
+      function isDefaultPet(o) { return !o || (o.name === 'น้องแสง' && !o.renames && !(o.bond > 0.5) && !(o.skinPicks > 0) && !Object.keys(o.eq || {}).some(function (k) { return o.eq[k]; })); }
+      let cSig = '', cPushT = 0, cBusy = false;
+      function impSig(o) { try { return JSON.stringify([o.name, o.renames, o.skin, o.skinPicks, (o.owned || []).length, o.eq, o.inv, Math.floor(o.coins || 0), o.scene, o.props]); } catch (e) { return ''; } }
+      function cloudPush(now) {
+        if (cPushT && !now) return; clearTimeout(cPushT); cPushT = 0;
+        const run = async function () {
+          cPushT = 0; try {
+            const C = window.YukoCloud; const cu = getCurrentUser(); if (!(S && !isDefaultPet(S) && S.__csync && C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid)) return;
+            const o = JSON.parse(JSON.stringify(S)); delete o.__id; delete o.__csync; if (o.inbox && o.inbox.length > 40) o.inbox = o.inbox.slice(-40); const js = JSON.stringify(o); if (js.length > 600000) return;
+            await C.db.collection('users').doc(C.user.uid).collection('private').doc('pet').set({ v: 1, upd: S.upd || Date.now(), data: js, at: Date.now() });
+          } catch (e) { window.__rwPetSyncErr = (e && e.code) || 'err'; }
+        };
+        if (now) run(); else cPushT = setTimeout(run, 15000);
+      }
+      async function cloudSync() {
+        if (cBusy || !S || S.__csync) return; const C = window.YukoCloud; const cu = getCurrentUser();
+        if (!(C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid)) return; cBusy = true;
+        try {
+          const sn = await C.db.collection('users').doc(C.user.uid).collection('private').doc('pet').get(); const keepId = S.__id;
+          if (sn.exists) {
+            const d = sn.data(); let o = null; try { o = JSON.parse(d.data); } catch (e) { o = null; }
+            if (o && typeof o === 'object' && (isDefaultPet(S) || (d.upd || 0) > (S.upd || 0) + 1000)) { o.__id = keepId; o.upd = d.upd || Date.now(); S = o; try { localStorage.setItem(KEY0 + uid(), JSON.stringify(S)); } catch (e) {} S.__csync = 1; try { render(); if (document.getElementById('rwPetPnl')) panel(); } catch (e) {} cBusy = false; return; }
+          }
+          S.__csync = 1; cBusy = false; if (!isDefaultPet(S)) cloudPush(true);
+        } catch (e) { cBusy = false; }
+      }
+      window.rwPetCloudSync = cloudSync;
+      function save() {
+        try {
+          if (!S) return; const sg = impSig(S); if (sg !== cSig) { cSig = sg; S.upd = Date.now(); }
+          const js = JSON.stringify(S); localStorage.setItem(KEY0 + uid(), js); const cu = cuid(); if (cu && !isDefaultPet(S)) localStorage.setItem('rw_pet_cu_' + cu, js);
+          if (S.__csync && !isDefaultPet(S)) cloudPush(false);
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && S && S.__csync) cloudPush(true); });
+      window.addEventListener('yukocloud:auth', function () { setTimeout(cloudSync, 1500); }); setInterval(function () { if (S && !S.__csync) cloudSync(); }, 20000);
       function clamp(v) { return Math.max(0, Math.min(100, v)); }
       function sleeping(d) { const h = (d || new Date()).getHours(); return h >= PET_CFG.sleepFrom && h < PET_CFG.sleepTo; }
       function decay() {
@@ -22734,7 +22774,7 @@ ${viewUrl}`,
         try {
           const id = uid(); const want = !!id && window.rwFx && window.rwFx.on('pet', true);
           if (!want) { if (el) el.classList.remove('on'); closePanel(); S = null; return; }
-          if (!S || S.__id !== id) { S = load(); if (!S) return; S.__id = id; }
+          if (!S || S.__id !== id) { S = load(); if (!S) return; S.__id = id; delete S.__csync; cSig = impSig(S); setTimeout(cloudSync, 2500); }
           build(); decay(); el.classList.add('on'); pos(); render();
           const now = Date.now(); if (document.visibilityState !== 'visible') return;
           try { if (now - lastInput < 120000) { const E = earnDay(); E.sec += 30; while (E.sec >= 600) { E.sec -= 600; earn('online', 1, 30); } } } catch (er) {}
