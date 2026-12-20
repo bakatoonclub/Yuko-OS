@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.273.0';
+    const APP_VERSION = '2.273.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.273.1', date: '2026-12-20', how: ['ผู้ช่วยยูโกะ: ข้อแนะนำทุกข้อแตะเลือกได้เลย (หรือจะพิมพ์ถามเองก็ได้) เข้าใจคำที่พิมพ์ซ้ำหรือพิมพ์มั่วมากขึ้น และมีคำแนะนำสำหรับมือใหม่เรื่องน้องสัตว์เลี้ยง', 'ปรับโทษเลเวลลดตอนน้องป่วยให้เบาลง (0.5% ต่อครั้ง ลดซ้ำทุก 12 ชั่วโมง สูงสุด 3 ครั้งต่อการป่วย)'], pub: ['ยูโกะ: แตะข้อแนะนำได้ ฉลาดขึ้น'], items: ['ผู้ช่วยยูโกะแตะเลือกข้อแนะนำได้แล้ว และเข้าใจคำพิมพ์ซ้ำ/มั่วมากขึ้น'] },
       { v: '2.273.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยงปรับราคาให้แพงขึ้น เพราะเหรียญหาได้จากการออนไลน์ทุกวัน (สเตตัสของไอเทมไม่เปลี่ยน)', 'เลเวลน้องสูงสุด 1000 แสดง Lv. ในแผงน้อง', 'ถ้าน้องป่วย เลเวลจะลดทันที (และลดต่อทุก 6 ชั่วโมงถ้าไม่ให้ยา) โดยมีคำเตือนตอนสุขภาพต่ำก่อน'], pub: ['ราคาตลาดแพงขึ้น • เลเวลสูงสุด 1000 • น้องป่วยเลเวลลด'], items: ['ตลาดแพงขึ้น เลเวลน้องสูงสุด 1000 และถ้าน้องป่วยเลเวลจะลด ดูแลน้องดีๆ นะ'] },
       { v: '2.272.2', date: '2026-12-20', how: ['Story และโน้ตที่คุณโพสต์ ตอนนี้ผู้ใช้ทุกคนเห็นได้ (ไม่ใช่แค่เพื่อน) และรูป Story ขนาดใหญ่ถูกย่อให้อัตโนมัติ ไม่ถูกข้ามไปเงียบๆ อีก'], pub: ['Story/โน้ตทุกคนเห็นได้'], items: ['Story และโน้ตของคุณทุกคนมองเห็นได้แล้ว'] },
       { v: '2.272.1', date: '2026-12-20', how: ['ช่องข้อเสนอ/แจ้งบั๊ก ไม่ต้องใส่ชื่อ แค่เล่าว่าเกิดอะไรขึ้น ระบบรู้ผู้ส่งจากโปรไฟล์ และรายงานจากระบบตรวจจับอัตโนมัติจะระบุชื่อโปรไฟล์ผู้ส่งชัดเจนให้ทีมงาน'], pub: ['ข้อเสนอไม่ต้องใส่ชื่อ'], items: ['ช่องข้อเสนอไม่ต้องใส่ชื่อ แค่เล่าว่าเกิดอะไรขึ้น'] },
@@ -16721,6 +16722,7 @@ ${viewUrl}`,
 
       // ---------- UI ----------
       function bot(html, extra) { const d = document.createElement('div'); d.className = 'ai-b bot'; d.innerHTML = html; if (extra) { const w = document.createElement('div'); w.className = 'flex gap-1.5 mt-2 flex-wrap'; extra.forEach(([lbl, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = lbl; b.onclick = () => { w.remove(); fn(); }; w.appendChild(b); }); d.appendChild(w); } $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; return d; }
+      document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a) return; const t = a.getAttribute('data-ask'); if (!t) return; me(t); handle(t); });
       function me(t) { const d = document.createElement('div'); d.className = 'ai-b me'; d.textContent = t; $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; }
       function topFeats(n) {
         const d = load(); const h = new Date().getHours();
@@ -16757,7 +16759,7 @@ ${viewUrl}`,
       function petGo(f) { return function () { try { close(); } catch (e) {} setTimeout(function () { try { f(); } catch (e) {} }, 250); }; }
       function pcard(ic, title, rows, tip) {
         return '<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:22px">' + ic + '</span><b style="font-size:15px;color:#e9d5ff">' + title + '</b></div>'
-          + rows.map(function (r) { return '<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.5"><span style="flex:none;width:22px;text-align:center">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('')
+          + rows.map(function (r) { if (r[2]) return '<button type="button" data-ask="' + r[2] + '" style="display:flex;width:100%;align-items:center;gap:8px;padding:9px 8px;border-top:1px solid rgba(255,255,255,.08);line-height:1.5;text-align:left;border-radius:10px;transition:background .2s,scale .15s"><span style="flex:none;width:22px;text-align:center">' + r[0] + '</span><span style="flex:1">' + r[1] + '</span><span style="color:#a78bfa;font-weight:900">›</span></button>'; return '<div style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.5"><span style="flex:none;width:22px;text-align:center">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('')
           + (tip ? '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.35);font-size:12.5px;color:#ddd6fe;line-height:1.5">💡 ' + tip + '</div>' : '') + '</div>';
       }
       function petAnswer(q) {
@@ -16765,6 +16767,7 @@ ${viewUrl}`,
         if (!has(/(สัตว์เลี้ยง|น้องสัตว์|เลี้ยงน้อง|น้อง(หิว|งอน|ป่วย|นอน|ดื้อ|ไม่ฟัง|หาย|ไม่ขึ้น|ไม่มา)|เหรียญ|\brw\b|ภารกิจประจำวัน|ตลาดสัตว์|ชุดน้อง|เปลี่ยนชื่อน้อง|น้องของเพื่อน|ให้อาหารน้อง|เล่นกับน้อง|เลี้ยงยังไง|เลี้ยงไง|มีสัตว์|ผีน้อย|มาสคอต)/i)) return null;
         const open = ['🐾 เปิดดูน้อง', petGo(function () { window.rwPet && window.rwPet.open && window.rwPet.open(); })], mk = ['🛍️ ไปตลาด', petGo(function () { window.rwPetMarket && window.rwPetMarket(); })], qs = ['📜 ภารกิจประจำวัน', petGo(function () { window.rwQuest && window.rwQuest.open(); })], pf = ['🐾 โปรไฟล์น้อง', petGo(function () { window.rwPetProfile && window.rwPetProfile(); })];
         if (has(/(ไม่ขึ้น|ไม่เห็นน้อง|น้องหาย|ไม่มีน้อง|ไม่มีสัตว์|มีสัตว์เลี้ยงไหม|มีสัตว์เลี้ยงมั้ย|เปิดน้อง|เรียกน้อง|ปิดน้อง|ซ่อนน้อง)/)) return { t: pcard('🐾', 'มีน้องสัตว์เลี้ยงนะคะ', [['👻', 'น้องเป็นวิญญาณตัวน้อย ลอยอยู่บนหน้าจอของคุณ'], ['⚙️', 'ถ้ายังไม่เห็นน้อง ไปที่ <b>ตั้งค่า › เอฟเฟกต์ › สัตว์เลี้ยงมาสคอต</b> แล้วเปิดสวิตช์'], ['🔑', 'ต้องเข้าสู่ระบบก่อนน้องถึงจะปรากฏ'], ['👆', 'แตะที่ตัวน้องเพื่อทักทาย แตะค้างแล้วลากเพื่ออุ้มไปวางที่อื่น']], 'ถ้ายังไม่ขึ้นจริงๆ ลองรีเฟรชหน้าแอปอีกครั้งนะคะ'), b: [open] };
+        if (has(/(แนะนำ|ตัวไหนดี|เลือกตัว|สายพันธุ์ไหน|ซื้ออะไรดี|น่าซื้อ)/)) return { t: pcard('✨', 'แนะนำสำหรับมือใหม่', [['🧬', 'ตัวละครฟรีเลี้ยงง่ายที่สุด เริ่มจากตัวละครในแท็บ <b>ตัวละคร</b> ของตลาด', 'ตลาดมีอะไรบ้าง'], ['⭐', 'ดูป้ายความยากในการ์ดตัวละคร ★ น้อย = เลี้ยงง่าย'], ['🍙', 'ซื้ออาหารและยาเก็บไว้ก่อน แล้วค่อยซื้อของแต่งตัว', 'น้องหิวทำไง'], ['🪙', 'เหรียญหาได้ทุกวัน อย่าใช้หมดทีเดียว', 'ได้เหรียญ RW จากไหน']], 'ของแต่งตัวช่วยเพิ่มสเตตัส ส่วนอาหารกับยาช่วยให้น้องไม่ป่วยและเลเวลไม่ลดค่ะ'), b: [mk, open] };
         if (has(/(เลี้ยงยังไง|เลี้ยงไง|เริ่มเลี้ยง|วิธีเลี้ยง|ทำยังไงดี|เล่นยังไง|คู่มือ|ต้องทำอะไร)/)) return { t: pcard('📖', 'วิธีเลี้ยงน้องแบบง่ายๆ', [['🍙', '<b>ให้อาหาร</b> สม่ำเสมอ มีชุดเริ่มต้นให้ฟรี'], ['🎾', '<b>เล่นด้วย</b> เพิ่มอารมณ์และความสนิท'], ['💬', '<b>พูดคุย</b> น้องจำเรื่องที่คุณเล่าได้'], ['💊', 'ถ้าป่วยให้ยา และปล่อยให้นอนพักช่วงดึก'], ['📜', 'ทำ <b>ภารกิจประจำวัน</b> เก็บเหรียญ RW ไปซื้อของที่ตลาด']], 'อ่านรายละเอียดทั้งหมดได้ที่แท็บ คู่มือ ในแผงน้อง'), b: [open, qs, mk] };
         if (has(/(หิว|อาหาร|ให้กิน|ไม่มีอาหาร|อาหารหมด)/)) return { t: pcard('🍙', 'เมื่อน้องหิว', [['1️⃣', 'เปิดแผงน้อง แล้วกด <b>ให้อาหาร</b>'], ['2️⃣', 'ถ้าอาหารหมด ซื้อเพิ่มที่ตลาด หมวดอาหาร (ซื้อของใช้ได้วันละ 15 ชิ้น)'], ['3️⃣', 'หรือรับอาหารฟรีจากการเช็คอินรายวัน']], 'อย่าปล่อยให้น้องหิวนาน น้องจะเศร้าและเริ่มงอนได้นะคะ'), b: [open, mk] };
         if (has(/(งอน|ดื้อ|ไม่ฟัง|ก้าวร้าว|หงุดหงิด|โกรธ|ทุบ|ท้าต่อย)/)) return { t: pcard('😠', 'เมื่อน้องงอนหรือหงุดหงิด', [['🔎', 'สาเหตุมักมาจากอารมณ์ต่ำ หิวนาน หรือน้องซนตามนิสัย'], ['🍙', 'แก้ได้โดยให้อาหาร แล้วเล่นด้วย'], ['🎁', 'ลองให้ของโปรด น้องจะชอบของบางอย่างเป็นพิเศษ ต้องลองเองถึงจะรู้'], ['👊', 'ตอนอารมณ์ไม่ดี น้องอาจไปท้าหรือทุบการ์ดเพื่อนตอนเข้าดูโปรไฟล์ได้ด้วย']], 'ดูแลให้อารมณ์ดี น้องจะน่ารักและเขย่าการ์ดด้วยความดีใจแทนค่ะ'), b: [open] };
@@ -16775,11 +16778,11 @@ ${viewUrl}`,
         if (has(/(เปลี่ยนชื่อ|ตั้งชื่อน้อง|ชื่อน้อง)/)) return { t: pcard('✏️', 'เปลี่ยนชื่อน้อง', [['🆓', 'เปลี่ยนชื่อได้ <b>ฟรี 2 ครั้ง</b>'], ['🎫', 'หลังจากนั้นใช้ตั๋วเปลี่ยนชื่อ ราคา 150 RW จากตลาด'], ['✎', 'กดปุ่มดินสอข้างชื่อน้องในแผงน้อง']], null), b: [open] };
         if (has(/(โปรไฟล์น้อง|สเตตัส|stat|หมุน|ซูม|3d|โมเดล)/)) return { t: pcard('🐾', 'โปรไฟล์น้อง', [['📊', 'ดูข้อมูล สเตตัส และไอเท็มที่น้องสวมใส่'], ['🏞️', 'เปลี่ยนฉากหลังของน้องได้'], ['☝️', '1 นิ้วหมุนดูรอบตัว'], ['🤏', '2 นิ้วบีบเพื่อซูม และบิดเพื่อหมุน'], ['🖐️', '3 นิ้วเพื่อเอียงมุมมอง ดับเบิลแตะเพื่อซูมเข้าออก']], null), b: [pf] };
         if (has(/(น้องของเพื่อน|ไปเยี่ยม|เข้าไปดูน้อง|ดูน้องคนอื่น|ทักทายน้อง|ชวนเพื่อน|แชร์น้อง)/)) return { t: pcard('👥', 'เยี่ยมน้องของเพื่อน', [['🚪', 'เปิดโปรไฟล์เพื่อน น้องของเขาจะออกมาทักทายและวิ่งเล่น'], ['🎭', 'น้องแสดงอารมณ์ตามจริง ดีใจก็เขย่าการ์ด โกรธก็ทุบการ์ด'], ['🐾', 'กดปุ่มดูสัตว์เลี้ยงของเขา เพื่อดูสถานะของน้อง'], ['🔑', 'ต้องเข้าสู่ระบบ Cloud และเจ้าของต้องเปิดน้องไว้']], 'การไปทักทายน้องเพื่อนนับเป็นภารกิจประจำวันด้วยนะคะ'), b: [qs] };
-        if (has(/(น้อง|สัตว์เลี้ยง|มาสคอต)/)) return { t: pcard('🐾', 'ถามเรื่องน้องสัตว์เลี้ยงได้เลย', [['💬', 'เลี้ยงน้องยังไง'], ['🍙', 'น้องหิว / น้องงอน / น้องป่วย'], ['🪙', 'ได้เหรียญ RW จากไหน'], ['📜', 'ภารกิจประจำวัน'], ['🛍️', 'ตลาดมีอะไรบ้าง / เปลี่ยนชื่อน้อง']], 'พิมพ์คำถามสั้นๆ ได้เลยค่ะ'), b: [open, qs, mk] };
+        if (has(/(น้อง|สัตว์เลี้ยง|มาสคอต)/)) return { t: pcard('🐾', 'ถามเรื่องน้องสัตว์เลี้ยงได้เลย', [['💬', 'เลี้ยงน้องยังไง', 'เลี้ยงน้องยังไง'], ['🍙', 'น้องหิว', 'น้องหิวทำไง'], ['😠', 'น้องงอน / ดื้อ', 'น้องงอน'], ['🤒', 'น้องป่วย', 'น้องป่วยทำไง'], ['🪙', 'ได้เหรียญ RW จากไหน', 'ได้เหรียญ RW จากไหน'], ['📜', 'ภารกิจประจำวัน', 'ภารกิจประจำวัน'], ['🛍️', 'ตลาดมีอะไรบ้าง', 'ตลาดมีอะไรบ้าง'], ['✏️', 'เปลี่ยนชื่อน้อง', 'เปลี่ยนชื่อน้อง']], 'แตะข้อที่สนใจ หรือพิมพ์ถามเองก็ได้ค่ะ'), b: [open, qs, mk] };
         return null;
       }
       async function handle(raw) {
-        const q0 = String(raw || '').trim(); if (!q0) return; const q = q0.toLowerCase().replace(/\s+/g, ' '); const d = load(); d.cmds++; save();
+        const q0 = String(raw || '').trim(); if (!q0) return; const q = q0.toLowerCase().replace(/\s+/g, ' ').replace(new RegExp('(.{5,}?)\\1+', 'g'), '$1'); const d = load(); d.cmds++; save();
         if (d.alias[q] && FEAT[d.alias[q]]) { runFeat(d.alias[q]); return; }
         let m;
         if ((m = q0.match(/^(?:ลง)?โพสต์(?:ว่า)?\s*[:：]?\s*([\s\S]{1,2000})$/))) { const t = m[1].trim(); return confirmAct('จะโพสต์แบบ <b>สาธารณะ</b>:\n“' + escapeHtml(t) + '”', async () => { const i = $('feedComposerInput'), p = $('feedComposerPrivacy'); if (!i) throw new Error('ไม่พบช่องโพสต์'); i.value = t; if (p) p.value = 'public'; $('btnPublishFeedPost').click(); logUse('post'); bot('โพสต์แล้วค่ะ ✅'); setTimeout(() => { close(); switchTab('home'); }, 700); }); }
@@ -22082,8 +22085,8 @@ ${viewUrl}`,
           }
           t0 += sl;
         }
-        if (!S.sick && S.health <= PET_CFG.sickBelow) { S.sick = true; S.lastSickLoss = now; note('sick', 'น้องไม่สบายแล้ว 🤒 ต้องให้ยานะ'); sickDrop('น้องป่วยแล้ว'); }
-        else if (S.sick) { if (!S.lastSickLoss) S.lastSickLoss = now; let g = 0; while (now - (S.lastSickLoss || now) >= 6 * 3600000 && g++ < 4) { S.lastSickLoss = (S.lastSickLoss || now) + 6 * 3600000; sickDrop('น้องป่วยมานานแล้ว'); } }
+        if (!S.sick && S.health <= PET_CFG.sickBelow) { S.sick = true; S.lastSickLoss = now; S.sickLosses = 0; note('sick', 'น้องไม่สบายแล้ว 🤒 ต้องให้ยานะ'); sickDrop('น้องป่วยแล้ว'); }
+        else if (S.sick) { if (!S.lastSickLoss) S.lastSickLoss = now; let g = 0; while ((S.sickLosses || 0) < 3 && now - (S.lastSickLoss || now) >= 12 * 3600000 && g++ < 3) { S.lastSickLoss = (S.lastSickLoss || now) + 12 * 3600000; S.sickLosses = (S.sickLosses || 0) + 1; sickDrop('น้องป่วยมานานแล้ว'); } }
         else if (S.health <= 50 && now - (S.warnAt || 0) > 6 * 3600000) { S.warnAt = now; note('sick', '⚠️ สุขภาพน้องต่ำแล้ว ถ้าป่วยเลเวลจะลดทันที ให้อาหารและดูแลด่วน'); }
         const ds = new Date().toDateString(); if (S.lastRation !== ds) { S.lastRation = ds; S.ration = Math.min(PET_CFG.rationMax, (S.ration || 0) + PET_CFG.dailyRation); S.coins = (S.coins || 0) + 5; S.hello = ''; note('info', 'ปันส่วนอาหารวันนี้มาแล้ว 🍙 +' + PET_CFG.dailyRation + ' และเหรียญ +5'); }
         save();
@@ -22260,7 +22263,7 @@ ${viewUrl}`,
       /* v2.273 เลเวลสูงสุด 1000 (1 เลเวล = 10 ความสนิท) • ป่วยแล้วเลเวลลด มีคำเตือนก่อน */
       const plvOf = function () { return Math.min(1000, 1 + Math.floor((S.bond || 0) / 10)); };
       function sickDrop(why) {
-        if (!S || (S.bond || 0) < 50) return; const loss = Math.max(10, Math.floor(S.bond * 0.01)); const a = plvOf(); S.bond = Math.max(0, S.bond - loss); const b = plvOf();
+        if (!S || (S.bond || 0) < 50) return; const loss = Math.max(5, Math.floor(S.bond * 0.005)); const a = plvOf(); S.bond = Math.max(0, S.bond - loss); const b = plvOf();
         note('sick', '🤒 ' + why + ' เลเวลลดจาก Lv.' + a + ' เหลือ Lv.' + b + ' ให้ยาด่วน!'); try { toast('เลเวลน้องลด Lv.' + a + ' → Lv.' + b + ' เพราะน้องป่วย'); } catch (e) {}
       }
       function addBond(v) { const l0 = lvl(); S.bond = Math.min(9999, (S.bond || 0) + v); const l1 = lvl(); if (l1 > l0) { note('info', 'ความสนิทขึ้นเป็นระดับ "' + LVN[l1] + '" 💞'); setTimeout(function () { try { fx('💞', 6); boing(); beep(520, 1200); bubble('เรากลายเป็น "' + LVN[l1] + '" แล้วนะ! 💞', 4500); } catch (e) {} }, 200); } }
