@@ -3175,14 +3175,16 @@
   </div>
 
   <!-- Modal: Full-Screen Photo Lightbox -->
-  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] bg-black/95 flex items-center justify-center overflow-hidden" style="touch-action:none">
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] flex items-center justify-center overflow-hidden" style="touch-action:none;background:#07080c">
+    <img id="lbAmbImg" src="" alt="" aria-hidden="true" draggable="false" style="position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(46px) saturate(1.5);opacity:.55;pointer-events:none;transition:opacity .25s" />
+    <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%)"></div>
     <button type="button" id="btnCloseLightbox" style="top:max(env(safe-area-inset-top),14px);right:14px" class="absolute z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl font-bold flex items-center justify-center shadow-lg">✕</button>
     <button type="button" id="lightboxTagBtn" style="top:max(env(safe-area-inset-top),14px)" class="absolute left-3 z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl flex items-center justify-center shadow-lg">🏷️</button>
     <div id="lightboxInfo" class="hidden absolute left-0 right-0 bottom-0 z-10 px-4 text-white text-sm font-semibold text-center pointer-events-none" style="padding-bottom:max(env(safe-area-inset-bottom),16px);text-shadow:0 1px 6px #000"></div>
     <div id="lightboxCounter" style="top:max(env(safe-area-inset-top),14px)" class="hidden absolute left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold pointer-events-none"></div>
     <button type="button" id="lightboxPrev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">‹</button>
     <button type="button" id="lightboxNext" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">›</button>
-    <img id="lightboxImg" src="" alt="preview" draggable="false" style="transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="max-w-full max-h-full object-contain" />
+    <img id="lightboxImg" src="" alt="preview" draggable="false" style="position:relative;z-index:1;max-width:94vw;max-height:88vh;max-height:88dvh;border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="object-contain" />
   </div>
 
   <!-- v2.96.0 แท็ก/สถานที่ของรูป + จัดเรียงอัลบั้ม -->
@@ -3858,7 +3860,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.209.0';
+    const APP_VERSION = '2.210.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3875,6 +3877,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.210.0', date: '2026-12-20', how: ['ดูรูปเต็มจอ (รวมรูปโปรไฟล์/รูปปก): รูปมุมมนตามสัดส่วนจริง ไม่ล้นจอ มีแสงเรืองสีจากรูปเองเป็นพื้นหลังแทนสีดำ', 'ปัดรูปขึ้นหรือลงเพื่อปิด (ฉากจางตามนิ้ว) หรือแตะที่ว่างก็ปิดได้ ซูม 2 นิ้ว/แตะสองครั้งเหมือนเดิม'], pub: ['ดูรูปใหญ่สวยขึ้น ปัดทิ้งเพื่อปิดได้'], items: ['#lbAmbImg ambient + lb.vd swipe-dismiss'] },
       { v: '2.209.0', date: '2026-12-20', how: ['อัปโหลดรูปเร็วขึ้น/กินแรมน้อยลง: ถอดรหัสรูปครั้งเดียว เข้ารหัสครั้งเดียว รองรับสกรีนช็อตใหญ่และ PNG โปร่งใสทั้ง iOS และ Android', 'อัปโหลดวิดีโอใหญ่ >10MB แบ่งส่งทีละ 6MB ถ้าหลุดส่งต่อเฉพาะก้อนที่พัง ไม่ต้องเริ่มใหม่ทั้งคลิป', 'เมื่อเกิดข้อผิดพลาดหรืออัปโหลดไม่สำเร็จ จะมีการ์ดเด้งขึ้นให้กดส่งรายงานเข้าคลังรายงานของแอดมินทันที (แนบชนิด/ขนาดไฟล์ เครือข่าย และ log ล่าสุด)'], pub: ['อัปโหลดรูป/คลิปเสถียรและเร็วขึ้น และแจ้งปัญหาถึงทีมงานได้ในปุ่มเดียว'], items: ['compressImageToMedia (rwDecodeImg/rwEncodeImg)', 'vidUploadChunked + fallback vidUploadSingle', 'showToast warn → rwErrCard'] },
       { v: '2.208.0', date: '2026-12-20', how: ['เปิดโปรไฟล์คนที่ขอเป็นเพื่อนเรา → มีกล่องเขียวขึ้นมาให้กด ยอมรับ หรือ ลบคำขอ ทันที', 'โปรไฟล์สมาชิกใหม่ที่ยังว่าง → โชว์การ์ดสมาชิกใหม่ ส่วนคนที่ใส่ข้อมูลแล้วโชว์ไบโอ/งาน/สิ่งที่ชอบ', 'หน้าโปรไฟล์ของฉัน → การ์ดเช็กลิสต์ชวนอัปรูปโปรไฟล์ รูปปก ไบโอ (กดทีละข้อได้ ปิดไว้ทีหลังได้)', 'แผงจัดการผู้ใช้ปิดได้ด้วย ✕ แตะพื้นหลัง ปุ่มย้อนกลับของเครื่อง และปิดแล้วกลับหน้าโปรไฟล์คนเดิม'], pub: ['รับเพื่อนจากหน้าโปรไฟล์ได้ง่ายขึ้น และชวนสมาชิกใหม่ตกแต่งโปรไฟล์'], items: ['rwMpExtra #mpReqBanner #mpAbout', 'rwProfComplete #pfCompleteCard', 'cloudAdminModal history/backdrop/Esc + __rwAdmFrom'] },
       { v: '2.207.0', date: '2026-12-20', how: ['เมนูซ้าย › บัญชี & ความปลอดภัย › 💎 สนับสนุนนักพัฒนา (เจ้าของเปิดสวิตช์ถึงจะเห็น)', 'เจ้าของ: 💎 ตั้งค่า/ตรวจสลิป → ใส่เลขพร้อมเพย์ ยอด สิทธิ์ แล้วตรวจสลิปที่รออยู่'], pub: ['สนับสนุนนักพัฒนาผ่าน QR พร้อมเพย์ใส่ยอดให้ แนบสลิป แล้วรับป้าย 💎 Supporter และเอฟเฟกต์ประกายทอง', 'สลิปเดียวกันใช้ซ้ำไม่ได้ และลบรูปสลิปทิ้งหลังตรวจเสร็จ'], items: ['rwQr(qrcode-generator inline), rwPpPayload+CRC16, donations/slips/supporters rules, rwDonate open/cfg/queue'] },
@@ -10142,8 +10145,9 @@ ${msg}`;
       const modal = document.getElementById('photoLightboxModal');
       const img = document.getElementById('lightboxImg');
       if (img) img.src = src;
+      try { const am = document.getElementById('lbAmbImg'); if (am) am.src = src; } catch (e) {}
       lbReset(); lbCounter();
-      if (modal) modal.classList.remove('hidden');
+      if (modal) { modal.style.opacity = ''; modal.classList.remove('hidden'); try { if (img && img.animate) img.animate([{ opacity: 0, transform: 'scale(.93)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {} }
     }
     // v2.96.0 แท็ก/สถานที่ของรูป (เก็บบน item ของรูป: tags[], place)
     function lbCurSrc() { return lb.list[lb.i] || ''; }
@@ -10218,12 +10222,13 @@ ${msg}`;
       const n = lb.list.length; if (n < 2) return;
       lb.i = (lb.i + d + n) % n;
       const img = document.getElementById('lightboxImg'); if (img) img.src = lb.list[lb.i];
+      try { const am = document.getElementById('lbAmbImg'); if (am) am.src = lb.list[lb.i]; } catch (e) {}
       lbReset(); lbCounter();
     }
     // v2.91.2 ซูม/ลาก/แตะพื้นที่ว่างเพื่อปิด
-    const lb = { sc: 1, x: 0, y: 0, pts: new Map(), d0: 0, sc0: 1, moved: false, last: 0, list: [], i: 0, sx: 0, sy: 0 };
+    const lb = { vd: false, sc: 1, x: 0, y: 0, pts: new Map(), d0: 0, sc0: 1, moved: false, last: 0, list: [], i: 0, sx: 0, sy: 0 };
     function lbApply() { const i = document.getElementById('lightboxImg'); if (i) i.style.transform = `translate(${lb.x}px,${lb.y}px) scale(${lb.sc})`; }
-    function lbReset() { lb.sc = 1; lb.x = 0; lb.y = 0; lb.pts.clear(); lbApply(); }
+    function lbReset() { lb.sc = 1; lb.x = 0; lb.y = 0; lb.pts.clear(); lb.vd = false; const i = document.getElementById('lightboxImg'); if (i) i.style.transition = ''; const m = document.getElementById('photoLightboxModal'); if (m) { m.style.opacity = ''; } lbApply(); }
     function lbClose() { document.getElementById('photoLightboxModal')?.classList.add('hidden'); lbReset(); }
     (function initLightboxGestures() {
       const m = document.getElementById('photoLightboxModal'); const img = document.getElementById('lightboxImg');
@@ -10235,10 +10240,19 @@ ${msg}`;
         if (lb.pts.size === 2) { lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (lb.d0) { lb.sc = Math.min(6, Math.max(1, lb.sc0 * dist() / lb.d0)); lb.moved = true; if (lb.sc === 1) { lb.x = 0; lb.y = 0; } lbApply(); } return; }
         const dx = e.clientX - p.x, dy = e.clientY - p.y; lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (Math.abs(dx) + Math.abs(dy) > 2) lb.moved = true;
-        if (lb.sc > 1) { lb.x += dx; lb.y += dy; lbApply(); }
+        if (lb.sc > 1) { lb.x += dx; lb.y += dy; lbApply(); return; }
+        { const tx = e.clientX - lb.sx, ty = e.clientY - lb.sy;
+          if (lb.vd || (Math.abs(ty) > 10 && Math.abs(ty) > Math.abs(tx) * 1.2)) { lb.vd = true; const k = Math.min(Math.abs(ty) / 420, 0.6);
+            img.style.transition = 'none'; img.style.transform = `translate(0px,${ty}px) scale(${1 - k * 0.2})`; m.style.opacity = String(1 - k); } }
       });
       const up = e => {
         const had = lb.pts.has(e.pointerId); lb.pts.delete(e.pointerId); if (!had || lb.pts.size) return;
+        if (lb.vd) { // ปัดขึ้น/ลง = ปิด (ถ้าเลื่อนไม่ถึง เด้งกลับ)
+          lb.vd = false; const dy0 = e.clientY - lb.sy;
+          if (Math.abs(dy0) > 110) { img.style.transition = 'transform .18s ease-in'; img.style.transform = `translate(0px,${dy0 > 0 ? 100 : -100}vh) scale(.8)`; m.style.transition = 'opacity .18s'; m.style.opacity = '0'; setTimeout(() => { m.style.transition = ''; lbClose(); }, 190); }
+          else { img.style.transition = 'transform .2s'; m.style.opacity = ''; lbApply(); setTimeout(() => { img.style.transition = ''; }, 220); }
+          return;
+        }
         if (lb.moved) { // ปัดซ้าย/ขวา (ตอนไม่ได้ซูม) = รูปก่อนหน้า/ถัดไป
           const dx = e.clientX - lb.sx, dy = e.clientY - lb.sy;
           if (lb.sc <= 1.05 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) lbGo(dx < 0 ? 1 : -1);
