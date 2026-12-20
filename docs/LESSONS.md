@@ -58,3 +58,4 @@
 - **ค้นหาสมาชิกต้องค้นบน Cloud** — `state.users` มีแค่คนที่เครื่องนี้เคยเห็น Firestore ค้นแบบ substring ไม่ได้ → เก็บ `nameLower` (prefix) + `nameKeys` (คำเต็ม) ในโปรไฟล์
 - **ป๊อปอัปที่เปิดจากในอีกป๊อปอัปต้องมี z-index สูงกว่า** (ตัวจัดรูป z-95 เคยไปอยู่ใต้ `#forceRenameModal` z-9500 → กดไม่ได้) ใช้ z-[9900]
 - error ของ Firestore ห้ามกลืนเงียบ — อย่างน้อยแจ้ง toast ครั้งเดียวเมื่อ permission-denied (มักเป็นเพราะยังไม่ Publish rules)
+- หน้าต่างซ้อน: modal ใหม่ที่ z สูงกว่า memberProfileModal จะบังโปรไฟล์ที่เปิดจากมัน — ตรวจ z-index ทุกครั้งที่เพิ่ม modal (v2.113.1)

@@ -3013,7 +3013,7 @@
       <div id="grBody" class="flex-1 overflow-y-auto p-3 space-y-3" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"></div>
     </div>
   </div>
-  <div id="memberProfileModal" class="hidden fixed inset-0 z-[9100] bg-slate-950 flex items-stretch justify-center">
+  <div id="memberProfileModal" class="hidden fixed inset-0 z-[9300] bg-slate-950 flex items-stretch justify-center">
     <div class="bg-[#18191a] w-full h-full max-w-3xl flex flex-col overflow-hidden animate-in" style="padding-bottom:env(safe-area-inset-bottom)">
       <div class="h-40 sm:h-56 bg-gradient-to-r from-sky-600/45 via-indigo-600/40 to-violet-600/45 relative shrink-0">
         <img id="mpCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
@@ -3366,7 +3366,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.112.0';
+    const APP_VERSION = '2.113.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3383,6 +3383,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.113.1', date: '2026-12-20', items: ['แก้บั๊ก: เปิดโปรไฟล์คนอื่นจากกลุ่ม/เพจ/กล่องข้อเสนอแล้วกดปิด (✕) หรือย้อนกลับไม่ได้ (หน้าต่างโปรไฟล์ถูกบังอยู่ข้างหลัง) — ยกระดับให้อยู่บนสุด + รองรับปุ่มย้อนกลับ/ปัดย้อนกลับของเครื่อง'] },
+      { v: '2.113.0', date: '2026-12-20', items: ['แอดมิน/เจ้าของ: เมื่อมีคนกดรายงาน/เสนอฟีเจอร์/แจ้งบั๊กใหม่ จะเด้งที่กระดิ่ง 🔔 (แตะเพื่อเปิดกล่อง 📬)'] },
       { v: '2.112.0', date: '2026-12-20', items: ['กฎหมาย/PDPA: ข้อกำหนดการใช้งาน+นโยบายความเป็นส่วนตัวอัปเดตให้ครอบคลุมระบบ Cloud (โซเชียล กลุ่ม เพจ แชท ข้อมูลที่เก็บตอนสมัคร สิทธิ์ของเจ้าของข้อมูล แนวทางชุมชน การแจ้งลบเนื้อหา/ละเมิด) และบันทึกเวอร์ชันที่ผู้ใช้ยอมรับ', 'ปุ่ม 🔒 ข้อมูลของฉัน: ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON • ลบบัญชี Cloud ถาวร (ลบโปรไฟล์ โพสต์ Story เพื่อน ข้อมูลส่วนตัว ยูสเซอร์เนม และบัญชีเข้าสู่ระบบ)', 'ปุ่ม 🚩 รายงาน: รายงานโพสต์/ผู้ใช้ที่ละเมิด แอดมินเห็นในกล่อง 📬 พร้อมเหตุผล', 'ต้องอัปเดต Firestore Rules', 'หมายเหตุ: ข้อความทางกฎหมายเป็นแนวทางเบื้องต้น ควรให้ทนายตรวจก่อนเปิดใช้งานจริง'] },
       { v: '2.111.0', date: '2026-12-20', items: ['รูปใหญ่/ไฟล์จากกล้องความละเอียดสูง: บีบอัดทันทีแบบปรับอัตโนมัติ (ลดขนาดและคุณภาพเป็นขั้นจนพอดี ~430KB) เพื่อให้โพสต์/Story/กลุ่ม/เพจขึ้น Cloud ได้ทุกรูป ไม่ต้องรอส่งนาน และไม่มีรูปที่ "ไม่ซิงก์" เพราะใหญ่เกิน', 'แสดงสถานะ "กำลังบีบอัด..." ทันทีที่เลือกรูป • วิดีโอใหญ่: แจ้งขนาดและโพสต์ได้ทันทีโดยไม่ต้องรอ (การบีบอัดวิดีโอฝั่งเซิร์ฟเวอร์จะทำเมื่อเปิด Firebase Storage)'] },
       { v: '2.110.0', date: '2026-12-20', items: ['แผงแอดมิน: ปุ่ม ⚖️ ลงโทษ — ระงับ 1/3/7/14/30 วัน หรือไม่กำหนด, แบนถาวร, ปลดโทษ พร้อมเหตุผล (ผู้ถูกลงโทษเห็นเหตุผลและวันครบกำหนด) และบันทึกใน Log', 'การระงับหมดอายุอัตโนมัติเมื่อครบวัน • บัญชีที่ถูกแบนจะถูกล็อกหน้าจอและโพสต์/ข้อความหายจากเครื่องคนอื่น', 'บังคับที่ Firestore Rules จริง: คนถูกระงับ/แบนเขียนโพสต์ แชท กลุ่ม เพจ Story ข้อเสนอไม่ได้ แม้ปลอมแอป', 'ต้องอัปเดต Firestore Rules'] },
@@ -12015,6 +12017,18 @@ ${viewUrl}`,
       document.getElementById('memberProfileModal')?.classList.add('hidden');
       activeMemberProfileId = null;
     });
+    (function () {
+      const m = document.getElementById('memberProfileModal'); if (!m || !window.MutationObserver) return;
+      let pushed = false;
+      new MutationObserver(() => {
+        const vis = !m.classList.contains('hidden');
+        if (vis && !pushed) { pushed = true; try { history.pushState({ mp: 1 }, ''); } catch (e) {} }
+        else if (!vis && pushed) { pushed = false; try { if (history.state && history.state.mp) history.back(); } catch (e) {} }
+      }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('popstate', () => {
+        if (pushed && !m.classList.contains('hidden')) { pushed = false; document.getElementById('btnCloseMemberProfile')?.click(); }
+      });
+    })();
     document.getElementById('btnMpFollow')?.addEventListener('click', () => {
       if (activeMemberProfileId) toggleFollowUser(activeMemberProfileId);
     });
@@ -16197,6 +16211,34 @@ ${viewUrl}`,
     })();
 
 
+    // ===== v2.113.0 แจ้งเตือนแอดมินเมื่อมีรายงาน/ข้อเสนอใหม่ =====
+    (function () {
+      const C = window.YukoCloud; if (!C) return;
+      const T = { feature: '💡 ข้อเสนอฟีเจอร์', bug: '🐞 แจ้งบั๊ก', other: '💬 ข้อความถึงทีมงาน', report: '🚩 มีรายงานใหม่' };
+      let started = '', unsub = null;
+      function seenKey(uid) { return 'yuko_fb_seen_' + uid; }
+      function start(uid) {
+        started = uid; let seen = []; try { seen = JSON.parse(localStorage.getItem(seenKey(uid)) || '[]'); } catch (e) {}
+        try {
+          unsub = C.db.collection('feedback').where('status', '==', 'new').limit(50).onSnapshot(sn => {
+            const fresh = sn.docs.filter(d => !seen.includes(d.id));
+            if (!fresh.length) return;
+            fresh.forEach(d => seen.push(d.id)); seen = seen.slice(-300);
+            try { localStorage.setItem(seenKey(uid), JSON.stringify(seen)); } catch (e) {}
+            if (fresh.length > 3) { pushSystemNotification({ type: 'system', fromId: '__feedback', fromName: 'ทีมงาน', title: '📬 มีรายงาน/ข้อเสนอใหม่ ' + fresh.length + ' รายการ', body: 'แตะเพื่อเปิดกล่องข้อเสนอ/รายงาน' }); return; }
+            fresh.forEach(d => { const x = d.data(); pushSystemNotification({ type: 'system', fromId: '__feedback', fromName: 'ทีมงาน', title: T[x.type] || '📬 ใหม่', body: String(x.text || '').slice(0, 120) }); });
+          }, () => {});
+        } catch (e) {}
+      }
+      setInterval(() => {
+        const want = (C.ready && C.user && ['owner', 'admin'].includes(C.myRole)) ? C.user.uid : '';
+        if (want === started) return;
+        if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+        started = '';
+        if (want) start(want);
+      }, 4000);
+    })();
+
     // ===== v2.112.0 ข้อมูลของฉัน (ส่งออก/ลบบัญชี) + รายงาน =====
     (function () {
       const C = window.YukoCloud; const $ = (id) => document.getElementById(id);
@@ -16601,7 +16643,8 @@ ${viewUrl}`,
           updateNotifBadge();
           const tp = el.dataset.nfType;
           const fid = el.dataset.nfFrom;
-          if (tp === 'system') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
+          if (fid === '__feedback') { document.getElementById('btnAdminFeedback')?.click(); }
+          else if (tp === 'system') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
           else if (tp === 'friend' && fid) { if (typeof openMemberProfile === 'function') openMemberProfile(fid); }
           else switchTab('home');
         });
