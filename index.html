@@ -244,6 +244,24 @@
     .cp-card:active { transform: scale(.97); }
     .cp-chip { padding: 6px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #e9d5ff; }
     .cp-chip.on { background: linear-gradient(135deg, #d946ef, #f43f5e); color: #fff; border-color: transparent; box-shadow: 0 4px 16px rgba(217, 70, 239, .45); }
+    /* v2.138.0 a2hs */
+    #a2hsGate b { color: #fbbf24; }
+    /* v2.136.0 Orb ผู้ช่วย */
+    .fb-floating-nav { overflow: visible !important; }
+    #yukoOrb { -webkit-tap-highlight-color: transparent; }
+    .orb { position: relative; width: 56px; height: 56px; border-radius: 50%; margin-top: -26px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(139, 92, 246, .6), 0 0 0 4px rgba(18, 12, 32, .95); }
+    .orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #38bdf8, #a855f7, #f43f5e, #fbbf24, #38bdf8); animation: orbSpin 5s linear infinite; }
+    .orb-in { position: relative; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; background: radial-gradient(circle at 32% 28%, #4c3a8a, #150d2b 70%); animation: orbBreath 3s ease-in-out infinite; text-shadow: 0 0 10px #c4b5fd; }
+    .orb-aura { position: absolute; width: 78px; height: 78px; border-radius: 50%; top: -42px; background: radial-gradient(circle, rgba(167, 139, 250, .5), transparent 65%); animation: orbPulse 2.4s ease-in-out infinite; pointer-events: none; }
+    .orb-sm { margin-top: 0; width: 44px; height: 44px; box-shadow: 0 6px 18px rgba(139, 92, 246, .5); } .orb-sm .orb-in { width: 36px; height: 36px; font-size: 18px; }
+    #yukoOrb:active .orb { scale: .86; } #yukoOrb.orb-go .orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #c4b5fd; animation: orbRing .7s ease-out forwards; }
+    @keyframes orbSpin { to { transform: rotate(360deg); } } @keyframes orbBreath { 0%, 100% { scale: 1; } 50% { scale: 1.07; } } @keyframes orbPulse { 0%, 100% { transform: scale(.85); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } } @keyframes orbRing { to { transform: scale(2.4); opacity: 0; } }
+    html.yuko-low-spec .orb::before, html.yuko-low-spec .orb-aura { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .orb::before, .orb-in, .orb-aura { animation: none !important; } }
+    .ai-b { max-width: 86%; padding: 9px 13px; border-radius: 18px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; animation: yRise .35s cubic-bezier(.22, 1, .36, 1) both; }
+    .ai-b.me { margin-left: auto; background: linear-gradient(135deg, #7c3aed, #0ea5e9); color: #fff; border-bottom-right-radius: 6px; }
+    .ai-b.bot { background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .12); color: #f1f5f9; border-bottom-left-radius: 6px; }
+    .ai-chip { padding: 7px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #ddd6fe; }
     /* v2.122.0 เมนูซ้ายลื่น + เด้งตอบสนอง */
     #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
     #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
@@ -564,6 +582,11 @@
               <div id="feedAlbumLayoutRow" class="hidden px-1 pt-1.5 flex items-center gap-2 text-[11px] text-slate-300"><span>🎨 เลย์เอาต์</span><select id="feedAlbumLayout" class="bg-[#18191a] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white outline-none"><option value="grid">กริด</option><option value="mosaic">โมเสก (ใหญ่ + เล็ก)</option><option value="rows">เรียงยาว</option><option value="swipe">ปัดข้าง</option></select></div>
             </div>
             <input id="feedMediaInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+            <input id="feedAudioInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" class="hidden" />
+            <div id="feedAudioPreview" class="hidden rounded-xl bg-[#18191a] border border-fuchsia-400/30 p-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-fuchsia-200 mb-1"><span id="feedAudioName" class="truncate font-bold">🎵</span><button type="button" id="btnClearFeedAudio" class="shrink-0 px-2 py-0.5 rounded-full bg-white/10 text-slate-200">✕ เอาออก</button></div>
+              <audio id="feedAudioPlayer" controls preload="metadata" class="w-full"></audio>
+            </div>
             <!-- Check-in & Tag Friends inline panels (v2.63.0) -->
             <div id="feedMetaChips" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <div id="feedCheckinPanel" class="hidden rounded-xl bg-[#18191a] border border-amber-400/30 p-2.5 space-y-2">
@@ -766,6 +789,7 @@
             <div id="pfAttachChip" class="hidden text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span id="pfAttachTxt" class="flex-1 truncate"></span><button type="button" id="pfAttachClear" class="text-slate-300">ล้าง</button></div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" data-pf-tool="media" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-emerald-300 text-[11px] font-semibold">🖼️ รูป/วิดีโอ</button>
+              <button type="button" data-pf-tool="audio" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-fuchsia-300 text-[11px] font-semibold">🎵 เพลง</button>
               <button type="button" data-pf-tool="live" class="h-9 px-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-semibold">🔴 ไลฟ์สด</button>
               <button type="button" data-pf-tool="checkin" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-amber-200 text-[11px] font-semibold">📍 เช็กอิน</button>
               <button type="button" data-pf-tool="tag" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-violet-200 text-[11px] font-semibold">🏷️ แท็กเพื่อน</button>
@@ -2152,7 +2176,7 @@
     </button>
 
     <!-- Mobile Floating Pill Bottom Navigation (Facebook iOS Dark Style) -->
-    <nav class="lg:hidden fb-floating-nav grid grid-cols-5 gap-0.5 items-center">
+    <nav class="lg:hidden fb-floating-nav grid grid-cols-6 gap-0.5 items-center">
       <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ฟีดข่าว">
         <i data-lucide="home" class="w-5 h-5"></i>
       </button>
@@ -2163,6 +2187,7 @@
       <button data-tab="chat" class="ai-feature nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
       </button>
+      <button type="button" id="yukoOrb" class="relative flex items-center justify-center h-11" title="ผู้ช่วยอัจฉริยะ" aria-label="ผู้ช่วยอัจฉริยะ"><span class="orb-aura"></span><span class="orb"><span class="orb-in">✦</span></span></button>
       <button data-tab="menu" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="เมนู">
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
@@ -2569,6 +2594,25 @@
       <div class="flex gap-1.5 mt-3" id="cpTabs"></div>
     </div>
     <div id="cpBody" class="flex-1 overflow-y-auto px-3 pb-24"></div>
+  </div>
+  <div id="a2hsGate" class="hidden fixed inset-0 z-[9900] flex items-center justify-center p-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]" style="background:radial-gradient(800px 500px at 50% 0%,#312e81,#0b1020 70%)">
+    <div class="w-full max-w-sm text-center text-white">
+      <div class="text-5xl mb-3">📲</div>
+      <div class="text-xl font-extrabold">ติดตั้ง Yuko OS ลงหน้าจอ</div>
+      <p class="text-sm text-slate-300 mt-2 leading-relaxed">เพื่อให้ใช้งานเต็มจอ ลื่นขึ้น และเปิดได้เร็วเหมือนแอปจริง กรุณาเพิ่มไอคอนลงหน้าจอโฮมก่อนใช้งานค่ะ</p>
+      <div id="a2hsSteps" class="mt-4 text-left text-sm bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2"></div>
+      <button type="button" id="a2hsInstall" class="hidden mt-4 w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold">ติดตั้งเลย</button>
+      <button type="button" id="a2hsSkip" class="hidden mt-3 text-xs text-slate-400 underline">ข้ามไปก่อน (จะถามอีกครั้งตอนเปิดครั้งหน้า)</button>
+      <div id="a2hsWait" class="mt-3 text-[11px] text-slate-500"></div>
+    </div>
+  </div>
+  <div id="aiAssistModal" class="hidden fixed inset-0 z-[9150] bg-black/60 flex items-end justify-center">
+    <div class="w-full max-w-lg h-[82dvh] flex flex-col rounded-t-3xl border border-white/15 overflow-hidden" style="background: radial-gradient(700px 320px at 20% -10%, rgba(168, 85, 247, .45), transparent 60%), radial-gradient(600px 300px at 100% 0%, rgba(56, 189, 248, .35), transparent 55%), #0e0a1c; padding-bottom: env(safe-area-inset-bottom, 0px)">
+      <div class="shrink-0 flex items-center gap-3 px-4 pt-4 pb-2"><span class="orb orb-sm"><span class="orb-in">✦</span></span><div class="min-w-0 flex-1"><div class="text-white font-extrabold leading-tight">ผู้ช่วยยูโกะ</div><div id="aiSub" class="text-[11px] text-violet-200/80 truncate">สั่งงานด้วยภาษาไทย • เรียนรู้จากการใช้งานของคุณ</div></div><button type="button" id="aiMenuBtn" class="w-9 h-9 rounded-full bg-white/10 text-white">⚙️</button><button type="button" id="aiClose" class="w-9 h-9 rounded-full bg-white/10 text-white">✕</button></div>
+      <div id="aiLog" class="flex-1 overflow-y-auto px-4 py-2 space-y-2"></div>
+      <div id="aiChips" class="shrink-0 flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-2"></div>
+      <div class="shrink-0 flex items-center gap-2 px-3 pb-3"><button type="button" id="aiMic" class="w-11 h-11 rounded-full bg-white/10 text-white text-lg hidden">🎤</button><input id="aiInput" type="text" enterkeyhint="send" autocomplete="off" placeholder="พิมพ์สั่งงาน เช่น เปิดแชท / โพสต์ว่า สวัสดี" class="flex-1 min-w-0 h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-sm text-white outline-none"><button type="button" id="aiSend" class="h-11 px-4 rounded-2xl bg-gradient-to-r from-violet-500 to-sky-500 text-white font-bold text-sm">ส่ง</button></div>
+    </div>
   </div>
   <div id="cloudAdminModal" class="hidden fixed inset-0 z-[9000] bg-black/70 flex items-end sm:items-center justify-center sm:p-4">
     <div class="w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
@@ -3462,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.135.0';
+    const APP_VERSION = '2.141.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3479,6 +3523,12 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.141.0', date: '2026-12-20', pub: ['แก้ปัญหาเข้าสู่ระบบด้วย Google ไม่ได้บนมือถือ และแสดงสาเหตุให้ชัดเจนเมื่อผิดพลาด'], items: ['startGoogleAccountLogin: เมื่อ popup ถูกบล็อก/ไม่รองรับ (iOS โหมดแอป) → signInWithRedirect แล้วรับผลด้วย getRedirectResult หลังกลับมา', 'error อื่น (unauthorized-domain, network, internal) แสดงรหัสจริง + วิธีแก้ แทนที่จะตกไปหน้า Google Error 400 ของ OAuth เดิม', 'ปุ่มเชื่อม Google ใน Cloud ก็แสดงรหัส error'] },
+      { v: '2.140.0', date: '2026-12-20', pub: ['โพสต์เพลงหรือไฟล์เสียง (MP3, WAV, FLAC, M4A, OGG) ลงฟีดและหน้าโปรไฟล์ได้ กดฟังและลากเลือกช่วงที่ต้องการได้ และแนบรูป/วิดีโอไปพร้อมกันได้'], items: ['ปุ่ม 🎵 เพลง ในช่องโพสต์ (#btnPickFeedAudio, #feedAudioInput) + พรีวิวเครื่องเล่น', 'โพสต์เก็บ audio {name,size,idbKey,url}: ไฟล์ใน IndexedDB (key aud_<postId>) + อัปโหลด Cloudinary โฟลเดอร์ yuko/audio/<uid> เมื่อเชื่อม Cloud (สูงสุด 50MB)', 'เครื่องเล่น .y-audio ใช้ <audio controls> มี seek bar เลือกตำแหน่งฟังได้', 'โพสต์ได้แม้ไม่มีข้อความ ถ้ามีเพลงแนบ'] },
+      { v: '2.139.0', date: '2026-12-20', pub: ['เปลี่ยนรูปโปรไฟล์หรือรูปปก แล้วจะขึ้นเป็นโพสต์ในฟีดและหน้าโปรไฟล์ของคุณ ลบได้ตามปกติ'], items: ['postProfileChange(kind): สร้างโพสต์ tag "รูปโปรไฟล์ใหม่"/"รูปปกใหม่" (privacy public) หลังเปลี่ยนรูปสำเร็จ', 'ใช้ระบบโพสต์เดิมทั้งหมด จึงลบ/ไลก์/คอมเมนต์ได้เหมือนโพสต์ทั่วไป'] },
+      { v: '2.138.0', date: '2026-12-20', pub: ['บนมือถือ แอปจะชวนให้เพิ่มไอคอนลงหน้าจอโฮม เพื่อใช้งานเต็มจอลื่นเหมือนแอปจริง'], items: ['หน้าจอบังคับติดตั้ง (#a2hsGate): ตรวจมือถือที่ยังไม่ใช่โหมด standalone → iOS แสดงขั้นตอน แชร์ > เพิ่มลงหน้าจอโฮม, Android ใช้ beforeinstallprompt', 'กดข้ามได้หลังรอ 6 วินาที (ไม่ล็อกถาวร) และจะถามอีกครั้งเมื่อเปิดแอปใหม่ จนกว่าจะติดตั้ง', 'ไม่แสดงบนคอมพิวเตอร์ / เมื่อเปิดจากไอคอนแล้ว'] },
+      { v: '2.137.0', date: '2026-12-20', pub: ['ปุ่มแชร์ชวนเพื่อนเหลือลิงก์ธรรมดาลิงก์เดียว กดแล้วแชร์/คัดลอกได้ทันที', 'ปรับปรุงความปลอดภัยของบัญชีสมาชิกใหม่'], items: ['แก้บั๊กความปลอดภัย: สมัครใหม่ต้องเป็น member/guest เท่านั้น (ล็อกค่า role ฝั่ง client, ไม่เชื่อ URL/ฟอร์ม/คำเชิญที่ระบุ admin)', 'ถอดรหัสเริ่มต้น bank/1234 (บัญชีเริ่มต้นไม่มีรหัสที่เดาได้อีก)', 'ถอนสิทธิ์แอดมินของบัญชีที่ไม่ใช่เจ้าของและไม่เคยถูกแต่งตั้งโดยแอดมิน (adminGrantedBy) ทุกครั้งที่เปิดแอป', 'ปุ่มชวนเพื่อน (ฟีด/โปรไฟล์/เมนู) แชร์ลิงก์แอปตรงๆ ผ่านเมนูแชร์ของเครื่อง หรือคัดลอกลิงก์'] },
+      { v: '2.136.0', date: '2026-12-20', pub: ['ผู้ช่วยอัจฉริยะ: ปุ่มวงกลมกลางแถบล่าง สั่งงานด้วยภาษาไทย (เปิดหน้า โพสต์ ส่งข้อความ ตั้งโน้ต สรุปวันนี้) และเรียนรู้สิ่งที่คุณใช้บ่อย'], items: ['Orb #yukoOrb กลางแถบล่าง (nav เป็น 6 คอลัมน์) + #aiAssistModal • ตัวแปลคำสั่งไทยแบบ local (rule-based) → เรียกฟังก์ชันของแอปโดยตรง • การกระทำที่ส่งออกภายนอก (โพสต์/ส่งข้อความ/โน้ต) ต้องกดยืนยันก่อน • เรียนรู้: นับการใช้ฟีเจอร์/ชั่วโมงที่ใช้/เพื่อนที่คุยบ่อย + จำวลีใหม่ (alias) จากการที่ผู้ใช้กดไปหน้านั้นเอง — เก็บ localStorage yuko_ai_learn_v1_<uid> เท่านั้น ล้างได้ • ไม่ใช้ LLM ภายนอก'] },
       { v: '2.135.0', date: '2026-12-20', pub: ['โพสต์จากเพจที่ติดตามขึ้นหน้าฟีด', 'กดถูกใจและคอมเมนต์ข้ามเครื่องได้', 'เตือนให้ยืนยันอีเมล'], items: ['ฟีด: การ์ด 📄 จากเพจที่ติดตาม (#feedPagePosts, โพลทุก 4 นาที) • แถว 🌐 ถูกใจ/คอมเมนต์ข้ามเครื่อง บนโพสต์ที่อยู่บน Cloud (yukoEngage kind f → posts/{id}/likes|comments) • แบนเนอร์ยืนยันอีเมล (ส่งซ้ำ/ตรวจสถานะ) + Rules emailOk() บังคับหลังวันที่ 3 ม.ค. 2027'] },
       { v: '2.134.0', date: '2026-12-20', pub: ['คอมมูนิตี้คอสเพลย์ใหม่: แกลเลอรีภาพสวยๆ และตลาดลงขายชุด วิก พร็อพ อุปกรณ์ พร้อมทักผู้ขายและรายงานได้'], items: ['Cosplay Hub (#cosplayModal): แท็บแกลเลอรี (โพสต์แท็ก 🎭 คอสเพลย์/#cosplay จัด masonry, เรียงใหม่/ยอดนิยม) • ตลาด market/{uid_ts} (หมวด ชุด/วิก/พร็อพ/อุปกรณ์/อื่นๆ, ราคา, สภาพ, รูป ≤3 ขึ้น Cloudinary yuko/market/<uid>) • ปิดการขาย/ลบประกาศ (Worker op=market ลบรูป) • รายงานประกาศ • แท็กโพสต์ 🎭 คอสเพลย์ • Rules: market'] },
       { v: '2.131.0', date: '2026-12-20', pub: ['โพสต์รูป/วิดีโอแนวตั้งแสดงเป็นสองการ์ดคู่กัน (รูปซ้าย รายละเอียดขวา) ไม่มีช่องดำว่าง'], items: ['ตรวจทิศทางสื่อ (load/loadedmetadata + MutationObserver) → article.y-split (จอ ≥640px: grid 2 คอลัมน์), มือถือ: ถอดพื้นดำ/จำกัดสูง 75vh • cache ทิศทางตาม src'] },
@@ -6679,7 +6729,7 @@ ${memLines}
           createdAt: 1700000000000,
           perms: defaultPermsForRole('admin')
         }];
-        hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
+        hashPassword('x' + Math.random().toString(36) + Date.now()).then(h => { state.users[0].pwHash = h; saveState(); }); // v2.137: ไม่มีรหัสเริ่มต้นที่เดาได้
       }
       const _bankU = state.users.find(u => u.id === 'u_bank' || String(u.username || '').toLowerCase() === 'bank');
       if (_bankU) {
@@ -6716,6 +6766,16 @@ ${memLines}
       mergeMemberRegistryIntoState();
       deduplicateUsers();
       applyPermanentNameCacheToUsers();
+      // v2.137: ถอนแอดมินปลอม (ไม่ใช่เจ้าของ และไม่เคยถูกแอดมินแต่งตั้ง) — ฝั่ง Cloud ยังคุมด้วย Rules อยู่แล้ว
+      try {
+        (state.users || []).forEach(u => {
+          const owner = u.isSuperAdmin && (u.id === 'u_nakanochan' || u.id === 'u_bank') || u.id === 'u_nakanochan' || u.id === 'u_bank' || String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          if (owner) return;
+          if ((u.role === 'admin' || u.isSuperAdmin || (u.perms && u.perms.isAdmin)) && !u.adminGrantedBy) {
+            u.role = (u.role === 'guest') ? 'guest' : 'member'; u.isSuperAdmin = false; u.perms = defaultPermsForRole(u.role);
+          }
+        });
+      } catch (e) {}
       // v2.63.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
@@ -6864,7 +6924,7 @@ ${memLines}
           if (!u) return;
           if (!u.perms) u.perms = defaultPermsForRole(u.role);
           u.perms[pkey] = !u.perms[pkey];
-          if (pkey === 'isAdmin' && u.perms[pkey]) u.role = 'admin';
+          if (pkey === 'isAdmin' && u.perms[pkey]) { u.role = 'admin'; u.adminGrantedBy = (getCurrentUser() || {}).id || 'admin'; }
           addAudit(`อัปเดตสิทธิ์ "${pkey}" ของ @${u.username} เป็น ${u.perms[pkey] ? 'อนุญาต' : 'ปิด'}`);
           saveState();
           renderUsersTab();
@@ -7382,6 +7442,7 @@ ${jsonBody}
         return;
       }
       const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
+      const safeRole = ['member', 'guest'].includes(matchedInv && matchedInv.role) ? matchedInv.role : (role === 'guest' ? 'guest' : 'member'); // v2.137: สมัครเองเป็น admin ไม่ได้
       let otpVerified = false;
       try {
         const otpRaw = sessionStorage.getItem('yuko_reg_otp_v1');
@@ -7413,10 +7474,10 @@ ${jsonBody}
         displayName,
         email,
         emailVerified,
-        role: matchedInv ? matchedInv.role : role,
+        role: safeRole,
         pwHash: await hashPassword(password),
         createdAt: Date.now(),
-        perms: defaultPermsForRole(matchedInv ? matchedInv.role : role)
+        perms: defaultPermsForRole(safeRole)
       };
       state.users.push(newUser);
       state.loggedOut = false;
@@ -7520,6 +7581,24 @@ ${jsonBody}
       showToast('ช่วยจำลงสมองเรียบร้อยค่ะ!', 'success');
     });
 
+    // v2.139: เปลี่ยนรูปโปรไฟล์/รูปปก → โพสต์ลงฟีด (ลบได้ปกติ)
+    function postProfileChange(kind, src) {
+      try {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (!cu || !src) return;
+        state.feedPosts.unshift({
+          id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username,
+          authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '',
+          tag: kind === 'cover' ? 'รูปปกใหม่' : 'รูปโปรไฟล์ใหม่', privacy: 'public',
+          text: kind === 'cover' ? (cu.displayName || cu.username) + ' เปลี่ยนรูปปกใหม่' : (cu.displayName || cu.username) + ' เปลี่ยนรูปโปรไฟล์ใหม่',
+          location: '', taggedUsers: [], media: { type: 'image', src }, profileChange: kind, ts: Date.now(), reactions: {}, comments: []
+        });
+        saveState();
+        if (typeof renderFeedPosts === 'function') renderFeedPosts();
+        if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      } catch (e) {}
+    }
+
     // Avatar Upload handlers (user & assistant)
     async function handleUserAvatarUpload(e) {
       const file = e.target.files?.[0];
@@ -7544,6 +7623,7 @@ ${jsonBody}
         renderChat();
         if (typeof renderFeedPosts === 'function') renderFeedPosts();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        postProfileChange('avatar', c.dataUrl);
         showToast(`เปลี่ยนรูปโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
       } catch (err) {
         showToast(err && err.message ? err.message : 'อัปโหลดรูปโปรไฟล์ไม่สำเร็จค่ะ', 'warn');
@@ -7582,6 +7662,7 @@ ${jsonBody}
         if (cvImg) { cvImg.src = c.dataUrl; cvImg.classList.remove('hidden'); }
         saveState();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        postProfileChange('cover', c.dataUrl);
         showToast('เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!', 'success');
 
         // Background non-blocking Drive backup (only when active token exists)
@@ -8065,15 +8146,27 @@ ${verifyUrl}`;
       return { user: u, mode, message: msg };
     }
 
-    async function startGoogleAccountLogin(linkCurrentOpt) {
+    async function startGoogleAccountLogin(linkCurrentOpt, preFbUser) {
       const __linkCurrent = linkCurrentOpt === true;
       // v2.85.0: ใช้ Google ผ่าน Firebase ก่อน → ได้บัญชีเดียวกันทุกเครื่อง
       if (window.YukoCloud && window.YukoCloud.getConfig()) {
         let __fbUser = null;
-        try { __fbUser = await window.YukoCloud.signInWithGooglePopup(); }
+        try { __fbUser = preFbUser || await window.YukoCloud.signInWithGooglePopup(); }
         catch (err) {
-          if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
-          __fbUser = null; // popup ถูกบล็อก/เน็ตมีปัญหา → ใช้วิธีเดิมด้านล่าง
+          const __code = (err && err.code) || '';
+          if (__code === 'auth/popup-closed-by-user' || __code === 'auth/cancelled-popup-request') { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
+          if (__code === 'auth/popup-blocked' || __code === 'auth/operation-not-supported-in-this-environment' || __code === 'auth/web-storage-unsupported') {
+            try { localStorage.setItem('yuko_g_redirect', '1'); showToast('กำลังพาไปล็อกอินด้วย Google...', 'info'); await window.YukoCloud.signInWithGoogleRedirect(); return; } catch (e2) { err = e2; }
+          }
+          const __c2 = (err && err.code) || __code || 'unknown';
+          const __hint = __c2 === 'auth/unauthorized-domain' ? 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase (Authentication > Settings > Authorized domains > เพิ่ม bakatoonclub.github.io)'
+            : __c2 === 'auth/network-request-failed' ? 'เน็ตมีปัญหา ลองใหม่อีกครั้ง'
+            : __c2 === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Google ใน Firebase (Authentication > Sign-in method)'
+            : __c2 === 'auth/internal-error' || __c2 === 'auth/invalid-api-key' ? 'Firebase ตอบผิดพลาด ลองใหม่หรือเปิดใน Safari/Chrome ปกติ'
+            : 'ลองใหม่หรือเปิดลิงก์ใน Safari/Chrome ปกติ';
+          showToast(`ล็อกอิน Google ไม่สำเร็จ [${__c2}] — ${__hint}`, 'error');
+          try { showAuthFeedback(`Google: ${__c2} — ${__hint}`, 'error'); } catch (e3) {}
+          return;
         }
         if (__fbUser && __fbUser.email) {
           state.loggedOut = false;
@@ -9833,7 +9926,7 @@ ${msg}`;
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
-            ${mediaHtml}
+            ${mediaHtml}${audioHtmlOf(p)}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
             ${(window.yukoEngage && window.YukoCloud && window.YukoCloud.ready && window.YukoCloud.user && (p.cloud || (p.authorId === (cu && cu.id) && p._cs))) ? window.yukoEngage.bar('f', '', { id: p.cloud ? p.id : (window.YukoCloud.user.uid + '_' + p.id), authorUid: p.cloud ? ((((state.users || []).find(u => u.id === p.authorId)) || {}).cloudUid || '') : window.YukoCloud.user.uid }) : ''}
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
@@ -10049,6 +10142,56 @@ ${msg}`;
       });
     }
 
+    // v2.140: แนบเพลง/ไฟล์เสียง
+    let pendingFeedAudio = null;
+    function clearFeedAudio() {
+      pendingFeedAudio = null;
+      const pv = document.getElementById('feedAudioPreview'); if (pv) pv.classList.add('hidden');
+      const pl = document.getElementById('feedAudioPlayer'); if (pl) { try { pl.pause(); } catch (e) {} pl.removeAttribute('src'); try { pl.load(); } catch (e) {} }
+      const inp = document.getElementById('feedAudioInput'); if (inp) inp.value = '';
+    }
+    document.getElementById('feedAudioInput')?.addEventListener('change', (e) => {
+      const f = (e.target.files || [])[0]; if (!f) return;
+      const okExt = /\.(mp3|wav|flac|m4a|aac|ogg|opus|wave)$/i.test(f.name || '');
+      if (!(f.type && f.type.startsWith('audio/')) && !okExt) { showToast('เลือกไฟล์เสียง เช่น MP3, WAV, FLAC, M4A ค่ะ', 'warn'); e.target.value = ''; return; }
+      if (f.size > 50 * 1048576) { showToast('ไฟล์เสียงใหญ่เกิน 50 MB ค่ะ', 'warn'); e.target.value = ''; return; }
+      const url = URL.createObjectURL(f);
+      pendingFeedAudio = { blob: f, name: f.name || 'เพลง', size: f.size, mime: f.type || 'audio/mpeg' };
+      document.getElementById('feedAudioName').textContent = '🎵 ' + pendingFeedAudio.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
+      document.getElementById('feedAudioPlayer').src = url;
+      document.getElementById('feedAudioPreview').classList.remove('hidden');
+    });
+    document.getElementById('btnClearFeedAudio')?.addEventListener('click', clearFeedAudio);
+    document.getElementById('btnPickFeedAudio')?.addEventListener('click', () => document.getElementById('feedAudioInput')?.click());
+    function audioHtmlOf(p) {
+      if (!p || !p.audio) return '';
+      const a = p.audio; const src = a.src || a.url || '';
+      const nm = String(a.name || 'เพลง').replace(/[<>&"]/g, '');
+      return `<div class="y-audio mt-2 rounded-2xl p-3 border border-fuchsia-400/30" style="background:linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,165,233,.12))"><div class="flex items-center gap-2 text-[12px] font-bold text-fuchsia-100 mb-1.5"><span class="text-lg">🎵</span><span class="truncate">${nm}</span></div>${src ? `<audio src="${src}" controls preload="none" class="w-full"></audio>` : `<div class="text-[11px] text-slate-400">ไฟล์เสียงนี้อยู่บนเครื่องอื่น/ยังไม่พร้อมเล่น</div>`}</div>`;
+    }
+    async function rehydrateAudio() {
+      let n = 0;
+      for (const p of (state.feedPosts || [])) {
+        if (!p || !p.audio || !p.audio.idbKey) continue;
+        if (p.audio.src && /^blob:/.test(p.audio.src) && p.audio.__ok) continue;
+        const b = await vidGet(p.audio.idbKey);
+        if (b) { p.audio.src = URL.createObjectURL(b); p.audio.__ok = true; n++; }
+        else if (p.audio.url) p.audio.src = p.audio.url;
+      }
+      if (n) { try { renderFeedPosts(); renderMyTimelinePosts && renderMyTimelinePosts(); } catch (e) {} }
+    }
+    setTimeout(() => rehydrateAudio(), 1700); setTimeout(() => rehydrateAudio(), 5200);
+    async function cldPublishAudio(postId, blob) {
+      try {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user)) return;
+        cldPill('⬆️ กำลังอัปโหลดเพลง 0%');
+        const pid = await cldUploadRaw(blob, 'video', 'yuko/audio/' + C.user.uid, 'audio,u_' + C.user.uid, (pc) => cldPill('⬆️ กำลังอัปโหลดเพลง ' + pc + '%'));
+        cldPill('');
+        const p = (state.feedPosts || []).find(x => x.id === postId);
+        if (p && p.audio) { p.audio.url = `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/f_mp3/${pid}.mp3`; p.audio.pid = pid; saveState(); showToast('เพลงขึ้น Cloud แล้ว ✅', 'success'); }
+      } catch (e) { cldPill(''); }
+    }
+
     document.getElementById('btnPickFeedMedia')?.addEventListener('click', () => {
       document.getElementById('feedMediaInput')?.click();
     });
@@ -10113,7 +10256,7 @@ ${msg}`;
     document.getElementById('btnPublishFeedPost')?.addEventListener('click', async () => {
       const inp = document.getElementById('feedComposerInput');
       const txt = (inp?.value || '').trim();
-      if (!txt && !pendingFeedMedia) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอก่อนโพสต์นะคะ', 'info'); return; }
+      if (!txt && !pendingFeedMedia && !pendingFeedAudio) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอ/เพลงก่อนโพสต์นะคะ', 'info'); return; }
       const tag = document.getElementById('feedComposerTag')?.value || 'ทั่วไป';
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       ensureFeedPosts();
@@ -10156,6 +10299,11 @@ ${msg}`;
         comments: []
       });
       try { notifyMentions(txt, postId); } catch (e) {}
+      if (pendingFeedAudio && state.feedPosts[0] && state.feedPosts[0].id === postId) {
+        const ab = pendingFeedAudio.blob; const key = 'aud_' + postId;
+        state.feedPosts[0].audio = { name: pendingFeedAudio.name, size: pendingFeedAudio.size, mime: pendingFeedAudio.mime, idbKey: key, src: URL.createObjectURL(ab), __ok: true };
+        vidSave(key, ab); cldPublishAudio(postId, ab); clearFeedAudio();
+      }
       if (mediaSnap && mediaSnap.type === 'video' && mediaSnap.blob && state.feedPosts[0] && state.feedPosts[0].media) { state.feedPosts[0].media.idbKey = postId; vidSave(postId, mediaSnap.blob); cldPublishVideo(postId, mediaSnap.blob); }
       if (inp) inp.value = '';
       pendingFeedMedia = null;
@@ -10520,8 +10668,15 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       window.open(shareUrl, '_blank', 'noopener,noreferrer');
     });
 
-    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => openShareAppModal('register'));
-    document.getElementById('btnShareAppFeed')?.addEventListener('click', () => openShareAppModal('register'));
+    // v2.137: แชร์ลิงก์ธรรมดาลิงก์เดียว (สมัคร/ล็อกอินที่หน้าแรกของแอป)
+    window.quickShareApp = async function () {
+      const url = BASE_PUBLIC_APP_URL;
+      try { if (navigator.share) { await navigator.share({ title: 'Yuko OS', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); showToast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลยค่ะ', 'success'); }
+      catch (e) { window.prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน', url); }
+    };
+    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => window.quickShareApp());
+    document.getElementById('btnShareAppFeed')?.addEventListener('click', () => window.quickShareApp());
     document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
@@ -10622,6 +10777,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       $('pfPostTools')?.addEventListener('click', (e) => {
         const b = e.target.closest('[data-pf-tool]'); if (!b) return; const k = b.dataset.pfTool;
         if (k === 'media') $('feedMediaInput')?.click();
+        else if (k === 'audio') $('feedAudioInput')?.click();
         else if (k === 'live') { try { $('btnOpenLiveStream')?.click(); } catch (er) {} }
         else if (k === 'checkin') { $('btnFeedCheckin')?.click(); }
         else if (k === 'tag') { $('btnFeedTagFriend')?.click(); }
@@ -11137,6 +11293,7 @@ ${viewUrl}`,
       const anyCmt = Array.from(document.querySelectorAll('[id^="cmt_in_"]')).some(el => (el.value || '').trim().length > 0);
       if (anyCmt) return true;
       if (typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia) return true;
+      if (typeof pendingFeedAudio !== 'undefined' && pendingFeedAudio) return true;
       if (typeof pendingCmtImages !== 'undefined' && Object.keys(pendingCmtImages).length > 0) return true;
       return false;
     }
@@ -14407,6 +14564,111 @@ ${viewUrl}`,
       window.addEventListener('yukocloud:auth', () => setTimeout(banner, 3000)); setTimeout(banner, 8000);
     })();
 
+    // ===== v2.136.0 ผู้ช่วยอัจฉริยะ (Orb) =====
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const meU = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      const KEY = () => 'yuko_ai_learn_v1_' + (state.currentUserId || 'guest');
+      const L = { d: null };
+      function load() { if (L.d && L.k === KEY()) return L.d; L.k = KEY(); try { L.d = JSON.parse(localStorage.getItem(L.k) || '{}'); } catch (e) { L.d = {}; } L.d.f = L.d.f || {}; L.d.h = L.d.h || {}; L.d.peers = L.d.peers || {}; L.d.alias = L.d.alias || {}; L.d.cmds = L.d.cmds || 0; return L.d; }
+      function save() { try { localStorage.setItem(L.k, JSON.stringify(L.d)); } catch (e) {} }
+      let assistRun = false, unknown = null;
+      function logUse(key) {
+        const d = load(); const f = d.f[key] = d.f[key] || { n: 0, t: 0 }; f.n++; f.t = Date.now();
+        const h = new Date().getHours(); d.h[h] = d.h[h] || {}; d.h[h][key] = (d.h[h][key] || 0) + 1; save();
+        if (!assistRun && unknown && Date.now() - unknown.t < 40000 && FEAT[key] && !['home'].includes(key)) { d.alias[unknown.q] = key; unknown = null; save(); showToast('🧠 ผู้ช่วยจำแล้ว: ต่อไปพิมพ์ "' + Object.keys(d.alias).slice(-1)[0] + '" จะพาไป ' + FEAT[key].l + ' เอง', 'success'); }
+      }
+      const clk = (id) => () => { const b = $(id); if (b) b.click(); };
+      const FEAT = {
+        home: { l: '🏠 ฟีด', kw: ['ฟีด', 'หน้าแรก', 'ข่าว', 'home'], run: () => switchTab('home') },
+        chats: { l: '💬 แชตเพื่อน', kw: ['แชท', 'แชต', 'ข้อความ', 'inbox'], run: () => switchTab('friends-chat') },
+        profile: { l: '👤 โปรไฟล์ฉัน', kw: ['โปรไฟล์ฉัน', 'โปรไฟล์ของฉัน', 'โปรไฟล์', 'ไทม์ไลน์', 'หน้าฉัน'], run: () => switchTab('profile') },
+        notifications: { l: '🔔 แจ้งเตือน', kw: ['แจ้งเตือน', 'กระดิ่ง', 'noti'], run: () => switchTab('notifications') },
+        menu: { l: '☰ เมนู', kw: ['เมนู'], run: () => switchTab('menu') },
+        settings: { l: '⚙️ ตั้งค่า', kw: ['ตั้งค่า', 'setting'], run: () => switchTab('settings') },
+        groups: { l: '👥 กลุ่ม', kw: ['กลุ่ม'], run: clk('btnOpenGroups') },
+        pages: { l: '📄 เพจ', kw: ['เพจ', 'page'], run: clk('btnOpenPages') },
+        cosplay: { l: '🎭 คอสเพลย์/ตลาด', kw: ['คอสเพลย์', 'cosplay', 'ตลาด', 'ซื้อขาย', 'ขายของ', 'วิก', 'พร็อพ'], run: clk('btnOpenCosplay') },
+        friends: { l: '🤝 เพื่อน/สมาชิก', kw: ['เพื่อน', 'สมาชิก'], run: () => openAllMembersModal('all') },
+        qr: { l: '🔳 QR เพิ่มเพื่อน', kw: ['qr', 'คิวอาร์'], run: () => openQrFriendModal('myqr') },
+        story: { l: '📸 ลง Story', kw: ['สตอรี่', 'สตอรี', 'story'], run: () => openStoryEditor() },
+        note: { l: '💭 โน้ต', kw: ['โน้ต', 'note'], run: clk('btnOpenCreateNote') },
+        update: { l: '⬆️ เช็กอัปเดต', kw: ['อัปเดต', 'เวอร์ชัน', 'update'], run: () => checkForNewVersion(true) },
+        theme: { l: '🌗 สลับโหมดมืด/สว่าง', kw: ['โหมดมืด', 'โหมดสว่าง', 'ธีม', 'dark'], run: () => { const b = document.querySelector('[data-ld-action="darkmode"]'); if (b) b.click(); } },
+        admin: { l: '👑 จัดการผู้ใช้', kw: ['แอดมิน', 'จัดการผู้ใช้', 'admin'], run: () => { const c = window.YukoCloud; if (c && c.openAdminPanel) c.openAdminPanel(); } }
+      };
+      // log การใช้งานจริงของผู้ใช้
+      const TABKEY = { home: 'home', 'friends-chat': 'chats', profile: 'profile', notifications: 'notifications', menu: 'menu', settings: 'settings' };
+      const _st = switchTab; switchTab = function (n) { try { if (TABKEY[n]) logUse(TABKEY[n]); } catch (e) {} return _st.apply(this, arguments); };
+      const _opc = openPrivateChat; openPrivateChat = function (id) { try { const d = load(); d.peers[id] = (d.peers[id] || 0) + 1; save(); logUse('chats'); } catch (e) {} return _opc.apply(this, arguments); };
+      document.addEventListener('click', (e) => { const t = e.target; if (!t.closest) return; const m = [['#btnOpenGroups', 'groups'], ['#btnOpenPages', 'pages'], ['#btnOpenCosplay,#ldCosplayBtn', 'cosplay'], ['#snAddStoryCard', 'story'], ['#btnOpenCreateNote,#btnPfNoteBubble', 'note']]; for (const [sel, k] of m) if (t.closest(sel)) { logUse(k); break; } }, true);
+
+      // ---------- UI ----------
+      function bot(html, extra) { const d = document.createElement('div'); d.className = 'ai-b bot'; d.innerHTML = html; if (extra) { const w = document.createElement('div'); w.className = 'flex gap-1.5 mt-2 flex-wrap'; extra.forEach(([lbl, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = lbl; b.onclick = () => { w.remove(); fn(); }; w.appendChild(b); }); d.appendChild(w); } $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; return d; }
+      function me(t) { const d = document.createElement('div'); d.className = 'ai-b me'; d.textContent = t; $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; }
+      function topFeats(n) {
+        const d = load(); const h = new Date().getHours();
+        return Object.entries(d.f).filter(([k]) => FEAT[k]).map(([k, v]) => { const age = (Date.now() - v.t) / 86400000; const hb = ((d.h[h] || {})[k] || 0) * 2; return [k, v.n * Math.exp(-age / 14) + hb]; }).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+      }
+      function peerNames(n) { const d = load(); return Object.entries(d.peers).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => (state.users || []).find(u => u.id === id)).filter(Boolean); }
+      function chips() {
+        const out = []; topFeats(3).forEach(k => out.push([FEAT[k].l, () => runFeat(k, true)]));
+        peerNames(2).forEach(u => out.push(['💬 ' + (u.displayName || u.username), () => { close(); openPrivateChat(u.id); }]));
+        ['home', 'chats', 'cosplay', 'notifications'].forEach(k => { if (out.length < 6 && !topFeats(3).includes(k)) out.push([FEAT[k].l, () => runFeat(k, true)]); });
+        out.push(['📊 สรุปวันนี้', () => handle('สรุป')]); out.push(['❓ ทำอะไรได้บ้าง', () => handle('ช่วย')]);
+        $('aiChips').innerHTML = ''; out.forEach(([l, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = l; b.onclick = () => { me(l.replace(/^\S+\s/, '')); fn(); }; $('aiChips').appendChild(b); });
+      }
+      function greet() {
+        const cu = meU(); const h = new Date().getHours(); const g = h < 5 ? 'ดึกแล้วนะคะ' : h < 12 ? 'อรุณสวัสดิ์ค่ะ' : h < 17 ? 'สวัสดีตอนบ่ายค่ะ' : h < 21 ? 'สวัสดีตอนเย็นค่ะ' : 'ราตรีสวัสดิ์ค่ะ';
+        const nm = cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน'; const hints = [];
+        try { const n = document.getElementById('navNotifBadge'); if (n && !n.classList.contains('hidden') && n.textContent) hints.push('🔔 มีแจ้งเตือนใหม่ ' + n.textContent + ' รายการ'); } catch (e) {}
+        try { const d = (document.getElementById('dmUnreadBadge') || {}).textContent; if (d && d !== '0' && !document.getElementById('dmUnreadBadge').classList.contains('hidden')) hints.push('💬 มีข้อความแชตที่ยังไม่ได้อ่าน ' + d); } catch (e) {}
+        try { const mine = (state.feedPosts || []).filter(p => cu && p.authorId === cu.id).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0]; if (!mine || Date.now() - mine.ts > 3 * 86400000) hints.push('✍️ ผ่านมาหลายวันแล้วที่ยังไม่ได้โพสต์ ลองพิมพ์ "โพสต์ว่า ..." ดูไหมคะ'); } catch (e) {}
+        const lr = load(); const learned = Object.keys(lr.f).length;
+        bot(`${g} คุณ${escapeHtml(nm)} 💜\nสั่งงานได้เลยค่ะ เช่น <b>เปิดแชท</b>, <b>โพสต์ว่า สวัสดี</b>, <b>ส่งข้อความหา ชื่อเพื่อน ว่า ...</b>, <b>สรุปวันนี้</b>${hints.length ? '\n\n' + hints.join('\n') : ''}${learned ? '\n\n🧠 ฉันกำลังเรียนรู้สิ่งที่คุณใช้บ่อย — ปุ่มด้านล่างปรับตามเวลาและพฤติกรรมของคุณค่ะ' : ''}`);
+      }
+      function open() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} const o = $('yukoOrb'); if (o) { o.classList.add('orb-go'); setTimeout(() => o.classList.remove('orb-go'), 750); } $('aiAssistModal').classList.remove('hidden'); if (!$('aiLog').children.length) greet(); chips(); setTimeout(() => $('aiInput') && $('aiInput').focus(), 380); }
+      function close() { $('aiAssistModal').classList.add('hidden'); }
+      function runFeat(k, said) { const f = FEAT[k]; if (!f) return; assistRun = true; try { logUse(k); } catch (e) {} bot('ได้ค่ะ กำลังเปิด ' + f.l); setTimeout(() => { try { close(); f.run(); } catch (e) { showToast('เปิดไม่สำเร็จค่ะ', 'warn'); } assistRun = false; }, 380); }
+      function findPeer(q) { q = String(q || '').trim().toLowerCase().replace(/^@/, ''); if (!q) return null; const cu = meU(); const pool = (cu && cu.friends ? cu.friends.map(id => (state.users || []).find(u => u.id === id)).filter(Boolean) : []).concat((state.users || []).filter(u => cu && u.id !== cu.id)); const m = (u) => [u.displayName, u.username].some(v => v && String(v).toLowerCase().includes(q)); return pool.find(u => (u.displayName || '').toLowerCase() === q || (u.username || '').toLowerCase() === q) || pool.find(m) || null; }
+      function confirmAct(text, fn) { bot(text, [['✅ ยืนยัน', async () => { try { await fn(); } catch (e) { bot('ทำไม่สำเร็จค่ะ: ' + escapeHtml((e && e.message) || 'ผิดพลาด')); } }], ['ยกเลิก', () => bot('ยกเลิกแล้วค่ะ')]]); }
+      function stats() {
+        const cu = meU(); const posts = (state.feedPosts || []).filter(p => cu && p.authorId === cu.id); const today = posts.filter(p => Date.now() - p.ts < 86400000).length; const fr = cu && cu.friends ? cu.friends.length : 0; const d = load();
+        const top = topFeats(3).map(k => FEAT[k].l).join(', ') || 'ยังไม่มีข้อมูล'; const stOn = (typeof getActiveStoriesList === 'function') ? getActiveStoriesList().length : 0;
+        return `📊 สรุปของคุณ\n• โพสต์ทั้งหมด ${posts.length} (วันนี้ ${today})\n• เพื่อน ${fr} คน\n• Story ที่กำลังแสดงในแอป ${stOn}\n• ฟีเจอร์ที่คุณใช้บ่อย: ${top}\n• สั่งงานผ่านผู้ช่วยแล้ว ${d.cmds} ครั้ง`;
+      }
+      async function handle(raw) {
+        const q0 = String(raw || '').trim(); if (!q0) return; const q = q0.toLowerCase().replace(/\s+/g, ' '); const d = load(); d.cmds++; save();
+        if (d.alias[q] && FEAT[d.alias[q]]) { runFeat(d.alias[q]); return; }
+        let m;
+        if ((m = q0.match(/^(?:ลง)?โพสต์(?:ว่า)?\s*[:：]?\s*([\s\S]{1,2000})$/))) { const t = m[1].trim(); return confirmAct('จะโพสต์แบบ <b>สาธารณะ</b>:\n“' + escapeHtml(t) + '”', async () => { const i = $('feedComposerInput'), p = $('feedComposerPrivacy'); if (!i) throw new Error('ไม่พบช่องโพสต์'); i.value = t; if (p) p.value = 'public'; $('btnPublishFeedPost').click(); logUse('post'); bot('โพสต์แล้วค่ะ ✅'); setTimeout(() => { close(); switchTab('home'); }, 700); }); }
+        if ((m = q0.match(/^(?:ตั้ง)?(?:โน้ต|note)(?:ว่า)?\s*[:：]?\s*(.{1,150})$/i)) && !/^(โน้ต|note)$/i.test(q0)) { const t = m[1].trim(); return confirmAct('จะตั้งโน้ต 24 ชม.:\n“' + escapeHtml(t) + '”', async () => { const cu = meU(); if (!cu) throw new Error('ยังไม่ได้เข้าสู่ระบบ'); ensureSocialExtras(); state.notes[cu.id] = { text: t, ts: Date.now(), expiresAt: Date.now() + 86400000 }; saveState(); renderStoriesAndNotes(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {} bot('ตั้งโน้ตแล้วค่ะ 💭'); }); }
+        if ((m = q0.match(/^(?:ส่งข้อความ|ส่งแชท|ทัก|บอก|พิมพ์หา|แชทหา)\s*(?:หา|ถึง)?\s*(\S+)\s*(?:ว่า|:|：)\s*([\s\S]+)$/))) { const u = findPeer(m[1]); if (!u) { bot('ไม่พบ “' + escapeHtml(m[1]) + '” ในรายชื่อค่ะ'); return; } const t = m[2].trim(); return confirmAct('จะส่งถึง <b>' + escapeHtml(u.displayName || u.username) + '</b>:\n“' + escapeHtml(t) + '”', async () => { openPrivateChat(u.id); const inp = $('dmChatInput'); if (!inp) throw new Error('เปิดห้องแชตไม่ได้'); inp.value = t; await sendPrivateMessage(); bot('ส่งแล้วค่ะ ✅'); setTimeout(close, 600); }); }
+        if ((m = q0.match(/^(?:เปิดแชท(?:กับ)?|แชทกับ|คุยกับ|ไปแชทกับ)\s*(.+)$/))) { const u = findPeer(m[1]); if (u) { bot('เปิดแชตกับ ' + escapeHtml(u.displayName || u.username) + ' ค่ะ'); setTimeout(() => { close(); openPrivateChat(u.id); }, 350); return; } }
+        if ((m = q0.match(/^(?:ดูโปรไฟล์|โปรไฟล์ของ|เปิดโปรไฟล์|หา)\s*(.+)$/))) { const u = findPeer(m[1]); if (u) { bot('เปิดโปรไฟล์ ' + escapeHtml(u.displayName || u.username) + ' ค่ะ'); setTimeout(() => { close(); openMemberProfile(u.id); }, 350); return; } else if (!/โปรไฟล์ฉัน|ของฉัน/.test(q)) { bot('ไม่พบ “' + escapeHtml(m[1]) + '” ค่ะ'); return; } }
+        if (/(สรุป|สถิติ|วันนี้ทำอะไร|รายงาน)/.test(q)) { bot(stats()); return; }
+        if (/(ช่วย|ทำอะไรได้|help|วิธีใช้)/.test(q)) { bot('ฉันทำได้ค่ะ:\n• พาไปหน้าต่างๆ: เปิดฟีด / แชท / โปรไฟล์ / แจ้งเตือน / กลุ่ม / เพจ / คอสเพลย์ / ตั้งค่า\n• โพสต์ว่า ...\n• ตั้งโน้ต ...\n• ส่งข้อความหา <ชื่อเพื่อน> ว่า ...\n• เปิดแชทกับ <ชื่อ> / ดูโปรไฟล์ <ชื่อ>\n• สรุปวันนี้\n• สลับโหมดมืด/สว่าง, เช็กอัปเดต\n\n🧠 ถ้าฉันไม่เข้าใจคำไหน แล้วคุณกดไปหน้านั้นเอง ฉันจะจำคำนั้นไว้ให้ค่ะ'); return; }
+        if (/^(สวัสดี|หวัดดี|hello|hi|ดี)/.test(q)) { greet(); return; }
+        // นำทางด้วยคีย์เวิร์ด (เรียงยาวก่อน)
+        const cand = []; Object.entries(FEAT).forEach(([k, f]) => f.kw.forEach(w => { if (q.includes(w.toLowerCase())) cand.push([w.length, k]); })); cand.sort((a, b) => b[0] - a[0]);
+        if (cand.length && q.length <= 40) { runFeat(cand[0][1]); return; }
+        unknown = { q, t: Date.now() };
+        bot('ยังไม่เข้าใจคำว่า “' + escapeHtml(q0) + '” ค่ะ 🙈\nลองกดไปหน้าที่ต้องการด้วยตัวเองภายใน 40 วินาที ฉันจะจำคำนี้ไว้ให้ หรือเลือกจากปุ่มด้านล่างได้เลย');
+      }
+      function go() { const i = $('aiInput'); const t = i.value.trim(); if (!t) return; i.value = ''; me(t); handle(t); }
+      document.addEventListener('click', (e) => {
+        const t = e.target; if (!t.closest) return;
+        if (t.closest('#yukoOrb')) { open(); return; }
+        if (!t.closest('#aiAssistModal')) return;
+        if (t.id === 'aiAssistModal' || t.closest('#aiClose')) { close(); return; }
+        if (t.closest('#aiSend')) { go(); return; }
+        if (t.closest('#aiMenuBtn')) { bot('🧠 ความจำของผู้ช่วย (อยู่ในเครื่องนี้เท่านั้น ไม่ส่งออก):\nฟีเจอร์ที่เรียนรู้ ' + Object.keys(load().f).length + ' อย่าง • คำที่จำไว้ ' + Object.keys(load().alias).length + ' คำ • เพื่อนที่คุยบ่อย ' + Object.keys(load().peers).length + ' คน', [['🗑 ล้างความจำทั้งหมด', () => { L.d = { f: {}, h: {}, peers: {}, alias: {}, cmds: 0 }; save(); chips(); bot('ล้างความจำแล้วค่ะ เริ่มเรียนรู้ใหม่ 🌱'); }], ['ปิด', () => {}]]); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'aiInput') { e.preventDefault(); go(); } });
+      try { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { const mic = $('aiMic'); mic.classList.remove('hidden'); mic.onclick = () => { try { const r = new SR(); r.lang = 'th-TH'; r.interimResults = false; mic.textContent = '🎙️'; r.onresult = (ev) => { $('aiInput').value = ev.results[0][0].transcript; go(); }; r.onend = () => { mic.textContent = '🎤'; }; r.onerror = () => { mic.textContent = '🎤'; }; r.start(); } catch (e) {} }; } } catch (e) {}
+      window.yukoAssistant = { open, handle, learn: load };
+    })();
+
     // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
     function openLeftDrawer() {
       const wrap = document.getElementById('fbLeftDrawer');
@@ -14511,9 +14773,7 @@ ${viewUrl}`,
         }
         else if (act === 'update') checkForNewVersion(true);
         else if (act === 'share') {
-          const sm = document.getElementById('shareAppModal');
-          if (sm) sm.classList.remove('hidden');
-          else document.getElementById('btnShareAppFeed')?.click();
+          window.quickShareApp();
         }
         else if (act === 'settings') { switchTab('settings'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (act === 'privacy') {
@@ -15327,6 +15587,23 @@ ${viewUrl}`,
         C.user = cred.user;
         return cred.user;
       };
+      C.signInWithGoogleRedirect = async function () {
+        await C.init();
+        if (!C.ready) throw new Error('cloud not ready');
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await C.auth.signInWithRedirect(provider);
+      };
+      // กลับมาจาก redirect → จบการล็อกอินต่อ
+      setTimeout(async () => {
+        try {
+          if (localStorage.getItem('yuko_g_redirect') !== '1') return;
+          localStorage.removeItem('yuko_g_redirect');
+          await C.init(); if (!C.ready) return;
+          const r = await C.auth.getRedirectResult();
+          if (r && r.user) { C.user = r.user; if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin(false, r.user); }
+        } catch (e) { try { showToast('ล็อกอิน Google ไม่สำเร็จ [' + ((e && e.code) || 'redirect') + ']', 'error'); } catch (e2) {} }
+      }, 2500);
       C.adoptFirebaseUser = async function (u, fbUser) { return reconcile(u, fbUser); };
 
       // v2.86.0 ชื่อ/โปรไฟล์ตรงกันทุกเครื่อง: เปิดแอปแล้วดึงของล่าสุด + ฟังการเปลี่ยนแปลงโปรไฟล์ตัวเองแบบ realtime
@@ -17814,5 +18091,50 @@ ${viewUrl}`,
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureLucideIcons(4); });
 
   </script>
+<script>
+/* v2.138.0 บังคับติดตั้ง Shortcut ลงหน้าจอ (มือถือเท่านั้น) */
+(function () {
+  try {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    if (!isIOS && !isAndroid) return;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} return; }
+    if (/[?&]noinstall=1/.test(location.search)) return;
+    var gate = document.getElementById('a2hsGate'); if (!gate) return;
+    var dp = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; var b = document.getElementById('a2hsInstall'); if (b) b.classList.remove('hidden'); });
+    window.addEventListener('appinstalled', function () { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); });
+    var steps = document.getElementById('a2hsSteps');
+    var inApp = /FBAN|FBAV|Line\/|Instagram|MicroMessenger/.test(ua);
+    if (isIOS) {
+      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Safari</b> ก่อนนะคะ (กด ⋯ แล้วเลือก "เปิดใน Safari")</div>' : '') +
+        '<div>1️⃣ แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ที่แถบล่างของ Safari</div>' +
+        '<div>2️⃣ เลื่อนลงแล้วเลือก <b>เพิ่มลงในหน้าจอโฮม</b></div>' +
+        '<div>3️⃣ กด <b>เพิ่ม</b> แล้วเปิด Yuko OS จากไอคอนบนหน้าจอ</div>';
+    } else {
+      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Chrome</b> ก่อนนะคะ</div>' : '') +
+        '<div>1️⃣ กดปุ่ม <b>ติดตั้งเลย</b> ด้านล่าง</div>' +
+        '<div>หรือแตะเมนู <b>⋮</b> ของ Chrome → <b>เพิ่มลงหน้าจอหลัก / ติดตั้งแอป</b></div>';
+    }
+    document.getElementById('a2hsInstall').addEventListener('click', function () {
+      if (!dp) return; dp.prompt(); dp.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); } }).catch(function () {});
+    });
+    var skip = document.getElementById('a2hsSkip');
+    skip.addEventListener('click', function () { try { sessionStorage.setItem('yuko_a2hs_skip', '1'); } catch (e) {} gate.classList.add('hidden'); });
+    var alreadySkipped = false; try { alreadySkipped = sessionStorage.getItem('yuko_a2hs_skip') === '1'; } catch (e) {}
+    if (alreadySkipped) return;
+    setTimeout(function () {
+      gate.classList.remove('hidden');
+      var left = 6, w = document.getElementById('a2hsWait');
+      var t = setInterval(function () {
+        left--; if (left > 0) { w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที'; return; }
+        clearInterval(t); w.textContent = ''; skip.classList.remove('hidden');
+      }, 1000); w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที';
+    }, 2500);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
