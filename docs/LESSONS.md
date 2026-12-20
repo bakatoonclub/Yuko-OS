@@ -115,3 +115,6 @@
 | ตัวแปรหลุดเป็นชื่อเปล่า (RWCSS) ใน JS ที่ฝัง → สคริปต์ล้มทั้งไฟล์ (lint/NODE_CHECK ไม่จับ identifier ที่ไม่มีจริง) | ต่อสตริงใน Python แล้ว placeholder ไม่ถูกแทนที่ | หลัง patch ที่ฝังสตริงยาว ให้รัน smoke test เสมอ และหา pageerror ด้วย playwright (`pageerror`) |
 | ปุ่มบนแถบใน lightbox กดแล้วเงียบ | ตัวจับท่าทางของ lightbox นับ pointerup บนลูกใดๆ เป็น "แตะพื้นที่ว่าง = ปิด" | องค์ประกอบที่ซ้อนใน lightbox ต้อง stopPropagation ของ pointer events |
 | lint UNDEFINED_CALLS เพี้ยน (RealWorld/translate โผล่) หลังแทรกโค้ด | ตัวตัดสตริงของ lint ไม่รองรับ regex literal ที่มี `//` เช่น `/^data:image\//` | ในโค้ดที่ฝังให้เลี่ยง regex literal ที่มี `//` หรือเครื่องหมายคำพูด ใช้ indexOf/RegExp(string) แทน |
+
+## Google login บนคอม (v2.231.3)
+signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่างจากโฮสต์ (github.io) → เบราว์เซอร์ที่แบ่ง/บล็อก storage ข้ามโดเมน (Chrome ใหม่, Edge, Brave, Firefox ETP, Safari) ขึ้น "The requested action is invalid" แก้ถาวรบน GitHub Pages ไม่ได้ (ทำ proxy /__/auth ไม่ได้) → ใช้ GIS + signInWithCredential เป็นหลัก

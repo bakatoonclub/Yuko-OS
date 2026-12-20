@@ -240,3 +240,4 @@
 - v2.231: แก้เช็กลิสต์โปรไฟล์อ่านผิดฟิลด์ + การ์ดข้อมูลคนอื่นตามความเป็นส่วนตัว + ป้าย Founder ชัดขึ้น
 - v2.231.1: ชั้นปรับคอนทราสต์ตัวอักษรทั้งแอป (#rwContrast)
 - v2.231.2: ล็อกอิน Google บน Brave/คอม ขึ้น The requested action is invalid → Brave ใช้ GIS, popup พังให้ fallback GIS
+- v2.231.3: ล็อกอิน Google คอมทุกเบราว์เซอร์ใช้ GIS เป็นหลัก (popup Firebase เป็นสำรอง)
