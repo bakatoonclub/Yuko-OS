@@ -289,3 +289,4 @@
 - v2.254.1: รายได้ RW (online/play/care caps, starter 30) ฝั่งเครื่อง; TODO ย้ายไปคิดที่ Worker
 - v2.255.0: rwLayout (class rw-ios/android/win/mac, --rw-top/--rw-nav), pet/FAB/market ไม่ทับ, แก้แท็บตลาดถูกบีบ
 - v2.255.1: ปุ่มสเป็กเครื่อง owner-only (UI+rules devices read เฉพาะ owner/เจ้าตัว); ต้องเผยแพร่กฎใหม่
+- v2.255.2: เอาปุ่มล้างความจำ/รีเซ็ตน้องออกจากแผงน้อง (พี่แบงค์สั่ง)
