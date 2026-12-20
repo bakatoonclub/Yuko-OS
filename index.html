@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.158.0';
+    const APP_VERSION = '2.159.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.159.0', date: '2026-12-20', pub: ['เจ้าของได้แจ้งเตือน (พร้อมเสียง) เมื่อมีคนถูกรายงาน หรือแอดมินคนอื่นแบน/ระงับ/ปลดโทษสมาชิก', 'การปลดแบนทำได้เฉพาะเจ้าของ'], items: ['แจ้งเตือนรายงาน (feedback type=report) เฉพาะเจ้าของ แอดมินยังได้แจ้งเตือนข้อเสนอ/บั๊กตามเดิม', 'ตัวเฝ้า adminLog action=moderate ของคนอื่น → แจ้งเตือนเจ้าของ (dedupe ใน localStorage)', 'canSetRole: เปลี่ยนจาก banned เป็นอย่างอื่นได้เฉพาะ owner (ฝั่งแอป; Rules ยังไม่ได้เปลี่ยน)'] },
       { v: '2.158.0', date: '2026-12-20', pub: ['ระบบสมาชิกทำงานได้ทุกเบราว์เซอร์มากขึ้น (Chrome, Edge, Firefox, Opera, Samsung, Safari)'], items: ['Firebase SDK โหลดจาก jsDelivr → gstatic → unpkg ตามลำดับ (กัน adblock/เครือข่ายบล็อก)', 'สคริปต์ที่โหลดล้มเหลวถูกลบทิ้ง ลองใหม่ได้จริง', 'GIS โหลดซ้ำเองถ้าถูกบล็อก + ข้อความแนะนำใช้อีเมลแทน', 'ทดสอบสมัคร/ล็อกอินอีเมลด้วย UA 11 แบบผ่านหมด'] },
       { v: '2.157.0', date: '2026-12-20', pub: ['แก้ล็อกอินด้วย Google บนมือถือที่ขึ้น The requested action is invalid'], items: ['มือถือ/แท็บเล็ตเลิกใช้ signInWithPopup (หน้า firebaseapp.com ส่งผลกลับไม่ได้) ใช้ Google Identity Services ตรง', 'ถ้า popup ล้มเหลวด้วย error อื่นบนคอม ก็ fallback ไป GIS'] },
       { v: '2.156.0', date: '2026-12-20', pub: ['สมัครสมาชิกแล้วระบบส่งอีเมลยืนยันให้จริงอัตโนมัติ (กดลิงก์ในอีเมล) และกดส่งซ้ำได้'], items: ['เดิมปุ่ม ขอ OTP แค่สร้างรหัสในเครื่องแล้วเปิด mailto ไม่เคยส่งอีเมลจริง → เปลี่ยนเป็น Firebase sendEmailVerification', 'afterLocalLogin: สร้างบัญชี Cloud ใหม่สำเร็จ → ส่งอีเมลยืนยันทันที + แจ้งให้ตรวจสแปม', 'sendEmailVerificationLink (โปรไฟล์): ถ้าผูก Cloud แล้วใช้ Firebase แทน mailto', 'ปุ่ม ขอ OTP ในฟอร์มสมัครกลายเป็นข้อมูลอธิบาย; ช่องรหัส = รหัสเชิญ (ถ้ามี)'] },
@@ -16905,6 +16906,7 @@ ${viewUrl}`,
         if (targetUid === myUid()) return false;
         if (targetRole === 'owner' || newRole === 'owner') return false;
         if (C.myRole === 'owner') return true;
+        if (targetRole === 'banned' && newRole !== 'banned') return false; // v2.159 ปลดแบนได้เฉพาะเจ้าของ
         if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned'].includes(newRole);
         if (C.myRole === 'moderator') return ['member', 'suspended'].includes(targetRole) && ['member', 'suspended'].includes(newRole);
         return false;
@@ -17514,12 +17516,35 @@ ${viewUrl}`,
             const fresh = sn.docs.filter(d => !seen.includes(d.id));
             if (!fresh.length) return;
             fresh.forEach(d => seen.push(d.id)); seen = seen.slice(-300);
+            if (C.myRole !== 'owner') { for (let i = fresh.length - 1; i >= 0; i--) { if ((fresh[i].data() || {}).type === 'report') fresh.splice(i, 1); } if (!fresh.length) { try { localStorage.setItem(seenKey(uid), JSON.stringify(seen)); } catch (e) {} return; } }
             try { localStorage.setItem(seenKey(uid), JSON.stringify(seen)); } catch (e) {}
             if (fresh.length > 3) { pushSystemNotification({ type: 'system', fromId: '__feedback', fromName: 'ทีมงาน', title: '📬 มีรายงาน/ข้อเสนอใหม่ ' + fresh.length + ' รายการ', body: 'แตะเพื่อเปิดกล่องข้อเสนอ/รายงาน' }); return; }
             fresh.forEach(d => { const x = d.data(); pushSystemNotification({ type: 'system', fromId: '__feedback', fromName: 'ทีมงาน', title: T[x.type] || '📬 ใหม่', body: String(x.text || '').slice(0, 120) }); });
           }, () => {});
         } catch (e) {}
       }
+      // v2.159: เจ้าของคนเดียวได้แจ้งเตือนเมื่อแอดมิน/ผู้ดูแลคนอื่นแบน-ระงับ-ปลดโทษสมาชิก
+      let ownStarted = '', ownUnsub = null;
+      function startOwnerLog(uid) {
+        ownStarted = uid; const key = 'yuko_own_log_seen_' + uid; let raw = null; try { raw = localStorage.getItem(key); } catch (e) {}
+        let seen = raw ? (JSON.parse(raw) || []) : null; let first = !raw;
+        try {
+          ownUnsub = C.db.collection('adminLog').orderBy('ts', 'desc').limit(30).onSnapshot(sn => {
+            if (first && seen === null) { seen = sn.docs.map(d => d.id); try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {} first = false; return; }
+            const fresh = sn.docs.filter(d => !seen.includes(d.id));
+            if (!fresh.length) return;
+            fresh.forEach(d => seen.push(d.id)); seen = seen.slice(-300);
+            try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
+            const mods = fresh.map(d => d.data() || {}).filter(x => x.action === 'moderate' && x.by !== uid).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            if (mods.length > 3) { pushSystemNotification({ type: 'system', fromId: '__adminlog', fromName: 'ทีมงาน', title: '🔨 แอดมินลงโทษสมาชิก ' + mods.length + ' รายการ', body: 'ดูรายละเอียดที่ แผงแอดมิน Cloud > บันทึก' }); return; }
+            mods.forEach(x => pushSystemNotification({ type: 'system', fromId: '__adminlog', fromName: 'ทีมงาน', title: '🔨 ' + (x.byName || 'แอดมิน') + ' ลงโทษ ' + (x.targetName || 'สมาชิก'), body: String(x.detail || '').slice(0, 140) }));
+          }, () => {});
+        } catch (e) {}
+      }
+      setInterval(() => {
+        const wantO = (C.ready && C.user && C.myRole === 'owner') ? C.user.uid : '';
+        if (wantO !== ownStarted) { if (ownUnsub) { try { ownUnsub(); } catch (e) {} ownUnsub = null; } ownStarted = ''; if (wantO) startOwnerLog(wantO); }
+      }, 4000);
       setInterval(() => {
         const want = (C.ready && C.user && ['owner', 'admin'].includes(C.myRole)) ? C.user.uid : '';
         if (want === started) return;
