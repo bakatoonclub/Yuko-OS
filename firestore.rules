@@ -8,7 +8,7 @@ service cloud.firestore {
     // โปรไฟล์สาธารณะ: สมาชิกที่ล็อกอินอ่านได้ / เขียนได้เฉพาะเจ้าของ
     match /users/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && request.resource.size() < 20 && request.resource.data.username is string;
+      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string;
       allow delete: if isOwner(uid);
     }
     // ข้อมูลส่วนตัว (ความจำ งาน แชทกับยูโกะ settings): เจ้าของเท่านั้น
