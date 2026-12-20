@@ -3366,7 +3366,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.114.0';
+    const APP_VERSION = '2.115.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3383,6 +3383,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.115.0', date: '2026-12-20', items: ['ไทม์ไลน์ในหน้าโปรไฟล์ตัวเอง: เปลี่ยนเป็นการ์ดโพสต์แบบเดียวกับฟีด — ชื่อ+รูป+เวลา+ความเป็นส่วนตัว, รีแอค, คอมเมนต์ (รวมสติกเกอร์/รูป), แชร์, บันทึก และลบโพสต์ (มีหน้าต่างยืนยันก่อนลบ) • โหลดเพิ่มเมื่อโพสต์เยอะ'] },
       { v: '2.114.0', date: '2026-12-20', items: ['ความปลอดภัย: เตรียมระบบ Firebase App Check (reCAPTCHA v3) กันบอต/สคริปต์ที่ไม่ใช่แอปเรายิง Firestore ตรงๆ — เปิดทำงานเมื่อใส่ site key (ว่างไว้ = ปิด ไม่กระทบการใช้งาน) • CSP เพิ่มโดเมน reCAPTCHA'] },
       { v: '2.113.1', date: '2026-12-20', items: ['แก้บั๊ก: เปิดโปรไฟล์คนอื่นจากกลุ่ม/เพจ/กล่องข้อเสนอแล้วกดปิด (✕) หรือย้อนกลับไม่ได้ (หน้าต่างโปรไฟล์ถูกบังอยู่ข้างหลัง) — ยกระดับให้อยู่บนสุด + รองรับปุ่มย้อนกลับ/ปัดย้อนกลับของเครื่อง'] },
       { v: '2.113.0', date: '2026-12-20', items: ['แอดมิน/เจ้าของ: เมื่อมีคนกดรายงาน/เสนอฟีเจอร์/แจ้งบั๊กใหม่ จะเด้งที่กระดิ่ง 🔔 (แตะเพื่อเปิดกล่อง 📬)'] },
@@ -9483,10 +9484,10 @@ ${msg}`;
         const y = window.scrollY;
         // v2.89.0 เก็บข้อความคอมเมนต์ที่พิมพ์ค้าง + ตำแหน่งเคอร์เซอร์ ไม่ให้หายตอนฟีดรีเฟรช
         const __keep = {}; let __focus = null;
-        document.querySelectorAll('#feedPostsList input[id^="cmt_in_"]').forEach(el => { if (el.value) __keep[el.id] = el.value; });
+        document.querySelectorAll('#feedPostsList input[id^="cmt_in_"], #pfTimelinePosts input[id^="cmt_in_"]').forEach(el => { if (el.value) __keep[el.id] = el.value; });
         const __ae = document.activeElement;
         if (__ae && __ae.id && __ae.id.startsWith('cmt_in_')) __focus = { id: __ae.id, s: __ae.selectionStart, e: __ae.selectionEnd };
-        try { _renderFeedPostsImpl(); }
+        try { _renderFeedPostsImpl(); const __pt = document.getElementById('tab-profile'); if (__pt && !__pt.classList.contains('hidden')) renderMyTimelinePosts(); }
         catch (err) {
           console.error('renderFeedPosts', err);
           const b = document.getElementById('feedPostsList');
@@ -9573,10 +9574,11 @@ ${msg}`;
         </section>`;
     }
 
-    function _renderFeedPostsImpl() {
+    function _renderFeedPostsImpl(opt) {
+      opt = opt || {};
       ensureFeedPosts();
       updateFeedDriveBadge();
-      const box = document.getElementById('feedPostsList');
+      const box = opt.box || document.getElementById('feedPostsList');
       if (!box) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const isAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
@@ -9586,6 +9588,7 @@ ${msg}`;
 
       const myFollowing = getMyFollowingIds();
       const filteredPosts = state.feedPosts.filter(p => {
+        if (opt.mine) return Boolean(cu && (p.authorId === cu.id || p.authorHandle === cu.username));
         if (!canViewerSeePost(p, cu)) return false;
         // Live stream posts are visible to friends & the author ONLY
         const isLivePost = p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('กำลังไลฟ์สด'));
@@ -9602,16 +9605,16 @@ ${msg}`;
         return true;
       });
 
-      const rankedAll = sortFeedByAffinity(filteredPosts, cu);
-      const rankedPosts = rankedAll.slice(0, window.__feedVisible || 12);
+      const rankedAll = opt.mine ? filteredPosts.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)) : sortFeedByAffinity(filteredPosts, cu);
+      const rankedPosts = rankedAll.slice(0, opt.mine ? (window.__pfVisible || 10) : (window.__feedVisible || 12));
       const feedHasMore = rankedAll.length > rankedPosts.length;
 
       if (!rankedPosts.length) {
-        box.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีโพสต์ในหมวดนี้ค่ะ</div>';
+        box.innerHTML = opt.mine ? '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">ยังไม่มีโพสต์บนไทม์ไลน์ของคุณ — ลองพิมพ์โพสต์ด้านบนได้เลยค่ะ</div>' : '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">ยังไม่มีโพสต์ในหมวดนี้ค่ะ</div>';
         return;
       }
 
-      const __inlinePymkHtml = buildInlinePymkCardHtml();
+      const __inlinePymkHtml = opt.mine ? '' : buildInlinePymkCardHtml();
       box.innerHTML = rankedPosts.map((p, __pIdx) => {
         const canDel = canDeletePost(p, cu);
         const timeStr = new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
@@ -9731,7 +9734,10 @@ ${msg}`;
         ` + ((__inlinePymkHtml && ((__pIdx === 4) || (__pIdx > 4 && (__pIdx - 4) % 12 === 0) || (rankedPosts.length < 5 && __pIdx === rankedPosts.length - 1))) ? __inlinePymkHtml : '');
       }).join('');
 
-      if (feedHasMore) {
+      if (feedHasMore && opt.mine) {
+        box.insertAdjacentHTML('beforeend', '<div class="text-center py-3"><button type="button" data-pf-more class="px-4 py-2 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-100 text-xs font-bold">ดูโพสต์เพิ่มเติม</button></div>');
+        box.querySelector('[data-pf-more]')?.addEventListener('click', () => { window.__pfVisible = (window.__pfVisible || 10) + 10; renderMyTimelinePosts(true); });
+      } else if (feedHasMore) {
         box.insertAdjacentHTML('beforeend', '<div id="feedLoadMoreWrap" class="text-center py-3"><button type="button" id="btnFeedLoadMore" class="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold">โหลดโพสต์เพิ่ม</button></div>');
         const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; renderFeedPosts(); };
         document.getElementById('btnFeedLoadMore')?.addEventListener('click', _loadMore);
@@ -9869,7 +9875,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       });
             box.querySelectorAll('[data-toggle-stk]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('stk_bar_' + btn.dataset.toggleStk)?.classList.toggle('hidden');
+          box.querySelector('[id="stk_bar_' + btn.dataset.toggleStk + '"]')?.classList.toggle('hidden');
         });
       });
       box.querySelectorAll('[data-send-sticker]').forEach(btn => {
@@ -9884,7 +9890,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         });
       });
       box.querySelectorAll('[data-pick-cimg]').forEach(btn => {
-        btn.addEventListener('click', () => document.getElementById('cimg_in_' + btn.dataset.pickCimg)?.click());
+        btn.addEventListener('click', () => box.querySelector('[id="cimg_in_' + btn.dataset.pickCimg + '"]')?.click());
       });
       box.querySelectorAll('[data-cimg-file]').forEach(inp => {
         inp.addEventListener('change', async () => {
@@ -9908,7 +9914,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       box.querySelectorAll('[data-add-cmt]').forEach(btn => {
         btn.addEventListener('click', () => {
           const pid = btn.dataset.addCmt;
-          const inp = document.getElementById('cmt_in_' + pid);
+          const inp = box.querySelector('[id="cmt_in_' + pid + '"]');
           const txt = (inp?.value || '').trim();
           const img = pendingCmtImages[pid] || '';
           if (!txt && !img) return;
@@ -10086,6 +10092,15 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       });
     }
 
+    function renderMyTimelinePosts(keepScroll) {
+      const tBox = document.getElementById('pfTimelinePosts'); if (!tBox) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      ensureFeedPosts();
+      const mine = cu ? state.feedPosts.filter(p => p.authorId === cu.id || p.authorHandle === cu.username) : [];
+      const st = document.getElementById('pfStatPosts'); if (st) st.textContent = mine.length;
+      const sp = document.getElementById('pfStatPhotos'); if (sp) sp.textContent = mine.filter(p => p.media && p.media.type === 'image' && p.media.src).length;
+      _renderFeedPostsImpl({ box: tBox, mine: true });
+    }
     function renderProfileTimeline() {
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const avatarSrc = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
@@ -10220,34 +10235,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
       const stPhotos = document.getElementById('pfStatPhotos');
       if (stPhotos) stPhotos.textContent = myPhotos.length;
 
-      const tBox = document.getElementById('pfTimelinePosts');
-      if (tBox) {
-        if (!myPosts.length) {
-          tBox.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">ยังไม่มีโพสต์บนไทม์ไลน์ของคุณ — ลองพิมพ์โพสต์ด้านบนหรือในหน้า "ฟีดข่าว" ได้เลยค่ะ</div>';
-        } else {
-          tBox.innerHTML = myPosts.map(p => {
-            const driveUrl = (p.media && (p.media.driveWebViewLink || (p.media.driveFileId ? `https://drive.google.com/file/d/${p.media.driveFileId}/view` : ''))) || '';
-            const mediaHtml = (p.media && p.media.type === 'album' && Array.isArray(p.media.items) && p.media.items.length)
-              ? `<div class="mt-2">${albumLayoutHtml(p.media.items, p.media.layout, 'pf_' + p.id)}</div>`
-              : (p.media && p.media.src && p.media.type === 'image')
-              ? `<img src="${p.media.src}" data-lightbox-src="${p.media.src}" class="rounded-xl max-h-64 object-contain mt-2 border border-slate-800 cursor-zoom-in" />`
-              : (p.media && p.media.type === 'video' ? (p.media.src ? `<video src="${p.media.src}" controls playsinline class="rounded-xl max-h-64 mt-2"></video>` : (driveUrl ? `<a href="${driveUrl}" target="_blank" rel="noopener" class="inline-block mt-2 text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>` : '')) : '');
-            return `
-              <div class="glass rounded-2xl p-4 space-y-1.5 border border-slate-800/90">
-                <div class="flex items-center justify-between text-[10px] text-slate-400">
-                  <span class="px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">${escapeHtml(p.tag || 'ทั่วไป')}</span>
-                  <span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>
-                </div>
-                ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap">${mentionize(p.text)}</p>` : ''}
-                ${mediaHtml}
-              </div>
-            `;
-          }).join('');
-          tBox.querySelectorAll('[data-lightbox-src]').forEach(img => {
-            img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
-          });
-        }
-      }
+      renderMyTimelinePosts();
 
       // Photo Gallery Grid
       const pg = document.getElementById('pfPhotosGrid');

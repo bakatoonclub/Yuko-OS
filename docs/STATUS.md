@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.114.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.115.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -101,3 +101,4 @@
 - v2.113: 🔔 แจ้งเตือนแอดมิน/เจ้าของเมื่อมีรายงาน/ข้อเสนอ/บั๊กใหม่ (onSnapshot feedback status=new, dedupe ด้วย localStorage) • ยังไม่มีเด้งตอนปิดหน้าจอ (ต้อง Web Push)
 - v2.113.1: แก้โปรไฟล์คนอื่นปิด/ย้อนกลับไม่ได้ (z-index 9100→9300 เพราะเปิดจากกลุ่ม/เพจ z9150 แล้วถูกบัง) + รองรับ back gesture
 - v2.114: เตรียม App Check (reCAPTCHA v3) — ใส่ site key ที่ `APPCHECK_SITE_KEY` ใน index.html (ว่าง=ปิด) • ห้ามกด Enforce ใน Firebase Console จนกว่า key ใส่แล้วและเห็น metrics 'verified' ส่วนใหญ่
+- v2.115: ไทม์ไลน์โปรไฟล์ตัวเองใช้การ์ดเดียวกับฟีด (`_renderFeedPostsImpl({box,mine:true})`, `renderMyTimelinePosts`) รีแอค/คอมเมนต์/แชร์/ลบ+ยืนยัน • ID ของช่องคอมเมนต์ซ้ำกันได้ระหว่างฟีดกับโปรไฟล์ จึงค้นด้วย box.querySelector
