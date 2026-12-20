@@ -209,6 +209,34 @@
     }
     /* v2.123.1 ซ่อน Drive — ลบบล็อกนี้เพื่อเปิดคืน */
     #btnSidebarDriveSync, #btnFeedDriveQuick, #btnPfDriveBackup, #btnHomeStatDriveAuth, #btnHomeQuickDriveAuth, #ldDriveAdminRow, #btnQuickDriveSync2, #btnConnectAllGoogle, #driveSyncCard { display: none !important; }
+    /* v2.130.0 ปุ่มสวย เด้ง + กันบันทึกรูป */
+    button:not([disabled]), [role="button"], summary { -webkit-tap-highlight-color: transparent; transition: scale .38s cubic-bezier(.34, 1.7, .55, 1), background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease, box-shadow .25s ease, transform .2s ease, filter .2s ease; }
+    button:not([disabled]):active, [role="button"]:active, summary:active { scale: .93; transition-duration: .08s, .2s, .2s, .2s, .2s, .25s, .2s, .2s; }
+    img[data-view-member], img.rounded-full, button img, .nav-btn img, #pfTimelineAvatar, #pfTimelineCoverImg, #mpAvatarImg, #navProfileMiniAvatar, #ldUserAvatar, #dmPeerAvatar, #pfQuickComposerAvatar, #profileAvatarMenuSheet img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+    button img, .nav-btn img { pointer-events: none; }
+    [data-rx], [data-mprx], [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx] { --rc: 148, 163, 184; position: relative; border-radius: 9999px; background: linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)) !important; border: 1px solid rgba(255, 255, 255, .12) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
+    [data-rx] > span:first-child, [data-mprx] > span:first-child { font-size: 17px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); display: inline-block; transition: scale .3s cubic-bezier(.34, 1.8, .55, 1); }
+    [data-rx$=":like"], [data-mprx$=":like"] { --rc: 59, 130, 246; } [data-rx$=":heart"], [data-mprx$=":heart"] { --rc: 244, 63, 94; } [data-rx$=":love"], [data-mprx$=":love"] { --rc: 236, 72, 153; }
+    [data-rx$=":haha"], [data-mprx$=":haha"] { --rc: 250, 204, 21; } [data-rx$=":smile"], [data-mprx$=":smile"] { --rc: 251, 146, 60; } [data-rx$=":wow"], [data-mprx$=":wow"] { --rc: 168, 85, 247; } [data-rx$=":angry"], [data-mprx$=":angry"] { --rc: 239, 68, 68; }
+    [data-rx].scale-105, [data-mprx].on { background: linear-gradient(145deg, rgba(var(--rc), .42), rgba(var(--rc), .1)) !important; border-color: rgba(var(--rc), .75) !important; box-shadow: 0 0 16px rgba(var(--rc), .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    [data-rx]:hover > span:first-child { scale: 1.25; }
+    [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx] { width: 38px; height: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin: 2px; border-radius: 14px; }
+    [data-send-sticker]:hover, [data-dm-stk]:hover { scale: 1.18; box-shadow: 0 0 14px rgba(125, 211, 252, .35); }
+    @keyframes yEmojiPop { 0% { scale: 1; rotate: 0deg; } 30% { scale: 1.9; rotate: -14deg; } 55% { scale: .85; rotate: 8deg; } 78% { scale: 1.25; rotate: -3deg; } 100% { scale: 1; rotate: 0deg; } }
+    .y-pop > span:first-child, .y-pop { animation: yEmojiPop .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+    .y-burst { position: fixed; z-index: 9999; pointer-events: none; left: 0; top: 0; }
+    .y-burst span { position: absolute; font-size: 20px; left: 0; top: 0; opacity: 0; animation: yBurst .85s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: var(--d, 0s); }
+    @keyframes yBurst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r)); } }
+    @media (prefers-reduced-motion: reduce) { button:not([disabled]), [role="button"] { transition: none !important; } button:not([disabled]):active { scale: 1; } .y-pop, .y-pop > span:first-child, .y-burst span { animation: none !important; } }
+    /* v2.131.0 สื่อแนวตั้ง = การ์ดคู่ */
+    .y-media1.y-portrait { background: transparent; }
+    .y-media1.y-portrait img, .y-media1.y-portrait video { width: auto; max-width: 100%; max-height: 75vh; margin: 0 auto; display: block; }
+    @media (min-width: 640px) {
+      article.y-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 14px; align-items: start; }
+      article.y-split > * { grid-column: 2; }
+      article.y-split > .y-media-col { grid-column: 1; grid-row: 1 / span 30; margin-top: 0 !important; position: sticky; top: 8px; }
+      article.y-split > .y-media-col.y-portrait img, article.y-split > .y-media-col.y-portrait video { width: 100%; max-height: 80vh; object-fit: contain; }
+    }
     /* v2.122.0 เมนูซ้ายลื่น + เด้งตอบสนอง */
     #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
     #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
@@ -699,6 +727,16 @@
             <button type="button" id="btnPfOverviewEdit" class="text-xs text-[#66b2ff] font-semibold hover:underline">ดูทั้งหมด</button>
           </div>
           <div id="pfOverviewRows" class="space-y-1.5 text-xs text-slate-200"></div>
+        </div>
+
+        <!-- Badges + Friends (v2.129.0) -->
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <h3 class="text-sm font-bold text-white">เครื่องหมาย</h3>
+          <div id="pfBadgesRow" class="space-y-2"></div>
+        </div>
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">เพื่อน</h3><button type="button" id="btnPfFriendsAll" class="text-xs text-[#66b2ff] font-semibold hover:underline">ดูทั้งหมด</button></div>
+          <div id="pfFriendsRow" class="grid grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Highlights Row (Facebook "ไฮไลท์") -->
@@ -3400,7 +3438,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.128.0';
+    const APP_VERSION = '2.131.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3417,6 +3455,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.131.0', date: '2026-12-20', pub: ['โพสต์รูป/วิดีโอแนวตั้งแสดงเป็นสองการ์ดคู่กัน (รูปซ้าย รายละเอียดขวา) ไม่มีช่องดำว่าง'], items: ['ตรวจทิศทางสื่อ (load/loadedmetadata + MutationObserver) → article.y-split (จอ ≥640px: grid 2 คอลัมน์), มือถือ: ถอดพื้นดำ/จำกัดสูง 75vh • cache ทิศทางตาม src'] },
+      { v: '2.130.0', date: '2026-12-20', pub: ['ปุ่มรีแอคชั่นและสติกเกอร์ดีไซน์ใหม่ มีเอฟเฟกต์เด้งและอนิเมชัน', 'ปุ่มทุกปุ่มเด้งตอบสนองเมื่อกด', 'กดค้างที่รูปโปรไฟล์/ไอคอนไม่ขึ้นเมนูบันทึกรูปอีกต่อไป'], items: ['CSS: ปุ่ม [data-rx]/[data-mprx]/[data-send-sticker]/[data-dm-stk] เป็นแคปซูลแก้วไล่สีตามชนิด + พลุอีโมจิตอนกด (yBurst) + เด้งสปริง • ทุก button ใช้ scale: (ไม่ชน transform เดิม) • กันบันทึกรูป: -webkit-touch-callout:none, user-select:none, pointer-events:none บน button img, ดัก contextmenu/dragstart บนรูปโปรไฟล์/อวตาร/ปก'] },
+      { v: '2.129.0', date: '2026-12-20', pub: ['หน้าโปรไฟล์ตัวเองใหม่: ภาพรวม (บ้านเกิด/ลิงก์โซเชียล), เครื่องหมาย, เพื่อน พร้อมปุ่มดูทั้งหมด, แตะโน้ตบนรูปเพื่อแก้ไข/ลบ'], items: ['โปรไฟล์ตัวเอง: ฟอร์มข้อมูลเพิ่ม hometown/instagram/tiktok/facebook/website (about.*) • การ์ด เครื่องหมาย (#pfBadgesRow) • การ์ด เพื่อน (#pfFriendsRow, ดูทั้งหมด → openAllMembersModal) • ชีตแก้ไข/ลบโน้ตเมื่อแตะบับเบิล'] },
       { v: '2.128.0', date: '2026-12-20', items: ['แผง 📊 สถานะระบบ ในหน้าจัดการผู้ใช้ (แอดมิน/เจ้าของ): โควตา Cloudinary (เครดิต พื้นที่ แบนด์วิดท์ จำนวนไฟล์) ผ่าน Worker op=usage, ความหน่วง Firestore/Worker, พื้นที่เครื่องนี้, ลิงก์ไปหน้าโควตา Firebase/Cloudflare, เตือนเมื่อใช้เกิน 70%/90%'] },
       { v: '2.127.0', date: '2026-12-20', pub: ['เจ้าของ/แอดมินกดจัดการผู้ใช้ (ยศ สิทธิ์ ติ๊กถูก ลงโทษ) ได้จากหน้าโปรไฟล์สมาชิก'], items: ['ปุ่ม ⚙️ จัดการผู้ใช้นี้ ในหน้าโปรไฟล์สมาชิก (#mpManageBtn) → เปิดแผงแอดมินและกรองเฉพาะคนนั้น (window.yukoAdminFocus)'] },
       { v: '2.126.0', date: '2026-12-20', pub: ['Story วิดีโอและ Note ของเพื่อนขึ้นบนทุกเครื่องแล้ว', 'Note แสดงคู่กับ Story ได้'], items: ['Story วิดีโออัปขึ้น Cloudinary (vurl) แล้วซิงก์ให้เพื่อน • Note ซิงก์ผ่านคอลเลกชัน notes/{uid} • เรียก mirrorStories/mirrorNote ทันทีหลังลง • ป้าย Note แสดงบนไอคอน Story'] },
@@ -9694,9 +9735,9 @@ ${msg}`;
               mediaHtml = `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden bg-slate-950/60">${items.slice(0, 4).map((it, idx) => `<div class="relative"><img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-40 object-cover cursor-zoom-in" />${idx === 3 && cnt > 4 ? `<div data-lightbox-src="${it.src}" class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-black text-xl cursor-pointer">+${cnt - 4}</div>` : ''}</div>`).join('')}</div>${driveTag}`;
             }
           } else if (p.media.type === 'video') {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
+            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
           } else {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
+            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
           }
         }
 
@@ -13315,6 +13356,14 @@ ${viewUrl}`,
     }, true);
 
     // ---- Profile About + Per-Field Privacy + Email Verification Link (v2.35.0) ----
+    function pfEnsureExtraAboutFields() {
+      if (document.getElementById('pfAbout_hometown')) return;
+      const w = document.getElementById('pfAboutWork'); const host = w && w.closest('.grid'); if (!host) return;
+      const div = document.createElement('div'); div.className = 'rounded-xl bg-slate-900/75 border border-slate-800 p-2.5 space-y-1.5';
+      const f = (k, lbl, ph) => `<div><div class="text-[10px] text-slate-400 mb-1">${lbl}</div><input id="pfAbout_${k}" type="text" maxlength="120" placeholder="${ph}" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" /></div>`;
+      div.innerHTML = f('hometown', '🏠 บ้านเกิด', 'เช่น Taito-ku, Tokyo, Japan') + f('instagram', '📷 Instagram', 'ชื่อผู้ใช้ เช่น nakano.tempest') + f('tiktok', '🎵 TikTok', 'ชื่อผู้ใช้') + f('facebook', '📘 Facebook', 'ชื่อหรือลิงก์') + f('website', '🔗 เว็บไซต์', 'https://...');
+      host.parentNode.insertBefore(div, host.nextSibling);
+    }
     function populatePfAboutForm() {
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const about = (cu && cu.about) || (state.settings && state.settings.about) || {};
@@ -13324,6 +13373,7 @@ ${viewUrl}`,
       setV('pfAboutBirthday', about.birthday || '');
       setV('pfAboutLocation', about.location || '');
       setV('pfAboutWork', about.work || '');
+      pfEnsureExtraAboutFields(); ['hometown', 'instagram', 'tiktok', 'facebook', 'website'].forEach(k => setV('pfAbout_' + k, about[k] || ''));
       setV('pfAboutBio', about.bio || (state.settings && state.settings.userLikes) || '');
       setV('pfPrivEmail', priv.email || 'onlyme');
       setV('pfPrivBirthday', priv.birthday || 'friends');
@@ -13368,6 +13418,7 @@ ${viewUrl}`,
         work: (document.getElementById('pfAboutWork')?.value || '').trim(),
         bio: (document.getElementById('pfAboutBio')?.value || '').trim()
       };
+      ['hometown', 'instagram', 'tiktok', 'facebook', 'website'].forEach(k => { const el = document.getElementById('pfAbout_' + k); if (el) about[k] = el.value.trim().slice(0, 120); });
       const aboutPrivacy = {
         email: document.getElementById('pfPrivEmail')?.value || 'onlyme',
         birthday: document.getElementById('pfPrivBirthday')?.value || 'friends',
@@ -13465,7 +13516,58 @@ ${viewUrl}`,
         hl.querySelectorAll('[data-hl-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.hlStory)));
       }
     }
-    document.getElementById('btnPfNoteBubble')?.addEventListener('click', () => document.getElementById('btnOpenCreateNote')?.click());
+    function renderProfileMore() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const ov = document.getElementById('pfOverviewRows');
+      if (ov && cu) {
+        const a = cu.about || {}; const rows = [];
+        const ico = (e, t) => `<div class="flex gap-2 items-start"><span>${e}</span><span class="min-w-0 break-words">${t}</span></div>`;
+        if (a.location) rows.push(ico('📍', `อาศัยอยู่ที่ <b>${escapeHtml(a.location)}</b>`));
+        if (a.hometown) rows.push(ico('🏠', `จาก <b>${escapeHtml(a.hometown)}</b>`));
+        if (a.birthday) rows.push(ico('🎂', `เกิด ${escapeHtml(String(a.birthday).slice(0, 4))}`));
+        if (a.work) rows.push(ico('💼', escapeHtml(a.work)));
+        if (a.instagram) rows.push(ico('📷', escapeHtml(a.instagram)));
+        if (a.tiktok) rows.push(ico('🎵', escapeHtml(a.tiktok)));
+        if (a.facebook) rows.push(ico('📘', escapeHtml(a.facebook)));
+        if (a.website && /^https?:\/\//i.test(a.website)) rows.push(ico('🔗', `<a href="${escapeHtml(a.website)}" target="_blank" rel="noopener noreferrer" class="text-[#66b2ff]">${escapeHtml(a.website.replace(/^https?:\/\//i, ''))}</a>`));
+        if (a.bio) rows.push(ico('✨', escapeHtml(a.bio)));
+        if (rows.length) ov.innerHTML = rows.join('');
+      }
+      const bd = document.getElementById('pfBadgesRow');
+      if (bd && cu) {
+        const list = []; const C0 = window.YukoCloud;
+        if (cu.cloudUid && (window.YUKO_VERIFIED || {})[cu.cloudUid]) list.push(['✔️', 'บัญชีทางการที่ยืนยันแล้ว', 'from-sky-500 to-blue-600']);
+        if (C0 && C0.myRole === 'owner') list.push(['👑', 'เจ้าของระบบ Yuko OS', 'from-amber-400 to-orange-500']);
+        else if (C0 && C0.myRole === 'admin') list.push(['🛡️', 'แอดมิน Yuko OS', 'from-violet-500 to-fuchsia-500']);
+        const np = (state.feedPosts || []).filter(p => p.authorId === cu.id).length; const nf = (cu.friends || []).length;
+        if (np >= 5) list.push(['⭐', 'ครีเอเตอร์ที่โพสต์อย่างสม่ำเสมอ', 'from-orange-400 to-pink-500']);
+        if (nf >= 10) list.push(['🤝', 'มีเพื่อนมากกว่า 10 คน', 'from-emerald-400 to-teal-500']);
+        if (cu.emailVerified || cu.verified) list.push(['✉️', 'ยืนยันอีเมลแล้ว', 'from-sky-400 to-cyan-500']);
+        bd.innerHTML = list.length ? list.map(([e, t, g]) => `<div class="flex items-center gap-3"><span class="w-11 h-11 rounded-full bg-gradient-to-br ${g} flex items-center justify-center text-lg shrink-0">${e}</span><span class="text-sm text-white font-semibold">${escapeHtml(t)}</span></div>`).join('') : '<div class="text-xs text-slate-400">ยังไม่มีเครื่องหมาย — โพสต์สม่ำเสมอและชวนเพื่อนเพื่อปลดล็อก</div>';
+      }
+      const fr = document.getElementById('pfFriendsRow');
+      if (fr && cu) {
+        const fl = (cu.friends || []).map(id => (state.users || []).find(u => u.id === id)).filter(Boolean);
+        fl.sort((a, b) => (isUserOnline(b) ? 1 : 0) - (isUserOnline(a) ? 1 : 0));
+        const stActive = (typeof getActiveStoriesList === 'function') ? getActiveStoriesList() : [];
+        fr.innerHTML = fl.length ? fl.slice(0, 8).map(u => { const on = isUserOnline(u); const hasSt = stActive.some(x => x.authorId === u.id); const n = state.notes && state.notes[u.id];
+          return `<div class="flex flex-col items-center gap-1 min-w-0" data-view-member-wrap><div class="relative p-0.5 rounded-full ${hasSt ? 'bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400' : ''}"><img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" data-view-member="${u.id}" class="w-16 h-16 rounded-full object-cover bg-slate-900 border-2 border-[#242526] cursor-pointer" />${on ? '<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#242526]"></span>' : ''}</div><div class="text-[11px] text-white text-center leading-tight line-clamp-2 w-full">${escapeHtml(u.displayName || u.username)}</div>${n ? `<div class="text-[9px] text-sky-300 truncate w-full text-center">💭 ${escapeHtml(n.text)}</div>` : ''}</div>`; }).join('')
+          : '<div class="col-span-4 text-xs text-slate-400 py-2">ยังไม่มีเพื่อน — กด "ชวนเพื่อน" หรือสแกน QR เพื่อเพิ่มเพื่อน</div>';
+      }
+    }
+    const _rpfe0 = renderProfileFacebookExtras; renderProfileFacebookExtras = function () { _rpfe0(); try { renderProfileMore(); } catch (e) {} };
+    document.getElementById('btnPfFriendsAll')?.addEventListener('click', () => openAllMembersModal('all'));
+    document.getElementById('btnPfNoteBubble')?.addEventListener('click', () => {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); const n = cu && state.notes && state.notes[cu.id];
+      if (!n) { document.getElementById('btnOpenCreateNote')?.click(); return; }
+      let sh = document.getElementById('pfNoteSheet'); if (sh) sh.remove();
+      sh = document.createElement('div'); sh.id = 'pfNoteSheet'; sh.className = 'fixed inset-0 z-[9300] bg-black/60 flex items-end justify-center y-sheet'; sh.dataset.sheet = '1';
+      sh.innerHTML = `<div class="w-full max-w-md rounded-t-2xl bg-[#242526] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-1"><div class="mx-auto w-10 h-1 rounded-full bg-white/30 mb-3"></div>
+        <button type="button" data-ns="edit" class="w-full flex items-center gap-4 py-3 text-white text-base"><span class="w-11 h-11 rounded-full bg-[#3a3b3c] flex items-center justify-center">✏️</span>แก้ไขคำอธิบายตัวเอง</button>
+        <button type="button" data-ns="del" class="w-full flex items-center gap-4 py-3 text-white text-base"><span class="w-11 h-11 rounded-full bg-[#3a3b3c] flex items-center justify-center">🗑️</span>ลบออก</button></div>`;
+      document.body.appendChild(sh);
+      sh.addEventListener('click', (e) => { const b = e.target.closest('[data-ns]'); if (!b && e.target !== sh) return; sh.remove(); if (!b) return; if (b.dataset.ns === 'edit') document.getElementById('btnOpenCreateNote')?.click(); else document.getElementById('btnClearMyNote')?.click(); });
+    });
     document.getElementById('btnPfOverviewEdit')?.addEventListener('click', () => {
       switchPfSubtab('about');
       populatePfAboutForm();
@@ -14082,6 +14184,45 @@ ${viewUrl}`,
       try { if (on) await C0.db.collection('verified').doc(uid).delete(); else await C0.db.collection('verified').doc(uid).set({ by: C0.user.uid, at: Date.now(), label: 'บัญชีทางการ', name: String(vb.dataset.nm || '') });
         vb.textContent = on ? '✅ ให้ติ๊กถูก' : '☑️ ถอนติ๊กถูก'; showToast(on ? 'ถอนเครื่องหมายแล้วค่ะ' : 'ให้เครื่องหมายแล้วค่ะ ✅', 'success'); } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
     });
+
+    // v2.130.0 พลุอีโมจิตอนกด reaction/สติกเกอร์ + กันกดค้างบันทึกรูป
+    (function () {
+      const SEL = '[data-rx], [data-mprx], [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx]';
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest(SEL); if (!b) return;
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) return;
+        const emo = (b.dataset.sendSticker ? b.dataset.sendSticker.split(':').slice(1).join(':') : (b.dataset.dmStk || '')) || ((b.querySelector('span') || b).textContent || '').trim().slice(0, 4) || '✨';
+        const key = b.dataset.rx || b.dataset.mprx || '';
+        const r = b.getBoundingClientRect(); const cx = e.clientX || (r.left + r.width / 2), cy = e.clientY || (r.top + r.height / 2);
+        const w = document.createElement('div'); w.className = 'y-burst'; w.style.transform = `translate(${cx}px,${cy}px)`;
+        const n = document.documentElement.classList.contains('yuko-low-spec') ? 4 : 8;
+        for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * .5; const d = 36 + Math.random() * 38; const sp = document.createElement('span'); sp.textContent = emo; sp.style.setProperty('--x', Math.cos(a) * d + 'px'); sp.style.setProperty('--y', (Math.sin(a) * d - 22) + 'px'); sp.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); sp.style.setProperty('--d', (i * .015) + 's'); w.appendChild(sp); }
+        document.body.appendChild(w); setTimeout(() => w.remove(), 1100);
+        setTimeout(() => { const nb = key ? document.querySelector(`[data-rx="${key}"],[data-mprx="${key}"]`) : b; if (nb && nb.isConnected) { nb.classList.remove('y-pop'); void nb.offsetWidth; nb.classList.add('y-pop'); setTimeout(() => nb.classList.remove('y-pop'), 700); } }, 40);
+      });
+      const NOSAVE = 'img[data-view-member], img.rounded-full, button img, .nav-btn img, #pfTimelineAvatar, #pfTimelineCoverImg, #mpAvatarImg, #navProfileMiniAvatar, #ldUserAvatar, #dmPeerAvatar, #pfQuickComposerAvatar';
+      const block = (e) => { const t = e.target; if (t && t.closest && t.tagName === 'IMG' && t.matches(NOSAVE)) e.preventDefault(); else if (t && t.closest && t.closest('button, .nav-btn') && (t.tagName === 'IMG' || t.querySelector && t.querySelector('img'))) e.preventDefault(); };
+      document.addEventListener('contextmenu', block, true); document.addEventListener('dragstart', block, true);
+    })();
+
+    // v2.131.0 ตรวจสื่อแนวตั้ง → จัดการ์ดคู่
+    (function () {
+      const ori = {}; // src -> 'p' | 'l'
+      function apply(w) {
+        const m = w.querySelector('img, video'); if (!m) return; const src = m.currentSrc || m.src || '';
+        let o = ori[src]; const nw = m.naturalWidth || m.videoWidth || 0, nh = m.naturalHeight || m.videoHeight || 0;
+        if (nw && nh) o = ori[src] = (nh / nw >= 1.1 ? 'p' : 'l');
+        if (!o) return;
+        const art = w.closest('article'); const port = o === 'p';
+        w.classList.toggle('y-portrait', port);
+        if (art && art.contains(w) && w.parentElement === art) { art.classList.toggle('y-split', port); w.classList.toggle('y-media-col', port); }
+      }
+      const scan = (root) => { (root || document).querySelectorAll('.y-media1').forEach(apply); };
+      document.addEventListener('load', (e) => { const t = e.target; if (t && t.tagName === 'IMG') { const w = t.closest && t.closest('.y-media1'); if (w) apply(w); } }, true);
+      document.addEventListener('loadedmetadata', (e) => { const t = e.target; if (t && t.tagName === 'VIDEO') { const w = t.closest && t.closest('.y-media1'); if (w) apply(w); } }, true);
+      const watch = () => { ['feedPostsList', 'pfTimelinePosts'].forEach(id => { const el = document.getElementById(id); if (el && !el.__ySplit) { el.__ySplit = 1; new MutationObserver(() => scan(el)).observe(el, { childList: true }); scan(el); } }); };
+      watch(); setTimeout(watch, 1500); setInterval(watch, 5000);
+    })();
 
     // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
     function openLeftDrawer() {
