@@ -778,6 +778,7 @@
                   <option value="มีม">😂 มีม</option>
                   <option value="ขายของ">🛒 ขายของ</option>
                 </select>
+                <div id="feedSaiPanel" class="hidden basis-full flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-900/70 border border-slate-700"></div>
                 <select id="feedComposerPrivacy" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-emerald-200 text-[11px] font-semibold outline-none inline-flex items-center transition" title="ความเป็นส่วนตัวของโพสต์">
                   <option value="public">🌍 สาธารณะ</option>
                   <option value="friends">👥 เฉพาะเพื่อน</option>
@@ -787,6 +788,8 @@
                   <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
                   <span>รูป/วิดีโอ</span>
                 </button>
+                <button type="button" id="btnFeedSai" class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-violet-500/20 border border-slate-600/70 text-violet-200 text-[11px] font-semibold inline-flex items-center gap-1 transition"><span>🏷️</span><span id="feedSaiLabel">สาย/ด้อม</span></button>
+                <label id="feedAdultWrap" class="hidden h-9 px-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"><input id="feedAdultChk" type="checkbox" class="accent-rose-500"><span>🔞 เนื้อหา 18+</span></label>
                 <label id="feedMemeWrap" class="hidden h-9 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer select-none"><input id="feedMemeChk" type="checkbox" class="accent-amber-400"> 😂 คลิปนี้เป็นมีม</label>
                 <button type="button" id="btnOpenLiveStream" class="h-9 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition">
                   <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
@@ -847,6 +850,7 @@
             <button type="button" data-feed-filter="following" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">⭐ กำลังติดตาม</button>
             <button type="button" data-feed-filter="friends" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">👥 เพื่อน</button>
             <button type="button" data-feed-filter="saved" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔖 บันทึกไว้</button>
+            <button type="button" id="btnFeedInsights" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 shrink-0 transition">🎯 ฟีดของคุณ</button>
             <button type="button" id="btnOpenFeedPrivacy" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-emerald-300 shrink-0 transition" title="ตั้งค่าความเป็นส่วนตัวของฟีด">🔒 Privacy</button>
           </div>
           <div id="feedPostsList" class="space-y-2.5"></div>
@@ -2616,6 +2620,7 @@
             <div><div class="text-[10px] text-slate-400 mb-1">จังหวัด/เมืองที่อยู่ <span class="text-rose-300">*</span></div>
               <input id="regLocation" required type="text" maxlength="80" placeholder="เช่น กรุงเทพฯ" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none" /></div>
           </div>
+          <div class="mb-2"><label class="block text-xs text-slate-300 mb-1">สาย / ด้อมที่สนใจ (เลือกได้หลายอัน ภายหลังแก้ไขได้ในโปรไฟล์)</label><div id="regSaiBox" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div></div>
           <div><div class="text-[10px] text-slate-400 mb-1">อาชีพ / สถานะ (ไม่บังคับ)</div>
             <input id="regWork" type="text" maxlength="80" placeholder="เช่น นักเรียน, Creator, คอสเพลย์เยอร์" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none" /></div>
           <div class="text-[10px] text-slate-500">วันเกิดและที่อยู่ เห็นเฉพาะเพื่อน (ปรับได้ในโปรไฟล์) • ต้องอายุ 13 ปีขึ้นไป</div>
@@ -3718,7 +3723,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.176.0';
+    const APP_VERSION = '2.179.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3735,6 +3740,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.179.0', date: '2026-12-20', pub: ['กดถูกใจ/รีแอคอิโมจิให้คอมเมนต์ได้ และกดตอบกลับใต้คอมเมนต์ได้ (ตอบซ้อนเป็นเธรด)', 'แจ้งเตือนข้ามเครื่องทุกการโต้ตอบ: ถูกใจโพสต์ คอมเมนต์ ตอบกลับ รีแอค และกล่าวถึง @ — เด้งในแอปของเจ้าของทันที'], items: ['creacts/{cid_uid} + parent ใน comments','inbox/{uid}/items (Rules ใหม่) + startInbox','ต้องวาง Rules ใหม่'] },
+      { v: '2.178.0', date: '2026-12-20', pub: ['จำกัดเนื้อหา 18+: ผู้โพสต์ติ๊ก 🔞 เนื้อหา 18+ ได้ (เฉพาะผู้ที่อายุ 18 ขึ้นไปจากวันเกิดตอนสมัคร) คนอายุต่ำกว่า 18 หรือไม่ทราบอายุจะไม่เห็นโพสต์นั้นเลย ผู้ใหญ่ต้องกดยืนยันก่อนดู', 'เลือก สาย/ด้อม ได้ตั้งแต่สมัคร และเลือกสายของโพสต์ตอนโพสต์ (สูงสุด 3) แก้สายของตัวเองได้ในโปรไฟล์'], items: ['viewerIsAdult/adultGate/settings.dobSignup ล็อก','mirror adult/sai ไปกับโพสต์ + importPostDoc กรอง','SAI_LIST เพิ่ม vtuber/bl/fashion/book/meme + saiChipsHtml'] },
+      { v: '2.177.0', date: '2026-12-20', pub: ['ฟีดเรียนรู้แรงขึ้น: นอกจากหยุดดู ยังนับ ถูกใจ/คอมเมนต์/บันทึก/แชร์ เป็นความสนใจ และเลื่อนผ่านเร็วๆ จะลดความสนใจลง', 'ปุ่ม 🎯 ฟีดของคุณ ดูได้ว่าสนใจหมวดอะไร/โพสต์ของใครบ่อยสุด + ปิด/ล้างได้'], items: ['yukoInterest.strong/skip/insights/setOn','modal feedInsightModal'] },
       { v: '2.176.0', date: '2026-12-20', pub: ['สถานะออนไลน์เป็นของจริง: เพื่อนที่ไม่ได้ใช้งานจะขึ้น ออฟไลน์ หรือ ใช้งานเมื่อกี่นาที/ชั่วโมง/วันที่แล้ว', 'ใครซ่อนสถานะไว้จะขึ้นออฟไลน์เสมอ', 'แก้ ✔️ และยศในคอมเมนต์ที่ขึ้นซ้ำ (แสดงแบบย่ออันเดียว)'], items: ['users/{uid}.ls/lsHide heartbeat 90 วิ + pull เพื่อน 60 วิ','isUserOnline/lastSeenText','คอมเมนต์ใช้ verifiedBadge compact ในชื่อเดียว'] },
       { v: '2.175.0', date: '2026-12-20', pub: ['โพสต์ขายของ: เลือกแท็ก 🛒 ขายของ ตอนโพสต์ได้เลย (โพสต์ปกติ ไม่ต้องเข้าตลาดแยก)', 'ฟีดมีปุ่มกรอง 🛒 ขายของ ดูเฉพาะโพสต์ขายของ'], items: ['tag ขายของ + filter sale + ป้ายเหลืองบนโพสต์'] },
       { v: '2.174.0', date: '2026-12-20', pub: ['แก้รับเพื่อนไม่ได้: ถ้าคำขอเดิมไม่ได้อยู่บน Cloud ระบบส่งคำขอกลับให้เอง และถ้าเป็นเพื่อนกันแล้วก็นับว่าสำเร็จ'], items: ['mirrorFriendAction accept: fallback อ่านเอกสาร friendships แล้วตัดสินใจ'] },
@@ -7816,7 +7824,7 @@ ${jsonBody}
       state.users.push(newUser);
       state.loggedOut = false;
       switchActiveWorkspace(newUser.id);
-      try { state.settings = state.settings || {}; state.settings.userAge = String(regAge); } catch (e) {}
+      try { state.settings = state.settings || {}; state.settings.userAge = String(regAge); state.settings.dobSignup = regBirthday; state.settings.userSai = (window.__regSai || []).slice(0, 8); window.__regSai = []; } catch (e) {}
       addAudit(`สมัครสมาชิกใหม่ (สร้างพื้นที่ความจำส่วนตัว): ${displayName} (@${username})`);
       saveState();
       renderUsersTab();
@@ -8416,7 +8424,7 @@ ${verifyUrl}`;
         if (!loc) return msg('กรอกจังหวัด/เมืองที่อยู่ค่ะ');
         u.about = Object.assign({}, u.about || {}, { birthday: bd, location: loc, work: el.querySelector('#pgWork').value.trim().slice(0, 80), gender: g });
         u.aboutPrivacy = Object.assign({ email: 'onlyme', birthday: 'friends', location: 'friends', work: 'public', bio: 'public' }, u.aboutPrivacy || {});
-        try { state.settings = state.settings || {}; state.settings.userAge = String(a); } catch (e) {}
+        try { state.settings = state.settings || {}; state.settings.userAge = String(a); if (!state.settings.dobSignup) state.settings.dobSignup = bd; } catch (e) {}
         delete u.needProfile; saveState(); el.remove(); showToast('บันทึกข้อมูลแล้วค่ะ ยินดีต้อนรับ 💜', 'success');
       };
     }
@@ -10146,6 +10154,7 @@ ${msg}`;
     function canViewerSeePost(p, cu) {
       if (!p) return false;
       const priv = p.privacy || 'public';
+      if (p.adult && !(cu && p.authorId === cu.id) && !viewerIsAdult(cu)) return false; // v2.178 ผู้ใช้อายุต่ำกว่า 18/ไม่ทราบอายุ ไม่เห็นโพสต์ 18+
       const isAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
       if (isAdmin) return true;
       if (cu && p.authorId === cu.id) return true;
@@ -10350,14 +10359,14 @@ ${msg}`;
                       ? `<button type="button" data-open-dm="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 font-medium transition">แชท</button>`
                       : ''}
                   </div>
-                  <div class="text-[10px] text-slate-500">${timeStr} • ${p.tag === 'ขายของ' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">🛒 ขายของ</span>' : escapeHtml(p.tag || 'ทั่วไป')}</div>
+                  <div class="text-[10px] text-slate-500">${timeStr} • ${p.adult ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-extrabold mr-1">🔞 18+</span>' : ''}${(Array.isArray(p.sai) ? p.sai.slice(0, 3) : []).map(i => '<span class="px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 mr-1">' + escapeHtml(saiLabel(i)) + '</span>').join('')}${p.tag === 'ขายของ' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">🛒 ขายของ</span>' : escapeHtml(p.tag || 'ทั่วไป')}</div>
                 </div>
               </div>
               ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id) ? `<button type="button" data-report="post|${p.id}|${p.authorId}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-amber-300 text-xs" title="รายงานโพสต์นี้">🚩</button>` : ''}
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
-            ${mediaHtml}${audioHtmlOf(p)}
+            ${adultGate(p, cu, mediaHtml + audioHtmlOf(p))}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
             ${(window.yukoEngage && window.YukoCloud && window.YukoCloud.ready && window.YukoCloud.user && (p.cloud || (p.authorId === (cu && cu.id) && p._cs))) ? window.yukoEngage.bar('f', '', { id: p.cloud ? p.id : (window.YukoCloud.user.uid + '_' + p.id), authorUid: p.cloud ? ((((state.users || []).find(u => u.id === p.authorId)) || {}).cloudUid || '') : window.YukoCloud.user.uid }) : ''}
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
@@ -10730,6 +10739,8 @@ ${msg}`;
         tag,
         privacy: (document.getElementById('feedComposerPrivacy')?.value || 'public'),
         text: txt,
+        sai: (window.__feedSai || []).slice(0, 3),
+        adult: Boolean(document.getElementById('feedAdultChk')?.checked && viewerIsAdult()),
         location: (typeof activeFeedCheckin !== 'undefined' && activeFeedCheckin) ? activeFeedCheckin : '',
         taggedUsers: (typeof activeFeedTaggedIds !== 'undefined' && activeFeedTaggedIds.length)
           ? activeFeedTaggedIds.map(tid => {
@@ -10743,6 +10754,7 @@ ${msg}`;
         comments: []
       });
       try { notifyMentions(txt, postId); } catch (e) {}
+      try { window.__feedSai = []; const ac = document.getElementById('feedAdultChk'); if (ac) ac.checked = false; if (window.yukoSaiComposerSync) window.yukoSaiComposerSync(); } catch (e) {}
       if (pendingFeedAudio && state.feedPosts[0] && state.feedPosts[0].id === postId) {
         const ab = pendingFeedAudio.blob; const key = 'aud_' + postId;
         state.feedPosts[0].audio = { name: pendingFeedAudio.name, size: pendingFeedAudio.size, mime: pendingFeedAudio.mime, idbKey: key, src: URL.createObjectURL(ab), __ok: true };
@@ -12569,7 +12581,6 @@ ${viewUrl}`,
       { id: 'cock', n: '🐓 ไก่ชน/ไก่สวยงาม', kw: ['ไก่ชน', 'ไก่แจ้', 'ไก่สวย', 'ไก่ตัวผู้', 'สนามไก่', 'ไก่'] },
       { id: 'cosplay', n: '🎭 คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอส', 'วิก', 'พร็อพ', 'prop'] },
       { id: 'anime', n: '🎌 อนิเมะ/มังงะ', kw: ['อนิเมะ', 'anime', 'มังงะ', 'manga', 'โอตาคุ', 'otaku', 'วิบู'] },
-      { id: 'cosplay', n: '🎭 คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอสเพล', 'cos '] },
       { id: 'music', n: '🎸 นักดนตรี/นักร้อง', kw: ['ดนตรี', 'เพลง', 'ร้องเพลง', 'กีตาร์', 'guitar', 'กลอง', 'คอนเสิร์ต', 'band', 'วงดนตรี', 'cover', 'คัฟเวอร์', 'นักร้อง'] },
       { id: 'car', n: '🚗 สายแต่งรถยนต์', kw: ['แต่งรถ', 'รถแต่ง', 'ซิ่ง', 'รถยนต์', 'ล้อแม็ก', 'เทอร์โบ', 'turbo', 'jdm', 'ช่วงล่าง'] },
       { id: 'bike', n: '🏍️ มอเตอร์ไซค์/บิ๊กไบค์', kw: ['มอไซค์', 'มอเตอร์ไซค์', 'บิ๊กไบค์', 'bigbike', 'ไบค์', 'ซิ่งมอ', 'แต่งมอ', 'wave', 'cb650'] },
@@ -12584,8 +12595,31 @@ ${viewUrl}`,
       { id: 'plant', n: '🌳 ต้นไม้/เกษตร/สวน', kw: ['ต้นไม้', 'ปลูก', 'สวน', 'เกษตร', 'ไม้ด่าง', 'แคคตัส'] },
       { id: 'kpop', n: '⭐ ไอดอล/K-pop/T-pop', kw: ['kpop', 'k-pop', 'ไอดอล', 'idol', 'bts', 'blackpink', 'ติ่ง', 'ศิลปิน'] },
       { id: 'invest', n: '📈 ลงทุน/ธุรกิจ/ขายของ', kw: ['ลงทุน', 'หุ้น', 'คริปโต', 'ธุรกิจ', 'ขายของ', 'ร้านค้า', 'หารายได้'] },
-      { id: 'movie', n: '🎬 หนัง/ซีรีส์', kw: ['หนัง', 'ซีรีส์', 'ซีรีย์', 'netflix', 'ภาพยนตร์'] }
+      { id: 'movie', n: '🎬 หนัง/ซีรีส์', kw: ['หนัง', 'ซีรีส์', 'ซีรีย์', 'netflix', 'ภาพยนตร์'] },
+      { id: 'vtuber', n: '📺 Vtuber/สตรีมเมอร์', kw: ['vtuber', 'วีทูบเบอร์', 'สตรีมเมอร์', 'ทวิช', 'twitch'] },
+      { id: 'bl', n: '💞 ซีรีส์วาย/ด้อมคู่จิ้น', kw: ['ซีรีส์วาย', 'ซีรีย์วาย', 'คู่จิ้น', 'ชิป', 'bl '] },
+      { id: 'fashion', n: '👗 แฟชั่น/ความงาม', kw: ['แฟชั่น', 'แต่งหน้า', 'เครื่องสำอาง', 'เสื้อผ้า', 'สกินแคร์'] },
+      { id: 'book', n: '📚 นิยาย/หนังสือ', kw: ['นิยาย', 'หนังสือ', 'อ่านหนังสือ', 'นักเขียน'] },
+      { id: 'meme', n: '😂 มีม/ตลก', kw: ['มีม', 'meme', 'ตลก', 'ฮา'] }
     ];
+    // v2.178 chips สาย/ด้อม ใช้ซ้ำ (สมัคร / ตั้งค่า / ตอนโพสต์)
+    function saiChipsHtml(selected, attr) { return SAI_LIST.map(x => `<button type="button" ${attr}="${x.id}" class="px-2.5 py-1 rounded-full text-[11px] border ${selected.includes(x.id) ? 'bg-sky-500/30 border-sky-400/60 text-white font-bold' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">${x.n}</button>`).join(''); }
+    function saiLabel(id) { const x = SAI_LIST.find(y => y.id === id); return x ? x.n : id; }
+    // v2.178 จำกัดเนื้อหา 18+ ตามอายุที่ระบุตอนสมัคร (state.settings.dobSignup ล็อกครั้งเดียว แก้ภายหลังไม่ได้)
+    function viewerIsAdult(cu) {
+      try {
+        cu = cu || (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return false;
+        if (cu.isSuperAdmin || String(cu.email || '').toLowerCase() === OWNER_EMAIL) return true;
+        const bd = state.settings && state.settings.dobSignup;
+        return Boolean(bd) && yukoAgeFromBirthday(bd) >= 18;
+      } catch (e) { return false; }
+    }
+    window.__adultOk = window.__adultOk || new Set();
+    function adultGate(p, cu, html) {
+      if (!p || !p.adult || (cu && p.authorId === cu.id) || window.__adultOk.has(p.id)) return html;
+      return `<div class="rounded-2xl border border-rose-400/40 bg-rose-500/10 p-5 text-center"><div class="text-3xl">🔞</div><div class="text-sm font-bold text-rose-200 mt-1">เนื้อหาสำหรับผู้ใหญ่ (18+)</div><div class="text-[11px] text-slate-300 mt-1">ผู้โพสต์ระบุว่าอาจมีภาพเปลือย/โป๊/รุนแรง</div><button type="button" data-adult-reveal="${p.id}" class="mt-3 px-4 py-2 rounded-full bg-rose-500 text-white text-xs font-bold">ฉันอายุ 18 ปีขึ้นไป แตะเพื่อดู</button></div>`;
+    }
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-adult-reveal]'); if (!b) return; window.__adultOk.add(b.dataset.adultReveal); try { renderFeedPosts(); } catch (er) {} });
     function mySai() { return Array.isArray(state.settings.userSai) ? state.settings.userSai : []; }
     function postSai(p) { // สายของโพสต์ = ที่ระบุ หรือเดาจากข้อความ/แท็ก
       if (Array.isArray(p.sai) && p.sai.length) return p.sai;
@@ -12886,15 +12920,87 @@ ${viewUrl}`,
       let seenStart = null, seenStartFor = '';
       window.yukoSeenAtStart = () => { const k = seenKey(); if (seenStart && seenStartFor === k) return seenStart; seenStartFor = k; try { seenStart = new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { seenStart = new Set(); } return seenStart; };
       function markSeen(pid) { try { const k = seenKey(); let a = []; try { a = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {} if (a.includes(pid)) return; a.push(pid); if (a.length > 800) a = a.slice(-800); localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} }
-      window.yukoInterest = { learn, boost, reset: function () { try { localStorage.removeItem(key()); } catch (e) {} cache = null; }, dump: function () { return load(); } };
+      // v2.177 สัญญาณแรง: รีแอค/คอมเมนต์/บันทึก/แชร์/เปิดโปรไฟล์เจ้าของโพสต์ = สนใจมาก ; เลื่อนผ่านเร็ว = สนใจน้อยลงเล็กน้อย
+      function strong(p, secEquiv) { if (off() || !p) return; learn(p, secEquiv || 12); }
+      function skip(p) {
+        if (off() || !p) return; const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || p.authorId === cu.id) return;
+        const o = load(); let ch = false;
+        if (p.tag && o.tag[p.tag]) { o.tag[p.tag] = Math.max(0, o.tag[p.tag] - 0.25); ch = true; }
+        const m = mediaOf(p); if (m && o.media[m]) { o.media[m] = Math.max(0, o.media[m] - 0.12); ch = true; }
+        if (ch) save(o);
+      }
+      document.addEventListener('click', (e) => {
+        try {
+          const t = e.target; if (!t || !t.closest) return;
+          const hit = t.closest('[data-rx],[data-add-cmt],[data-save-post],[data-share-post],[data-send-sticker],[data-eng="like"],[data-eng="csend"]'); if (!hit) return;
+          const art = hit.closest('article[data-pid]'); if (!art) return;
+          const post = (state.feedPosts || []).find(x => x.id === art.dataset.pid); if (post) strong(post, hit.matches('[data-add-cmt],[data-eng="csend"]') ? 16 : 11);
+        } catch (er) {}
+      }, true);
+      function insights() {
+        const o = load(); const top = (g, n) => Object.entries(o[g] || {}).filter(e => e[1] >= 0.4).sort((a, b) => b[1] - a[1]).slice(0, n);
+        return { tag: top('tag', 5), media: top('media', 3), author: top('author', 5), kw: top('kw', 5), on: !off() };
+      }
+      window.yukoInterest = { learn, strong, skip, insights, setOn: function (v) { try { if (v) localStorage.removeItem('yuko_interest_off'); else localStorage.setItem('yuko_interest_off', '1'); } catch (e) {} }, boost, reset: function () { try { localStorage.removeItem(key()); } catch (e) {} cache = null; }, dump: function () { return load(); } };
       // วัดเวลาที่การ์ดอยู่กลางจอ
       const starts = new Map();
-      const flush = (el) => { const t0 = starts.get(el); if (!t0) return; starts.delete(el); const sec = (Date.now() - t0) / 1000; const pid = el.dataset && el.dataset.pid; const p = (state.feedPosts || []).find(x => x.id === pid); if (pid && sec >= 1) markSeen(pid); if (p) learn(p, sec); };
+      const flush = (el) => { const t0 = starts.get(el); if (!t0) return; starts.delete(el); const sec = (Date.now() - t0) / 1000; const pid = el.dataset && el.dataset.pid; const p = (state.feedPosts || []).find(x => x.id === pid); if (pid && sec >= 1) markSeen(pid); if (p) { if (sec < 0.8) skip(p); else learn(p, sec); } };
       const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => es.forEach(en => { const el = en.target; if (en.isIntersecting && en.intersectionRatio >= 0.6 && !document.hidden) { if (!starts.has(el)) starts.set(el, Date.now()); } else flush(el); }), { threshold: [0, 0.6, 1] }) : null;
       function scan() { if (!io) return; document.querySelectorAll('#feedPostsList article[data-pid]').forEach(a => { if (!a.__yi) { a.__yi = 1; io.observe(a); } }); [...starts.keys()].forEach(el => { if (!document.contains(el)) starts.delete(el); }); }
       setInterval(scan, 1500);
       document.addEventListener('visibilitychange', () => { if (document.hidden) [...starts.keys()].forEach(flush); });
       window.addEventListener('pagehide', () => [...starts.keys()].forEach(flush));
+    })();
+    // v2.177 หน้า "ฟีดของคุณ": ดูว่าระบบเรียนรู้ว่าสนใจอะไร/ใครบ่อยสุด + ปิด/รีเซ็ตได้
+    (function feedInsightsUi() {
+      function open() {
+        const Y = window.yukoInterest; if (!Y) return;
+        const old = document.getElementById('feedInsightModal'); if (old) old.remove();
+        const d = Y.insights();
+        const mname = { video: '🎬 คลิป', image: '🖼️ รูปภาพ', album: '📚 อัลบั้ม' };
+        const bars = (arr, label) => { if (!arr.length) return '<div class="text-[11px] text-slate-400">ยังไม่มีข้อมูล — ลองเลื่อนดูและหยุดดูโพสต์ที่ชอบ</div>'; const mx = Math.max(...arr.map(a => a[1])) || 1; return arr.map(a => `<div class="mb-1.5"><div class="flex justify-between text-[11px] text-slate-200"><span class="truncate">${label(a[0])}</span></div><div class="h-2 rounded-full bg-slate-700 overflow-hidden"><div class="h-2 rounded-full bg-violet-400" style="width:${Math.max(8, Math.round(a[1] / mx * 100))}%"></div></div></div>`).join(''); };
+        const au = (id) => { const u = (state.users || []).find(x => x.id === id); return escapeHtml(u ? (u.displayName || u.username) : 'สมาชิก'); };
+        const wrap = document.createElement('div'); wrap.id = 'feedInsightModal';
+        wrap.className = 'fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4'; wrap.style.background = 'rgba(0,0,0,.6)';
+        wrap.innerHTML = `<div class="w-full sm:max-w-md bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-1"><div class="font-bold text-base text-slate-100">🎯 ฟีดของคุณ</div><button type="button" id="fiClose" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300">✕</button></div>
+          <div class="text-[11px] text-slate-400 mb-3">โพสต์ใหม่ล่าสุดของทุกคนขึ้นก่อน พอไม่มีโพสต์ใหม่ ระบบจัดเรียงตามสิ่งที่คุณหยุดดู กดถูกใจ คอมเมนต์ บันทึก หรือแชร์บ่อย ข้อมูลเก็บในเครื่องคุณเท่านั้น</div>
+          <div class="text-xs font-bold text-slate-200 mb-1">หมวดที่คุณสนใจ</div>${bars(d.tag, k => escapeHtml(k))}
+          <div class="text-xs font-bold text-slate-200 mt-3 mb-1">ชอบดูแบบไหน</div>${bars(d.media, k => mname[k] || escapeHtml(k))}
+          <div class="text-xs font-bold text-slate-200 mt-3 mb-1">โพสต์ของใครที่คุณดูบ่อยสุด</div>${bars(d.author, au)}
+          ${d.kw.length ? `<div class="text-xs font-bold text-slate-200 mt-3 mb-1">แฮชแท็กที่สนใจ</div>${bars(d.kw, k => escapeHtml(k))}` : ''}
+          <div class="flex gap-2 mt-4"><button type="button" id="fiToggle" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">${d.on ? '⏸️ ปิดการเรียนรู้' : '▶️ เปิดการเรียนรู้'}</button><button type="button" id="fiReset" class="flex-1 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-bold text-rose-200">🗑️ ล้างที่เรียนรู้</button></div></div>`;
+        document.body.appendChild(wrap);
+        wrap.addEventListener('click', (e) => {
+          const t = e.target; if (t === wrap || t.id === 'fiClose') { wrap.remove(); return; }
+          if (t.id === 'fiToggle') { Y.setOn(!d.on); wrap.remove(); showToast(d.on ? 'ปิดการเรียนรู้แล้ว' : 'เปิดการเรียนรู้แล้ว', 'info'); try { renderFeedPosts(); } catch (er) {} }
+          if (t.id === 'fiReset') { if (window.confirm('ล้างข้อมูลที่ระบบเรียนรู้จากคุณทั้งหมดใช่ไหม?')) { Y.reset(); wrap.remove(); showToast('ล้างแล้ว', 'success'); try { renderFeedPosts(); } catch (er) {} } }
+        });
+      }
+      document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#btnFeedInsights')) open(); });
+      window.yukoFeedInsights = open;
+    })();
+    // v2.178 composer: เลือกสาย/ด้อมของโพสต์ + ช่อง 18+ (เฉพาะผู้ใหญ่) ; สมัคร: เลือกสาย ; ย้ายอายุเดิมเป็น dobSignup
+    (function saiAndAdultUi() {
+      window.__feedSai = window.__feedSai || [];
+      function sync() {
+        const pn = document.getElementById('feedSaiPanel'), lb = document.getElementById('feedSaiLabel');
+        if (pn) pn.innerHTML = saiChipsHtml(window.__feedSai, 'data-fsai');
+        if (lb) lb.textContent = window.__feedSai.length ? ('สาย: ' + window.__feedSai.map(i => saiLabel(i).replace(/^\S+\s/, '')).slice(0, 2).join(', ')) : 'สาย/ด้อม';
+        const aw = document.getElementById('feedAdultWrap'); if (aw) aw.classList.toggle('hidden', !viewerIsAdult());
+      }
+      window.yukoSaiComposerSync = sync;
+      document.addEventListener('click', (e) => {
+        const t = e.target; if (!t || !t.closest) return;
+        if (t.closest('#btnFeedSai')) { const pn = document.getElementById('feedSaiPanel'); if (pn) { sync(); pn.classList.toggle('hidden'); } return; }
+        const b = t.closest('[data-fsai]'); if (b) { const a = window.__feedSai, i = a.indexOf(b.dataset.fsai); if (i >= 0) a.splice(i, 1); else if (a.length < 3) a.push(b.dataset.fsai); else showToast('เลือกได้สูงสุด 3 สาย', 'warn'); sync(); return; }
+        const r = t.closest('[data-rsai]'); if (r) { const a = window.__regSai = window.__regSai || [], i = a.indexOf(r.dataset.rsai); if (i >= 0) a.splice(i, 1); else a.push(r.dataset.rsai); const bx = document.getElementById('regSaiBox'); if (bx) bx.innerHTML = saiChipsHtml(a, 'data-rsai'); }
+      });
+      setInterval(() => { const aw = document.getElementById('feedAdultWrap'); if (aw) aw.classList.toggle('hidden', !viewerIsAdult()); }, 1500);
+      function migrate() { try { const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !state.settings || state.settings.dobSignup) return; const bd = cu.about && cu.about.birthday; if (bd && yukoAgeFromBirthday(bd) >= 0) { state.settings.dobSignup = bd; saveState(); } } catch (e) {} }
+      setInterval(migrate, 4000); setTimeout(migrate, 1200);
+      setTimeout(() => { const bx = document.getElementById('regSaiBox'); if (bx) bx.innerHTML = saiChipsHtml([], 'data-rsai'); }, 800);
+      sync();
     })();
     // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
     (function feedAutoplayAndReveal() {
@@ -16899,9 +17005,9 @@ ${viewUrl}`,
               if (mitems.length) img = mitems[0];
             }
             const vurl = (p.media && p.media.type === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) ? p.media.vurl : '';
-            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
+            const sig = [priv, p.adult ? 1 : 0, (p.sai || []).join(','), p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
             if (p._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(p.adult ? { adult: true } : {}), ...((Array.isArray(p.sai) && p.sai.length) ? { sai: p.sai.slice(0, 3) } : {}), ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
             try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
@@ -16913,6 +17019,7 @@ ${viewUrl}`,
         const m = d.data() || {}; const uid = myUid(); const cu = me();
         if (!uid || !cu || !m.authorUid || m.authorUid === uid) return false;
         if (window.YUKO_BANNED && window.YUKO_BANNED[m.authorUid]) return false;
+        if (m.adult === true && !viewerIsAdult()) return false; // v2.178
         let u = (state.users || []).find(x => x.cloudUid === m.authorUid);
         if (!u) { try { u = await localUserForUid(m.authorUid, false); } catch (e) { return false; } }
         if (!u) return false;
@@ -16922,7 +17029,7 @@ ${viewUrl}`,
         const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
         const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (__mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
-          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
+          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
         }
         const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
@@ -18027,6 +18134,39 @@ ${viewUrl}`,
       const pref = (k, par, id) => k === 'f' ? C.db.collection('posts').doc(id) : C.db.collection(k === 'g' ? 'groups' : 'pages').doc(par).collection('posts').doc(id);
       const rpath = (k, par, id) => k === 'f' ? 'posts/' + id : (k === 'g' ? 'groups/' : 'pages/') + par + '/posts/' + id;
       const btn = 'px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white text-[11px]';
+      const RX = { like: '👍', love: '❤️', haha: '😂', wow: '😮', sad: '😢', angry: '😡' };
+      // v2.179 กล่องแจ้งเตือนข้ามเครื่อง (inbox/{uid}/items): ผู้โต้ตอบเขียนลงกล่องของเจ้าของ แล้วเครื่องเจ้าของรับ → เด้งแจ้งเตือนในแอป
+      async function sendInbox(toUid, t, text) {
+        try {
+          if (!toUid || toUid === uid() || !(C && C.ready && C.db && C.user)) return;
+          const me0 = (state.users || []).find(x => x.id === state.currentUserId) || {};
+          await C.db.collection('inbox').doc(toUid).collection('items').add({ from: uid(), fn: String(me0.displayName || me0.username || 'สมาชิก').slice(0, 80), t, text: String(text || '').slice(0, 140), ts: Date.now() });
+        } catch (e) {}
+      }
+      window.yukoInboxSend = sendInbox;
+      let inboxUid = '', inboxUn = null;
+      const INBOX_T = { like: ['ถูกใจโพสต์ของคุณ', 'like'], comment: ['คอมเมนต์โพสต์ของคุณ', 'comment'], reply: ['ตอบกลับคอมเมนต์ของคุณ', 'comment'], react: ['แสดงความรู้สึกต่อคอมเมนต์ของคุณ', 'like'], mention: ['กล่าวถึงคุณในคอมเมนต์', 'tag'] };
+      function startInbox() {
+        const u = uid(); if (!u || inboxUid === u) return;
+        if (inboxUn) { try { inboxUn(); } catch (e) {} }
+        inboxUid = u; const t0 = Date.now() - 7 * 86400000;
+        try {
+          inboxUn = C.db.collection('inbox').doc(u).collection('items').orderBy('ts', 'asc').limit(40).onSnapshot(sn => {
+            sn.docChanges().forEach(ch => {
+              if (ch.type !== 'added') return; const x = ch.doc.data() || {};
+              try {
+                const meL = (state.users || []).find(y => y.id === state.currentUserId); const fu = (state.users || []).find(y => y.cloudUid === x.from); const m = INBOX_T[x.t];
+                if (m && meL && Number(x.ts || 0) > t0 && typeof pushSystemNotification === 'function') {
+                  const em = x.t === 'react' ? (RX[String(x.text || '').slice(0, 5)] || '') : '';
+                  pushSystemNotification({ type: m[1], reaction: x.t === 'like' ? 'like' : undefined, toUserId: meL.id, fromId: fu ? fu.id : '', fromName: x.fn || 'สมาชิก', fromAvatar: (fu && fu.avatar) || '', title: `${x.fn || 'สมาชิก'} ${m[0]} ${em}`.trim(), body: x.t === 'react' ? '' : String(x.text || '') });
+                }
+              } catch (e) {}
+              try { ch.doc.ref.delete(); } catch (e) {}
+            });
+          }, () => {});
+        } catch (e) {}
+      }
+      setInterval(startInbox, 4000); setTimeout(startInbox, 2500);
       function bar(k, par, p, canDel) {
         const a = `data-ek="${k}" data-ep="${escapeHtml(par)}" data-eid="${escapeHtml(p.id)}" data-eu="${escapeHtml(p.authorUid || '')}"`;
         return `<div class="flex items-center gap-1.5 mt-2" data-ebar="${escapeHtml(p.id)}"><button type="button" data-eng="like" ${a} class="${btn}">🤍 <span data-ecnt>0</span></button><button type="button" data-eng="cmt" ${a} class="${btn}">💬 <span data-ecc></span>คอมเมนต์</button>${(p.authorUid && p.authorUid !== uid()) ? `<button type="button" data-eng="rep" ${a} class="${btn} hover:text-amber-300">🚩</button>` : ''}</div><div data-ebox="${escapeHtml(p.id)}" class="hidden mt-2 space-y-1.5"></div>`;
@@ -18043,21 +18183,40 @@ ${viewUrl}`,
         }
       }
       function paint(l, c) { l.firstChild.textContent = c.me ? '❤️ ' : '🤍 '; l.querySelector('[data-ecnt]').textContent = c.n; l.classList.toggle('text-rose-300', !!c.me); }
-      function cmtHtml(d, ctx) {
-        const c = d.data(); const mine = c.authorUid === uid();
+      function cmtHtml(d, ctx, st, isReply) {
+        const c = d.data(); const mine = c.authorUid === uid(); st = st || { reacts: {} };
         const __cu = (state.users || []).find(u => u.cloudUid && u.cloudUid === c.authorUid) || (c.authorUid === uid() ? me() : null);
         const __av = (__cu && __cu.avatar) || makeInitialsAvatar(c.authorName || '?');
         let __bd = ''; try { __bd = c.authorUid ? verifiedBadge({ cloudUid: c.authorUid }, true) : ''; } catch (e) {}
-        return `<div class="yc-row flex items-start gap-2.5"><img src="${escapeHtml(__av)}" ${__cu ? `data-view-member="${__cu.id}"` : ''} class="w-8 h-8 rounded-full object-cover bg-slate-900 shrink-0 ring-2 ring-white/10" alt="" /><div class="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-slate-800/80 border border-white/5 px-3.5 py-2 text-[12.5px]"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><b class="text-sky-300">${escapeHtml(c.authorName || 'สมาชิก')}</b>${__bd}${mine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div><span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}</div></div>`;
+        const __rc = (st.reacts && st.reacts[d.id]) || { counts: {}, mine: '' };
+        const __tot = Object.values(__rc.counts).reduce((a, b) => a + b, 0);
+        const __sum = Object.entries(__rc.counts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => RX[e[0]]).join('');
+        const __root = c.parent || d.id;
+        const __act = `<div class="flex items-center gap-3 mt-1 text-[11px] text-slate-400"><button type="button" data-eng="creact" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" data-r="${__rc.mine || 'like'}" class="${__rc.mine ? 'text-sky-300 font-bold' : ''}">${__rc.mine ? RX[__rc.mine] + ' ' : '👍 '}ถูกใจ</button><button type="button" data-eng="cpick" data-cid="${d.id}">😊 รีแอค</button><button type="button" data-eng="creply" data-cid="${__root}" data-name="${escapeHtml(c.authorName || '')}" data-eu="${escapeHtml(c.authorUid || '')}">↩️ ตอบ</button>${__tot ? `<span class="ml-auto px-1.5 py-0.5 rounded-full bg-slate-700/70 text-slate-100">${__sum} ${__tot}</span>` : ''}</div><div data-cpick-row="${d.id}" class="hidden flex gap-1.5 mt-1">${Object.keys(RX).map(k => `<button type="button" data-eng="creact" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" data-r="${k}" class="text-lg hover:scale-125 transition">${RX[k]}</button>`).join('')}</div>`;
+        return `<div class="yc-row flex items-start gap-2.5 ${isReply ? 'ml-10' : ''}"><img src="${escapeHtml(__av)}" ${__cu ? `data-view-member="${__cu.id}"` : ''} class="${isReply ? 'w-7 h-7' : 'w-8 h-8'} rounded-full object-cover bg-slate-900 shrink-0 ring-2 ring-white/10" alt="" /><div class="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-slate-800/80 border border-white/5 px-3.5 py-2 text-[12.5px]"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><b class="text-sky-300">${escapeHtml(c.authorName || 'สมาชิก')}</b>${__bd}${mine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div><span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}${__act}</div></div>`;
       }
       function toggleCmt(b) {
         const id = b.dataset.eid; const box = b.closest('[data-ebar]').nextElementSibling; const key = b.dataset.ek + b.dataset.ep + id;
         if (open[key]) { open[key](); delete open[key]; box.classList.add('hidden'); return; }
-        box.classList.remove('hidden'); box.innerHTML = '<div data-elist class="space-y-1.5"></div><div class="flex gap-1.5"><input data-ein maxlength="500" placeholder="เขียนคอมเมนต์..." class="flex-1 h-9 rounded-full bg-slate-800/80 border border-white/10 px-4 text-white text-[12.5px] outline-none focus:border-sky-400"><button type="button" data-eng="csend" class="h-9 px-4 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow">ส่ง</button></div>';
+        box.classList.remove('hidden'); box.innerHTML = '<div data-elist class="space-y-1.5"></div><div data-ereply class="hidden text-[11px] text-sky-300 px-2 pt-1">↩️ กำลังตอบ <b data-ername></b> <button type="button" data-eng="ccancel" class="ml-1 text-slate-400">✕ ยกเลิก</button></div><div class="flex gap-1.5"><input data-ein maxlength="500" placeholder="เขียนคอมเมนต์..." class="flex-1 h-9 rounded-full bg-slate-800/80 border border-white/10 px-4 text-white text-[12.5px] outline-none focus:border-sky-400"><button type="button" data-eng="csend" class="h-9 px-4 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow">ส่ง</button></div>';
         const list = box.querySelector('[data-elist]'); const ref = pref(b.dataset.ek, b.dataset.ep, id);
         const ctx = { admin: !!(window.yukoEngageAdmin && window.yukoEngageAdmin(b.dataset.ek, b.dataset.ep)) };
-        const un = ref.collection('comments').orderBy('ts', 'asc').limit(50).onSnapshot(sn => { list.innerHTML = sn.docs.map(d => cmtHtml(d, ctx)).join('') || '<div class="text-[11px] text-slate-500">ยังไม่มีคอมเมนต์</div>'; const n = b.querySelector('[data-ecc]'); if (n) n.textContent = sn.size ? sn.size + ' ' : ''; }, () => {});
-        open[key] = un;
+        const st = { docs: [], reacts: {} };
+        const draw = () => {
+          const ids = new Set(st.docs.map(d => d.id)); const kids = {}; const tops = [];
+          st.docs.forEach(d => { const pa = d.data().parent; if (pa && ids.has(pa)) (kids[pa] = kids[pa] || []).push(d); else tops.push(d); });
+          let h = ''; tops.forEach(d => { h += cmtHtml(d, ctx, st, false); (kids[d.id] || []).forEach(k => { h += cmtHtml(k, ctx, st, true); }); });
+          const keepOpen = [...list.querySelectorAll('[data-cpick-row]:not(.hidden)')].map(x => x.dataset.cpickRow);
+          list.innerHTML = h || '<div class="text-[11px] text-slate-500">ยังไม่มีคอมเมนต์</div>';
+          keepOpen.forEach(i => { const r = list.querySelector('[data-cpick-row="' + i + '"]'); if (r) r.classList.remove('hidden'); });
+          const n = b.querySelector('[data-ecc]'); if (n) n.textContent = st.docs.length ? st.docs.length + ' ' : '';
+        };
+        const un1 = ref.collection('comments').orderBy('ts', 'asc').limit(80).onSnapshot(sn => { st.docs = sn.docs; draw(); }, () => {});
+        const un2 = ref.collection('creacts').limit(1000).onSnapshot(sn => {
+          const r = {}; sn.docs.forEach(d => { const i = d.id.lastIndexOf('_'); const cid = d.id.slice(0, i), u = d.id.slice(i + 1), e = (d.data() || {}).e; if (!RX[e]) return; const o = r[cid] = r[cid] || { counts: {}, mine: '' }; o.counts[e] = (o.counts[e] || 0) + 1; if (u === uid()) o.mine = e; });
+          st.reacts = r; draw();
+        }, () => {});
+        open[key] = () => { try { un1(); } catch (e) {} try { un2(); } catch (e) {} };
       }
       document.addEventListener('click', async (e) => {
         const t = e.target; if (!t.closest) return; const b = t.closest('[data-eng]'); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -18065,11 +18224,27 @@ ${viewUrl}`,
         const act = b.dataset.eng; const bar0 = b.closest('[data-ebox]'); const anchor = bar0 ? bar0.previousElementSibling.querySelector('[data-eng="cmt"]') : b;
         try {
           if (act === 'like') { const key = b.dataset.ek + b.dataset.ep + b.dataset.eid; const c = cache[key] || { n: 0, me: false, t: Date.now() }; const r = pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').doc(uid());
-            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; } c.t = Date.now(); cache[key] = c; paint(b, c); }
+            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; sendInbox(b.dataset.eu, 'like', ''); } c.t = Date.now(); cache[key] = c; paint(b, c); }
           else if (act === 'cmt') toggleCmt(b);
+          else if (act === 'cpick') { const rw = bar0 && bar0.querySelector('[data-cpick-row="' + b.dataset.cid + '"]'); if (rw) rw.classList.toggle('hidden'); }
+          else if (act === 'creact') {
+            const a = anchor.dataset; const r = pref(a.ek, a.ep, a.eid).collection('creacts').doc(b.dataset.cid + '_' + uid()); const want = b.dataset.r || 'like';
+            const cur = await r.get(); const had = cur.exists ? (cur.data() || {}).e : '';
+            if (had === want) await r.delete(); else { await r.set({ e: want, ts: Date.now() }); if (!had) sendInbox(b.dataset.eu, 'react', want); }
+            const rw = bar0 && bar0.querySelector('[data-cpick-row="' + b.dataset.cid + '"]'); if (rw) rw.classList.add('hidden');
+          }
+          else if (act === 'creply') { bar0.dataset.replyTo = b.dataset.cid; bar0.dataset.replyEu = b.dataset.eu || ''; const rb = bar0.querySelector('[data-ereply]'); if (rb) { rb.classList.remove('hidden'); rb.querySelector('[data-ername]').textContent = b.dataset.name || 'สมาชิก'; } const inp = bar0.querySelector('[data-ein]'); if (inp) { inp.placeholder = 'ตอบ ' + (b.dataset.name || '') + '…'; inp.focus(); } }
+          else if (act === 'ccancel') { delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb = bar0.querySelector('[data-ereply]'); if (rb) rb.classList.add('hidden'); const inp = bar0.querySelector('[data-ein]'); if (inp) inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
           else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
-            inp.value = ''; try { await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); } catch (e3) { inp.value = tx; throw e3; } }
+            inp.value = ''; const rto = bar0.dataset.replyTo || '', rEu = bar0.dataset.replyEu || '';
+              try { await pref(a.ek, a.ep, a.eid).collection('comments').add(Object.assign({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }, rto ? { parent: rto } : {})); } catch (e3) { inp.value = tx; throw e3; }
+              const sent = new Set();
+              const postOwner = b.closest('[data-ebox]') && anchor.dataset.eu;
+              if (rto && rEu) { sendInbox(rEu, 'reply', tx); sent.add(rEu); }
+              if (postOwner && !sent.has(postOwner)) { sendInbox(postOwner, rto ? 'comment' : 'comment', tx); sent.add(postOwner); }
+              (tx.match(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g) || []).forEach(m0 => { const un0 = m0.trim().slice(1).toLowerCase(); const tu = (state.users || []).find(x => String(x.username || '').toLowerCase() === un0 && x.cloudUid); if (tu && !sent.has(tu.cloudUid)) { sent.add(tu.cloudUid); sendInbox(tu.cloudUid, 'mention', tx); } });
+              delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb0 = bar0.querySelector('[data-ereply]'); if (rb0) rb0.classList.add('hidden'); inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; try { const cd = await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).get(); const cx = cd.exists ? cd.data() : null; if (cx && cx.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcmt', 'ลบคอมเมนต์: ' + String(cx.text || '').slice(0, 80), cx.authorUid || '', cx.authorName || ''); } catch (e4) {} await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
           else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: rpath(a.ek, a.ep, a.eid) + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
         } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }

@@ -115,6 +115,12 @@ service cloud.firestore {
         allow create: if isOwner(lu) && !blocked() && pRead();
         allow delete: if isOwner(lu);
       }
+      // v2.179 รีแอคต่อคอมเมนต์: รหัสเอกสาร = <commentId>_<uid ผู้กด> / เขียน-ลบได้เฉพาะของตัวเอง
+      match /creacts/{rid} {
+        allow read: if signedIn() && pRead();
+        allow create, update: if signedIn() && !blocked() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$') && inc().keys().hasOnly(['e', 'ts']) && inc().e in ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+        allow delete: if signedIn() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$');
+      }
       match /comments/{cid} {
         allow read: if signedIn() && pRead();
         allow create: if signedIn() && !blocked() && pRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
@@ -160,6 +166,12 @@ service cloud.firestore {
           allow create: if isOwner(lu) && !blocked() && gRead();
           allow delete: if isOwner(lu);
         }
+        // v2.179 รีแอคต่อคอมเมนต์: รหัสเอกสาร = <commentId>_<uid ผู้กด> / เขียน-ลบได้เฉพาะของตัวเอง
+        match /creacts/{rid} {
+          allow read: if signedIn() && gRead();
+          allow create, update: if signedIn() && !blocked() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$') && inc().keys().hasOnly(['e', 'ts']) && inc().e in ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+          allow delete: if signedIn() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$');
+        }
         match /comments/{cid} {
           allow read: if signedIn() && gRead();
           allow create: if signedIn() && !blocked() && gRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
@@ -201,6 +213,12 @@ service cloud.firestore {
           allow create: if isOwner(lu) && !blocked();
           allow delete: if isOwner(lu);
         }
+        // v2.179 รีแอคต่อคอมเมนต์: รหัสเอกสาร = <commentId>_<uid ผู้กด> / เขียน-ลบได้เฉพาะของตัวเอง
+        match /creacts/{rid} {
+          allow read: if signedIn() && true;
+          allow create, update: if signedIn() && !blocked() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$') && inc().keys().hasOnly(['e', 'ts']) && inc().e in ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+          allow delete: if signedIn() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$');
+        }
         match /comments/{cid} {
           allow read: if signedIn();
           allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
@@ -208,6 +226,15 @@ service cloud.firestore {
             || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
         }
       }
+    }
+    // v2.179 กล่องแจ้งเตือนข้ามเครื่อง: ใครโต้ตอบกับเรา (ถูกใจ/คอมเมนต์/ตอบกลับ/รีแอค/กล่าวถึง) เขียนลงกล่องของเรา — อ่าน/ลบได้เฉพาะเจ้าของกล่อง
+    match /inbox/{ouid}/items/{iid} {
+      allow read, delete: if isOwner(ouid);
+      allow create: if signedIn() && !blocked() && ouid != request.auth.uid && inc().from == request.auth.uid
+        && inc().keys().hasOnly(['from', 'fn', 't', 'text', 'ts'])
+        && inc().t in ['like', 'comment', 'reply', 'react', 'mention']
+        && inc().fn is string && inc().fn.size() <= 80 && inc().text is string && inc().text.size() <= 140 && inc().ts is int;
+      allow update: if false;
     }
     // v2.105.0 ที่มาการสมัคร: เจ้าของบัญชีเขียนได้ครั้งเดียว (สร้างแล้วแก้/ลบไม่ได้) / เจ้าของระบบและแอดมินอ่านได้
     match /signups/{uid} {
