@@ -308,7 +308,7 @@ service cloud.firestore {
     }
     // v2.94.0 Story: เพื่อนในรายชื่อผู้ชมอ่านได้ / เจ้าของเขียน-ลบ
     match /stories/{id} {
-      allow read: if signedIn() && (request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
+      allow read: if signedIn() && (resource.data.get('public', false) == true || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc() && okVurl();
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
@@ -356,9 +356,17 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.sellerUid == request.auth.uid || canModOver(resource.data.sellerUid));
     }
     match /notes/{uid} {
-      allow read: if signedIn() && (uid == request.auth.uid || request.auth.uid in resource.data.viewers);
+      allow read: if signedIn() && (uid == request.auth.uid || resource.data.get('public', false) == true || request.auth.uid in resource.data.viewers);
       allow create, update: if isOwner(uid) && !blocked() && inc().authorUid == uid && inc().viewers is list && inc().viewers.size() <= 400 && okText(200);
       allow delete: if isOwner(uid);
+    }
+    // v2.272 ผู้ติดตาม: เอกสาร follows/{ผู้ติดตาม_ผู้ถูกติดตาม} ทุกคนที่ล็อกอินอ่านได้ สร้าง/ลบได้เฉพาะเจ้าของฝั่งผู้ติดตาม
+    match /follows/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && request.resource.data.keys().hasOnly(['f', 't', 'ts'])
+        && request.resource.data.f == request.auth.uid && request.resource.data.t is string
+        && request.resource.data.t != request.auth.uid && id == request.auth.uid + '_' + request.resource.data.t;
+      allow delete: if signedIn() && resource.data.f == request.auth.uid;
     }
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
     match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
