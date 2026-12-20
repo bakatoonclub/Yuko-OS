@@ -5,6 +5,7 @@
 //   { op:'chat', pid, mid }        ลบไฟล์แนบของข้อความแชท (ผู้ส่ง/ทีมงาน)
 //   { op:'purge', uid? }           ลบไฟล์แชททั้งหมดของผู้ใช้ (เจ้าตัว หรือเจ้าของ/แอดมิน)
 //   { op:'market', id }            ลบรูปของประกาศขาย (ผู้ขาย/ทีมงาน)
+//   { op:'pid', pid, rt }          ลบไฟล์ตาม public_id (เจ้าของโฟลเดอร์/ทีมงาน) — v2.180
 //   { op:'usage' }                 ดูโควตา/พื้นที่ Cloudinary (เจ้าของ/แอดมินเท่านั้น)
 const CLOUD = 'v2kacv7m', PROJECT = 'yuko-os-601b1', WEB_API_KEY = 'AIzaSyDL6LPAjryFX-isnLdCXUj3y9wiaKVpMN0'; // คีย์เว็บ Firebase (สาธารณะ อยู่ในแอปอยู่แล้ว)
 const ORIGIN = 'https://bakatoonclub.github.io';
@@ -78,6 +79,17 @@ export default {
       if (seller !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
       let n = 0; for (const pid of pids) { const d = await destroy(env, 'image', pid); if (!d.ok) return J({ error: 'cloudinary', detail: d.detail }, 502); n++; }
       return J({ ok: true, deleted: n });
+    }
+
+    // v2.180 op='pid': ลบไฟล์ตาม public_id โดยตรง (ไม่ต้องมีเอกสารโพสต์แล้ว) — เจ้าของโฟลเดอร์ yuko/<ชนิด>/<uid>/ หรือทีมงานเท่านั้น
+    if (op === 'pid') {
+      const pid = String(body.pid || ''); const rt = body.rt === 'image' ? 'image' : 'video';
+      const m = /^yuko\/(chat|market|story|audio|cos|video)\/([A-Za-z0-9]+)\/[A-Za-z0-9_-]{6,80}$/.exec(pid);
+      if (!m) return J({ error: 'bad' }, 400);
+      if (m[2] !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
+      const d = await destroy(env, rt, pid);
+      if (!d.ok) return J({ error: 'cloudinary', detail: d.detail }, 502);
+      return J({ ok: true, result: d.result });
     }
 
     if (op === 'chat') {
