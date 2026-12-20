@@ -146,7 +146,7 @@ function serve() {
     const before = document.querySelector('#feedPostsList article'); renderFeedPosts(); for (let i = 0; i < 30 && document.querySelector('#feedPostsList article') === before; i++) await new Promise(r => setTimeout(r, 100));
     const kept = document.getElementById('cmt_in_p_new_t').value;
     const art = document.querySelector('#feedPostsList article');
-    return { newestTop: first.includes('โพสต์ใหม่ล่าสุด'), cmtAvatar: Boolean(art.querySelector('img.w-8.h-8')), cmtTime: art.textContent.includes('2 ชม.'), kept };
+    return { newestTop: first.includes('โพสต์ใหม่ล่าสุด'), cmtAvatar: Boolean(art.querySelector('.yc-row img.rounded-full')), cmtTime: art.textContent.includes('2 ชม.'), kept };
   });
   ok('ฟีดใหม่ล่าสุดอยู่บนสุด + คอมเมนต์มีรูปและเวลา', fd.newestTop && fd.cmtAvatar && fd.cmtTime, JSON.stringify(fd));
   ok('ฟีดรีเฟรชแล้วข้อความคอมเมนต์ที่พิมพ์ค้างไม่หาย', fd.kept === 'กำลังพิมพ์อยู่', JSON.stringify(fd));
