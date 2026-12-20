@@ -3367,7 +3367,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.118.0';
+    const APP_VERSION = '2.118.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3384,6 +3384,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.118.1', date: '2026-12-20', items: ['เปิดใช้ระบบลบไฟล์วิดีโอที่ Cloud เมื่อลบโพสต์ (เชื่อมเซิร์ฟเวอร์กลาง Cloudflare Worker แล้ว)'] },
       { v: '2.118.0', date: '2026-12-20', items: ['ลบโพสต์ที่มีวิดีโอ → ลบไฟล์วิดีโอที่ที่เก็บ Cloud ด้วย (ผ่านเซิร์ฟเวอร์กลางตรวจสิทธิ์ เจ้าของโพสต์/ทีมงานเท่านั้น) • ถ้าลบไฟล์ไม่สำเร็จจะไม่ลบโพสต์ ให้ลองใหม่ (กันไฟล์ค้าง)'] },
       { v: '2.117.1', date: '2026-12-20', items: ['วิดีโอบน Cloud มีปุ่มเลือกคุณภาพ ⚙️ มุมวิดีโอ: 360p ประหยัดเน็ต / 720p (ค่าเริ่มต้น เล่นได้ทุกเครื่อง) / 1080p คมชัด / H.265 ไฟล์เล็กลงราว 30–40% (แสดงเฉพาะเครื่องที่เล่น H.265 ได้ เช่น iPhone/iPad/Safari) • จำค่าที่เลือกไว้'] },
       { v: '2.117.0', date: '2026-12-20', items: ['วิดีโอที่โพสต์ขึ้นที่เก็บไฟล์ Cloudinary เบื้องหลัง (แสดงแถบเปอร์เซ็นต์) แล้วบีบเป็น 720p คมชัดไฟล์เล็กอัตโนมัติ — เพื่อนและคนอื่นดูวิดีโอของคุณได้แล้ว (ไฟล์ไม่เกิน 50 MB) • โพสต์ขึ้นฟีดทันทีไม่ต้องรอ • ข้อกำหนดเพิ่มข้อความเรื่องที่เก็บไฟล์'] },
@@ -11910,7 +11911,7 @@ ${viewUrl}`,
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
     // v2.117.0 อัปโหลดวิดีโอขึ้น Cloudinary (unsigned preset)
     const CLD_CLOUD = 'v2kacv7m', CLD_PRESET = 'yuko_unsigned', CLD_MAX = 50 * 1048576;
-    const CLD_WORKER = ''; // URL ของ Cloudflare Worker (tools/worker/delete-video.js) — ว่าง = ไม่ลบไฟล์ที่ Cloud
+    const CLD_WORKER = 'https://yuko-media-app.tetsuyatabasa.workers.dev'; // URL ของ Cloudflare Worker (tools/worker/delete-video.js) — ว่าง = ไม่ลบไฟล์ที่ Cloud
     async function cldDeleteVideo(p) {
       try {
         if (!CLD_WORKER || !p || !p.media || !p.media.vurl) return true;

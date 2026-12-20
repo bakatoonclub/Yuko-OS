@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.117.1** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.118.1** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -107,3 +107,4 @@
 - v2.117: วิดีโอขึ้น Cloudinary (cloud v2kacv7m, preset yuko_unsigned unsigned, จำกัด 50MB) • cldPublishVideo → media.vurl/src, mirror ส่ง field vurl, import ตรวจ regex • ต้องสร้าง preset ใน Cloudinary • Rules เพิ่ม okVurl (ไม่บังคับวางทันที) • ลบโพสต์ไม่ลบไฟล์ที่ Cloudinary (unsigned ลบไม่ได้) ระบุในข้อกำหนดแล้ว
 - v2.117.1: ปุ่ม ⚙️ เลือกคุณภาพวิดีโอ Cloudinary (360/720/1080/H.265 เฉพาะเครื่องที่ canPlayType hvc1) เก็บค่าใน localStorage yuko_vq
 - แผนย้ายที่เก็บวิดีโอ: ดู `docs/MIGRATION.md` + `tools/migrate_videos.js` (manifest/download/apply) — เริ่มที่ Cloudinary ฟรี ย้ายไป Cloudflare Stream เมื่อพร้อมผูกบัตร • ค้าง: Worker ลบไฟล์เมื่อลบโพสต์
+- v2.118/118.1: ลบไฟล์วิดีโอที่ Cloudinary เมื่อลบโพสต์ผ่าน Cloudflare Worker yuko-media-app (deploy จาก GitHub main, root tools/worker) • Worker ต้องมี secret CLD_KEY, CLD_SECRET, OWNER_EMAIL • ถ้าไม่ตั้ง secret การลบโพสต์วิดีโอจะถูกบล็อก (แจ้งลองใหม่)
