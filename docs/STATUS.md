@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.141.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.142.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -120,3 +120,4 @@
 - v2.139: เปลี่ยนรูปโปรไฟล์/ปก → โพสต์ลงฟีด (postProfileChange) ลบได้ปกติ
 - v2.140: แนบเพลง/ไฟล์เสียงในโพสต์ (IndexedDB aud_<id> + Cloudinary yuko/audio) ฟังและลากตำแหน่งได้ ยังไม่ mirror ขึ้น Cloud ให้เครื่องอื่น
 - v2.141: Google login แสดงรหัส error จริง + fallback redirect เมื่อ popup ถูกบล็อก (iOS โหมดแอป)
+- v2.142: Google login iOS — เลิก signInWithRedirect (หน้า firebaseapp.com 'requested action is invalid') ใช้ GIS ID token + signInWithCredential; Client ID 137988400234-… ต่างโปรเจกต์กับ Firebase (sender 375277405735) → อาจต้อง whitelist ใน Firebase Google provider

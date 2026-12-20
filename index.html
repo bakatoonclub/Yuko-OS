@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.141.0';
+    const APP_VERSION = '2.142.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.142.0', date: '2026-12-20', pub: ['แก้การเข้าสู่ระบบด้วย Google บน iPad/iPhone ที่ขึ้นหน้า "The requested action is invalid"'], items: ['เลิกใช้ signInWithRedirect (Safari ตัด storage ข้ามโดเมนทำให้หน้า firebaseapp.com ใช้ไม่ได้)', 'ใช้ Google Identity Services: แสดงแผ่นปุ่ม Google (#gisSheet) → ได้ ID token → firebase signInWithCredential ไม่ผ่านหน้า handler', 'ถ้า popup ปกติใช้ได้ยังใช้ popup เหมือนเดิม'] },
       { v: '2.141.0', date: '2026-12-20', pub: ['แก้ปัญหาเข้าสู่ระบบด้วย Google ไม่ได้บนมือถือ และแสดงสาเหตุให้ชัดเจนเมื่อผิดพลาด'], items: ['startGoogleAccountLogin: เมื่อ popup ถูกบล็อก/ไม่รองรับ (iOS โหมดแอป) → signInWithRedirect แล้วรับผลด้วย getRedirectResult หลังกลับมา', 'error อื่น (unauthorized-domain, network, internal) แสดงรหัสจริง + วิธีแก้ แทนที่จะตกไปหน้า Google Error 400 ของ OAuth เดิม', 'ปุ่มเชื่อม Google ใน Cloud ก็แสดงรหัส error'] },
       { v: '2.140.0', date: '2026-12-20', pub: ['โพสต์เพลงหรือไฟล์เสียง (MP3, WAV, FLAC, M4A, OGG) ลงฟีดและหน้าโปรไฟล์ได้ กดฟังและลากเลือกช่วงที่ต้องการได้ และแนบรูป/วิดีโอไปพร้อมกันได้'], items: ['ปุ่ม 🎵 เพลง ในช่องโพสต์ (#btnPickFeedAudio, #feedAudioInput) + พรีวิวเครื่องเล่น', 'โพสต์เก็บ audio {name,size,idbKey,url}: ไฟล์ใน IndexedDB (key aud_<postId>) + อัปโหลด Cloudinary โฟลเดอร์ yuko/audio/<uid> เมื่อเชื่อม Cloud (สูงสุด 50MB)', 'เครื่องเล่น .y-audio ใช้ <audio controls> มี seek bar เลือกตำแหน่งฟังได้', 'โพสต์ได้แม้ไม่มีข้อความ ถ้ามีเพลงแนบ'] },
       { v: '2.139.0', date: '2026-12-20', pub: ['เปลี่ยนรูปโปรไฟล์หรือรูปปก แล้วจะขึ้นเป็นโพสต์ในฟีดและหน้าโปรไฟล์ของคุณ ลบได้ตามปกติ'], items: ['postProfileChange(kind): สร้างโพสต์ tag "รูปโปรไฟล์ใหม่"/"รูปปกใหม่" (privacy public) หลังเปลี่ยนรูปสำเร็จ', 'ใช้ระบบโพสต์เดิมทั้งหมด จึงลบ/ไลก์/คอมเมนต์ได้เหมือนโพสต์ทั่วไป'] },
@@ -8156,9 +8157,14 @@ ${verifyUrl}`;
           const __code = (err && err.code) || '';
           if (__code === 'auth/popup-closed-by-user' || __code === 'auth/cancelled-popup-request') { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
           if (__code === 'auth/popup-blocked' || __code === 'auth/operation-not-supported-in-this-environment' || __code === 'auth/web-storage-unsupported') {
-            try { localStorage.setItem('yuko_g_redirect', '1'); showToast('กำลังพาไปล็อกอินด้วย Google...', 'info'); await window.YukoCloud.signInWithGoogleRedirect(); return; } catch (e2) { err = e2; }
+            try {
+              const gu = await window.YukoCloud.signInWithGoogleGis();
+              if (gu) { __fbUser = gu; err = null; }
+            } catch (e2) { err = e2; }
+            if (__fbUser) { /* สำเร็จด้วย GIS → ไปต่อด้านล่าง */ } else if (err && err.__cancel) { return; }
           }
-          const __c2 = (err && err.code) || __code || 'unknown';
+          if (__fbUser) { /* ok */ } else {
+          const __c2 = (err && err.code) || (err && err.message) || __code || 'unknown';
           const __hint = __c2 === 'auth/unauthorized-domain' ? 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase (Authentication > Settings > Authorized domains > เพิ่ม bakatoonclub.github.io)'
             : __c2 === 'auth/network-request-failed' ? 'เน็ตมีปัญหา ลองใหม่อีกครั้ง'
             : __c2 === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Google ใน Firebase (Authentication > Sign-in method)'
@@ -8167,6 +8173,7 @@ ${verifyUrl}`;
           showToast(`ล็อกอิน Google ไม่สำเร็จ [${__c2}] — ${__hint}`, 'error');
           try { showAuthFeedback(`Google: ${__c2} — ${__hint}`, 'error'); } catch (e3) {}
           return;
+          }
         }
         if (__fbUser && __fbUser.email) {
           state.loggedOut = false;
@@ -15587,23 +15594,35 @@ ${viewUrl}`,
         C.user = cred.user;
         return cred.user;
       };
-      C.signInWithGoogleRedirect = async function () {
-        await C.init();
-        if (!C.ready) throw new Error('cloud not ready');
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        await C.auth.signInWithRedirect(provider);
+      C.signInWithGoogleGis = function () {
+        return new Promise(async (resolve, reject) => {
+          try {
+            await C.init(); if (!C.ready) return reject(new Error('cloud not ready'));
+            const cid = ((state.drive && state.drive.clientId) || '137988400234-j2806mc91n5l28la6ltak1h8c4hbhj8h.apps.googleusercontent.com').trim();
+            for (let i = 0; i < 30 && !(window.google && window.google.accounts && window.google.accounts.id); i++) await new Promise(r => setTimeout(r, 200));
+            if (!(window.google && window.google.accounts && window.google.accounts.id)) return reject(new Error('gis not loaded'));
+            document.getElementById('gisSheet')?.remove();
+            const sh = document.createElement('div'); sh.id = 'gisSheet';
+            sh.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
+            sh.innerHTML = '<div style="background:#18191a;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;max-width:340px;width:100%;text-align:center;color:#fff"><div style="font-weight:800;font-size:16px">เข้าสู่ระบบด้วย Google</div><div style="font-size:12px;color:#94a3b8;margin:6px 0 14px">แตะปุ่มด้านล่างแล้วเลือกบัญชี Google</div><div id="gisBtnBox" style="display:flex;justify-content:center;min-height:44px"></div><button id="gisCancel" style="margin-top:14px;font-size:12px;color:#94a3b8;text-decoration:underline">ยกเลิก</button></div>';
+            document.body.appendChild(sh);
+            const done = (fn, v) => { sh.remove(); fn(v); };
+            sh.querySelector('#gisCancel').onclick = () => { const e = new Error('cancel'); e.__cancel = true; done(reject, e); };
+            window.google.accounts.id.initialize({
+              client_id: cid, use_fedcm_for_prompt: true, auto_select: false,
+              callback: async (resp) => {
+                try {
+                  if (!resp || !resp.credential) throw new Error('no credential');
+                  const cred = window.firebase.auth.GoogleAuthProvider.credential(resp.credential);
+                  const r = await C.auth.signInWithCredential(cred);
+                  C.user = r.user; done(resolve, r.user);
+                } catch (e) { done(reject, e); }
+              }
+            });
+            window.google.accounts.id.renderButton(sh.querySelector('#gisBtnBox'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
+          } catch (e) { reject(e); }
+        });
       };
-      // กลับมาจาก redirect → จบการล็อกอินต่อ
-      setTimeout(async () => {
-        try {
-          if (localStorage.getItem('yuko_g_redirect') !== '1') return;
-          localStorage.removeItem('yuko_g_redirect');
-          await C.init(); if (!C.ready) return;
-          const r = await C.auth.getRedirectResult();
-          if (r && r.user) { C.user = r.user; if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin(false, r.user); }
-        } catch (e) { try { showToast('ล็อกอิน Google ไม่สำเร็จ [' + ((e && e.code) || 'redirect') + ']', 'error'); } catch (e2) {} }
-      }, 2500);
       C.adoptFirebaseUser = async function (u, fbUser) { return reconcile(u, fbUser); };
 
       // v2.86.0 ชื่อ/โปรไฟล์ตรงกันทุกเครื่อง: เปิดแอปแล้วดึงของล่าสุด + ฟังการเปลี่ยนแปลงโปรไฟล์ตัวเองแบบ realtime
