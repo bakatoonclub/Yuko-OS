@@ -41,7 +41,8 @@
         lv[k].forEach(function (n) { [['', ''], ['hover:', ':hover']].forEach(function (p) { s.push(H + ' ' + tok('' + p[0] + 'bg-', n) + p[1]); }); s.push(H + ' [class*="bg-' + n + '/"]'); });
         css += rule(s, 'background-color:' + P[k] + ' !important;');
       });
-      css += H + ' .glass{background:' + P.c1 + ' !important;}\n';
+      css += H + ' .glass,' + H + ' .glass-accent,' + H + ' #tab-home .glass,' + H + ' #tab-home .glass-accent,' + H + ' #feedPostsList article[data-pid],' + H + ' #pfTimelinePosts article[data-pid],' + H + ' #mpPostsList article[data-pid]{background:' + P.c1 + ' !important;}\n';
+      css += H + ' .y-media1{background:' + P.c2 + ' !important;}\n';
       css += H + ' #fbLeftDrawerPanel,' + H + ' #mobileHeader,' + H + ' .fb-floating-nav{background:' + P.c1 + ' !important;}\n';
     }
     if (L) {
@@ -51,7 +52,7 @@
       css += rule([H + ' [class*="bg-white/20"]', H + ' [class*="bg-white/15"]'], 'background-color:' + 'rgba(15,23,42,.14)' + ' !important;');
       var tx = { '#0f172a': ['slate-100', 'slate-200', 'slate-50'], '#334155': ['slate-300'], '#475569': ['slate-400'], '#64748b': ['slate-500'] };
       Object.keys(tx).forEach(function (c) { css += rule(tx[c].map(function (n) { return H + ' ' + tok('text-', n); }), 'color:' + c + ' !important;'); });
-      var vivid = Object.keys(HUES).map(function (h) { return '[class*="bg-' + h + '-"]'; }).concat(['[class*="bg-gradient"]', '[class*="bg-black"]', '[class*="bg-[#0"]', '[class*="bg-[#1877"]', '[class*="bg-[#1a74"]', '[class*="bg-[#229"]', '[class*="from-"]', '[data-keep-white]', 'video', '.story-viewer']).join(',');
+      var vivid = Object.keys(HUES).map(function (h) { return '[class*="bg-' + h + '-"]'; }).concat(['[class*="bg-gradient"]', '[class*="bg-black"]:not([class~="fixed"])', '[class*="bg-[#0"]', '[class*="bg-[#1877"]', '[class*="bg-[#1a74"]', '[class*="bg-[#229"]', '[class*="from-"]', '[data-keep-white]', 'video', '.story-viewer']).join(',');
       css += H + ' [class~="text-white"]:not(:is(' + vivid + ')):not(:is(' + vivid + ') *){color:#0f172a !important;}\n';
       Object.keys(HUES).forEach(function (h) { var s = []; [200, 300, 400].forEach(function (n) { s.push(H + ' ' + tok('text-', h + '-' + n)); }); css += rule(s, 'color:' + HUES[h] + ' !important;'); });
     }
