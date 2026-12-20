@@ -918,6 +918,7 @@
             </div>
           </div>
 
+          <div id="pfCompleteCard" class="hidden mt-4 px-3"></div>
           <div id="pfMyStories" class="hidden mt-4 px-3"></div>
           <!-- Facebook Pill Sub-tabs -->
           <div class="mt-4 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -3174,14 +3175,16 @@
   </div>
 
   <!-- Modal: Full-Screen Photo Lightbox -->
-  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] bg-black/95 flex items-center justify-center overflow-hidden" style="touch-action:none">
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[9800] flex items-center justify-center overflow-hidden" style="touch-action:none;background:#07080c">
+    <img id="lbAmbImg" src="" alt="" aria-hidden="true" draggable="false" style="position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(46px) saturate(1.5);opacity:.55;pointer-events:none;transition:opacity .25s" />
+    <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%)"></div>
     <button type="button" id="btnCloseLightbox" style="top:max(env(safe-area-inset-top),14px);right:14px" class="absolute z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl font-bold flex items-center justify-center shadow-lg">✕</button>
     <button type="button" id="lightboxTagBtn" style="top:max(env(safe-area-inset-top),14px)" class="absolute left-3 z-10 w-12 h-12 rounded-full bg-black/70 border-2 border-white/80 text-white text-xl flex items-center justify-center shadow-lg">🏷️</button>
     <div id="lightboxInfo" class="hidden absolute left-0 right-0 bottom-0 z-10 px-4 text-white text-sm font-semibold text-center pointer-events-none" style="padding-bottom:max(env(safe-area-inset-bottom),16px);text-shadow:0 1px 6px #000"></div>
     <div id="lightboxCounter" style="top:max(env(safe-area-inset-top),14px)" class="hidden absolute left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold pointer-events-none"></div>
     <button type="button" id="lightboxPrev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">‹</button>
     <button type="button" id="lightboxNext" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/60 border border-white/40 text-white text-2xl flex items-center justify-center">›</button>
-    <img id="lightboxImg" src="" alt="preview" draggable="false" style="transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="max-w-full max-h-full object-contain" />
+    <img id="lightboxImg" src="" alt="preview" draggable="false" style="position:relative;z-index:1;max-width:94vw;max-height:88vh;max-height:88dvh;border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none" class="object-contain" />
   </div>
 
   <!-- v2.96.0 แท็ก/สถานที่ของรูป + จัดเรียงอัลบั้ม -->
@@ -3472,6 +3475,8 @@
         <button type="button" id="btnMpFriend" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">+ เพิ่มเพื่อน</button>
         <button type="button" id="btnMpChat" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition">แชท</button>
       </div>
+      <div id="mpReqBanner" class="hidden mx-5 mb-3 rounded-2xl p-3 shrink-0" style="background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(14,165,233,.18));border:1px solid rgba(52,211,153,.45)"></div>
+      <div id="mpAbout" class="hidden mx-5 mb-3 rounded-2xl p-3 shrink-0 text-xs text-slate-200 space-y-1.5" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)"></div>
       <div id="mpStatsRow" class="px-5 pb-3 text-[11px] text-slate-300 border-b border-slate-800/80 flex items-center gap-4 shrink-0"></div>
       <div class="px-5 py-3 overflow-y-auto space-y-2 flex-1">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">โพสต์ล่าสุด</div>
@@ -3855,7 +3860,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.207.0';
+    const APP_VERSION = '2.212.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3872,6 +3877,11 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.212.0', date: '2026-12-20', how: ['วัดความถี่จอจริงของเครื่อง (60/90/120Hz) จากการวาดเฟรมจริง — ไม่ต้องเดาจากรุ่น ไม่ส่งข้อมูลออกนอกเครื่องถ้าไม่ยินยอม', 'iPhone: ใช้ตัวเลข Hz ช่วยแยกรุ่น Pro (120Hz) กับรุ่นธรรมดาที่หน้าจอขนาดเท่ากัน', 'เครื่อง 120Hz ได้อนิเมชันปุ่มที่ตอบไวขึ้น; เครื่องที่เฟรมตก (โหมดประหยัดพลังงาน) ปิดอนิเมชันตกแต่งอัตโนมัติ และมีคำแนะนำในหน้าข้อมูลเครื่องของฉัน'], pub: ['แอปปรับตัวตามความลื่นของจอแต่ละเครื่อง'], items: ['rwHzMeasure / rwModelByHz / html[data-hz]'] },
+      { v: '2.211.0', date: '2026-12-20', how: ['โพสต์ของเจ้าของระบบ: การ์ดขอบทองมีริบบิน 👑 ประกาศจากเจ้าของระบบ + บัญชีทางการ เด่นกว่าโพสต์อื่น', 'ขึ้นบนสุดของฟีดทุกคนเป็นเวลา 3 วัน', 'ทุกคนที่เปิดแอปจะมีแถบทองเด้งขึ้นพร้อมปุ่ม ดู และมีแจ้งเตือนในกระดิ่ง (แจ้งตอนเปิดแอปอยู่ — ถ้าปิดแอปต้องใช้ Push ซึ่งยังไม่มี)'], pub: ['โพสต์ทางการของเจ้าของระบบเด่นชัด และแจ้งทุกคน'], items: ['rwOfficial / rwOffCheck / .rw-official'] },
+      { v: '2.210.0', date: '2026-12-20', how: ['ดูรูปเต็มจอ (รวมรูปโปรไฟล์/รูปปก): รูปมุมมนตามสัดส่วนจริง ไม่ล้นจอ มีแสงเรืองสีจากรูปเองเป็นพื้นหลังแทนสีดำ', 'ปัดรูปขึ้นหรือลงเพื่อปิด (ฉากจางตามนิ้ว) หรือแตะที่ว่างก็ปิดได้ ซูม 2 นิ้ว/แตะสองครั้งเหมือนเดิม'], pub: ['ดูรูปใหญ่สวยขึ้น ปัดทิ้งเพื่อปิดได้'], items: ['#lbAmbImg ambient + lb.vd swipe-dismiss'] },
+      { v: '2.209.0', date: '2026-12-20', how: ['อัปโหลดรูปเร็วขึ้น/กินแรมน้อยลง: ถอดรหัสรูปครั้งเดียว เข้ารหัสครั้งเดียว รองรับสกรีนช็อตใหญ่และ PNG โปร่งใสทั้ง iOS และ Android', 'อัปโหลดวิดีโอใหญ่ >10MB แบ่งส่งทีละ 6MB ถ้าหลุดส่งต่อเฉพาะก้อนที่พัง ไม่ต้องเริ่มใหม่ทั้งคลิป', 'เมื่อเกิดข้อผิดพลาดหรืออัปโหลดไม่สำเร็จ จะมีการ์ดเด้งขึ้นให้กดส่งรายงานเข้าคลังรายงานของแอดมินทันที (แนบชนิด/ขนาดไฟล์ เครือข่าย และ log ล่าสุด)'], pub: ['อัปโหลดรูป/คลิปเสถียรและเร็วขึ้น และแจ้งปัญหาถึงทีมงานได้ในปุ่มเดียว'], items: ['compressImageToMedia (rwDecodeImg/rwEncodeImg)', 'vidUploadChunked + fallback vidUploadSingle', 'showToast warn → rwErrCard'] },
+      { v: '2.208.0', date: '2026-12-20', how: ['เปิดโปรไฟล์คนที่ขอเป็นเพื่อนเรา → มีกล่องเขียวขึ้นมาให้กด ยอมรับ หรือ ลบคำขอ ทันที', 'โปรไฟล์สมาชิกใหม่ที่ยังว่าง → โชว์การ์ดสมาชิกใหม่ ส่วนคนที่ใส่ข้อมูลแล้วโชว์ไบโอ/งาน/สิ่งที่ชอบ', 'หน้าโปรไฟล์ของฉัน → การ์ดเช็กลิสต์ชวนอัปรูปโปรไฟล์ รูปปก ไบโอ (กดทีละข้อได้ ปิดไว้ทีหลังได้)', 'แผงจัดการผู้ใช้ปิดได้ด้วย ✕ แตะพื้นหลัง ปุ่มย้อนกลับของเครื่อง และปิดแล้วกลับหน้าโปรไฟล์คนเดิม'], pub: ['รับเพื่อนจากหน้าโปรไฟล์ได้ง่ายขึ้น และชวนสมาชิกใหม่ตกแต่งโปรไฟล์'], items: ['rwMpExtra #mpReqBanner #mpAbout', 'rwProfComplete #pfCompleteCard', 'cloudAdminModal history/backdrop/Esc + __rwAdmFrom'] },
       { v: '2.207.0', date: '2026-12-20', how: ['เมนูซ้าย › บัญชี & ความปลอดภัย › 💎 สนับสนุนนักพัฒนา (เจ้าของเปิดสวิตช์ถึงจะเห็น)', 'เจ้าของ: 💎 ตั้งค่า/ตรวจสลิป → ใส่เลขพร้อมเพย์ ยอด สิทธิ์ แล้วตรวจสลิปที่รออยู่'], pub: ['สนับสนุนนักพัฒนาผ่าน QR พร้อมเพย์ใส่ยอดให้ แนบสลิป แล้วรับป้าย 💎 Supporter และเอฟเฟกต์ประกายทอง', 'สลิปเดียวกันใช้ซ้ำไม่ได้ และลบรูปสลิปทิ้งหลังตรวจเสร็จ'], items: ['rwQr(qrcode-generator inline), rwPpPayload+CRC16, donations/slips/supporters rules, rwDonate open/cfg/queue'] },
       { v: '2.206.1', date: '2026-12-20', how: ['คลิปในฟีด: ปุ่มลำโพง 🔊/🔇 อยู่ใต้ปุ่มเฟือง ไม่ทับกันแล้ว', 'เปิด/ปิดเสียงคลิปในฟีดได้ที่ เมนู › บัญชี & ความปลอดภัย › เสียงคลิปในฟีด (ค่าเริ่มต้น เปิดเสียง)'], pub: ['ปุ่มเปิดปิดเสียงคลิปเห็นชัดขึ้น เลื่อนฟีดเจอคลิปจะเปิดเสียงให้ (ถ้าไม่ได้ปิดไว้)'], items: ['per-video [data-vsnd], rwFeedSoundToggle, drawer vidsound, unlock on gesture'] },
       { v: '2.206.0', date: '2026-12-20', how: ['ฟีดสลับลำดับตามความเหมาะสมทุกครั้งที่รีเฟรช ไม่ซ้ำเดิม และกระจายผู้โพสต์ไม่ให้คนเดียวขึ้นติดกัน', 'ปิดแอปไปนานกว่า 2 นาทีแล้วกลับมา ฟีดรีเฟรชให้เอง', 'ข้อความที่พิมพ์ค้าง (แคปชัน คอมเมนต์ แชต ตอบ Story ฯลฯ) กู้คืนให้เองหลังปิด/เปิดแอปใหม่'], pub: ['ฟีดไม่จำเจ เรียนรู้จากคลิปที่ดูจริงและคนที่รีแอคบ่อย', 'กู้ข้อความที่พิมพ์ค้างอัตโนมัติ ไม่ต้องพิมพ์ใหม่', 'เสถียรขึ้น: วาดฟีดล้มเหลวจะลองใหม่เอง และจดบันทึกข้อผิดพลาด'], items: ['sortFeedByAffinity jitter+diversity, rwDrafts snap/restore (rw_drafts_v2), reopen refresh, video watch learning, renderFeedPosts retry'] },
@@ -9932,48 +9942,48 @@ ${msg}`;
     // Rich image compressor returning { dataUrl, blob, mime, width, height, sizeBytes }
     // (Leaves compressImageFile(file, maxSize, quality) intact returning a dataUrl string!)
     // v2.111.0 บีบอัดแบบปรับอัตโนมัติ: ถ้ายังใหญ่กว่า limit (ตัวอักษร data URL) ให้ลดขนาด/คุณภาพเป็นขั้นจนพอดี
-    async function compressImageToMedia(file, maxDim = 1280, quality = 0.78, limit = 440000) {
-      let dim = maxDim, q = quality, c = await compressImageToMediaOnce(file, dim, q);
-      const lim = (maxDim <= 400) ? 200000 : limit;
-      for (let i = 0; i < 6 && c.dataUrl.length > lim; i++) {
-        dim = Math.max(480, Math.round(dim * 0.82)); q = Math.max(0.4, q - 0.07);
-        c = await compressImageToMediaOnce(file, dim, q);
+    // v2.209 บีบรูป: ถอดรหัสครั้งเดียว (createImageBitmap) + เข้ารหัสด้วย toBlob + รองรับสกรีนช็อตใหญ่/PNG โปร่งใส (iOS/Android)
+    function rwWebpOk() { if (window.__rwWebp != null) return window.__rwWebp; try { const c = document.createElement('canvas'); c.width = c.height = 1; window.__rwWebp = c.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { window.__rwWebp = false; } return window.__rwWebp; }
+    async function rwDecodeImg(file) {
+      if (window.createImageBitmap) {
+        try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(file); } catch (e2) {} }
       }
-      return c;
-    }
-    function compressImageToMediaOnce(file, maxDim = 1280, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('โหลดรูปไม่สำเร็จ'));
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const r = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * r);
-              height = Math.round(height * r);
-            }
-            const cv = document.createElement('canvas');
-            cv.width = width;
-            cv.height = height;
-            const ctx = cv.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            let mime = 'image/webp';
-            let dataUrl = cv.toDataURL(mime, quality);
-            if (!dataUrl.startsWith('data:image/webp')) {
-              mime = 'image/jpeg';
-              dataUrl = cv.toDataURL(mime, quality);
-            }
-            cv.toBlob(blob => {
-              resolve({ dataUrl, blob, mime, width, height, sizeBytes: blob ? blob.size : Math.round(dataUrl.length * 0.75) });
-            }, mime, quality);
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+      return await new Promise((res, rej) => {
+        const u = URL.createObjectURL(file); const im = new Image();
+        im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('โหลดรูปไม่สำเร็จ (ไฟล์อาจเสียหรือเป็นชนิดที่เครื่องนี้เปิดไม่ได้)')); };
+        im.src = u;
       });
+    }
+    function rwEncodeImg(src, w, h, mime, q) {
+      return new Promise((resolve, reject) => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d'); if (!ctx) { reject(new Error('เครื่องนี้สร้างภาพไม่ได้ (หน่วยความจำไม่พอ)')); return; }
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+        try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+        ctx.drawImage(src, 0, 0, w, h);
+        cv.toBlob(bl => { cv.width = cv.height = 0; if (bl) resolve(bl); else reject(new Error('บีบรูปไม่สำเร็จ')); }, mime, q);
+      });
+    }
+    function rwBlobToUrl(bl) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('อ่านรูปไม่สำเร็จ')); r.readAsDataURL(bl); }); }
+    async function compressImageToMedia(file, maxDim = 1280, quality = 0.78, limit = 440000) {
+      try { window.__rwLastUp = { name: String(file && file.name || '').slice(0, 40), type: file && file.type || '', size: file && file.size || 0 }; } catch (e) {}
+      const src = await rwDecodeImg(file);
+      try {
+        const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+        if (!sw || !sh) throw new Error('รูปว่างเปล่า');
+        const mime = rwWebpOk() ? 'image/webp' : 'image/jpeg';
+        const lim = (maxDim <= 400) ? 200000 : limit;
+        let dim = maxDim, q = quality, bl = null, w = sw, h = sh;
+        for (let i = 0; i < 7; i++) {
+          const r = Math.min(1, dim / Math.max(sw, sh)); w = Math.max(1, Math.round(sw * r)); h = Math.max(1, Math.round(sh * r));
+          bl = await rwEncodeImg(src, w, h, mime, q);
+          if (bl.size * 1.37 <= lim) break;
+          dim = Math.max(Math.min(480, maxDim), Math.round(dim * 0.82)); q = Math.max(0.4, q - 0.07);
+        }
+        const dataUrl = await rwBlobToUrl(bl);
+        return { dataUrl, blob: bl, mime: bl.type || mime, width: w, height: h, sizeBytes: bl.size };
+      } finally { try { if (src.close) src.close(); } catch (e) {} }
     }
 
     // ---- Google Drive Folder Hierarchy: Yuko OS Media/{Avatars,Covers,Posts,Comments,Videos,Chats} ----
@@ -10137,8 +10147,9 @@ ${msg}`;
       const modal = document.getElementById('photoLightboxModal');
       const img = document.getElementById('lightboxImg');
       if (img) img.src = src;
+      try { const am = document.getElementById('lbAmbImg'); if (am) am.src = src; } catch (e) {}
       lbReset(); lbCounter();
-      if (modal) modal.classList.remove('hidden');
+      if (modal) { modal.style.opacity = ''; modal.classList.remove('hidden'); try { if (img && img.animate) img.animate([{ opacity: 0, transform: 'scale(.93)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {} }
     }
     // v2.96.0 แท็ก/สถานที่ของรูป (เก็บบน item ของรูป: tags[], place)
     function lbCurSrc() { return lb.list[lb.i] || ''; }
@@ -10213,12 +10224,13 @@ ${msg}`;
       const n = lb.list.length; if (n < 2) return;
       lb.i = (lb.i + d + n) % n;
       const img = document.getElementById('lightboxImg'); if (img) img.src = lb.list[lb.i];
+      try { const am = document.getElementById('lbAmbImg'); if (am) am.src = lb.list[lb.i]; } catch (e) {}
       lbReset(); lbCounter();
     }
     // v2.91.2 ซูม/ลาก/แตะพื้นที่ว่างเพื่อปิด
-    const lb = { sc: 1, x: 0, y: 0, pts: new Map(), d0: 0, sc0: 1, moved: false, last: 0, list: [], i: 0, sx: 0, sy: 0 };
+    const lb = { vd: false, sc: 1, x: 0, y: 0, pts: new Map(), d0: 0, sc0: 1, moved: false, last: 0, list: [], i: 0, sx: 0, sy: 0 };
     function lbApply() { const i = document.getElementById('lightboxImg'); if (i) i.style.transform = `translate(${lb.x}px,${lb.y}px) scale(${lb.sc})`; }
-    function lbReset() { lb.sc = 1; lb.x = 0; lb.y = 0; lb.pts.clear(); lbApply(); }
+    function lbReset() { lb.sc = 1; lb.x = 0; lb.y = 0; lb.pts.clear(); lb.vd = false; const i = document.getElementById('lightboxImg'); if (i) i.style.transition = ''; const m = document.getElementById('photoLightboxModal'); if (m) { m.style.opacity = ''; } lbApply(); }
     function lbClose() { document.getElementById('photoLightboxModal')?.classList.add('hidden'); lbReset(); }
     (function initLightboxGestures() {
       const m = document.getElementById('photoLightboxModal'); const img = document.getElementById('lightboxImg');
@@ -10230,10 +10242,19 @@ ${msg}`;
         if (lb.pts.size === 2) { lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (lb.d0) { lb.sc = Math.min(6, Math.max(1, lb.sc0 * dist() / lb.d0)); lb.moved = true; if (lb.sc === 1) { lb.x = 0; lb.y = 0; } lbApply(); } return; }
         const dx = e.clientX - p.x, dy = e.clientY - p.y; lb.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (Math.abs(dx) + Math.abs(dy) > 2) lb.moved = true;
-        if (lb.sc > 1) { lb.x += dx; lb.y += dy; lbApply(); }
+        if (lb.sc > 1) { lb.x += dx; lb.y += dy; lbApply(); return; }
+        { const tx = e.clientX - lb.sx, ty = e.clientY - lb.sy;
+          if (lb.vd || (Math.abs(ty) > 10 && Math.abs(ty) > Math.abs(tx) * 1.2)) { lb.vd = true; const k = Math.min(Math.abs(ty) / 420, 0.6);
+            img.style.transition = 'none'; img.style.transform = `translate(0px,${ty}px) scale(${1 - k * 0.2})`; m.style.opacity = String(1 - k); } }
       });
       const up = e => {
         const had = lb.pts.has(e.pointerId); lb.pts.delete(e.pointerId); if (!had || lb.pts.size) return;
+        if (lb.vd) { // ปัดขึ้น/ลง = ปิด (ถ้าเลื่อนไม่ถึง เด้งกลับ)
+          lb.vd = false; const dy0 = e.clientY - lb.sy;
+          if (Math.abs(dy0) > 110) { img.style.transition = 'transform .18s ease-in'; img.style.transform = `translate(0px,${dy0 > 0 ? 100 : -100}vh) scale(.8)`; m.style.transition = 'opacity .18s'; m.style.opacity = '0'; setTimeout(() => { m.style.transition = ''; lbClose(); }, 190); }
+          else { img.style.transition = 'transform .2s'; m.style.opacity = ''; lbApply(); setTimeout(() => { img.style.transition = ''; }, 220); }
+          return;
+        }
         if (lb.moved) { // ปัดซ้าย/ขวา (ตอนไม่ได้ซูม) = รูปก่อนหน้า/ถัดไป
           const dx = e.clientX - lb.sx, dy = e.clientY - lb.sy;
           if (lb.sc <= 1.05 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) lbGo(dx < 0 ? 1 : -1);
@@ -10590,7 +10611,7 @@ ${msg}`;
           : '';
 
         return `
-          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
+          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90${window.rwOfficial && window.rwOfficial(p) ? ' rw-official' : ''}">${window.rwOfficial && window.rwOfficial(p) ? '<div class="rw-off-rib"><span>👑 ประกาศจากเจ้าของระบบ</span><span class="rw-off-sub">บัญชีทางการ</span></div>' : ''}
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${escapeHtml(getUserAvatarForPost(p))}" ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900 cursor-pointer" />
@@ -13018,7 +13039,10 @@ ${viewUrl}`,
     // v2.63.0 Friends-First + Community Discovery Feed Ranking
     window.__rwFeedSeed = Date.now();
     function sortFeedByAffinity(posts, cu) {
-      const out = sortFeedByAffinity0(posts, cu); const res = [], later = [];
+      const out0 = sortFeedByAffinity0(posts, cu); const res = [], later = [];
+      // v2.211 โพสต์ทางการของเจ้าของระบบ (ภายใน 3 วัน) ขึ้นบนสุดเสมอ ใหม่สุดก่อน
+      const offs = out0.filter(x => window.rwOfficial && window.rwOfficial(x) && Date.now() - (x.ts || 0) < 259200000).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const out = offs.concat(out0.filter(x => !offs.includes(x)));
       // กระจายผู้โพสต์: ไม่ให้คนเดียวกันขึ้นติดกันเกิน 2 โพสต์ (ยกเว้นไม่มีตัวอื่นเหลือ)
       const q = out.slice(); while (q.length) {
         let i = q.findIndex(x => !(res.length >= 2 && res[res.length - 1].authorId === x.authorId && res[res.length - 2].authorId === x.authorId));
@@ -13210,12 +13234,14 @@ ${viewUrl}`,
         setTimeout(() => { if (document.getElementById('rwErrCard') === d) d.remove(); }, 20000);
       }
       window.rwErrCard = card;
+      { const _st = window.showToast; if (typeof _st === 'function') window.showToast = function (m, t) { const r = _st.apply(this, arguments); try { if (t === 'warn' && /อัปโหลด|ไม่สำเร็จ|ล้มเหลว|ผิดพลาด|เครือข่าย/.test(String(m))) card('เจอปัญหาตอนใช้งาน', new Error(String(m))); } catch (e) {} return r; }; }
       document.addEventListener('click', async (ev) => {
         const t = ev.target && ev.target.closest && ev.target.closest('#rwErrSend,#rwErrX'); if (!t) return;
         if (t.id === 'rwErrX') { document.getElementById('rwErrCard')?.remove(); return; }
         const C = window.YukoCloud; const cu = (state.users || []).find(x => x.id === state.currentUserId);
         const ua = navigator.userAgent || ''; const dev = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'อื่นๆ';
-        const text = ('[รายงานอัตโนมัติ] ' + cur.msg + '\nหน้า: ' + cur.tab + ' ' + (location.hash || '') + '\nstack: ' + cur.stack).slice(0, 1500);
+        let ex = ''; try { const lu = window.__rwLastUp; if (lu) ex += '\nไฟล์ล่าสุด: ' + lu.type + ' ' + Math.round((lu.size || 0) / 1024) + 'KB ' + lu.name; const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]').slice(-3); if (L.length) ex += '\nlog: ' + JSON.stringify(L).slice(0, 400); const cn = navigator.connection; if (cn) ex += '\nnet: ' + (cn.effectiveType || '') + ' ' + (cn.downlink || ''); ex += '\nUA: ' + ua.slice(0, 120); } catch (e) {}
+        const text = ('[รายงานอัตโนมัติ] ' + cur.msg + '\nหน้า: ' + cur.tab + ' ' + (location.hash || '') + '\nstack: ' + cur.stack + ex).slice(0, 1500);
         if (C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid) {
           try { await C.db.collection('feedback').add({ uid: C.user.uid, type: 'bug', text, ver: APP_VERSION, device: dev + ' ' + screen.width + 'x' + screen.height, at: Date.now(), status: 'new', note: '' }); document.getElementById('rwErrCard')?.remove(); showToast('ส่งรายงานถึงทีมงานแล้วค่ะ ขอบคุณมาก 💙', 'success'); }
           catch (e) { showToast('ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'warn'); }
@@ -13240,7 +13266,37 @@ ${viewUrl}`,
         return `<div ${base}bg-amber-500/15 border border-amber-400/40 text-amber-100"><span>⚠️ คลิปนี้ยังไม่ขึ้น Cloud เพื่อนจึงยังไม่เห็น${p.media.upMsg ? ' (' + escapeHtml(String(p.media.upMsg).slice(0, 60)) + ')' : ''}</span><button type="button" data-vretry="${escapeHtml(p.id)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold">ลองอัปโหลดใหม่</button></div>`;
       } catch (e) { return ''; }
     }
-    function vidUploadOnce(blob, onp) {
+    async function vidUploadChunked(blob, onp) {
+      const CH = 6 * 1024 * 1024, total = blob.size, id = 'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); let pos = 0, last = null;
+      let folder = ''; try { const u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (u) folder = 'yuko/video/' + u; } catch (e) {}
+      while (pos < total) {
+        const end = Math.min(pos + CH, total), part = blob.slice(pos, end); let ok = false, err = null;
+        for (let a = 0; a < 4 && !ok; a++) {
+          try {
+            last = await new Promise((res, rej) => {
+              const fd = new FormData(); fd.append('file', part, 'v'); fd.append('upload_preset', CLD_PRESET); if (folder) fd.append('folder', folder);
+              const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`); x.timeout = 3 * 60 * 1000;
+              x.setRequestHeader('X-Unique-Upload-Id', id); x.setRequestHeader('Content-Range', `bytes ${pos}-${end - 1}/${total}`);
+              x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.min(99, Math.round((pos + e.loaded / e.total * (end - pos)) / total * 100))); };
+              x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300) res(j); else { const er = new Error((j.error && j.error.message) || ('HTTP ' + x.status)); er.fatal = x.status >= 400 && x.status < 500; rej(er); } } catch (e) { rej(e); } };
+              x.onerror = () => rej(new Error('เครือข่ายขัดข้อง')); x.ontimeout = () => rej(new Error('อัปโหลดนานเกินไป')); x.send(fd);
+            });
+            ok = true;
+          } catch (e) { err = e; if (e && e.fatal) break; await new Promise(r => setTimeout(r, 1500 * (a + 1))); }
+        }
+        if (!ok) { if (err) err.firstChunk = (pos === 0); throw err || new Error('อัปโหลดไม่สำเร็จ'); }
+        pos = end;
+      }
+      if (!last || !last.public_id) throw new Error('อัปโหลดไม่สมบูรณ์');
+      onp(100); return last.public_id;
+    }
+    async function vidUploadOnce(blob, onp) {
+      try { window.__rwLastUp = { name: 'video', type: blob.type || '', size: blob.size }; } catch (e) {}
+      if (blob.size <= 10 * 1024 * 1024) return vidUploadSingle(blob, onp);
+      try { return await vidUploadChunked(blob, onp); }
+      catch (e) { if (e && e.firstChunk) return vidUploadSingle(blob, onp); throw e; }
+    }
+    function vidUploadSingle(blob, onp) {
       return new Promise((resolve, reject) => {
         const fd = new FormData(); fd.append('file', blob, 'v'); fd.append('upload_preset', CLD_PRESET);
         try { const __u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (__u) fd.append('folder', 'yuko/video/' + __u); } catch (e) {}
@@ -13683,6 +13739,7 @@ ${viewUrl}`,
     window.rwMyStories = rwMyStories;
     function rwProfRing() {
       try { rwMyStories(); } catch (e) {}
+      try { window.rwProfComplete && window.rwProfComplete(); } catch (e) {}
       try {
         const wrap = document.getElementById('pfAvatarRingWrap'); if (!wrap) return;
         const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return;
@@ -13963,10 +14020,12 @@ ${viewUrl}`,
         if (frBtn) {
           frBtn.classList.remove('hidden');
           const fst = getFriendStatus(cu, target.id);
-          frBtn.textContent = fst === 'friends' ? '✓ เพื่อน' : (fst === 'sent' ? 'รอตอบรับ' : (fst === 'received' ? 'ยืนยันเพื่อน' : '+ เพิ่มเพื่อน'));
+          frBtn.textContent = fst === 'friends' ? '✓ เพื่อน' : (fst === 'sent' ? 'รอตอบรับ' : (fst === 'received' ? '✅ ยอมรับเพื่อน' : '+ เพิ่มเพื่อน'));
+          frBtn.className = fst === 'received' ? 'px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition rw-jelly' : 'px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition';
         }
         if (cBtn) cBtn.classList.remove('hidden');
       }
+      try { window.rwMpExtra && window.rwMpExtra(target, cu); } catch (e) {}
 
       const hideCounts = Boolean(state.privacy && state.privacy.hideFollowCounts && (!cu || cu.id !== target.id));
       const posts = (state.feedPosts || []).filter(p => p.authorId === target.id && canViewerSeePost(p, cu));
@@ -15973,8 +16032,9 @@ ${viewUrl}`,
 
     document.addEventListener('click', (e) => {
       const mb = e.target.closest && e.target.closest('#mpManageBtn'); if (!mb) return;
+      window.__rwAdmFrom = activeMemberProfileId;
       document.getElementById('memberProfileModal')?.classList.add('hidden');
-      try { const _C = window.YukoCloud; Promise.resolve(_C.openAdminPanel()).then(() => window.yukoAdminFocus && window.yukoAdminFocus(mb.dataset.name || '')); } catch (er) {}
+      setTimeout(() => { try { const _C = window.YukoCloud; Promise.resolve(_C.openAdminPanel()).then(() => window.yukoAdminFocus && window.yukoAdminFocus(mb.dataset.name || '')); } catch (er) {} }, 300);
     });
     document.addEventListener('click', async (e) => {
       const vb = e.target.closest && e.target.closest('#mpVerifyBtn'); if (!vb) return; const C0 = window.YukoCloud; const uid = vb.dataset.uid;
@@ -19527,7 +19587,8 @@ ${viewUrl}`,
         if (!o.model && o.os === 'iOS') o.model = IOS[w + 'x' + h] || ('iPhone/iPad ' + w + '×' + h);
         try { const cv = document.createElement('canvas'); const gl = cv.getContext('webgl') || cv.getContext('experimental-webgl'); const ex = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ex) o.gpu = String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL) || '').slice(0, 80); } catch (e) {}
         try { const c = navigator.connection; if (c) { o.net = c.effectiveType || ''; o.dl = c.downlink || 0; } } catch (e) {}
-        try { o.fps = await sampleFps(1200); } catch (e) { o.fps = 0; }
+        try { o.fps = (window.rwHzMeasure ? await window.rwHzMeasure(true) : 0) || await sampleFps(1200); } catch (e) { o.fps = 0; }
+        try { if (o.os === 'iOS' && window.rwModelByHz && IOS[w + '/' + 'x'] === undefined && IOS[w + 'x' + h] && o.model === IOS[w + 'x' + h]) o.model = window.rwModelByHz(o.model, o.fps); } catch (e) {}
         let sc = 0;
         if (o.cores >= 8) sc += 2; else if (o.cores >= 6) sc += 1; else if (o.cores && o.cores <= 2) sc -= 2;
         if (o.mem >= 6) sc += 2; else if (o.mem >= 4) sc += 1; else if (o.mem && o.mem <= 2) sc -= 2;
@@ -19535,6 +19596,7 @@ ${viewUrl}`,
         const g = o.gpu.toLowerCase(); let m;
         if ((m = /adreno[^0-9]*([0-9]{3})/.exec(g))) { const n = +m[1]; sc += n >= 700 ? 2 : n >= 600 ? 0 : -1; } else if (/mali-g(7|9)/.test(g)) sc += 1; else if (/mali-(t|g3|g5)/.test(g)) sc -= 1;
         let tier = sc >= 3 ? 'high' : (sc <= -1 ? 'low' : 'mid');
+        if (o.os === 'iOS' && o.fps >= 100 && tier === 'mid') tier = 'high';
         if (o.fps && o.fps < 24) tier = 'low'; else if (o.fps && o.fps < 45 && tier === 'high') tier = 'mid';
         if (o.os === 'iOS' && tier === 'low') tier = 'mid';
         o.tier = tier; o.ts = Date.now(); return o;
@@ -19586,7 +19648,7 @@ ${viewUrl}`,
         const row = (k, v) => v || v === 0 ? '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="color:#94a3b8">' + k + '</span><b style="text-align:right">' + escapeHtml(String(v)) + '</b></div>' : '';
         const tn = { low: 'ต่ำ (ประหยัด)', mid: 'กลาง', high: 'สูง' };
         sheet('<div style="text-align:center;font-size:34px">📱</div><div style="text-align:center;font-weight:900;font-size:17px;margin:2px 0 4px">ข้อมูลเครื่องของฉัน</div><div style="text-align:center;font-size:12px;color:' + (on ? '#6ee7b7' : '#fcd34d') + ';margin-bottom:10px">' + (on ? '✅ ยินยอมแล้ว — กำลังปรับประสิทธิภาพตามเครื่อง' : '⛔ ยังไม่ยินยอม — ใช้ค่ามาตรฐาน / ไลฟ์สดใช้ไม่ได้') + '</div>'
-          + (o && on ? '<div style="font-size:13px">' + row('ระบบ', (o.os || '') + ' ' + (o.osv || '')) + row('รุ่น/โมเดล', o.model) + row('เบราว์เซอร์', o.browser) + row('CPU (แกน)', o.cores) + row('RAM (GB โดยประมาณ)', o.mem) + row('หน้าจอ', o.w + '×' + o.h + ' @' + o.dpr + 'x') + row('กราฟิก', o.gpu) + row('ความลื่น (FPS)', o.fps) + row('เครือข่าย', o.net) + row('ระดับสเป็ก', tn[o.tier] || o.tier) + '</div>' : '<div style="font-size:12.5px;color:#cbd5e1;text-align:center">ยังไม่มีข้อมูลเครื่องที่เก็บไว้</div>')
+          + (o && on ? '<div style="font-size:13px">' + row('ระบบ', (o.os || '') + ' ' + (o.osv || '')) + row('รุ่น/โมเดล', o.model) + row('เบราว์เซอร์', o.browser) + row('ความถี่จอ (วัดจริง)', (o.fps ? o.fps + ' Hz' : '')) + (o.os === 'iOS' && o.fps && o.fps <= 36 ? '<div style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(245,158,11,.14);color:#fde68a;font-size:12px">⚡ จอถูกจำกัดเหลือ ' + o.fps + 'Hz — น่าจะเปิด <b>โหมดพลังงานต่ำ</b> อยู่ ปิดที่ ตั้งค่า › แบตเตอรี่ เพื่อให้ลื่นขึ้น</div>' : (o.os === "iOS" && o.fps === 60 && /Pro/.test(String(o.model || '')) ? '<div style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(56,189,248,.12);color:#bae6fd;font-size:12px">💡 ถ้าเป็นรุ่น Pro แต่ได้ 60Hz ลองปิด ตั้งค่า › การเข้าถึง › การเคลื่อนไหว › จำกัดอัตราเฟรม</div>' : '')) + row('CPU (แกน)', o.cores) + row('RAM (GB โดยประมาณ)', o.mem) + row('หน้าจอ', o.w + '×' + o.h + ' @' + o.dpr + 'x') + row('กราฟิก', o.gpu) + row('ความลื่น (FPS)', o.fps) + row('เครือข่าย', o.net) + row('ระดับสเป็ก', tn[o.tier] || o.tier) + '</div>' : '<div style="font-size:12.5px;color:#cbd5e1;text-align:center">ยังไม่มีข้อมูลเครื่องที่เก็บไว้</div>')
           + '<div style="font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.6">เห็นเฉพาะเจ้าของ/แอดมิน ไม่ขาย ไม่ส่งต่อ ไม่เก็บตำแหน่ง/รายชื่อ/เนื้อหาแชต รายละเอียดในข้อกำหนดข้อ 10ก.</div>'
           + (on ? '<button id="rwDpR" style="width:100%;height:44px;margin-top:12px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px">🔄 ตรวจเครื่องใหม่ + ซิงก์</button><button id="rwDpW" style="width:100%;height:44px;margin-top:8px;border-radius:999px;border:1px solid rgba(251,113,133,.35);color:#fda4af;font-weight:700;font-size:14px">ถอนความยินยอม + ลบข้อมูลที่เก็บไว้</button>' : '<button id="rwDpY" style="width:100%;height:48px;margin-top:12px;border-radius:999px;background:#0866FF;font-weight:800;font-size:15px">ยินยอมให้อ่านข้อมูลเครื่อง</button>')
           + '<button id="rwDpX" style="width:100%;height:40px;margin-top:6px;color:#94a3b8;font-weight:600">ปิด</button>', (d) => {
@@ -19923,6 +19985,166 @@ ${viewUrl}`,
       window.rwDonate = { open: openDonate, cfg: openCfg, queue: openQueue };
     })();
 
+    // ===== v2.208 โปรไฟล์: ปุ่มรับเพื่อน + การ์ดข้อมูลสมาชิกใหม่ + เช็กลิสต์โปรไฟล์ของฉัน + แผงจัดการผู้ใช้ย้อนกลับได้ =====
+    window.rwMpExtra = function (t, cu) {
+      const bn = document.getElementById('mpReqBanner'), ab = document.getElementById('mpAbout');
+      const me = cu && t && cu.id === t.id; const nm = escapeHtml(t.displayName || t.username || 'เขา');
+      if (bn) {
+        const fst = (cu && !me) ? getFriendStatus(cu, t.id) : 'none';
+        if (fst === 'received') {
+          bn.classList.remove('hidden');
+          bn.innerHTML = '<div class="text-sm font-bold text-white">🤝 ' + nm + ' ขอเป็นเพื่อนกับคุณ</div><div class="text-[11px] text-emerald-100/80 mt-0.5">กดยอมรับเพื่อเป็นเพื่อนกันและแชตได้ทันที</div><div class="flex gap-2 mt-2.5"><button type="button" data-mpreq="accept" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-sm font-bold rw-jelly">✅ ยอมรับ</button><button type="button" data-mpreq="decline" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm font-bold">ลบคำขอ</button></div>';
+        } else if (fst === 'sent') {
+          bn.classList.remove('hidden');
+          bn.innerHTML = '<div class="text-xs text-emerald-100">⏳ ส่งคำขอเป็นเพื่อนถึง ' + nm + ' แล้ว รอเขากดยอมรับค่ะ</div>';
+        } else { bn.classList.add('hidden'); bn.innerHTML = ''; }
+      }
+      if (ab) {
+        const bio = String(t.bio || '').trim(), likes = String(t.likes || '').trim(), work = String(t.work || '').trim();
+        const hasAv = !!(t.avatar && !/^data:image\/svg/.test(t.avatar)), hasCv = !!t.coverPhoto;
+        const joined = yukoJoinedText(t);
+        if (!bio && !likes && !work && !hasAv && !hasCv) {
+          ab.classList.remove('hidden');
+          ab.innerHTML = '<div class="text-sm font-bold text-white">🌱 สมาชิกใหม่ของ RealWorld</div><div class="text-slate-300">' + nm + ' เพิ่งเข้ามา ยังไม่ได้ตั้งรูปและข้อมูลส่วนตัว' + (me ? '' : ' — ทักทายเป็นคนแรกได้เลย 👋') + '</div>' + (joined ? '<div class="text-[11px] text-slate-400">' + escapeHtml(joined) + '</div>' : '');
+        } else if (bio || likes || work) {
+          ab.classList.remove('hidden');
+          ab.innerHTML = (bio ? '<div class="text-sm text-white whitespace-pre-wrap">' + escapeHtml(bio) + '</div>' : '') + (work ? '<div>💼 ' + escapeHtml(work) + '</div>' : '') + (likes ? '<div>❤️ ชอบ: ' + escapeHtml(likes) + '</div>' : '');
+        } else { ab.classList.add('hidden'); ab.innerHTML = ''; }
+      }
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-mpreq]'); if (!b) return;
+      const id = activeMemberProfileId; if (!id) return;
+      performFriendAction(b.dataset.mpreq === 'accept' ? 'accept' : 'decline', id);
+      openMemberProfile(id, true);
+    });
+    window.rwProfComplete = function () {
+      try {
+        const host = document.getElementById('pfCompleteCard'); if (!host) return;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (!cu) { host.classList.add('hidden'); return; }
+        const dk = 'rw_pc_dis_' + cu.id; let dis = 0; try { dis = Number(localStorage.getItem(dk) || 0); } catch (e) {}
+        const av = cu.avatar || (state.settings && state.settings.userAvatar) || '', cv = cu.coverPhoto || (state.settings && state.settings.userCover) || '';
+        const items = [
+          { ok: !!(av && !/^data:image\/svg/.test(av)), t: '📸 รูปโปรไฟล์', a: 'av' },
+          { ok: !!cv, t: '🖼️ รูปปก', a: 'cv' },
+          { ok: !!String(cu.bio || '').trim(), t: '✍️ แนะนำตัวสั้นๆ', a: 'info' },
+          { ok: !!(String(cu.likes || '').trim() || String(cu.work || '').trim()), t: '❤️ สิ่งที่ชอบ/งาน', a: 'info' }
+        ];
+        const done = items.filter(i => i.ok).length;
+        if (done === items.length || (dis && Date.now() - dis < 86400000)) { host.classList.add('hidden'); host.innerHTML = ''; return; }
+        const pct = Math.round(done / items.length * 100);
+        host.classList.remove('hidden');
+        host.innerHTML = '<div class="rounded-2xl p-3.5" style="background:linear-gradient(135deg,rgba(99,102,241,.22),rgba(236,72,153,.16));border:1px solid rgba(165,180,252,.35)"><div class="flex items-start justify-between gap-2"><div><div class="text-sm font-bold text-white">✨ ทำโปรไฟล์ให้น่ารู้จัก</div><div class="text-[11px] text-slate-300 mt-0.5">คนที่มีรูปและข้อมูลครบ จะมีเพื่อนมาทักเยอะกว่า</div></div><button type="button" data-pcx="dis" class="text-slate-400 text-xs px-1">ไว้ทีหลัง</button></div><div class="h-2 rounded-full bg-white/10 mt-2.5 overflow-hidden"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#60a5fa,#f472b6)"></div></div><div class="flex flex-wrap gap-1.5 mt-2.5">' + items.map(i => '<button type="button" data-pcx="' + i.a + '" class="px-3 py-1.5 rounded-full text-xs font-bold rw-jelly ' + (i.ok ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-white text-slate-900') + '">' + (i.ok ? '✓ ' : '+ ') + i.t + '</button>').join('') + '</div></div>';
+      } catch (e) {}
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-pcx]'); if (!b) return; const a = b.dataset.pcx;
+      if (a === 'av') document.getElementById('pfAvatarInput')?.click();
+      else if (a === 'cv') document.getElementById('pfCoverInput')?.click();
+      else if (a === 'info') { if (typeof openProfileModal === 'function') openProfileModal(); }
+      else if (a === 'dis') { const cu = (state.users || []).find(x => x.id === state.currentUserId); try { if (cu) localStorage.setItem('rw_pc_dis_' + cu.id, String(Date.now())); } catch (er) {} window.rwProfComplete(); }
+    });
+    // แผงจัดการผู้ใช้: ปุ่ม ✕ / แตะพื้นหลัง / ปุ่มย้อนกลับของเครื่อง / Esc ปิดได้ และปิดแล้วกลับมาหน้าโปรไฟล์คนนั้น
+    (function () {
+      const m = document.getElementById('cloudAdminModal'); if (!m || !window.MutationObserver) return;
+      let pushed = false;
+      const closeIt = () => m.classList.add('hidden');
+      new MutationObserver(() => {
+        const vis = !m.classList.contains('hidden');
+        if (vis && !pushed) { pushed = true; try { history.pushState({ adm: 1 }, ''); } catch (e) {} }
+        else if (!vis) {
+          if (pushed) { pushed = false; try { if (history.state && history.state.adm) history.back(); } catch (e) {} }
+          const back = window.__rwAdmFrom; window.__rwAdmFrom = null;
+          if (back) setTimeout(() => { try { openMemberProfile(back); } catch (e) {} }, 350);
+        }
+      }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('popstate', () => { if (pushed && !m.classList.contains('hidden')) { pushed = false; closeIt(); } });
+      m.addEventListener('click', (e) => { if (e.target === m) closeIt(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.classList.contains('hidden')) closeIt(); });
+    })();
+    // ===== v2.211 โพสต์ทางการของเจ้าของระบบ: ป้ายเด่น + ขึ้นบนสุด + แจ้งเตือนทุกคน =====
+    window.rwOfficial = function (p) {
+      try {
+        const u = (state.users || []).find(x => x.id === p.authorId); if (!u) return false;
+        const C = window.YukoCloud; const uid = u.cloudUid || (u.id === state.currentUserId && C && C.user ? C.user.uid : '');
+        if (!uid) return false;
+        const V = (window.YUKO_VERIFIED || {})[uid];
+        return (window.YUKO_RANKS || {})[uid] === 'owner' || !!(V && V.label === 'เจ้าของระบบ');
+      } catch (e) { return false; }
+    };
+    (function () {
+      const st = document.createElement('style');
+      st.textContent = '.rw-official{border:1px solid rgba(251,191,36,.75)!important;box-shadow:0 0 0 1px rgba(251,191,36,.25),0 12px 40px rgba(245,158,11,.20);background-image:linear-gradient(135deg,rgba(251,191,36,.12),rgba(236,72,153,.07) 55%,transparent);position:relative;overflow:hidden}.rw-official::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);transform:translateX(-120%);animation:rwOffShine 5s ease-in-out infinite}@keyframes rwOffShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}.rw-off-rib{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px -4px 6px;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f472b6);color:#1c1203;font-weight:800;font-size:12px}.rw-off-sub{font-size:10px;font-weight:700;background:rgba(0,0,0,.18);padding:2px 8px;border-radius:999px;color:#fff}';
+      document.head.appendChild(st);
+    })();
+    window.rwOffCheck = function () {
+      try {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return;
+        let seen = []; try { seen = JSON.parse(localStorage.getItem('rw_off_seen') || '[]'); } catch (e) {}
+        const now = Date.now();
+        const fresh = (state.feedPosts || []).filter(p => p && p.id && p.authorId !== cu.id && now - (p.ts || 0) < 259200000 && !seen.includes(p.id) && window.rwOfficial(p)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        if (!fresh.length) return;
+        if (!seen.length && !localStorage.getItem('rw_off_init')) { localStorage.setItem('rw_off_init', '1'); }
+        const top = fresh[0];
+        fresh.slice(0, 3).forEach(p => { try { pushSystemNotification({ type: 'system', toUserId: cu.id, fromId: p.authorId, fromName: '👑 เจ้าของระบบ', fromAvatar: '', title: '👑 ประกาศจากเจ้าของระบบ', body: String(p.text || 'มีโพสต์ใหม่').slice(0, 90), targetPostId: p.id, playSound: false }); } catch (e) {} });
+        fresh.forEach(p => seen.push(p.id)); try { localStorage.setItem('rw_off_seen', JSON.stringify(seen.slice(-60))); } catch (e) {}
+        document.getElementById('rwOffBanner')?.remove();
+        const d = document.createElement('div'); d.id = 'rwOffBanner';
+        d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9460;width:min(94vw,420px);border-radius:18px;padding:12px 14px;color:#1c1203;background:linear-gradient(90deg,#fbbf24,#f472b6);box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
+        d.innerHTML = '<div style="font-size:26px">👑</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">ประกาศจากเจ้าของระบบ' + (fresh.length > 1 ? ' (' + fresh.length + ' โพสต์ใหม่)' : '') + '</div><div style="font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(String(top.text || 'มีโพสต์ใหม่').slice(0, 70)) + '</div></div><button type="button" data-offgo="' + escapeHtml(top.id) + '" style="background:#1c1203;color:#fff;font-weight:800;font-size:12px;border-radius:12px;padding:8px 12px">ดู</button><button type="button" data-offx="1" style="font-size:16px;padding:4px 6px">✕</button>';
+        document.body.appendChild(d); try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {}
+        setTimeout(() => d.remove(), 15000);
+      } catch (e) {}
+    };
+    document.addEventListener('click', (e) => {
+      const g = e.target.closest && e.target.closest('[data-offgo],[data-offx]'); if (!g) return;
+      document.getElementById('rwOffBanner')?.remove();
+      if (g.dataset.offgo) { try { switchTab('home'); } catch (er) {} setTimeout(() => { const a = document.querySelector('[data-pid="' + g.dataset.offgo + '"]'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); }
+    });
+    setTimeout(() => {
+      const f = window.renderFeedPosts;
+      if (typeof f === 'function' && !f.__rwOff) { const w = function () { const r = f.apply(this, arguments); setTimeout(window.rwOffCheck, 400); return r; }; w.__rwOff = 1; window.renderFeedPosts = w; }
+    }, 3000);
+    setInterval(() => { if (document.visibilityState === 'visible') window.rwOffCheck(); }, 60000);
+    // ===== v2.212 วัดความถี่จอจริง (60/90/120Hz) → ปรับแอปตามเครื่อง + เดารุ่น iPhone ให้แม่นขึ้นด้วยตัวเลข Hz =====
+    (function () {
+      let best = 0; try { best = Number(localStorage.getItem('rw_hz') || 0); } catch (e) {}
+      const snap = (v) => { const a = [24, 30, 48, 60, 72, 90, 120, 144, 165]; let b = a[0]; a.forEach(x => { if (Math.abs(x - v) < Math.abs(b - v)) b = x; }); return b; };
+      function apply(hz) {
+        const h = document.documentElement; if (!h || !hz) return;
+        h.dataset.hz = String(hz); h.classList.toggle('rw-hz120', hz >= 100); h.classList.toggle('rw-lowfps', hz <= 36);
+      }
+      window.rwHzMeasure = function (force) {
+        return new Promise(res => {
+          if (document.visibilityState !== 'visible') { res(window.RW_HZ || best || 0); return; }
+          const dts = []; let last = 0, n = 0;
+          const f = (t) => { if (last) dts.push(t - last); last = t; if (++n < 90) requestAnimationFrame(f); else {
+            dts.sort((a, b) => a - b); const med = dts[Math.floor(dts.length / 2)] || 16.7; const hz = snap(1000 / med);
+            // เฟรมที่ช้าเพราะแอปทำงานหนักจะทำให้ค่าต่ำเกินจริง → ใช้ค่าสูงสุดที่เคยวัดได้ (ยกเว้นตอนสั่งวัดใหม่หลังเปิดโหมดประหยัดไฟ)
+            window.RW_HZ = force ? Math.max(hz, 0) : Math.max(window.RW_HZ || 0, hz); best = Math.max(best, window.RW_HZ);
+            try { localStorage.setItem('rw_hz', String(window.RW_HZ)); } catch (e) {} apply(window.RW_HZ); res(window.RW_HZ); } };
+          requestAnimationFrame(f);
+        });
+      };
+      if (best) apply(best);
+      setTimeout(() => window.rwHzMeasure(), 4000); setTimeout(() => window.rwHzMeasure(), 15000);
+      let vt = 0; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { clearTimeout(vt); vt = setTimeout(() => window.rwHzMeasure(true), 1500); } });
+      window.rwModelByHz = function (base, hz) {
+        const P = hz >= 100;
+        const M = {
+          'iPhone 14 Pro/15/15 Pro/16': P ? 'iPhone 14 Pro / 15 Pro (จอ 120Hz)' : 'iPhone 15 / 16 (จอ 60Hz) หรือ 14 Pro ที่ถูกจำกัดเฟรม',
+          'iPhone 14-16 Plus/Pro Max': P ? 'iPhone 14 Pro Max / 15 Pro Max (จอ 120Hz)' : 'iPhone 14/15/16 Plus (จอ 60Hz) หรือ Pro Max ที่ถูกจำกัดเฟรม',
+          'iPhone 12/13/14/12-13 Pro': P ? 'iPhone 13 Pro (จอ 120Hz)' : 'iPhone 12 / 13 / 14 / 12 Pro (จอ 60Hz)',
+          'iPhone 12-14 Plus/Pro Max': P ? 'iPhone 13 Pro Max (จอ 120Hz)' : 'iPhone 12 Pro Max / 14 Plus (จอ 60Hz)',
+          'iPhone 16 Pro': 'iPhone 16 Pro (จอ 120Hz)', 'iPhone 16 Pro Max': 'iPhone 16 Pro Max (จอ 120Hz)'
+        };
+        return M[base] || base;
+      };
+      const st = document.createElement('style');
+      st.textContent = '.rw-hz120 .rw-jelly{transition-duration:.12s!important}.rw-hz120 .rw-off-rib{will-change:auto}.rw-lowfps .rw-official::after,.rw-lowfps .animate-pulse,.rw-lowfps .animate-spin{animation:none!important}.rw-lowfps #lbAmbImg{filter:blur(24px) saturate(1.3)!important}';
+      document.head.appendChild(st);
+    })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};
