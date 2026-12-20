@@ -3577,7 +3577,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.168.0';
+    const APP_VERSION = '2.169.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3594,6 +3594,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.169.0', date: '2026-12-20', pub: ['อัปเดตเวอร์ชันใหม่อัตโนมัติ ไม่ต้องกดเอง', 'ถ้ากำลังพิมพ์/แนบรูปคลิป/อัปโหลดอยู่ ระบบจะรอจนว่างก่อน งานที่ทำไม่หาย'], items: ['อัปเดตอัตโนมัติเมื่อว่าง (ไม่มีงานค้าง) พร้อมสำรองร่างก่อนรีโหลด','getActiveWorkItems นับเพิ่ม: สื่อแนบรอโพสต์ คลิปกำลังอัปโหลด ฟอร์มคอสเพลย์ ช่องที่กำลังพิมพ์ พิมพ์ภายใน 10 วิ','กันลูปรีโหลดซ้ำ + ปิดได้ด้วย features.autoApplyUpdate=false'] },
       { v: '2.168.0', date: '2026-12-20', pub: ['ฟีดขึ้นโพสต์ใหม่ล่าสุดของทุกคนที่คุณยังไม่เคยเห็นก่อน (เน้นสดใหม่) พอดูครบแล้วค่อยเรียงตามสิ่งที่คุณหยุดดูบ่อย (คลิป/โพสต์/คนโพสต์)'], items: ['sortFeedByAffinity: _fresh = ยังไม่เคยเห็นตอนเปิดแอป (seenAtStart) และอายุ ≤72 ชม. → เรียงตามเวลาใหม่→เก่า ก่อนทุกกลุ่ม; โพสต์ของตัวเอง ≤6 ชม. ก็ขึ้นบน', 'ส่วนที่เหลือ: เพื่อน/ที่ติดตามก่อน แล้วเรียงด้วยคะแนน (ความสดใหม่ + ความชอบจาก dwell time)', 'บันทึกที่เห็นแล้ว: localStorage yuko_seen_posts_v1_<user> (≤800 รายการ) — ใช้เรียงตอนเปิดแอปครั้งถัดไป ไม่ทำให้ฟีดกระโดดระหว่างเลื่อน'] },
       { v: '2.167.0', date: '2026-12-20', pub: ['แก้โพสต์รูป/คลิปที่ผู้โพสต์เห็นคนเดียว: ตรวจเจอ 4 สาเหตุและแก้แล้ว', 'โพสต์ของตัวเองที่เพื่อนยังไม่เห็นจะมีป้ายบอกสาเหตุและปุ่มแก้ไข/ส่งเดี๋ยวนี้', 'อัลบั้มหลายรูปส่งขึ้น Cloud ให้เพื่อนเห็นได้แล้ว'], items: ['รหัสผ่านสมัครต้อง ≥6 ตัว (Firebase บังคับ) เดิมแอปให้ 4 ตัว → สร้างบัญชี Cloud ไม่ได้แบบเงียบ → โพสต์ไม่ขึ้น', 'afterLocalLogin บันทึก C.lastLinkError + แจ้งเตือนผู้ใช้เมื่อเชื่อม Cloud ไม่สำเร็จ + หน้าต่าง yukoCloudFix (ตั้งรหัส ≥6 ตัวแล้วเชื่อมใหม่)', 'pushNow: เขียน workspace พลาด (เช่น เกิน 1MB) ไม่ทำให้ mirrorPosts/mirrorStories ข้ามไปอีกต่อไป', 'mirrorPosts: อัลบั้ม (mitems ≤4 รูป ย่อ ≤190k ตัวอักษร/รูป) และรูปเดี่ยวที่ใหญ่เกินจะย่อแทนการทิ้ง', 'โพสต์แล้ว mirror ทันทีที่ 1.5/8 วินาที + วาดฟีดใหม่เมื่อเขียนสำเร็จ'] },
       { v: '2.166.0', date: '2026-12-20', pub: ['ตอนโพสต์คลิป/รูปมีตัวเลือก 😂 คลิปนี้เป็นมีม (ติดแท็ก มีม)', 'ฟีดจดจำสิ่งที่คุณหยุดดูบ่อย (แท็ก/ประเภทสื่อ/คนโพสต์/แฮชแท็ก) แล้วดันเรื่องแบบนั้นขึ้นมาให้เห็นก่อน พร้อมป้ายบอกเหตุผล'], items: ['yukoInterest: วัดเวลาที่การ์ดอยู่กลางจอ ≥60% (หยุดดู ≥2 วินาที) เก็บใน localStorage yuko_interest_v1_<user> ครึ่งชีวิต 7 วัน — ข้อมูลอยู่ในเครื่อง ไม่ส่งขึ้น Cloud', 'ใช้เพิ่มคะแนนเฉพาะกลุ่ม discovery (เพื่อน/ที่ติดตามยังเรียงตามเวลาเหมือนเดิม)', 'ปิดการเรียนรู้/ล้างได้: localStorage yuko_interest_off=1 หรือ window.yukoInterest.reset()'] },
@@ -6335,6 +6336,18 @@ ${memLines}
       if (Array.from(document.querySelectorAll('[id^="cmt_in_"]')).some(el => String(el.value || '').trim())) items.push('คอมเมนต์ที่พิมพ์ค้าง');
       const lsm = document.getElementById('liveStreamModal');
       if (lsm && !lsm.classList.contains('hidden')) items.push('ไลฟ์สดที่กำลังออกอากาศ');
+      // v2.169.0 สื่อที่แนบรอโพสต์ / อัปโหลดคลิปค้าง / ฟอร์มลงผลงานคอสเพลย์ / ช่องพิมพ์ที่กำลังโฟกัส
+      try {
+        try { if (pendingFeedMedia) items.push('รูป/คลิปที่แนบรอโพสต์'); } catch (e) {}
+        try { if (pendingFeedAudio) items.push('เพลงที่แนบรอโพสต์'); } catch (e) {}
+        try { if (__vidUp.size) items.push('คลิปที่กำลังอัปโหลด'); } catch (e) {}
+        const cw = ['cpWTitle', 'cpWChar', 'cpWText'].some(id => (document.getElementById(id)?.value || '').trim());
+        const cth = document.getElementById('wThumbs');
+        if (cw || (cth && cth.children.length)) items.push('ฟอร์มลงผลงานคอสเพลย์');
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && /^(text|search|email|url|tel|password)?$/i.test(ae.type || ''))) && String(ae.value || '').trim() && !/search|q$/i.test(ae.id || '')) items.push('ช่องที่กำลังพิมพ์');
+        if (Date.now() - (window.__yukoLastKey || 0) < 10000) items.push('กำลังพิมพ์อยู่');
+      } catch (e) {}
       return items;
     }
 
@@ -6469,8 +6482,36 @@ ${memLines}
       return 0;
     }
 
+    // v2.169.0 อัปเดตอัตโนมัติ: รีโหลดเองเฉพาะตอน "ว่าง" จริง ๆ — ถ้ากำลังพิมพ์/แนบ/อัปโหลดอยู่จะรอ ไม่ทำข้อมูลหาย
+    document.addEventListener('keydown', () => { window.__yukoLastKey = Date.now(); }, true);
+    document.addEventListener('input', () => { window.__yukoLastKey = Date.now(); }, true);
+    function tryAutoUpdate(why) {
+      try {
+        const f = (state && state.settings && state.settings.features) || {};
+        if (f.autoUpdateCheck === false || f.autoApplyUpdate === false) return false;
+        if (!detectedNewVersion || compareVersions(detectedNewVersion, APP_VERSION) <= 0) return false;
+        if (!/^https?:/i.test(location.protocol)) return false;
+        if (getActiveWorkItems().length) return false;
+        const tgt = localStorage.getItem('yuko_updating_to_v'), ts = Number(localStorage.getItem('yuko_updating_ts') || 0);
+        if (tgt && compareVersions(detectedNewVersion, tgt) <= 0 && Date.now() - ts < 5 * 60 * 1000) return false; // กันลูปรีโหลดซ้ำ
+        if (window.__yukoAutoUpd) return false;
+        window.__yukoAutoUpd = true;
+        saveDraftBackup(true);
+        showToast(`กำลังอัปเดตเป็น v${detectedNewVersion}…`, 'info');
+        setTimeout(() => {
+          if (getActiveWorkItems().length) { window.__yukoAutoUpd = false; return; } // เพิ่งเริ่มพิมพ์ → ยกเลิก
+          reloadLatestVersion();
+        }, 1500);
+        return true;
+      } catch (e) { return false; }
+    }
+    window.yukoTryAutoUpdate = tryAutoUpdate;
+    setInterval(() => { if (detectedNewVersion) tryAutoUpdate('idle'); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (detectedNewVersion && document.visibilityState === 'hidden') tryAutoUpdate('hidden'); });
+
     function showUpdateNotification(latest, note, forcePopup = false) {
       const activeItems = getActiveWorkItems();
+      if (!activeItems.length && tryAutoUpdate('found')) return;
       const warnBox = document.getElementById('updPopWorkWarn');
       const warnText = document.getElementById('updPopWorkText');
       const btnNow = document.getElementById('btnUpdPopNow');
