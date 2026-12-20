@@ -232,7 +232,7 @@ service cloud.firestore {
       allow read, delete: if isOwner(ouid);
       allow create: if signedIn() && !blocked() && ouid != request.auth.uid && inc().from == request.auth.uid
         && inc().keys().hasOnly(['from', 'fn', 't', 'text', 'ts'])
-        && inc().t in ['like', 'comment', 'reply', 'react', 'mention']
+        && inc().t in ['like', 'comment', 'reply', 'react', 'mention', 'sreply']
         && inc().fn is string && inc().fn.size() <= 80 && inc().text is string && inc().text.size() <= 140 && inc().ts is int;
       allow update: if false;
     }
