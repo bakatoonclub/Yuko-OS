@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.118.1** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.122.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -108,3 +108,7 @@
 - v2.117.1: ปุ่ม ⚙️ เลือกคุณภาพวิดีโอ Cloudinary (360/720/1080/H.265 เฉพาะเครื่องที่ canPlayType hvc1) เก็บค่าใน localStorage yuko_vq
 - แผนย้ายที่เก็บวิดีโอ: ดู `docs/MIGRATION.md` + `tools/migrate_videos.js` (manifest/download/apply) — เริ่มที่ Cloudinary ฟรี ย้ายไป Cloudflare Stream เมื่อพร้อมผูกบัตร • ค้าง: Worker ลบไฟล์เมื่อลบโพสต์
 - v2.118/118.1: ลบไฟล์วิดีโอที่ Cloudinary เมื่อลบโพสต์ผ่าน Cloudflare Worker yuko-media-app (deploy จาก GitHub main, root tools/worker) • Worker ต้องมี secret CLD_KEY, CLD_SECRET, OWNER_EMAIL • ถ้าไม่ตั้ง secret การลบโพสต์วิดีโอจะถูกบล็อก (แจ้งลองใหม่)
+- v2.119: วิดีโอเล่นอัตโนมัติตอนเลื่อน (IntersectionObserver, ปิดเสียง, ปิดเมื่อ saveData/reduced-motion/ผู้ใช้ปิดในเมนู ⚙️ yuko_autoplay) + อนิเมชันการ์ด y-rise / tab fade / ปุ่มกด (ปิดใน low-spec)
+- v2.120: ประวัติอัปเดต (changelog) เต็มเห็นเฉพาะแอดมิน/เจ้าของ; ผู้ใช้ทั่วไปเห็นเวอร์ชัน + ไฮไลต์ `pub:[...]` ต่อรุ่น (ไม่ใส่ pub = ซ่อน). รุ่นใหม่ต้องใส่ pub เองถ้าอยากให้ผู้ใช้เห็น
+- v2.121: โพสต์กลุ่ม/เพจ: ❤️ ถูกใจ (likes/{uid}) 💬 คอมเมนต์ (comments) 🚩 รายงาน (type gpost/gcomment) — Rules ใหม่ใน firestore.rules (ต้องวางใน Console) • cloud test 110/110
+- v2.122: เมนูซ้ายลากตามนิ้ว/ปิดแล้วเปิดเร็วไม่หาย/ไม่ blur ในเครื่องช้า + ปุ่ม :active เด้งสปริง + Modal/Sheet เด้งเข้า-ออก (hook classList add/remove hidden ของ id ลงท้าย Modal/Sheet; ข้ามเมื่อ reduced-motion)

@@ -196,6 +196,35 @@
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+    /* v2.119.0 อนิเมชันนุ่มๆ (เคารพ prefers-reduced-motion และปิดในเครื่องสเปกต่ำ) */
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.yuko-low-spec):not(.yuko-android-lite) .y-rise { animation: yRise .5s cubic-bezier(.22, 1, .36, 1) both; }
+      @keyframes yRise { from { opacity: 0; transform: translateY(20px) scale(.985); } to { opacity: 1; transform: none; } }
+      html:not(.yuko-low-spec) .tab-panel:not(.hidden) { animation: yTab .32s ease both; }
+      @keyframes yTab { from { opacity: 0; } to { opacity: 1; } }
+      html:not(.yuko-low-spec) article button, html:not(.yuko-low-spec) article [data-view-member] { transition: transform .14s ease, background-color .18s ease, opacity .18s ease; }
+      html:not(.yuko-low-spec) article button:active { transform: scale(.94); }
+      html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article { transition: box-shadow .25s ease, border-color .25s ease; }
+      html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article:hover, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article:hover { box-shadow: 0 8px 28px rgba(8, 102, 255, .12); border-color: rgba(8, 102, 255, .35); }
+    }
+    /* v2.122.0 เมนูซ้ายลื่น + เด้งตอบสนอง */
+    #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
+    #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
+    #fbLeftDrawerPanel.-translate-x-full { transition: transform .26s cubic-bezier(.5, -.2, .75, .45) !important; }
+    #fbLeftDrawerPanel > div:nth-child(n+2) { overscroll-behavior: contain; }
+    html.yuko-low-spec #fbLeftDrawer, html.yuko-android-lite #fbLeftDrawer { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .nav-btn, #fbLeftDrawerPanel button, [data-menu-go], .touch-target, .fb-floating-nav button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .42s cubic-bezier(.34, 1.7, .55, 1), background-color .18s ease; }
+    .nav-btn:active, #fbLeftDrawerPanel button:active, [data-menu-go]:active, .touch-target:active { transform: scale(.9); transition-duration: .09s; }
+    @keyframes yPopIn { 0% { opacity: 0; transform: scale(.86) translateY(14px); } 60% { opacity: 1; transform: scale(1.025); } 100% { opacity: 1; transform: none; } }
+    @keyframes yPopOut { from { opacity: 1; transform: none; } 35% { transform: scale(1.02); } to { opacity: 0; transform: scale(.88) translateY(10px); } }
+    @keyframes ySheetIn { 0% { transform: translateY(100%); } 65% { transform: translateY(-2.5%); } 100% { transform: none; } }
+    @keyframes ySheetOut { from { transform: none; } 30% { transform: translateY(-1.5%); } to { transform: translateY(100%); } }
+    @keyframes yFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes yFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    .y-in { animation: yFadeIn .22s ease both; } .y-in > :first-child { animation: yPopIn .46s cubic-bezier(.34, 1.4, .5, 1) both; }
+    .y-out { animation: yFadeOut .2s ease both; pointer-events: none; } .y-out > :first-child { animation: yPopOut .2s ease-in both; }
+    .y-in.y-sheet > :first-child { animation-name: ySheetIn; animation-duration: .5s; } .y-out.y-sheet > :first-child { animation-name: ySheetOut; }
+    @media (prefers-reduced-motion: reduce) { .nav-btn, #fbLeftDrawerPanel button, [data-menu-go], .touch-target { transition: none !important; } .y-in, .y-in > :first-child, .y-out, .y-out > :first-child { animation: none !important; } #fbLeftDrawerPanel, #fbLeftDrawerPanel.-translate-x-full { transition-duration: .15s !important; transition-timing-function: ease !important; } }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -3367,7 +3396,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.118.1';
+    const APP_VERSION = '2.122.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3384,17 +3413,21 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.122.0', date: '2026-12-20', pub: ['เมนูแถบซ้ายลื่นขึ้น ลากตามนิ้วได้ ใช้ได้ทั้ง iPhone และ Android ทุกรุ่น', 'ปุ่มและเมนูเด้งตอบสนองตอนกด ทั้งตอนเปิดและปิด'], items: ['Drawer ซ้าย: ลากตามนิ้ว (touch), ปัดปิดตามนิ้ว, สปริงตอนเปิด/จังหวะดึงกลับตอนปิด, แก้บั๊กปิดแล้วเปิดเร็วๆ แล้วเมนูหาย, ปิด backdrop-blur ในเครื่องสเปกต่ำ, overscroll-behavior/touch-action • ปุ่มเมนู/แถบล่าง/การ์ดเมนู :active เด้งสปริง • Modal/Sheet ที่เปิดปิดผ่าน classList hidden มีอนิเมชันเด้งเข้า-ออก'] },
+      { v: '2.121.0', date: '2026-12-20', pub: ['โพสต์ในกลุ่มและเพจกดถูกใจ คอมเมนต์ และรายงานได้แล้ว'], items: ['โพสต์ในกลุ่ม/เพจ: ปุ่ม ❤️ ถูกใจ (likes/{uid}), 💬 คอมเมนต์ (comments, ลบของตัวเอง/แอดมินลบได้) และ 🚩 รายงาน (เข้ากล่อง Admin) • ต้องวาง Firestore Rules ชุดใหม่'] },
+      { v: '2.120.0', date: '2026-12-20', pub: ['ประวัติการอัปเดตแบบละเอียดแสดงเฉพาะผู้ดูแล — ผู้ใช้ทั่วไปเห็นเวอร์ชันและไฮไลต์สำคัญ'], items: ['ประวัติการแก้ไข (changelog) เต็มเห็นเฉพาะแอดมิน/เจ้าของ (isOwnerOrAdminUser) • ผู้ใช้ทั่วไปเห็นเลขเวอร์ชัน + รายการ pub ที่คัดไว้ต่อรุ่น (ไม่มี pub = ไม่แสดง)'] },
+      { v: '2.119.0', date: '2026-12-20', pub: ['วิดีโอในฟีดเล่นอัตโนมัติแบบปิดเสียง (ปิดได้ที่เมนู ⚙️)', 'อนิเมชันยูไอนุ่มขึ้น'], items: ['เลื่อนฟีด/ไทม์ไลน์: วิดีโอเล่นอัตโนมัติแบบปิดเสียงเมื่อเห็นเกินครึ่งจอ และหยุดเมื่อเลื่อนผ่าน (แตะวิดีโอเพื่อเปิดเสียง) • ปิดอัตโนมัติเมื่อเปิดโหมดประหยัดเน็ต/ลดการเคลื่อนไหว หรือปิดเองที่เมนู ⚙️ มุมวิดีโอ', 'อนิเมชันยูไอ: การ์ดโพสต์เลื่อนขึ้นนุ่มๆ ตอนโหลด, สลับแท็บเฟดเข้า, ปุ่มในการ์ดมีเอฟเฟกต์กด, การ์ดเรืองแสงเบาๆ ตอนชี้ • ปิดเองในเครื่องสเปกต่ำ/ผู้ตั้งค่าลดการเคลื่อนไหว'] },
       { v: '2.118.1', date: '2026-12-20', items: ['เปิดใช้ระบบลบไฟล์วิดีโอที่ Cloud เมื่อลบโพสต์ (เชื่อมเซิร์ฟเวอร์กลาง Cloudflare Worker แล้ว)'] },
-      { v: '2.118.0', date: '2026-12-20', items: ['ลบโพสต์ที่มีวิดีโอ → ลบไฟล์วิดีโอที่ที่เก็บ Cloud ด้วย (ผ่านเซิร์ฟเวอร์กลางตรวจสิทธิ์ เจ้าของโพสต์/ทีมงานเท่านั้น) • ถ้าลบไฟล์ไม่สำเร็จจะไม่ลบโพสต์ ให้ลองใหม่ (กันไฟล์ค้าง)'] },
+      { v: '2.118.0', date: '2026-12-20', pub: ['ลบโพสต์วิดีโอแล้วไฟล์วิดีโอถูกลบจากที่เก็บด้วย'], items: ['ลบโพสต์ที่มีวิดีโอ → ลบไฟล์วิดีโอที่ที่เก็บ Cloud ด้วย (ผ่านเซิร์ฟเวอร์กลางตรวจสิทธิ์ เจ้าของโพสต์/ทีมงานเท่านั้น) • ถ้าลบไฟล์ไม่สำเร็จจะไม่ลบโพสต์ ให้ลองใหม่ (กันไฟล์ค้าง)'] },
       { v: '2.117.1', date: '2026-12-20', items: ['วิดีโอบน Cloud มีปุ่มเลือกคุณภาพ ⚙️ มุมวิดีโอ: 360p ประหยัดเน็ต / 720p (ค่าเริ่มต้น เล่นได้ทุกเครื่อง) / 1080p คมชัด / H.265 ไฟล์เล็กลงราว 30–40% (แสดงเฉพาะเครื่องที่เล่น H.265 ได้ เช่น iPhone/iPad/Safari) • จำค่าที่เลือกไว้'] },
-      { v: '2.117.0', date: '2026-12-20', items: ['วิดีโอที่โพสต์ขึ้นที่เก็บไฟล์ Cloudinary เบื้องหลัง (แสดงแถบเปอร์เซ็นต์) แล้วบีบเป็น 720p คมชัดไฟล์เล็กอัตโนมัติ — เพื่อนและคนอื่นดูวิดีโอของคุณได้แล้ว (ไฟล์ไม่เกิน 50 MB) • โพสต์ขึ้นฟีดทันทีไม่ต้องรอ • ข้อกำหนดเพิ่มข้อความเรื่องที่เก็บไฟล์'] },
+      { v: '2.117.0', date: '2026-12-20', pub: ['วิดีโออัปโหลดขึ้น Cloud เล่นลื่นขึ้น เลือกคุณภาพได้ (360p/720p/1080p)'], items: ['วิดีโอที่โพสต์ขึ้นที่เก็บไฟล์ Cloudinary เบื้องหลัง (แสดงแถบเปอร์เซ็นต์) แล้วบีบเป็น 720p คมชัดไฟล์เล็กอัตโนมัติ — เพื่อนและคนอื่นดูวิดีโอของคุณได้แล้ว (ไฟล์ไม่เกิน 50 MB) • โพสต์ขึ้นฟีดทันทีไม่ต้องรอ • ข้อกำหนดเพิ่มข้อความเรื่องที่เก็บไฟล์'] },
       { v: '2.116.1', date: '2026-12-20', items: ['แก้บั๊ก: โพสต์วิดีโอแล้วรีเฟรช/ปิดเปิดแอปเล่นไม่ได้ (ลิงก์ชั่วคราวหมดอายุ) — ตอนนี้เก็บไฟล์วิดีโอไว้ในที่เก็บของเครื่อง (IndexedDB) แล้วดึงกลับมาให้อัตโนมัติ ทั้งวิดีโอที่โพสต์และไลฟ์ย้อนหลัง • หมายเหตุ: คนอื่นยังดูวิดีโอไม่ได้จนกว่าจะมีที่เก็บไฟล์บน Cloud'] },
-      { v: '2.116.0', date: '2026-12-20', items: ['แก้การแชร์โพสต์: กด 📤 แชร์ จะเปิดแผงเลือก — 🔁 แชร์ไปไทม์ไลน์ของฉัน (ใส่ข้อความเพิ่มได้ เลือกสาธารณะ/เฉพาะเพื่อน), 💬 ส่งให้เพื่อนในแชท, 📲 แชร์ออกนอกแอป, 📋 คัดลอก • ใช้ได้ทั้งฟีด ไทม์ไลน์ตัวเอง และโปรไฟล์คนอื่น'] },
+      { v: '2.116.0', date: '2026-12-20', pub: ['แชร์โพสต์ได้จากไทม์ไลน์ (รีโพสต์/ส่งหาเพื่อน/แชร์ออกนอกแอป)', 'แก้วิดีโอที่เล่นไม่ได้'], items: ['แก้การแชร์โพสต์: กด 📤 แชร์ จะเปิดแผงเลือก — 🔁 แชร์ไปไทม์ไลน์ของฉัน (ใส่ข้อความเพิ่มได้ เลือกสาธารณะ/เฉพาะเพื่อน), 💬 ส่งให้เพื่อนในแชท, 📲 แชร์ออกนอกแอป, 📋 คัดลอก • ใช้ได้ทั้งฟีด ไทม์ไลน์ตัวเอง และโปรไฟล์คนอื่น'] },
       { v: '2.115.1', date: '2026-12-20', items: ['ความปลอดภัย: เปิดใช้ Firebase App Check (reCAPTCHA v3) ฝั่งแอป — ยังไม่บังคับ (Enforce) จนกว่าจะตรวจ Metrics'] },
-      { v: '2.115.0', date: '2026-12-20', items: ['ไทม์ไลน์ในหน้าโปรไฟล์ตัวเอง: เปลี่ยนเป็นการ์ดโพสต์แบบเดียวกับฟีด — ชื่อ+รูป+เวลา+ความเป็นส่วนตัว, รีแอค, คอมเมนต์ (รวมสติกเกอร์/รูป), แชร์, บันทึก และลบโพสต์ (มีหน้าต่างยืนยันก่อนลบ) • โหลดเพิ่มเมื่อโพสต์เยอะ'] },
+      { v: '2.115.0', date: '2026-12-20', pub: ['ไทม์ไลน์ของตัวเองหน้าตาเหมือนฟีด คอมเมนต์/ลบโพสต์ได้ (ยืนยันก่อนลบ)'], items: ['ไทม์ไลน์ในหน้าโปรไฟล์ตัวเอง: เปลี่ยนเป็นการ์ดโพสต์แบบเดียวกับฟีด — ชื่อ+รูป+เวลา+ความเป็นส่วนตัว, รีแอค, คอมเมนต์ (รวมสติกเกอร์/รูป), แชร์, บันทึก และลบโพสต์ (มีหน้าต่างยืนยันก่อนลบ) • โหลดเพิ่มเมื่อโพสต์เยอะ'] },
       { v: '2.114.0', date: '2026-12-20', items: ['ความปลอดภัย: เตรียมระบบ Firebase App Check (reCAPTCHA v3) กันบอต/สคริปต์ที่ไม่ใช่แอปเรายิง Firestore ตรงๆ — เปิดทำงานเมื่อใส่ site key (ว่างไว้ = ปิด ไม่กระทบการใช้งาน) • CSP เพิ่มโดเมน reCAPTCHA'] },
-      { v: '2.113.1', date: '2026-12-20', items: ['แก้บั๊ก: เปิดโปรไฟล์คนอื่นจากกลุ่ม/เพจ/กล่องข้อเสนอแล้วกดปิด (✕) หรือย้อนกลับไม่ได้ (หน้าต่างโปรไฟล์ถูกบังอยู่ข้างหลัง) — ยกระดับให้อยู่บนสุด + รองรับปุ่มย้อนกลับ/ปัดย้อนกลับของเครื่อง'] },
-      { v: '2.113.0', date: '2026-12-20', items: ['แอดมิน/เจ้าของ: เมื่อมีคนกดรายงาน/เสนอฟีเจอร์/แจ้งบั๊กใหม่ จะเด้งที่กระดิ่ง 🔔 (แตะเพื่อเปิดกล่อง 📬)'] },
+      { v: '2.113.1', date: '2026-12-20', pub: ['แก้ปิดโปรไฟล์คนอื่นไม่ได้ / รองรับการปัดย้อนกลับ'], items: ['แก้บั๊ก: เปิดโปรไฟล์คนอื่นจากกลุ่ม/เพจ/กล่องข้อเสนอแล้วกดปิด (✕) หรือย้อนกลับไม่ได้ (หน้าต่างโปรไฟล์ถูกบังอยู่ข้างหลัง) — ยกระดับให้อยู่บนสุด + รองรับปุ่มย้อนกลับ/ปัดย้อนกลับของเครื่อง'] },
+      { v: '2.113.0', date: '2026-12-20', pub: ['แอดมินได้รับแจ้งเตือนที่กระดิ่งเมื่อมีรายงาน/ข้อเสนอใหม่'], items: ['แอดมิน/เจ้าของ: เมื่อมีคนกดรายงาน/เสนอฟีเจอร์/แจ้งบั๊กใหม่ จะเด้งที่กระดิ่ง 🔔 (แตะเพื่อเปิดกล่อง 📬)'] },
       { v: '2.112.0', date: '2026-12-20', items: ['กฎหมาย/PDPA: ข้อกำหนดการใช้งาน+นโยบายความเป็นส่วนตัวอัปเดตให้ครอบคลุมระบบ Cloud (โซเชียล กลุ่ม เพจ แชท ข้อมูลที่เก็บตอนสมัคร สิทธิ์ของเจ้าของข้อมูล แนวทางชุมชน การแจ้งลบเนื้อหา/ละเมิด) และบันทึกเวอร์ชันที่ผู้ใช้ยอมรับ', 'ปุ่ม 🔒 ข้อมูลของฉัน: ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON • ลบบัญชี Cloud ถาวร (ลบโปรไฟล์ โพสต์ Story เพื่อน ข้อมูลส่วนตัว ยูสเซอร์เนม และบัญชีเข้าสู่ระบบ)', 'ปุ่ม 🚩 รายงาน: รายงานโพสต์/ผู้ใช้ที่ละเมิด แอดมินเห็นในกล่อง 📬 พร้อมเหตุผล', 'ต้องอัปเดต Firestore Rules', 'หมายเหตุ: ข้อความทางกฎหมายเป็นแนวทางเบื้องต้น ควรให้ทนายตรวจก่อนเปิดใช้งานจริง'] },
       { v: '2.111.0', date: '2026-12-20', items: ['รูปใหญ่/ไฟล์จากกล้องความละเอียดสูง: บีบอัดทันทีแบบปรับอัตโนมัติ (ลดขนาดและคุณภาพเป็นขั้นจนพอดี ~430KB) เพื่อให้โพสต์/Story/กลุ่ม/เพจขึ้น Cloud ได้ทุกรูป ไม่ต้องรอส่งนาน และไม่มีรูปที่ "ไม่ซิงก์" เพราะใหญ่เกิน', 'แสดงสถานะ "กำลังบีบอัด..." ทันทีที่เลือกรูป • วิดีโอใหญ่: แจ้งขนาดและโพสต์ได้ทันทีโดยไม่ต้องรอ (การบีบอัดวิดีโอฝั่งเซิร์ฟเวอร์จะทำเมื่อเปิด Firebase Storage)'] },
       { v: '2.110.0', date: '2026-12-20', items: ['แผงแอดมิน: ปุ่ม ⚖️ ลงโทษ — ระงับ 1/3/7/14/30 วัน หรือไม่กำหนด, แบนถาวร, ปลดโทษ พร้อมเหตุผล (ผู้ถูกลงโทษเห็นเหตุผลและวันครบกำหนด) และบันทึกใน Log', 'การระงับหมดอายุอัตโนมัติเมื่อครบวัน • บัญชีที่ถูกแบนจะถูกล็อกหน้าจอและโพสต์/ข้อความหายจากเครื่องคนอื่น', 'บังคับที่ Firestore Rules จริง: คนถูกระงับ/แบนเขียนโพสต์ แชท กลุ่ม เพจ Story ข้อเสนอไม่ได้ แม้ปลอมแอป', 'ต้องอัปเดต Firestore Rules'] },
@@ -6334,14 +6367,17 @@ ${memLines}
             </ul>
            </div>`
         : '';
-      box.innerHTML = banner + APP_CHANGELOG.map((rel, i) => `
+      const isAdm = (typeof isOwnerOrAdminUser === 'function') && isOwnerOrAdminUser();
+      const rels = isAdm ? APP_CHANGELOG : APP_CHANGELOG.filter(r => Array.isArray(r.pub) && r.pub.length).slice(0, 12);
+      const admNote = isAdm ? '<div class="text-[10px] text-amber-300 text-center">🔒 ประวัติแบบเต็ม — เห็นเฉพาะแอดมิน (ผู้ใช้ทั่วไปเห็นเฉพาะไฮไลต์)</div>' : '';
+      box.innerHTML = banner + admNote + rels.map((rel, i) => `
         <div class="rounded-xl bg-slate-900/80 border ${i === 0 ? 'border-emerald-400/40' : 'border-slate-800'} p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-xs font-bold ${i === 0 ? 'text-emerald-300' : 'text-sky-300'}">v${escapeHtml(rel.v)}${i === 0 ? ' • ล่าสุด' : ''}</span>
             <span class="text-[10px] text-slate-500">${escapeHtml(rel.date)}</span>
           </div>
           <ul class="text-xs text-slate-200 space-y-1 list-disc list-inside leading-relaxed">
-            ${rel.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+            ${(isAdm ? rel.items : rel.pub).map(it => `<li>${escapeHtml(it)}</li>`).join('')}
           </ul>
         </div>
       `).join('') + resolvedHtml;
@@ -9680,7 +9716,7 @@ ${msg}`;
           : '';
 
         return `
-          <article class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
+          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${escapeHtml(getUserAvatarForPost(p))}" ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900 cursor-pointer" />
@@ -11950,6 +11986,44 @@ ${viewUrl}`,
         cldPill(''); showToast(ok ? 'วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅' : 'วิดีโอกำลังประมวลผล อีกสักครู่เพื่อนจะเห็นค่ะ', ok ? 'success' : 'info');
       } catch (e) { cldPill(''); showToast('อัปโหลดวิดีโอขึ้น Cloud ไม่สำเร็จ (' + (e && e.message ? e.message : '') + ') — ยังดูได้ในเครื่องนี้ค่ะ', 'warn'); }
     }
+    // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
+    (function feedAutoplayAndReveal() {
+      const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const saver = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+      window.yukoAutoplayOn = () => { let v = '1'; try { v = localStorage.getItem('yuko_autoplay') || '1'; } catch (e) {} return v !== '0' && !reduced() && !saver(); };
+      const vids = new Set();
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
+        es.forEach(e => {
+          const v = e.target;
+          if (e.isIntersecting && e.intersectionRatio >= 0.6 && window.yukoAutoplayOn() && !document.hidden) {
+            if (!v.dataset.unm) v.muted = true;
+            v.setAttribute('playsinline', ''); v.playsInline = true;
+            vids.forEach(o => { if (o !== v && !o.paused) o.pause(); });
+            v.play().catch(() => {});
+          } else if (!v.paused && !v.dataset.userplay) { v.pause(); } else if (!e.isIntersecting) { v.pause(); delete v.dataset.userplay; }
+        });
+      }, { threshold: [0, 0.6, 1] }) : null;
+      function scan() {
+        document.querySelectorAll('#feedPostsList video, #pfTimelinePosts video, #mpPostsList video').forEach(v => {
+          if (v.dataset.ap) return; v.dataset.ap = '1'; vids.add(v); v.loop = true;
+          v.addEventListener('volumechange', () => { if (!v.muted) v.dataset.unm = '1'; });
+          v.addEventListener('play', () => { if (!v.muted) v.dataset.userplay = '1'; });
+          io && io.observe(v);
+        });
+        [...vids].forEach(v => { if (!document.contains(v)) { vids.delete(v); io && io.unobserve(v); } });
+      }
+      window.yukoAutoplayRefresh = () => { if (!window.yukoAutoplayOn()) vids.forEach(v => v.pause()); };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v.pause()); });
+      const seen = new Set();
+      function reveal() {
+        document.querySelectorAll('#feedPostsList article[data-pid], #pfTimelinePosts article[data-pid]').forEach(a => {
+          const id = a.dataset.pid; if (seen.has(id)) return; seen.add(id); if (seen.size > 600) seen.clear();
+          a.classList.add('y-rise');
+        });
+      }
+      let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { reveal(); scan(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => { reveal(); scan(); }, 600);
+    })();
     // v2.117.1 ปุ่มเลือกคุณภาพวิดีโอ Cloudinary
     (function cldQuality() {
       const RX = /^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/)([^\/]+)\/(.+?)\.mp4$/;
@@ -11976,8 +12050,8 @@ ${viewUrl}`,
             e.stopPropagation(); wrap.querySelector('[data-cqm]')?.remove();
             const m = document.createElement('div'); m.dataset.cqm = '1'; m.className = 'absolute top-11 right-2 z-20 rounded-xl bg-[#242526] border border-white/15 p-1 text-[12px] shadow-2xl';
             const cur = curQ(v.getAttribute('src'));
-            m.innerHTML = Object.keys(Q).filter(k => k !== 'h265' || can265).map(k => `<button type="button" data-q="${k}" class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 ${cur === k ? 'text-sky-300 font-bold' : 'text-slate-100'}">${cur === k ? '✓ ' : ''}${LAB[k]}</button>`).join('');
-            m.addEventListener('click', (ev) => { const b = ev.target.closest('[data-q]'); if (!b) return; try { localStorage.setItem('yuko_vq', b.dataset.q); } catch (er) {} switchQ(v, b.dataset.q); m.remove(); showToast('เปลี่ยนเป็น ' + LAB[b.dataset.q], 'info'); });
+            m.innerHTML = Object.keys(Q).filter(k => k !== 'h265' || can265).map(k => `<button type="button" data-q="${k}" class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 ${cur === k ? 'text-sky-300 font-bold' : 'text-slate-100'}">${cur === k ? '✓ ' : ''}${LAB[k]}</button>`).join('') + `<button type="button" data-ap class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 border-t border-white/10 text-slate-100">${window.yukoAutoplayOn && window.yukoAutoplayOn() ? '⏸ ปิดเล่นอัตโนมัติ' : '▶️ เปิดเล่นอัตโนมัติ'}</button>`;
+            m.addEventListener('click', (ev) => { const ab = ev.target.closest('[data-ap]'); if (ab) { const on = window.yukoAutoplayOn(); try { localStorage.setItem('yuko_autoplay', on ? '0' : '1'); } catch (er) {} m.remove(); showToast(on ? 'ปิดเล่นวิดีโออัตโนมัติแล้ว' : 'เปิดเล่นวิดีโออัตโนมัติแล้ว', 'info'); window.yukoAutoplayRefresh && window.yukoAutoplayRefresh(); return; } const b = ev.target.closest('[data-q]'); if (!b) return; try { localStorage.setItem('yuko_vq', b.dataset.q); } catch (er) {} switchQ(v, b.dataset.q); m.remove(); showToast('เปลี่ยนเป็น ' + LAB[b.dataset.q], 'info'); });
             wrap.appendChild(m); setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0);
           });
         });
@@ -13897,6 +13971,43 @@ ${viewUrl}`,
     renderProfileFacebookExtras();
     updateBgNotifUi();
 
+    // v2.122.0 อนิเมชันเด้งเข้า/ออกของ Modal/Sheet (ผ่าน classList.add/remove('hidden') ของ wrapper ที่ id ลงท้าย Modal/Sheet)
+    (function () {
+      try {
+        if (window.__yModalAnim) return; window.__yModalAnim = 1;
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return;
+        const dg = Object.getOwnPropertyDescriptor(Element.prototype, 'classList'); if (!dg || !dg.get) return;
+        Object.defineProperty(Element.prototype, 'classList', { configurable: true, enumerable: dg.enumerable, get: function () { const l = dg.get.call(this); if (!l.__el) { try { Object.defineProperty(l, '__el', { value: this }); } catch (e) {} } return l; } });
+        const DT = DOMTokenList.prototype, add0 = DT.add, rem0 = DT.remove; const timers = new WeakMap();
+        const match = (el) => el && el.nodeType === 1 && el.id && /(Modal|Sheet)$/.test(el.id) && el.id !== 'fbLeftDrawer' && /\bfixed\b/.test(el.className || '') && el.firstElementChild;
+        const clear = (el) => { const t = timers.get(el); if (t) { clearTimeout(t); timers.delete(el); } rem0.call(el.classList, 'y-out', 'y-in', 'y-sheet'); };
+        DT.add = function () {
+          const el = this.__el;
+          if (el && arguments.length === 1 && arguments[0] === 'hidden' && match(el) && !this.contains('hidden') && !timers.has(el) && !(window.yukoLowSpecNow)) {
+            try {
+              if (el.classList.contains('items-end')) add0.call(this, 'y-sheet'); else rem0.call(this, 'y-sheet');
+              rem0.call(this, 'y-in'); add0.call(this, 'y-out');
+              timers.set(el, setTimeout(() => { timers.delete(el); rem0.call(el.classList, 'y-out', 'y-sheet'); add0.call(el.classList, 'hidden'); }, 210));
+              return;
+            } catch (e) {}
+          }
+          return add0.apply(this, arguments);
+        };
+        DT.remove = function () {
+          const el = this.__el;
+          if (el && arguments.length === 1 && arguments[0] === 'hidden' && match(el)) {
+            const wasHidden = this.contains('hidden');
+            if (timers.has(el)) clear(el);
+            const r = rem0.apply(this, arguments);
+            if (wasHidden) { try { if (el.classList.contains('items-end')) add0.call(el.classList, 'y-sheet'); add0.call(el.classList, 'y-in'); setTimeout(() => rem0.call(el.classList, 'y-in', 'y-sheet'), 560); } catch (e) {} }
+            return r;
+          }
+          return rem0.apply(this, arguments);
+        };
+      } catch (e) {}
+    })();
+
     // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
     function openLeftDrawer() {
       const wrap = document.getElementById('fbLeftDrawer');
@@ -13911,16 +14022,27 @@ ${viewUrl}`,
       if (nmEl) nmEl.textContent = nm;
       if (hdEl) hdEl.textContent = cu ? `@${cu.username} • ดูโปรไฟล์ของคุณ` : 'แตะเพื่อเข้าสู่ระบบ';
       updateFeedDriveBadge();
+      _ldShow(wrap, panel);
+    }
+
+    let _ldTimer = 0;
+    function _ldShow(wrap, panel) {
+      clearTimeout(_ldTimer);
+      panel.style.transform = ''; panel.style.transition = '';
       wrap.classList.remove('hidden');
-      requestAnimationFrame(() => panel.classList.remove('-translate-x-full'));
+      wrap.style.opacity = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.opacity = '1'; panel.classList.remove('-translate-x-full'); }));
     }
 
     function closeLeftDrawer() {
       const wrap = document.getElementById('fbLeftDrawer');
       const panel = document.getElementById('fbLeftDrawerPanel');
       if (!wrap || !panel) return;
+      clearTimeout(_ldTimer);
+      panel.style.transform = ''; panel.style.transition = '';
       panel.classList.add('-translate-x-full');
-      setTimeout(() => wrap.classList.add('hidden'), 220);
+      wrap.style.opacity = '0';
+      _ldTimer = setTimeout(() => { wrap.classList.add('hidden'); wrap.style.opacity = ''; }, 300);
     }
 
     document.getElementById('btnOpenLeftDrawer')?.addEventListener('click', openLeftDrawer);
@@ -14040,25 +14162,42 @@ ${viewUrl}`,
       });
     });
 
-    // Edge-swipe gesture: swipe right from left edge to open drawer; swipe left on drawer to close
-    let _ldTouchX = 0, _ldTouchY = 0, _ldFromEdge = false;
+    // v2.122.0 ปัดจากขอบซ้ายเปิด / ปัดซ้ายปิด — ลากตามนิ้ว (iOS + Android ทุกรุ่น)
+    const _ld = { on: false, x0: 0, y0: 0, t0: 0, mode: '', lock: false, w: 300, dx: 0 };
+    const _ldEls = () => [document.getElementById('fbLeftDrawer'), document.getElementById('fbLeftDrawerPanel')];
     document.addEventListener('touchstart', (e) => {
-      const t = e.touches && e.touches[0];
-      if (!t) return;
-      _ldTouchX = t.clientX;
-      _ldTouchY = t.clientY;
-      _ldFromEdge = (t.clientX > 14 && t.clientX <= 42 && !e.target.closest('#pymkCarousel, #storiesNotesRow'));
+      const t = e.touches && e.touches[0]; if (!t || e.touches.length > 1) return;
+      const [wrap, panel] = _ldEls(); if (!wrap || !panel) return;
+      const open = !wrap.classList.contains('hidden') && !panel.classList.contains('-translate-x-full');
+      _ld.x0 = t.clientX; _ld.y0 = t.clientY; _ld.t0 = Date.now(); _ld.lock = false; _ld.dx = 0; _ld.w = panel.offsetWidth || 300;
+      if (open) { _ld.on = true; _ld.mode = 'close'; }
+      else if (wrap.classList.contains('hidden') && t.clientX >= 6 && t.clientX <= 56 && !e.target.closest('#pymkCarousel, #storiesNotesRow, input, textarea, [data-no-drawer]')) { _ld.on = true; _ld.mode = 'open'; }
+      else _ld.on = false;
     }, { passive: true });
-    document.addEventListener('touchend', (e) => {
-      const t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - _ldTouchX;
-      const dy = Math.abs(t.clientY - _ldTouchY);
-      const drawerOpen = !document.getElementById('fbLeftDrawer')?.classList.contains('hidden');
-      if (!drawerOpen && _ldFromEdge && dx > 65 && dy < 55) openLeftDrawer();
-      else if (drawerOpen && dx < -65 && dy < 60) closeLeftDrawer();
-      _ldFromEdge = false;
+    document.addEventListener('touchmove', (e) => {
+      if (!_ld.on) return; const t = e.touches[0]; const dx = t.clientX - _ld.x0, dy = t.clientY - _ld.y0;
+      const [wrap, panel] = _ldEls();
+      if (!_ld.lock) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { _ld.on = false; return; }
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+        if ((_ld.mode === 'open' && dx < 0) || (_ld.mode === 'close' && dx > 0)) { _ld.on = false; return; }
+        _ld.lock = true; clearTimeout(_ldTimer);
+        if (_ld.mode === 'open') { wrap.classList.remove('hidden'); panel.classList.remove('-translate-x-full'); }
+        panel.style.transition = 'none'; wrap.style.transition = 'none';
+      }
+      const w = _ld.w; const off = _ld.mode === 'open' ? Math.min(0, -w + dx) : Math.min(0, dx);
+      _ld.dx = dx; panel.style.transform = `translate3d(${Math.max(-w, off)}px,0,0)`; wrap.style.opacity = String(1 - Math.min(1, Math.abs(Math.max(-w, off)) / w));
     }, { passive: true });
+    function _ldEnd(e) {
+      if (!_ld.on) return; _ld.on = false; if (!_ld.lock) return;
+      const [wrap, panel] = _ldEls(); const dt = Math.max(1, Date.now() - _ld.t0); const v = _ld.dx / dt;
+      wrap.style.transition = ''; panel.style.transition = '';
+      const wantOpen = _ld.mode === 'open' ? (_ld.dx > _ld.w * 0.3 || v > 0.5) : !(_ld.dx < -_ld.w * 0.25 || v < -0.5);
+      panel.style.transform = '';
+      if (wantOpen) { wrap.style.opacity = '1'; panel.classList.remove('-translate-x-full'); } else closeLeftDrawer();
+    }
+    document.addEventListener('touchend', _ldEnd, { passive: true });
+    document.addEventListener('touchcancel', _ldEnd, { passive: true });
 
     document.querySelectorAll('.am-ftab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -16121,8 +16260,9 @@ ${viewUrl}`,
         $('grBody').innerHTML = head + '<div id="grPosts" class="space-y-2"></div>'; drawPosts();
       }
       function drawPosts() {
-        const box = $('grPosts'); if (!box) return; const g = G.cur; const uid = myUid(); const isAdm = (g.adminUids || []).includes(uid);
-        box.innerHTML = G.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><b data-view-member="${p.authorUid}" class="text-white">${escapeHtml(p.authorName || nameOf(p.authorUid))}${verifiedBadgeUid(p.authorUid)}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${(p.authorUid === uid || isAdm) ? `<button data-gract="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="grp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}</div>`).join('') || (G.cur.privacy === 'public' || (G.cur.memberUids || []).includes(uid) ? '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์ — เป็นคนแรกเลย!</div>' : '');
+        const box = $('grPosts'); if (!box) return; const g = G.cur; const uid = myUid(); const isAdm = (g.adminUids || []).includes(uid); (window.__engAdm = window.__engAdm || {})['g' + g.id] = isAdm;
+        box.innerHTML = G.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><b data-view-member="${p.authorUid}" class="text-white">${escapeHtml(p.authorName || nameOf(p.authorUid))}${verifiedBadgeUid(p.authorUid)}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${(p.authorUid === uid || isAdm) ? `<button data-gract="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="grp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}${window.yukoEngage ? window.yukoEngage.bar('g', g.id, p) : ''}</div>`).join('') || (G.cur.privacy === 'public' || (G.cur.memberUids || []).includes(uid) ? '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์ — เป็นคนแรกเลย!</div>' : '');
+        if (window.yukoEngage) window.yukoEngage.hydrate(box);
       }
       function draw() {
         $('grTitle').textContent = G.view === 'group' && G.cur ? G.cur.name : G.view === 'create' ? 'สร้างกลุ่มใหม่' : '👥 กลุ่มคอมมูนิตี้';
@@ -16178,6 +16318,60 @@ ${viewUrl}`,
       });
     })();
 
+
+    // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
+    (function () {
+      const C = window.YukoCloud; const open = {}; const cache = {};
+      const uid = () => (C && C.ready && C.user) ? C.user.uid : '';
+      const pref = (k, par, id) => C.db.collection(k === 'g' ? 'groups' : 'pages').doc(par).collection('posts').doc(id);
+      const btn = 'px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white text-[11px]';
+      function bar(k, par, p, canDel) {
+        const a = `data-ek="${k}" data-ep="${escapeHtml(par)}" data-eid="${escapeHtml(p.id)}" data-eu="${escapeHtml(p.authorUid || '')}"`;
+        return `<div class="flex items-center gap-1.5 mt-2" data-ebar="${escapeHtml(p.id)}"><button type="button" data-eng="like" ${a} class="${btn}">🤍 <span data-ecnt>0</span></button><button type="button" data-eng="cmt" ${a} class="${btn}">💬 <span data-ecc></span>คอมเมนต์</button>${(p.authorUid && p.authorUid !== uid()) ? `<button type="button" data-eng="rep" ${a} class="${btn} hover:text-amber-300">🚩</button>` : ''}</div><div data-ebox="${escapeHtml(p.id)}" class="hidden mt-2 space-y-1.5"></div>`;
+      }
+      async function hydrate(root) {
+        if (!uid() || !root) return;
+        const bars = [...root.querySelectorAll('[data-ebar]')].slice(0, 20);
+        for (const b of bars) {
+          const l = b.querySelector('[data-eng="like"]'); if (!l) continue; const key = l.dataset.ek + l.dataset.ep + l.dataset.eid;
+          let c = cache[key]; if (!c || Date.now() - c.t > 30000) {
+            try { const sn = await pref(l.dataset.ek, l.dataset.ep, l.dataset.eid).collection('likes').limit(200).get(); c = cache[key] = { t: Date.now(), n: sn.size, me: sn.docs.some(d => d.id === uid()) }; } catch (e) { continue; }
+          }
+          paint(l, c);
+        }
+      }
+      function paint(l, c) { l.firstChild.textContent = c.me ? '❤️ ' : '🤍 '; l.querySelector('[data-ecnt]').textContent = c.n; l.classList.toggle('text-rose-300', !!c.me); }
+      function cmtHtml(d, ctx) {
+        const c = d.data(); const mine = c.authorUid === uid();
+        return `<div class="rounded-xl bg-slate-950/60 px-2.5 py-1.5 text-[12px]"><b class="text-white">${escapeHtml(c.authorName || 'สมาชิก')}</b> <span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}</div>`;
+      }
+      function toggleCmt(b) {
+        const id = b.dataset.eid; const box = b.closest('[data-ebar]').nextElementSibling; const key = b.dataset.ek + b.dataset.ep + id;
+        if (open[key]) { open[key](); delete open[key]; box.classList.add('hidden'); return; }
+        box.classList.remove('hidden'); box.innerHTML = '<div data-elist class="space-y-1.5"></div><div class="flex gap-1.5"><input data-ein maxlength="500" placeholder="เขียนคอมเมนต์..." class="flex-1 rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-1.5 text-white text-xs outline-none"><button type="button" data-eng="csend" class="px-3 rounded-xl bg-violet-500 text-white text-xs font-bold">ส่ง</button></div>';
+        const list = box.querySelector('[data-elist]'); const ref = pref(b.dataset.ek, b.dataset.ep, id);
+        const ctx = { admin: !!(window.yukoEngageAdmin && window.yukoEngageAdmin(b.dataset.ek, b.dataset.ep)) };
+        const un = ref.collection('comments').orderBy('ts', 'asc').limit(50).onSnapshot(sn => { list.innerHTML = sn.docs.map(d => cmtHtml(d, ctx)).join('') || '<div class="text-[11px] text-slate-500">ยังไม่มีคอมเมนต์</div>'; const n = b.querySelector('[data-ecc]'); if (n) n.textContent = sn.size ? sn.size + ' ' : ''; }, () => {});
+        open[key] = un;
+      }
+      document.addEventListener('click', async (e) => {
+        const t = e.target; if (!t.closest) return; const b = t.closest('[data-eng]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+        if (!uid()) { showToast('ต้องเข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn'); return; }
+        const act = b.dataset.eng; const bar0 = b.closest('[data-ebox]'); const anchor = bar0 ? bar0.previousElementSibling.querySelector('[data-eng="cmt"]') : b;
+        try {
+          if (act === 'like') { const key = b.dataset.ek + b.dataset.ep + b.dataset.eid; const c = cache[key] || { n: 0, me: false, t: Date.now() }; const r = pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').doc(uid());
+            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; } c.t = Date.now(); cache[key] = c; paint(b, c); }
+          else if (act === 'cmt') toggleCmt(b);
+          else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: (b.dataset.ek === 'g' ? 'groups/' : 'pages/') + b.dataset.ep + '/posts/' + b.dataset.eid, uid: b.dataset.eu, label: 'โพสต์ใน' + (b.dataset.ek === 'g' ? 'กลุ่ม' : 'เพจ') }); }
+          else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
+            await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); inp.value = ''; }
+          else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
+          else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: (a.ek === 'g' ? 'groups/' : 'pages/') + a.ep + '/posts/' + a.eid + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
+        } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }
+      }, true);
+      window.yukoEngage = { bar, hydrate };
+      window.yukoEngageAdmin = (k, par) => { try { const x = (window.__engAdm || {})[k + par]; return !!x; } catch (e) { return false; } };
+    })();
 
     // ===== v2.102.0 เพจ =====
     (function () {
@@ -16240,8 +16434,9 @@ ${viewUrl}`,
         $('pgBody').innerHTML = h + '<div id="pgPosts" class="space-y-2"></div>'; drawPosts();
       }
       function drawPosts() {
-        const box = $('pgPosts'); if (!box) return; const g = P.cur; const isAdm = (g.adminUids || []).includes(myUid());
-        box.innerHTML = P.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><img src="${escapeHtml(avatarOf(g))}" class="w-6 h-6 rounded-full object-cover"><b class="text-white">${escapeHtml(g.name || '')}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${isAdm ? `<button data-pgact="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="pgp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}</div>`).join('') || '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์</div>';
+        const box = $('pgPosts'); if (!box) return; const g = P.cur; const isAdm = (g.adminUids || []).includes(myUid()); (window.__engAdm = window.__engAdm || {})['p' + g.id] = isAdm;
+        box.innerHTML = P.posts.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><img src="${escapeHtml(avatarOf(g))}" class="w-6 h-6 rounded-full object-cover"><b class="text-white">${escapeHtml(g.name || '')}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${isAdm ? `<button data-pgact="delpost:${p.id}" class="ml-auto text-rose-300">ลบ</button>` : ''}</div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lb-group="pgp" class="rounded-xl mt-2 max-h-96 object-contain">` : ''}${window.yukoEngage ? window.yukoEngage.bar('p', g.id, p) : ''}</div>`).join('') || '<div class="text-center text-slate-500 text-sm py-6">ยังไม่มีโพสต์</div>';
+        if (window.yukoEngage) window.yukoEngage.hydrate(box);
       }
       function draw() {
         $('pgTitle').textContent = P.view === 'page' && P.cur ? P.cur.name : P.view === 'create' ? 'สร้างเพจใหม่' : '📄 เพจ';

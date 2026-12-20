@@ -152,6 +152,12 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
     return (await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg).collection('posts').doc(u+'_1').set({authorUid:u,ts:1,text:'สวัสดีกลุ่ม'});`, gid)) === 'ok';
   })());
   ok('กลุ่ม Rules: สมาชิก (ไม่ใช่แอดมิน) ลบสมาชิกคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('groups').doc(arg).update({memberUids: []});`, gid) === 'denied');
+  await A.evaluate(async (g) => { const u = YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(g).collection('posts').doc(u + '_e1').set({ authorUid: u, ts: 1, text: 'อีเวนต์' }); }, gid);
+  const eid = await A.evaluate(() => YukoCloud.user.uid + '_e1');
+  ok('กลุ่ม: สมาชิก D กดถูกใจโพสต์ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('groups').doc(arg[0]).collection('posts').doc(arg[1]).collection('likes').doc(u).set({at:1});`, [gid, eid]) === 'ok');
+  ok('กลุ่ม: กดถูกใจแทนคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('groups').doc(arg[0]).collection('posts').doc(arg[1]).collection('likes').doc('someoneElse').set({at:1});`, [gid, eid]) === 'denied');
+  ok('กลุ่ม: สมาชิก D คอมเมนต์ได้ / ปลอมเป็นคนอื่นไม่ได้', await tryD(`const u=YukoCloud.user.uid; const c=YukoCloud.db.collection('groups').doc(arg[0]).collection('posts').doc(arg[1]).collection('comments'); await c.add({authorUid:u,ts:1,text:'ดีจ้า'});`, [gid, eid]) === 'ok'
+    && await tryD(`const c=YukoCloud.db.collection('groups').doc(arg[0]).collection('posts').doc(arg[1]).collection('comments'); await c.add({authorUid:'x',ts:1,text:'ปลอม'});`, [gid, eid]) === 'denied');
   ok('กลุ่ม: แอดมิน (A) ลบโพสต์ของสมาชิกได้', await A.evaluate(async (g) => { const sn = await YukoCloud.db.collection('groups').doc(g).collection('posts').get(); for (const d of sn.docs) await d.ref.delete(); return (await YukoCloud.db.collection('groups').doc(g).collection('posts').get()).size === 0; }, gid));
   await A.evaluate(async () => { const u = YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u + '_delt').set({ authorUid: u, ts: Date.now(), day: new Date().toISOString().slice(0, 10), privacy: 'public', viewers: [], text: 'โพสต์ทดสอบการลบ' }); });
   const delId = await A.evaluate(() => YukoCloud.user.uid + '_delt');
