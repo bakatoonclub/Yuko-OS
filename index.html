@@ -446,6 +446,7 @@
     #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
     #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
     #fbLeftDrawerPanel.-translate-x-full { transition: transform .26s cubic-bezier(.5, -.2, .75, .45) !important; }
+    #fbLeftDrawerPanel.ld-drag, #fbLeftDrawerPanel.ld-drag.-translate-x-full { transition: none !important; }
     #fbLeftDrawerPanel > div:nth-child(n+2) { overscroll-behavior: contain; }
     html.yuko-low-spec #fbLeftDrawer, html.yuko-android-lite #fbLeftDrawer { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .nav-btn, #fbLeftDrawerPanel button, [data-menu-go], .touch-target, .fb-floating-nav button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .42s cubic-bezier(.34, 1.7, .55, 1), background-color .18s ease; }
@@ -3898,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.270.0';
+    const APP_VERSION = '2.270.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3915,6 +3916,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.270.2', date: '2026-12-20', how: ['โพสต์ของคุณที่เคยลงไว้จะกู้กลับมาจากคลาวด์อัตโนมัติเมื่อเปิดบนเครื่องใหม่หรือหลังล้างข้อมูลเบราว์เซอร์'], pub: ['กู้โพสต์ตัวเองจากคลาวด์'], items: ['กู้โพสต์ของคุณกลับมาจากคลาวด์อัตโนมัติเมื่อเปิดบนเครื่องใหม่'] },
+      { v: '2.270.1', date: '2026-12-20', how: ['แก้เมนูแถบซ้ายที่ปัดแล้วโผล่แป๊บเดียวหายไป: ตอนนี้เมนูลากตามนิ้วทันที และไม่ถูกคำสั่งปัดย้อนกลับปิดซ้ำอีก'], pub: ['เมนูข้างปัดแล้วลื่นและไม่หายเอง'], items: ['แก้เมนูซ้ายที่ปัดแล้วโผล่แล้วหายไป ตอนนี้ลากตามนิ้วและค้างอยู่แล้ว'] },
       { v: '2.270.0', date: '2026-12-20', how: ['น้องสัตว์เลี้ยงจำชื่อและข้อมูลทั้งหมดข้ามอุปกรณ์ได้แล้ว (มือถือ คอมพิวเตอร์ แท็บเล็ต) เมื่อล็อกอินบัญชีเดียวกัน ไม่ต้องตั้งชื่อน้องใหม่อีก และสิทธิ์เปลี่ยนชื่อฟรีไม่ถูกรีเซ็ต'], pub: ['น้องซิงก์ข้ามอุปกรณ์ จำชื่อได้'], items: ['น้องสัตว์เลี้ยงจำชื่อและข้อมูลข้ามมือถือและคอมพิวเตอร์ได้แล้ว', 'แก้บั๊กสมาชิกที่ดึงมาจากคลาวด์ไม่มีสิทธิ์พื้นฐาน (แชท/ความจำ/งาน/AI) ในหน้าจัดการผู้ใช้'] },
       { v: '2.269.0', date: '2026-12-20', how: ['ตลาด › ตัวละคร: เพิ่มสายพันธุ์ต่างโลก 30 ตัว เช่น สไลม์ กระต่ายจันทรา นกฮูก หมาป่า จิ้งจอกเก้าหาง ไดโนเสาร์หลายพันธุ์ มังกรน้ำแข็ง กริฟฟิน ยูนิคอร์น ฟีนิกซ์ แบ่งความหายาก ฟรี ถึง ตำนาน', 'แตะรูปเพื่ออ่านประวัติ ความสามารถ วิธีเลี้ยง และความยาก แต่ละสายพันธุ์มีสเตตัสติดตัว'], pub: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว'], items: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว พร้อมประวัติ ความสามารถ และสเตตัสติดตัว'] },
       { v: '2.268.0', date: '2026-12-20', how: ['โพสต์ที่มีลิงก์ YouTube TikTok Instagram Facebook X Spotify และอื่นๆ จะขึ้นเป็นการ์ดตัวอย่างสวยๆ มีภาพปก ชื่อคลิป และช่อง แตะเพื่อเปิดดูได้ทันที'], pub: ['ลิงก์ในโพสต์ขึ้นเป็นการ์ดตัวอย่าง'], items: ['ลิงก์ YouTube TikTok Instagram Facebook ในโพสต์ขึ้นเป็นการ์ดตัวอย่างพร้อมภาพปก'] },
@@ -17004,7 +17007,7 @@ ${viewUrl}`,
         if ((_ld.mode === 'open' && dx < 0) || (_ld.mode === 'close' && dx > 0)) { _ld.on = false; return; }
         _ld.lock = true; clearTimeout(_ldTimer);
         if (_ld.mode === 'open') { wrap.classList.remove('hidden'); panel.classList.remove('-translate-x-full'); }
-        panel.style.transition = 'none'; wrap.style.transition = 'none';
+        panel.style.transition = 'none'; wrap.style.transition = 'none'; panel.classList.add('ld-drag');
       }
       const w = _ld.w; const off = _ld.mode === 'open' ? Math.min(0, -w + dx) : Math.min(0, dx);
       _ld.dx = dx; panel.style.transform = `translate3d(${Math.max(-w, off)}px,0,0)`; wrap.style.opacity = String(1 - Math.min(1, Math.abs(Math.max(-w, off)) / w));
@@ -17012,7 +17015,7 @@ ${viewUrl}`,
     function _ldEnd(e) {
       if (!_ld.on) return; _ld.on = false; if (!_ld.lock) return;
       const [wrap, panel] = _ldEls(); const dt = Math.max(1, Date.now() - _ld.t0); const v = _ld.dx / dt;
-      wrap.style.transition = ''; panel.style.transition = '';
+      wrap.style.transition = ''; panel.style.transition = ''; panel.classList.remove('ld-drag');
       const wantOpen = _ld.mode === 'open' ? (_ld.dx > _ld.w * 0.3 || v > 0.5) : !(_ld.dx < -_ld.w * 0.25 || v < -0.5);
       panel.style.transform = '';
       if (wantOpen) { wrap.style.opacity = '1'; panel.classList.remove('-translate-x-full'); } else closeLeftDrawer();
@@ -18811,7 +18814,25 @@ ${viewUrl}`,
           col.where('privacy', '==', 'public').where('day', 'in', days).onSnapshot(onPostSnap, fsErr),
           col.where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(onPostSnap, fsErr)
         ];
-        setTimeout(() => { try { C.mirrorPosts(); } catch (e) {} }, 3000);
+        setTimeout(() => { Promise.resolve().then(() => C.restoreMyPosts()).catch(() => {}).then(() => { try { C.mirrorPosts(); } catch (e) {} }); }, 3000);
+      };
+      /* v2.270.3 กู้โพสต์ของตัวเองจากคลาวด์ (เครื่องใหม่/ล้างข้อมูล) */
+      C.restoreMyPosts = async function () {
+        const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db) return 0;
+        if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
+        let sn; try { sn = await C.db.collection('posts').where('authorUid', '==', uid).limit(100).get(); } catch (e) { return 0; }
+        let n = 0; const ids = Array.isArray(state.cloudPostIds) ? state.cloudPostIds.slice() : [];
+        sn.forEach(d => {
+          const m = d.data() || {}; const lid = d.id.indexOf(uid + '_') === 0 ? d.id.slice(uid.length + 1) : ''; if (!lid) return;
+          if (state.feedPosts.some(x => x && x.id === lid)) return;
+          const vu = (typeof m.vurl === 'string' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl)) ? m.vurl : '';
+          const mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
+          const media = vu ? { type: 'video', src: vu, vurl: vu } : (mi.length > 1 ? { type: 'album', items: mi.map(src => ({ type: 'image', src, compressed: true })), count: mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
+          state.feedPosts.push({ id: lid, authorId: cu.id, authorName: cu.displayName || cu.username, authorAvatar: cu.avatar || '', authorHandle: cu.username, tag: m.tag || 'ทั่วไป', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, official: m.official === true, pinned: m.pinned === true, pinnedAt: Number(m.pinnedAt) || 0, sai: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] });
+          if (ids.indexOf(d.id) < 0) ids.push(d.id); n++;
+        });
+        if (n) { state.feedPosts.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)); state.cloudPostIds = ids; try { saveState(); } catch (e) {} try { renderFeedPosts(); } catch (e) {} }
+        return n;
       };
       C.stopPostSync = function () { postSubs.forEach(f => { try { f(); } catch (e) {} }); postSubs = []; };
       C.loadUserPosts = async function (otherUid) { // ดูโปรไฟล์คนอื่น: โพสต์สาธารณะ + เฉพาะเพื่อน(ถ้าเป็นเพื่อนกัน)
@@ -21569,7 +21590,7 @@ ${viewUrl}`,
         const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); ok = !blocked(e.target);
       }, { passive: true });
       document.addEventListener('touchend', function (e) {
-        if (!ok) return; ok = false; const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (!ok) return; ok = false; if (typeof _ld !== 'undefined' && _ld.lock) return; const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
         if (Date.now() - st > 700 || Math.abs(dx) < 90 || Math.abs(dy) > Math.abs(dx) * 0.45) return;
         if (dx > 0) goBack(); else goForward();
       }, { passive: true });
