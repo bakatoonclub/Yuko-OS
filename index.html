@@ -3898,7 +3898,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.267.0';
+    const APP_VERSION = '2.267.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3915,6 +3915,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.267.1', date: '2026-12-20', how: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้: เดิมข้อมูลน้องไม่ถูกส่งขึ้น Cloud เลย ตอนนี้ส่งให้อัตโนมัติหลังเปิดแอป และอัปเดตทุก 1 นาทีเมื่อน้องเปลี่ยน เพื่อนจึงเห็นน้องของคุณได้'], pub: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้'], items: ['แก้ปัญหาดูสัตว์เลี้ยงของคนอื่นไม่ได้ ตอนนี้น้องของทุกคนซิงก์ขึ้น Cloud อัตโนมัติแล้ว'] },
       { v: '2.267.0', date: '2026-12-20', how: ['ตลาดน้อง › 💎 พรีเมียม: ไอเท็มโลกเวทมนตร์ 100 ชิ้น 10 ธีม (เพลิงมังกร น้ำแข็ง ดวงดาว ซากุระ สายฟ้า ทองคำ เงามืด สายรุ้ง ป่าเวท จันทรา) ทั้งมงกุฎ หมวก รัศมี แว่น หน้ากาก ชุดเกราะ สร้อย ปีก ผ้าคลุม แบ่งระดับ หายาก มหากาพย์ ตำนาน เทพนิยาย', 'ใส่แล้วสเตตัสเพิ่มสูง มีออร่าวงเวทหมุนรอบตัวน้องพร้อมประกายตามธีม และฉากเอฟเฟกต์อลังการตอนสวมใส่'], pub: ['เพิ่มไอเท็มพรีเมียม 100 ชิ้นพร้อมออร่าเวทมนตร์'], items: ['เพิ่มไอเท็มพรีเมียมโลกเวทมนตร์ 100 ชิ้น ใส่แล้วมีออร่าและสเตตัสสูง'] },
       { v: '2.266.0', date: '2026-12-20', how: ['แก้หน้าต่าง (เช่น ข้อกำหนดการใช้บริการ) ที่ล้นจอใต้แถบเบราว์เซอร์ ตอนนี้ปรับความสูงตามพื้นที่ที่มองเห็นจริง และลบข้อความ amber ที่หลุดในข้อกำหนด'], pub: ['แก้หน้าต่างล้นจอในเบราว์เซอร์'], items: ['แก้หน้าต่างที่ล้นจอในเบราว์เซอร์มือถือ ให้พอดีกับพื้นที่ที่มองเห็น'] },
       { v: '2.265.0', date: '2026-12-20', how: ['แถบเลื่อนเปลี่ยนจากสีขาวแบบเดิมเป็นแถบไล่สีม่วงชมพูโค้งมนทั้งแอป และหน้าต่างตลาด/ภารกิจ/ยศขยายกว้างขึ้นบนจอคอมพิวเตอร์ ตลาดแสดงสินค้าหลายคอลัมน์ตามความกว้างจอ'], pub: ['ปรับแถบเลื่อนให้สวยและขยายหน้าต่างบนเดสก์ท็อป'], items: ['ปรับแถบเลื่อนให้สวยเป็นสไตล์เดียวกัน และขยายหน้าต่างให้กว้างขึ้นบนจอคอมพิวเตอร์'] },
@@ -22712,9 +22713,12 @@ ${viewUrl}`,
         try {
           const C = window.YukoCloud; const cu = getCurrentUser(); if (!(S && C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid)) return;
           const m = mood(); const d = { name: String(S.name).slice(0, 16), owner: String(cu.displayName || cu.username || '').slice(0, 30), plv: Math.min(999, 1 + Math.floor((S.bond || 0) / 10)), lv: lvl(), bond: Math.min(99999, Math.floor(S.bond || 0)), m: LABEL[m] ? m : 'ok' };
-          const sig = JSON.stringify(d); if (sig === pubSig) return; d.ts = Date.now(); await C.db.collection('pets').doc(C.user.uid).set(d); pubSig = sig;
-        } catch (e) {}
+          const sig = JSON.stringify(d); if (sig === pubSig) return; d.ts = Date.now(); await C.db.collection('pets').doc(C.user.uid).set(d); pubSig = sig; window.__rwPetPubErr = '';
+        } catch (e) { window.__rwPetPubErr = (e && e.code) || 'err'; }
       }
+      /* v2.267.1: เดิม pushPub ไม่เคยถูกเรียก → น้องไม่เคยขึ้น Cloud คนอื่นจึงดูไม่ได้ • ส่งขึ้นหลังเปิดแอป แล้วทุก 1 นาที (ส่งเฉพาะเมื่อข้อมูลเปลี่ยน) */
+      setTimeout(function () { if (S) pushPub(); }, 8000); setInterval(function () { if (S && !document.hidden) pushPub(); }, 60000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && S) pushPub(); });
       const pcache = {};
       async function fetchPet(uid0) {
         const c = pcache[uid0]; if (c && Date.now() - c.at < 60000) return c.d;
@@ -22726,7 +22730,8 @@ ${viewUrl}`,
         try {
           const me = window.YukoCloud && window.YukoCloud.user; if (!uid0) { if (!mini) toast('ยังดูสัตว์เลี้ยงของคนนี้ไม่ได้ค่ะ'); return; }
           if (me && me.uid === uid0 && !mini) { if (window.rwPet && window.rwPet.open) window.rwPet.open(); return; }
-          let d, er = 0; for (let t = 0; t < 4; t++) { try { d = await fetchPet(uid0); er = 0; } catch (e) { d = undefined; er = 1; } if (d !== undefined) break; await new Promise(function (r) { setTimeout(r, 900); }); }
+          let d, er = 0; for (let t = 0; t < 4; t++) { try { d = await fetchPet(uid0); er = 0; } catch (e) { d = undefined; er = (e && e.code === 'permission-denied') ? 2 : 1; if (er === 2) break; } if (d !== undefined) break; await new Promise(function (r) { setTimeout(r, 900); }); }
+          if (d === undefined && er === 2) { if (!mini) toast('ระบบดูน้องของเพื่อนกำลังเปิดใช้งาน รออัปเดตจากทีมงานอีกนิดนะคะ 🐾'); return; }
           if (d === undefined) { if (!mini) toast(er ? 'ตอนนี้ยังโหลดน้องของเขาไม่ได้ ลองใหม่อีกครั้งในอีกสักครู่นะคะ 🐾' : 'กำลังเชื่อมต่อ Cloud อยู่ ลองกดอีกครั้งในอีกสักครู่นะคะ 🐾'); return; }
           if (!d) { if (!mini) toast((ownerName || 'เจ้าของ') + ' ยังไม่มีน้องสัตว์เลี้ยงที่ซิงก์ขึ้น Cloud ค่ะ'); return; }
           if (mini && me && me.uid === uid0) return;
