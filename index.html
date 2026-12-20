@@ -3641,6 +3641,25 @@
 
   <!-- Facebook iOS Dark Mode Left Side Menu Drawer (v2.65.0) -->
   <div id="fbLeftDrawer" class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-[2px] flex">
+    <style id="rwDrawerCss">
+    #fbLeftDrawerPanel{background:linear-gradient(180deg,#191a1f 0%,#121317 100%);border-radius:0 28px 28px 0;border-right:1px solid rgba(255,255,255,.07)}
+    #fbLeftDrawerPanel>div:first-child{background:transparent!important;border:0!important;padding-top:max(env(safe-area-inset-top),14px);padding-bottom:10px}
+    #ldUserName{font-size:16px}
+    #fbLeftDrawerPanel .grid.grid-cols-3{gap:10px}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button{background:rgba(255,255,255,.055)!important;border-radius:20px!important;padding:14px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;transition:transform .15s,background .2s}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button:active{transform:scale(.94)}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button.hidden{display:none}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button>.text-lg{font-size:24px;line-height:1;margin:0}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button>.text-xs{font-size:11px;font-weight:700;margin:0;color:#e5e7eb}
+    #fbLeftDrawerPanel .grid.grid-cols-3>button.col-span-3{flex-direction:row;justify-content:space-between;padding:12px 16px!important;border-radius:18px!important}
+    #fbLeftDrawerPanel .rwld-sec{background:rgba(255,255,255,.04);border-radius:22px;padding:4px 6px}
+    #fbLeftDrawerPanel .rwld-sec>button[data-ld-acc]{padding:12px 10px;font-size:13px;font-weight:700;color:#e5e7eb}
+    #fbLeftDrawerPanel .rwld-sec>div{padding-bottom:6px}
+    #fbLeftDrawerPanel .rwld-sec>div>button{background:transparent!important;border:0!important;border-radius:14px!important;padding:11px 12px!important;font-size:13px!important;font-weight:600!important;color:#cbd5e1!important}
+    #fbLeftDrawerPanel .rwld-sec>div>button:hover,#fbLeftDrawerPanel .rwld-sec>div>button:active{background:rgba(255,255,255,.07)!important}
+    #fbLeftDrawerPanel [data-ld-action="switch"]{background:transparent!important;color:#94a3b8!important;font-weight:600!important}
+    #fbLeftDrawerPanel [data-ld-action="logout"]{background:transparent!important;border-color:rgba(251,113,133,.25)!important;border-radius:999px!important;color:#fda4af!important;font-weight:600!important}
+  </style>
     <div id="fbLeftDrawerPanel" class="w-[86vw] max-w-[340px] h-full bg-[#18191a] border-r border-white/10 shadow-2xl flex flex-col overflow-hidden -translate-x-full transition-transform duration-250 ease-out">
       <!-- Top profile jump -->
       <div class="safe-top px-4 pb-3 border-b border-white/10 flex items-center justify-between gap-2 bg-[#242526]">
@@ -3657,7 +3676,7 @@
       <!-- Scrollable Facebook menu content -->
       <div class="flex-1 overflow-y-auto px-3 py-3 space-y-3 safe-bottom">
         <!-- 2-column Shortcut Grid -->
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <button type="button" id="ldCosplayBtn" class="p-3 rounded-xl bg-gradient-to-br from-fuchsia-600/40 to-rose-500/30 hover:from-fuchsia-600/60 text-left transition">
             <div class="text-lg">🎭</div>
             <div class="text-xs font-bold text-white mt-1">คอสเพลย์ & ตลาด</div>
@@ -3665,6 +3684,10 @@
           <button type="button" data-ld-action="friends" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
             <div class="text-lg">👥</div>
             <div class="text-xs font-bold text-white mt-1">เพื่อน</div>
+          </button>
+          <button type="button" data-ld-action="groups" class="p-3 rounded-xl bg-[#242526] text-left transition">
+            <div class="text-lg">🫧</div>
+            <div class="text-xs font-bold text-white mt-1">กลุ่ม</div>
           </button>
           <button type="button" id="ldCreatorDashBtn" data-ld-action="admin" class="hidden p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
             <div class="text-lg">📊</div>
@@ -3682,37 +3705,45 @@
             <div class="text-lg">✨</div>
             <div class="text-xs font-bold text-white mt-1">แชทผู้ช่วย AI</div>
           </button>
-          <button type="button" data-ld-action="feed" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+          <button type="button" data-ld-action="feed" class="hidden p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
             <div class="text-lg">📰</div>
             <div class="text-xs font-bold text-white mt-1">ฟีดข่าว</div>
           </button>
-          <button type="button" data-ld-action="qr" class="col-span-2 p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] flex items-center justify-between transition">
+          <button type="button" data-ld-action="qr" class="col-span-3 p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] flex items-center justify-between transition">
             <div class="flex items-center gap-2.5"><span class="text-lg">📷</span><span class="text-xs font-bold text-white">QR Code เพิ่มเพื่อน &amp; สแกน / ล็อกอิน</span></div>
             <span class="text-slate-400 text-sm">›</span>
           </button>
         </div>
 
         <!-- Accordion: ความช่วยเหลือและการสนับสนุน -->
-        <div class="border-t border-white/10 pt-2">
+        <div class="rwld-sec">
           <button type="button" data-ld-acc="ldAccHelp" class="w-full flex items-center justify-between px-2 py-2.5 text-sm font-bold text-white">
-            <span>❓ ความช่วยเหลือและการสนับสนุน</span><span class="text-slate-400">⌄</span>
+            <span>💬 ช่วยเหลือ & อัปเดต</span><span class="text-slate-400">⌄</span>
           </button>
-          <div id="ldAccHelp" class="hidden space-y-1 pl-1">
+          <div id="ldAccHelp" class="hidden space-y-0.5">
             <button type="button" data-ld-action="feedback" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">💡 เสนอฟีเจอร์ / แจ้งบั๊ก</button>
+            <button type="button" data-ld-action="changelog" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">📜 ประวัติการอัปเดต</button>
             <button type="button" data-ld-action="update" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🚀 ตรวจสอบอัปเดต</button>
             <button type="button" data-ld-action="share" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">📤 ชวนเพื่อนมาเล่น</button>
           </div>
         </div>
 
         <!-- Accordion: การตั้งค่าและความเป็นส่วนตัว -->
-        <div class="border-t border-white/10 pt-2">
+        <div class="rwld-sec">
           <button type="button" data-ld-acc="ldAccSettings" class="w-full flex items-center justify-between px-2 py-2.5 text-sm font-bold text-white">
-            <span>⚙️ การตั้งค่าและความเป็นส่วนตัว</span><span class="text-slate-400">⌄</span>
+            <span>🔐 บัญชี & ความปลอดภัย</span><span class="text-slate-400">⌄</span>
           </button>
-          <div id="ldAccSettings" class="space-y-1 pl-1">
+          <div id="ldAccSettings" class="hidden space-y-0.5">
             <button type="button" data-ld-action="settings" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">👤 การตั้งค่าบัญชี & โปรไฟล์</button>
             <button type="button" data-ld-action="privacy" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔒 ศูนย์ความเป็นส่วนตัว</button>
             <button type="button" data-ld-action="passkey" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔑 Passkey / ความปลอดภัย</button>
+          </div>
+        </div>
+        <div class="rwld-sec">
+          <button type="button" data-ld-acc="ldAccApp" class="w-full flex items-center justify-between px-2 py-2.5 text-sm font-bold text-white">
+            <span>🎀 ปรับแต่งแอป</span><span class="text-slate-400">⌄</span>
+          </button>
+          <div id="ldAccApp" class="hidden space-y-0.5">
             <button type="button" data-ld-action="notifications" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔔 การแจ้งเตือน</button>
             <button type="button" data-ld-action="story" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">⭕ สตอรี่ &amp; โน้ตสถานะ</button>
             <button type="button" data-ld-action="darkmode" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200 transition"><span>🎨 ธีมและสี</span><span id="ldDarkModeBadge" class="text-[10px] text-emerald-300 font-bold">เปิดอยู่</span></button>
@@ -3796,7 +3827,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.191.0';
+    const APP_VERSION = '2.192.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3813,6 +3844,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.192.0', date: '2026-12-20', pub: ['เมนูซ้ายจัดใหม่แบบมินิมอล: ปุ่มลัดเป็นไอคอนกลม 3 คอลัมน์ (เพื่อน กลุ่ม คอสเพลย์&ตลาด ที่บันทึกไว้ ความทรงจำ QR) และหมวดพับเก็บ 3 หมวด บัญชี&ความปลอดภัย / ปรับแต่งแอป / ช่วยเหลือ&อัปเดต', 'เพิ่มทางเข้า กลุ่ม และ ประวัติการอัปเดต ในเมนูซ้าย ตัดปุ่มฟีดข่าวที่ซ้ำกับแถบล่างออก ไม่โชว์ @username'], items: ['rwDrawerCss: restyle fbLeftDrawerPanel, ldAccApp, data-ld-action groups/changelog'] },
       { v: '2.191.0', date: '2026-12-20', how: ['สร้างกลุ่มได้ที่ โปรไฟล์ > กลุ่ม > สร้างกลุ่มใหม่ ผู้สร้างเป็นเจ้าของและผู้ดูแลอัตโนมัติ', 'ในกลุ่ม: ปุ่ม ✏️ ตั้งค่ากลุ่ม (ชื่อ/คำอธิบาย/รูปกลุ่ม/รูปปก/เปิด-ปิด), ➕ ชวนเพื่อน, 👥 สมาชิก (ตั้งเป็นผู้ดูแล/นำออก/อนุมัติคำขอ)', 'ถ้าลง Story ไว้ รูปโปรไฟล์ในไทม์ไลน์จะมีวงแหวนสีและปุ่ม ▶ ดู Story ของฉัน'], pub: ['กลุ่มคอมมูนิตี้ของตัวเอง: รูปกลุ่ม รูปปก แก้ไขตั้งค่า ชวนเพื่อนเข้ากลุ่ม ตั้งผู้ดูแลกลุ่ม', 'หน้าโปรไฟล์ส่วนตัวมีวงแหวน Story และปุ่มดู Story ของฉัน พร้อมเวลาที่เหลือ'], items: ['groups: edit panel (avatar/cover/privacy/name/desc) ผ่าน rules เดิม, invite ผ่าน rwSendReply, labels ผู้ดูแล', 'rwProfRing: wrap renderProfileTimeline/renderAvatars/renderStoriesAndNotes'] },
       { v: '2.190.0', date: '2026-12-20', how: ['กดปุ่มโฮม/แชต/เมนูที่หน้าปัจจุบันซ้ำสองครั้งติดกัน = รีเฟรชทันที', 'ส่งคอมเมนต์/ตอบคอมเมนต์/โพสต์แล้วจะมีเสียง ประกาย และโพสต์สั่นเบาๆ'], pub: ['กดแท็บซ้ำ (ดับเบิลคลิก) เพื่อรีเฟรชฟีด/แชต/โปรไฟล์/แจ้งเตือน', 'คอมเมนต์ ตอบคอมเมนต์ และโพสต์มีแอนิเมชันสั่น เสียง และเอฟเฟกต์ประกายแบบเวทมนตร์', 'ถ้าหน้าเลื่อนหนีหลังส่งคอมเมนต์ จะเลื่อนกลับมาที่โพสต์นั้นให้อัตโนมัติ'], items: ['rwTabAndCmtFx: capture click บน .nav-btn[data-tab] (ซ้ำ <600ms → refresh), fx สำหรับ [data-add-cmt], [data-eng=csend], #btnPublishFeedPost, scrollIntoView หลังรีเรนเดอร์'] },
       { v: '2.189.0', date: '2026-12-20', how: ['ก่อนเริ่มไลฟ์เลือกคุณภาพ: อัตโนมัติ / 720p / 1080p (เครื่องแรง iPhone เลือก 1080p ได้)', 'ถ้าเน็ตหรือเครื่องไม่ไหว ระบบลดความละเอียดให้เองเพื่อให้ภาพไม่กระตุก แล้วคืนความคมเมื่อลื่น'], pub: ['ไลฟ์สดเลือก 720p และ 1080p ได้ พร้อมบิตเรตสูงขึ้นให้ภาพคม (720p 2.5 Mbps, 1080p 5 Mbps)', 'ภาพเสถียรขึ้น: ปรับความละเอียดอัตโนมัติตามเครื่องและเน็ต, iPhone ทุกรุ่นได้อย่างน้อย 720p', 'ขนาดภาพจากกล้องคำนวณจากด้านสั้น 720/1080 ตามอัตราส่วนเซนเซอร์ ไม่ครอป'], items: ['LV_Q + lvQSel (localStorage rw_live_q), lvMedia ใช้ T.s, maxFramerate + degradationPreference balanced', 'ตัวเฝ้า getStats ทุก 4 วินาที: qualityLimitationReason cpu/bandwidth → scaleResolutionDownBy ขั้น 0.34 สูงสุด 2'] },
@@ -16106,7 +16138,7 @@ ${viewUrl}`,
       const nm = (cu && cu.displayName) || (state.settings && state.settings.userName) || 'เมนู';
       if (avEl) avEl.src = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || ((typeof makeInitialsAvatar === 'function') ? makeInitialsAvatar(nm) : '');
       if (nmEl) nmEl.textContent = nm;
-      if (hdEl) hdEl.textContent = cu ? `@${cu.username} • ดูโปรไฟล์ของคุณ` : 'แตะเพื่อเข้าสู่ระบบ';
+      if (hdEl) hdEl.textContent = cu ? 'ดูโปรไฟล์ของคุณ ›' : 'แตะเพื่อเข้าสู่ระบบ';
       updateFeedDriveBadge();
       _ldShow(wrap, panel);
     }
@@ -16196,6 +16228,8 @@ ${viewUrl}`,
           else document.getElementById('feedbackModal')?.classList.remove('hidden');
         }
         else if (act === 'update') checkForNewVersion(true);
+        else if (act === 'changelog') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
+        else if (act === 'groups') { setTimeout(() => document.getElementById('btnOpenGroups')?.click(), 80); }
         else if (act === 'share') {
           window.quickShareApp();
         }
