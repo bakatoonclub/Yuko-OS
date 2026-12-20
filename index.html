@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.222.1';
+    const APP_VERSION = '2.222.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.222.2', date: '2026-12-20', how: ['เอา "วางกฎ Firestore" ออกจากเมนูงานค้าง เพราะพี่แบงค์วางกฎเรียบร้อยแล้ว'], pub: [], items: ['rwTodo'] },
       { v: '2.222.1', date: '2026-12-20', how: ['แก้ช่อง สิ่งที่ชอบ ในหน้า ข้อมูลของพี่ ที่ถูกบีบเหลือบรรทัดเดียวจนอ่านไม่ได้: ตัวกู้ข้อความค้างตั้งความสูงเป็น 0 ตอนหน้าต่างยังซ่อนอยู่ ตอนนี้ข้ามและตั้งความสูงขั้นต่ำให้'], pub: ['แก้ช่องสิ่งที่ชอบเล็กผิดปกติ'], items: ['rwDrafts restore height'] },
       { v: '2.222.0', date: '2026-12-20', how: ['ตอนดู Story ของตัวเอง มีปุ่ม 📤 ลงฟีด (รูป หรือวิดีโอที่ขึ้น Cloud แล้ว)', 'โพสต์ที่มาจาก Story ติดป้าย 📖 จาก Story ในฟีด ไทม์ไลน์ และโปรไฟล์ — เพื่อนก็เห็นป้ายเช่นกัน', 'กันแชร์ซ้ำ Story เดิม'], pub: ['ลง Story ในฟีดได้ พร้อมป้ายบอกว่ามาจาก Story'], items: ['btnStoryToFeed', 'tag จาก Story'] },
       { v: '2.221.0', date: '2026-12-20', how: ['ดีไซน์ RW Luxe ใหม่: โปรไฟล์ตัวเอง/ผู้อื่น/การ์ดโพสต์ทุกที่เป็นสไตล์เดียวกัน มืดหรู มินิมอล เส้นขอบบาง ไล่สีชมพู-ม่วง', 'ปกไล่เฉดกลืนพื้น วงรูปโปรไฟล์เรืองแสง ปุ่มทรงแคปซูล สถิติเป็นการ์ดเล็ก', 'ทุกปุ่มมีเอฟเฟกต์คลื่นแสงเมื่อกด + สั่นเบาๆ การ์ดโพสต์ลอยขึ้นตอนโหลดและยกตัวตอนชี้'], pub: ['หน้าตาโปรไฟล์และโพสต์สวยหรูขึ้น'], items: ['rwLuxe style', 'lx-rip'] },
@@ -20272,7 +20273,6 @@ ${viewUrl}`,
     // รายการงานค้าง (เห็นเฉพาะเจ้าของ) — เด้งเตือนวันละครั้งตอนเปิดแอป
     (function () {
       const ITEMS = [
-        { id: 'rules', t: '🔥 วางกฎ Firestore ชุดใหม่', d: 'ระบบสนับสนุนนักพัฒนา (ส่งสลิป/อนุมัติ) จะใช้ไม่ได้จนกว่าจะวาง', links: [['เปิดไฟล์กฎ (กดคัดลอก)', 'https://github.com/bakatoonclub/Yuko-OS/blob/main/docs/firestore.rules.clean.txt'], ['หน้าวางกฎ Firebase', 'https://console.firebase.google.com/project/yuko-os-601b1/firestore/rules']] },
         { id: 'pp', t: '💎 ตั้งค่าพร้อมเพย์ในแอป', d: 'ใส่เลขพร้อมเพย์/ชื่อ/ยอด แล้วเปิดสวิตช์', act: 'doncfg' },
         { id: 'cld', t: '☁️ ตั้ง Cloudinary ให้บีบคลิปอัตโนมัติ', d: 'Settings › Upload › preset yuko_unsigned › Incoming transformation ใส่ w_1280,c_limit,vc_h264,q_auto:good', links: [['เปิด Cloudinary', 'https://console.cloudinary.com/settings/upload/presets']] },
         { id: 'fb', t: '📘 ล็อกอินด้วย Facebook', d: 'โค้ดพร้อมแล้ว แต่ปิดอยู่ ต้องสร้าง Meta App + เปิด Facebook ใน Firebase แล้วบอกให้เปิดปุ่ม (หน้า privacy.html / data-deletion.html เตรียมไว้ให้แล้ว ควรให้ผู้เชี่ยวชาญตรวจเนื้อหา)', links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
