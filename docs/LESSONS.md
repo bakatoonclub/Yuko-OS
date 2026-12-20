@@ -121,3 +121,7 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 
 ## อัปโหลดคลิปบนมือถือ (v2.234)
 เว็บแอปอัปโหลดไม่ได้ตอนแอปถูกปัด/จอดับ (iOS ไม่มี Background Fetch) ทางเดียวคือ: เก็บไฟล์ใน IndexedDB + จำตำแหน่งชิ้นล่าสุด (X-Unique-Upload-Id + Content-Range) แล้วต่อเมื่อกลับเข้าแอป (visibilitychange/pageshow/online) ห้ามเริ่มใหม่ทั้งไฟล์ และต้องมี watchdog ปลดล็อกเมื่อเครื่องหลับค้าง
+
+## ป๊อปอัปอัปเดต (v2.236.2)
+- `APP_CHANGELOG` แถวบนสุด `items[0]` ถูกดึงไปโชว์ผู้ใช้ทุกคนเป็น "ใหม่: …" → ต้องเป็นประโยคภาษาคน ห้ามใส่ชื่อฟังก์ชัน
+- `getActiveWorkItems()` นับ `video/img[src^=blob:]` + `[id*=Preview]` เป็นงานค้าง → โมดูลใหม่ที่ใช้ blob URL ทำภาพตัวอย่างต้องใส่ data-attr แล้วยกเว้นใน selector ไม่งั้นบล็อกอัปเดตอัตโนมัติของทุกคน
