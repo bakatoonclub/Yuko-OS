@@ -3851,7 +3851,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.199.1';
+    const APP_VERSION = '2.200.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3868,6 +3868,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.200.1', date: '2026-12-20', how: ['แอดมินเปิด/ปิด ปรับประสิทธิภาพอัตโนมัติ ได้ที่ เมนู › สเป็กเครื่องผู้ใช้ (ปิดไว้เป็นค่าเริ่มต้น)'], pub: ['เก็บสเป็กเครื่องเท่าที่จำเป็นเพื่อวิเคราะห์ก่อน ยังไม่ปรับอะไรจนกว่าเจ้าของระบบสั่งเปิด'], items: ['config/perf.autoTune gate: rw-lite + lvTier remote br'] },
+      { v: '2.200.0', date: '2026-12-20', how: ['เปลี่ยนรูปโปรไฟล์ → ในฟีดโชว์เป็นการ์ดรูปวงกลมมีวงแหวนสีหมุน (ถึงจะใส่แคปชันก็ใช้การ์ดนี้)', 'ข้างการ์ดมีการ์ดที่ 2: โพสต์/รูปล่าสุดของคนนั้น ถ้าไม่มีจะขึ้นการ์ดคนอื่นให้ทำความรู้จักแทน'], pub: ['การ์ดเปลี่ยนรูปโปรไฟล์ใหม่ สวยขึ้น 2 การ์ดคู่กัน', 'ทุกปุ่มกดแล้วยืดหยุ่นเด้งแบบเจลลี่'], items: ['pcCardHtml 2-card + rwPcRing, rw-jelly global pointerup'] },
       { v: '2.199.1', date: '2026-12-20', how: ['ในหน้าโปรไฟล์สมาชิก แตะ ดูว่าใครรีแอค / แชร์ ใต้โพสต์ได้แล้ว'], pub: ['หน้าโปรไฟล์สมาชิกดูรายชื่อคนรีแอคและยอดแชร์ได้'], items: ['mpActionsHtml + rwWho'] },
       { v: '2.199.0', date: '2026-12-20', how: ['แตะที่ สรุปรีแอค (เช่น 👍❤️ 5 · ดูว่าใคร) ใต้โพสต์ เพื่อดูว่าใครกดอะไร แยกตามอีโมจิ', 'แตะ 🔁 N แชร์ เพื่อดูว่าใครแชร์ แชร์แบบไหน และเขียนแคปชันว่าอะไร'], pub: ['ดูรายชื่อคนที่รีแอคโพสต์ได้', 'ดูยอดแชร์ พร้อมรายละเอียดผู้แชร์ วิธีแชร์ และแคปชัน'], items: ['rwWho.rx/sh; shareLog (dm/ext) บน post'] },
       { v: '2.198.0', date: '2026-12-20', how: ['แตะ 1 ครั้งที่ปุ่ม ไลก์ ใต้โพสต์ = กดไลก์ แตะซ้ำ = ยกเลิก', 'กดค้างที่ปุ่มไลก์ = มีอีโมจิเด้งขึ้นมาให้เลือก (ปล่อยนิ้วบนอีโมจิเพื่อเลือกได้เลย)'], pub: ['ปุ่มรีแอคชันรวมเหลือปุ่มเดียวให้เรียบง่าย', 'กดค้างเลือกอารมณ์ได้ พร้อมเอฟเฟกต์ประกายเวทมนตร์และเสียงแบบน่ารัก'], items: ['rwRx module: fx/picker/snd; data-rxmain + rxApply (1 คน 1 รีแอค)'] },
@@ -8118,10 +8120,26 @@ ${jsonBody}
       let pr = 'เขา';
       if (self) pr = 'คุณ'; else { const a = (state.users || []).find(x => x.id === p.authorId); const g = (p.authorGender || (a && a.about && a.about.gender) || ''); pr = g === 'หญิง' ? 'เธอ' : 'เขา'; }
       const what = isC ? 'รูปปก' : 'รูปประจำตัว';
-      return `<div class="rounded-2xl overflow-hidden border border-fuchsia-400/25 bg-gradient-to-br from-fuchsia-500/15 via-indigo-500/10 to-sky-500/15 p-4 text-center space-y-2">
-        ${src ? (isC ? `<img src="${src}" data-lightbox-src="${src}" class="w-full h-36 rounded-xl object-cover cursor-zoom-in shadow-lg" loading="lazy">` : `<img src="${src}" data-lightbox-src="${src}" class="w-32 h-32 mx-auto rounded-full object-cover ring-4 ring-fuchsia-400/60 shadow-xl cursor-zoom-in" loading="lazy">`) : ''}
-        <div class="text-sm font-bold text-white">✨ ${pr}ได้เปลี่ยน${what}ของ${pr}แล้ว</div>
+      const main = `<div class="rwPcCard rounded-2xl overflow-hidden p-3 text-center space-y-2 h-full">
+        ${src ? (isC ? `<img src="${src}" data-lightbox-src="${src}" class="w-full h-28 rounded-xl object-cover cursor-zoom-in shadow-lg" loading="lazy">` : `<div class="rwPcRing mx-auto"><img src="${src}" data-lightbox-src="${src}" style="aspect-ratio:1/1;object-position:50% 35%" class="w-full h-full rounded-full object-cover cursor-zoom-in" loading="lazy"></div>`) : ''}
+        <div class="text-[13px] font-bold text-white leading-snug">✨ ${pr}ได้เปลี่ยน${what}ใหม่</div>
         <div class="text-[10px] text-slate-400">แตะรูปเพื่อดูภาพใหญ่</div></div>`;
+      // การ์ดที่ 2: โพสต์/รูปล่าสุดของเจ้าของ ถ้าไม่มีแสดงการ์ดคนอื่นแทน
+      let second = '';
+      try {
+        const pub = (x) => !x.privacy || x.privacy === 'public';
+        const other = (state.feedPosts || []).filter(x => x.authorId === p.authorId && x.id !== p.id && !x.profileChange && pub(x) && ((x.text && x.text.trim()) || (x.media && x.media.src && x.media.type === 'image'))).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+        if (other) {
+          const im = other.media && other.media.type === 'image' && other.media.src ? escapeHtml(safeSrc(other.media.src)) : '';
+          second = `<div class="rwPcCard rwPcCard2 rounded-2xl overflow-hidden text-left h-full flex flex-col" data-view-member="${escapeHtml(p.authorId)}">${im ? `<img src="${im}" class="w-full h-24 object-cover" loading="lazy">` : ''}<div class="p-3 flex-1"><div class="text-[10px] text-sky-300 font-bold mb-1">📌 โพสต์ล่าสุดของ${pr}</div><div class="text-[12px] text-slate-200 line-clamp-4 whitespace-pre-wrap">${escapeHtml(String(other.text || '(รูปภาพ)').slice(0, 140))}</div></div></div>`;
+        } else {
+          const pool = (state.users || []).filter(u => u.id !== p.authorId && (!cu || u.id !== cu.id) && u.avatar);
+          let h = 0; String(p.id).split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+          const u = pool.length ? pool[h % pool.length] : null;
+          if (u) second = `<div class="rwPcCard rwPcCard2 rounded-2xl overflow-hidden p-3 text-center space-y-2 h-full" data-view-member="${escapeHtml(u.id)}"><div class="text-[10px] text-amber-300 font-bold">👋 ลองทำความรู้จัก</div><div class="rwPcRing mx-auto" style="width:64px;height:64px"><img src="${escapeHtml(safeSrc(u.avatar))}" style="aspect-ratio:1/1" class="w-full h-full rounded-full object-cover"></div><div class="text-[12px] font-bold text-white truncate">${escapeHtml(u.displayName || u.username || '')}</div><div class="text-[10px] text-slate-400">แตะเพื่อดูโปรไฟล์</div></div>`;
+        }
+      } catch (e) {}
+      return second && !isC ? `<div class="grid grid-cols-2 gap-2">${main}${second}</div>` : main;
     }
     function postProfileChange(kind, src, caption) {
       try {
@@ -10580,7 +10598,7 @@ ${msg}`;
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
-            ${adultGate(p, cu, pcAutoOf(p) ? pcCardHtml(p, cu) : mediaHtml + audioHtmlOf(p))}
+            ${adultGate(p, cu, (pcAutoOf(p) || (p.profileChange === 'avatar' || p.tag === 'รูปโปรไฟล์ใหม่')) ? pcCardHtml(p, cu) : mediaHtml + audioHtmlOf(p))}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
             ${(window.yukoEngage && window.YukoCloud && window.YukoCloud.ready && window.YukoCloud.user && (p.cloud || (p.authorId === (cu && cu.id) && p._cs))) ? window.yukoEngage.bar('f', '', { id: p.cloud ? p.id : (window.YukoCloud.user.uid + '_' + p.id), authorUid: p.cloud ? ((((state.users || []).find(u => u.id === p.authorId)) || {}).cloudUid || '') : window.YukoCloud.user.uid }) : ''}
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
@@ -17528,7 +17546,7 @@ ${viewUrl}`,
       const lvTier = () => {
         const b = LV_TIER[(window.rwDev && window.rwDev.tier) || 'mid'] || LV_TIER.mid; const q = LV_Q[lvQSel()];
         const t = Object.assign({}, b, { s: Math.min(b.w, b.h) });
-        const rc = (window.rwPerfCfg || {})[(window.rwDev && window.rwDev.tier) || 'mid']; if (rc && rc.br) { t.br = rc.br; }
+        const rc = (window.rwPerfCfg && window.rwPerfCfg.autoTune === true) ? (window.rwPerfCfg || {})[(window.rwDev && window.rwDev.tier) || 'mid'] : null; if (rc && rc.br) { t.br = rc.br; }
         return q ? Object.assign(t, q, { max: lvQSel() === '1080' ? Math.min(b.max, 3) : b.max }, rc && rc.br ? { br: Math.max(rc.br, q.br) } : {}) : t;
       };
       const lvMax = () => Math.min(LV_MAX, lvTier().max);
@@ -19380,7 +19398,7 @@ ${viewUrl}`,
         if (o.os === 'iOS' && tier === 'low') tier = 'mid';
         o.tier = tier; o.ts = Date.now(); return o;
       }
-      function applyLite() { try { document.documentElement.classList.toggle('rw-lite', !!(window.rwDev && window.rwDev.tier === 'low' && !window.rwDev.declined)); } catch (e) {} }
+      function applyLite() { try { document.documentElement.classList.toggle('rw-lite', !!(window.rwPerfCfg && window.rwPerfCfg.autoTune === true && window.rwDev && window.rwDev.tier === 'low' && !window.rwDev.declined)); } catch (e) {} }
       (function () { const st = document.createElement('style'); st.textContent = '.rw-lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.rw-lite .animate-pulse,.rw-lite .animate-spin{animation-duration:2.4s!important}.rw-lite .glass{box-shadow:none!important}'; document.head.appendChild(st); })();
       function profile() { try { return JSON.parse(get('rw_dev_v1') || 'null'); } catch (e) { return null; } }
       function consented() { return get('rw_dev_ack') === '1' && get('rw_dev_ver') === VER; }
@@ -19451,14 +19469,14 @@ ${viewUrl}`,
           const inp = (t, v) => '<label style="display:flex;justify-content:space-between;align-items:center;margin:5px 0">' + t + '<input data-pc="' + t + '" type="number" value="' + v + '" style="width:110px;height:34px;border-radius:10px;background:#0f1014;border:1px solid rgba(255,255,255,.15);color:#fff;text-align:right;padding:0 8px"></label>';
           $('rwDsB').innerHTML = '<b style="color:#fff">ผู้ที่ยินยอม ' + rows.length + ' เครื่อง</b> • เฉลี่ย CPU ' + avg(r => r.cores) + ' แกน • RAM ' + avg(r => r.mem) + ' GB • FPS ' + avg(r => r.fps)
             + '<div style="margin-top:10px;font-weight:700;color:#fff">ระบบ</div>' + bar(cnt(r => r.os)) + '<div style="margin-top:10px;font-weight:700;color:#fff">ระดับสเป็ก</div>' + bar(cnt(r => ({ low: 'ต่ำ', mid: 'กลาง', high: 'สูง' })[r.tier] || r.tier)) + '<div style="margin-top:10px;font-weight:700;color:#fff">รุ่นยอดนิยม</div>' + bar(cnt(r => r.model), 8) + '<div style="margin-top:10px;font-weight:700;color:#fff">เบราว์เซอร์</div>' + bar(cnt(r => r.browser), 4)
-            + (C.myRole === 'owner' ? '<div style="margin-top:14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)"><div style="font-weight:800;color:#fff;margin-bottom:4px">⚙️ บิตเรตไลฟ์ตามระดับ (kbps) — ใช้กับทุกเครื่อง</div>' + inp('low', Math.round(((cf.low || {}).br || 500000) / 1000)) + inp('mid', Math.round(((cf.mid || {}).br || 1100000) / 1000)) + inp('high', Math.round(((cf.high || {}).br || 2000000) / 1000)) + '<button id="rwDsS" style="width:100%;height:42px;margin-top:8px;border-radius:999px;background:#0866FF;font-weight:800">บันทึกค่า</button></div>' : '')
+            + (C.myRole === 'owner' ? '<div style="margin-top:14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)"><label style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;margin-bottom:8px">🚦 ปรับประสิทธิภาพอัตโนมัติตามเครื่อง<input id="rwDsAuto" type="checkbox" ' + (cf.autoTune === true ? 'checked' : '') + ' style="width:22px;height:22px"></label><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">ปิดอยู่ = เก็บข้อมูลอย่างเดียว ยังไม่ปรับอะไร (เปิดเมื่อพร้อมสั่งปรับ)</div><div style="font-weight:800;color:#fff;margin-bottom:4px">⚙️ บิตเรตไลฟ์ตามระดับ (kbps)</div>' + inp('low', Math.round(((cf.low || {}).br || 500000) / 1000)) + inp('mid', Math.round(((cf.mid || {}).br || 1100000) / 1000)) + inp('high', Math.round(((cf.high || {}).br || 2000000) / 1000)) + '<button id="rwDsS" style="width:100%;height:42px;margin-top:8px;border-radius:999px;background:#0866FF;font-weight:800">บันทึกค่า</button></div>' : '')
             + '<button id="rwDsX" style="width:100%;height:40px;margin-top:8px;color:#94a3b8;font-weight:600">ปิด</button>';
-          const sb = $('rwDsS'); if (sb) sb.onclick = async () => { const g = (k) => Math.max(200, Math.min(8000, +d.querySelector('[data-pc="' + k + '"]').value || 0)) * 1000; try { await C.db.collection('config').doc('perf').set({ low: { br: g('low') }, mid: { br: g('mid') }, high: { br: g('high') }, updatedAt: Date.now() }); showToast('บันทึกแล้ว ผู้ใช้จะได้ค่าใหม่ในครั้งถัดไปที่เปิดแอป', 'success'); } catch (e) { showToast('บันทึกไม่ได้ (ต้องวาง Rules ใหม่)', 'warn'); } };
+          const sb = $('rwDsS'); if (sb) sb.onclick = async () => { const g = (k) => Math.max(200, Math.min(8000, +d.querySelector('[data-pc="' + k + '"]').value || 0)) * 1000; try { await C.db.collection('config').doc('perf').set({ autoTune: !!$('rwDsAuto').checked, low: { br: g('low') }, mid: { br: g('mid') }, high: { br: g('high') }, updatedAt: Date.now() }); showToast('บันทึกแล้ว ผู้ใช้จะได้ค่าใหม่ในครั้งถัดไปที่เปิดแอป', 'success'); } catch (e) { showToast('บันทึกไม่ได้ (ต้องวาง Rules ใหม่)', 'warn'); } };
         } catch (e) { $('rwDsB').textContent = 'โหลดไม่ได้ — ต้องวาง Firestore Rules ใหม่ก่อนค่ะ'; try { rwErrCard('โหลดสถิติเครื่องไม่สำเร็จ', e); } catch (x) {} }
       }
       window.rwDevStats = stats;
       // ---- ค่าตั้งจากแอดมิน (config/perf) → ใช้กับ lvTier
-      async function loadCfg() { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.db || window.__rwCfgAt) return; window.__rwCfgAt = 1; const d = await C.db.collection('config').doc('perf').get(); if (d.exists) window.rwPerfCfg = d.data(); } catch (e) {} }
+      async function loadCfg() { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.db || window.__rwCfgAt) return; window.__rwCfgAt = 1; const d = await C.db.collection('config').doc('perf').get(); if (d.exists) window.rwPerfCfg = d.data(); applyLite(); } catch (e) {} }
       // ---- เริ่มต้น
       const p0 = get('rw_dev_ack') === '1' && get('rw_dev_ver') === VER ? profile() : null; if (p0) window.rwDev = p0; applyLite();
       setInterval(() => { try { const C = window.YukoCloud; if (C && C.ready && C.user) { loadCfg(); if (consented()) sync(false); } } catch (e) {} }, 15000);
@@ -19535,6 +19553,15 @@ ${viewUrl}`,
         sheet('ยอดแชร์ ' + items.length + ' ครั้ง', items.map(i => { const u = usr(i.uid); return row(u, i.name || (u && (u.displayName || u.username)) || 'ผู้ใช้', ago(i.ts), '<div style="font-size:12px;color:#7dd3fc;margin-top:1px">' + E(i.how) + '</div>' + (i.note ? '<div style="font-size:13px;color:#e2e8f0;margin-top:3px;white-space:pre-wrap;word-break:break-word;background:#18191a;border-radius:10px;padding:6px 8px">“' + E(i.note) + '”</div>' : '<div style="font-size:11px;color:#64748b;margin-top:2px">ไม่ได้เขียนแคปชัน</div>')); }).join(''));
       }
       window.rwWho = { rx, sh };
+    })();
+
+    // ===== v2.200 การ์ดเปลี่ยนรูป + ปุ่มยืดหยุ่นทุกปุ่ม =====
+    (function () {
+      if (document.getElementById('rwUiCss200')) return; const st = document.createElement('style'); st.id = 'rwUiCss200';
+      st.textContent = '@keyframes rwPcIn{0%{opacity:0;transform:translateY(12px) scale(.94)}100%{opacity:1;transform:none}}@keyframes rwSpin{to{transform:rotate(360deg)}}@keyframes rwJelly{0%{transform:scale(1)}25%{transform:scale(1.14,.86)}50%{transform:scale(.9,1.1)}75%{transform:scale(1.05,.97)}100%{transform:scale(1)}}.rwPcCard{background:linear-gradient(145deg,rgba(217,70,239,.16),rgba(99,102,241,.12),rgba(14,165,233,.16));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(99,102,241,.18);animation:rwPcIn .5s cubic-bezier(.2,1.3,.4,1) both}.rwPcCard2{cursor:pointer;background:linear-gradient(145deg,rgba(245,158,11,.12),rgba(236,72,153,.1),rgba(30,41,59,.4))}.rwPcRing{position:relative;width:104px;height:104px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,#f0abfc,#818cf8,#38bdf8,#f0abfc);animation:rwSpin 6s linear infinite}.rwPcRing img{border:3px solid #18191a;animation:rwSpin 6s linear infinite reverse}.rw-jelly{animation:rwJelly .5s cubic-bezier(.3,1.5,.5,1)}.rw-lite .rwPcRing,.rw-lite .rwPcRing img{animation:none}@media (prefers-reduced-motion:reduce){.rw-jelly,.rwPcRing,.rwPcRing img{animation:none}}';
+      document.head.appendChild(st);
+      // ทุกปุ่ม/อีโมจิ: ยุบแล้วเด้งยืดหยุ่นตอนปล่อย
+      document.addEventListener('pointerup', (e) => { try { const b = e.target.closest && e.target.closest('button:not([disabled]),[role="button"],.nav-btn,[data-rx],[data-rxmain]'); if (!b || b.closest('.rwRxP')) return; b.classList.remove('rw-jelly'); void b.offsetWidth; b.classList.add('rw-jelly'); setTimeout(() => b.classList.remove('rw-jelly'), 520); } catch (x) {} }, true);
     })();
 
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
