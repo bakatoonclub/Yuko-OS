@@ -3759,6 +3759,7 @@
           <div id="ldAccSettings" class="hidden space-y-0.5">
             <button type="button" data-ld-action="settings" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">👤 การตั้งค่าบัญชี & โปรไฟล์</button>
             <button type="button" data-ld-action="privacy" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔒 ศูนย์ความเป็นส่วนตัว</button>
+            <button type="button" id="ldVidSound" data-ld-action="vidsound" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">🔊 เสียงคลิปในฟีด: เปิดอยู่ (แตะเพื่อปิด)</button>
             <button type="button" data-ld-action="mydevice" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">📱 ข้อมูลเครื่องของฉัน</button>
             <button type="button" id="ldDevStatsRow" data-ld-action="devstats" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">📊 สเป็กเครื่องผู้ใช้ (แอดมิน)</button>
             <button type="button" data-ld-action="passkey" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔑 Passkey / ความปลอดภัย</button>
@@ -3852,7 +3853,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.205.0';
+    const APP_VERSION = '2.206.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3869,6 +3870,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.206.1', date: '2026-12-20', how: ['คลิปในฟีด: ปุ่มลำโพง 🔊/🔇 อยู่ใต้ปุ่มเฟือง ไม่ทับกันแล้ว', 'เปิด/ปิดเสียงคลิปในฟีดได้ที่ เมนู › บัญชี & ความปลอดภัย › เสียงคลิปในฟีด (ค่าเริ่มต้น เปิดเสียง)'], pub: ['ปุ่มเปิดปิดเสียงคลิปเห็นชัดขึ้น เลื่อนฟีดเจอคลิปจะเปิดเสียงให้ (ถ้าไม่ได้ปิดไว้)'], items: ['per-video [data-vsnd], rwFeedSoundToggle, drawer vidsound, unlock on gesture'] },
+      { v: '2.206.0', date: '2026-12-20', how: ['ฟีดสลับลำดับตามความเหมาะสมทุกครั้งที่รีเฟรช ไม่ซ้ำเดิม และกระจายผู้โพสต์ไม่ให้คนเดียวขึ้นติดกัน', 'ปิดแอปไปนานกว่า 2 นาทีแล้วกลับมา ฟีดรีเฟรชให้เอง', 'ข้อความที่พิมพ์ค้าง (แคปชัน คอมเมนต์ แชต ตอบ Story ฯลฯ) กู้คืนให้เองหลังปิด/เปิดแอปใหม่'], pub: ['ฟีดไม่จำเจ เรียนรู้จากคลิปที่ดูจริงและคนที่รีแอคบ่อย', 'กู้ข้อความที่พิมพ์ค้างอัตโนมัติ ไม่ต้องพิมพ์ใหม่', 'เสถียรขึ้น: วาดฟีดล้มเหลวจะลองใหม่เอง และจดบันทึกข้อผิดพลาด'], items: ['sortFeedByAffinity jitter+diversity, rwDrafts snap/restore (rw_drafts_v2), reopen refresh, video watch learning, renderFeedPosts retry'] },
       { v: '2.205.0', date: '2026-12-20', how: ['ผู้ช่วยไม่เอาชื่อคนอื่นมาเป็นปุ่มลัดแล้ว เปลี่ยนเป็น 🎯 ฉันชอบอะไร ถามได้ว่าเรียนรู้อะไรจากคุณ', 'เรียนรู้เพิ่มจากโพสต์ที่หยุดดูนาน (นอกจากกดถูกใจ/คอมเมนต์/แชร์)'], pub: ['ผู้ช่วยเป็นของแต่ละคนโดยตรง เรียนรู้ความชอบของผู้ใช้คนนั้นเพื่อจัดฟีดให้ตรงใจ เก็บในเครื่อง ล้างได้ทุกเมื่อ'], items: ['chips ไม่มี peerNames, intent ฉันชอบอะไร, dwell learner'] },
       { v: '2.204.0', date: '2026-12-20', how: ['หน้าโปรไฟล์ของฉัน มีแถว Story ของฉัน (คลิป/รูป) แตะเพื่อดู พร้อมบอกว่าลงเมื่อกี่นาที/ชั่วโมง/วันที่แล้ว และเหลือเวลาอีกเท่าไร', 'การ์ด Story ของฉันในหน้าฟีดบอกเวลาที่ลงด้วย'], pub: ['เห็น Story ของตัวเองในไทม์ไลน์พร้อมเวลาที่ลง Story อยู่ได้ 24 ชม.'], items: ['rwMyStories + rwAgo; #pfMyStories'] },
       { v: '2.203.1', date: '2026-12-20', how: ['ปิด Story แล้วเสียงคลิปหยุดทันที (รวมถึงตอนเลื่อนข้ามคน/ปิดหน้าต่างอื่นที่มีคลิป)'], pub: ['แก้เสียงคลิปใน Story ค้างหลังกดออก และกันบั๊กเดียวกันทุกหน้าต่างที่มีวิดีโอ/เสียง'], items: ['MutationObserver หยุด video/audio เมื่อ element ถูก hidden/ลบ + เคลียร์ svBody + pagehide/visibility'] },
@@ -13010,7 +13013,17 @@ ${viewUrl}`,
       state.settings.userSai = cur; saveState(); renderSaiPicker();
     });
     // v2.63.0 Friends-First + Community Discovery Feed Ranking
+    window.__rwFeedSeed = Date.now();
     function sortFeedByAffinity(posts, cu) {
+      const out = sortFeedByAffinity0(posts, cu); const res = [], later = [];
+      // กระจายผู้โพสต์: ไม่ให้คนเดียวกันขึ้นติดกันเกิน 2 โพสต์ (ยกเว้นไม่มีตัวอื่นเหลือ)
+      const q = out.slice(); while (q.length) {
+        let i = q.findIndex(x => !(res.length >= 2 && res[res.length - 1].authorId === x.authorId && res[res.length - 2].authorId === x.authorId));
+        if (i < 0) i = 0; res.push(q.splice(i, 1)[0]);
+      }
+      return res;
+    }
+    function sortFeedByAffinity0(posts, cu) {
       ensurePrivacyState();
       const learnOn = Boolean(state.privacy.allowFeedLearning);
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
@@ -13058,7 +13071,9 @@ ${viewUrl}`,
         const fresh = pcPin || (isMine ? ageHours <= 6 : (!seen0.has(p.id) && ageHours <= 72));
         if (pcPin) reason = '🖼️ เปลี่ยนรูปใหม่' + (reason ? ' • ' + reason : '');
         else if (fresh && !isMine) reason = '🆕 ใหม่' + (reason ? ' • ' + reason : '');
-        return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery', _fresh: fresh };
+        const __jh = (() => { let h = 0; const k = String(p.id) + '|' + (window.__rwFeedSeed || 0); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return (h % 1000) / 1000; })();
+        const __jit = (isFriendOrMine ? 30 : 110) * __jh + (__jh > 0.9 ? 90 : 0); // สลับสับเปลี่ยน + สุ่มสำรวจโพสต์ใหม่ๆ
+        return { ...p, _rankScore: recencyScore + boost + __jit, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery', _fresh: fresh };
       }).sort((a, b) => ((b._fresh ? 1 : 0) - (a._fresh ? 1 : 0)) || ((a._fresh && b._fresh) ? (Number(b.ts || 0) - Number(a.ts || 0)) : 0) || ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (b._rankScore - a._rankScore) || (Number(b.ts || 0) - Number(a.ts || 0))); // v2.168 สดใหม่ก่อน แล้วค่อยตามความชอบ.1+v2.99 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
     }
 
@@ -13709,7 +13724,8 @@ ${viewUrl}`,
       function setMuted(v, m) { v.__prog = true; v.muted = m; setTimeout(() => { v.__prog = false; }, 50); }
       function updBtn() {
         const playing = [...vids].some(v => !v.paused && document.contains(v)); if (!sbtn.isConnected && document.body) document.body.appendChild(sbtn);
-        sbtn.style.display = playing ? 'block' : 'none';
+        sbtn.style.display = 'none';
+        const snd = soundOn() && !blocked; document.querySelectorAll('[data-vsnd]').forEach(b => { b.textContent = snd ? '🔊' : '🔇'; b.title = snd ? 'ปิดเสียง' : 'เปิดเสียง'; });
         sbtn.textContent = (soundOn() && !blocked) ? '🔊 ปิดเสียง' : (soundOn() && blocked ? '🔇 แตะเพื่อเปิดเสียง' : '🔇 เปิดเสียง');
       }
       sbtn.addEventListener('click', () => {
@@ -13733,6 +13749,14 @@ ${viewUrl}`,
       function scan() {
         document.querySelectorAll('#feedPostsList video, #pfTimelinePosts video, #mpPostsList video').forEach(v => {
           if (v.dataset.ap) return; v.dataset.ap = '1'; vids.add(v); v.loop = true;
+          try { // v2.206.1 ปุ่มลำโพงประจำคลิป วางใต้ปุ่มเฟือง ไม่ทับกัน
+            const host = v.closest('.relative') || v.parentElement; if (host && !host.querySelector('[data-vsnd]')) {
+              if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+              const sb = document.createElement('button'); sb.type = 'button'; sb.dataset.vsnd = '1'; sb.style.cssText = 'position:absolute;top:48px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px;z-index:12;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)';
+              sb.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); const on = soundOn() && !blocked; if (on) { try { localStorage.setItem('yuko_feed_sound', '0'); } catch (e) {} vids.forEach(x => setMuted(x, true)); } else { try { localStorage.setItem('yuko_feed_sound', '1'); } catch (e) {} blocked = false; vids.forEach(x => { if (!x.paused) { setMuted(x, false); x.play().catch(() => {}); } }); } updBtn(); });
+              host.appendChild(sb);
+            }
+          } catch (e) {}
           if (lastPlay && Date.now() - lastPlay.at < 3000 && !document.contains(lastPlay.el) && (v.currentSrc || v.src) === lastPlay.src) {
             const t0 = lastPlay.t; resumeEl = v; resumeUntil = Date.now() + 2500;
             const go = () => { try { v.currentTime = t0; } catch (er) {} };
@@ -13745,6 +13769,9 @@ ${viewUrl}`,
         });
         [...vids].forEach(v => { if (!document.contains(v)) { vids.delete(v); io && io.unobserve(v); } });
       }
+      ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (blocked && soundOn()) { blocked = false; vids.forEach(v => { if (!v.paused) { setMuted(v, false); v.play().catch(() => {}); } }); updBtn(); } }, { passive: true }));
+      window.rwFeedSoundToggle = () => { const on = soundOn(); try { localStorage.setItem('yuko_feed_sound', on ? '0' : '1'); } catch (e) {} blocked = false; vids.forEach(v => { setMuted(v, on); if (!on && !v.paused) v.play().catch(() => {}); }); updBtn(); return !on; };
+      window.rwFeedSoundOn = soundOn;
       window.yukoAutoplayRefresh = () => { if (!window.yukoAutoplayOn()) vids.forEach(v => v.pause()); };
       document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v.pause()); });
       const seen = new Set();
@@ -16415,6 +16442,7 @@ ${viewUrl}`,
       if (nmEl) nmEl.textContent = nm;
       if (hdEl) hdEl.textContent = cu ? 'ดูโปรไฟล์ของคุณ ›' : 'แตะเพื่อเข้าสู่ระบบ';
       updateFeedDriveBadge();
+      try { const vb = document.getElementById('ldVidSound'); if (vb && window.rwFeedSoundOn) vb.textContent = window.rwFeedSoundOn() ? '🔊 เสียงคลิปในฟีด: เปิดอยู่ (แตะเพื่อปิด)' : '🔇 เสียงคลิปในฟีด: ปิดอยู่ (แตะเพื่อเปิด)'; } catch (e) {}
       try { const C0 = window.YukoCloud; document.getElementById('ldDevStatsRow')?.classList.toggle('hidden', !(C0 && ['owner', 'admin'].includes(C0.myRole))); } catch (e) {}
       _ldShow(wrap, panel);
     }
@@ -16504,6 +16532,7 @@ ${viewUrl}`,
           if (typeof openSuggestFeatureModal === 'function') openSuggestFeatureModal();
           else document.getElementById('feedbackModal')?.classList.remove('hidden');
         }
+        else if (act === 'vidsound') { const on = window.rwFeedSoundToggle ? window.rwFeedSoundToggle() : false; const b = document.getElementById('ldVidSound'); if (b) b.textContent = on ? '🔊 เสียงคลิปในฟีด: เปิดอยู่ (แตะเพื่อปิด)' : '🔇 เสียงคลิปในฟีด: ปิดอยู่ (แตะเพื่อเปิด)'; showToast(on ? 'เปิดเสียงคลิปในฟีดแล้วค่ะ 🔊' : 'ปิดเสียงคลิปในฟีดแล้วค่ะ 🔇', 'info'); }
         else if (act === 'mydevice') { setTimeout(() => window.rwDevPanel && window.rwDevPanel(), 80); }
         else if (act === 'devstats') { setTimeout(() => window.rwDevStats && window.rwDevStats(), 80); }
         else if (act === 'update') checkForNewVersion(true);
@@ -19724,6 +19753,70 @@ ${viewUrl}`,
           });
         } catch (e) {}
       }, 1500);
+    })();
+
+    // ===== v2.206 ฟีดสลับตามพฤติกรรม + เปิดแอปใหม่รีเฟรชอัตโนมัติ + กู้ข้อความที่พิมพ์ค้าง =====
+    (function () {
+      const KEY = 'rw_drafts_v2', SKIP = /pass|otp|code|pin|search|query|^q$|filter|email|token|secret|phone/i;
+      const $all = () => document.querySelectorAll('textarea,input[type=text],input:not([type])');
+      const keyOf = (el) => el.id + (el.id === 'dmChatInput' ? '@' + (typeof activeDmPeerId !== 'undefined' ? activeDmPeerId : '') : (el.dataset && el.dataset.peer ? '@' + el.dataset.peer : ''));
+      const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+      const save = (o) => { try { if (Object.keys(o).length) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) {} };
+      let ready = false;
+      function snap() {
+        if (!ready) return; try {
+          const o = load(), now = Date.now(); let ch = false;
+          Object.keys(o).forEach(k => { if (now - (o[k].ts || 0) > 48 * 3600000) { delete o[k]; ch = true; } });
+          $all().forEach(el => {
+            if (!el.id || el.disabled || SKIP.test(el.id) || el.type === 'password') return; const k = keyOf(el); const v = el.value;
+            if (v && v.trim() && v.length < 5000) { if (!o[k] || o[k].v !== v) { o[k] = { v, ts: now }; ch = true; } }
+            else if (o[k]) { delete o[k]; ch = true; }
+          });
+          if (ch) save(o);
+        } catch (e) {}
+      }
+      let toasted = false;
+      function restore() {
+        try {
+          const o = load(); let n = 0;
+          $all().forEach(el => {
+            if (!el.id || el.value || el.disabled) return; const k = keyOf(el); const d = o[k]; if (!d || !d.v) return;
+            el.value = d.v; n++; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
+          });
+          if (n && !toasted) { toasted = true; showToast('กู้คืนข้อความที่พิมพ์ค้างไว้ให้แล้วค่ะ ✍️', 'success'); setTimeout(() => { toasted = false; }, 20000); }
+        } catch (e) {}
+      }
+      window.rwDrafts = { snap, restore };
+      [1500, 4000, 10000, 30000].forEach(ms => setTimeout(() => { restore(); if (ms >= 4000) ready = true; }, ms));
+      setInterval(snap, 4000);
+      document.addEventListener('focusin', (e) => { const el = e.target; if (el && el.id && !el.value && /^(TEXTAREA|INPUT)$/.test(el.tagName)) restore(); }, true);
+      document.addEventListener('pagehide', snap);
+      // ล้มแล้วลองใหม่ + กู้ช่องพิมพ์หลังวาดฟีดใหม่
+      const _rf = window.renderFeedPosts;
+      if (typeof _rf === 'function' && !_rf.__rw206) {
+        const w = function () { try { return _rf.apply(this, arguments); } catch (e) { try { const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]'); L.push({ m: String(e && e.message || e).slice(0, 160), t: Date.now() }); localStorage.setItem('rw_err_log', JSON.stringify(L.slice(-30))); } catch (x) {} try { return _rf.apply(this, arguments); } catch (e2) {} } finally { setTimeout(restore, 60); } };
+        w.__rw206 = 1; window.renderFeedPosts = w;
+      }
+      // เปิดแอปกลับมา (ปิด/พับจอไปนาน) → สลับฟีดใหม่ทันที โดยเก็บข้อความที่พิมพ์ค้างไว้ก่อน
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); snap(); return; }
+        if (!hiddenAt || Date.now() - hiddenAt < 120000) return; hiddenAt = 0;
+        try {
+          snap(); window.__rwFeedSeed = Date.now(); const call = (fn) => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} };
+          call('renderFeedPosts'); call('renderPeopleYouMayKnow'); call('renderStoriesAndNotes'); call('updateDmUnreadBadge');
+          try { const C = window.YukoCloud; if (C && C.dmSyncFriends) C.dmSyncFriends(); } catch (e) {}
+          setTimeout(restore, 120); try { checkForNewVersion(false); } catch (e) {}
+          showToast('รีเฟรชฟีดใหม่ให้แล้วค่ะ 🔄', 'info');
+        } catch (e) {}
+      });
+      // เรียนรู้จากคลิปที่ดูจริง (ดู ≥4 วินาที)
+      const seenV = new Set();
+      document.addEventListener('timeupdate', (e) => {
+        try { const v = e.target; if (!v || v.tagName !== 'VIDEO' || v.currentTime < 4) return; const a = v.closest && v.closest('article[data-pid]'); if (!a || seenV.has(a.dataset.pid)) return; seenV.add(a.dataset.pid);
+          const po = (state.feedPosts || []).find(x => x.id === a.dataset.pid); if (!po || po.authorId === state.currentUserId) return; if (typeof learnSai === 'function') learnSai(po, 5); if (typeof recordProfileInteraction === 'function') recordProfileInteraction(po.authorId, 'view'); saveState();
+        } catch (x) {}
+      }, true);
     })();
 
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
