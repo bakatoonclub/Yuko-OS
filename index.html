@@ -3796,7 +3796,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.188.2';
+    const APP_VERSION = '2.190.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3813,6 +3813,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.190.0', date: '2026-12-20', how: ['กดปุ่มโฮม/แชต/เมนูที่หน้าปัจจุบันซ้ำสองครั้งติดกัน = รีเฟรชทันที', 'ส่งคอมเมนต์/ตอบคอมเมนต์/โพสต์แล้วจะมีเสียง ประกาย และโพสต์สั่นเบาๆ'], pub: ['กดแท็บซ้ำ (ดับเบิลคลิก) เพื่อรีเฟรชฟีด/แชต/โปรไฟล์/แจ้งเตือน', 'คอมเมนต์ ตอบคอมเมนต์ และโพสต์มีแอนิเมชันสั่น เสียง และเอฟเฟกต์ประกายแบบเวทมนตร์', 'ถ้าหน้าเลื่อนหนีหลังส่งคอมเมนต์ จะเลื่อนกลับมาที่โพสต์นั้นให้อัตโนมัติ'], items: ['rwTabAndCmtFx: capture click บน .nav-btn[data-tab] (ซ้ำ <600ms → refresh), fx สำหรับ [data-add-cmt], [data-eng=csend], #btnPublishFeedPost, scrollIntoView หลังรีเรนเดอร์'] },
+      { v: '2.189.0', date: '2026-12-20', how: ['ก่อนเริ่มไลฟ์เลือกคุณภาพ: อัตโนมัติ / 720p / 1080p (เครื่องแรง iPhone เลือก 1080p ได้)', 'ถ้าเน็ตหรือเครื่องไม่ไหว ระบบลดความละเอียดให้เองเพื่อให้ภาพไม่กระตุก แล้วคืนความคมเมื่อลื่น'], pub: ['ไลฟ์สดเลือก 720p และ 1080p ได้ พร้อมบิตเรตสูงขึ้นให้ภาพคม (720p 2.5 Mbps, 1080p 5 Mbps)', 'ภาพเสถียรขึ้น: ปรับความละเอียดอัตโนมัติตามเครื่องและเน็ต, iPhone ทุกรุ่นได้อย่างน้อย 720p', 'ขนาดภาพจากกล้องคำนวณจากด้านสั้น 720/1080 ตามอัตราส่วนเซนเซอร์ ไม่ครอป'], items: ['LV_Q + lvQSel (localStorage rw_live_q), lvMedia ใช้ T.s, maxFramerate + degradationPreference balanced', 'ตัวเฝ้า getStats ทุก 4 วินาที: qualityLimitationReason cpu/bandwidth → scaleResolutionDownBy ขั้น 0.34 สูงสุด 2'] },
       { v: '2.188.2', date: '2026-12-20', pub: ['หน้าโปรไฟล์และไทม์ไลน์ไม่แสดง @username และอีเมลอีกต่อไป (เห็นเฉพาะชื่อที่แสดง)'], items: ['pfTimelineHandle/mpUsername ซ่อน'] },
       { v: '2.188.1', date: '2026-12-20', how: ['ไลฟ์: ภาพจะไม่ถูกครอป/ซูมเข้าแล้ว ถ้ายังกว้างไม่พอเลือกเลนส์ 0.5× ได้'], pub: ['แก้กล้องไลฟ์ซูม/ครอปเกินทั้งกล้องหน้าและหลัง ใช้อัตราส่วนตามเซนเซอร์จริงของเครื่อง และรีเซ็ตซูมเริ่มต้น', 'ถ้ากล้องไลฟ์ผิดพลาด จะมีการ์ดให้กดส่งรายงานพร้อมรุ่นเครื่องถึงแอดมินทันที'], items: ['lvMedia: aspectRatio ideal 3:4/4:3 แทน 16:9 บังคับ, applyConstraints zoom=min(1,max), video object-contain', 'rwLvReport → rwErrCard พร้อม rwDev + track.getSettings'] },
       { v: '2.188.0', date: '2026-12-20', how: ['ตอบ Story: พิมพ์ในช่องด้านล่างตอนดู Story', 'ตอบโน้ต: แตะโน้ตของเพื่อนบนแถบ Story แล้วพิมพ์ตอบ', 'ตั้งใครเห็นอีเมลได้ที่ แก้โปรไฟล์ > ความเป็นส่วนตัว (ค่าเริ่มต้น: เฉพาะฉัน)'], pub: ['ตอบกลับ Story และโน้ตได้ ถ้าเป็นเพื่อนกันเข้าแชตส่วนตัวทันที ถ้ายังไม่เป็นเพื่อนจะส่งเป็นคำขอข้อความ พร้อมแจ้งเตือนและเสียง', 'อีเมลเป็นส่วนตัวโดยค่าเริ่มต้น: ไม่แนบอีเมลไปกับโพสต์ และผลค้นหาด้วยอีเมลแสดงแบบปิดบังบางส่วน (PDPA)'], items: ['rwSendReply/rwSvReplyInit/rwNoteReply; inbox t=sreply (ต้องวาง Rules ใหม่), เพื่อน → directChats + dmSend', 'authorEmail ในโพสต์ว่างทุกจุด + scrub ใน compactStateForStorage; emailMatched mask'] },
@@ -13377,6 +13379,75 @@ ${viewUrl}`,
         if (n >= 5) { n = 0; const r = el.getBoundingClientRect(); magic(r.left + r.width / 2, r.top + r.height / 2); } else tick();
       });
     })();
+    // v2.190 กดแท็บซ้ำ/ดับเบิลคลิก = รีเฟรช + เอฟเฟกต์คอมเมนต์/โพสต์ (สั่น เสียง ประกาย) + เลื่อนกลับมาที่โพสต์
+    (function rwTabAndCmtFx() {
+      function css() {
+        if (document.getElementById('rwFxCss2')) return;
+        const st = document.createElement('style'); st.id = 'rwFxCss2';
+        st.textContent = '@keyframes rwShake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-7px) rotate(-.8deg)}30%{transform:translateX(6px) rotate(.7deg)}45%{transform:translateX(-5px) rotate(-.5deg)}60%{transform:translateX(4px) rotate(.4deg)}80%{transform:translateX(-2px)}}.rw-shake{animation:rwShake .6s cubic-bezier(.36,.07,.19,.97)}@keyframes rwGlow{0%{box-shadow:0 0 0 0 rgba(125,170,255,.0)}30%{box-shadow:0 0 0 3px rgba(160,200,255,.85),0 0 40px rgba(160,200,255,.55)}100%{box-shadow:0 0 0 0 rgba(125,170,255,0)}}.rw-glow{animation:rwGlow 1.3s ease-out}@keyframes rwSpin{to{transform:rotate(360deg)}}#rwRefPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-20px);opacity:0;z-index:9300;padding:8px 16px;border-radius:999px;background:rgba(15,23,42,.94);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:700;transition:all .3s cubic-bezier(.3,1.4,.5,1)}#rwRefPill.on{opacity:1;transform:translate(-50%,0)}#rwRefPill i{display:inline-block;animation:rwSpin .7s linear infinite;font-style:normal;margin-right:6px}';
+        document.head.appendChild(st);
+      }
+      function pill(txt) {
+        css(); let d = document.getElementById('rwRefPill'); if (!d) { d = document.createElement('div'); d.id = 'rwRefPill'; document.body.appendChild(d); }
+        d.innerHTML = '<i>🔄</i>' + txt; void d.offsetWidth; d.classList.add('on'); clearTimeout(d.__t); d.__t = setTimeout(() => d.classList.remove('on'), 1100);
+      }
+      let last = { tab: '', t: 0 };
+      function refresh(tab) {
+        pill('กำลังรีเฟรช...');
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        const C = window.YukoCloud; const call = (fn) => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} };
+        try {
+          if (tab === 'home') { call('renderFeedPosts'); call('renderPeopleYouMayKnow'); call('renderStoriesAndNotes'); call('checkPendingFriendRequestAlerts'); }
+          else if (tab === 'friends-chat') { call('renderFriendsChatTab'); call('updateDmUnreadBadge'); if (C && C.dmSyncFriends) C.dmSyncFriends(); }
+          else if (tab === 'profile') { call('renderProfileTimeline'); call('renderProfileFacebookExtras'); call('renderAvatars'); }
+          else if (tab === 'notifications') call('renderNotificationsTab');
+          else if (tab === 'menu') call('renderMenuHub');
+          else if (typeof switchTab === 'function') switchTab(tab);
+          if (C && C.startFriendSync && C.user) { try { C.startFriendSync(); } catch (e) {} }
+          if (typeof ensureLucideIcons === 'function') ensureLucideIcons(4);
+        } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target && e.target.closest && e.target.closest('[data-tab]'); if (!b || !b.classList.contains('nav-btn')) return;
+        const tab = b.dataset.tab, now = Date.now();
+        if (tab === last.tab && now - last.t < 600) { last = { tab: '', t: 0 }; refresh(tab); return; }
+        last = { tab, t: now };
+      }, true);
+      function snd() {
+        try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = new AC(), t = c.currentTime;
+          [[784, 0], [1175, .08], [1568, .17]].forEach(([f, d]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.12, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .35); o.connect(g); g.connect(c.destination); o.start(t + d); o.stop(t + d + .4); });
+          setTimeout(() => { try { c.close(); } catch (e) {} }, 900); } catch (e) {}
+      }
+      function burst(x, y) {
+        css(); const em = ['✨', '💫', '⭐', '✦'];
+        for (let i = 0; i < 14; i++) {
+          const d = document.createElement('div'); d.className = 'rw-spark'; d.textContent = em[i % em.length]; const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 90;
+          d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--sx', Math.cos(a) * r + 'px'); d.style.setProperty('--sy', Math.sin(a) * r + 'px'); d.style.setProperty('--sr', (Math.random() * 360 - 180) + 'deg'); d.style.fontSize = (12 + Math.random() * 12) + 'px';
+          document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+        }
+        const r = document.createElement('div'); r.className = 'rw-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 1200);
+      }
+      function fx(btn, findPost) {
+        css(); const rc = btn.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2); snd();
+        try { if (navigator.vibrate) navigator.vibrate([12, 30, 12]); } catch (e) {}
+        const art = findPost(); if (art) { art.classList.remove('rw-shake', 'rw-glow'); void art.offsetWidth; art.classList.add('rw-shake', 'rw-glow'); setTimeout(() => art.classList.remove('rw-shake', 'rw-glow'), 1400); }
+        // หลังรีเรนเดอร์: ถ้าโพสต์เลื่อนหนีออกนอกจอ ให้เลื่อนกลับมาที่โพสต์นั้น
+        [450, 1100].forEach(ms => setTimeout(() => { const a2 = findPost(); if (!a2) return; const q = a2.getBoundingClientRect(); if (q.bottom < 60 || q.top > innerHeight - 120) a2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, ms));
+      }
+      document.addEventListener('click', (e) => {
+        const t = e.target; if (!t || !t.closest) return;
+        const lb = t.closest('[data-add-cmt]');
+        if (lb) { const pid = lb.dataset.addCmt; const inp = document.getElementById('cmt_in_' + pid); const has = (inp && inp.value.trim()) || (typeof pendingCmtImages !== 'undefined' && pendingCmtImages[pid]); if (has) fx(lb, () => document.querySelector('article[data-pid="' + pid + '"]')); return; }
+        const cb = t.closest('[data-eng="csend"]');
+        if (cb) { const bar = cb.closest('[data-ebox]'); const inp = bar && bar.querySelector('[data-ein]'); if (!inp || !inp.value.trim()) return;
+          const an = bar.previousElementSibling && bar.previousElementSibling.querySelector('[data-eid]'); const eid = an && an.dataset.eid;
+          const find = () => (bar.isConnected ? bar : (eid ? document.querySelector('[data-ebar="' + eid + '"]') : null)); fx(cb, () => { const x = find(); return x ? (x.closest('article') || x) : null; }); return; }
+        const pb = t.closest('#btnPublishFeedPost');
+        if (pb) { const tx = document.getElementById('feedComposerInput'); if (tx && !tx.value.trim() && !(typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia)) return; fx(pb, () => null); }
+      }, true);
+    })();
+
     // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
     (function feedAutoplayAndReveal() {
       const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -17242,7 +17313,13 @@ ${viewUrl}`,
       // ===== v2.185 ไลฟ์สดผ่านระบบของเรา: lives/{hostUid} + chat + sig (WebRTC เจ้าของไลฟ์ → ผู้ชมโดยตรง) =====
       const LV_MAX = 8;
       const LV_TIER = { low: { w: 480, h: 854, fps: 20, br: 500000, max: 3, nm: 'ระดับประหยัด 480p' }, mid: { w: 720, h: 1280, fps: 30, br: 1100000, max: 4, nm: 'ระดับกลาง 720p' }, high: { w: 1080, h: 1920, fps: 30, br: 2000000, max: 5, nm: 'ระดับสูง 1080p' } };
-      const lvTier = () => LV_TIER[(window.rwDev && window.rwDev.tier) || 'mid'] || LV_TIER.mid;
+      const LV_Q = { '720': { s: 720, fps: 30, br: 2500000, nm: 'HD 720p' }, '1080': { s: 1080, fps: 30, br: 5000000, nm: 'Full HD 1080p' } };
+      const lvQSel = () => { try { return localStorage.getItem('rw_live_q') || 'auto'; } catch (e) { return 'auto'; } };
+      const lvTier = () => {
+        const b = LV_TIER[(window.rwDev && window.rwDev.tier) || 'mid'] || LV_TIER.mid; const q = LV_Q[lvQSel()];
+        const t = Object.assign({}, b, { s: Math.min(b.w, b.h) });
+        return q ? Object.assign(t, q, { max: lvQSel() === '1080' ? Math.min(b.max, 3) : b.max }) : t;
+      };
       const lvMax = () => Math.min(LV_MAX, lvTier().max);
       const LV = { open: false, host: false, hid: '', hdoc: null, stream: null, pcs: {}, unsubs: [], rec: null, chunks: [], recOk: true, hbT: 0, joinTs: 0, tapN: 0, tapT: 0, mic: true, cam: true, facing: 'user', pc: null, rIce: [], live: false, stripUn: null, lastStrip: [], vTmr: 0, started: 0 };
       const LV_STK = ['🥰', '😍', '🤩', '🎉', '💖', '🌹', '🦄', '👑', '🔥', '💯', '🍀', '🎈', '🧸', '🍓', '🐱', '✨'];
@@ -17294,6 +17371,12 @@ ${viewUrl}`,
           <div class="rw-setup rw-hostonly absolute left-0 right-0 px-5 space-y-3" style="bottom:max(env(safe-area-inset-bottom),20px)">
             <div class="text-center text-lg font-black">📹 เตรียมไลฟ์สด</div>
             <input id="rwLiveTitleIn" maxlength="60" placeholder="ตั้งชื่อไลฟ์ (ไม่ใส่ก็ได้)" class="w-full h-12 rounded-2xl bg-white/15 backdrop-blur px-4 text-sm text-white placeholder-slate-300 outline-none border border-white/20">
+            <div id="rwLiveQ" class="flex items-center justify-center gap-2 text-[12px] font-bold">
+              <span class="text-slate-300">คุณภาพ</span>
+              <button type="button" data-lq="auto" class="rw-live-btn" style="height:34px;min-width:64px;font-size:12px">อัตโนมัติ</button>
+              <button type="button" data-lq="720" class="rw-live-btn" style="height:34px;min-width:54px;font-size:12px">720p</button>
+              <button type="button" data-lq="1080" class="rw-live-btn" style="height:34px;min-width:60px;font-size:12px">1080p</button>
+            </div>
             <div class="flex items-center justify-center gap-3">
               <button type="button" id="rwLiveFlip" class="rw-live-btn">🔄</button>
               <button type="button" id="rwLiveMic" class="rw-live-btn">🎙️</button>
@@ -17383,8 +17466,8 @@ ${viewUrl}`,
         if (LV.stream) { LV.stream.getTracks().forEach(x => x.stop()); LV.stream = null; }
         const T = lvTier();
         // v2.188.1 ไม่บังคับ 16:9 (ทำให้ครอป/ซูมเข้า) → ขออัตราส่วนเดียวกับเซนเซอร์ 4:3 ตามแนวจอ
-        const por = (window.innerHeight || 1) >= (window.innerWidth || 1);
-        const vc = { width: { ideal: por ? Math.round(T.h * 4 / 3 * 0.75) : Math.round(T.h * 4 / 3) }, height: { ideal: por ? Math.round(T.h * 4 / 3) : T.h }, aspectRatio: { ideal: por ? 3 / 4 : 4 / 3 }, frameRate: { ideal: T.fps, max: T.fps } };
+        const por = (window.innerHeight || 1) >= (window.innerWidth || 1); const S0 = T.s || 720, L0 = Math.round(S0 * 4 / 3);
+        const vc = { width: { ideal: por ? S0 : L0 }, height: { ideal: por ? L0 : S0 }, aspectRatio: { ideal: por ? 3 / 4 : 4 / 3 }, frameRate: { ideal: T.fps, max: T.fps } };
         if (LV.devId) vc.deviceId = { exact: LV.devId }; else vc.facingMode = LV.facing;
         LV.stream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: { echoCancellation: true, noiseSuppression: true } });
         const v = lvQ('rwLiveVid'); v.srcObject = LV.stream; v.muted = true; v.style.transform = LV.facing === 'user' ? 'scaleX(-1)' : ''; v.play().catch(() => {});
@@ -17419,6 +17502,28 @@ ${viewUrl}`,
           if (typeof window.rwErrCard === 'function') window.rwErrCard(msg, er);
         } catch (x) {}
       }
+      function lvQPaint() { const q = lvQSel(); document.querySelectorAll('#rwLiveQ [data-lq]').forEach(b => { const on = b.dataset.lq === q; b.style.background = on ? '#facc15' : ''; b.style.color = on ? '#000' : ''; }); }
+      document.getElementById('rwLiveQ')?.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-lq]'); if (!b) return;
+        try { localStorage.setItem('rw_live_q', b.dataset.lq); } catch (x) {} lvQPaint();
+        const T = lvTier(); const tx = lvQ('rwLiveTierTx'); if (tx) tx.textContent = '🎞️ ' + T.nm + ' • ' + T.fps + 'fps • ~' + (T.br / 1e6).toFixed(1) + ' Mbps • ดูพร้อมกันได้ ' + Math.min(LV_MAX, T.max) + ' คน';
+        if (LV.host && LV.stream) await lvRestartCam();
+      });
+      lvQPaint();
+      // ปรับคุณภาพอัตโนมัติให้ภาพเสถียร: ถ้าเครื่อง/เน็ตไม่ไหวให้ลดความละเอียดเป็นขั้น แล้วค่อยกลับเมื่อลื่น
+      setInterval(async () => {
+        if (!LV.open || !LV.host || !LV.live) return;
+        for (const pc of Object.values(LV.pcs)) {
+          try {
+            const sn = pc.getSenders().find(x => x.track && x.track.kind === 'video'); if (!sn) continue;
+            const st = await pc.getStats(); let why = 'none'; st.forEach(r => { if (r.type === 'outbound-rtp' && r.kind === 'video') why = r.qualityLimitationReason || 'none'; });
+            const pr = sn.getParameters(); if (!pr.encodings || !pr.encodings.length) continue; const e0 = pr.encodings[0]; let sc = e0.scaleResolutionDownBy || 1;
+            pc.__bad = (why === 'cpu' || why === 'bandwidth') ? (pc.__bad || 0) + 1 : 0; pc.__ok = why === 'none' ? (pc.__ok || 0) + 1 : 0;
+            if (pc.__bad >= 2 && sc < 2) { sc = Math.min(2, +(sc + 0.34).toFixed(2)); e0.scaleResolutionDownBy = sc; pc.__bad = 0; await sn.setParameters(pr); }
+            else if (pc.__ok >= 6 && sc > 1) { sc = Math.max(1, +(sc - 0.34).toFixed(2)); e0.scaleResolutionDownBy = sc; pc.__ok = 0; await sn.setParameters(pr); }
+          } catch (e) {}
+        }
+      }, 4000);
       async function lvLensInit() {
         const box = lvQ('rwLiveLens'); if (!box) return; box.innerHTML = '';
         const tr = LV.stream && LV.stream.getVideoTracks()[0]; if (!tr) return;
@@ -17452,7 +17557,7 @@ ${viewUrl}`,
         const g = o.gpu.toLowerCase(); let m;
         if ((m = /adreno[^0-9]*([0-9]{3})/.exec(g))) { const n = +m[1]; sc += n >= 700 ? 2 : n >= 600 ? 0 : -1; }
         else if (/mali-g(7|9)/.test(g)) sc += 1; else if (/mali-(t|g3|g5)/.test(g)) sc -= 1; else if (/apple gpu/.test(g) && o.os !== 'iOS') sc += 1;
-        o.tier = sc >= 3 ? 'high' : (sc <= -1 ? 'low' : 'mid'); o.ts = Date.now(); return o;
+        o.tier = sc >= 3 ? 'high' : (sc <= -1 ? 'low' : 'mid'); if (o.os === 'iOS' && o.tier === 'low') o.tier = 'mid'; /* v2.189 iPhone ทุกรุ่นเข้ารหัสวิดีโอด้วยฮาร์ดแวร์ ได้อย่างน้อย 720p */ o.ts = Date.now(); return o;
       }
       window.rwDevEnsure = function () {
         return new Promise((resolve) => {
@@ -17531,7 +17636,7 @@ ${viewUrl}`,
         const pc = new RTCPeerConnection(ICE_CFG); pc.__ts = ts; pc.__rq = []; LV.pcs[vid] = pc;
         const sref = lvRef(uid).collection('sig').doc(vid);
         LV.stream.getTracks().forEach(t => pc.addTrack(t, LV.stream));
-        try { pc.getSenders().forEach(sn => { if (sn.track && sn.track.kind === 'video') { const pr = sn.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = lvTier().br; pr.degradationPreference = 'maintain-framerate'; sn.setParameters(pr).catch(() => {}); } }); } catch (e) {}
+        try { pc.getSenders().forEach(sn => { if (sn.track && sn.track.kind === 'video') { const pr = sn.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = lvTier().br; pr.encodings[0].maxFramerate = lvTier().fps; pr.degradationPreference = 'balanced'; sn.setParameters(pr).catch(() => {}); } }); } catch (e) {}
         pc.onicecandidate = (e) => { if (e.candidate) sref.collection('ice').add({ from: uid, c: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {}); };
         pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { lvHostDrop(vid); } };
         pc.__un = sref.collection('ice').onSnapshot(s => s.docChanges().forEach(ch => { if (ch.type !== 'added') return; const d = ch.doc.data(); if (d.from === uid) return; let c; try { c = JSON.parse(d.c); } catch (e) { return; } if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else pc.__rq.push(c); }), () => {});
