@@ -3577,7 +3577,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.169.0';
+    const APP_VERSION = '2.170.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3594,6 +3594,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.170.0', date: '2026-12-20', pub: ['เพื่อนเปลี่ยนรูปโปรไฟล์/รูปปก จะขึ้นหน้าฟีดค้างไว้ด้านบน 3 วัน ไม่หายตอนรีเฟรช', 'โพสต์เปลี่ยนรูปส่งขึ้น Cloud ทันที'], items: ['sortFeedByAffinity: pcPin ปักหมุดโพสต์ profileChange ของเพื่อน/ติดตาม ≤72 ชม.','postProfileChange เรียก mirrorPosts ที่ 1.2/6/20 วินาที'] },
       { v: '2.169.0', date: '2026-12-20', pub: ['อัปเดตเวอร์ชันใหม่อัตโนมัติ ไม่ต้องกดเอง', 'ถ้ากำลังพิมพ์/แนบรูปคลิป/อัปโหลดอยู่ ระบบจะรอจนว่างก่อน งานที่ทำไม่หาย'], items: ['อัปเดตอัตโนมัติเมื่อว่าง (ไม่มีงานค้าง) พร้อมสำรองร่างก่อนรีโหลด','getActiveWorkItems นับเพิ่ม: สื่อแนบรอโพสต์ คลิปกำลังอัปโหลด ฟอร์มคอสเพลย์ ช่องที่กำลังพิมพ์ พิมพ์ภายใน 10 วิ','กันลูปรีโหลดซ้ำ + ปิดได้ด้วย features.autoApplyUpdate=false'] },
       { v: '2.168.0', date: '2026-12-20', pub: ['ฟีดขึ้นโพสต์ใหม่ล่าสุดของทุกคนที่คุณยังไม่เคยเห็นก่อน (เน้นสดใหม่) พอดูครบแล้วค่อยเรียงตามสิ่งที่คุณหยุดดูบ่อย (คลิป/โพสต์/คนโพสต์)'], items: ['sortFeedByAffinity: _fresh = ยังไม่เคยเห็นตอนเปิดแอป (seenAtStart) และอายุ ≤72 ชม. → เรียงตามเวลาใหม่→เก่า ก่อนทุกกลุ่ม; โพสต์ของตัวเอง ≤6 ชม. ก็ขึ้นบน', 'ส่วนที่เหลือ: เพื่อน/ที่ติดตามก่อน แล้วเรียงด้วยคะแนน (ความสดใหม่ + ความชอบจาก dwell time)', 'บันทึกที่เห็นแล้ว: localStorage yuko_seen_posts_v1_<user> (≤800 รายการ) — ใช้เรียงตอนเปิดแอปครั้งถัดไป ไม่ทำให้ฟีดกระโดดระหว่างเลื่อน'] },
       { v: '2.167.0', date: '2026-12-20', pub: ['แก้โพสต์รูป/คลิปที่ผู้โพสต์เห็นคนเดียว: ตรวจเจอ 4 สาเหตุและแก้แล้ว', 'โพสต์ของตัวเองที่เพื่อนยังไม่เห็นจะมีป้ายบอกสาเหตุและปุ่มแก้ไข/ส่งเดี๋ยวนี้', 'อัลบั้มหลายรูปส่งขึ้น Cloud ให้เพื่อนเห็นได้แล้ว'], items: ['รหัสผ่านสมัครต้อง ≥6 ตัว (Firebase บังคับ) เดิมแอปให้ 4 ตัว → สร้างบัญชี Cloud ไม่ได้แบบเงียบ → โพสต์ไม่ขึ้น', 'afterLocalLogin บันทึก C.lastLinkError + แจ้งเตือนผู้ใช้เมื่อเชื่อม Cloud ไม่สำเร็จ + หน้าต่าง yukoCloudFix (ตั้งรหัส ≥6 ตัวแล้วเชื่อมใหม่)', 'pushNow: เขียน workspace พลาด (เช่น เกิน 1MB) ไม่ทำให้ mirrorPosts/mirrorStories ข้ามไปอีกต่อไป', 'mirrorPosts: อัลบั้ม (mitems ≤4 รูป ย่อ ≤190k ตัวอักษร/รูป) และรูปเดี่ยวที่ใหญ่เกินจะย่อแทนการทิ้ง', 'โพสต์แล้ว mirror ทันทีที่ 1.5/8 วินาที + วาดฟีดใหม่เมื่อเขียนสำเร็จ'] },
@@ -7783,6 +7784,8 @@ ${jsonBody}
         saveState();
         if (typeof renderFeedPosts === 'function') renderFeedPosts();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        // v2.170 ส่งขึ้น Cloud ทันที เพื่อนจะเห็นโพสต์เปลี่ยนรูปโดยไม่ต้องรอ
+        [1200, 6000, 20000].forEach(ms => setTimeout(() => { try { const C = window.YukoCloud; if (C && C.mirrorPosts) C.mirrorPosts(); } catch (e) {} }, ms));
       } catch (e) {}
     }
 
@@ -12496,8 +12499,12 @@ ${viewUrl}`,
           const aff = state.feedAffinities[p.authorId];
           if (aff) boost += Math.min(aff.score || 0, 120);
         }
-        const fresh = isMine ? ageHours <= 6 : (!seen0.has(p.id) && ageHours <= 72);
-        if (fresh && !isMine) reason = '🆕 ใหม่' + (reason ? ' • ' + reason : '');
+        // v2.170 โพสต์เปลี่ยนรูปโปรไฟล์/ปกของเพื่อน-คนที่ติดตาม ค้างบนสุด 72 ชม. แม้เคยเห็นแล้ว (ไม่หายตอนรีเฟรช)
+        const isPc = Boolean(p.profileChange || p.tag === 'รูปโปรไฟล์ใหม่' || p.tag === 'รูปปกใหม่');
+        const pcPin = isPc && (isFr || isFol) && ageHours <= 72;
+        const fresh = pcPin || (isMine ? ageHours <= 6 : (!seen0.has(p.id) && ageHours <= 72));
+        if (pcPin) reason = '🖼️ เปลี่ยนรูปใหม่' + (reason ? ' • ' + reason : '');
+        else if (fresh && !isMine) reason = '🆕 ใหม่' + (reason ? ' • ' + reason : '');
         return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery', _fresh: fresh };
       }).sort((a, b) => ((b._fresh ? 1 : 0) - (a._fresh ? 1 : 0)) || ((a._fresh && b._fresh) ? (Number(b.ts || 0) - Number(a.ts || 0)) : 0) || ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (b._rankScore - a._rankScore) || (Number(b.ts || 0) - Number(a.ts || 0))); // v2.168 สดใหม่ก่อน แล้วค่อยตามความชอบ.1+v2.99 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
     }
