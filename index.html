@@ -3796,7 +3796,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.188.1';
+    const APP_VERSION = '2.188.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3813,6 +3813,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.188.2', date: '2026-12-20', pub: ['หน้าโปรไฟล์และไทม์ไลน์ไม่แสดง @username และอีเมลอีกต่อไป (เห็นเฉพาะชื่อที่แสดง)'], items: ['pfTimelineHandle/mpUsername ซ่อน'] },
       { v: '2.188.1', date: '2026-12-20', how: ['ไลฟ์: ภาพจะไม่ถูกครอป/ซูมเข้าแล้ว ถ้ายังกว้างไม่พอเลือกเลนส์ 0.5× ได้'], pub: ['แก้กล้องไลฟ์ซูม/ครอปเกินทั้งกล้องหน้าและหลัง ใช้อัตราส่วนตามเซนเซอร์จริงของเครื่อง และรีเซ็ตซูมเริ่มต้น', 'ถ้ากล้องไลฟ์ผิดพลาด จะมีการ์ดให้กดส่งรายงานพร้อมรุ่นเครื่องถึงแอดมินทันที'], items: ['lvMedia: aspectRatio ideal 3:4/4:3 แทน 16:9 บังคับ, applyConstraints zoom=min(1,max), video object-contain', 'rwLvReport → rwErrCard พร้อม rwDev + track.getSettings'] },
       { v: '2.188.0', date: '2026-12-20', how: ['ตอบ Story: พิมพ์ในช่องด้านล่างตอนดู Story', 'ตอบโน้ต: แตะโน้ตของเพื่อนบนแถบ Story แล้วพิมพ์ตอบ', 'ตั้งใครเห็นอีเมลได้ที่ แก้โปรไฟล์ > ความเป็นส่วนตัว (ค่าเริ่มต้น: เฉพาะฉัน)'], pub: ['ตอบกลับ Story และโน้ตได้ ถ้าเป็นเพื่อนกันเข้าแชตส่วนตัวทันที ถ้ายังไม่เป็นเพื่อนจะส่งเป็นคำขอข้อความ พร้อมแจ้งเตือนและเสียง', 'อีเมลเป็นส่วนตัวโดยค่าเริ่มต้น: ไม่แนบอีเมลไปกับโพสต์ และผลค้นหาด้วยอีเมลแสดงแบบปิดบังบางส่วน (PDPA)'], items: ['rwSendReply/rwSvReplyInit/rwNoteReply; inbox t=sreply (ต้องวาง Rules ใหม่), เพื่อน → directChats + dmSend', 'authorEmail ในโพสต์ว่างทุกจุด + scrub ใน compactStateForStorage; emailMatched mask'] },
       { v: '2.187.3', date: '2026-12-20', how: ['Story ของฉัน: แตะรูปเพื่อดู แตะ + เพื่อเพิ่มเรื่องใหม่ หรือแตะรูปโปรไฟล์ตัวเองในหน้าโปรไฟล์'], pub: ['กดดู Story ของตัวเองได้แล้ว มีวงแหวนสี + เวลาที่เหลือก่อนหาย + จำนวนเรื่อง', 'Story ทุกคนขึ้นบนฟีดให้ทุกคนเห็นก่อนช่วงระบบยังเล็ก'], items: ['renderStoriesAndNotes: การ์ดตัวเองเปิด viewer เมื่อมี story (ปุ่ม + แยกเพิ่มใหม่), ตัดตัวเองออกจากรายการเพื่อนกันซ้ำ'] },
@@ -10989,7 +10990,7 @@ ${msg}`;
       const bioEl = document.getElementById('pfTimelineBio');
       if (cu) {
         if (nameEl) nameEl.textContent = cu.displayName || cu.username;
-        if (handleEl) handleEl.textContent = '@' + cu.username + (cu.email ? ' • ' + cu.email : '');
+        if (handleEl) { handleEl.textContent = ''; handleEl.classList.add('hidden'); } // v2.188.2 ไม่โชว์ username/อีเมลบนโปรไฟล์
         if (roleEl) {
           const isOwner = cu.isSuperAdmin || String(cu.email || '').toLowerCase() === OWNER_EMAIL;
           roleEl.textContent = isOwner ? '👑 Owner / Super Admin' : (cu.role === 'admin' ? 'Admin' : 'Member');
@@ -13575,7 +13576,7 @@ ${viewUrl}`,
       { const mb = document.getElementById('mpManageBtn'); if (mb) { const C1 = window.YukoCloud; const okm = !!(C1 && ['owner', 'admin', 'moderator'].includes(C1.myRole) && target.cloudUid && target.id !== state.currentUserId); mb.classList.toggle('hidden', !okm); if (okm) mb.dataset.name = target.username || target.displayName || ''; } }
       { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
-      document.getElementById('mpUsername').textContent = '@' + target.username;
+      { const _mu = document.getElementById('mpUsername'); _mu.textContent = ''; _mu.classList.add('hidden'); } // v2.188.2 ไม่โชว์ username
       { let jEl = document.getElementById('mpJoined'); const uEl = document.getElementById('mpUsername');
         if (!jEl && uEl) { jEl = document.createElement('div'); jEl.id = 'mpJoined'; jEl.className = 'text-[11px] text-slate-400 mt-0.5'; uEl.insertAdjacentElement('afterend', jEl); }
         if (jEl) jEl.textContent = yukoJoinedText(target); }
