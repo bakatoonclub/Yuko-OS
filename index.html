@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.231.3';
+    const APP_VERSION = '2.231.4';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.231.4', date: '2026-12-20', how: ['คลิปวิดีโอของคนอื่น: ถ้าเจ้าของยังอัปโหลดขึ้น Cloud ไม่เสร็จ จะขึ้นกล่องบอกสถานะแทนที่จะว่างเปล่า และพอเสร็จจะกลายเป็นคลิปที่เล่นได้เอง; ถ้าโหลดคลิปไม่ได้ขึ้นข้อความให้รีเฟรช'], pub: ['แก้คลิปวิดีโอที่เพื่อนมองไม่เห็นในโพสต์'], items: ['importPostDoc', 'video render'] },
       { v: '2.231.3', date: '2026-12-20', how: ['ล็อกอิน Google บนคอมทุกเบราว์เซอร์ (Chrome, Edge, Brave, Firefox, Opera, Safari) ใช้หน้าเลือกบัญชีของ Google โดยตรงแทน popup ของ Firebase ที่ถูกบล็อกจาก storage ข้ามโดเมน ถ้าโหลดไม่ได้จึงค่อยลอง popup เดิม'], pub: ['แก้เข้าสู่ระบบด้วย Google ไม่ได้บนคอมทุกเบราว์เซอร์'], items: ['signInWithGooglePopup'] },
       { v: '2.231.2', date: '2026-12-20', how: ['แก้ล็อกอิน Google บนคอมที่ขึ้นหน้าต่าง The requested action is invalid (พบใน Brave): Brave ใช้ตัวเลือกบัญชี Google แบบเดียวกับมือถือ และเบราว์เซอร์อื่นถ้า popup พังจะสลับมาใช้วิธีนี้อัตโนมัติ'], pub: ['แก้เข้าสู่ระบบด้วย Google ไม่ได้บนคอม/Brave'], items: ['signInWithGooglePopup'] },
       { v: '2.231.1', date: '2026-12-20', how: ['เพิ่มชั้นปรับความคมชัดตัวอักษรทั้งแอป: ตัวเทาจางที่จมกับพื้นมืด (ไว้ทีหลัง, คำอธิบายเล็ก, @ชื่อ, placeholder ฯลฯ) ถูกยกให้สว่างอ่านชัดขึ้น'], pub: ['ตัวอักษรอ่านง่ายขึ้น'], items: ['rwContrast'] },
@@ -10653,7 +10654,7 @@ ${msg}`;
               mediaHtml = `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden bg-slate-950/60">${items.slice(0, 4).map((it, idx) => `<div class="relative"><img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-40 object-cover cursor-zoom-in" />${idx === 3 && cnt > 4 ? `<div data-lightbox-src="${it.src}" class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-black text-xl cursor-pointer">+${cnt - 4}</div>` : ''}</div>`).join('')}</div>${driveTag}`;
             }
           } else if (p.media.type === 'video') {
-            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
+            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline preload="metadata" class="w-full max-h-80 object-contain" onerror="this.outerHTML='<div style=&quot;padding:18px;text-align:center;font-size:12px;color:#cbd5e1&quot;>🎬 โหลดคลิปไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</div>'"></video>` : (p.media.pendingVideo ? `<div style="padding:22px 14px;text-align:center;font-size:12px;color:#cbd5e1">🎬 คลิปนี้เจ้าของกำลังอัปโหลดขึ้น Cloud<br><span style="color:#94a3b8">รอสักครู่แล้วรีเฟรช คลิปจะเล่นได้</span></div>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`)}</div>${driveTag}`;
           } else {
             mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
           }
@@ -18546,7 +18547,7 @@ ${viewUrl}`,
         let p = state.feedPosts.find(x => x.id === d.id);
         const __vu = (typeof m.vurl === 'string' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(m.vurl)) ? m.vurl : '';
         const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
-        const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (__mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
+        const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (m.mtype === 'video' ? { type: 'video', src: '', pendingVideo: true } : __mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, official: m.official === true, pinned: m.pinned === true, pinnedAt: Number(m.pinnedAt) || 0, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
