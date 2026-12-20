@@ -246,6 +246,33 @@ service cloud.firestore {
         allow create: if signedIn() && inc().from == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
       }
     }
+    match /lives/{hid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && hid == request.auth.uid && inc().host == request.auth.uid
+        && inc().keys().hasOnly(['host', 'name', 'title', 'status', 'startedAt', 'hb', 'viewers'])
+        && inc().name is string && inc().name.size() <= 60 && inc().title is string && inc().title.size() <= 60
+        && inc().status in ['live', 'ended'];
+      allow delete: if signedIn() && hid == request.auth.uid;
+      match /chat/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !blocked() && inc().from == request.auth.uid
+          && inc().keys().hasOnly(['from', 'fn', 't', 'text', 'n', 'ts'])
+          && inc().t in ['msg', 'react', 'sticker', 'join']
+          && inc().text is string && inc().text.size() <= 150 && inc().fn is string && inc().fn.size() <= 60;
+        allow delete: if signedIn() && (hid == request.auth.uid || canModerate());
+      }
+      match /sig/{vid} {
+        allow read: if signedIn() && (request.auth.uid == hid || request.auth.uid == vid);
+        allow create: if signedIn() && !blocked() && request.auth.uid == vid && vid != hid && inc().keys().size() <= 8;
+        allow update: if signedIn() && (request.auth.uid == hid || request.auth.uid == vid) && inc().keys().size() <= 8;
+        allow delete: if signedIn() && (request.auth.uid == hid || request.auth.uid == vid);
+        match /ice/{iid} {
+          allow read: if signedIn() && (request.auth.uid == hid || request.auth.uid == vid);
+          allow create: if signedIn() && inc().from == request.auth.uid && (request.auth.uid == hid || request.auth.uid == vid)
+            && inc().c is string && inc().c.size() <= 1500;
+        }
+      }
+    }
     match /stories/{id} {
       allow read: if signedIn() && (request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc() && okVurl();
