@@ -3862,7 +3862,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.215.2';
+    const APP_VERSION = '2.216.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3879,6 +3879,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.216.0', date: '2026-12-20', how: ['แจ้งเตือนเบื้องหลังทำงานจริงบนมือถือ: ส่งผ่าน service worker (เดิม Android/iOS แจ้งตอนพับจอไม่ขึ้นเพราะ new Notification ใช้ไม่ได้)', 'กดแจ้งเตือนแล้วเปิดแอปและเข้าแชตของคนนั้นทันที', 'ป้ายตัวเลขบนไอคอนแอป (เมื่อติดตั้งลงหน้าจอโฮม)', 'ขอสิทธิ์แจ้งเตือนเป็นขั้นตอน: อธิบายประโยชน์ก่อน, iPhone ชวนติดตั้งลงหน้าจอโฮมก่อน, ถ้าเคยปิดไว้บอกวิธีเปิดใหม่ (เตือนซ้ำได้สัปดาห์ละครั้ง)'], pub: ['แจ้งเตือนเบื้องหลังเสถียรขึ้นและมีป้ายตัวเลขบนไอคอน'], items: ['sw.js', 'rwNotifyNew', 'rwBadge', 'rwNotifOnboard'] },
       { v: '2.215.2', date: '2026-12-20', how: ['แก้โค้ดพังจาก 2.215.1 (คอมเมนต์ทับโค้ดในบรรทัดเดียวกัน) และปุ่ม Facebook ซ้ำกับปุ่มเดิมในกริดโซเชียล'], pub: ['แก้บั๊กหน้าเว็บที่เพิ่งอัปเดต'] },
       { v: '2.215.1', date: '2026-12-20', how: ['ถ้า Worker ยังไม่อัปเดตเป็นเวอร์ชันที่มี AI ผู้ช่วยจะข้ามไปใช้คีย์ของผู้ใช้/โหมดออฟไลน์เองโดยไม่ค้าง'] },
       { v: '2.215.0', date: '2026-12-20', how: ['ผู้ช่วยยูโกะใช้ AI ฟรีได้โดยไม่ต้องใส่คีย์ (Cloudflare Workers AI): ตอบแบบสตรีมทีละคำ สลับโมเดลอัตโนมัติ 5 ตัว ถ้าโควตาฟรีวันนี้หมดจะไปใช้คีย์ของผู้ใช้เอง (Gemini/Groq/OpenRouter) หรือโหมดออฟไลน์', 'โหมดคุยด้วยเสียง: พูดเป็นประโยคทันทีที่ AI พิมพ์ได้ ไม่รอตอบจบ', 'สั่งงานด้วยภาษาพูด: สร้างนัดหมาย (เตือนก่อน 5 นาที + ปุ่มใส่ปฏิทินมือถือ .ics), เพิ่มงาน, สร้างภาพ AI คร่าวๆ (ไม่สร้างภาพโป๊/รุนแรง)'], pub: ['ยูโกะคุยไวขึ้น สั่งนัดหมายและวาดภาพได้'], items: ['rwAi', 'rwAiActs', 'rwSpeaker', 'worker op ai/img'] },
@@ -12266,7 +12267,7 @@ ${viewUrl}`,
       try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification(notifType === 'accepted' ? 'เป็นเพื่อนกันแล้ว! • RealWorld' : 'คำขอเป็นเพื่อนใหม่ • RealWorld', {
+          rwNotifyNew(notifType === 'accepted' ? 'เป็นเพื่อนกันแล้ว! • RealWorld' : 'คำขอเป็นเพื่อนใหม่ • RealWorld', {
             body: notifType === 'accepted'
               ? `${fromUser.displayName || fromUser.username} ยอมรับคำขอเป็นเพื่อนแล้วค่ะ`
               : `${fromUser.displayName || fromUser.username} แอดเพิ่มเพื่อนคุณมาแล้ว แตะเพื่อยืนยัน`,
@@ -12825,7 +12826,7 @@ ${viewUrl}`,
         updateBgNotifUi();
         if (perm === 'granted') {
           showToast('เปิดแจ้งเตือนเบื้องหลังเรียบร้อยค่ะ! 🔔', 'success');
-          try { new Notification('RealWorld เปิดแจ้งเตือนแล้ว', { body: 'จะแจ้งเตือนเมื่อมีแชทหรือสายโทรเข้าค่ะ' }); } catch (e) {}
+          try { rwNotifyNew('RealWorld เปิดแจ้งเตือนแล้ว', { body: 'จะแจ้งเตือนเมื่อมีแชทหรือสายโทรเข้าค่ะ' }); } catch (e) {}
         } else {
           showToast('ไม่ได้รับสิทธิ์ Notification — ระบบจะใช้ Pop-Up ในแอปแทนค่ะ', 'info');
         }
@@ -12874,9 +12875,9 @@ ${viewUrl}`,
       document.title = `(${isCall ? 'สายเข้า' : '1'}) ${alertObj.peerName || 'RealWorld'}`;
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
         try {
-          const n = new Notification(alertObj.peerName || 'RealWorld', {
+          const n = rwNotifyNew(alertObj.peerName || 'RealWorld', {
             body: alertObj.text || (isCall ? 'กำลังโทรหาคุณ...' : 'ส่งข้อความถึงคุณ'),
-            icon: alertObj.peerAvatar || undefined
+            icon: alertObj.peerAvatar || undefined, rwPeer: alertObj.peerId
           });
           n.onclick = () => { window.focus(); if (alertObj.peerId) openPrivateChat(alertObj.peerId); n.close(); };
         } catch (e) {}
@@ -18322,7 +18323,7 @@ ${viewUrl}`,
                 if (!p || CALL.id || CALL.incoming) return;
                 CALL.incoming = { id: ch.doc.id, peer: p, type: d.type === 'voice' ? 'voice' : 'video' }; CALL.peer = p; CALL.type = CALL.incoming.type;
                 callShow('incoming'); callStatus(CALL.type === 'voice' ? 'โทรเสียงเข้า...' : 'วิดีโอคอลเข้า...'); ringStart();
-                try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) new Notification((p.displayName || p.username) + ' กำลังโทรหาคุณ', { body: CALL.type === 'voice' ? 'โทรเสียง' : 'วิดีโอคอล', icon: p.avatar || undefined }); } catch (e) {}
+                try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) rwNotifyNew((p.displayName || p.username) + ' กำลังโทรหาคุณ', { body: CALL.type === 'voice' ? 'โทรเสียง' : 'วิดีโอคอล', icon: p.avatar || undefined }); } catch (e) {}
               }).catch(() => {});
             } else if (ch.type === 'removed' && CALL.incoming && CALL.incoming.id === ch.doc.id) { // ผู้โทรวางก่อนรับ → สายที่ไม่ได้รับ
               const p = CALL.incoming.peer; CALL.incoming = null; callCleanup();
@@ -20246,7 +20247,7 @@ ${viewUrl}`,
         { id: 'cld', t: '☁️ ตั้ง Cloudinary ให้บีบคลิปอัตโนมัติ', d: 'Settings › Upload › preset yuko_unsigned › Incoming transformation ใส่ w_1280,c_limit,vc_h264,q_auto:good', links: [['เปิด Cloudinary', 'https://console.cloudinary.com/settings/upload/presets']] },
         { id: 'fb', t: '📘 ล็อกอินด้วย Facebook', d: 'โค้ดพร้อมแล้ว แต่ปิดอยู่ ต้องสร้าง Meta App + เปิด Facebook ใน Firebase แล้วบอกให้เปิดปุ่ม (หน้า privacy.html / data-deletion.html เตรียมไว้ให้แล้ว ควรให้ผู้เชี่ยวชาญตรวจเนื้อหา)', links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
         { id: 'ai', t: '🤖 ผู้ช่วย AI ฟรี (Workers AI)', d: 'โค้ดฝั่ง Worker อยู่ใน tools/worker (op ai/img + binding AI) ต้องให้ Cloudflare deploy จาก main แล้วตรวจที่ Workers › yuko-media-app › Settings › Bindings ว่ามี AI ถ้าไม่มี แจ้งผมให้ช่วยดู', links: [['Cloudflare Workers', 'https://dash.cloudflare.com/?to=/:account/workers/services/view/yuko-media-app/production/settings']] },
-        { id: 'push', t: '🔔 แจ้งเตือนตอนปิดแอป (Push)', d: 'ตอนนี้แจ้งได้เฉพาะตอนเปิดแอปอยู่ ต้องเพิ่มระบบ Cloud Functions/FCM (ยังไม่ได้ทำ)' },
+        { id: 'push', t: '🔔 Push ตอนปิดแอปทั้งหมด', d: 'ตอนนี้แจ้งเตือนทำงานตอนแอปเปิด/พับจอ (ผ่าน service worker) แต่ถ้าปิดแอปทิ้งต้องมีเซิร์ฟเวอร์ส่ง Web Push (VAPID) ผ่าน Worker — ต้องอนุญาตให้ผม deploy Worker ก่อน' },
         { id: 'slip', t: '🧾 ตรวจสลิปอัตโนมัติ', d: 'ตอนนี้ตรวจมือในคิว ถ้าจะออโต้ต้องมี API ตรวจสลิป + Worker' },
         { id: 'terms', t: '📜 ข้อกำหนดเรื่องการสนับสนุน/สิทธิ์ Supporter', d: 'ควรเพิ่มในข้อกำหนด (จะให้ผู้ใช้ยอมรับใหม่) — รอตัดสินใจ' },
         { id: 'dev', t: '🧪 ทดสอบบนเครื่องจริง', d: 'เสียงสตอรี่หยุด, ท่าทางไลก์, กู้ข้อความค้าง, ปุ่มลำโพง, วงแหวนโปรไฟล์, ดูรูปเต็มจอ, อัปโหลดสกรีนช็อต/คลิปใหญ่' }
@@ -20380,6 +20381,59 @@ ${viewUrl}`,
         if (ch) saveState();
       } catch (e) {}
     }, 30000);
+    // ===== v2.216 แจ้งเตือนเบื้องหลังเต็มระบบ: service worker + แจ้งผ่าน SW เมื่อ new Notification ใช้ไม่ได้ (Android/iOS) + ป้ายตัวเลขบนไอคอน + ขอสิทธิ์อย่างเป็นขั้นตอน =====
+    window.rwNotifyNew = function (title, opts) {
+      opts = opts || {};
+      const swo = Object.assign({}, opts, { badge: opts.badge || opts.icon || undefined, data: Object.assign({}, opts.data || {}, { peerId: opts.rwPeer || '' }) }); delete swo.rwPeer;
+      const dummy = { close() {} };
+      const viaSw = () => { try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => { if (r && r.showNotification) r.showNotification(String(title), swo).catch(() => {}); }).catch(() => {}); } catch (e) {} return dummy; };
+      try {
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return viaSw(); // มือถือ: ต้องแจ้งผ่าน service worker เท่านั้นถึงจะขึ้นตอนแอปอยู่เบื้องหลัง
+        const o = Object.assign({}, opts); delete o.rwPeer; return new Notification(title, o);
+      } catch (e) { return viaSw(); }
+    };
+    (function () {
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+        const reg = () => fetch('sw.js', { method: 'HEAD', cache: 'no-store' }).then(r => { if (r.ok && /javascript/i.test(r.headers.get('content-type') || '')) return navigator.serviceWorker.register('sw.js'); }).catch(() => {});
+        if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+        navigator.serviceWorker.addEventListener('message', (e) => { try { const d = e.data || {}; if (d.type === 'rw-open' && d.peerId && typeof openPrivateChat === 'function') openPrivateChat(d.peerId); } catch (er) {} });
+      }
+      // ป้ายตัวเลขบนไอคอนแอป (ต้องติดตั้งแอปลงหน้าจอโฮม)
+      function badgeSum() { const g = (id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') ? (parseInt(el.textContent, 10) || (el.textContent.trim() ? 99 : 0)) : 0; }; return g('navNotifBadge') + g('dmUnreadBadge'); }
+      window.rwBadge = function () { try { const n = badgeSum(); if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge && navigator.clearAppBadge(); } } catch (e) {} };
+      ['updateNotifBadge', 'updateDmUnreadBadge'].forEach(fn => { const f0 = window[fn]; if (typeof f0 === 'function' && !f0.__rwB) { const w = function () { const r = f0.apply(this, arguments); window.rwBadge(); return r; }; w.__rwB = 1; window[fn] = w; } });
+      setInterval(window.rwBadge, 20000);
+      // ขอสิทธิ์แจ้งเตือนอย่างเป็นขั้นตอน
+      const standalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+      function sheet(html) {
+        document.getElementById('rwNpSheet')?.remove(); const d = document.createElement('div'); d.id = 'rwNpSheet';
+        d.style.cssText = 'position:fixed;inset:0;z-index:9690;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
+        d.innerHTML = '<div style="width:100%;max-width:460px;background:#1c1d22;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));color:#fff">' + html + '</div>'; document.body.appendChild(d); return d;
+      }
+      window.rwNotifOnboard = function (force) {
+        try {
+          const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return;
+          const last = Number(localStorage.getItem('rw_np_ask') || 0); if (!force && Date.now() - last < 7 * 86400000) return;
+          const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+          if (perm === 'granted' && (!isIOS() || standalone())) return;
+          localStorage.setItem('rw_np_ask', String(Date.now()));
+          let body, btn = '<button id="rwNpGo" style="width:100%;height:48px;margin-top:14px;border-radius:999px;background:#0866FF;font-weight:800;font-size:15px">🔔 เปิดแจ้งเตือน</button>';
+          const head = '<div style="text-align:center;font-size:38px">🔔</div><div style="text-align:center;font-weight:900;font-size:17px;margin:4px 0 8px">ไม่พลาดทุกการแจ้งเตือน</div>';
+          if (isIOS() && !standalone()) {
+            body = '<div style="font-size:13px;line-height:1.75;color:#cbd5e1">iPhone/iPad จะแจ้งเตือนได้ต่อเมื่อ<b style="color:#fff"> ติดตั้งแอปลงหน้าจอโฮม</b> ก่อน:<br>1) กดปุ่มแชร์ <b>⬆️</b> ใน Safari<br>2) เลือก <b>เพิ่มลงหน้าจอโฮม</b><br>3) เปิดแอปจากไอคอนนั้น แล้วกดอนุญาตแจ้งเตือน</div>'; btn = '';
+          } else if (perm === 'denied') {
+            body = '<div style="font-size:13px;line-height:1.75;color:#cbd5e1">แจ้งเตือนถูกปิดไว้ในเครื่อง เปิดใหม่ได้ที่:<br><b style="color:#fff">iPhone:</b> ตั้งค่า › แจ้งเตือน › RealWorld<br><b style="color:#fff">Android/Chrome:</b> แตะรูปกุญแจ/ไอคอนข้างช่องที่อยู่เว็บ › สิทธิ์ › การแจ้งเตือน › อนุญาต</div>'; btn = '';
+          } else if (perm === 'unsupported') { return; }
+          else body = '<div style="font-size:13px;line-height:1.75;color:#cbd5e1">เปิดแล้วจะได้รับ แชท สายเข้า คำขอเป็นเพื่อน ประกาศจากเจ้าของระบบ และเตือนนัดหมาย ทันทีแม้พับจอไปใช้แอปอื่น<br><span style="color:#94a3b8;font-size:12px">หมายเหตุ: ถ้าปิดแอปทิ้งทั้งหมด การแจ้งเตือนอาจช้าหรือไม่มา — กำลังพัฒนาระบบ Push เพิ่มเติม</span></div>';
+          const d = sheet(head + body + btn + '<button id="rwNpNo" style="width:100%;height:42px;margin-top:6px;color:#94a3b8">ไว้ทีหลัง</button>');
+          d.querySelector('#rwNpNo').onclick = () => d.remove();
+          const go = d.querySelector('#rwNpGo'); if (go) go.onclick = async () => { d.remove(); try { await requestBackgroundPermission(); } catch (e) {} };
+        } catch (e) {}
+      };
+      setTimeout(() => window.rwNotifOnboard(false), 12000);
+      const bar = document.getElementById('btnEnableBgNotif'); if (bar) bar.addEventListener('click', (e) => { if (typeof Notification !== 'undefined' && (Notification.permission === 'denied' || (isIOS() && !standalone()))) { e.stopImmediatePropagation(); window.rwNotifOnboard(true); } }, true);
+    })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};
@@ -21079,7 +21133,7 @@ ${viewUrl}`,
         try { if (navigator.vibrate) navigator.vibrate([90, 40, 90]); } catch (e) {}
       }
       if (__forMe && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try { new Notification(item.title, { body: item.body, icon: item.fromAvatar || undefined }); } catch (e) {}
+        try { rwNotifyNew(item.title, { body: item.body, icon: item.fromAvatar || undefined }); } catch (e) {}
       }
       const tab = document.getElementById('tab-notifications');
       if (tab && !tab.classList.contains('hidden')) renderNotificationsTab();
