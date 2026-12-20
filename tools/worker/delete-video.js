@@ -4,6 +4,7 @@
 //   { docId }                      ลบวิดีโอของโพสต์ (เดิม)
 //   { op:'chat', pid, mid }        ลบไฟล์แนบของข้อความแชท (ผู้ส่ง/ทีมงาน)
 //   { op:'purge', uid? }           ลบไฟล์แชททั้งหมดของผู้ใช้ (เจ้าตัว หรือเจ้าของ/แอดมิน)
+//   { op:'market', id }            ลบรูปของประกาศขาย (ผู้ขาย/ทีมงาน)
 //   { op:'usage' }                 ดูโควตา/พื้นที่ Cloudinary (เจ้าของ/แอดมินเท่านั้น)
 const CLOUD = 'v2kacv7m', PROJECT = 'yuko-os-601b1', WEB_API_KEY = 'AIzaSyDL6LPAjryFX-isnLdCXUj3y9wiaKVpMN0'; // คีย์เว็บ Firebase (สาธารณะ อยู่ในแอปอยู่แล้ว)
 const ORIGIN = 'https://bakatoonclub.github.io';
@@ -60,11 +61,23 @@ export default {
       if (!/^[A-Za-z0-9]{10,60}$/.test(target)) return J({ error: 'bad' }, 400);
       if (target !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
       const out = {};
-      for (const rt of ['image', 'video', 'raw']) {
-        const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/resources/${rt}/upload?prefix=${encodeURIComponent('yuko/chat/' + target + '/')}`, { method: 'DELETE', headers: { Authorization: basic(env) } });
-        const j = await r.json().catch(() => ({})); out[rt] = r.ok ? (j.deleted ? Object.keys(j.deleted).length : 0) : ('err:' + r.status);
+      for (const base of ['chat', 'market', 'story']) for (const rt of ['image', 'video', 'raw']) {
+        const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/resources/${rt}/upload?prefix=${encodeURIComponent('yuko/' + base + '/' + target + '/')}`, { method: 'DELETE', headers: { Authorization: basic(env) } });
+        const j = await r.json().catch(() => ({})); out[base + ':' + rt] = r.ok ? (j.deleted ? Object.keys(j.deleted).length : 0) : ('err:' + r.status);
       }
       return J({ ok: true, deleted: out });
+    }
+
+    if (op === 'market') {
+      const id = String(body.id || ''); if (!/^[A-Za-z0-9_]{10,80}$/.test(id)) return J({ error: 'bad' }, 400);
+      const pr = await fsGet('market/' + id, tok);
+      if (pr.status === 404) return J({ ok: true, skipped: 'nodoc' });
+      if (!pr.ok) return J({ error: 'read' }, 403);
+      const f = ((await pr.json()).fields) || {}; const seller = f.sellerUid && f.sellerUid.stringValue;
+      const pids = ((f.pids && f.pids.arrayValue && f.pids.arrayValue.values) || []).map(v => v.stringValue).filter(x => x && /^yuko\/market\/[A-Za-z0-9]+\//.test(x));
+      if (seller !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
+      let n = 0; for (const pid of pids) { const d = await destroy(env, 'image', pid); if (!d.ok) return J({ error: 'cloudinary', detail: d.detail }, 502); n++; }
+      return J({ ok: true, deleted: n });
     }
 
     if (op === 'chat') {
