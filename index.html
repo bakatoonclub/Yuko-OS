@@ -812,6 +812,7 @@
                   <span>🏷️</span><span id="feedTagBtnLabel">แท็กเพื่อน</span>
                 </button>
               </div>
+              <label id="feedOfficialWrap" class="hidden h-9 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer select-none"><input id="feedOfficialChk" type="checkbox" class="w-4 h-4 accent-amber-400"><span>📢 ประกาศ (ขึ้นบนสุด+แจ้งทุกคน)</span></label>
               <button type="button" id="btnPublishFeedPost" class="h-9 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span>โพสต์</span>
@@ -3862,7 +3863,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.213.0';
+    const APP_VERSION = '2.215.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3879,6 +3880,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.215.0', date: '2026-12-20', how: ['ผู้ช่วยยูโกะใช้ AI ฟรีได้โดยไม่ต้องใส่คีย์ (Cloudflare Workers AI): ตอบแบบสตรีมทีละคำ สลับโมเดลอัตโนมัติ 5 ตัว ถ้าโควตาฟรีวันนี้หมดจะไปใช้คีย์ของผู้ใช้เอง (Gemini/Groq/OpenRouter) หรือโหมดออฟไลน์', 'โหมดคุยด้วยเสียง: พูดเป็นประโยคทันทีที่ AI พิมพ์ได้ ไม่รอตอบจบ', 'สั่งงานด้วยภาษาพูด: สร้างนัดหมาย (เตือนก่อน 5 นาที + ปุ่มใส่ปฏิทินมือถือ .ics), เพิ่มงาน, สร้างภาพ AI คร่าวๆ (ไม่สร้างภาพโป๊/รุนแรง)'], pub: ['ยูโกะคุยไวขึ้น สั่งนัดหมายและวาดภาพได้'], items: ['rwAi', 'rwAiActs', 'rwSpeaker', 'worker op ai/img'] },
+      { v: '2.214.0', date: '2026-12-20', how: ['Story ของฉันกดดูซ้ำได้เรื่อยๆ จนหมดเวลาที่ตั้ง (12/24 ชม.) — ถ้ารายการหายไประบบกู้คืนให้เองจากสำเนาในเครื่อง (ถ้ากดลบเองจะไม่กู้)', 'ประกาศทางการเป็นตัวเลือกตอนโพสต์: ติ๊ก 📢 ประกาศ เห็นเฉพาะเจ้าของและสมาชิกที่ได้สิทธิ์ใหม่ "📢 โพสต์ประกาศทางการ" (ติ๊กให้ในแผงจัดการผู้ใช้ ตามยศ)', 'โพสต์ปกติของเจ้าของไม่เป็นประกาศอัตโนมัติอีกต่อไป เลือกเองทีละโพสต์'], pub: ['Story ดูซ้ำได้จนหมดเวลา และเจ้าของเลือกได้ว่าโพสต์ไหนเป็นประกาศ'], items: ['PERMS announce', 'official flag + rules canAnnounce', 'rwStoryBackup/restore'] },
       { v: '2.213.0', date: '2026-12-20', how: ['เมนูซ้าย (เจ้าของ) → 📌 งานค้างของระบบ: รายการสิ่งที่ยังต้องทำ ติ๊กเมื่อเสร็จ มีลิงก์ตรงไปหน้าที่ต้องไป และเตือนวันละครั้งตอนเปิดแอป', 'เตรียมระบบ สมัคร/เข้าสู่ระบบด้วย Facebook: ขอความยินยอมก่อน ดึงเฉพาะชื่อ รูปโปรไฟล์ อีเมล ไม่ทับรูปที่มีอยู่ ไม่ดึงรูปปก/เพื่อน/โพสต์ (ปุ่มยังซ่อนอยู่จนกว่าจะตั้งค่า Meta App)', 'เพิ่มหน้า privacy.html และ data-deletion.html (ฉบับร่าง) สำหรับยื่น Meta'], pub: ['เตรียมล็อกอิน Facebook (ยังไม่เปิดใช้)'], items: ['FB_LOGIN_ENABLED=false', 'rwTodo', 'startFacebookLogin'] },
       { v: '2.212.0', date: '2026-12-20', how: ['วัดความถี่จอจริงของเครื่อง (60/90/120Hz) จากการวาดเฟรมจริง — ไม่ต้องเดาจากรุ่น ไม่ส่งข้อมูลออกนอกเครื่องถ้าไม่ยินยอม', 'iPhone: ใช้ตัวเลข Hz ช่วยแยกรุ่น Pro (120Hz) กับรุ่นธรรมดาที่หน้าจอขนาดเท่ากัน', 'เครื่อง 120Hz ได้อนิเมชันปุ่มที่ตอบไวขึ้น; เครื่องที่เฟรมตก (โหมดประหยัดพลังงาน) ปิดอนิเมชันตกแต่งอัตโนมัติ และมีคำแนะนำในหน้าข้อมูลเครื่องของฉัน'], pub: ['แอปปรับตัวตามความลื่นของจอแต่ละเครื่อง'], items: ['rwHzMeasure / rwModelByHz / html[data-hz]'] },
       { v: '2.211.0', date: '2026-12-20', how: ['โพสต์ของเจ้าของระบบ: การ์ดขอบทองมีริบบิน 👑 ประกาศจากเจ้าของระบบ + บัญชีทางการ เด่นกว่าโพสต์อื่น', 'ขึ้นบนสุดของฟีดทุกคนเป็นเวลา 3 วัน', 'ทุกคนที่เปิดแอปจะมีแถบทองเด้งขึ้นพร้อมปุ่ม ดู และมีแจ้งเตือนในกระดิ่ง (แจ้งตอนเปิดแอปอยู่ — ถ้าปิดแอปต้องใช้ Push ซึ่งยังไม่มี)'], pub: ['โพสต์ทางการของเจ้าของระบบเด่นชัด และแจ้งทุกคน'], items: ['rwOfficial / rwOffCheck / .rw-official'] },
@@ -5410,6 +5413,20 @@ ${memLines}
     }
 
     async function callFreeAiApi(userText, retrieved) {
+      const hasOwn = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
+      if (window.rwAi && window.rwAi.avail()) {
+        try {
+          const msgs = [{ role: 'system', content: buildSystemPrompt(retrieved) + rwAiRules() }, ...state.chat.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.text || '').slice(0, 1500) })), { role: 'user', content: userText }];
+          const tid = window.__rwTypingId; const bub = tid && document.getElementById(tid) && document.getElementById(tid).querySelector('.glass'); let first = true;
+          const r = await window.rwAi.chat(msgs, (d, full) => {
+            try { if (window.__rwSpoke) window.__rwSpoke.push(d); if (bub) { if (first) { first = false; bub.className = 'max-w-[88%] sm:max-w-[76%] rounded-2xl rounded-tl-sm px-4 py-3 glass text-slate-100 text-sm leading-relaxed'; } bub.innerHTML = formatRichText(rwStripTags(full) || '…'); const bx = document.getElementById('chatMessages'); if (bx) bx.scrollTop = bx.scrollHeight; } } catch (e) {}
+          });
+          return r.text;
+        } catch (e) { if (!hasOwn) throw e; /* โควตาฟรีหมด/ใช้ไม่ได้ → ลองคีย์ของตัวเอง */ }
+      }
+      return callFreeAiApiOwn(userText, retrieved);
+    }
+    async function callFreeAiApiOwn(userText, retrieved) {
       const { apiKey, apiModel, apiProvider } = state.settings;
       const provider = apiProvider || 'gemini';
       const sysPrompt = buildSystemPrompt(retrieved);
@@ -5628,6 +5645,8 @@ ${memLines}
             <img src="${getAiAvatar()}" alt="Yuko" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-sky-400/40 mt-0.5" />
             <div class="max-w-[88%] sm:max-w-[76%] rounded-2xl rounded-tl-sm px-4 py-3 glass text-slate-100 text-sm leading-relaxed">
               <div>${formatRichText(m.text)}</div>
+              ${m.img ? `<a href="${m.img}" download="yuko-ai.jpg"><img src="${m.img}" alt="AI" class="mt-2 rounded-xl max-h-72 w-auto"></a><div class="text-[10px] text-slate-400 mt-1">แตะรูปเพื่อบันทึก • ภาพจาก AI</div>` : ''}
+              ${(m.acts || []).filter(a => a.k === 'event').map(a => `<button type="button" data-rw-ics="${escapeHtml(a.title)}" data-start="${escapeHtml(a.start)}" data-min="${a.min || 60}" class="mt-2 mr-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-100 text-xs font-bold">📅 ใส่ปฏิทินมือถือ (.ics)</button>`).join('')}
               ${m.usedMemories && m.usedMemories.length ? `
                 <div class="mt-2 pt-2 border-t border-slate-700/60 flex flex-wrap gap-1">
                   ${m.usedMemories.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">🧠 ${escapeHtml(t)}</span>`).join('')}
@@ -6218,7 +6237,7 @@ ${memLines}
       const quickActionReply = tryVoiceNavOrTaskDone(text);
       let replyText = quickActionReply || '';
       const hasApi = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
-      const useOnline = hasApi && state.settings.engineMode !== 'local';
+      const useOnline = (hasApi || (window.rwAi && window.rwAi.avail())) && state.settings.engineMode !== 'local';
 
       if (quickActionReply) {
         // handled locally
@@ -6236,6 +6255,7 @@ ${memLines}
           </div>
         `);
         box.scrollTop = box.scrollHeight;
+        window.__rwTypingId = typingId; window.__rwSpoke = (liveVoiceActive || fromVoice || state.settings.voiceReplyEnabled) ? rwSpeaker() : null;
         try {
           replyText = await callFreeAiApi(text, selected);
         } catch (err) {
@@ -6243,23 +6263,32 @@ ${memLines}
           replyText = localAns.includes('ยังตอบคำถามนี้แบบออฟไลน์ไม่ได้') ? 'ตอนนี้ Gemini คนใช้เยอะชั่วคราวค่ะ ลองถามใหม่อีกนิดนะคะ' : localAns;
         }
         document.getElementById(typingId)?.remove();
+        window.__rwSpokeUsed = (window.__rwSpoke && window.__rwSpoke.used > 0) ? window.__rwSpoke : null; window.__rwSpoke = null; window.__rwTypingId = null;
       } else {
         replyText = generateLocalReply(text, selected, autoLearned);
       }
 
       sendBtn.disabled = false;
+      let __ax = { text: replyText, acts: [], img: '' };
+      try { __ax = await window.rwAiActs(replyText); } catch (e) {}
+      replyText = __ax.text;
 
       state.chat.push({
         id: 'a_' + Date.now(),
         role: 'assistant',
         text: replyText,
+        img: __ax.img || '', acts: __ax.acts || [],
         ts: Date.now(),
         usedMemories: [...(autoLearned?.item?.title ? ['เรียนรู้เพิ่ม: ' + autoLearned.item.title] : []), ...selected.map(s => s.mem.title)]
       });
       updateContinuity(text, replyText);
       saveState();
       renderChat();
-      if (liveVoiceActive) {
+      if (window.__rwSpokeUsed) {
+        const __sp = window.__rwSpokeUsed; window.__rwSpokeUsed = null;
+        if (liveVoiceActive) setLiveVoiceVisual('speak', 'ยูโกะกำลังพูด...', stripForSpeech(replyText));
+        __sp.finish(() => { if (liveVoiceActive) startLiveListenCycle(); });
+      } else if (liveVoiceActive) {
         setLiveVoiceVisual('speak', 'ยูโกะกำลังพูด...', stripForSpeech(replyText));
         speakReply(replyText, true, () => {
           if (liveVoiceActive) startLiveListenCycle();
@@ -10614,7 +10643,7 @@ ${msg}`;
           : '';
 
         return `
-          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90${window.rwOfficial && window.rwOfficial(p) ? ' rw-official' : ''}">${window.rwOfficial && window.rwOfficial(p) ? '<div class="rw-off-rib"><span>👑 ประกาศจากเจ้าของระบบ</span><span class="rw-off-sub">บัญชีทางการ</span></div>' : ''}
+          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90${window.rwOfficial && window.rwOfficial(p) ? ' rw-official' : ''}">${window.rwOfficial && window.rwOfficial(p) ? '<div class="rw-off-rib"><span>' + window.rwOffLabel(p) + '</span><span class="rw-off-sub">บัญชีทางการ</span></div>' : ''}
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${escapeHtml(getUserAvatarForPost(p))}" ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900 cursor-pointer" />
@@ -11038,6 +11067,7 @@ ${msg}`;
         text: txt,
         sai: (window.__feedSai || []).slice(0, 3),
         adult: Boolean(document.getElementById('feedAdultChk')?.checked && viewerIsAdult()),
+        official: (() => { const c = document.getElementById('feedOfficialChk'); const v = !!(c && c.checked && window.rwCanAnnounce && window.rwCanAnnounce()); if (c) c.checked = false; return v; })(),
         location: (typeof activeFeedCheckin !== 'undefined' && activeFeedCheckin) ? activeFeedCheckin : '',
         taggedUsers: (typeof activeFeedTaggedIds !== 'undefined' && activeFeedTaggedIds.length)
           ? activeFeedTaggedIds.map(tid => {
@@ -15036,6 +15066,7 @@ ${viewUrl}`,
       { const __st = (state.stories || []).find(x => x.id === viewingStoryId); const __c = getCurrentUser();
         if (__st && !(__c && (__st.authorId === __c.id || isCloudStaff()))) { showToast('ลบ Story ของคนอื่นไม่ได้ค่ะ', 'warn'); return; } }
       if (!(await yukoConfirm('ยืนยันลบ Story นี้ใช่ไหมคะ?', 'ลบ Story'))) return;
+      try { window.rwStoryDeleted && window.rwStoryDeleted(viewingStoryId); } catch (e) {}
       state.stories = (state.stories || []).filter(s => s.id !== viewingStoryId);
       viewingStoryId = null;
       document.getElementById('storyViewerModal')?.classList.add('hidden');
@@ -18425,9 +18456,9 @@ ${viewUrl}`,
               if (mitems.length) img = mitems[0];
             }
             const vurl = (p.media && p.media.type === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) ? p.media.vurl : '';
-            const sig = [priv, p.adult ? 1 : 0, (p.sai || []).join(','), p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
+            const sig = [priv, p.adult ? 1 : 0, p.official ? 1 : 0, (p.sai || []).join(','), p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
             if (p._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(p.adult ? { adult: true } : {}), ...((Array.isArray(p.sai) && p.sai.length) ? { sai: p.sai.slice(0, 3) } : {}), ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(p.adult ? { adult: true } : {}), ...(p.official ? { official: true } : {}), ...((Array.isArray(p.sai) && p.sai.length) ? { sai: p.sai.slice(0, 3) } : {}), ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
             try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
@@ -18449,7 +18480,7 @@ ${viewUrl}`,
         const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
         const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (__mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
-          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
+          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, official: m.official === true, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
         }
         const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
@@ -18890,13 +18921,14 @@ ${viewUrl}`,
       const C = window.YukoCloud;
       if (!C) return;
       const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ', banned: '🚫 ถูกแบน' };
-      const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ'], ['viewReports', 'ดูรายงาน']];
+      const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ'], ['viewReports', 'ดูรายงาน'], ['announce', '📢 โพสต์ประกาศทางการ']];
       const BLOCKED_WHEN_SUSPENDED = ['createGroup', 'createPage', 'post', 'comment', 'chat', 'media', 'call', 'live', 'manageUsers', 'deleteOthersPosts', 'viewReports'];
       C.ROLE_LABELS = ROLES;
       C.PERM_LIST = PERMS;
       function defaultCloudPerms(role) {
         const all = {};
         PERMS.forEach(([k]) => { all[k] = true; });
+        all.announce = (role === 'owner'); // สิทธิ์ประกาศ: เจ้าของเท่านั้นเป็นค่าเริ่มต้น ที่เหลือต้องติ๊กให้ (ตามยศ/สิทธิ์)
         if (role === 'owner' || role === 'admin') return all;
         const base = { ...all, manageUsers: false, deleteOthersPosts: false, viewReports: false };
         if (role === 'moderator') return { ...base, manageUsers: true, deleteOthersPosts: true, viewReports: true };
@@ -20076,15 +20108,12 @@ ${viewUrl}`,
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.classList.contains('hidden')) closeIt(); });
     })();
     // ===== v2.211 โพสต์ทางการของเจ้าของระบบ: ป้ายเด่น + ขึ้นบนสุด + แจ้งเตือนทุกคน =====
-    window.rwOfficial = function (p) {
-      try {
-        const u = (state.users || []).find(x => x.id === p.authorId); if (!u) return false;
-        const C = window.YukoCloud; const uid = u.cloudUid || (u.id === state.currentUserId && C && C.user ? C.user.uid : '');
-        if (!uid) return false;
-        const V = (window.YUKO_VERIFIED || {})[uid];
-        return (window.YUKO_RANKS || {})[uid] === 'owner' || !!(V && V.label === 'เจ้าของระบบ');
-      } catch (e) { return false; }
+    window.rwOfficial = function (p) { return !!(p && p.official === true); };
+    window.rwCanAnnounce = function () { const C = window.YukoCloud; return !!(C && C.ready && C.user && (C.myRole === 'owner' || (C.myPerms && C.myPerms.announce === true))); };
+    window.rwOffLabel = function (p) {
+      try { const u = (state.users || []).find(x => x.id === p.authorId); const uid = u && u.cloudUid; const r = (window.YUKO_RANKS || {})[uid]; if (r === 'owner') return '👑 ประกาศจากเจ้าของระบบ'; const nm = u ? (u.displayName || u.username) : ''; return '📢 ประกาศทางการ' + (nm ? ' • ' + nm : ''); } catch (e) { return '📢 ประกาศทางการ'; }
     };
+    setInterval(() => { try { const w = document.getElementById('feedOfficialWrap'); if (w) w.classList.toggle('hidden', !window.rwCanAnnounce()); } catch (e) {} }, 2500);
     (function () {
       const st = document.createElement('style');
       st.textContent = '.rw-official{border:1px solid rgba(251,191,36,.75)!important;box-shadow:0 0 0 1px rgba(251,191,36,.25),0 12px 40px rgba(245,158,11,.20);background-image:linear-gradient(135deg,rgba(251,191,36,.12),rgba(236,72,153,.07) 55%,transparent);position:relative;overflow:hidden}.rw-official::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);transform:translateX(-120%);animation:rwOffShine 5s ease-in-out infinite}@keyframes rwOffShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}.rw-off-rib{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px -4px 6px;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#f472b6);color:#1c1203;font-weight:800;font-size:12px}.rw-off-sub{font-size:10px;font-weight:700;background:rgba(0,0,0,.18);padding:2px 8px;border-radius:999px;color:#fff}';
@@ -20099,12 +20128,12 @@ ${viewUrl}`,
         if (!fresh.length) return;
         if (!seen.length && !localStorage.getItem('rw_off_init')) { localStorage.setItem('rw_off_init', '1'); }
         const top = fresh[0];
-        fresh.slice(0, 3).forEach(p => { try { pushSystemNotification({ type: 'system', toUserId: cu.id, fromId: p.authorId, fromName: '👑 เจ้าของระบบ', fromAvatar: '', title: '👑 ประกาศจากเจ้าของระบบ', body: String(p.text || 'มีโพสต์ใหม่').slice(0, 90), targetPostId: p.id, playSound: false }); } catch (e) {} });
+        fresh.slice(0, 3).forEach(p => { try { pushSystemNotification({ type: 'system', toUserId: cu.id, fromId: p.authorId, fromName: '📢 ประกาศทางการ', fromAvatar: '', title: '📢 ' + window.rwOffLabel(p).replace(/^\S+\s/, ''), body: String(p.text || 'มีโพสต์ใหม่').slice(0, 90), targetPostId: p.id, playSound: false }); } catch (e) {} });
         fresh.forEach(p => seen.push(p.id)); try { localStorage.setItem('rw_off_seen', JSON.stringify(seen.slice(-60))); } catch (e) {}
         document.getElementById('rwOffBanner')?.remove();
         const d = document.createElement('div'); d.id = 'rwOffBanner';
         d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9460;width:min(94vw,420px);border-radius:18px;padding:12px 14px;color:#1c1203;background:linear-gradient(90deg,#fbbf24,#f472b6);box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
-        d.innerHTML = '<div style="font-size:26px">👑</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">ประกาศจากเจ้าของระบบ' + (fresh.length > 1 ? ' (' + fresh.length + ' โพสต์ใหม่)' : '') + '</div><div style="font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(String(top.text || 'มีโพสต์ใหม่').slice(0, 70)) + '</div></div><button type="button" data-offgo="' + escapeHtml(top.id) + '" style="background:#1c1203;color:#fff;font-weight:800;font-size:12px;border-radius:12px;padding:8px 12px">ดู</button><button type="button" data-offx="1" style="font-size:16px;padding:4px 6px">✕</button>';
+        d.innerHTML = '<div style="font-size:26px">👑</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">' + window.rwOffLabel(top).replace(/^\S+\s/, '') + (fresh.length > 1 ? ' (' + fresh.length + ' โพสต์ใหม่)' : '') + '</div><div style="font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(String(top.text || 'มีโพสต์ใหม่').slice(0, 70)) + '</div></div><button type="button" data-offgo="' + escapeHtml(top.id) + '" style="background:#1c1203;color:#fff;font-weight:800;font-size:12px;border-radius:12px;padding:8px 12px">ดู</button><button type="button" data-offx="1" style="font-size:16px;padding:4px 6px">✕</button>';
         document.body.appendChild(d); try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {}
         setTimeout(() => d.remove(), 15000);
       } catch (e) {}
@@ -20215,6 +20244,7 @@ ${viewUrl}`,
         { id: 'pp', t: '💎 ตั้งค่าพร้อมเพย์ในแอป', d: 'ใส่เลขพร้อมเพย์/ชื่อ/ยอด แล้วเปิดสวิตช์', act: 'doncfg' },
         { id: 'cld', t: '☁️ ตั้ง Cloudinary ให้บีบคลิปอัตโนมัติ', d: 'Settings › Upload › preset yuko_unsigned › Incoming transformation ใส่ w_1280,c_limit,vc_h264,q_auto:good', links: [['เปิด Cloudinary', 'https://console.cloudinary.com/settings/upload/presets']] },
         { id: 'fb', t: '📘 ล็อกอินด้วย Facebook', d: 'โค้ดพร้อมแล้ว แต่ปิดอยู่ ต้องสร้าง Meta App + เปิด Facebook ใน Firebase แล้วบอกให้เปิดปุ่ม (หน้า privacy.html / data-deletion.html เตรียมไว้ให้แล้ว ควรให้ผู้เชี่ยวชาญตรวจเนื้อหา)', links: [['Meta for Developers', 'https://developers.facebook.com/apps/']] },
+        { id: 'ai', t: '🤖 ผู้ช่วย AI ฟรี (Workers AI)', d: 'โค้ดฝั่ง Worker อยู่ใน tools/worker (op ai/img + binding AI) ต้องให้ Cloudflare deploy จาก main แล้วตรวจที่ Workers › yuko-media-app › Settings › Bindings ว่ามี AI ถ้าไม่มี แจ้งผมให้ช่วยดู', links: [['Cloudflare Workers', 'https://dash.cloudflare.com/?to=/:account/workers/services/view/yuko-media-app/production/settings']] },
         { id: 'push', t: '🔔 แจ้งเตือนตอนปิดแอป (Push)', d: 'ตอนนี้แจ้งได้เฉพาะตอนเปิดแอปอยู่ ต้องเพิ่มระบบ Cloud Functions/FCM (ยังไม่ได้ทำ)' },
         { id: 'slip', t: '🧾 ตรวจสลิปอัตโนมัติ', d: 'ตอนนี้ตรวจมือในคิว ถ้าจะออโต้ต้องมี API ตรวจสลิป + Worker' },
         { id: 'terms', t: '📜 ข้อกำหนดเรื่องการสนับสนุน/สิทธิ์ Supporter', d: 'ควรเพิ่มในข้อกำหนด (จะให้ผู้ใช้ยอมรับใหม่) — รอตัดสินใจ' },
@@ -20239,6 +20269,116 @@ ${viewUrl}`,
       window.rwTodoRows = function () { try { const b = document.getElementById('ldTodo'); if (!b) return; const n = pend().length; b.classList.toggle('hidden', !isOwner()); b.textContent = '📌 งานค้างของระบบ' + (n ? ' (' + n + ')' : ' — เสร็จหมดแล้ว 🎉'); } catch (e) {} };
       setTimeout(() => { try { if (!isOwner()) return; const n = pend().length; const k = new Date().toISOString().slice(0, 10); if (!n || localStorage.getItem('rw_todo_day') === k) return; localStorage.setItem('rw_todo_day', k); showToast('📌 ยังค้างอยู่ ' + n + ' เรื่อง — เมนูซ้ายมี "งานค้างของระบบ" ค่ะ', 'info'); } catch (e) {} }, 9000);
     })();
+    // ===== v2.214 Story ของฉันกลับมาดูซ้ำได้จนหมดเวลา (สำรอง+กู้อัตโนมัติ ถ้าหายจากรายการ) =====
+    (function () {
+      const K = 'rw_my_stories_v1', D = 'rw_story_del_v1';
+      const me = () => (state.users || []).find(x => x.id === state.currentUserId);
+      const rd = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || f); } catch (e) { return JSON.parse(f); } };
+      function backup() { try { const cu = me(); if (!cu) return; const now = Date.now(); const keep = (state.stories || []).filter(s => s && s.authorId === cu.id && !s.cloud && (s.expiresAt || 0) > now && !(s.media && s.media.src && String(s.media.src).length > 350000)).slice(0, 12); if (keep.length || rd(K, '{}').u === cu.id) localStorage.setItem(K, JSON.stringify({ u: cu.id, l: keep })); } catch (e) {} }
+      function restore() {
+        try {
+          const cu = me(); if (!cu) return false; const b = rd(K, '{}'); if (b.u !== cu.id || !Array.isArray(b.l)) return false;
+          const del = rd(D, '[]'); const now = Date.now(); if (!Array.isArray(state.stories)) state.stories = []; let n = 0;
+          b.l.forEach(s => { if (s && s.id && (s.expiresAt || 0) > now && !del.includes(s.id) && !state.stories.some(x => x.id === s.id)) { state.stories.push(s); n++; } });
+          if (n) { try { saveState(); } catch (e) {} try { const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]'); L.push({ m: 'story-restored x' + n, t: now }); localStorage.setItem('rw_err_log', JSON.stringify(L.slice(-30))); } catch (e) {} }
+          return n > 0;
+        } catch (e) { return false; }
+      }
+      window.rwStoryDeleted = (id) => { try { const d = rd(D, '[]'); d.push(id); localStorage.setItem(D, JSON.stringify(d.slice(-100))); } catch (e) {} };
+      const w0 = window.renderStoriesAndNotes;
+      if (typeof w0 === 'function' && !w0.__rw214) { const w = function () { restore(); const r = w0.apply(this, arguments); backup(); return r; }; w.__rw214 = 1; window.renderStoriesAndNotes = w; }
+      setTimeout(() => { if (restore()) { try { renderStoriesAndNotes(); window.rwMyStories && window.rwMyStories(); } catch (e) {} } }, 1800);
+      setInterval(backup, 30000);
+    })();
+    // ===== v2.215 ผู้ช่วย AI ฟรีไม่ต้องใส่คีย์ (Cloudflare Workers AI ผ่าน Worker เดิม) + สตรีมตอบทันที + พูดเป็นประโยค + ปฏิทิน/งาน/สร้างภาพ =====
+    window.rwAi = {
+      URL: 'https://yuko-media-app.tetsuyatabasa.workers.dev',
+      avail: function () { const C = window.YukoCloud; return !!(C && C.ready && C.user && !window.__rwAiOff); },
+      post: async function (body) {
+        const t = await window.YukoCloud.user.getIdToken();
+        const res = await fetch(this.URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body) });
+        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const er = new Error(j.error || ('HTTP ' + res.status)); er.code = j.error || res.status; if (er.code === 'noai' || res.status === 501) window.__rwAiOff = 1; er.detail = j.detail || ''; throw er; }
+        return res;
+      },
+      chat: async function (messages, onDelta, max) {
+        const res = await this.post({ op: 'ai', messages, max: max || 700 });
+        const model = res.headers.get('X-Model') || ''; const rd = res.body.getReader(); const dec = new TextDecoder(); let buf = '', full = '';
+        for (;;) {
+          const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
+          let i; while ((i = buf.indexOf('\n')) >= 0) {
+            const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!ln.startsWith('data:')) continue; const d = ln.slice(5).trim(); if (!d || d === '[DONE]') continue;
+            try { const j = JSON.parse(d); const dl = (typeof j.response === 'string' ? j.response : (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content)) || ''; if (dl) { full += dl; onDelta && onDelta(dl, full); } } catch (e) {}
+          }
+        }
+        if (!full.trim()) throw new Error('empty');
+        return { text: full, model };
+      },
+      image: async function (prompt) { const res = await this.post({ op: 'img', prompt }); return await res.json(); }
+    };
+    function rwAiRules() {
+      const now = new Date().toLocaleString('th-TH', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
+      return '\n\nตอนนี้คือ ' + now + ' (เขตเวลาไทย)\nความสามารถพิเศษ — ใส่แท็กไว้ท้ายคำตอบเท่านั้น ห้ามอธิบายแท็ก:\n- ผู้ใช้ขอนัดหมาย/เตือน/ตั้งปฏิทิน: ตอบยืนยันสั้นๆ แล้วต่อท้าย [[EVENT:{"title":"ชื่อนัด","start":"YYYY-MM-DDTHH:mm","min":60}]] (เวลาไทย คำนวณวันที่จากวันนี้ให้ถูก)\n- ผู้ใช้ขอเพิ่มงานที่ต้องทำ: [[TASK:{"title":"งาน","priority":"high|medium|low"}]]\n- ผู้ใช้ขอให้วาด/สร้างภาพ: ตอบสั้นๆ ว่ากำลังวาด แล้วต่อท้าย [[IMAGE:คำอธิบายภาพ]]\n- ตอบเหมือนคุยออกเสียง สั้น กระชับ เป็นธรรมชาติ ไม่ใช้ตาราง/โค้ด/หัวข้อ markdown';
+    }
+    function rwStripTags(t) { return String(t || '').replace(/\[\[(?:EVENT|TASK|IMAGE):[\s\S]*?\]\]/g, '').replace(/\[\[[^\]]*$/, '').trim(); }
+    function rwSpeaker() {
+      let buf = '', used = 0, q = [], busy = false, fin = false, endCb = null;
+      const pump = () => {
+        if (busy) return; const c = q.shift();
+        if (!c) { if (fin && endCb) { const f = endCb; endCb = null; f(); } return; }
+        busy = true; try { speakReply(c, true, () => { busy = false; pump(); }); } catch (e) { busy = false; pump(); }
+      };
+      const enq = (t) => { const c = stripForSpeech(t); if (c && c.trim().length > 1) { q.push(c); used++; pump(); } };
+      return {
+        get used() { return used; },
+        push: function (d) {
+          buf += d; const t = rwStripTags(buf.replace(/\[\[[^\]]*$/, '')); if (buf.indexOf('[[') >= 0) { buf = buf; }
+          const re = /[\s\S]*?(?:[\n!?。]|(?:ค่ะ|คะ|ครับ|นะ|จ้า|เลย)\s)/; let m; let src = rwStripTags(buf.replace(/\[\[[^\]]*$/, ''));
+          while ((m = re.exec(src)) && m[0].length >= 14) { enq(m[0]); src = src.slice(m[0].length); buf = src; }
+          if (src.length > 80) { const k = src.lastIndexOf(' ', 80); if (k > 20) { enq(src.slice(0, k)); src = src.slice(k + 1); buf = src; } }
+        },
+        finish: function (cb) { const rest = rwStripTags(buf); if (rest) enq(rest); buf = ''; fin = true; endCb = cb || null; pump(); }
+      };
+    }
+    window.rwAiActs = async function (text) {
+      const out = { text: String(text || ''), acts: [], img: '' };
+      const re = /\[\[(EVENT|TASK|IMAGE):([\s\S]*?)\]\]/g; let m; const found = [];
+      while ((m = re.exec(out.text))) found.push([m[1], m[2]]);
+      out.text = rwStripTags(out.text) || (found.length ? 'จัดการให้แล้วค่ะ' : out.text);
+      for (const [k, v] of found) {
+        try {
+          if (k === 'EVENT') {
+            const j = JSON.parse(v); const t0 = new Date(String(j.start) + '+07:00'); if (isNaN(t0)) continue;
+            const ttl = String(j.title || 'นัดหมาย').slice(0, 80); const when = t0.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
+            state.tasks.unshift({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), title: '📅 ' + ttl + ' • ' + when, category: 'ทั่วไป', priority: 'high', done: false, createdAt: Date.now(), due: t0.getTime() });
+            out.acts.push({ k: 'event', title: ttl, start: String(j.start), min: Math.max(5, Math.min(1440, +j.min || 60)) }); saveState(); try { renderTasks(); } catch (e) {}
+          } else if (k === 'TASK') {
+            const j = JSON.parse(v); state.tasks.unshift({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), title: String(j.title || 'งานใหม่').slice(0, 120), category: 'ทั่วไป', priority: ['high', 'medium', 'low'].includes(j.priority) ? j.priority : 'medium', done: false, createdAt: Date.now() }); saveState(); try { renderTasks(); } catch (e) {}
+            out.acts.push({ k: 'task', title: String(j.title || '') });
+          } else if (k === 'IMAGE') {
+            showToast('🎨 กำลังวาดภาพ รอสักครู่นะคะ', 'info');
+            const r = await window.rwAi.image(String(v).slice(0, 400));
+            if (r && r.image) { const bl = await (await fetch('data:' + (r.mime || 'image/jpeg') + ';base64,' + r.image)).blob(); const c = await compressImageToMedia(new File([bl], 'ai.jpg', { type: bl.type }), 768, 0.75, 120000); out.img = c.dataUrl; }
+          }
+        } catch (e) { if (k === 'IMAGE') { out.text += '\n(วาดภาพไม่สำเร็จ' + (e && e.code === 'quota' ? ' — โควตาฟรีวันนี้หมดแล้ว ลองพรุ่งนี้นะคะ' : e && e.code === 'refused' ? ' — ไม่สร้างภาพประเภทนี้ค่ะ' : '') + ')'; } }
+      }
+      return out;
+    };
+    // ปุ่ม .ics (เพิ่มเข้าปฏิทินมือถือ iOS/Android) + ตัวเตือนนัด
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-rw-ics]'); if (!b) return;
+      const st = b.dataset.start, mn = +b.dataset.min || 60, ttl = b.dataset.rwIcs;
+      const f = (d) => d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0') + 'T' + String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + '00Z';
+      const t0 = new Date(st + '+07:00'); const t1 = new Date(t0.getTime() + mn * 60000);
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RealWorld//TH', 'BEGIN:VEVENT', 'UID:rw' + t0.getTime() + '@realworld', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(t0), 'DTEND:' + f(t1), 'SUMMARY:' + String(ttl).replace(/[\r\n,;]/g, ' '), 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:' + String(ttl).replace(/[\r\n,;]/g, ' '), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'nattai.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    });
+    setInterval(() => {
+      try {
+        const now = Date.now(); let ch = false;
+        (state.tasks || []).forEach(t => { if (t && t.due && !t.done && !t.reminded && now >= t.due - 5 * 60000 && now < t.due + 6 * 3600000) { t.reminded = true; ch = true; showToast('⏰ ใกล้ถึงนัด: ' + String(t.title).replace(/^📅\s*/, ''), 'info'); try { const cu = (state.users || []).find(x => x.id === state.currentUserId); if (cu) pushSystemNotification({ type: 'system', toUserId: cu.id, fromName: 'ยูโกะ', title: '⏰ ถึงเวลานัดแล้ว', body: String(t.title).slice(0, 90), playSound: true }); } catch (e) {} } });
+        if (ch) saveState();
+      } catch (e) {}
+    }, 30000);
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};
