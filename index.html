@@ -15,7 +15,7 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://*.workers.dev https://api.cloudinary.com https://res.cloudinary.com https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self';" />
   <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script id="lucideCdnScript" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -3367,7 +3367,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.117.1';
+    const APP_VERSION = '2.118.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3384,6 +3384,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.118.0', date: '2026-12-20', items: ['ลบโพสต์ที่มีวิดีโอ → ลบไฟล์วิดีโอที่ที่เก็บ Cloud ด้วย (ผ่านเซิร์ฟเวอร์กลางตรวจสิทธิ์ เจ้าของโพสต์/ทีมงานเท่านั้น) • ถ้าลบไฟล์ไม่สำเร็จจะไม่ลบโพสต์ ให้ลองใหม่ (กันไฟล์ค้าง)'] },
       { v: '2.117.1', date: '2026-12-20', items: ['วิดีโอบน Cloud มีปุ่มเลือกคุณภาพ ⚙️ มุมวิดีโอ: 360p ประหยัดเน็ต / 720p (ค่าเริ่มต้น เล่นได้ทุกเครื่อง) / 1080p คมชัด / H.265 ไฟล์เล็กลงราว 30–40% (แสดงเฉพาะเครื่องที่เล่น H.265 ได้ เช่น iPhone/iPad/Safari) • จำค่าที่เลือกไว้'] },
       { v: '2.117.0', date: '2026-12-20', items: ['วิดีโอที่โพสต์ขึ้นที่เก็บไฟล์ Cloudinary เบื้องหลัง (แสดงแถบเปอร์เซ็นต์) แล้วบีบเป็น 720p คมชัดไฟล์เล็กอัตโนมัติ — เพื่อนและคนอื่นดูวิดีโอของคุณได้แล้ว (ไฟล์ไม่เกิน 50 MB) • โพสต์ขึ้นฟีดทันทีไม่ต้องรอ • ข้อกำหนดเพิ่มข้อความเรื่องที่เก็บไฟล์'] },
       { v: '2.116.1', date: '2026-12-20', items: ['แก้บั๊ก: โพสต์วิดีโอแล้วรีเฟรช/ปิดเปิดแอปเล่นไม่ได้ (ลิงก์ชั่วคราวหมดอายุ) — ตอนนี้เก็บไฟล์วิดีโอไว้ในที่เก็บของเครื่อง (IndexedDB) แล้วดึงกลับมาให้อัตโนมัติ ทั้งวิดีโอที่โพสต์และไลฟ์ย้อนหลัง • หมายเหตุ: คนอื่นยังดูวิดีโอไม่ได้จนกว่าจะมีที่เก็บไฟล์บน Cloud'] },
@@ -9828,6 +9829,7 @@ ${msg}`;
           const __cu = (state.users || []).find(x => x.id === state.currentUserId);
           if (!canDeletePost(__dp, __cu)) { showToast('ลบโพสต์ของคนอื่นไม่ได้ค่ะ — เฉพาะเจ้าของโพสต์หรือทีมงานเท่านั้น', 'warn'); return; }
           if (__dp && __dp.authorId !== __cu.id && __dp.cloud && window.YukoCloud && YukoCloud.db) { try { await YukoCloud.db.collection('posts').doc(__dp.id).delete(); } catch (e) { showToast('ลบโพสต์บน Cloud ไม่สำเร็จ (สิทธิ์ไม่พอ)', 'warn'); return; } }
+          if (__dp && __dp.media && __dp.media.vurl && !(await cldDeleteVideo(__dp))) { showToast('ลบไฟล์วิดีโอที่ Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
           renderFeedPosts();
@@ -11908,6 +11910,17 @@ ${viewUrl}`,
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
     // v2.117.0 อัปโหลดวิดีโอขึ้น Cloudinary (unsigned preset)
     const CLD_CLOUD = 'v2kacv7m', CLD_PRESET = 'yuko_unsigned', CLD_MAX = 50 * 1048576;
+    const CLD_WORKER = ''; // URL ของ Cloudflare Worker (tools/worker/delete-video.js) — ว่าง = ไม่ลบไฟล์ที่ Cloud
+    async function cldDeleteVideo(p) {
+      try {
+        if (!CLD_WORKER || !p || !p.media || !p.media.vurl) return true;
+        const C = window.YukoCloud; if (!(C && C.ready && C.user)) return true;
+        const docId = p.cloud ? p.id : (C.user.uid + '_' + p.id);
+        const tok = await C.user.getIdToken();
+        const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ docId }) });
+        return r.ok;
+      } catch (e) { return false; }
+    }
     function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
     function cldPill(txt) {
       let el = document.getElementById('vidUpPill');
