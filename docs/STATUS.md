@@ -275,3 +275,6 @@
 - v2.249.1: หัวแอปมือถือปรับตามความกว้างจริง (rw-hdrc/rw-hdrc2) ให้ชื่อ RealWorld แสดงครบ ไม่พึ่งฐานข้อมูลเครื่อง
 - v2.249.2: โน้ต: กดรูปโปรไฟล์ → openMemberProfile (แถบโน้ต + หน้าตอบโน้ต)
 - v2.249.3: ปุ่มจัดการผู้ใช้นี้ focus ตาม uid + fallback; ปุ่มติ๊กถูกซิงก์ YUKO_VERIFIED
+- v2.250.0: smooth scroll (CSS scroll-behavior + focus ease ด้วย visualViewport)
+- v2.250.1: คู่มือน้อง (rwPetGuideAdd ขยายได้), โหมด logo มือถือ+พูดเพ้อ, ลบบล็อกซ้ำที่ v2.249 ทำพลาด (Discord/pet head)
+- v2.250.2: ปุ่มชวนเพื่อน (#rwShFab มือถือ, #rwShCard คอม) + เอฟเฟกต์/เสียง

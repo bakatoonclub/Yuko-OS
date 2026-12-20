@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.249.3';
+    const APP_VERSION = '2.250.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.250.2', date: '2026-12-20', how: ['ปุ่ม ชวนเพื่อน: คอมอยู่การ์ดบนสุดของแผงขวา มือถือเป็นปุ่มลอยสีชมพูที่หน้าแรก กดแล้วมีเอฟเฟกต์ประกายและเสียง แล้วเปิดแชร์ลิงก์'], pub: ['เพิ่มปุ่มชวนเพื่อนที่เห็นง่ายทั้งคอมและมือถือ'], items: ['เพิ่มปุ่มชวนเพื่อนที่เห็นง่ายทั้งบนคอมและมือถือ กดแล้วมีเอฟเฟกต์'] },
+      { v: '2.250.1', date: '2026-12-20', how: ['น้อง: เพิ่มแท็บ 📖 คู่มือ (วิธีดูแล ให้อาหาร เล่น ยา ความสนิท) เพิ่มหัวข้อใหม่ได้ภายหลัง', 'มือถือ: ถ้าไม่เล่นด้วยสักพัก น้องแอบอยู่หลังโลโก้ RealWorld และพูดเพ้อคนเดียว', 'ลบโค้ดซ้ำที่เผลอเกิดขึ้นในรอบก่อน (ปุ่ม Discord/น้องซ้ำ)'], pub: ['มีคู่มือสัตว์เลี้ยงในแอป และน้องเหงาเมื่อไม่มีใครเล่นด้วย'], items: ['เพิ่มคู่มือดูแลน้องในแผงสัตว์เลี้ยง และน้องจะแอบอยู่หลังโลโก้แล้วพูดเพ้อเมื่อไม่มีใครเล่นด้วย'] },
+      { v: '2.250.0', date: '2026-12-20', how: ['แชตและช่องพิมพ์เลื่อนนุ่มนวลขึ้น เวลาแป้นพิมพ์ขึ้นช่องพิมพ์จะค่อยๆ เลื่อนมาอยู่กลางจอ'], pub: ['เลื่อนแชตและตอนพิมพ์สมูทขึ้น'], items: ['ปรับการเลื่อนตอนพิมพ์และในแชตให้นุ่มนวลสมูทขึ้น'] },
       { v: '2.249.3', date: '2026-12-20', how: ['โปรไฟล์สมาชิก: ปุ่ม จัดการผู้ใช้นี้ เปิดแผงแอดมินและโฟกัสคนนั้นตรงตัว (ตาม uid) ถ้าเปิดไม่ได้จะกลับมาหน้าโปรไฟล์', 'ปุ่ม ให้ติ๊กถูก/ถอนติ๊กถูก อัปเดตสถานะทันที'], pub: ['ปุ่มจัดการผู้ใช้และปุ่มติ๊กถูกในโปรไฟล์ทำงานแม่นยำขึ้น'], items: ['แก้ปุ่มจัดการผู้ใช้และปุ่มให้ติ๊กถูกในหน้าโปรไฟล์ให้ทำงานได้ถูกต้อง'] },
       { v: '2.249.2', date: '2026-12-20', how: ['โน้ต: กดรูปโปรไฟล์ (ทั้งในแถบโน้ตและหน้าตอบโน้ต) เพื่อเข้าไปดูไทม์ไลน์ของคนนั้นทันที'], pub: ['กดรูปโปรไฟล์ในโน้ตเข้าไทม์ไลน์คนนั้นได้'], items: ['กดรูปโปรไฟล์ในโน้ตเพื่อเข้าไปดูไทม์ไลน์ของคนนั้นได้แล้ว'] },
       { v: '2.249.1', date: '2026-12-20', how: ['แก้ชื่อแอป RealWorld ที่หัวมือถือแสดงไม่ครบ (ขึ้นแค่ Real...) บนเครื่องจอแคบ/ตัวอักษรใหญ่', 'ระบบวัดความกว้างหัวแอปอัตโนมัติ ย่อปุ่มเสนอฟีเจอร์เป็นไอคอนและตัดชื่อผู้ใช้ให้พอดี'], pub: ['แก้ชื่อแอปแสดงไม่ครบบนมือถือบางรุ่น'], items: ['แก้ชื่อแอป RealWorld แสดงไม่ครบบนมือถือบางรุ่น'] },
@@ -21882,94 +21885,6 @@ ${viewUrl}`,
         document.body.appendChild(w);
       };
     })();
-    // ===== v2.242 สัตว์เลี้ยงมาสคอต เฟส 1 (วิญญาณเรืองแสง) — ดู docs/PET.md =====
-    (function () {
-      const KEY0 = 'rw_pet_v1_';
-      const PET_CFG = { foodPerHour: 4, moodDecay: 1.5, hungryExtra: 4, lonelyH: 4, sickBelow: 30, sleepFrom: 0, sleepTo: 6, speakGapMs: 600000, dailyRation: 3, rationMax: 12, feedGain: 30, playGain: 12, medGain: 45, pokeAnnoy: 7 };
-      const PET_ITEMS = { food_basic: { n: 'อาหารธรรมดา', slot: 'food', price: 0 }, bed_basic: { n: 'เบาะนอนนุ่ม', slot: 'bed', price: 0 }, home_small: { n: 'บ้านหลังเล็ก', slot: 'home', price: 0 } };
-      let S = null, built = false, timer = 0, el = null, curMood = '', lastSay = 0, transient = '', transientT = 0, pokes = [], annoyedUntil = 0, tab = 'chat', chatLog = [], bubbleT = 0, audio = null;
-      function uid() { try { const u = getCurrentUser(); return u && u.id ? u.id : ''; } catch (e) { return ''; } }
-      function uname() { try { const u = getCurrentUser(); return String((u && (u.displayName || u.username)) || '').split(' ')[0]; } catch (e) { return ''; } }
-      function load() {
-        const id = uid(); if (!id) return null;
-        let o = null; try { o = JSON.parse(localStorage.getItem(KEY0 + id) || 'null'); } catch (e) { o = null; }
-        const now = Date.now();
-        if (!o || typeof o !== 'object') o = { v: 1, name: 'น้องแสง', born: now, food: 80, mood: 70, health: 100, bond: 0, sick: false, ts: now, lastAct: now, lastRation: '', ration: 8, coins: 0, inv: { food_basic: 8 }, owned: ['bed_basic', 'home_small'], wear: {}, deco: [], inbox: [], hungryAt: 0, sickAt: 0, missAt: 0, x: null, y: null, hello: '' };
-        if (!o.v) o.v = 1;
-        o.inbox = Array.isArray(o.inbox) ? o.inbox : []; o.inv = o.inv || { food_basic: 0 }; o.owned = o.owned || [];
-        return o;
-      }
-      function save() { try { if (S) localStorage.setItem(KEY0 + uid(), JSON.stringify(S)); } catch (e) {} }
-      function clamp(v) { return Math.max(0, Math.min(100, v)); }
-      function sleeping(d) { const h = (d || new Date()).getHours(); return h >= PET_CFG.sleepFrom && h < PET_CFG.sleepTo; }
-      function decay() {
-        const now = Date.now(); let dt = Math.min(now - S.ts, 72 * 3600000); if (dt < 20000) return; S.ts = now;
-        const step = 900000; let t0 = now - dt; const lonely = (now - S.lastAct) / 3600000;
-        while (t0 < now) {
-          const sl = Math.min(step, now - t0); const hrs = sl / 3600000; const mid = new Date(t0 + sl / 2);
-          if (!sleeping(mid)) {
-            S.food = clamp(S.food - PET_CFG.foodPerHour * hrs);
-            let md = PET_CFG.moodDecay + (S.food < 30 ? PET_CFG.hungryExtra : 0) + (lonely > PET_CFG.lonelyH ? 2 : 0);
-            S.mood = clamp(S.mood - md * hrs);
-            if (S.food < 10) S.health = clamp(S.health - 6 * hrs); else if (!S.sick && S.food > 40) S.health = clamp(S.health + 3 * hrs);
-          }
-          t0 += sl;
-        }
-        if (!S.sick && S.health <= PET_CFG.sickBelow) { S.sick = true; note('sick', 'น้องไม่สบายแล้ว 🤒 ต้องให้ยานะ'); }
-        const ds = new Date().toDateString(); if (S.lastRation !== ds) { S.lastRation = ds; S.ration = Math.min(PET_CFG.rationMax, (S.ration || 0) + PET_CFG.dailyRation); S.coins = (S.coins || 0) + 5; S.hello = ''; note('info', 'ปันส่วนอาหารวันนี้มาแล้ว 🍙 +' + PET_CFG.dailyRation + ' และเหรียญ +5'); }
-        save();
-      }
-      function note(k, t) {
-        const now = Date.now();
-        if (k === 'hungry') { if (now - (S.hungryAt || 0) < 7200000) return; S.hungryAt = now; }
-        if (k === 'sick') { if (now - (S.sickAt || 0) < 3600000) return; S.sickAt = now; }
-        if (k === 'miss') { if (now - (S.missAt || 0) < 21600000) return; S.missAt = now; }
-        S.inbox.unshift({ id: now + '' + Math.floor(Math.random() * 99), ts: now, k: k, t: t, r: 0 }); if (S.inbox.length > 40) S.inbox.length = 40; save();
-      }
-      function unread() { return S ? S.inbox.filter(function (x) { return !x.r; }).length : 0; }
-      function mood() {
-        const now = Date.now();
-        if (transient && now < transientT) return transient;
-        if (now < annoyedUntil) return 'angry';
-        if (S.sick) return 'sick';
-        if (sleeping() && now - S.lastAct > 120000) return 'sleep';
-        if (S.food < 20) return 'sad';
-        if (S.mood < 30) return 'sulk';
-        if (S.mood >= 85) return 'joy';
-        if (S.mood >= 60) return 'happy';
-        return 'ok';
-      }
-      const LABEL = { joy: 'ร่าเริงสุดๆ 😆', happy: 'อารมณ์ดี 😊', ok: 'สบายๆ 🙂', sad: 'หิวแล้ว 🥺', sulk: 'งอนอยู่ 😒', angry: 'หงุดหงิด 😠', sick: 'ไม่สบาย 🤒', sleep: 'หลับอยู่ 😴', eat: 'อร่อย! 😋' };
-      const SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>';
-      function openDiscord() {
-        if (!RW_DISCORD) { showToast('ห้อง Discord กำลังเตรียมเปิดเร็วๆ นี้ค่ะ 💜', 'info'); return; }
-        const code = RW_DISCORD.split('/').pop();
-        const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
-        if (mobile) { try { window.open(RW_DISCORD, '_blank', 'noopener'); } catch (e) { location.href = RW_DISCORD; } return; } /* มือถือ: ลิงก์เชิญเปิดแอป Discord เอง (universal link) ถ้าไม่มีแอปจะเปิดเว็บ */
-        /* คอม: ลองเปิดโปรแกรม Discord ก่อน ถ้าไม่เด้ง (ไม่ได้ติดตั้ง) ค่อยเปิดหน้าเว็บ */
-        let left = false; const onB = function () { left = true; }; window.addEventListener('blur', onB, { once: true });
-        try { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = 'discord://-/invite/' + code; document.body.appendChild(f); setTimeout(function () { f.remove(); }, 2500); } catch (e) {}
-        setTimeout(function () { window.removeEventListener('blur', onB); if (!left) { try { window.open(RW_DISCORD, '_blank', 'noopener'); } catch (e) { location.href = RW_DISCORD; } } }, 1400);
-      }
-      window.rwOpenDiscord = openDiscord;
-      function add() {
-        const cos = document.getElementById('ldCosplayBtn'); const g = cos ? cos.parentNode : null;
-        const old = document.getElementById('ldDiscordBtn'); const sa = g ? g.querySelector('[data-ld-action="smart_assist"]') : null; if (old && g && sa && old.previousElementSibling !== sa) sa.insertAdjacentElement('afterend', old); else if (old && g && old.parentNode !== g) g.appendChild(old);
-        if (g && !old) {
-          const b = document.createElement('button'); b.type = 'button'; b.id = 'ldDiscordBtn'; b.className = 'p-3 rounded-xl text-left transition'; b.style.cssText = 'background:linear-gradient(135deg,#5865F2,#4752c4)';
-          b.innerHTML = '<div style="height:28px;display:flex;align-items:center">' + SVG + '</div><div class="text-xs font-bold text-white mt-1">Discord</div>';
-          b.addEventListener('click', openDiscord); const sa2 = g.querySelector('[data-ld-action="smart_assist"]'); if (sa2) sa2.insertAdjacentElement('afterend', b); else g.appendChild(b);
-        }
-        const ref = document.querySelector('button[data-menu-go="invite"]');
-        if (ref && !document.getElementById('rwDcCard')) {
-          const c = document.createElement('button'); c.type = 'button'; c.id = 'rwDcCard'; c.className = ref.className; c.style.cssText = 'background:linear-gradient(135deg,rgba(88,101,242,.55),rgba(71,82,196,.4));border-color:rgba(88,101,242,.6)';
-          c.innerHTML = '<span style="height:24px;display:flex;align-items:center">' + SVG + '</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">Discord ทางการ</span><span class="block text-[11px] text-slate-200 leading-tight mt-0.5">คุยกัน • แจ้งบั๊ก</span></span>';
-          c.addEventListener('click', openDiscord); ref.parentNode.appendChild(c);
-        }
-      }
-      add(); const rm1 = renderMenuHub; renderMenuHub = function () { rm1(); try { add(); } catch (e) {} };
-      setTimeout(add, 1500);
-    })();
     // ===== v2.238 คอมเมนต์แนบรูป/วิดีโอ (ส่งเป็นลิงก์ Cloudinary ในข้อความคอมเมนต์ ไม่ต้องแก้กฎ) + โปรไฟล์สมาชิกแสดงวิดีโอ/อัลบั้ม =====
     (function () {
       const ORI = 'https://res.cloudinary.com/v2kacv7m/';
@@ -22335,14 +22250,22 @@ ${viewUrl}`,
         const card = c.closest('.rwdc'); const cr = card ? card.getBoundingClientRect() : r; const vw = 92 * 0.6;
         return [cr.right - vw - 6 - (92 - vw) / 2, r.bottom + 4 - 104];
       }
+      function logoXY() {
+        const g = document.getElementById('mobilePersonaName'); if (!g) return null; const r = g.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > 120) return null;
+        const vw = 92 * 0.55; return [r.left + r.width / 2 - 46 + 8, r.bottom - 104 + 22];
+      }
+      const LONELY = ['เหงาจัง… ไม่มีใครมาเล่นด้วยเลย 🥺', 'พี่แบงค์ไปไหนน้า… 💭', 'นับดาวเล่นไปก่อนก็ได้ ✨ 1 2 3…', 'หิวนิดๆ แต่ไม่เป็นไร รอได้ 🍙', 'แอบอยู่หลังโลโก้ ไม่มีใครเห็นหรอก 🤫', 'ฮึ่ม… ใครก็ได้มาเล่นด้วยที 😿', 'ฝันถึงขนมอร่อยๆ จัง 🍰', 'ถ้าแตะที่น้องนะ น้องจะดีใจมากเลย 💫'];
+      let lastLonely = 0;
       function peekXY() { const w = window.innerWidth, hm = homeXY(); const left = hm[0] + 46 < w / 2; return [left ? -54 : w - 38, hm[1], left]; }
       function pos() {
         let t = homeXY(), fl = false;
         if (mode === 'dock') { const d = dockXY(); if (d) t = d; else mode = 'peek'; }
+        if (mode === 'logo') { const lg = logoXY(); if (lg) t = lg; else mode = 'peek'; }
         if (mode === 'peek') { const k = peekXY(); t = [k[0], k[1]]; el.style.rotate = (k[2] ? 14 : -14) + 'deg'; } else el.style.rotate = '0deg';
         const ox = parseFloat(el.style.left); if (!isNaN(ox)) fl = t[0] < ox - 4;
         if (!isNaN(ox) && Math.abs(t[0] - ox) > 20 && !el.classList.contains('drag')) { el.classList.add('walk'); el.classList.toggle('fl', fl); clearTimeout(walkT); walkT = setTimeout(function () { el.classList.remove('walk'); el.classList.remove('fl'); }, 1550); }
-        el.classList.toggle('dock', mode === 'dock'); el.classList.toggle('peek', mode === 'peek');
+        el.classList.toggle('dock', mode === 'dock' || mode === 'logo'); el.classList.toggle('peek', mode === 'peek');
+        el.style.zIndex = mode === 'logo' ? '40' : '';
         el.style.left = t[0] + 'px'; el.style.top = t[1] + 'px';
       }
       function setMode(m) { if (m === mode || !el) return; mode = m; pos(); }
@@ -22353,7 +22276,8 @@ ${viewUrl}`,
           const needs = S.sick || S.food < 30 || (document.getElementById('rwPetPnl') != null);
           const idle = Date.now() - S.lastAct > (desk ? 60000 : 90000);
           if (!idle || needs || document.visibilityState !== 'visible') { if (mode !== 'home') setMode('home'); return; }
-          if (desk && dockXY()) { if (mode !== 'dock') setMode('dock'); } else if (mode !== 'peek') setMode('peek');
+          if (desk && dockXY()) { if (mode !== 'dock') setMode('dock'); } else if (!desk && logoXY()) { if (mode !== 'logo') setMode('logo'); } else if (mode !== 'peek') setMode('peek');
+          if (!desk && mode === 'logo' && Date.now() - lastLonely > 16000) { lastLonely = Date.now(); bubble(LONELY[Math.floor(Math.random() * LONELY.length)], 4200); }
         } catch (e) {}
       }
       function bubble(txt, ms) {
@@ -22451,15 +22375,30 @@ ${viewUrl}`,
         const row = function (l, v, c) { return '<div style="margin-top:6px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between"><span>' + l + '</span><span>' + Math.round(v) + '%</span></div><div class="bar"><i style="width:' + Math.round(v) + '%;background:' + c + '"></i></div>'; };
         const l = lvl(), lo = LVT[l], hi = LVT[l + 1] || (lo + 1), pr = l >= LVT.length - 1 ? 100 : ((S.bond - lo) / (hi - lo) * 100); return row('🍙 อิ่ม', S.food, '#fbbf24') + row('💗 อารมณ์', S.mood, '#f472b6') + row('💚 สุขภาพ', S.health, '#4ade80') + row('✨ ความสนิท: ' + LVN[l] + ' (ระดับ ' + l + ')', pr, '#a78bfa');
       }
+      /* คู่มือน้อง: เพิ่มหัวข้อใหม่ได้ด้วย window.rwPetGuideAdd({id,ic,t,b:[บรรทัด...]}) เมื่อมีฟีเจอร์อัปเดต */
+      const GUIDE = [
+        { id: 'basic', ic: '👋', t: 'เริ่มต้นดูแลน้อง', b: ['แตะที่น้องเพื่อเปิดแผงควบคุม ลากเพื่อย้ายตำแหน่ง ตั้งชื่อได้ที่ปุ่ม ✏️', 'น้องมีค่า 4 อย่าง: 🍙 อิ่ม • 😊 อารมณ์ • ❤️ สุขภาพ • 💞 ความสนิท ค่าจะค่อยๆ ลดลงตามเวลา แม้ปิดแอป'] },
+        { id: 'feed', ic: '🍙', t: 'ให้อาหาร', b: ['กด ให้อาหาร เมื่อน้องหิว (ค่าอิ่มต่ำ) น้องจะเศร้าถ้าหิวนานๆ', 'ได้อาหารฟรีทุกวัน +3 ชิ้น อย่าปล่อยให้หมด'] },
+        { id: 'play', ic: '🎾', t: 'เล่นและคุย', b: ['กด เล่นด้วย เพิ่มอารมณ์และความสนิท • แตะน้องเบาๆ น้องจะเด้งทักทาย', 'แท็บ 💬 คุย: คุยได้ทุกเรื่อง ช่วยคิด ช่วยคำนวณ เล่นมุก น้องจำสิ่งที่เล่าและสนิทขึ้นเรื่อยๆ (คนแปลกหน้า → คู่ใจ)'] },
+        { id: 'sick', ic: '💊', t: 'ป่วยและยา', b: ['ถ้าหิวหรือถูกทิ้งไว้นาน น้องจะป่วย สีตัวเปลี่ยนเป็นเขียว กด ให้ยา เพื่อรักษา', 'น้องจะส่งแจ้งเตือนมาที่แท็บ 🔔 เมื่อหิว ป่วย หรือคิดถึง'] },
+        { id: 'sleep', ic: '😴', t: 'เวลานอนและโหมดพัก', b: ['ช่วงเที่ยงคืนถึงตีหก น้องจะหลับ', 'ถ้าไม่เล่นด้วยสักพัก: บนคอมน้องเดินไปอยู่ข้างนาฬิกา บนมือถือแอบอยู่หลังโลโก้ RealWorld แล้วพูดเพ้อคนเดียว แตะเพื่อเรียกกลับ'] },
+        { id: 'view', ic: '🐾', t: 'ให้คนอื่นเห็นน้อง', b: ['เพื่อนเปิดโปรไฟล์คุณจะเห็นน้อง ยศ เลเวล และความสนิท (ต้องล็อกอิน Cloud)'] },
+        { id: 'soon', ic: '🔜', t: 'เร็วๆ นี้', b: ['สายอาชีพ (นักเวทย์ นักดาบ นักธนู แทงค์) พร้อมสกิล เอฟเฟกต์ และเสียง • ตลาดไอเท็ม • โรงพยาบาล • เจอเพื่อนน้อง'] }
+      ];
+      window.rwPetGuideAdd = function (g) { if (g && g.id && g.b) { for (let i = 0; i < GUIDE.length; i++) if (GUIDE[i].id === g.id) { GUIDE[i] = g; return; } GUIDE.splice(Math.max(0, GUIDE.length - 1), 0, g); } };
+      function guideHtml() {
+        return '<div style="max-height:230px;overflow:auto;scroll-behavior:smooth">' + GUIDE.map(function (g) { return '<details' + (g.id === 'basic' ? ' open' : '') + ' style="margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);padding:8px 10px"><summary style="font-size:13px;font-weight:700;cursor:pointer">' + g.ic + ' ' + escapeHtml(g.t) + '</summary>' + g.b.map(function (x) { return '<div style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.5">' + escapeHtml(x) + '</div>'; }).join('') + '</details>'; }).join('') + '</div>';
+      }
       function panel() {
         let p = document.getElementById('rwPetPnl'); if (!p) { p = document.createElement('div'); p.id = 'rwPetPnl'; document.body.appendChild(p); }
         const have = (S.inv.food_basic || 0) + (S.ration || 0);
         let body = '';
         if (tab === 'chat') body = '<div id="rwPetLog" style="max-height:150px;overflow:auto;display:flex;flex-direction:column">' + (chatLog.length ? chatLog.map(function (c) { return '<div class="ms ' + c[0] + '">' + escapeHtml(c[1]) + '</div>'; }).join('') : '<div class="ms p">สวัสดี~ มาคุยกันนะ 💫</div>') + '</div><div style="display:flex;gap:6px;margin-top:8px"><input id="rwPetIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกับ' + escapeHtml(S.name) + '…" style="flex:1;min-width:0;font-size:16px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;outline:none"><button type="button" data-pa="say" class="bt" style="padding:9px 14px;background:#6366f1">ส่ง</button></div><div style="font-size:10px;color:#64748b;margin-top:5px">🤖 น้องคิดคำตอบเองด้วย AI (ข้อความที่พิมพ์ส่งไปประมวลผลที่ Cloudflare AI) ปิดได้ที่ ลูกเล่น & ธีม • น้องจำได้ ' + ((S.mem && S.mem.facts.length) || 0) + ' เรื่องเกี่ยวกับคุณ</div>';
+        else if (tab === 'guide') body = guideHtml();
         else body = '<div style="max-height:200px;overflow:auto">' + (S.inbox.length ? S.inbox.map(function (x) { return '<div style="padding:8px 10px;margin-top:6px;border-radius:12px;background:' + (x.r ? 'rgba(255,255,255,.05)' : 'rgba(99,102,241,.3)') + ';font-size:12px">' + escapeHtml(x.t) + '<div style="font-size:10px;color:#94a3b8;margin-top:2px">' + new Date(x.ts).toLocaleString('th-TH') + '</div></div>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:10px">ยังไม่มีแจ้งเตือนจากน้อง</div>') + '</div>';
         p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • 🪙 ' + (S.coins || 0) + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
           + bars() + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"><button type="button" class="bt" data-pa="feed">🍙 ให้อาหาร<br><span style="font-size:10px;color:#fde68a">เหลือ ' + have + '</span></button><button type="button" class="bt" data-pa="play">🎾 เล่นด้วย</button><button type="button" class="bt" data-pa="med"' + (S.sick ? '' : ' disabled') + '>💊 ให้ยา</button></div>'
-          + '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="tb' + (tab === 'chat' ? ' a' : '') + '" data-pa="tchat">💬 คุย</button><button type="button" class="tb' + (tab === 'inbox' ? ' a' : '') + '" data-pa="tinbox">🔔 แจ้งเตือนน้อง' + (unread() ? ' (' + unread() + ')' : '') + '</button></div><div style="margin-top:6px">' + body + '</div>'
+          + '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="tb' + (tab === 'chat' ? ' a' : '') + '" data-pa="tchat">💬 คุย</button><button type="button" class="tb' + (tab === 'guide' ? ' a' : '') + '" data-pa="tguide">📖 คู่มือ</button><button type="button" class="tb' + (tab === 'inbox' ? ' a' : '') + '" data-pa="tinbox">🔔 แจ้งเตือนน้อง' + (unread() ? ' (' + unread() + ')' : '') + '</button></div><div style="margin-top:6px">' + body + '</div>'
           + '<div style="margin-top:10px;font-size:10.5px;color:#64748b;text-align:center">ชุดเริ่มต้นฟรี: เบาะนอน • บ้านหลังเล็ก • อาหาร ตลาดไอเท็มเร็วๆ นี้ <button type="button" data-pa="forget" style="color:#fbbf24;margin-left:6px">ล้างความจำ</button><button type="button" data-pa="reset" style="color:#f87171;margin-left:6px">รีเซ็ตน้อง</button></div>';
         const r = el.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 20); let x = r.left + r.width / 2 - w / 2; x = Math.max(10, Math.min(window.innerWidth - w - 10, x)); p.style.left = x + 'px';
         const ph = p.offsetHeight; let y = r.top - ph - 12; if (y < 10) y = Math.min(window.innerHeight - ph - 10, r.bottom + 12); p.style.top = Math.max(10, y) + 'px';
@@ -22489,7 +22428,7 @@ ${viewUrl}`,
           const a = e.target.closest && e.target.closest('#rwPetPnl [data-pa]'); if (!a) { const p = document.getElementById('rwPetPnl'); if (p && !p.contains(e.target) && !el.contains(e.target)) closePanel(); return; }
           const k = a.getAttribute('data-pa');
           if (k === 'close') closePanel(); else if (k === 'feed') feed(); else if (k === 'play') play(); else if (k === 'med') medicine();
-          else if (k === 'tchat') { tab = 'chat'; panel(); } else if (k === 'tinbox') { tab = 'inbox'; S.inbox.forEach(function (x) { x.r = 1; }); save(); panel(); render(); }
+          else if (k === 'tchat') { tab = 'chat'; panel(); } else if (k === 'tguide') { tab = 'guide'; panel(); } else if (k === 'tinbox') { tab = 'inbox'; S.inbox.forEach(function (x) { x.r = 1; }); save(); panel(); render(); }
           else if (k === 'say') { if (petBusy) return; const i = document.getElementById('rwPetIn'); const t = i && i.value.trim(); if (!t) return; i.value = ''; chatLog.push(['u', t]); const ix = chatLog.push(['p', '…']) - 1; act(); S.mood = clamp(S.mood + 0.8); petBusy = true; panel(); const j0 = document.getElementById('rwPetIn'); if (j0) j0.focus(); let rp = ''; try { rp = await respond(t, function (part) { chatLog[ix][1] = part || '…'; const ns = document.querySelectorAll('#rwPetLog .ms.p'); const n = ns[ns.length - 1]; if (n) n.textContent = chatLog[ix][1]; const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight; }); } catch (e) { rp = reply(t); } petBusy = false; chatLog[ix][1] = rp || reply(t); if (chatLog.length > 30) chatLog.splice(0, chatLog.length - 30); save(); panel(); const j = document.getElementById('rwPetIn'); if (j) j.focus(); }
           else if (k === 'rename') { const nn = window.prompt('ตั้งชื่อน้อง (ไม่เกิน 16 ตัวอักษร)', S.name); if (nn && nn.trim()) { S.name = nn.trim().slice(0, 16); note('info', 'ตั้งชื่อน้องใหม่เป็น ' + S.name); save(); panel(); bubble('ชอบชื่อนี้จัง! ' + S.name + ' 💫', 2500); } }
           else if (k === 'forget') { if (window.confirm('ให้น้องลืมเรื่องของเจ้าของที่จำไว้ทั้งหมด?')) { S.mem = { facts: [] }; save(); toast('น้องลืมแล้ว (ความสนิทยังอยู่)'); } }
@@ -22641,6 +22580,60 @@ ${viewUrl}`,
       }
       window.addEventListener('resize', function () { setTimeout(fit, 80); }); window.addEventListener('yukocloud:auth', function () { setTimeout(fit, 400); }); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
       setTimeout(fit, 600); setTimeout(fit, 2500); setInterval(fit, 4000);
+    })();
+    // ===== v2.250.0 เลื่อนสมูทตอนพิมพ์/แชต =====
+    (function () {
+      const css = document.createElement('style'); css.id = 'rwSmoothCss';
+      css.textContent = '#chatMessages,#liveChatList,#dmMessagesList,#rwPetLog,#rwPetPnl,#cloudAdminList{scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
+        'input,textarea{scroll-margin-bottom:120px}textarea{scroll-behavior:smooth}' +
+        '@media(prefers-reduced-motion:reduce){#chatMessages,#liveChatList,#dmMessagesList,#rwPetLog,#rwPetPnl{scroll-behavior:auto}}';
+      document.head.appendChild(css);
+      let tm = 0;
+      function ease(el) {
+        try {
+          const vv = window.visualViewport; const r = el.getBoundingClientRect(); const h = vv ? vv.height : window.innerHeight;
+          if (r.bottom > h - 70 || r.top < 60) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (e) {}
+      }
+      document.addEventListener('focusin', function (e) {
+        const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+        clearTimeout(tm); tm = setTimeout(function () { ease(t); }, 320);
+      });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
+        const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+        clearTimeout(tm); tm = setTimeout(function () { ease(a); }, 120);
+      });
+    })();
+    // ===== v2.250.2 ปุ่มชวนเพื่อน/แชร์ (คอม: การ์ดบนแผงขวา, มือถือ: ปุ่มลอย) + เอฟเฟกต์ตอนกด =====
+    (function () {
+      const css = document.createElement('style'); css.id = 'rwShareCss';
+      css.textContent = '#rwShFab{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-weight:800;font-size:13px;box-shadow:0 10px 26px -8px rgba(236,72,153,.8),0 0 0 0 rgba(236,72,153,.5);animation:rwShPulse 2.6s infinite}' +
+        'body.rw-shfab #rwShFab{display:flex}body.rw-deskon #rwShFab{display:none!important}' +
+        '#rwShFab:active,.rwShBtn:active{scale:.9}' +
+        '@keyframes rwShPulse{0%{box-shadow:0 10px 26px -8px rgba(236,72,153,.8),0 0 0 0 rgba(236,72,153,.5)}70%{box-shadow:0 10px 26px -8px rgba(236,72,153,.8),0 0 0 14px rgba(236,72,153,0)}100%{box-shadow:0 10px 26px -8px rgba(236,72,153,.8),0 0 0 0 rgba(236,72,153,0)}}' +
+        '.rwShBtn{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-weight:800;font-size:14px;transition:scale .2s,filter .2s}.rwShBtn:hover{scale:1.03;filter:brightness(1.12)}' +
+        '.rwShP{position:fixed;z-index:99999;pointer-events:none;font-size:18px;animation:rwShF .9s ease-out forwards}@keyframes rwShF{to{translate:var(--dx) var(--dy);opacity:0;scale:.4;rotate:200deg}}' +
+        'html.rw-lite #rwShFab{animation:none}html.rw-lite .rwShP{display:none}';
+      document.head.appendChild(css);
+      function burst(el) {
+        try {
+          if (document.documentElement.classList.contains('rw-lite')) return;
+          const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, em = ['💖', '✨', '🎉', '💫', '🎁', '⭐'];
+          for (let i = 0; i < 10; i++) { const a = Math.PI * 2 * i / 10, d = 50 + Math.random() * 40, sp = document.createElement('span'); sp.className = 'rwShP'; sp.textContent = em[i % em.length]; sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; sp.style.setProperty('--dx', Math.cos(a) * d + 'px'); sp.style.setProperty('--dy', Math.sin(a) * d + 'px'); document.body.appendChild(sp); setTimeout(function () { sp.remove(); }, 1000); }
+          if (window.rwFx && window.rwFx.on('hsnd', true)) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { const ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(520, ac.currentTime); o.frequency.exponentialRampToValueAtTime(1040, ac.currentTime + 0.15); g.gain.setValueAtTime(0.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.3); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.32); setTimeout(function () { ac.close(); }, 600); } }
+        } catch (e) {}
+      }
+      document.addEventListener('click', function (e) {
+        const b = e.target.closest && e.target.closest('#rwShFab,.rwShBtn'); if (!b) return;
+        burst(b); if (window.quickShareApp) window.quickShareApp();
+      });
+      function build() {
+        if (!document.getElementById('rwShFab')) { const f = document.createElement('button'); f.type = 'button'; f.id = 'rwShFab'; f.innerHTML = '🎁 ชวนเพื่อน'; document.body.appendChild(f); }
+        const R = document.getElementById('rwDR');
+        if (R && !document.getElementById('rwShCard')) { const c = document.createElement('div'); c.className = 'rwdc'; c.id = 'rwShCard'; c.innerHTML = '<h4>🎁 ชวนเพื่อนมาเล่น</h4><div style="font-size:12px;color:#cbd5e1;margin-bottom:8px">ส่งลิงก์ให้เพื่อนสมัครได้ทันที</div><button type="button" class="rwShBtn">🎁 แชร์ / ชวนเพื่อน</button>'; R.insertBefore(c, R.firstChild); }
+        const th = document.getElementById('tab-home'); document.body.classList.toggle('rw-shfab', !!(th && !th.classList.contains('hidden')));
+      }
+      setInterval(build, 1500); setTimeout(build, 600);
     })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
