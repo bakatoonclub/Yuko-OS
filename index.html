@@ -207,6 +207,8 @@
       html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article { transition: box-shadow .25s ease, border-color .25s ease; }
       html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article:hover, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article:hover { box-shadow: 0 8px 28px rgba(8, 102, 255, .12); border-color: rgba(8, 102, 255, .35); }
     }
+    /* v2.123.1 ซ่อน Drive — ลบบล็อกนี้เพื่อเปิดคืน */
+    #btnSidebarDriveSync, #btnFeedDriveQuick, #btnPfDriveBackup, #btnHomeStatDriveAuth, #btnHomeQuickDriveAuth, #ldDriveAdminRow, #btnQuickDriveSync2, #btnConnectAllGoogle, #driveSyncCard { display: none !important; }
     /* v2.122.0 เมนูซ้ายลื่น + เด้งตอบสนอง */
     #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
     #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
@@ -1942,7 +1944,7 @@
         </div>
 
         <!-- Google Drive Database Sync Card -->
-        <div class="glass-accent rounded-2xl p-5 space-y-3 border border-sky-400/35">
+        <div id="driveSyncCard" class="glass-accent rounded-2xl p-5 space-y-3 border border-sky-400/35">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="hard-drive" class="w-4 h-4"></i>
@@ -3052,7 +3054,7 @@
       <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
         <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
         <div class="pb-1 min-w-0 flex-1">
-          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
+          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><button type="button" id="mpVerifyBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200">✅ ให้ติ๊กถูก</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
           <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
         </div>
       </div>
@@ -3396,7 +3398,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.122.0';
+    const APP_VERSION = '2.123.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3413,6 +3415,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.123.1', date: '2026-12-20', items: ['ซ่อนปุ่ม/การ์ด Google Drive ทุกจุด (ใช้ Cloud ของเราแทน) — โค้ดเดิมยังอยู่ เปิดคืนได้โดยลบกฎ CSS "v2.123.1 ซ่อน Drive"'] },
+      { v: '2.123.0', date: '2026-12-20', items: ['เจ้าของระบบให้/ถอนเครื่องหมายติ๊กถูกได้ทันที (ตัด confirm) ทั้งในแผงแอดมินและปุ่ม ✅ บนหน้าโปรไฟล์สมาชิกทุกคน (#mpVerifyBtn)'] },
       { v: '2.122.0', date: '2026-12-20', pub: ['เมนูแถบซ้ายลื่นขึ้น ลากตามนิ้วได้ ใช้ได้ทั้ง iPhone และ Android ทุกรุ่น', 'ปุ่มและเมนูเด้งตอบสนองตอนกด ทั้งตอนเปิดและปิด'], items: ['Drawer ซ้าย: ลากตามนิ้ว (touch), ปัดปิดตามนิ้ว, สปริงตอนเปิด/จังหวะดึงกลับตอนปิด, แก้บั๊กปิดแล้วเปิดเร็วๆ แล้วเมนูหาย, ปิด backdrop-blur ในเครื่องสเปกต่ำ, overscroll-behavior/touch-action • ปุ่มเมนู/แถบล่าง/การ์ดเมนู :active เด้งสปริง • Modal/Sheet ที่เปิดปิดผ่าน classList hidden มีอนิเมชันเด้งเข้า-ออก'] },
       { v: '2.121.0', date: '2026-12-20', pub: ['โพสต์ในกลุ่มและเพจกดถูกใจ คอมเมนต์ และรายงานได้แล้ว'], items: ['โพสต์ในกลุ่ม/เพจ: ปุ่ม ❤️ ถูกใจ (likes/{uid}), 💬 คอมเมนต์ (comments, ลบของตัวเอง/แอดมินลบได้) และ 🚩 รายงาน (เข้ากล่อง Admin) • ต้องวาง Firestore Rules ชุดใหม่'] },
       { v: '2.120.0', date: '2026-12-20', pub: ['ประวัติการอัปเดตแบบละเอียดแสดงเฉพาะผู้ดูแล — ผู้ใช้ทั่วไปเห็นเวอร์ชันและไฮไลต์สำคัญ'], items: ['ประวัติการแก้ไข (changelog) เต็มเห็นเฉพาะแอดมิน/เจ้าของ (isOwnerOrAdminUser) • ผู้ใช้ทั่วไปเห็นเลขเวอร์ชัน + รายการ pub ที่คัดไว้ต่อรุ่น (ไม่มี pub = ไม่แสดง)'] },
@@ -12158,6 +12162,7 @@ ${viewUrl}`,
         else { cv.src = ''; cv.classList.add('hidden'); }
       }
       setNameWithBadge('mpDisplayName', target.displayName || target.username, target);
+      { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
       document.getElementById('mpUsername').textContent = '@' + target.username;
 
@@ -14007,6 +14012,13 @@ ${viewUrl}`,
         };
       } catch (e) {}
     })();
+
+    document.addEventListener('click', async (e) => {
+      const vb = e.target.closest && e.target.closest('#mpVerifyBtn'); if (!vb) return; const C0 = window.YukoCloud; const uid = vb.dataset.uid;
+      if (!C0 || C0.myRole !== 'owner' || !uid) return; const on = !!(window.YUKO_VERIFIED || {})[uid];
+      try { if (on) await C0.db.collection('verified').doc(uid).delete(); else await C0.db.collection('verified').doc(uid).set({ by: C0.user.uid, at: Date.now(), label: 'บัญชีทางการ', name: String(vb.dataset.nm || '') });
+        vb.textContent = on ? '✅ ให้ติ๊กถูก' : '☑️ ถอนติ๊กถูก'; showToast(on ? 'ถอนเครื่องหมายแล้วค่ะ' : 'ให้เครื่องหมายแล้วค่ะ ✅', 'success'); } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
+    });
 
     // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
     function openLeftDrawer() {
@@ -16154,7 +16166,7 @@ ${viewUrl}`,
         const vb = ev.target && ev.target.closest ? ev.target.closest('[data-adm-verify]') : null;
         if (vb && C.myRole === 'owner') {
           const r1 = roster.find(x => x.uid === vb.dataset.admVerify); if (!r1) return; const on = Boolean((window.YUKO_VERIFIED || {})[r1.uid]);
-          if (!window.confirm(on ? `ถอนเครื่องหมายบัญชีทางการของ ${r1.displayName} ใช่ไหมคะ?` : `ให้เครื่องหมายบัญชีทางการแก่ ${r1.displayName} (@${r1.username}) — ยืนยันว่าเป็นตัวจริงใช่ไหมคะ?`)) return;
+          
           try { if (on) await C.db.collection('verified').doc(r1.uid).delete(); else await C.db.collection('verified').doc(r1.uid).set({ by: myUid(), at: Date.now(), label: 'บัญชีทางการ', name: String(r1.displayName || '') }); showToast(on ? 'ถอนเครื่องหมายแล้วค่ะ' : 'ให้เครื่องหมายบัญชีทางการแล้วค่ะ ✔️', 'success'); } catch (e) { showToast('ทำรายการไม่สำเร็จ (ต้องเป็นเจ้าของระบบ)', 'warn'); }
           return;
         }
