@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.117.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.117.1** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -105,3 +105,4 @@
 - v2.115.1: ใส่ site key App Check แล้ว (เปิดฝั่งแอป) • ขั้นต่อไป: รอ 1–2 วัน ดู App Check → Metrics ว่า Verified ส่วนใหญ่ แล้วค่อยกด Enforce ที่ Firestore (ห้ามกดก่อน)
 - v2.116: แผงแชร์โพสต์ (openShareSheet: รีโพสต์/ส่งเพื่อน/นอกแอป/คัดลอก) • v2.116.1: วิดีโอเก็บใน IndexedDB (vidSave/vidGet/rehydrateVideos) แก้ blob: URL หมดอายุ — คนอื่นยังดูวิดีโอไม่ได้ ต้องมีที่เก็บบน Cloud (รอพี่แบงค์เลือก Firebase Storage/Blaze หรือ Cloudinary)
 - v2.117: วิดีโอขึ้น Cloudinary (cloud v2kacv7m, preset yuko_unsigned unsigned, จำกัด 50MB) • cldPublishVideo → media.vurl/src, mirror ส่ง field vurl, import ตรวจ regex • ต้องสร้าง preset ใน Cloudinary • Rules เพิ่ม okVurl (ไม่บังคับวางทันที) • ลบโพสต์ไม่ลบไฟล์ที่ Cloudinary (unsigned ลบไม่ได้) ระบุในข้อกำหนดแล้ว
+- v2.117.1: ปุ่ม ⚙️ เลือกคุณภาพวิดีโอ Cloudinary (360/720/1080/H.265 เฉพาะเครื่องที่ canPlayType hvc1) เก็บค่าใน localStorage yuko_vq
