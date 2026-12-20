@@ -15,7 +15,7 @@
   <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://apis.google.com https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://api.qrserver.com; connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://firebaseappcheck.googleapis.com https://www.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseapp.com https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://bakatoonclub.github.io https://api.groq.com https://api.openai.com https://openrouter.ai; frame-src 'self' https://vdo.ninja https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self';" />
   <title>Yuko OS — ผู้ช่วย AI ส่วนตัวแบบ Privacy-First</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script id="lucideCdnScript" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -2607,6 +2607,7 @@
         </div>
         <div>
           <div class="font-bold text-amber-300 mb-0.5">8. ใครเห็นข้อมูลอะไร</div>
+          <p class="text-slate-300">ไฟล์วิดีโอที่คุณอัปโหลดจะถูกเก็บและบีบอัดโดยผู้ให้บริการที่เก็บไฟล์ภายนอก (Cloudinary) และแสดงตามความเป็นส่วนตัวของโพสต์นั้น เมื่อลบโพสต์ ลิงก์จะถูกเอาออกจากแอป แต่ไฟล์อาจค้างอยู่ที่ผู้ให้บริการระยะหนึ่ง หากต้องการให้ลบไฟล์ ติดต่อทีมงานผ่านปุ่มเสนอ/แจ้งปัญหา</p>
           <p class="text-slate-300">โพสต์สาธารณะ: สมาชิกที่ล็อกอินเห็นได้ • โพสต์เฉพาะเพื่อน/Story/แชท: เฉพาะผู้ที่ได้รับสิทธิ์ • เจ้าของระบบและแอดมินเห็นข้อมูลสมาชิกและข้อมูลการสมัครเพื่อดูแลความปลอดภัย แต่<b>ไม่อ่านแชทส่วนตัว</b>ของคุณ • ข้อมูลส่วนตัว (ความจำ/งาน/ตั้งค่า) เห็นได้เฉพาะคุณ</p>
         </div>
         <div>
@@ -3366,7 +3367,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.116.1';
+    const APP_VERSION = '2.117.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3383,6 +3384,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.117.0', date: '2026-12-20', items: ['วิดีโอที่โพสต์ขึ้นที่เก็บไฟล์ Cloudinary เบื้องหลัง (แสดงแถบเปอร์เซ็นต์) แล้วบีบเป็น 720p คมชัดไฟล์เล็กอัตโนมัติ — เพื่อนและคนอื่นดูวิดีโอของคุณได้แล้ว (ไฟล์ไม่เกิน 50 MB) • โพสต์ขึ้นฟีดทันทีไม่ต้องรอ • ข้อกำหนดเพิ่มข้อความเรื่องที่เก็บไฟล์'] },
       { v: '2.116.1', date: '2026-12-20', items: ['แก้บั๊ก: โพสต์วิดีโอแล้วรีเฟรช/ปิดเปิดแอปเล่นไม่ได้ (ลิงก์ชั่วคราวหมดอายุ) — ตอนนี้เก็บไฟล์วิดีโอไว้ในที่เก็บของเครื่อง (IndexedDB) แล้วดึงกลับมาให้อัตโนมัติ ทั้งวิดีโอที่โพสต์และไลฟ์ย้อนหลัง • หมายเหตุ: คนอื่นยังดูวิดีโอไม่ได้จนกว่าจะมีที่เก็บไฟล์บน Cloud'] },
       { v: '2.116.0', date: '2026-12-20', items: ['แก้การแชร์โพสต์: กด 📤 แชร์ จะเปิดแผงเลือก — 🔁 แชร์ไปไทม์ไลน์ของฉัน (ใส่ข้อความเพิ่มได้ เลือกสาธารณะ/เฉพาะเพื่อน), 💬 ส่งให้เพื่อนในแชท, 📲 แชร์ออกนอกแอป, 📋 คัดลอก • ใช้ได้ทั้งฟีด ไทม์ไลน์ตัวเอง และโปรไฟล์คนอื่น'] },
       { v: '2.115.1', date: '2026-12-20', items: ['ความปลอดภัย: เปิดใช้ Firebase App Check (reCAPTCHA v3) ฝั่งแอป — ยังไม่บังคับ (Enforce) จนกว่าจะตรวจ Metrics'] },
@@ -10034,7 +10036,7 @@ ${msg}`;
         comments: []
       });
       try { notifyMentions(txt, postId); } catch (e) {}
-      if (mediaSnap && mediaSnap.type === 'video' && mediaSnap.blob && state.feedPosts[0] && state.feedPosts[0].media) { state.feedPosts[0].media.idbKey = postId; vidSave(postId, mediaSnap.blob); }
+      if (mediaSnap && mediaSnap.type === 'video' && mediaSnap.blob && state.feedPosts[0] && state.feedPosts[0].media) { state.feedPosts[0].media.idbKey = postId; vidSave(postId, mediaSnap.blob); cldPublishVideo(postId, mediaSnap.blob); }
       if (inp) inp.value = '';
       pendingFeedMedia = null;
       document.getElementById('feedMediaPreview')?.classList.add('hidden');
@@ -11903,6 +11905,36 @@ ${viewUrl}`,
     }
 
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
+    // v2.117.0 อัปโหลดวิดีโอขึ้น Cloudinary (unsigned preset)
+    const CLD_CLOUD = 'v2kacv7m', CLD_PRESET = 'yuko_unsigned', CLD_MAX = 50 * 1048576;
+    function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
+    function cldPill(txt) {
+      let el = document.getElementById('vidUpPill');
+      if (!txt) { el && el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'vidUpPill'; el.className = 'fixed left-1/2 -translate-x-1/2 z-[9450] px-4 py-2 rounded-full bg-[#0866FF] text-white text-xs font-bold shadow-2xl'; el.style.top = 'max(env(safe-area-inset-top),12px)'; document.body.appendChild(el); }
+      el.textContent = txt;
+    }
+    async function cldPublishVideo(postId, blob) {
+      try {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user)) return;
+        if (blob.size > CLD_MAX) { showToast('วิดีโอใหญ่กว่า 50 MB — เก็บในเครื่องอย่างเดียว ไม่ขึ้น Cloud ค่ะ', 'warn'); return; }
+        cldPill('⬆️ กำลังอัปโหลดวิดีโอ 0%');
+        const pid = await new Promise((resolve, reject) => {
+          const fd = new FormData(); fd.append('file', blob, 'v'); fd.append('upload_preset', CLD_PRESET);
+          const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`);
+          x.upload.onprogress = (e) => { if (e.lengthComputable) cldPill('⬆️ กำลังอัปโหลดวิดีโอ ' + Math.round(e.loaded / e.total * 100) + '%'); };
+          x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else reject(new Error((j.error && j.error.message) || ('HTTP ' + x.status))); } catch (e) { reject(e); } };
+          x.onerror = () => reject(new Error('เครือข่ายขัดข้อง')); x.send(fd);
+        });
+        const url = cldUrl(pid);
+        cldPill('⚙️ กำลังบีบอัดวิดีโอ...');
+        let ok = false;
+        for (let i = 0; i < 30 && !ok; i++) { try { const r = await fetch(url, { headers: { Range: 'bytes=0-1' } }); if (r.status === 200 || r.status === 206) ok = true; } catch (e) {} if (!ok) await new Promise(r => setTimeout(r, 3000)); }
+        const p = (state.feedPosts || []).find(x => x.id === postId);
+        if (p && p.media) { p.media.vurl = url; p.media.src = url; saveState(); try { renderFeedPosts(); renderMyTimelinePosts(); } catch (e) {} }
+        cldPill(''); showToast(ok ? 'วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅' : 'วิดีโอกำลังประมวลผล อีกสักครู่เพื่อนจะเห็นค่ะ', ok ? 'success' : 'info');
+      } catch (e) { cldPill(''); showToast('อัปโหลดวิดีโอขึ้น Cloud ไม่สำเร็จ (' + (e && e.message ? e.message : '') + ') — ยังดูได้ในเครื่องนี้ค่ะ', 'warn'); }
+    }
     // v2.116.1 เก็บวิดีโอในเครื่อง (IndexedDB) กัน blob: URL หมดอายุ
     const __vdb = (() => { let p = null; return () => p || (p = new Promise((res, rej) => { try { const r = indexedDB.open('yuko_media', 1); r.onupgradeneeded = () => r.result.createObjectStore('v'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } })); })();
     function vidSave(key, blob) { return __vdb().then(db => new Promise((res, rej) => { const tx = db.transaction('v', 'readwrite'); tx.objectStore('v').put(blob, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); })).catch(() => {}); }
@@ -15123,9 +15155,10 @@ ${viewUrl}`,
             want.push(docId);
             const priv = p.privacy || 'public';
             const img = (p.media && p.media.type === 'image' && p.media.src && String(p.media.src).length < 450000) ? p.media.src : '';
-            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length].join('|');
+            const vurl = (p.media && p.media.type === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) ? p.media.vurl : '';
+            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, vurl].join('|');
             if (p._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img };
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl };
             try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
@@ -15141,7 +15174,8 @@ ${viewUrl}`,
         if (!u) return false;
         if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
         let p = state.feedPosts.find(x => x.id === d.id);
-        const media = safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null;
+        const __vu = (typeof m.vurl === 'string' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(m.vurl)) ? m.vurl : '';
+        const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null);
         if (!p) {
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
