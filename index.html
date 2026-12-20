@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.160.0';
+    const APP_VERSION = '2.161.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.161.0', date: '2026-12-20', pub: ['เปิดรายงานแล้วกด ดำเนินการ ได้ทันที: ระงับกี่นาที/ชั่วโมง/วัน, แบนถาวร, ลบโพสต์ หรือไม่ทำอะไรเลย — รายงานนั้นหายจากรายการทันที'], items: ['ปุ่ม data-fbact ในหน้าข้อเสนอ/รายงาน (เฉพาะรายงานที่มีผู้ถูกรายงาน)', 'เจ้าของ: ลบเอกสารรายงานจริง / แอดมิน: ตั้งสถานะ done|rejected (Rules ให้ลบได้เฉพาะเจ้าของ)', 'ปฏิเสธการลงโทษบัญชีที่เป็นเจ้าของ/แอดมิน/ผู้ดูแล (ต้องปรับบทบาทในแผงแอดมินก่อน)', 'บันทึกใน adminLog action=moderate'] },
       { v: '2.160.0', date: '2026-12-20', pub: ['เจ้าของถูกคุ้มครองเต็มที่: แอดมินลบโพสต์/คอมเมนต์/ประกาศของเจ้าของไม่ได้ แบนหรือแก้บทบาทเจ้าของไม่ได้'], items: ['Rules: canModOver(targetUid) = canModerate() && roleOf(target) != owner ใช้กับ delete ของ posts/comments/groups/pages/market', 'ทุกปุ่ม Google บนมือถือใช้ GIS (signInWithGooglePopup เองตรวจมือถือ → GIS) แก้ Brave/Android ที่ยังเจอหน้า firebaseapp.com', 'cloud_test: เทสต์ PDPA ตามปุ่มลบบัญชีใหม่ + เทสต์คุ้มครองเจ้าของ 4 ข้อ (118/118)'] },
       { v: '2.159.0', date: '2026-12-20', pub: ['เจ้าของได้แจ้งเตือน (พร้อมเสียง) เมื่อมีคนถูกรายงาน หรือแอดมินคนอื่นแบน/ระงับ/ปลดโทษสมาชิก', 'การปลดแบนทำได้เฉพาะเจ้าของ'], items: ['แจ้งเตือนรายงาน (feedback type=report) เฉพาะเจ้าของ แอดมินยังได้แจ้งเตือนข้อเสนอ/บั๊กตามเดิม', 'ตัวเฝ้า adminLog action=moderate ของคนอื่น → แจ้งเตือนเจ้าของ (dedupe ใน localStorage)', 'canSetRole: เปลี่ยนจาก banned เป็นอย่างอื่นได้เฉพาะ owner (ฝั่งแอป; Rules ยังไม่ได้เปลี่ยน)'] },
       { v: '2.158.0', date: '2026-12-20', pub: ['ระบบสมาชิกทำงานได้ทุกเบราว์เซอร์มากขึ้น (Chrome, Edge, Firefox, Opera, Samsung, Safari)'], items: ['Firebase SDK โหลดจาก jsDelivr → gstatic → unpkg ตามลำดับ (กัน adblock/เครือข่ายบล็อก)', 'สคริปต์ที่โหลดล้มเหลวถูกลบทิ้ง ลองใหม่ได้จริง', 'GIS โหลดซ้ำเองถ้าถูกบล็อก + ข้อความแนะนำใช้อีเมลแทน', 'ทดสอบสมัคร/ล็อกอินอีเมลด้วย UA 11 แบบผ่านหมด'] },
@@ -17475,11 +17476,58 @@ ${viewUrl}`,
           lastSend = Date.now(); showToast('ส่งแล้วค่ะ ขอบคุณมาก 💙 ทีมงานจะเห็นทันที', 'success'); drawUser();
         } catch (e) { showToast('ส่งไม่สำเร็จ: ' + ((e && e.code) || 'ลองใหม่อีกครั้ง'), 'warn'); }
       }
+      // v2.161 ดำเนินการกับรายงาน
+      function openAct(it) {
+        document.getElementById('repActDlg')?.remove();
+        const name = nameOf(it.targetUid) || 'ผู้ถูกรายงาน';
+        const d = document.createElement('div'); d.id = 'repActDlg'; d.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
+        d.innerHTML = `<div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3 max-h-[90vh] overflow-y-auto"><div class="text-white font-bold text-sm">⚖️ ดำเนินการ: ${escapeHtml(name)}</div>
+          <div class="text-[11px] text-slate-400 whitespace-pre-wrap">${escapeHtml(String(it.text || '').slice(0, 300))}</div>
+          <select id="raAct" class="w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm"><option value="none">✅ ไม่ทำอะไร (ปิดรายงานนี้)</option><option value="sus">⏳ ระงับบัญชีชั่วคราว</option><option value="ban">🚫 แบนถาวร</option></select>
+          <div id="raDur" class="hidden flex gap-2"><input id="raNum" type="number" min="1" max="999" value="1" class="w-24 rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm"><select id="raUnit" class="flex-1 rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm"><option value="60000">นาที</option><option value="3600000">ชั่วโมง</option><option value="86400000" selected>วัน</option></select></div>
+          <input id="raReason" maxlength="200" placeholder="เหตุผล (ผู้ถูกลงโทษจะเห็น)" class="hidden w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-white text-sm outline-none">
+          ${it.targetType === 'post' ? '<label class="flex items-center gap-2 text-xs text-slate-200"><input id="raDelPost" type="checkbox"> ลบโพสต์ที่ถูกรายงานด้วย</label>' : ''}
+          <div class="flex gap-2"><button id="raCancel" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 text-sm">ยกเลิก</button><button id="raOk" class="flex-1 py-2 rounded-xl bg-rose-500 text-white text-sm font-bold">ยืนยัน</button></div></div>`;
+        document.body.appendChild(d);
+        const sync = () => { const v = d.querySelector('#raAct').value; d.querySelector('#raDur').classList.toggle('hidden', v !== 'sus'); d.querySelector('#raReason').classList.toggle('hidden', v === 'none'); };
+        d.querySelector('#raAct').onchange = sync; sync();
+        d.querySelector('#raCancel').onclick = () => d.remove();
+        d.querySelector('#raOk').onclick = async () => {
+          const act = d.querySelector('#raAct').value; const reason = d.querySelector('#raReason').value.trim().slice(0, 200);
+          let until = 0;
+          if (act !== 'none' && !reason) { showToast('กรุณาใส่เหตุผลด้วยค่ะ', 'warn'); return; }
+          if (act === 'sus') { const n = Math.floor(Number(d.querySelector('#raNum').value)); if (!(n >= 1 && n <= 999)) { showToast('ใส่ตัวเลข 1–999 ค่ะ', 'warn'); return; } until = Date.now() + n * Number(d.querySelector('#raUnit').value); }
+          if (act === 'ban' && !window.confirm('แบน ' + name + ' ถาวร ใช่ไหมคะ?')) return;
+          d.querySelector('#raOk').disabled = true;
+          try {
+            let what = 'ไม่ดำเนินการ (ปิดรายงาน)';
+            if (act !== 'none') {
+              const rs = await C.db.collection('roles').doc(it.targetUid).get(); const cur = rs.exists ? (rs.data().role || 'member') : 'member';
+              if (['owner', 'admin', 'moderator'].includes(cur)) { showToast('บัญชีนี้เป็นทีมงาน — ปรับบทบาทในแผงแอดมินก่อนค่ะ', 'warn'); d.querySelector('#raOk').disabled = false; return; }
+              const u = await C.userForUid(it.targetUid).catch(() => null);
+              const role = act === 'ban' ? 'banned' : 'suspended';
+              await C.db.collection('roles').doc(it.targetUid).set({ role, username: (u && u.username) || '', displayName: (u && u.displayName) || name, updatedBy: myUid(), updatedAt: Date.now(), suspendedUntil: until, reason, punishedAt: Date.now() });
+              what = act === 'ban' ? 'แบนถาวร' : 'ระงับถึง ' + new Date(until).toLocaleString('th-TH');
+              C.db.collection('adminLog').add({ by: myUid(), byName: (window.getCurrentUser && (getCurrentUser() || {}).displayName) || '', target: it.targetUid, targetName: name, role, action: 'moderate', detail: what + ' — ' + reason + ' (จากรายงาน)', perms: null, ts: Date.now() }).catch(() => {});
+            }
+            if (d.querySelector('#raDelPost')?.checked && it.targetId) {
+              const tid = String(it.targetId); const dd = C.db.collection('posts');
+              await Promise.all([dd.doc(tid).delete().catch(() => {}), dd.doc(it.targetUid + '_' + tid).delete().catch(() => {})]);
+              what += ' + ลบโพสต์';
+            }
+            // ปิดรายงาน: เจ้าของลบเอกสารจริง, แอดมินตั้งสถานะ (Rules ให้ลบได้เฉพาะเจ้าของ)
+            if (C.myRole === 'owner') await C.db.collection('feedback').doc(it.id).delete();
+            else await C.db.collection('feedback').doc(it.id).update({ status: act === 'none' ? 'rejected' : 'done', note: what.slice(0, 300), reviewedBy: myUid(), reviewedAt: Date.now() });
+            items = items.filter(x => x.id !== it.id);
+            d.remove(); showToast('ดำเนินการแล้ว: ' + what, 'success'); drawAdmin();
+          } catch (e) { d.querySelector('#raOk').disabled = false; showToast('ทำรายการไม่สำเร็จ: ' + ((e && e.code) || 'ลองใหม่'), 'warn'); }
+        };
+      }
       function visible() { return items.filter(x => filt === 'all' || (filt === 'open' ? ['new', 'reviewing', 'planned'].includes(x.status) : x.status === filt)); }
       function drawAdmin() {
         $('fbaFilter').innerHTML = [['open', 'ที่ยังเปิดอยู่'], ['new', '🆕 ใหม่'], ['planned', '📌 จะทำ'], ['done', '✅ เสร็จ'], ['rejected', '🚫 ไม่ทำ'], ['all', 'ทั้งหมด']].map(([k, l]) => `<button data-fbf="${k}" class="px-2.5 py-1 rounded-full text-[11px] border ${filt === k ? 'bg-violet-500/30 border-violet-400/60 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-300'}">${l}</button>`).join('') + `<span class="text-[11px] text-slate-500 ml-auto self-center">${items.length} รายการ</span>`;
         const v = visible();
-        $('fbaList').innerHTML = v.length ? v.map(x => `<div class="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-1.5"><div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400"><b class="text-white">${TYPES[x.type] || ''}</b><span>โดย <span data-view-member="">${escapeHtml(nameOf(x.uid))}</span></span>${x.targetUid ? `<span class="text-rose-300">→ ผู้ถูกรายงาน: ${escapeHtml(nameOf(x.targetUid))}</span>` : ''}${x.targetId ? `<span>(${escapeHtml(String(x.targetType || ''))} ${escapeHtml(String(x.targetId).slice(0, 40))})</span>` : ''}<span>• ${fmt(x.at)}</span><span>• v${escapeHtml(x.ver || '?')}</span><span>• ${escapeHtml(x.device || '')}</span></div><div class="text-sm text-slate-100 whitespace-pre-wrap">${escapeHtml(x.text || '')}</div><div class="flex gap-1.5"><select data-fbst="${x.id}" class="h-8 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white px-1.5">${Object.entries(STAT).map(([k, l]) => `<option value="${k}" ${x.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select><input data-fbnote="${x.id}" value="${escapeHtml(x.note || '')}" maxlength="300" placeholder="หมายเหตุถึงผู้ส่ง" class="flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white px-2"><button data-fbsave="${x.id}" class="h-8 px-2.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">บันทึก</button></div></div>`).join('') : '<div class="text-center text-slate-500 text-sm py-8">ไม่มีรายการ</div>';
+        $('fbaList').innerHTML = v.length ? v.map(x => `<div class="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-1.5"><div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400"><b class="text-white">${TYPES[x.type] || ''}</b><span>โดย <span data-view-member="">${escapeHtml(nameOf(x.uid))}</span></span>${x.targetUid ? `<span class="text-rose-300">→ ผู้ถูกรายงาน: ${escapeHtml(nameOf(x.targetUid))}</span>` : ''}${x.targetId ? `<span>(${escapeHtml(String(x.targetType || ''))} ${escapeHtml(String(x.targetId).slice(0, 40))})</span>` : ''}<span>• ${fmt(x.at)}</span><span>• v${escapeHtml(x.ver || '?')}</span><span>• ${escapeHtml(x.device || '')}</span></div><div class="text-sm text-slate-100 whitespace-pre-wrap">${escapeHtml(x.text || '')}</div><div class="flex gap-1.5"><select data-fbst="${x.id}" class="h-8 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white px-1.5">${Object.entries(STAT).map(([k, l]) => `<option value="${k}" ${x.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select><input data-fbnote="${x.id}" value="${escapeHtml(x.note || '')}" maxlength="300" placeholder="หมายเหตุถึงผู้ส่ง" class="flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white px-2">${(x.type === 'report' && x.targetUid && ['owner', 'admin'].includes(C.myRole)) ? `<button data-fbact="${x.id}" class="h-8 px-2.5 rounded-lg bg-rose-500 text-white text-xs font-bold">⚖️ ดำเนินการ</button>` : ''}<button data-fbsave="${x.id}" class="h-8 px-2.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">บันทึก</button></div></div>`).join('') : '<div class="text-center text-slate-500 text-sm py-8">ไม่มีรายการ</div>';
       }
       async function loadAdmin() {
         try { const sn = await C.db.collection('feedback').orderBy('at', 'desc').limit(200).get(); items = sn.docs.map(d => ({ id: d.id, ...d.data() })); drawAdmin(); } catch (e) { $('fbaList').innerHTML = '<div class="text-center text-slate-400 text-sm py-8">โหลดไม่สำเร็จ (ต้องเป็นเจ้าของ/แอดมิน และอัปเดต Rules แล้ว)</div>'; }
@@ -17497,6 +17545,7 @@ ${viewUrl}`,
         if (t.closest('#fbaClose') || t.id === 'fbAdminModal') { $('fbAdminModal').classList.add('hidden'); return; }
         const f = t.closest('[data-fbf]'); if (f) { filt = f.dataset.fbf; drawAdmin(); return; }
         if (t.closest('#fbaCopy')) { copyText(summary(), 'คัดลอกสรุปแล้ว — วางให้ Claude ประเมินได้เลยค่ะ'); return; }
+        const ac = t.closest('[data-fbact]'); if (ac) { const it = items.find(x => x.id === ac.dataset.fbact); if (it) openAct(it); return; }
         const sv = t.closest('[data-fbsave]'); if (sv) {
           const id = sv.dataset.fbsave; const st = document.querySelector(`[data-fbst="${id}"]`).value; const note = document.querySelector(`[data-fbnote="${id}"]`).value.slice(0, 300);
           try { await C.db.collection('feedback').doc(id).update({ status: st, note, reviewedBy: myUid(), reviewedAt: Date.now() }); const it = items.find(x => x.id === id); if (it) { it.status = st; it.note = note; } showToast('บันทึกแล้วค่ะ', 'success'); drawAdmin(); } catch (er) { showToast('บันทึกไม่สำเร็จ (สิทธิ์ไม่พอ)', 'warn'); }

@@ -336,6 +336,20 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ค้นหาเพื่อนบน Cloud ด้วยชื่อและ @username เจอคนที่อยู่คนละเครื่อง', srch.byName.includes('nova_new') && srch.byUser.includes('nova_new'), JSON.stringify(srch));
   const sug = await A.evaluate(async () => { state.users = state.users.filter(u => u.username !== 'nova_new' && u.username !== 'novat'); await YukoCloud.loadSuggestions(true); return state.users.filter(u => u.cloudUid && u.id !== state.currentUserId).map(u => u.username); });
   ok('คนที่คุณอาจรู้จัก ดึงสมาชิกจาก Cloud (รวมคนที่ไม่เคยเจอในเครื่อง)', sug.includes('nova_new'), JSON.stringify(sug));
+  // v2.161 ดำเนินการกับรายงาน
+  const p1uid = await P1.evaluate(() => YukoCloud.user.uid);
+  await P1.evaluate(async (t) => { await YukoCloud.db.collection('feedback').add({ uid: YukoCloud.user.uid, type: 'report', text: '[สแปม] ทดสอบรายงาน — x', targetType: 'user', targetId: '', targetUid: t, ver: 'x', device: '', at: Date.now(), status: 'new', note: '' }); }, uidA);
+  await O.evaluate(() => document.getElementById('btnAdminFeedback').click());
+  const hasAct = await O.waitForSelector('[data-fbact]', { timeout: 8000 }).then(() => true).catch(() => false);
+  ok('รายงาน: เจ้าของเห็นปุ่ม ดำเนินการ', hasAct);
+  if (hasAct) {
+    await O.evaluate(() => document.querySelector('[data-fbact]').click());
+    await O.selectOption('#raAct', 'sus'); await O.fill('#raNum', '5'); await O.selectOption('#raUnit', '60000'); await O.fill('#raReason', 'ทดสอบ');
+    await O.evaluate(() => document.getElementById('raOk').click());
+    await O.waitForFunction(() => !document.getElementById('repActDlg'), null, { timeout: 8000 }).catch(() => {});
+    const rr = await O.evaluate(async (t) => { const r = await YukoCloud.db.collection('roles').doc(t).get(); const f = await YukoCloud.db.collection('feedback').where('type', '==', 'report').get(); return { role: r.exists && r.data().role, left: f.docs.filter(d => String(d.data().text).includes('ทดสอบรายงาน — x')).length, until: r.exists && r.data().suspendedUntil - Date.now(), ui: document.querySelectorAll('[data-fbact]').length }; }, uidA);
+    ok('รายงาน: กดระงับ 5 นาที → บัญชีถูกระงับ + รายงานหายทันที', rr.role === 'suspended' && rr.until > 200000 && rr.until < 400000 && rr.left === 0, JSON.stringify(rr));
+  }
   ok('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   await browser.close(); srv.close();
