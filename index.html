@@ -3200,7 +3200,20 @@
   </div>
 
   <!-- v2.93.0 หน้าจอโทร/วิดีโอคอล -->
+  <style id="rwCallCss">
+    #callOverlay{background:radial-gradient(120% 80% at 50% 0%,#2a2670 0%,#12122b 55%,#07070f 100%)}
+    #callBg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(46px) saturate(1.4) brightness(.55);opacity:.9;pointer-events:none}
+    #callOverlay.rw-ring #callPeerAvatar{box-shadow:0 0 0 0 rgba(255,255,255,.45);animation:rwCallPulse 1.6s ease-out infinite}
+    @keyframes rwCallPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 0 0 0 rgba(125,170,255,.35)}70%{box-shadow:0 0 0 26px rgba(255,255,255,0),0 0 0 52px rgba(125,170,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+    #callOverlay.rw-ring #callBtnAccept{animation:rwCallShake 1.2s ease-in-out infinite}
+    @keyframes rwCallShake{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(14deg)}30%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}50%{transform:rotate(-4deg)}}
+    #callBtnAccept,#callBtnDecline,#callBtnEnd{width:70px!important;height:70px!important;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+    #callPeerAvatar{width:136px!important;height:136px!important;border:3px solid rgba(255,255,255,.5)!important}
+    #callPeerName{font-size:26px!important}
+    #callBtnMute,#callBtnCam{backdrop-filter:blur(8px)}
+  </style>
   <div id="callOverlay" class="hidden fixed inset-0 z-[9700] bg-slate-950 flex flex-col">
+    <img id="callBg" src="" alt="" />
     <video id="callRemoteVideo" autoplay playsinline class="absolute inset-0 w-full h-full object-cover bg-slate-950"></video>
     <div class="relative z-10 flex flex-col items-center text-white" style="padding-top:max(env(safe-area-inset-top),40px)">
       <img id="callPeerAvatar" src="" alt="" class="w-28 h-28 rounded-full object-cover border-2 border-white/40 bg-slate-800" />
@@ -3827,7 +3840,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.193.1';
+    const APP_VERSION = '2.194.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3844,6 +3857,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.194.0', date: '2026-12-20', how: ['กระดิ่ง 🔔 = ทุกอย่างยกเว้นแชต, ข้อความแชตดูที่แท็บแชต', 'ถ้าพลาดสาย ที่กระดิ่งมี คุณพลาดสาย พร้อมปุ่ม โทรกลับ / วิดีโอ / แชต'], pub: ['แยกแจ้งเตือน: ข้อความแชตไม่ปนในกระดิ่งอีก ไปอยู่ที่แท็บแชตเท่านั้น', 'แจ้งเตือน คุณพลาดสาย พร้อมโทรกลับได้ทันที', 'หน้าจอสายเรียกเข้าใหม่: พื้นหลังเบลอจากรูปผู้โทร วงคลื่นเต้นที่รูป ปุ่มรับสั่นเรียกความสนใจ'], items: ['updateNotifBadge/renderNotificationsTab กรอง type chat; data-nf-callback → C.callStart; rwCallCss + callBg + rw-ring'] },
       { v: '2.193.1', date: '2026-12-20', pub: ['เอาแชตผู้ช่วย AI (Gemini) ออกจากเมนูซ้าย ใช้ผู้ช่วยอัจฉริยะของ RealWorld แทน (แตะที่เมนู หรือวงกลมกลางแถบล่าง)'], items: ['drawer: ai_chat → smart_assist (yukoAssistant.open)'] },
       { v: '2.193.0', date: '2026-12-20', how: ['ไลฟ์: บีบสองนิ้วบนจอเพื่อซูมแบบสมูท (Android) หรือกดปุ่ม 1×/2×/3×', 'ก่อนเปิดกล้อง/ไมค์ จะมีหน้าต่างอธิบายว่าขอเพื่ออะไร ทุกครั้ง กด ยินยอม จึงไลฟ์ได้', 'จบไลฟ์ กด บันทึกย้อนหลัง คลิปจะโพสต์ลงฟีดและไทม์ไลน์ให้เอง'], pub: ['ป้าย 🔴 กำลังไลฟ์สด ขึ้นที่ไทม์ไลน์ของผู้ไลฟ์และโปรไฟล์ให้คนอื่นแตะเข้าดูได้ทันที (นอกจากแถบบนฟีด)', 'ปุ่มเลนส์เหลือเฉพาะที่เสถียร (สูงสุด 3) และซูมแบบสมูท', 'ขอความยินยอมก่อนเข้าถึงกล้อง/ไมค์ทุกครั้ง พร้อมบอกเหตุผล ไม่ยินยอมก็ไลฟ์ไม่ได้', 'บันทึกไลฟ์ย้อนหลังอัตโนมัติ แม้สลับกล้องกลางไลฟ์ (เก็บช่วงที่ยาวที่สุด)'], items: ['rwConsent, lvSmoothZoom, lvPinch, LV.segs, rwLiveChip(pfLiveChip/mpLiveChip), auto publish replay'] },
       { v: '2.192.0', date: '2026-12-20', pub: ['เมนูซ้ายจัดใหม่แบบมินิมอล: ปุ่มลัดเป็นไอคอนกลม 3 คอลัมน์ (เพื่อน กลุ่ม คอสเพลย์&ตลาด ที่บันทึกไว้ ความทรงจำ QR) และหมวดพับเก็บ 3 หมวด บัญชี&ความปลอดภัย / ปรับแต่งแอป / ช่วยเหลือ&อัปเดต', 'เพิ่มทางเข้า กลุ่ม และ ประวัติการอัปเดต ในเมนูซ้าย ตัดปุ่มฟีดข่าวที่ซ้ำกับแถบล่างออก ไม่โชว์ @username'], items: ['rwDrawerCss: restyle fbLeftDrawerPanel, ldAccApp, data-ld-action groups/changelog'] },
@@ -17330,7 +17344,9 @@ ${viewUrl}`,
         const vis = (id, on) => $c(id) && $c(id).classList.toggle('hidden', !on);
         vis('callBtnAccept', mode === 'incoming'); vis('callBtnDecline', mode === 'incoming');
         vis('callBtnEnd', mode !== 'incoming'); vis('callBtnMute', mode === 'active'); vis('callBtnCam', mode === 'active' && CALL.type === 'video');
+        o.classList.toggle('rw-ring', mode === 'incoming' || mode === 'calling'); CALL.incomingType = CALL.type;
         if ($c('callPeerName') && CALL.peer) $c('callPeerName').textContent = CALL.peer.displayName || CALL.peer.username;
+        if ($c('callBg') && CALL.peer) $c('callBg').src = CALL.peer.avatar || '';
         if ($c('callPeerAvatar') && CALL.peer) $c('callPeerAvatar').src = CALL.peer.avatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(CALL.peer.displayName || CALL.peer.username) : '');
       }
       function callStatus(t) { if ($c('callStatus')) $c('callStatus').textContent = t; }
@@ -17923,7 +17939,7 @@ ${viewUrl}`,
               }).catch(() => {});
             } else if (ch.type === 'removed' && CALL.incoming && CALL.incoming.id === ch.doc.id) { // ผู้โทรวางก่อนรับ → สายที่ไม่ได้รับ
               const p = CALL.incoming.peer; CALL.incoming = null; callCleanup();
-              if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'call', toUserId: (me() || {}).id, fromId: p.id, fromName: p.displayName || p.username, fromAvatar: p.avatar || '', title: 'สายที่ไม่ได้รับ', body: (p.displayName || p.username) + ' โทรหาคุณ', playSound: false });
+              if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'call', toUserId: (me() || {}).id, fromId: p.id, fromName: p.displayName || p.username, fromAvatar: p.avatar || '', title: 'คุณพลาดสาย', body: (p.displayName || p.username) + ' โทรหาคุณ' + (CALL.incomingType === 'voice' ? ' (เสียง)' : ''), playSound: false });
             }
           });
         }, fsErr);
@@ -19861,7 +19877,7 @@ ${viewUrl}`,
       if (!badge) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const items = myNotifArr();
-      const unreadApp = items.filter(n => n && !n.read && (!n.toUserId || (cu && n.toUserId === cu.id))).length;
+      const unreadApp = items.filter(n => n && n.type !== 'chat' && !n.read && (!n.toUserId || (cu && n.toUserId === cu.id))).length;
       const __seenReq = Array.isArray(state.notifSeenReq) ? state.notifSeenReq : [];
       const pendingReq = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived.filter(id => !__seenReq.includes(id)).length : 0;
       const total = unreadApp + pendingReq;
@@ -19916,7 +19932,7 @@ ${viewUrl}`,
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const pendingIds = (cu && Array.isArray(cu.friendRequestsReceived)) ? cu.friendRequestsReceived : [];
       const items = (myNotifArr())
-        .filter(n => n && (!n.toUserId || (cu && n.toUserId === cu.id)));
+        .filter(n => n && n.type !== 'chat' && (!n.toUserId || (cu && n.toUserId === cu.id)));
 
       document.querySelectorAll('.nf-ftab').forEach(b => {
         const active = b.dataset.nfFilter === _nfActiveFilter;
@@ -19982,6 +19998,7 @@ ${viewUrl}`,
             <div class="min-w-0 flex-1 pt-0.5">
               <div class="text-[13px] text-slate-200 leading-snug">${titleHtml}${n.body ? ` <span class="text-slate-300">${escapeHtml(n.body)}</span>` : ''}</div>
               <div class="text-[11px] mt-1 ${n.read ? 'text-slate-400' : 'text-[#66b2ff] font-semibold'}">${tStr}</div>
+              ${n.type === 'call' && n.fromId ? `<div class="flex gap-2 mt-2" onclick="event.stopPropagation()"><button type="button" data-nf-callback="${n.fromId}|voice" class="px-3 py-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold active:scale-95">📞 โทรกลับ</button><button type="button" data-nf-callback="${n.fromId}|video" class="px-3 py-1.5 rounded-full bg-sky-500 text-white text-[11px] font-bold active:scale-95">🎥 วิดีโอ</button><button type="button" data-nf-callback="${n.fromId}|chat" class="px-3 py-1.5 rounded-full bg-white/10 text-white text-[11px] font-semibold active:scale-95">💬 แชต</button></div>` : ''}
             </div>
             <div class="flex flex-col items-center gap-2 shrink-0">
               <button type="button" data-nf-more="${n.id}" class="w-8 h-8 rounded-full hover:bg-white/10 text-slate-300 text-base leading-none" aria-label="ตัวเลือก">•••</button>
@@ -20046,6 +20063,10 @@ ${viewUrl}`,
           updateNotifBadge();
         });
       });
+      listEl.querySelectorAll('[data-nf-callback]').forEach(b => b.addEventListener('click', (ev) => {
+        ev.stopPropagation(); const [pid, kind] = b.dataset.nfCallback.split('|'); const C0 = window.YukoCloud;
+        try { if (kind === 'chat') { openPrivateChat(pid); return; } if (C0 && C0.callStart) C0.callStart(pid, kind); else showToast('ยังโทรไม่ได้ (ยังไม่เชื่อม Cloud)', 'warn'); } catch (e) { try { rwErrCard('โทรกลับไม่สำเร็จ', e); } catch (x) {} }
+      }));
       listEl.querySelectorAll('[data-nf-read]').forEach(el => {
         el.addEventListener('click', () => {
           const hit = myNotifArr().find(x => x.id === el.dataset.nfRead);
