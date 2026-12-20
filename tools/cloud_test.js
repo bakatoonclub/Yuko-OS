@@ -120,6 +120,16 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('โพสต์: เพื่อน (C) เห็นโพสต์สาธารณะและเฉพาะเพื่อนของ A ใน feed ข้ามเครื่อง', await Cdev.waitForFunction(() => state.feedPosts.some(p => p.text === 'โพสต์สาธารณะของA') && state.feedPosts.some(p => p.text === 'โพสต์เพื่อนของA'), null, { timeout: 15000 }).then(() => true).catch(() => false));
   const dv = await D.evaluate(async (a) => { const n = await YukoCloud.loadUserPosts(a); const t = state.feedPosts.filter(p => p.cloud); return { pub: t.some(p => p.text === 'โพสต์สาธารณะของA'), fr: t.some(p => p.text === 'โพสต์เพื่อนของA') }; }, uidA);
   ok('โพสต์: คนที่ไม่ใช่เพื่อนเปิดโปรไฟล์เห็นเฉพาะสาธารณะ', dv.pub && !dv.fr, JSON.stringify(dv));
+  // v2.176 สถานะออนไลน์จริง
+  await A.evaluate(async () => { state.myOnline = true; await YukoCloud.presenceBeat(); });
+  const pr1 = await Cdev.evaluate(async (a) => { await YukoCloud.presencePull(); const f = state.users.find(x => x.cloudUid === a); return { on: isUserOnline(f), txt: lastSeenText(f), ls: f && f.lastSeen }; }, uidA);
+  ok('ออนไลน์จริง: A ส่งสัญญาณ → เพื่อน (C) เห็นออนไลน์', pr1.on && pr1.txt === 'ออนไลน์', JSON.stringify(pr1));
+  const pr2 = await Cdev.evaluate(async (a) => { const f = state.users.find(x => x.cloudUid === a); f.lastSeen = Date.now() - 3 * 3600 * 1000; return { on: isUserOnline(f), txt: lastSeenText(f) }; }, uidA);
+  ok('ออนไลน์จริง: เงียบเกิน 4 นาที → ออฟไลน์ + บอกว่าใช้งานเมื่อกี่ชั่วโมงที่แล้ว', !pr2.on && /3 ชั่วโมง/.test(pr2.txt), JSON.stringify(pr2));
+  await A.evaluate(async () => { state.myOnline = false; await YukoCloud.presenceBeat(); });
+  const pr3 = await Cdev.evaluate(async (a) => { await YukoCloud.presencePull(); const f = state.users.find(x => x.cloudUid === a); return { on: isUserOnline(f), txt: lastSeenText(f) }; }, uidA);
+  ok('ออนไลน์จริง: A ซ่อนสถานะ → เพื่อนเห็นออฟไลน์', !pr3.on && pr3.txt === 'ออฟไลน์', JSON.stringify(pr3));
+  await A.evaluate(() => { state.myOnline = true; });
   // v2.93.0 โทร: A วิดีโอคอลหา C → C เห็นสายเข้า → รับ → ต่อกันได้ → วางสาย
   await A.evaluate(async (c) => { const t = state.users.find(x => x.cloudUid === c); window.__callP = YukoCloud.callStart(t.id, 'video'); await window.__callP; }, uidC);
   ok('โทร: C เห็นสายเข้า (หน้าจอรับสาย)', await Cdev.waitForFunction(() => { const o = document.getElementById('callOverlay'); return o && !o.classList.contains('hidden') && !document.getElementById('callBtnAccept').classList.contains('hidden'); }, null, { timeout: 15000 }).then(() => true).catch(() => false));

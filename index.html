@@ -776,6 +776,7 @@
                   <option value="ทั่วไป">💬 ทั่วไป</option>
                   <option value="คอสเพลย์">🎭 คอสเพลย์</option>
                   <option value="มีม">😂 มีม</option>
+                  <option value="ขายของ">🛒 ขายของ</option>
                 </select>
                 <select id="feedComposerPrivacy" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-emerald-200 text-[11px] font-semibold outline-none inline-flex items-center transition" title="ความเป็นส่วนตัวของโพสต์">
                   <option value="public">🌍 สาธารณะ</option>
@@ -838,6 +839,7 @@
           <div id="feedFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             <button type="button" data-feed-filter="all" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/25 border border-sky-400/50 text-sky-100 shrink-0 transition">ทั้งหมด</button>
             <button type="button" data-feed-filter="media" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🖼️ รูป/วิดีโอ</button>
+            <button type="button" data-feed-filter="sale" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🛒 ขายของ</button>
             <button type="button" data-feed-filter="live" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔴 ไลฟ์สด</button>
             <button type="button" id="btnOpenPages" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-100 shrink-0 transition">📄 เพจ</button>
             <button type="button" id="btnOpenCosplay" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-fuchsia-500/35 to-rose-500/35 border border-fuchsia-300/60 text-fuchsia-50 shrink-0 transition">🎭 คอสเพลย์</button>
@@ -3716,7 +3718,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.174.0';
+    const APP_VERSION = '2.176.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3733,6 +3735,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.176.0', date: '2026-12-20', pub: ['สถานะออนไลน์เป็นของจริง: เพื่อนที่ไม่ได้ใช้งานจะขึ้น ออฟไลน์ หรือ ใช้งานเมื่อกี่นาที/ชั่วโมง/วันที่แล้ว', 'ใครซ่อนสถานะไว้จะขึ้นออฟไลน์เสมอ', 'แก้ ✔️ และยศในคอมเมนต์ที่ขึ้นซ้ำ (แสดงแบบย่ออันเดียว)'], items: ['users/{uid}.ls/lsHide heartbeat 90 วิ + pull เพื่อน 60 วิ','isUserOnline/lastSeenText','คอมเมนต์ใช้ verifiedBadge compact ในชื่อเดียว'] },
+      { v: '2.175.0', date: '2026-12-20', pub: ['โพสต์ขายของ: เลือกแท็ก 🛒 ขายของ ตอนโพสต์ได้เลย (โพสต์ปกติ ไม่ต้องเข้าตลาดแยก)', 'ฟีดมีปุ่มกรอง 🛒 ขายของ ดูเฉพาะโพสต์ขายของ'], items: ['tag ขายของ + filter sale + ป้ายเหลืองบนโพสต์'] },
       { v: '2.174.0', date: '2026-12-20', pub: ['แก้รับเพื่อนไม่ได้: ถ้าคำขอเดิมไม่ได้อยู่บน Cloud ระบบส่งคำขอกลับให้เอง และถ้าเป็นเพื่อนกันแล้วก็นับว่าสำเร็จ'], items: ['mirrorFriendAction accept: fallback อ่านเอกสาร friendships แล้วตัดสินใจ'] },
       { v: '2.173.0', date: '2026-12-20', pub: ['คอมเมนต์สวยขึ้น: บับเบิลมนทันสมัย มีรูปโปรไฟล์ ✔️ บัญชีทางการ และป้ายยศ (เจ้าของ/แอดมิน/ผู้ดูแล) ข้างชื่อ', 'ช่องพิมพ์คอมเมนต์แบบแคปซูล ปุ่มส่งโค้งมน', 'ผู้ดูแลปรับยศ/ติ๊กสิทธิ์ให้ใคร คนนั้นจะได้แจ้งเตือนว่าได้รับหรือถูกถอนอะไร'], items: ['notifyRoleChange เทียบกับ yuko_role_seen_<uid>','แจ้งเตือน type role','cmtHtml/ commentsHtml เพิ่ม verifiedBadge'] },
       { v: '2.172.0', date: '2026-12-20', pub: ['ธีมสีใหม่: มืดจริง / สว่างจริง / ตามเครื่อง / กำหนดเองได้ (เลือกสีพื้นหลังและสีเน้นเอง)', 'เมนูด้านซ้าย 🎨 ธีมและสี — ข้อความและการ์ดไม่จมหายในโหมดสว่างอีกต่อไป'], items: ['โมดูล yukoTheme (head) สร้าง CSS override จากสีพื้นหลัง/สีเน้น','โหมดสว่างแปลงการ์ด/ข้อความ/เส้นขอบ/สีตัวอักษรเน้น','เก็บใน yuko_theme_v2'] },
@@ -10235,6 +10239,7 @@ ${msg}`;
           if (!isMine && !isFriend && !isAdmin) return false;
         }
         if (activeFeedFilter === 'media') return Boolean(p.media && (p.media.src || p.media.driveWebViewLink));
+        if (activeFeedFilter === 'sale') return p.tag === 'ขายของ';
         if (activeFeedFilter === 'live') return p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('ไลฟ์สด'));
         if (activeFeedFilter === 'following') return myFollowing.includes(p.authorId);
         if (activeFeedFilter === 'friends') return cu && (p.authorId === cu.id || myFriends.includes(p.authorId));
@@ -10299,9 +10304,9 @@ ${msg}`;
           const cUser = (state.users || []).find(u => (c.authorId && u.id === c.authorId)) || (state.users || []).find(u => u.displayName === c.author);
           const cAv = (cUser && cUser.avatar) || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(c.author || '?') : '');
           const cT = c.ts && typeof nfRelTime === 'function' ? nfRelTime(c.ts) : '';
-          const cBadge = cUser ? verifiedBadge(cUser, false) : '';
+          const cBadge = cUser ? verifiedBadge(cUser, true) : '';
           const cMine = Boolean(cu && cUser && cUser.id === cu.id);
-          return `<div class="yc-row flex items-start gap-2.5"><img src="${escapeHtml(cAv)}" ${cUser ? `data-view-member="${cUser.id}"` : ''} class="w-9 h-9 rounded-full object-cover bg-slate-900 shrink-0 cursor-pointer ring-2 ring-white/10" alt="" /><div class="min-w-0 max-w-full"><div class="yc-bubble rounded-[18px] rounded-tl-md bg-slate-800/80 px-3.5 py-2 text-[12.5px] border border-white/5 shadow-sm"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><span ${cUser ? `data-view-member="${cUser.id}"` : ''} class="font-bold text-sky-300 cursor-pointer">${escapeHtml(c.author)}</span>${cBadge}${cMine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div>${cBody}${cImg}</div>${cT ? `<div class="text-[10px] text-slate-400 px-3 mt-0.5">${cT}</div>` : ''}</div></div>`;
+          return `<div class="yc-row flex items-start gap-2.5"><img src="${escapeHtml(cAv)}" ${cUser ? `data-view-member="${cUser.id}"` : ''} class="w-9 h-9 rounded-full object-cover bg-slate-900 shrink-0 cursor-pointer ring-2 ring-white/10" alt="" /><div class="min-w-0 max-w-full"><div class="yc-bubble rounded-[18px] rounded-tl-md bg-slate-800/80 px-3.5 py-2 text-[12.5px] border border-white/5 shadow-sm"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><span ${cUser ? `data-view-member="${cUser.id}"` : ''} class="font-bold text-sky-300 cursor-pointer">${escapeHtml(c.author)}${cBadge}</span>${cMine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div>${cBody}${cImg}</div>${cT ? `<div class="text-[10px] text-slate-400 px-3 mt-0.5">${cT}</div>` : ''}</div></div>`;
         }).join('');
 
         const stickerBar = FEED_STICKERS.map(st =>
@@ -10345,7 +10350,7 @@ ${msg}`;
                       ? `<button type="button" data-open-dm="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 font-medium transition">แชท</button>`
                       : ''}
                   </div>
-                  <div class="text-[10px] text-slate-500">${timeStr} • ${escapeHtml(p.tag || 'ทั่วไป')}</div>
+                  <div class="text-[10px] text-slate-500">${timeStr} • ${p.tag === 'ขายของ' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">🛒 ขายของ</span>' : escapeHtml(p.tag || 'ทั่วไป')}</div>
                 </div>
               </div>
               ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id) ? `<button type="button" data-report="post|${p.id}|${p.authorId}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-amber-300 text-xs" title="รายงานโพสต์นี้">🚩</button>` : ''}
@@ -13238,10 +13243,26 @@ ${viewUrl}`,
       });
     }
 
+    // v2.176 สถานะออนไลน์จริง: อิงเวลาใช้งานล่าสุดจาก Cloud (users/{uid}.ls) — ไม่มีสัญญาณเกิน 4 นาที = ออฟไลน์
+    const PRESENCE_FRESH_MS = 240000;
     function isUserOnline(u) {
       if (!u) return false;
       if (u.id === state.currentUserId) return Boolean(state.myOnline);
-      return u.isOnline !== false; // Default online for local accounts unless toggled offline
+      if (u.hideSeen) return false;
+      const ls = Number(u.lastSeen || 0);
+      return ls > 0 && (Date.now() - ls) < PRESENCE_FRESH_MS;
+    }
+    function lastSeenText(u) {
+      if (!u) return 'ออฟไลน์';
+      if (u.id === state.currentUserId) return state.myOnline ? 'ออนไลน์' : 'ซ่อนสถานะ';
+      if (isUserOnline(u)) return 'ออนไลน์';
+      const ls = Number(u.lastSeen || 0);
+      if (!ls || u.hideSeen) return 'ออฟไลน์';
+      const m = Math.floor((Date.now() - ls) / 60000);
+      if (m < 1) return 'ใช้งานเมื่อสักครู่';
+      if (m < 60) return `ใช้งานเมื่อ ${m} นาทีที่แล้ว`;
+      const h = Math.floor(m / 60); if (h < 24) return `ใช้งานเมื่อ ${h} ชั่วโมงที่แล้ว`;
+      return `ใช้งานเมื่อ ${Math.floor(h / 24)} วันที่แล้ว`;
     }
 
     function updateMyOnlineUi() {
@@ -13276,7 +13297,7 @@ ${viewUrl}`,
 
     function toggleFriendOnlineDot(uid) {
       const target = (state.users || []).find(x => x.id === uid);
-      if (!target) return;
+      if (!target || target.id !== state.currentUserId) return; // v2.176 สถานะคนอื่นมาจากของจริง แก้เองไม่ได้
       target.isOnline = !(target.isOnline !== false);
       if (target.id === state.currentUserId) state.myOnline = target.isOnline;
       saveState();
@@ -13610,7 +13631,7 @@ ${viewUrl}`,
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || u.username)}</span>
-                  ${on ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">ออนไลน์</span>' : '<span class="text-[9px] text-slate-500">ออฟไลน์</span>'}
+                  ${on ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">ออนไลน์</span>' : `<span class="text-[9px] text-slate-400">${escapeHtml(lastSeenText(u))}</span>`}
                 </div>
                 <div class="text-xs text-slate-400 truncate">${note ? `💭 ${escapeHtml(note.text)}` : escapeHtml(lastTxt)}</div>
               </div>
@@ -17157,6 +17178,54 @@ ${viewUrl}`,
       };
     })();
 
+    // v2.176 YukoCloud Presence — ส่งสัญญาณ "ใช้งานล่าสุด" ทุก 90 วินาทีตอนเปิดแอป + อ่านของเพื่อนทุก 60 วินาที
+    (function () {
+      const C = window.YukoCloud; if (!C) return;
+      const meU = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      let lastPull = 0;
+      async function beat() {
+        try {
+          if (!(C.ready && C.user && C.db)) return;
+          const u = meU(); if (!u || u.cloudUid !== C.user.uid) return;
+          await C.db.collection('users').doc(C.user.uid).set({ ls: state.myOnline === false ? -1 : Date.now() }, { merge: true });
+        } catch (e) {}
+      }
+      async function pull() {
+        try {
+          if (!(C.ready && C.user && C.db)) return;
+          const cu = meU(); if (!cu) return;
+          const ids = [];
+          (cu.friends || []).forEach(fid => { const f = (state.users || []).find(x => x.id === fid); if (f && f.cloudUid && !ids.includes(f.cloudUid)) ids.push(f.cloudUid); });
+          const ids2 = ids.slice(0, 80); let changed = false; lastPull = Date.now();
+          for (let i = 0; i < ids2.length; i += 10) {
+            const chunk = ids2.slice(i, i + 10);
+            let snap = null;
+            try { snap = await C.db.collection('users').where(firebase.firestore.FieldPath.documentId(), 'in', chunk).get(); } catch (e) { continue; }
+            snap.forEach(d => {
+              const f = (state.users || []).find(x => x.cloudUid === d.id); if (!f) return;
+              const m = d.data() || {}; const ls0 = Number(m.ls || 0), hide = ls0 < 0, ls = hide ? 0 : ls0;
+              if (f.lastSeen !== ls || f.hideSeen !== hide) { f.lastSeen = ls; f.hideSeen = hide; changed = true; }
+            });
+          }
+          if (changed) { try { saveState(); } catch (e) {} }
+          redraw();
+        } catch (e) {}
+      }
+      function redraw() {
+        try { if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab(); } catch (e) {}
+        try { if (typeof renderStoriesAndNotes === 'function') renderStoriesAndNotes(); } catch (e) {}
+      }
+      C.presenceBeat = beat; C.presencePull = pull;
+      const vis = () => document.visibilityState === 'visible';
+      setInterval(() => { if (vis()) beat(); }, 90000);
+      setInterval(() => { if (vis()) pull(); else redraw(); }, 60000);
+      document.addEventListener('visibilitychange', () => { if (vis()) { beat(); pull(); } else beat(); });
+      window.addEventListener('pagehide', () => { beat(); });
+      window.addEventListener('online', () => { beat(); pull(); });
+      setTimeout(() => { beat(); pull(); }, 4000);
+      window.addEventListener('yukocloud:role', () => setTimeout(() => { beat(); pull(); }, 1500));
+    })();
+
     // v2.88.1 YukoCloud Link — บัญชีที่ล็อกอินในเครื่องแต่ยังไม่ผูก Cloud (ล็อกอินค้างก่อน v2.85 / รหัสไม่ตรง / เคยเข้าด้วย Google)
     (function () {
       const C = window.YukoCloud;
@@ -17978,7 +18047,7 @@ ${viewUrl}`,
         const c = d.data(); const mine = c.authorUid === uid();
         const __cu = (state.users || []).find(u => u.cloudUid && u.cloudUid === c.authorUid) || (c.authorUid === uid() ? me() : null);
         const __av = (__cu && __cu.avatar) || makeInitialsAvatar(c.authorName || '?');
-        let __bd = ''; try { __bd = verifiedBadgeUid(c.authorUid); } catch (e) {}
+        let __bd = ''; try { __bd = c.authorUid ? verifiedBadge({ cloudUid: c.authorUid }, true) : ''; } catch (e) {}
         return `<div class="yc-row flex items-start gap-2.5"><img src="${escapeHtml(__av)}" ${__cu ? `data-view-member="${__cu.id}"` : ''} class="w-8 h-8 rounded-full object-cover bg-slate-900 shrink-0 ring-2 ring-white/10" alt="" /><div class="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-slate-800/80 border border-white/5 px-3.5 py-2 text-[12.5px]"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><b class="text-sky-300">${escapeHtml(c.authorName || 'สมาชิก')}</b>${__bd}${mine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div><span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}</div></div>`;
       }
       function toggleCmt(b) {

@@ -87,3 +87,5 @@
 - **ธีมสี/โหมดสว่าง:** แอปมี class Tailwind dark ฮาร์ดโค้ด ~1,100 จุด → ใช้ CSS override ด้วย attribute selector (ไม่ใช้ filter:invert) และทดสอบด้วยภาพจริง (build Tailwind ด้วย CLI แล้ว inject) ; text-white ต้องข้ามเมื่ออยู่บนปุ่ม/ไล่สี แต่ overlay modal (fixed) ต้องไม่ถูกข้าม
 - **ข้อความ Error จริง:** ถ้าเน็ตเปิดให้ ลองยิง API ตรงๆ ด้วย curl เพื่ออ่านข้อความ (Cloudinary 'Upload preset not found') แทนเดา
 - **Firestore update เอกสารที่ไม่มี = permission-denied** (ไม่ใช่ not-found) ถ้า Rules อ้าง resource.data → ทุกครั้งที่ update ต้องมี fallback อ่านดูสถานะก่อนฟ้อง Rules
+- **users/{uid} จำกัดจำนวน key (<20 ใน Rules เดิม):** ก่อนเพิ่ม field ใน profile doc ต้องนับ key (ตอนนี้ 18 + ls) — เพิ่มทีละน้อยหรือยก cap
+- **ป้ายอัตโนมัติ (initNameDecorator):** ถ้าใส่ badge เองข้างองค์ประกอบที่มี data-view-member จะซ้ำ → ใส่ badge ไว้ข้างในองค์ประกอบนั้น

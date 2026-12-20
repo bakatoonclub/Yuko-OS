@@ -5,7 +5,7 @@ service cloud.firestore {
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     match /users/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && request.resource.size() < 20 && request.resource.data.username is string;
+      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string;
       allow delete: if isOwner(uid);
     }
     match /users/{uid}/private/{doc=**} {
