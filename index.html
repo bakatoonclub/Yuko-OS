@@ -3881,7 +3881,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.217.0';
+    const APP_VERSION = '2.218.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3898,6 +3898,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.218.0', date: '2026-12-20', how: ['เข้าดูโปรไฟล์คนอื่น: โพสต์ล่าสุดอยู่บนสุดเสมอ (เดิมเรียงตามลำดับในเครื่อง)', 'ปักหมุดโพสต์ของตัวเองได้ 1 โพสต์: กดปุ่ม 📌 บนโพสต์ → ขึ้นบนสุดของโปรไฟล์ ทุกคนเห็นป้าย 📌 ปักหมุด (กดอีกครั้งเพื่อเลิกปัก)'], pub: ['โปรไฟล์เรียงโพสต์ล่าสุดก่อน และปักหมุดโพสต์ได้'], items: ['rwPinSort', 'data-pin-post', 'cloud post pinned/pinnedAt'] },
       { v: '2.217.0', date: '2026-12-20', how: ['วันที่ทั้งแอปเปลี่ยนเป็นรูปแบบ 2026-12-20 (ค.ศ.) เวลา 24 ชม. เช่น 2026-12-20 15:25'], pub: ['ปรับรูปแบบวันที่เป็น ปี-เดือน-วัน'], items: ['Date.prototype.toLocaleString/DateString override (th-TH)'] },
       { v: '2.216.0', date: '2026-12-20', how: ['แจ้งเตือนเบื้องหลังทำงานจริงบนมือถือ: ส่งผ่าน service worker (เดิม Android/iOS แจ้งตอนพับจอไม่ขึ้นเพราะ new Notification ใช้ไม่ได้)', 'กดแจ้งเตือนแล้วเปิดแอปและเข้าแชตของคนนั้นทันที', 'ป้ายตัวเลขบนไอคอนแอป (เมื่อติดตั้งลงหน้าจอโฮม)', 'ขอสิทธิ์แจ้งเตือนเป็นขั้นตอน: อธิบายประโยชน์ก่อน, iPhone ชวนติดตั้งลงหน้าจอโฮมก่อน, ถ้าเคยปิดไว้บอกวิธีเปิดใหม่ (เตือนซ้ำได้สัปดาห์ละครั้ง)'], pub: ['แจ้งเตือนเบื้องหลังเสถียรขึ้นและมีป้ายตัวเลขบนไอคอน'], items: ['sw.js', 'rwNotifyNew', 'rwBadge', 'rwNotifOnboard'] },
       { v: '2.215.2', date: '2026-12-20', how: ['แก้โค้ดพังจาก 2.215.1 (คอมเมนต์ทับโค้ดในบรรทัดเดียวกัน) และปุ่ม Facebook ซ้ำกับปุ่มเดิมในกริดโซเชียล'], pub: ['แก้บั๊กหน้าเว็บที่เพิ่งอัปเดต'] },
@@ -10593,7 +10594,7 @@ ${msg}`;
         return true;
       });
 
-      const rankedAll = opt.mine ? filteredPosts.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)) : sortFeedByAffinity(filteredPosts, cu);
+      const rankedAll = opt.mine ? window.rwPinSort(filteredPosts) : sortFeedByAffinity(filteredPosts, cu);
       const rankedPosts = rankedAll.slice(0, opt.mine ? (window.__pfVisible || 10) : (window.__feedVisible || 12));
       const feedHasMore = rankedAll.length > rankedPosts.length;
 
@@ -10697,10 +10698,11 @@ ${msg}`;
                       ? `<button type="button" data-open-dm="${p.authorId}" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 font-medium transition">แชท</button>`
                       : ''}
                   </div>
-                  <div class="text-[10px] text-slate-500">${timeStr} • ${p.adult ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-extrabold mr-1">🔞 18+</span>' : ''}${(Array.isArray(p.sai) ? p.sai.slice(0, 3) : []).map(i => '<span class="px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 mr-1">' + escapeHtml(saiLabel(i)) + '</span>').join('')}${p.tag === 'ขายของ' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">🛒 ขายของ</span>' : escapeHtml(p.tag || 'ทั่วไป')}</div>
+                  <div class="text-[10px] text-slate-500">${p.pinned ? '<span class="text-amber-300 font-bold">📌 ปักหมุด</span> • ' : ''}${timeStr} • ${p.adult ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-extrabold mr-1">🔞 18+</span>' : ''}${(Array.isArray(p.sai) ? p.sai.slice(0, 3) : []).map(i => '<span class="px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 mr-1">' + escapeHtml(saiLabel(i)) + '</span>').join('')}${p.tag === 'ขายของ' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">🛒 ขายของ</span>' : escapeHtml(p.tag || 'ทั่วไป')}</div>
                 </div>
               </div>
               ${(cu && p.authorId && p.authorId !== 'guest' && p.authorId !== cu.id) ? `<button type="button" data-report="post|${p.id}|${p.authorId}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-amber-300 text-xs" title="รายงานโพสต์นี้">🚩</button>` : ''}
+              ${(cu && p.authorId === cu.id) ? `<button type="button" data-pin-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-xs ${p.pinned ? 'text-amber-300' : 'text-slate-500'}" title="${p.pinned ? 'เลิกปักหมุด' : 'ปักหมุดโพสต์นี้บนโปรไฟล์'}">📌</button>` : ''}
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
@@ -14095,9 +14097,9 @@ ${viewUrl}`,
       const pList = document.getElementById('mpPostsList');
       if (pList) {
         pList.innerHTML = posts.length
-          ? posts.slice(0, 10).map(p => `
+          ? window.rwPinSort(posts).slice(0, 10).map(p => `
               <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 text-xs space-y-1">
-                <div class="text-[10px] text-slate-500 flex items-center gap-1.5"><span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${getPostPrivacyBadge(p)}${p.location ? `<span class="text-amber-300/80">• 📍 ${escapeHtml(p.location)}</span>` : ''}</div>
+                <div class="text-[10px] text-slate-500 flex items-center gap-1.5">${p.pinned ? '<span class="text-amber-300 font-bold">📌 ปักหมุด</span>' : ''}<span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${getPostPrivacyBadge(p)}${p.location ? `<span class="text-amber-300/80">• 📍 ${escapeHtml(p.location)}</span>` : ''}</div>
                 ${p.text ? `<div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</div>` : ''}
                 ${(p.media && p.media.type === 'image' && p.media.src) ? `<img src="${p.media.src}" class="rounded-lg max-h-40 object-contain mt-1" />` : ''}
                 ${mpActionsHtml(p, cu)}
@@ -18478,9 +18480,9 @@ ${viewUrl}`,
               if (mitems.length) img = mitems[0];
             }
             const vurl = (p.media && p.media.type === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) ? p.media.vurl : '';
-            const sig = [priv, p.adult ? 1 : 0, p.official ? 1 : 0, (p.sai || []).join(','), p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
+            const sig = [priv, p.adult ? 1 : 0, p.official ? 1 : 0, p.pinned ? (p.pinnedAt || 1) : 0, (p.sai || []).join(','), p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
             if (p._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(p.adult ? { adult: true } : {}), ...(p.official ? { official: true } : {}), ...((Array.isArray(p.sai) && p.sai.length) ? { sai: p.sai.slice(0, 3) } : {}), ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(p.adult ? { adult: true } : {}), ...(p.official ? { official: true } : {}), ...(p.pinned ? { pinned: true, pinnedAt: Number(p.pinnedAt) || 0 } : {}), ...((Array.isArray(p.sai) && p.sai.length) ? { sai: p.sai.slice(0, 3) } : {}), ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
             try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
@@ -18502,13 +18504,13 @@ ${viewUrl}`,
         const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
         const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (__mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
-          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, official: m.official === true, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
+          p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], adult: m.adult === true, official: m.official === true, pinned: m.pinned === true, pinnedAt: Number(m.pinnedAt) || 0, sai: Array.isArray(m.sai) ? m.sai.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 3) : [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;
         }
-        const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
+        const before = [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0, p.pinned ? 1 : 0].join('|');
         if (media && !(p.media && p.media.src)) p.media = media;
-        p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username;
-        return before !== [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0].join('|');
+        p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username; p.pinned = m.pinned === true; p.pinnedAt = Number(m.pinnedAt) || 0;
+        return before !== [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0, p.pinned ? 1 : 0].join('|');
       }
       let postQ = Promise.resolve();
       function onPostSnap(snap) {
@@ -20454,6 +20456,21 @@ ${viewUrl}`,
       setTimeout(() => window.rwNotifOnboard(false), 12000);
       const bar = document.getElementById('btnEnableBgNotif'); if (bar) bar.addEventListener('click', (e) => { if (typeof Notification !== 'undefined' && (Notification.permission === 'denied' || (isIOS() && !standalone()))) { e.stopImmediatePropagation(); window.rwNotifOnboard(true); } }, true);
     })();
+    // ===== v2.218 โปรไฟล์: โพสต์ล่าสุดอยู่บนสุด + ปักหมุดโพสต์ได้ (ปักได้ 1 โพสต์ ขึ้นบนสุดของโปรไฟล์ ทุกคนเห็น) =====
+    window.rwPinSort = function (arr) {
+      return (arr || []).slice().sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.pinned && a.pinned) ? ((b.pinnedAt || 0) - (a.pinnedAt || 0)) : 0) || ((b.ts || 0) - (a.ts || 0)));
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-pin-post]'); if (!b) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); const p = (state.feedPosts || []).find(x => x.id === b.dataset.pinPost);
+      if (!cu || !p || p.authorId !== cu.id) return;
+      const on = !p.pinned;
+      state.feedPosts.forEach(x => { if (x.authorId === cu.id && x.pinned) { x.pinned = false; delete x.pinnedAt; } });
+      if (on) { p.pinned = true; p.pinnedAt = Date.now(); }
+      saveState(); try { if (window.YukoCloud && YukoCloud.mirrorPosts) YukoCloud.mirrorPosts(); } catch (er) {}
+      try { renderFeedPosts(); renderMyTimelinePosts(); } catch (er) {}
+      showToast(on ? 'ปักหมุดแล้ว 📌 โพสต์นี้ขึ้นบนสุดของโปรไฟล์' : 'เลิกปักหมุดแล้วค่ะ', 'success');
+    });
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};
