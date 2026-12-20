@@ -2521,8 +2521,10 @@
       <div class="px-4 py-2 border-b border-slate-800 flex gap-2">
         <input id="cloudAdminSearch" type="search" autocomplete="off" placeholder="ค้นหาชื่อ หรือ @username" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-slate-800 border border-slate-700 text-base text-white outline-none focus:border-sky-400">
         <button type="button" id="btnCloudAdminReload" class="shrink-0 h-10 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">↻ โหลดใหม่</button>
+        <button type="button" id="btnCloudStatus" class="shrink-0 h-10 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-sm font-bold">📊</button>
         <button type="button" id="btnAdminFeedback" class="shrink-0 h-10 px-3 rounded-xl bg-violet-500/30 hover:bg-violet-500/50 text-violet-100 text-sm font-bold">📬</button>
       </div>
+      <div id="cloudStatusBox" class="hidden px-3 py-2 border-b border-slate-800 max-h-[55vh] overflow-y-auto space-y-2"></div>
       <div id="cloudAdminList" class="flex-1 overflow-y-auto px-3 py-2 space-y-2"></div>
       <details class="px-4 py-2 border-t border-slate-800"><summary class="text-xs text-slate-300 cursor-pointer py-1">📜 บันทึกการแต่งตั้ง (ใคร ทำอะไร เมื่อไหร่)</summary><div id="cloudAdminLog" class="mt-2 max-h-40 overflow-y-auto text-[11px] text-slate-400 space-y-1"></div></details>
     </div>
@@ -2770,7 +2772,7 @@
       <div class="px-3 py-2.5 border-t border-slate-800 flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnToggleDmSticker" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งสติ๊กเกอร์">😊</button>
         <button type="button" id="btnPickDmImg" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งรูปภาพ">📷</button>
-        <input id="dmImgInput" type="file" accept="image/*" class="hidden" />
+        <input id="dmImgInput" type="file" accept="image/*,video/*,audio/*" class="hidden" />
         <input id="dmChatInput" type="text" placeholder="พิมพ์ข้อความส่วนตัว..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400" />
         <button type="button" id="btnSendDm" class="h-9 px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">ส่ง</button>
       </div>
@@ -3054,7 +3056,7 @@
       <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
         <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
         <div class="pb-1 min-w-0 flex-1">
-          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><button type="button" id="mpVerifyBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200">✅ ให้ติ๊กถูก</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
+          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><button type="button" id="mpManageBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200">⚙️ จัดการผู้ใช้นี้</button><button type="button" id="mpVerifyBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200">✅ ให้ติ๊กถูก</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
           <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
         </div>
       </div>
@@ -3398,7 +3400,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.123.1';
+    const APP_VERSION = '2.128.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3415,6 +3417,11 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.128.0', date: '2026-12-20', items: ['แผง 📊 สถานะระบบ ในหน้าจัดการผู้ใช้ (แอดมิน/เจ้าของ): โควตา Cloudinary (เครดิต พื้นที่ แบนด์วิดท์ จำนวนไฟล์) ผ่าน Worker op=usage, ความหน่วง Firestore/Worker, พื้นที่เครื่องนี้, ลิงก์ไปหน้าโควตา Firebase/Cloudflare, เตือนเมื่อใช้เกิน 70%/90%'] },
+      { v: '2.127.0', date: '2026-12-20', pub: ['เจ้าของ/แอดมินกดจัดการผู้ใช้ (ยศ สิทธิ์ ติ๊กถูก ลงโทษ) ได้จากหน้าโปรไฟล์สมาชิก'], items: ['ปุ่ม ⚙️ จัดการผู้ใช้นี้ ในหน้าโปรไฟล์สมาชิก (#mpManageBtn) → เปิดแผงแอดมินและกรองเฉพาะคนนั้น (window.yukoAdminFocus)'] },
+      { v: '2.126.0', date: '2026-12-20', pub: ['Story วิดีโอและ Note ของเพื่อนขึ้นบนทุกเครื่องแล้ว', 'Note แสดงคู่กับ Story ได้'], items: ['Story วิดีโออัปขึ้น Cloudinary (vurl) แล้วซิงก์ให้เพื่อน • Note ซิงก์ผ่านคอลเลกชัน notes/{uid} • เรียก mirrorStories/mirrorNote ทันทีหลังลง • ป้าย Note แสดงบนไอคอน Story'] },
+      { v: '2.125.0', date: '2026-12-20', pub: ['แชตส่งรูป วิดีโอ และไฟล์เสียงได้ เก็บบน Cloud และลบตามเมื่อลบข้อความ'], items: ['แชต: แนบรูป/วิดีโอ/เสียง → Cloudinary โฟลเดอร์ yuko/chat/<uid> (tags chat,u_<uid>) • ปุ่ม 🗑 ลบข้อความตัวเอง → Worker op=chat ลบไฟล์ + ลบเอกสาร • ลบบัญชี → Worker op=purge + ลบวิดีโอโพสต์ • Worker เพิ่ม op usage/purge/chat • Rules: okChatMedia'] },
+      { v: '2.124.0', date: '2026-12-20', pub: ['แตะรูปโปรไฟล์ของคนที่มี Story ดู Story เต็มจอได้ทุกที่'], items: ['capture-click บน img[data-view-member]: ถ้าเจ้าของรูปมี Story ที่ยังไม่หมดอายุ → openStoryViewer (ยกเว้นในตัวดู Story เอง)'] },
       { v: '2.123.1', date: '2026-12-20', items: ['ซ่อนปุ่ม/การ์ด Google Drive ทุกจุด (ใช้ Cloud ของเราแทน) — โค้ดเดิมยังอยู่ เปิดคืนได้โดยลบกฎ CSS "v2.123.1 ซ่อน Drive"'] },
       { v: '2.123.0', date: '2026-12-20', items: ['เจ้าของระบบให้/ถอนเครื่องหมายติ๊กถูกได้ทันที (ตัด confirm) ทั้งในแผงแอดมินและปุ่ม ✅ บนหน้าโปรไฟล์สมาชิกทุกคน (#mpVerifyBtn)'] },
       { v: '2.122.0', date: '2026-12-20', pub: ['เมนูแถบซ้ายลื่นขึ้น ลากตามนิ้วได้ ใช้ได้ทั้ง iPhone และ Android ทุกรุ่น', 'ปุ่มและเมนูเด้งตอบสนองตอนกด ทั้งตอนเปิดและปิด'], items: ['Drawer ซ้าย: ลากตามนิ้ว (touch), ปัดปิดตามนิ้ว, สปริงตอนเปิด/จังหวะดึงกลับตอนปิด, แก้บั๊กปิดแล้วเปิดเร็วๆ แล้วเมนูหาย, ปิด backdrop-blur ในเครื่องสเปกต่ำ, overscroll-behavior/touch-action • ปุ่มเมนู/แถบล่าง/การ์ดเมนู :active เด้งสปริง • Modal/Sheet ที่เปิดปิดผ่าน classList hidden มีอนิเมชันเด้งเข้า-ออก'] },
@@ -10842,6 +10849,22 @@ ${viewUrl}`,
       }
     }
 
+    function dmMediaHtml(m) {
+      const u = m && m.murl; if (!u || !/^https:\/\/res\.cloudinary\.com\//.test(u)) return '';
+      const e = escapeHtml(u);
+      if (m.mkind === 'video') return `<video src="${e}" controls playsinline preload="metadata" class="rounded-xl max-h-56 w-full mt-1 bg-black"></video>`;
+      if (m.mkind === 'audio') return `<audio src="${e}" controls preload="none" class="mt-1 w-full max-w-[240px]"></audio>`;
+      return `<img src="${e}" data-lightbox-src="${e}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />`;
+    }
+    async function dmDeleteMsg(cid, ts) {
+      if (!await yukoConfirm('ลบข้อความนี้ใช่ไหมคะ? (ไฟล์แนบจะถูกลบจาก Cloud ด้วย)', 'ลบ', true)) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !activeDmPeerId) return;
+      const arr = (state.directChats && state.directChats[dmRoomKey(cu.id, activeDmPeerId)]) || [];
+      const m = arr.find(x => (cid && x.cid === cid) || (!cid && x.ts === ts && x.from === cu.id)); if (!m) return;
+      const C = window.YukoCloud;
+      if (cid && C && C.dmDelete) { const ok = await C.dmDelete(activeDmPeerId, cid, !!m.mpid); if (!ok) { showToast('ลบไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; } }
+      const i = arr.indexOf(m); if (i >= 0) arr.splice(i, 1); saveState(); renderPrivateChat();
+    }
     function renderPrivateChat() {
       if (!activeDmPeerId) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
@@ -10860,12 +10883,12 @@ ${viewUrl}`,
         const mine = m.from === cu.id;
         const body = m.sticker
           ? `<div class="text-4xl leading-none py-0.5">${escapeHtml(m.sticker)}</div>`
-          : `${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}`;
+          : `${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}${dmMediaHtml(m)}`;
         return `
           <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[78%] rounded-2xl px-3 py-2 ${m.sticker ? 'bg-transparent' : (mine ? 'bg-sky-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm')}">
               ${body}
-              <div class="text-[9px] opacity-70 mt-0.5 text-right">${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</div>
+              <div class="text-[9px] opacity-70 mt-0.5 text-right">${mine ? `<button type="button" data-dm-del data-dm-cid="${escapeHtml(m.cid || '')}" data-dm-ts="${m.ts || 0}" class="mr-2 opacity-80 hover:opacity-100" title="ลบข้อความ">🗑</button>` : ''}${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</div>
             </div>
           </div>
         `;
@@ -10873,6 +10896,7 @@ ${viewUrl}`,
       box.querySelectorAll('[data-lightbox-src]').forEach(img => {
         img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
       });
+      box.querySelectorAll('[data-dm-del]').forEach(b => b.addEventListener('click', () => dmDeleteMsg(b.dataset.dmCid, Number(b.dataset.dmTs))));
       box.scrollTop = box.scrollHeight;
     }
 
@@ -10913,17 +10937,18 @@ ${viewUrl}`,
       const key = dmRoomKey(cu.id, activeDmPeerId);
       if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
       if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
-      let driveFileId = null;
-      if (pendingDmMedia && typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingDmMedia.blob) {
-        const up = await uploadMediaToGoogleDrive(pendingDmMedia.blob, pendingDmMedia.name, pendingDmMedia.mime, 'chats');
-        if (up && up.id) driveFileId = up.id;
+      let driveFileId = null; let cup = null;
+      if (pendingDmMedia && pendingDmMedia.blob) {
+        cup = await cldChatUpload(pendingDmMedia);
+        if (!cup && pendingDmMedia.kind && pendingDmMedia.kind !== 'image') { showToast('อัปโหลดไฟล์ขึ้น Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ (ต้องเข้าสู่ระบบ Cloud และไฟล์ไม่เกินขนาดที่กำหนด)', 'warn'); return; }
       }
       const __dmMsg = {
         from: cu.id,
         to: activeDmPeerId,
         text: txt,
         sticker: stickerStr || undefined,
-        image: pendingDmMedia ? pendingDmMedia.dataUrl : undefined,
+        image: (pendingDmMedia && !cup && pendingDmMedia.dataUrl) ? pendingDmMedia.dataUrl : undefined,
+        murl: cup ? cup.url : undefined, mkind: cup ? cup.kind : undefined, mpid: cup ? cup.pid : undefined,
         driveFileId: driveFileId || undefined,
         ts: Date.now()
       };
@@ -10958,10 +10983,17 @@ ${viewUrl}`,
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const c = await compressImageToMedia(file, 960, 0.78);
-          pendingDmMedia = { dataUrl: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_dm_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
-          const thumb = document.getElementById('dmImgPreviewThumb');
-          if (thumb) thumb.src = c.dataUrl;
+          const mt = String(file.type || ''); const thumb = document.getElementById('dmImgPreviewThumb');
+          if (mt.startsWith('video/') || mt.startsWith('audio/')) {
+            const isV = mt.startsWith('video/');
+            if (file.size > (isV ? CLD_MAX : 20 * 1048576)) { showToast(isV ? 'วิดีโอใหญ่เกิน 50 MB ค่ะ' : 'ไฟล์เสียงใหญ่เกิน 20 MB ค่ะ', 'warn'); e.target.value = ''; return; }
+            pendingDmMedia = { kind: isV ? 'video' : 'audio', blob: file, mime: mt, name: file.name || 'file', dataUrl: '' };
+            if (thumb) thumb.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="14" fill="#1e293b"/><text x="48" y="62" font-size="44" text-anchor="middle">' + (isV ? '🎬' : '🎵') + '</text></svg>');
+          } else {
+            const c = await compressImageToMedia(file, 960, 0.78);
+            pendingDmMedia = { kind: 'image', dataUrl: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_dm_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
+            if (thumb) thumb.src = c.dataUrl;
+          }
           document.getElementById('dmImgPreview')?.classList.remove('hidden');
         } catch (err) {
           showToast('แนบรูปในแชทไม่สำเร็จค่ะ', 'warn');
@@ -11963,6 +11995,29 @@ ${viewUrl}`,
       } catch (e) { return false; }
     }
     function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
+    function cldUploadRaw(blob, rtype, folder, tags, onp) {
+      return new Promise((resolve, reject) => {
+        const fd = new FormData(); fd.append('file', blob, 'f'); fd.append('upload_preset', CLD_PRESET);
+        if (folder) fd.append('folder', folder); if (tags) fd.append('tags', tags);
+        const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/${rtype}/upload`);
+        x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.round(e.loaded / e.total * 100)); };
+        x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else reject(new Error((j.error && j.error.message) || ('HTTP ' + x.status))); } catch (er) { reject(er); } };
+        x.onerror = () => reject(new Error('เครือข่ายขัดข้อง')); x.send(fd);
+      });
+    }
+    async function cldChatUpload(m) {
+      const C = window.YukoCloud; if (!(C && C.ready && C.user && m && m.blob)) return null;
+      const uid = C.user.uid; const kind = m.kind || 'image';
+      try {
+        const rt = kind === 'image' ? 'image' : 'video';
+        cldPill('⬆️ กำลังอัปโหลดไฟล์แชต 0%');
+        const pid = await cldUploadRaw(m.blob, rt, 'yuko/chat/' + uid, 'chat,u_' + uid, (p) => cldPill('⬆️ กำลังอัปโหลดไฟล์แชต ' + p + '%'));
+        cldPill('');
+        const base = `https://res.cloudinary.com/${CLD_CLOUD}/${rt}/upload/`;
+        const url = kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : kind === 'video' ? base + 'vc_h264,ac_aac,q_auto:good,w_720,c_limit/' + pid + '.mp4' : base + 'f_mp3/' + pid + '.mp3';
+        return { url, kind, pid };
+      } catch (e) { cldPill(''); return null; }
+    }
     function cldPill(txt) {
       let el = document.getElementById('vidUpPill');
       if (!txt) { el && el.remove(); return; }
@@ -12162,6 +12217,7 @@ ${viewUrl}`,
         else { cv.src = ''; cv.classList.add('hidden'); }
       }
       setNameWithBadge('mpDisplayName', target.displayName || target.username, target);
+      { const mb = document.getElementById('mpManageBtn'); if (mb) { const C1 = window.YukoCloud; const okm = !!(C1 && ['owner', 'admin', 'moderator'].includes(C1.myRole) && target.cloudUid && target.id !== state.currentUserId); mb.classList.toggle('hidden', !okm); if (okm) mb.dataset.name = target.username || target.displayName || ''; } }
       { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
       document.getElementById('mpUsername').textContent = '@' + target.username;
@@ -12391,6 +12447,7 @@ ${viewUrl}`,
         return `
           <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" data-view-story="${first.id}">
             <div class="relative mt-4 p-0.5 rounded-full bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400">
+              ${state.notes[s.authorId] ? `<div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[9px] text-slate-100 shadow z-10">${escapeHtml(state.notes[s.authorId].text)}</div>` : ''}
               <img src="${escapeHtml(av)}" class="w-13 h-13 rounded-full object-cover border-2 border-slate-950 bg-slate-900" />
               <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'} border-2 border-slate-950"></span>
             </div>
@@ -12971,6 +13028,7 @@ ${viewUrl}`,
         }
         state.stories.unshift({ id, v: 2, authorId: cu ? cu.id : 'guest', authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน', authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '', text: SE.ov.filter(o => o.t === 'text').map(o => o.v).join(' '), media, ov: SE.ov.map(o => ({ ...o })), bg: SE.bg, durationHours: hrs, createdAt: Date.now(), expiresAt: Date.now() + hrs * 3600000 });
         closeStoryEditor(); saveState(); renderStoriesAndNotes();
+        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + p + '%')).then(pid => { cldPill(''); if (_st && _st.media) { _st.media.vurl = cldUrl(pid); saveState(); try { _C.mirrorStories(); } catch (e) {} } }).catch(() => { cldPill(''); }); } } catch (e) {}
         showToast(media && media.type === 'video' ? 'โพสต์ Story แล้วค่ะ (วิดีโอเห็นเฉพาะในเครื่องนี้ก่อน)' : 'โพสต์ Story แล้วค่ะ! 🎉', 'success');
       });
     })();
@@ -13067,7 +13125,7 @@ ${viewUrl}`,
       if (!txt) return;
       state.notes[cu.id] = { text: txt, ts: Date.now(), expiresAt: Date.now() + 24 * 3600000 };
       document.getElementById('createNoteModal')?.classList.add('hidden');
-      saveState();
+      saveState(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {}
       renderStoriesAndNotes();
       renderFriendsChatTab();
       showToast('แชร์ Note 24 ชั่วโมงแล้วค่ะ! 💭', 'success');
@@ -13077,7 +13135,7 @@ ${viewUrl}`,
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       if (cu) delete state.notes[cu.id];
       document.getElementById('createNoteModal')?.classList.add('hidden');
-      saveState();
+      saveState(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {}
       renderStoriesAndNotes();
       renderFriendsChatTab();
       showToast('ลบโน้ตแล้วค่ะ', 'info');
@@ -14013,6 +14071,11 @@ ${viewUrl}`,
       } catch (e) {}
     })();
 
+    document.addEventListener('click', (e) => {
+      const mb = e.target.closest && e.target.closest('#mpManageBtn'); if (!mb) return;
+      document.getElementById('memberProfileModal')?.classList.add('hidden');
+      try { const _C = window.YukoCloud; Promise.resolve(_C.openAdminPanel()).then(() => window.yukoAdminFocus && window.yukoAdminFocus(mb.dataset.name || '')); } catch (er) {}
+    });
     document.addEventListener('click', async (e) => {
       const vb = e.target.closest && e.target.closest('#mpVerifyBtn'); if (!vb) return; const C0 = window.YukoCloud; const uid = vb.dataset.uid;
       if (!C0 || C0.myRole !== 'owner' || !uid) return; const on = !!(window.YUKO_VERIFIED || {})[uid];
@@ -15292,14 +15355,14 @@ ${viewUrl}`,
         try {
           const friendUids = (cu.friends || []).map(id => { const u = (state.users || []).find(x => x.id === id); return u && u.cloudUid; }).filter(Boolean).slice(0, 400);
           const now = Date.now();
-          const mine = (state.stories || []).filter(x => x && x.authorId === cu.id && !x.cloud && (x.expiresAt || 0) > now && (!x.media || (x.media.type === 'image' && x.media.src && String(x.media.src).length < 450000))).slice(0, 20);
+          const mine = (state.stories || []).filter(x => x && x.authorId === cu.id && !x.cloud && (x.expiresAt || 0) > now && (!x.media || (x.media.type === 'image' && x.media.src && String(x.media.src).length < 450000) || (x.media.type === 'video' && x.media.vurl))).slice(0, 20);
           const prev = Array.isArray(state.cloudStoryIds) ? state.cloudStoryIds : [];
           const want = []; let wrote = 0;
           for (const st of mine) {
             const docId = uid + '_' + st.id; want.push(docId);
-            const sig = [friendUids.length, st.text, st.bg, JSON.stringify(st.ov || []).length, st.media ? st.media.src.length : 0, st.expiresAt].join('|');
+            const sig = [friendUids.length, st.text, st.bg, JSON.stringify(st.ov || []).length, st.media ? String(st.media.vurl || st.media.src || '').length : 0, st.expiresAt].join('|');
             if (st._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, createdAt: st.createdAt || now, day: dayOf(st.createdAt || now), expiresAt: st.expiresAt, durationHours: st.durationHours || 24, viewers: friendUids, v: st.v || 1, bg: Number(st.bg) || 0, text: String(st.text || '').slice(0, 500), ov: JSON.stringify(st.ov || []).slice(0, 4000), mtype: st.media ? 'image' : '', msrc: st.media ? st.media.src : '' };
+            const body = { authorUid: uid, createdAt: st.createdAt || now, day: dayOf(st.createdAt || now), expiresAt: st.expiresAt, durationHours: st.durationHours || 24, viewers: friendUids, v: st.v || 1, bg: Number(st.bg) || 0, text: String(st.text || '').slice(0, 500), ov: JSON.stringify(st.ov || []).slice(0, 4000), mtype: st.media ? st.media.type : '', msrc: (st.media && st.media.type === 'image') ? st.media.src : '', vurl: (st.media && st.media.type === 'video') ? String(st.media.vurl) : '', mtrim: (st.media && st.media.trim) ? JSON.stringify(st.media.trim) : '' };
             try { await C.db.collection('stories').doc(docId).set(body); st._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('stories').doc(id).delete(); wrote++; } catch (e) {} }
@@ -15316,7 +15379,7 @@ ${viewUrl}`,
         const ex = state.stories.find(x => x.id === d.id);
         if (ex) { if (safeSrc(m.msrc) && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: safeSrc(m.msrc) }; return true; } return false; }
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
-        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
+        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: (m.mtype === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl || '')) ? { type: 'video', src: m.vurl, trim: (() => { try { return JSON.parse(m.mtrim || '{}'); } catch (e) { return undefined; } })() } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null), ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
       }
       C.startStorySync = function () {
@@ -15333,7 +15396,32 @@ ${viewUrl}`,
             if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); } catch (e) {} }
           })().catch(fsErr);
         }, fsErr)];
-        setTimeout(() => { try { C.mirrorStories(); } catch (e) {} }, 3500);
+        setTimeout(() => { try { C.mirrorStories(); C.mirrorNote(); } catch (e) {} }, 3500);
+        try { storySubs.push(C.db.collection('notes').where('viewers', 'array-contains', uid).onSnapshot(snap => {
+          (async () => {
+            let ch = false; if (!state.notes || typeof state.notes !== 'object') state.notes = {};
+            for (const c of snap.docChanges()) {
+              const m = c.doc.data() || {}; const au = c.doc.id; if (au === uid) continue;
+              let u = (state.users || []).find(x => x.cloudUid === au);
+              if (c.type === 'removed') { if (u && state.notes[u.id] && state.notes[u.id].cloud) { delete state.notes[u.id]; ch = true; } continue; }
+              if (Number(m.expiresAt || 0) <= Date.now()) continue;
+              if (!u) { try { u = await localUserForUid(au, false); } catch (e) {} } if (!u) continue;
+              const cur = state.notes[u.id]; if (cur && cur.ts === m.ts && cur.text === m.text) continue;
+              state.notes[u.id] = { text: String(m.text || '').slice(0, 200), ts: m.ts || Date.now(), expiresAt: m.expiresAt, cloud: true }; ch = true;
+            }
+            if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); renderFriendsChatTab(); } catch (e) {} }
+          })().catch(fsErr);
+        }, fsErr)); } catch (e) {}
+      };
+      C.mirrorNote = async function () {
+        const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db) return;
+        try {
+          const n = state.notes && state.notes[cu.id]; const ref = C.db.collection('notes').doc(uid);
+          if (n && !n.cloud && (n.expiresAt || 0) > Date.now()) {
+            const friendUids = (cu.friends || []).map(id => { const x = (state.users || []).find(y => y.id === id); return x && x.cloudUid; }).filter(Boolean).slice(0, 400);
+            await ref.set({ authorUid: uid, text: String(n.text || '').slice(0, 200), ts: n.ts || Date.now(), expiresAt: n.expiresAt, viewers: friendUids }); state.cloudNoteOn = true;
+          } else if (state.cloudNoteOn) { await ref.delete(); state.cloudNoteOn = false; }
+        } catch (e) { fsErr(e); }
       };
       C.stopStorySync = function () { storySubs.forEach(f => { try { f(); } catch (e) {} }); storySubs = []; };
 
@@ -15437,8 +15525,22 @@ ${viewUrl}`,
         const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
         if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
         if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
+        if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); }
         ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
         return true;
+      };
+      C.dmDelete = async function (peerLocalId, cid, hasFile) {
+        try {
+          const uid = myUid(); const peer = (state.users || []).find(x => x.id === peerLocalId);
+          if (!uid || !peer || !peer.cloudUid || !C.db) return false;
+          const pid = pairId(uid, peer.cloudUid);
+          if (hasFile && CLD_WORKER) {
+            const tok = await C.user.getIdToken();
+            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'chat', pid, mid: cid }) });
+            if (!r.ok) return false;
+          }
+          await C.db.collection('chats').doc(pid).collection('messages').doc(cid).delete(); return true;
+        } catch (e) { return false; }
       };
       function dmListen(uid, other) {
         const pid = pairId(uid, other.cloudUid);
@@ -15451,6 +15553,8 @@ ${viewUrl}`,
           const key = dmRoomKey(cu.id, peer.id);
           if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
           const arr = state.directChats[key] = Array.isArray(state.directChats[key]) ? state.directChats[key] : [];
+          try { snap.docChanges().forEach(ch => { if (ch.type !== 'removed') return; const rid = ch.doc.id; if (!arr.some(x => x.cid === rid)) return;
+            C.db.collection('chats').doc(pid).collection('messages').doc(rid).get().then(dd => { if (dd.exists) return; const i = arr.findIndex(x => x.cid === rid); if (i >= 0) { arr.splice(i, 1); try { saveState(); renderPrivateChat(); } catch (e) {} } }).catch(() => {}); }); } catch (e) {}
           const seen = dmSeenGet(uid, pid);
           let added = 0, newIn = [], maxTs = seen;
           const docs = []; snap.forEach(d => docs.push(d)); docs.reverse();
@@ -15461,7 +15565,7 @@ ${viewUrl}`,
             if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
               const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
             }
-            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, ts: m.ts || Date.now(), cid: d.id });
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, ts: m.ts || Date.now(), cid: d.id });
             added++;
             if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
             maxTs = Math.max(maxTs, Number(m.ts || 0));
@@ -16046,6 +16150,54 @@ ${viewUrl}`,
         loadAdminLog();
       }
 
+      // ===== v2.128.0 แผงสถานะระบบ =====
+      const fmtB = (n) => { n = Number(n) || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; };
+      const barHtml = (pct, label, right) => { const p = Math.max(0, Math.min(100, Number(pct) || 0)); const col = p >= 90 ? 'bg-rose-500' : p >= 70 ? 'bg-amber-400' : 'bg-emerald-400'; return `<div><div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>${label}</span><span>${right}</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="${col} h-2 rounded-full" style="width:${p}%"></div></div></div>`; };
+      const card = (t, body) => `<div class="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2"><div class="text-xs font-bold text-white">${t}</div>${body}</div>`;
+      async function renderCloudStatus() {
+        const box = document.getElementById('cloudStatusBox'); if (!box) return;
+        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">กำลังตรวจสอบระบบ...</p>';
+        const out = [];
+        // Firestore latency + ตัวเลขสมาชิก
+        let fsMs = -1, users = roster.length, fbNew = '-';
+        try { const t0 = performance.now(); await C.db.collection('roles').doc(myUid()).get(); fsMs = Math.round(performance.now() - t0); } catch (e) {}
+        try { const sn = await C.db.collection('feedback').where('status', '==', 'new').limit(200).get(); fbNew = sn.size; } catch (e) {}
+        const lat = (ms) => ms < 0 ? '<span class="text-rose-300">ติดต่อไม่ได้</span>' : `<span class="${ms > 1200 ? 'text-amber-300' : 'text-emerald-300'}">${ms} ms</span>`;
+        out.push(card('🔥 Firebase (ข้อมูล/บัญชี)', `<div class="text-[12px] text-slate-200 space-y-1"><div>ความเร็วตอบสนอง Firestore: ${lat(fsMs)}</div><div>สมาชิกใน Cloud: <b>${users || '-'}</b> • ข้อเสนอ/รายงานใหม่: <b>${fbNew}</b></div><div class="text-[11px] text-slate-400">แพ็กเกจ Spark (ฟรี): พื้นที่ 1 GiB • อ่าน 50,000/วัน • เขียน 20,000/วัน — Firebase ไม่เปิดตัวเลขที่ใช้ไปให้แอปอ่านตรงๆ ดูตัวเลขจริงที่ปุ่มด้านล่าง</div><a href="https://console.firebase.google.com/project/yuko-os-601b1/usage" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิดหน้าโควตา Firebase ↗</a></div>`));
+        // Cloudinary ผ่าน Worker
+        let cld = '<div class="text-[12px] text-slate-400">ยังไม่ได้ตั้ง CLD_WORKER</div>';
+        if (typeof CLD_WORKER !== 'undefined' && CLD_WORKER) {
+          try {
+            const tok = await C.user.getIdToken(); const t0 = performance.now();
+            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'usage' }) });
+            const wms = Math.round(performance.now() - t0); const j = await r.json().catch(() => ({}));
+            if (!r.ok) cld = `<div class="text-[12px] text-amber-300">อ่านโควตาไม่ได้ (HTTP ${r.status}${j.error ? ' • ' + escapeHtml(j.error) : ''}) — ถ้าเพิ่งอัปเดต ให้รอ Cloudflare Deploy ให้เสร็จก่อนแล้วกด 📊 ใหม่</div>`;
+            else {
+              const u = j.usage || {}; const cr = u.credits || {}; const st = u.storage || {}; const bw = u.bandwidth || {}; const tf = u.transformations || {};
+              const pct = cr.used_percent != null ? cr.used_percent : (cr.limit ? (cr.usage / cr.limit * 100) : 0);
+              cld = `<div class="space-y-2">${barHtml(pct, 'เครดิตที่ใช้ไป (เดือนนี้)', `${(cr.usage != null ? Number(cr.usage).toFixed(2) : '-')} / ${cr.limit != null ? cr.limit : '-'} (${Math.round(pct)}%)`)}
+                <div class="grid grid-cols-2 gap-1.5 text-[12px] text-slate-200"><div>พื้นที่เก็บไฟล์: <b>${fmtB(st.usage)}</b></div><div>แบนด์วิดท์: <b>${fmtB(bw.usage)}</b></div><div>ไฟล์ทั้งหมด: <b>${u.resources != null ? u.resources : '-'}</b></div><div>แปลงไฟล์: <b>${tf.usage != null ? tf.usage : '-'}</b></div></div>
+                <div class="text-[11px] text-slate-400">แพ็กเกจ: ${escapeHtml(String(u.plan || '-'))} • Worker ตอบใน ${wms} ms • อัปเดตล่าสุด ${escapeHtml(String(u.last_updated || '-'))}</div>
+                ${pct >= 90 ? '<div class="text-[12px] text-rose-300 font-bold">⚠️ ใกล้เต็มมาก! ควรย้ายไป Cloudflare Stream/Bunny หรืออัปเกรดแผน</div>' : pct >= 70 ? '<div class="text-[12px] text-amber-300 font-bold">⚠️ ใช้เกิน 70% แล้ว ติดตามใกล้ชิด</div>' : '<div class="text-[12px] text-emerald-300">✅ โควตายังเหลือเยอะ</div>'}</div>`;
+            }
+          } catch (e) { cld = '<div class="text-[12px] text-rose-300">ติดต่อ Worker ไม่ได้ (เครือข่ายหรือยังไม่ Deploy)</div>'; }
+        }
+        out.push(card('🎞️ Cloudinary (รูป/วิดีโอ/เสียง)', cld + '<a href="https://console.cloudinary.com/" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิด Cloudinary ↗</a>'));
+        out.push(card('⚙️ Cloudflare Worker (ตัวกลางลบไฟล์/อ่านโควตา)', `<div class="text-[12px] text-slate-200">ฟรี 100,000 คำขอ/วัน • ที่อยู่: <span class="text-slate-400 break-all">${escapeHtml(typeof CLD_WORKER !== 'undefined' ? CLD_WORKER : '')}</span></div><a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิด Cloudflare ↗</a>`));
+        // เครื่องนี้
+        let dev = ''; try { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (e && e.quota) dev = barHtml(e.usage / e.quota * 100, 'พื้นที่เบราว์เซอร์เครื่องนี้', `${fmtB(e.usage)} / ${fmtB(e.quota)}`); } catch (e) {}
+        let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += (k.length + String(localStorage.getItem(k) || '').length) * 2; } } catch (e) {}
+        out.push(card('📱 เครื่องนี้', (dev || '') + `<div class="text-[12px] text-slate-200">ข้อมูลแอป (localStorage): <b>${fmtB(ls)}</b> ${ls > 4 * 1048576 ? '<span class="text-amber-300">(ใกล้เพดานเบราว์เซอร์ ~5 MB)</span>' : ''}</div><div class="text-[11px] text-slate-400">เวอร์ชันแอป v${escapeHtml(APP_VERSION)}</div>`));
+        box.innerHTML = out.join('') + '<button type="button" id="btnCloudStatusRefresh" class="w-full h-9 rounded-xl bg-slate-800 text-slate-200 text-xs">↻ ตรวจสอบใหม่</button>';
+        box.querySelector('#btnCloudStatusRefresh')?.addEventListener('click', renderCloudStatus);
+      }
+      document.getElementById('btnCloudStatus')?.addEventListener('click', () => {
+        const box = document.getElementById('cloudStatusBox'); if (!box) return;
+        if (box.classList.contains('hidden')) { box.classList.remove('hidden'); renderCloudStatus(); } else box.classList.add('hidden');
+      });
+      window.yukoAdminFocus = async function (name) {
+        try { if (!roster.length) await loadRoster(); const inp = document.getElementById('cloudAdminSearch'); if (inp) { inp.value = name; inp.dispatchEvent(new Event('input')); } const l = document.getElementById('cloudAdminList'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { fsErr(e); }
+      };
       function renderRoster() {
         const list = document.getElementById('cloudAdminList');
         if (!list) return;
@@ -16613,6 +16765,12 @@ ${viewUrl}`,
         $('mdMsg').textContent = 'กำลังลบ...';
         const db = C.db; const delAll = async (q) => { const sn = await q.get(); for (const d of sn.docs) { try { await d.ref.delete(); } catch (e) {} } };
         try {
+          try { if (CLD_WORKER) { const tk = await C.user.getIdToken(); const hd = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk };
+            const ps = await db.collection('posts').where('authorUid', '==', uid).get();
+            for (const d of ps.docs) { if ((d.data() || {}).vurl) { try { await fetch(CLD_WORKER, { method: 'POST', headers: hd, body: JSON.stringify({ docId: d.id }) }); } catch (e) {} } }
+            try { await fetch(CLD_WORKER, { method: 'POST', headers: hd, body: JSON.stringify({ op: 'purge' }) }); } catch (e) {}
+          } } catch (e) {}
+          try { await db.collection('notes').doc(uid).delete(); } catch (e) {}
           await delAll(db.collection('posts').where('authorUid', '==', uid));
           await delAll(db.collection('stories').where('authorUid', '==', uid));
           await delAll(db.collection('friendships').where('users', 'array-contains', uid));
@@ -17275,6 +17433,14 @@ ${viewUrl}`,
       }, { passive: true });
     })();
 
+    document.addEventListener('click', (e) => {
+      const im = e.target && e.target.closest ? e.target.closest('img[data-view-member]') : null; if (!im) return;
+      if (im.closest('#storyViewerModal, #svViewersSheet, #createStoryModal')) return;
+      const uid = im.getAttribute('data-view-member'); if (!uid || typeof getActiveStoriesList !== 'function') return;
+      const list = getActiveStoriesList().filter(x => x.authorId === uid).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (!list.length) return;
+      e.preventDefault(); e.stopPropagation(); openStoryViewer(list[0].id);
+    }, true);
     document.getElementById('mpAvatarImg')?.addEventListener('click', () => {
       if (!activeMemberProfileId || typeof getActiveStoriesList !== 'function') return;
       const st = getActiveStoriesList().find(x => x.authorId === activeMemberProfileId);
