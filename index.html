@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.144.0';
+    const APP_VERSION = '2.145.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.145.0', date: '2026-12-20', pub: ['ส่งคอมเมนต์แล้วช่องพิมพ์จะล้างทันที', 'มีคนคอมเมนต์หรือถูกใจ/รีแอคโพสต์ของคุณ จะขึ้นแจ้งเตือนที่กระดิ่นพร้อมเสียง'], items: ['แก้ข้อความค้างในช่องคอมเมนต์: handler ล้าง input ก่อน renderFeedPosts (กลไก __keep เดิมเก็บข้อความไว้)', 'คอมเมนต์/รีแอคโพสต์ในเครื่อง → pushSystemNotification ไปหาเจ้าของโพสต์', 'Cloud: ฟัง posts/{uid_pid}/likes|comments ของโพสต์ตัวเอง 15 โพสต์ล่าสุด แจ้งเฉพาะรายการใหม่ (dedupe ด้วย localStorage yuko_ntf_seen_<uid>)', 'ปลดล็อกเสียงเตือนบน iOS ด้วยการแตะครั้งแรก'] },
       { v: '2.144.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้เปิดหน้าต่างเลือกบัญชีได้บน iPad/iPhone'], items: ['signInWithGooglePopup: เรียก signInWithPopup แบบ synchronous ทันทีที่กด (ไม่มี await ก่อนหน้า) เพื่อไม่ให้ Safari บล็อก popup', 'เตรียม Firebase ล่วงหน้าตอนโหลดแอป', 'ถ้ายังไม่พร้อมจึงรอ init แล้วตกไปแผ่นปุ่ม Google (GIS)'] },
       { v: '2.143.0', date: '2026-12-20', pub: ['ถ้ายังไม่ได้ล็อกอิน จะไม่แสดงรูป/โปรไฟล์ค้างของคนอื่นอีก และปุ่มโปรไฟล์จะเด้งหน้าเข้าสู่ระบบแทน'], items: ['โหมดผู้เยี่ยมชม (body.y-guest): ซ่อนปุ่มแจ้งเตือน, รูปโปรไฟล์ในแถบล่าง/เมนูเปลี่ยนเป็นไอคอนล็อกอิน', 'กดปุ่มโปรไฟล์/แจ้งเตือน (capture) → openAuthModal แทนเปิดหน้า', 'switchTab profile/notifications ถูกกันเมื่อไม่ได้ล็อกอิน'] },
       { v: '2.142.0', date: '2026-12-20', pub: ['แก้การเข้าสู่ระบบด้วย Google บน iPad/iPhone ที่ขึ้นหน้า "The requested action is invalid"'], items: ['เลิกใช้ signInWithRedirect (Safari ตัด storage ข้ามโดเมนทำให้หน้า firebaseapp.com ใช้ไม่ได้)', 'ใช้ Google Identity Services: แสดงแผ่นปุ่ม Google (#gisSheet) → ได้ ID token → firebase signInWithCredential ไม่ผ่านหน้า handler', 'ถ้า popup ปกติใช้ได้ยังใช้ popup เหมือนเดิม'] },
@@ -10009,6 +10010,12 @@ ${msg}`;
           else {
             post.reactions[rk].push(myKey);
             if (post.authorId && post.authorId !== 'guest' && post.authorId !== myKey) recordProfileInteraction(post.authorId, 'react');
+            try {
+              if (cu && post.authorId && post.authorId !== 'guest' && post.authorId !== cu.id && typeof pushSystemNotification === 'function') {
+                const rl = (FEED_REACTIONS.find(x => x.k === rk) || {}).label || 'รีแอค';
+                pushSystemNotification({ type: 'like', reaction: rk, toUserId: post.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} ${rl} โพสต์ของคุณ`, body: String(post.text || '').slice(0, 60), targetPostId: post.id });
+              }
+            } catch (e) {}
           }
           saveState();
           renderFeedPosts();
@@ -10145,6 +10152,12 @@ ${msg}`;
           if (!Array.isArray(post.comments)) post.comments = [];
           post.comments.push({ author: cu ? cu.displayName : 'ผู้มาเยือน', authorId: cu ? cu.id : '', text: txt, image: img || undefined, ts: Date.now() });
           delete pendingCmtImages[pid];
+          if (inp) inp.value = '';
+          try {
+            if (cu && post.authorId && post.authorId !== cu.id && post.authorId !== 'guest' && typeof pushSystemNotification === 'function') {
+              pushSystemNotification({ type: 'comment', toUserId: post.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} คอมเมนต์โพสต์ของคุณ`, body: txt || '[รูปภาพ]', targetPostId: post.id });
+            }
+          } catch (e) {}
           saveState();
           renderFeedPosts();
         });
@@ -17152,7 +17165,7 @@ ${viewUrl}`,
           else if (act === 'cmt') toggleCmt(b);
           else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
           else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
-            await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); inp.value = ''; }
+            inp.value = ''; try { await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); } catch (e3) { inp.value = tx; throw e3; } }
           else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
           else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: rpath(a.ek, a.ep, a.eid) + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
         } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }
@@ -18155,6 +18168,55 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     try { switchTab = w; } catch (e) {}
   })();
   setInterval(sync, 800); setTimeout(sync, 300);
+})();
+</script>
+<script>
+/* v2.145.0 แจ้งเตือนข้ามเครื่อง: คนอื่นถูกใจ/คอมเมนต์โพสต์ของเรา + ปลดล็อกเสียง */
+(function () {
+  var unlocked = false;
+  function unlock() {
+    if (unlocked) return; unlocked = true;
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var c = new AC(); var b = c.createBuffer(1, 1, 22050); var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); if (c.resume) c.resume(); } } catch (e) {}
+  }
+  ['touchstart', 'pointerdown', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, { once: true, passive: true, capture: true }); });
+  var subs = {}, started = false;
+  function seenKey(uid) { return 'yuko_ntf_seen_' + uid; }
+  function loadSeen(uid) { try { return JSON.parse(localStorage.getItem(seenKey(uid)) || '[]'); } catch (e) { return []; } }
+  function saveSeen(uid, arr) { try { localStorage.setItem(seenKey(uid), JSON.stringify(arr.slice(-500))); } catch (e) {} }
+  function tick() {
+    try {
+      var C = window.YukoCloud; if (!(C && C.ready && C.user && typeof state !== 'undefined')) return;
+      var me = (state.users || []).find(function (x) { return x.id === state.currentUserId; });
+      if (!me || me.cloudUid !== C.user.uid) return;
+      var uid = C.user.uid;
+      var key = 'yuko_ntf_last_' + uid; var last = Number(localStorage.getItem(key) || 0);
+      if (!last) { last = Date.now(); localStorage.setItem(key, String(last)); }
+      var seen = loadSeen(uid);
+      var mine = (state.feedPosts || []).filter(function (p) { return p && p.authorId === me.id && p._cs; }).slice(0, 15);
+      mine.forEach(function (p) {
+        var docId = uid + '_' + p.id; if (subs[docId]) return;
+        var ref = C.db.collection('posts').doc(docId); var un = [];
+        function handle(kind, d) {
+          var x = d.data() || {}; var by = kind === 'l' ? d.id : x.authorUid; if (!by || by === uid) return;
+          var t = Number(x.ts || x.at || 0); var k = kind + docId + (kind === 'l' ? by : d.id);
+          if (seen.indexOf(k) >= 0) return; seen.push(k); saveSeen(uid, seen);
+          if (t && t < last) return;
+          var fire = function (u) {
+            var nm = (u && (u.displayName || u.username)) || x.authorName || 'สมาชิก';
+            pushSystemNotification(kind === 'l'
+              ? { type: 'like', reaction: 'like', toUserId: me.id, fromId: (u && u.id) || by, fromName: nm, fromAvatar: (u && u.avatar) || '', title: nm + ' ถูกใจโพสต์ของคุณ', body: String(p.text || '').slice(0, 60), targetPostId: p.id }
+              : { type: 'comment', toUserId: me.id, fromId: (u && u.id) || by, fromName: nm, fromAvatar: (u && u.avatar) || '', title: nm + ' คอมเมนต์โพสต์ของคุณ', body: String(x.text || '').slice(0, 80), targetPostId: p.id });
+          };
+          try { C.userForUid(by).then(fire).catch(function () { fire(null); }); } catch (e) { fire(null); }
+        }
+        un.push(ref.collection('likes').limit(100).onSnapshot(function (sn) { sn.docChanges().forEach(function (c) { if (c.type === 'added') handle('l', c.doc); }); }, function () {}));
+        un.push(ref.collection('comments').limit(100).onSnapshot(function (sn) { sn.docChanges().forEach(function (c) { if (c.type === 'added') handle('c', c.doc); }); }, function () {}));
+        subs[docId] = un;
+      });
+      localStorage.setItem(key, String(Date.now()));
+    } catch (e) {}
+  }
+  setInterval(tick, 20000); setTimeout(tick, 6000);
 })();
 </script>
 <script>
