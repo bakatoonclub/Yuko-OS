@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.143.0';
+    const APP_VERSION = '2.144.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.144.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้เปิดหน้าต่างเลือกบัญชีได้บน iPad/iPhone'], items: ['signInWithGooglePopup: เรียก signInWithPopup แบบ synchronous ทันทีที่กด (ไม่มี await ก่อนหน้า) เพื่อไม่ให้ Safari บล็อก popup', 'เตรียม Firebase ล่วงหน้าตอนโหลดแอป', 'ถ้ายังไม่พร้อมจึงรอ init แล้วตกไปแผ่นปุ่ม Google (GIS)'] },
       { v: '2.143.0', date: '2026-12-20', pub: ['ถ้ายังไม่ได้ล็อกอิน จะไม่แสดงรูป/โปรไฟล์ค้างของคนอื่นอีก และปุ่มโปรไฟล์จะเด้งหน้าเข้าสู่ระบบแทน'], items: ['โหมดผู้เยี่ยมชม (body.y-guest): ซ่อนปุ่มแจ้งเตือน, รูปโปรไฟล์ในแถบล่าง/เมนูเปลี่ยนเป็นไอคอนล็อกอิน', 'กดปุ่มโปรไฟล์/แจ้งเตือน (capture) → openAuthModal แทนเปิดหน้า', 'switchTab profile/notifications ถูกกันเมื่อไม่ได้ล็อกอิน'] },
       { v: '2.142.0', date: '2026-12-20', pub: ['แก้การเข้าสู่ระบบด้วย Google บน iPad/iPhone ที่ขึ้นหน้า "The requested action is invalid"'], items: ['เลิกใช้ signInWithRedirect (Safari ตัด storage ข้ามโดเมนทำให้หน้า firebaseapp.com ใช้ไม่ได้)', 'ใช้ Google Identity Services: แสดงแผ่นปุ่ม Google (#gisSheet) → ได้ ID token → firebase signInWithCredential ไม่ผ่านหน้า handler', 'ถ้า popup ปกติใช้ได้ยังใช้ popup เหมือนเดิม'] },
       { v: '2.141.0', date: '2026-12-20', pub: ['แก้ปัญหาเข้าสู่ระบบด้วย Google ไม่ได้บนมือถือ และแสดงสาเหตุให้ชัดเจนเมื่อผิดพลาด'], items: ['startGoogleAccountLogin: เมื่อ popup ถูกบล็อก/ไม่รองรับ (iOS โหมดแอป) → signInWithRedirect แล้วรับผลด้วย getRedirectResult หลังกลับมา', 'error อื่น (unauthorized-domain, network, internal) แสดงรหัสจริง + วิธีแก้ แทนที่จะตกไปหน้า Google Error 400 ของ OAuth เดิม', 'ปุ่มเชื่อม Google ใน Cloud ก็แสดงรหัส error'] },
@@ -15266,7 +15267,7 @@ ${viewUrl}`,
       C.label = () => LABELS[C.status] || '';
       return C;
     })();
-    setTimeout(() => { try { window.YukoCloud.init(); } catch (e) {} }, 1200);
+    setTimeout(() => { try { window.YukoCloud.init(); } catch (e) {} }, 300);
 
     // v2.85.0 YukoCloud Accounts — บัญชีเดียวกันทุกเครื่อง
     // โปรไฟล์สาธารณะ: users/{uid} • พื้นที่ส่วนตัว: users/{uid}/private/workspace • จอง @username: usernames/{username}
@@ -15587,8 +15588,8 @@ ${viewUrl}`,
 
       // Google ผ่าน Firebase (ได้บัญชี Cloud ด้วย) — ถ้าเปิด popup ไม่ได้ ให้ผู้เรียกใช้วิธีเดิมแทน
       C.signInWithGooglePopup = async function () {
-        await C.init();
-        if (!C.ready) return null;
+        // iOS: popup ต้องเปิดในจังหวะที่ผู้ใช้กด → ถ้า init เสร็จแล้วห้าม await ก่อน signInWithPopup
+        if (!(C.ready && C.auth)) { await C.init(); if (!C.ready) return null; }
         const provider = new window.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         const cred = await C.auth.signInWithPopup(provider);

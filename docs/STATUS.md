@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.143.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.144.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -122,3 +122,4 @@
 - v2.141: Google login แสดงรหัส error จริง + fallback redirect เมื่อ popup ถูกบล็อก (iOS โหมดแอป)
 - v2.142: Google login iOS — เลิก signInWithRedirect (หน้า firebaseapp.com 'requested action is invalid') ใช้ GIS ID token + signInWithCredential; Client ID 137988400234-… ต่างโปรเจกต์กับ Firebase (sender 375277405735) → อาจต้อง whitelist ใน Firebase Google provider
 - v2.143: โหมดผู้เยี่ยมชม (body.y-guest) ซ่อนแจ้งเตือน/รูปโปรไฟล์ค้าง ปุ่มโปรไฟล์ = เด้งล็อกอิน • Google GIS ได้ auth/invalid-credential เพราะ Client ID คนละโปรเจกต์ → ต้อง whitelist ใน Firebase
+- v2.144: Google popup เรียก synchronous ในจังหวะกด (iOS บล็อก popup ถ้ามี await ก่อน) + init Firebase ที่ 300ms
