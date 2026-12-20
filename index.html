@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.159.0';
+    const APP_VERSION = '2.160.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.160.0', date: '2026-12-20', pub: ['เจ้าของถูกคุ้มครองเต็มที่: แอดมินลบโพสต์/คอมเมนต์/ประกาศของเจ้าของไม่ได้ แบนหรือแก้บทบาทเจ้าของไม่ได้'], items: ['Rules: canModOver(targetUid) = canModerate() && roleOf(target) != owner ใช้กับ delete ของ posts/comments/groups/pages/market', 'ทุกปุ่ม Google บนมือถือใช้ GIS (signInWithGooglePopup เองตรวจมือถือ → GIS) แก้ Brave/Android ที่ยังเจอหน้า firebaseapp.com', 'cloud_test: เทสต์ PDPA ตามปุ่มลบบัญชีใหม่ + เทสต์คุ้มครองเจ้าของ 4 ข้อ (118/118)'] },
       { v: '2.159.0', date: '2026-12-20', pub: ['เจ้าของได้แจ้งเตือน (พร้อมเสียง) เมื่อมีคนถูกรายงาน หรือแอดมินคนอื่นแบน/ระงับ/ปลดโทษสมาชิก', 'การปลดแบนทำได้เฉพาะเจ้าของ'], items: ['แจ้งเตือนรายงาน (feedback type=report) เฉพาะเจ้าของ แอดมินยังได้แจ้งเตือนข้อเสนอ/บั๊กตามเดิม', 'ตัวเฝ้า adminLog action=moderate ของคนอื่น → แจ้งเตือนเจ้าของ (dedupe ใน localStorage)', 'canSetRole: เปลี่ยนจาก banned เป็นอย่างอื่นได้เฉพาะ owner (ฝั่งแอป; Rules ยังไม่ได้เปลี่ยน)'] },
       { v: '2.158.0', date: '2026-12-20', pub: ['ระบบสมาชิกทำงานได้ทุกเบราว์เซอร์มากขึ้น (Chrome, Edge, Firefox, Opera, Samsung, Safari)'], items: ['Firebase SDK โหลดจาก jsDelivr → gstatic → unpkg ตามลำดับ (กัน adblock/เครือข่ายบล็อก)', 'สคริปต์ที่โหลดล้มเหลวถูกลบทิ้ง ลองใหม่ได้จริง', 'GIS โหลดซ้ำเองถ้าถูกบล็อก + ข้อความแนะนำใช้อีเมลแทน', 'ทดสอบสมัคร/ล็อกอินอีเมลด้วย UA 11 แบบผ่านหมด'] },
       { v: '2.157.0', date: '2026-12-20', pub: ['แก้ล็อกอินด้วย Google บนมือถือที่ขึ้น The requested action is invalid'], items: ['มือถือ/แท็บเล็ตเลิกใช้ signInWithPopup (หน้า firebaseapp.com ส่งผลกลับไม่ได้) ใช้ Google Identity Services ตรง', 'ถ้า popup ล้มเหลวด้วย error อื่นบนคอม ก็ fallback ไป GIS'] },
@@ -15747,6 +15748,7 @@ ${viewUrl}`,
       C.signInWithGooglePopup = async function () {
         // iOS: popup ต้องเปิดในจังหวะที่ผู้ใช้กด → ถ้า init เสร็จแล้วห้าม await ก่อน signInWithPopup
         if (!(C.ready && C.auth)) { await C.init(); if (!C.ready) return null; }
+        if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform))) return C.signInWithGoogleGis(); // v2.160 มือถือห้ามใช้ popup ของ Firebase
         const provider = new window.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         const cred = await C.auth.signInWithPopup(provider);
