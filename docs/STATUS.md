@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.213.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.215.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -214,3 +214,5 @@
 2. ตั้งค่าพร้อมเพย์ในแอป  3. Cloudinary incoming transformation
 4. Facebook login: สร้าง Meta App + เปิดใน Firebase → แล้วเปลี่ยน `FB_LOGIN_ENABLED = true`
 5. Push ตอนปิดแอป / ตรวจสลิปออโต้ / Terms เรื่องสนับสนุน — ยังไม่ทำ
+- v2.214: Story ของฉันดูซ้ำได้จนหมดเวลา (สำรอง/กู้อัตโนมัติ) • ประกาศทางการเลือกตอนโพสต์ + สิทธิ์ announce (rules canAnnounce — ต้องวางกฎใหม่ + cloud_test ct24 146/146)
+- v2.215: ผู้ช่วย AI ฟรีไม่ต้องใส่คีย์ (Workers AI ผ่าน Worker tools/worker op ai/img + wrangler [ai] binding) สตรีม+พูดเป็นประโยค, นัดหมาย/งาน/.ics, สร้างภาพ — ⚠️ ยังไม่ได้ทดสอบกับ Worker จริง (ต้องให้ Cloudflare deploy จาก main ก่อน; การ deploy ตรงผ่าน API โดนบล็อก)

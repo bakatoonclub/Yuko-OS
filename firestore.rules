@@ -68,6 +68,8 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', false) == true);
     }
     // v2.160 เจ้าของคือบัญชีที่ไม่มีใครลบคอนเทนต์ได้ (roles/{uid}.role == 'owner' แอปเขียนให้ตอนเจ้าของล็อกอิน)
+    // v2.214 โพสต์ประกาศทางการ: เจ้าของ หรือผู้ที่ได้สิทธิ์ announce ในเอกสาร roles
+    function canAnnounce() { return ownerAcct() || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('announce', false) == true); }
     function canModOver(targetUid) { return canModerate() && roleOf(targetUid) != 'owner'; }
     // v2.110.0 บัญชีที่ถูกระงับ(ยังไม่หมดอายุ)/ถูกแบน เขียนข้อมูลไม่ได้ — บังคับที่หลังบ้าน ปลอมจากแอปไม่ได้
     function blocked() {
@@ -110,7 +112,7 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
         && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
-        && okText(3000) && okMsrc() && okVurl() && okMitems();
+        && okText(3000) && okMsrc() && okVurl() && okMitems() && (inc().get('official', false) != true || canAnnounce());
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
       match /likes/{lu} {
