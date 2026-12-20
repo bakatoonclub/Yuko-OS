@@ -286,3 +286,6 @@
 - v2.252.0: สเตตัสจากของแต่งตัว (statOf/rwPetStats) แสดงในตลาด
 - v2.253.0: คอมลากย้ายการ์ดแผงซ้าย/ขวา+ตลาด จำตำแหน่ง (rw_dpos_v1) ดับเบิลคลิกหัวคืนที่
 - v2.254.0: ตลาดของเพิ่ม (~40 ชิ้น + ขนมปลอบ), ของโปรด x2, น้องซน (naughty) ต้องให้ขนม หายเอง 20 นาที
+- v2.254.1: รายได้ RW (online/play/care caps, starter 30) ฝั่งเครื่อง; TODO ย้ายไปคิดที่ Worker
+- v2.255.0: rwLayout (class rw-ios/android/win/mac, --rw-top/--rw-nav), pet/FAB/market ไม่ทับ, แก้แท็บตลาดถูกบีบ
+- v2.255.1: ปุ่มสเป็กเครื่อง owner-only (UI+rules devices read เฉพาะ owner/เจ้าตัว); ต้องเผยแพร่กฎใหม่

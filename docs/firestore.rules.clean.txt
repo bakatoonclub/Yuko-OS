@@ -341,7 +341,7 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
     match /devices/{uid} {
-      allow read: if isOwner(uid) || ownerAcct() || canModerate();
+      allow read: if isOwner(uid) || ownerAcct();
       allow create, update: if isOwner(uid) && request.resource.size() < 4 && request.resource.data.keys().hasOnly(['os', 'osv', 'model', 'browser', 'cores', 'mem', 'w', 'h', 'dpr', 'gpu', 'fps', 'net', 'tier', 'ver', 'consentVer', 'live', 'at'])
         && request.resource.data.tier in ['low', 'mid', 'high'];
       allow delete: if isOwner(uid);
