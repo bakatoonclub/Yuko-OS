@@ -196,6 +196,17 @@
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+    /* v2.119.0 อนิเมชันนุ่มๆ (เคารพ prefers-reduced-motion และปิดในเครื่องสเปกต่ำ) */
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.yuko-low-spec):not(.yuko-android-lite) .y-rise { animation: yRise .5s cubic-bezier(.22, 1, .36, 1) both; }
+      @keyframes yRise { from { opacity: 0; transform: translateY(20px) scale(.985); } to { opacity: 1; transform: none; } }
+      html:not(.yuko-low-spec) .tab-panel:not(.hidden) { animation: yTab .32s ease both; }
+      @keyframes yTab { from { opacity: 0; } to { opacity: 1; } }
+      html:not(.yuko-low-spec) article button, html:not(.yuko-low-spec) article [data-view-member] { transition: transform .14s ease, background-color .18s ease, opacity .18s ease; }
+      html:not(.yuko-low-spec) article button:active { transform: scale(.94); }
+      html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article { transition: box-shadow .25s ease, border-color .25s ease; }
+      html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article:hover, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article:hover { box-shadow: 0 8px 28px rgba(8, 102, 255, .12); border-color: rgba(8, 102, 255, .35); }
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -3367,7 +3378,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.118.1';
+    const APP_VERSION = '2.119.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3384,6 +3395,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.119.0', date: '2026-12-20', items: ['เลื่อนฟีด/ไทม์ไลน์: วิดีโอเล่นอัตโนมัติแบบปิดเสียงเมื่อเห็นเกินครึ่งจอ และหยุดเมื่อเลื่อนผ่าน (แตะวิดีโอเพื่อเปิดเสียง) • ปิดอัตโนมัติเมื่อเปิดโหมดประหยัดเน็ต/ลดการเคลื่อนไหว หรือปิดเองที่เมนู ⚙️ มุมวิดีโอ', 'อนิเมชันยูไอ: การ์ดโพสต์เลื่อนขึ้นนุ่มๆ ตอนโหลด, สลับแท็บเฟดเข้า, ปุ่มในการ์ดมีเอฟเฟกต์กด, การ์ดเรืองแสงเบาๆ ตอนชี้ • ปิดเองในเครื่องสเปกต่ำ/ผู้ตั้งค่าลดการเคลื่อนไหว'] },
       { v: '2.118.1', date: '2026-12-20', items: ['เปิดใช้ระบบลบไฟล์วิดีโอที่ Cloud เมื่อลบโพสต์ (เชื่อมเซิร์ฟเวอร์กลาง Cloudflare Worker แล้ว)'] },
       { v: '2.118.0', date: '2026-12-20', items: ['ลบโพสต์ที่มีวิดีโอ → ลบไฟล์วิดีโอที่ที่เก็บ Cloud ด้วย (ผ่านเซิร์ฟเวอร์กลางตรวจสิทธิ์ เจ้าของโพสต์/ทีมงานเท่านั้น) • ถ้าลบไฟล์ไม่สำเร็จจะไม่ลบโพสต์ ให้ลองใหม่ (กันไฟล์ค้าง)'] },
       { v: '2.117.1', date: '2026-12-20', items: ['วิดีโอบน Cloud มีปุ่มเลือกคุณภาพ ⚙️ มุมวิดีโอ: 360p ประหยัดเน็ต / 720p (ค่าเริ่มต้น เล่นได้ทุกเครื่อง) / 1080p คมชัด / H.265 ไฟล์เล็กลงราว 30–40% (แสดงเฉพาะเครื่องที่เล่น H.265 ได้ เช่น iPhone/iPad/Safari) • จำค่าที่เลือกไว้'] },
@@ -9680,7 +9692,7 @@ ${msg}`;
           : '';
 
         return `
-          <article class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
+          <article data-pid="${p.id}" class="glass rounded-2xl p-4 space-y-2.5 border border-slate-800/90">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${escapeHtml(getUserAvatarForPost(p))}" ${p.authorId && p.authorId !== 'guest' ? `data-view-member="${p.authorId}"` : ''} alt="avatar" class="w-9 h-9 rounded-full object-cover border border-sky-400/35 shrink-0 bg-slate-900 cursor-pointer" />
@@ -11950,6 +11962,44 @@ ${viewUrl}`,
         cldPill(''); showToast(ok ? 'วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅' : 'วิดีโอกำลังประมวลผล อีกสักครู่เพื่อนจะเห็นค่ะ', ok ? 'success' : 'info');
       } catch (e) { cldPill(''); showToast('อัปโหลดวิดีโอขึ้น Cloud ไม่สำเร็จ (' + (e && e.message ? e.message : '') + ') — ยังดูได้ในเครื่องนี้ค่ะ', 'warn'); }
     }
+    // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
+    (function feedAutoplayAndReveal() {
+      const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const saver = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+      window.yukoAutoplayOn = () => { let v = '1'; try { v = localStorage.getItem('yuko_autoplay') || '1'; } catch (e) {} return v !== '0' && !reduced() && !saver(); };
+      const vids = new Set();
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
+        es.forEach(e => {
+          const v = e.target;
+          if (e.isIntersecting && e.intersectionRatio >= 0.6 && window.yukoAutoplayOn() && !document.hidden) {
+            if (!v.dataset.unm) v.muted = true;
+            v.setAttribute('playsinline', ''); v.playsInline = true;
+            vids.forEach(o => { if (o !== v && !o.paused) o.pause(); });
+            v.play().catch(() => {});
+          } else if (!v.paused && !v.dataset.userplay) { v.pause(); } else if (!e.isIntersecting) { v.pause(); delete v.dataset.userplay; }
+        });
+      }, { threshold: [0, 0.6, 1] }) : null;
+      function scan() {
+        document.querySelectorAll('#feedPostsList video, #pfTimelinePosts video, #mpPostsList video').forEach(v => {
+          if (v.dataset.ap) return; v.dataset.ap = '1'; vids.add(v); v.loop = true;
+          v.addEventListener('volumechange', () => { if (!v.muted) v.dataset.unm = '1'; });
+          v.addEventListener('play', () => { if (!v.muted) v.dataset.userplay = '1'; });
+          io && io.observe(v);
+        });
+        [...vids].forEach(v => { if (!document.contains(v)) { vids.delete(v); io && io.unobserve(v); } });
+      }
+      window.yukoAutoplayRefresh = () => { if (!window.yukoAutoplayOn()) vids.forEach(v => v.pause()); };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v.pause()); });
+      const seen = new Set();
+      function reveal() {
+        document.querySelectorAll('#feedPostsList article[data-pid], #pfTimelinePosts article[data-pid]').forEach(a => {
+          const id = a.dataset.pid; if (seen.has(id)) return; seen.add(id); if (seen.size > 600) seen.clear();
+          a.classList.add('y-rise');
+        });
+      }
+      let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { reveal(); scan(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => { reveal(); scan(); }, 600);
+    })();
     // v2.117.1 ปุ่มเลือกคุณภาพวิดีโอ Cloudinary
     (function cldQuality() {
       const RX = /^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/)([^\/]+)\/(.+?)\.mp4$/;
@@ -11976,8 +12026,8 @@ ${viewUrl}`,
             e.stopPropagation(); wrap.querySelector('[data-cqm]')?.remove();
             const m = document.createElement('div'); m.dataset.cqm = '1'; m.className = 'absolute top-11 right-2 z-20 rounded-xl bg-[#242526] border border-white/15 p-1 text-[12px] shadow-2xl';
             const cur = curQ(v.getAttribute('src'));
-            m.innerHTML = Object.keys(Q).filter(k => k !== 'h265' || can265).map(k => `<button type="button" data-q="${k}" class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 ${cur === k ? 'text-sky-300 font-bold' : 'text-slate-100'}">${cur === k ? '✓ ' : ''}${LAB[k]}</button>`).join('');
-            m.addEventListener('click', (ev) => { const b = ev.target.closest('[data-q]'); if (!b) return; try { localStorage.setItem('yuko_vq', b.dataset.q); } catch (er) {} switchQ(v, b.dataset.q); m.remove(); showToast('เปลี่ยนเป็น ' + LAB[b.dataset.q], 'info'); });
+            m.innerHTML = Object.keys(Q).filter(k => k !== 'h265' || can265).map(k => `<button type="button" data-q="${k}" class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 ${cur === k ? 'text-sky-300 font-bold' : 'text-slate-100'}">${cur === k ? '✓ ' : ''}${LAB[k]}</button>`).join('') + `<button type="button" data-ap class="block w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 border-t border-white/10 text-slate-100">${window.yukoAutoplayOn && window.yukoAutoplayOn() ? '⏸ ปิดเล่นอัตโนมัติ' : '▶️ เปิดเล่นอัตโนมัติ'}</button>`;
+            m.addEventListener('click', (ev) => { const ab = ev.target.closest('[data-ap]'); if (ab) { const on = window.yukoAutoplayOn(); try { localStorage.setItem('yuko_autoplay', on ? '0' : '1'); } catch (er) {} m.remove(); showToast(on ? 'ปิดเล่นวิดีโออัตโนมัติแล้ว' : 'เปิดเล่นวิดีโออัตโนมัติแล้ว', 'info'); window.yukoAutoplayRefresh && window.yukoAutoplayRefresh(); return; } const b = ev.target.closest('[data-q]'); if (!b) return; try { localStorage.setItem('yuko_vq', b.dataset.q); } catch (er) {} switchQ(v, b.dataset.q); m.remove(); showToast('เปลี่ยนเป็น ' + LAB[b.dataset.q], 'info'); });
             wrap.appendChild(m); setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0);
           });
         });
