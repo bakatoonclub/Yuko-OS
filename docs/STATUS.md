@@ -243,3 +243,5 @@
 - v2.231.3: ล็อกอิน Google คอมทุกเบราว์เซอร์ใช้ GIS เป็นหลัก (popup Firebase เป็นสำรอง)
 - v2.231.4: โพสต์คลิปของคนอื่นที่ยังไม่ขึ้น Cloud ขึ้นกล่องสถานะ + onerror fallback
 - v2.232.0: ล็อกอิน Facebook ผ่าน FB SDK + signInWithCredential พร้อมใช้ รอใส่ FB_APP_ID (ค้าง: สร้าง Meta App + เปิด Firebase Facebook provider)
+- v2.233.0: หน้าแชตปักหมุด (แฟน/สนิท/โปรด) + 🔥 คุยบ่อย (เรียนรู้ 14 วัน)
+- v2.233.1: Story วิดีโอค้างไม่ขึ้น Cloud → resumeStoryUploads (IDB + chunk + retry)
