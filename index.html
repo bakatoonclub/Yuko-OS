@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.240.0';
+    const APP_VERSION = '2.241.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.241.0', date: '2026-12-20', how: ['นาฬิกาหน้าคอมแสดง ชั่วโมง:นาที:วินาที.เสี้ยววินาที และวันที่แบบ 2026-12-21'], pub: ['นาฬิกาเดสก์ท็อปละเอียดถึงเสี้ยววินาที'], items: ['นาฬิกาบนคอมแสดงวินาทีและเสี้ยววินาที วันที่แบบปี-เดือน-วัน'] },
       { v: '2.240.0', date: '2026-12-20', how: ['เช็กอิน: กดปุ่ม GPS แล้วขึ้นรายชื่อสถานที่ใกล้ตัว (ร้าน วัด ห้าง ฯลฯ) ให้เลือก พร้อมชื่อย่าน/จังหวัด'], pub: ['เช็กอินเลือกชื่อสถานที่ใกล้ตัวได้'], items: ['เช็กอินแล้วขึ้นชื่อสถานที่ใกล้ตัวให้เลือก'] },
       { v: '2.239.3', date: '2026-12-20', how: ['ปุ่ม Discord อยู่ติดข้างผู้ช่วยอัจฉริยะในเมนูซ้ายแล้ว'], pub: ['ย้ายปุ่ม Discord ไปข้างผู้ช่วยอัจฉริยะ'], items: ['ปุ่ม Discord อยู่ข้างผู้ช่วยอัจฉริยะในเมนู'] },
       { v: '2.239.2', date: '2026-12-20', how: ['เครื่องที่ยังไม่เชื่อมต่อ Cloud จะมีแถบบอกชัดเจนพร้อมปุ่มเข้าสู่ระบบ เพื่อให้เห็นโพสต์เพื่อนเหมือนมือถือ'], pub: ['แถบชวนเชื่อมต่อ Cloud เมื่อยังไม่ได้ล็อกอิน'], items: ['มีแถบชวนเชื่อมต่อ Cloud เพื่อให้เห็นโพสต์เพื่อนบนคอม'] },
@@ -21612,7 +21613,7 @@ ${viewUrl}`,
         const aura = document.createElement('div'); aura.id = 'rwDAura'; aura.innerHTML = '<i style="left:-8vw;top:-10vw;background:#0ea5e9"></i><i style="right:-10vw;top:20vh;background:#8b5cf6;animation-delay:-6s"></i><i style="left:30vw;bottom:-18vw;background:#ec4899;animation-delay:-11s;opacity:.14"></i>'; document.body.appendChild(aura);
         const gl = document.createElement('div'); gl.id = 'rwDGlow'; document.body.appendChild(gl);
         const L = document.createElement('div'); L.id = 'rwDL';
-        L.innerHTML = '<div class="rwdc"><div id="rwDClock" style="font-size:34px;font-weight:800;color:#fff;line-height:1"></div><div id="rwDDate" style="font-size:12px;color:#a8b3c7;margin-top:4px"></div><div id="rwDHi" style="font-size:13px;color:#7dd3fc;margin-top:8px;font-weight:700"></div></div>'
+        L.innerHTML = '<div class="rwdc"><div id="rwDClock" style="font-size:30px;font-weight:800;color:#fff;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.5px"></div><div id="rwDDate" style="font-size:12px;color:#a8b3c7;margin-top:4px"></div><div id="rwDHi" style="font-size:13px;color:#7dd3fc;margin-top:8px;font-weight:700"></div></div>'
           + '<div class="rwdc"><h4>⚡ ทางลัด</h4>'
           + '<button type="button" class="rwdbtn" data-dk="post">✍️ เขียนโพสต์</button>'
           + '<button type="button" class="rwdbtn" data-dk="story">📸 เพิ่ม Story</button>'
@@ -21646,9 +21647,10 @@ ${viewUrl}`,
       }
       function tick() {
         const n = new Date(), c = document.getElementById('rwDClock'); if (!c) return;
-        c.textContent = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+        const P = function (v, l) { return String(v).padStart(l || 2, '0'); };
+        c.innerHTML = P(n.getHours()) + ':' + P(n.getMinutes()) + ':' + P(n.getSeconds()) + '<span style="font-size:16px;color:#7dd3fc">.' + P(Math.floor(n.getMilliseconds() / 10)) + '</span>';
         const D = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-        document.getElementById('rwDDate').textContent = 'วัน' + D[n.getDay()] + 'ที่ ' + n.getDate() + '/' + (n.getMonth() + 1) + '/' + (n.getFullYear() + 543);
+        document.getElementById('rwDDate').textContent = n.getFullYear() + '-' + P(n.getMonth() + 1) + '-' + P(n.getDate()) + ' • วัน' + D[n.getDay()];
         const h = n.getHours(); let nm = ''; try { const cu = getCurrentUser(); nm = cu && (cu.name || cu.displayName) || ''; } catch (e) {}
         document.getElementById('rwDHi').textContent = (h < 5 ? 'ดึกแล้วนะ 🌙' : h < 12 ? 'อรุณสวัสดิ์ ☀️' : h < 17 ? 'สวัสดียามบ่าย 🌤️' : h < 20 ? 'สวัสดียามเย็น 🌇' : 'สวัสดีตอนค่ำ 🌃') + (nm ? ' ' + String(nm).split(' ')[0] : '');
         const v = document.getElementById('rwDVer'); if (v) v.textContent = 'RealWorld v' + APP_VERSION;
@@ -21665,7 +21667,7 @@ ${viewUrl}`,
       }
       function eval0() {
         const ok = window.matchMedia && window.matchMedia('(min-width:1400px) and (hover:hover) and (pointer:fine)').matches && window.rwFx && window.rwFx.on('desk', true);
-        on = !!ok; if (on) { mk(); tick(); clearInterval(clockT); clockT = setInterval(tick, 20000); } else clearInterval(clockT);
+        on = !!ok; if (on) { mk(); tick(); if (!clockT) { const loop = function () { if (!on) { clockT = 0; return; } if (document.body.classList.contains('rw-deskon') && document.visibilityState === 'visible') tick(); clockT = requestAnimationFrame(loop); }; clockT = requestAnimationFrame(loop); } }
         place();
       }
       window.addEventListener('resize', function () { clearTimeout(eval0.t); eval0.t = setTimeout(eval0, 150); });

@@ -263,3 +263,4 @@
 - v2.239.3: Discord แทรกติดหลังปุ่มผู้ช่วยอัจฉริยะ (insertAdjacentElement)
 - v2.240.0: เช็กอินเลือกสถานที่ใกล้ตัว (OSM Overpass+Nominatim ตรงจากเบราว์เซอร์; ภายหลังควรผ่าน Worker แคช)
 - Worker yuko-media-app deploy แล้ว 2026-12-20 จาก tools/worker/delete-video.js (ของเดิมที่รันอยู่ไม่มี op chat/purge/market/pid/ai/img/usage) สำรองตัวเก่า: docs/worker_live_backup_20261220.txt; ผูก AI, CLD_KEY, CLD_SECRET, OWNER_EMAIL ครบ
+- v2.241.0: นาฬิกาเดสก์ท็อป HH:MM:SS.cc (rAF) + วันที่ YYYY-MM-DD
