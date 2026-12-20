@@ -176,3 +176,4 @@
 - v2.188: ตอบ Story/โน้ต — เพื่อน→แชตทันที, ไม่ใช่เพื่อน→คำขอ (inbox sreply + เสียง) ต้องวาง Rules ใหม่
 - v2.188.1: แก้กล้องไลฟ์ครอป/ซูมเกิน (aspectRatio ตามเซนเซอร์, รีเซ็ตซูม, object-contain) + รายงานบั๊กกล้องพร้อมรุ่นเครื่อง
 - v2.188.2: ซ่อน @username/อีเมลบนหน้าโปรไฟล์+ไทม์ไลน์
+- Worker yuko-media-app deploy แล้ว (op:'pid' v2.180) ผ่าน Cloudflare API token; secrets CLD_KEY/CLD_SECRET/OWNER_EMAIL มีอยู่แล้ว
