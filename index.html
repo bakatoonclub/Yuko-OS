@@ -3701,9 +3701,9 @@
             <div class="text-lg">🕒</div>
             <div class="text-xs font-bold text-white mt-1">ความทรงจำ</div>
           </button>
-          <button type="button" data-ld-action="ai_chat" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
-            <div class="text-lg">✨</div>
-            <div class="text-xs font-bold text-white mt-1">แชทผู้ช่วย AI</div>
+          <button type="button" data-ld-action="smart_assist" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
+            <div class="text-lg">🔮</div>
+            <div class="text-xs font-bold text-white mt-1">ผู้ช่วยอัจฉริยะ</div>
           </button>
           <button type="button" data-ld-action="feed" class="hidden p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
             <div class="text-lg">📰</div>
@@ -3827,7 +3827,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.193.0';
+    const APP_VERSION = '2.193.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3844,6 +3844,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.193.1', date: '2026-12-20', pub: ['เอาแชตผู้ช่วย AI (Gemini) ออกจากเมนูซ้าย ใช้ผู้ช่วยอัจฉริยะของ RealWorld แทน (แตะที่เมนู หรือวงกลมกลางแถบล่าง)'], items: ['drawer: ai_chat → smart_assist (yukoAssistant.open)'] },
       { v: '2.193.0', date: '2026-12-20', how: ['ไลฟ์: บีบสองนิ้วบนจอเพื่อซูมแบบสมูท (Android) หรือกดปุ่ม 1×/2×/3×', 'ก่อนเปิดกล้อง/ไมค์ จะมีหน้าต่างอธิบายว่าขอเพื่ออะไร ทุกครั้ง กด ยินยอม จึงไลฟ์ได้', 'จบไลฟ์ กด บันทึกย้อนหลัง คลิปจะโพสต์ลงฟีดและไทม์ไลน์ให้เอง'], pub: ['ป้าย 🔴 กำลังไลฟ์สด ขึ้นที่ไทม์ไลน์ของผู้ไลฟ์และโปรไฟล์ให้คนอื่นแตะเข้าดูได้ทันที (นอกจากแถบบนฟีด)', 'ปุ่มเลนส์เหลือเฉพาะที่เสถียร (สูงสุด 3) และซูมแบบสมูท', 'ขอความยินยอมก่อนเข้าถึงกล้อง/ไมค์ทุกครั้ง พร้อมบอกเหตุผล ไม่ยินยอมก็ไลฟ์ไม่ได้', 'บันทึกไลฟ์ย้อนหลังอัตโนมัติ แม้สลับกล้องกลางไลฟ์ (เก็บช่วงที่ยาวที่สุด)'], items: ['rwConsent, lvSmoothZoom, lvPinch, LV.segs, rwLiveChip(pfLiveChip/mpLiveChip), auto publish replay'] },
       { v: '2.192.0', date: '2026-12-20', pub: ['เมนูซ้ายจัดใหม่แบบมินิมอล: ปุ่มลัดเป็นไอคอนกลม 3 คอลัมน์ (เพื่อน กลุ่ม คอสเพลย์&ตลาด ที่บันทึกไว้ ความทรงจำ QR) และหมวดพับเก็บ 3 หมวด บัญชี&ความปลอดภัย / ปรับแต่งแอป / ช่วยเหลือ&อัปเดต', 'เพิ่มทางเข้า กลุ่ม และ ประวัติการอัปเดต ในเมนูซ้าย ตัดปุ่มฟีดข่าวที่ซ้ำกับแถบล่างออก ไม่โชว์ @username'], items: ['rwDrawerCss: restyle fbLeftDrawerPanel, ldAccApp, data-ld-action groups/changelog'] },
       { v: '2.191.0', date: '2026-12-20', how: ['สร้างกลุ่มได้ที่ โปรไฟล์ > กลุ่ม > สร้างกลุ่มใหม่ ผู้สร้างเป็นเจ้าของและผู้ดูแลอัตโนมัติ', 'ในกลุ่ม: ปุ่ม ✏️ ตั้งค่ากลุ่ม (ชื่อ/คำอธิบาย/รูปกลุ่ม/รูปปก/เปิด-ปิด), ➕ ชวนเพื่อน, 👥 สมาชิก (ตั้งเป็นผู้ดูแล/นำออก/อนุมัติคำขอ)', 'ถ้าลง Story ไว้ รูปโปรไฟล์ในไทม์ไลน์จะมีวงแหวนสีและปุ่ม ▶ ดู Story ของฉัน'], pub: ['กลุ่มคอมมูนิตี้ของตัวเอง: รูปกลุ่ม รูปปก แก้ไขตั้งค่า ชวนเพื่อนเข้ากลุ่ม ตั้งผู้ดูแลกลุ่ม', 'หน้าโปรไฟล์ส่วนตัวมีวงแหวน Story และปุ่มดู Story ของฉัน พร้อมเวลาที่เหลือ'], items: ['groups: edit panel (avatar/cover/privacy/name/desc) ผ่าน rules เดิม, invite ผ่าน rwSendReply, labels ผู้ดูแล', 'rwProfRing: wrap renderProfileTimeline/renderAvatars/renderStoriesAndNotes'] },
@@ -16237,6 +16238,7 @@ ${viewUrl}`,
 
         if (act === 'feed') { switchTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (act === 'ai_chat') switchTab('chat');
+        else if (act === 'smart_assist') { setTimeout(() => { try { window.yukoAssistant && window.yukoAssistant.open(); } catch (e) {} }, 120); }
         else if (act === 'memories') switchTab('memory');
         else if (act === 'saved') { switchTab('profile'); setTimeout(() => document.querySelector('[data-pf-subtab="saved"]')?.click(), 60); }
         else if (act === 'friends') openAllMembersModal('all');
