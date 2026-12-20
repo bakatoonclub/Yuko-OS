@@ -256,3 +256,4 @@
 - v2.237.2: การ์ด Story ของฉันมีป้ายสถานะอัปโหลด+เหตุผล+แตะลองใหม่ (หาสาเหตุ Story วิดีโอที่เพื่อนดูไม่ได้)
 - v2.237.3: การ์ดคนที่คุณอาจรู้จักย่อ (42vw/รูป h-32) เห็น 2-3 คน + แก้ lint PerformanceObserver
 - v2.237.4: เปิดใช้ Discord (RW_DISCORD ตั้งแล้ว; มือถือ universal link, คอมลอง discord:// ก่อน fallback เว็บ) — เหลือ: แจ้งบั๊กเด้งเข้าห้อง (ต้อง Webhook ใน Worker)
+- v2.238.0: โปรไฟล์สมาชิกแสดง video/album + ใช้ engage cloud comment (cloud posts) + คอมเมนต์แนบรูป/วิดีโอ (ลิงก์ Cloudinary ใน text ≤500) + Discord ข้างผู้ช่วยอัจฉริยะ
