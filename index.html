@@ -2,6 +2,7 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noai, noimageai">
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -3881,7 +3882,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.220.1';
+    const APP_VERSION = '2.220.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3898,6 +3899,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.220.2', date: '2026-12-20', how: ['เพิ่ม robots.txt + meta noai กันบอท AI เก็บข้อมูล/ซอร์สเว็บ (กันได้เฉพาะบอทที่เคารพกติกา)'], pub: [], items: ['robots.txt'] },
       { v: '2.220.1', date: '2026-12-20', how: ['แก้รูปในฟีดที่เคยโพสต์หายเหลือแต่แคปชัน: เจอสาเหตุคือระบบประหยัดพื้นที่ลบรูปโพสต์เก่า (ลำดับที่ 16 ขึ้นไป) ทิ้งถาวร ตอนนี้ไม่ลบแล้ว', 'โพสต์ตัวเองที่รูปหายไปแล้ว ระบบกู้จากสำเนาบน Cloud ให้อัตโนมัติ (ถ้าเคยซิงก์ไว้)'], pub: ['แก้รูปโพสต์หาย'], items: ['compactStateForStorage', 'mirrorPosts recover'] },
       { v: '2.220.0', date: '2026-12-20', how: ['ไม่ขึ้นข้อความ กู้คืนข้อความที่พิมพ์ค้าง ถ้าไม่มีช่องที่มองเห็นและมีข้อความจริง (กันผู้ใช้งง)'], pub: ['แก้ข้อความแจ้งเตือนที่ทำให้งง'], items: ['rwDrafts toast'] },
       { v: '2.219.0', date: '2026-12-20', how: ['หน้าต่างประวัติการอัปเดตปิดได้แน่นอน: ปุ่ม ✕ ใหญ่สีสันมีวงคลื่นและหมุนตอนกด + ปุ่ม ปิดหน้าต่าง ด้านล่าง + แตะพื้นหลัง/ปัดลง/ปุ่มย้อนกลับ/Esc', 'เปิด-ปิดมีแอนิเมชันเลื่อนขึ้น-ลงและจางพื้นหลัง', 'แก้หน้าต่างถูกบังด้วยองค์ประกอบอื่น (เพิ่มชั้นให้อยู่บนสุด)'], pub: ['ปิดหน้าต่างประวัติอัปเดตได้ง่ายและสวยขึ้น'], items: ['#changelogModal z-[9800]', 'rwCloseChangelog'] },
