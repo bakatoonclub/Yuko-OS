@@ -914,7 +914,6 @@
             </div>
             <div id="pfRelationshipBadge" class="hidden mt-2 text-center"></div>
             <div class="mt-2 w-full flex items-center justify-center gap-2 flex-wrap">
-              <button type="button" id="btnPfPasskeyShortcut" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-violet-200 text-[10px] font-semibold transition">🔑 Passkey / 2FA</button>
               <button type="button" id="btnPfDriveBackup" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[10px] font-semibold transition">☁️ Drive Media</button>
             </div>
           </div>
@@ -3806,7 +3805,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
-      { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
+      { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','ลบปุ่ม Passkey / 2FA ออกจากหน้าโปรไฟล์ (ใช้ที่ ตั้งค่า → บัญชี & ความปลอดภัย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
       { v: '2.183.0', date: '2026-12-20', how: ["พิมพ์ข้อความหรือเลือกรูปก่อน แผงตัวเลือกจะขึ้นเอง", "เลือก 🌐 ทั่วไป หรือ 🔞 18+ ดูกล่องสรุปด้านล่างว่าใครเห็นโพสต์"], pub: ['ช่องโพสต์: ซ่อนตัวเลือกไว้ก่อน พอพิมพ์ข้อความหรือเลือกรูป/คลิป ค่อยแสดงแผง "โพสต์นี้เกี่ยวกับอะไร"', 'เลือกหมวด / ทั่วไป หรือ 18+ ด้วยการ์ดใหญ่ชัดเจน มีเครื่องหมายถูก และมีคำเตือนบอกว่าใครเห็นโพสต์บ้าง'], items: ['#feedAudPanel ย้าย feedComposerTag/Privacy/btnFeedSai/feedSaiPanel เข้าแผง; feedAdultChk เป็น input ซ่อน คุมด้วยการ์ด data-aud','สรุปผู้เห็นตาม privacy + 18+ + หมวด (feedAudWho)'] },
       { v: '2.182.0', date: '2026-12-20', how: ["เมนูซ้าย → เพื่อน & สมาชิก กดปุ่มลบที่คนที่ไม่อยากเพิ่มเป็นเพื่อน"], pub: ['หน้า "เพื่อน & สมาชิก" ดีไซน์ใหม่: บอกจำนวนเพื่อนร่วมกันและวันที่เป็นสมาชิก ไม่โชว์ username', 'ปุ่ม เพิ่มเพื่อน / ลบ — กดลบแล้วคนนั้นจะไม่โผล่ให้เห็นอีก'], items: ['renderAllMembersModal: การ์ดใหม่ (เพื่อนร่วม N คน • สมาชิกตั้งแต่ ...), ปุ่ม ✕ ใส่ state.dismissedPymkIds (ใช้ร่วมกับ คนที่คุณอาจรู้จัก)','ค้นด้วย @username ยังได้ แต่ไม่แสดง'] },
       { v: '2.181.0', date: '2026-12-20', how: ["เปลี่ยนรูปโปรไฟล์/รูปปก → ใส่แคปชันหรือเว้นว่างก็ได้ → กด แชร์ลงฟีด"], pub: ['เปลี่ยนรูปโปรไฟล์/รูปปก ไม่ต้องใส่แคปชัน — ถ้าไม่ใส่จะขึ้นเป็นการ์ดสวยๆ "คุณ/เธอ/เขา ได้เปลี่ยนรูปประจำตัวแล้ว"', 'ใส่แคปชันเองได้ก่อนแชร์ หรือเลือกไม่แชร์ก็ได้'], items: ['pcAsk(kind,src) แผ่นตัวอย่าง+แคปชันไม่บังคับ → postProfileChange(kind,src,caption)','pcAutoOf/pcCardHtml: โพสต์ profileChange ที่ไม่มีแคปชัน (รวมโพสต์เก่าที่เป็นข้อความอัตโนมัติ) แสดงเป็นการ์ด สรรพนามตามเพศ/เจ้าของโพสต์'] },
@@ -11251,14 +11250,14 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
     };
     document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => window.quickShareApp());
     document.getElementById('btnShareAppFeed')?.addEventListener('click', () => window.quickShareApp());
-    document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
+    window.openPasskeySettings = () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
       setTimeout(() => {
         document.getElementById('settingsPanelAccount')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
       showToast('เปิดหน้าตั้งค่า Passkey (Face ID / Touch ID) & 2FA แล้วค่ะ', 'info');
-    });
+    };
 
     // Show inviter welcome banner when friend arrives via ?ref=username link
     (function handleInviteRefParam() {
@@ -15927,7 +15926,7 @@ ${viewUrl}`,
         else if (act === 'passkey') {
           switchTab('settings');
           setTimeout(() => {
-            const pk = document.getElementById('btnRegisterPasskey') || document.getElementById('secPasskeyStatus') || document.getElementById('btnPfPasskeyShortcut');
+            const pk = document.getElementById('btnRegisterPasskey') || document.getElementById('secPasskeyStatus') || null;
             _ldScrollFlash(pk ? (pk.closest('.glass, section, div.rounded-2xl') || pk) : document.getElementById('tab-settings'));
           }, 120);
         }
@@ -16286,7 +16285,7 @@ ${viewUrl}`,
       document.getElementById('qrFriendModal')?.classList.add('hidden');
       const pkBtn = document.getElementById('btnAuthPasskeyQR');
       if (pkBtn) pkBtn.click();
-      else document.getElementById('btnPfPasskeyShortcut')?.click();
+      else if (window.openPasskeySettings) window.openPasskeySettings();
     });
 
     // Auto-import friend when opening a scanned ?addfriend=... QR URL
