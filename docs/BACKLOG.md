@@ -4,7 +4,7 @@
 > สถานะ: ⏳ ค้าง (รอพี่แบงค์) • 🧱 โปรเจกต์ใหญ่ พับไว้ • ✅ เสร็จแล้ว
 
 ## ⏳ ค้าง — ต้องรอพี่แบงค์ (เตือนทุกครั้งที่เปิดแชท/เริ่มงาน)
-1. วางกฎ Firestore ชุดใหม่ `docs/firestore.rules.clean.txt` (donations/slips/supporters + official/canAnnounce) → https://console.firebase.google.com/project/yuko-os-601b1/firestore/rules
+1. ~~วางกฎ Firestore~~ ✅ พี่แบงค์วางแล้ว (2026-12-20) — รอทดสอบ: ส่งสลิป/ประกาศทางการ
 2. ตั้งเลขพร้อมเพย์ในแอป (ระบบสนับสนุนนักพัฒนา)
 3. Cloudinary incoming transformation `w_1280,c_limit,vc_h264,q_auto:good`
 4. Deploy Worker `yuko-media-app` เวอร์ชันใหม่ (op ai/img + binding AI) — การ deploy ตรงผ่าน API ถูกบล็อก ต้องให้พี่อนุญาตหรือให้ Cloudflare deploy จาก main (ตรวจ Settings › Bindings ว่ามี AI)
