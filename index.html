@@ -3862,7 +3862,26 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.216.0';
+    // v2.217 รูปแบบวันที่ทั้งแอป = 2026-12-20 (ค.ศ. ปี-เดือน-วัน) และเวลา 24 ชม. เช่น 2026-12-20 15:25
+    (function () {
+      const L0 = Date.prototype.toLocaleString, D0 = Date.prototype.toLocaleDateString;
+      const isTh = (l) => typeof l === 'string' && /^th/i.test(l);
+      function iso(d, o, withDate, withTime, withSec) {
+        if (isNaN(d.getTime())) return 'Invalid Date';
+        const f = new Intl.DateTimeFormat('en-GB', { timeZone: (o && o.timeZone) || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+        const m = {}; f.formatToParts(d).forEach(x => { m[x.type] = x.value; });
+        const dt = m.year + '-' + m.month + '-' + m.day, tm = m.hour + ':' + m.minute + (withSec ? ':' + m.second : '');
+        return withDate && withTime ? dt + ' ' + tm : (withDate ? dt : tm);
+      }
+      Date.prototype.toLocaleDateString = function (loc, o) { return isTh(loc) ? iso(this, o, true, false, false) : D0.apply(this, arguments); };
+      Date.prototype.toLocaleString = function (loc, o) {
+        if (!isTh(loc)) return L0.apply(this, arguments);
+        o = o || {}; const hasDateF = !!(o.dateStyle || o.year || o.month || o.day || o.weekday); const hasTimeF = !!(o.timeStyle || o.hour || o.minute || o.second);
+        const wd = (hasDateF || !hasTimeF), wt = (hasTimeF || !hasDateF || !!o.timeStyle);
+        return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
+      };
+    })();
+    const APP_VERSION = '2.217.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3879,6 +3898,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.217.0', date: '2026-12-20', how: ['วันที่ทั้งแอปเปลี่ยนเป็นรูปแบบ 2026-12-20 (ค.ศ.) เวลา 24 ชม. เช่น 2026-12-20 15:25'], pub: ['ปรับรูปแบบวันที่เป็น ปี-เดือน-วัน'], items: ['Date.prototype.toLocaleString/DateString override (th-TH)'] },
       { v: '2.216.0', date: '2026-12-20', how: ['แจ้งเตือนเบื้องหลังทำงานจริงบนมือถือ: ส่งผ่าน service worker (เดิม Android/iOS แจ้งตอนพับจอไม่ขึ้นเพราะ new Notification ใช้ไม่ได้)', 'กดแจ้งเตือนแล้วเปิดแอปและเข้าแชตของคนนั้นทันที', 'ป้ายตัวเลขบนไอคอนแอป (เมื่อติดตั้งลงหน้าจอโฮม)', 'ขอสิทธิ์แจ้งเตือนเป็นขั้นตอน: อธิบายประโยชน์ก่อน, iPhone ชวนติดตั้งลงหน้าจอโฮมก่อน, ถ้าเคยปิดไว้บอกวิธีเปิดใหม่ (เตือนซ้ำได้สัปดาห์ละครั้ง)'], pub: ['แจ้งเตือนเบื้องหลังเสถียรขึ้นและมีป้ายตัวเลขบนไอคอน'], items: ['sw.js', 'rwNotifyNew', 'rwBadge', 'rwNotifOnboard'] },
       { v: '2.215.2', date: '2026-12-20', how: ['แก้โค้ดพังจาก 2.215.1 (คอมเมนต์ทับโค้ดในบรรทัดเดียวกัน) และปุ่ม Facebook ซ้ำกับปุ่มเดิมในกริดโซเชียล'], pub: ['แก้บั๊กหน้าเว็บที่เพิ่งอัปเดต'] },
       { v: '2.215.1', date: '2026-12-20', how: ['ถ้า Worker ยังไม่อัปเดตเป็นเวอร์ชันที่มี AI ผู้ช่วยจะข้ามไปใช้คีย์ของผู้ใช้/โหมดออฟไลน์เองโดยไม่ค้าง'] },
