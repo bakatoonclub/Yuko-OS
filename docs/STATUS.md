@@ -270,3 +270,4 @@
 - v2.245.0: desktop hover/click fx (CSS scale/translate props, ripple+sparks, pop sound, ปุ่มลำโพง #rwSpk, ไม่มี cursor zoom-in) toggles hfx/hsnd
 - v2.246.0: น้องสัตว์เลี้ยง idle → มือถือแอบขอบจอ (peek) / คอมเดินไปข้างนาฬิกา (dock); หิว/ป่วยไม่หลบ
 - v2.247.0: ไอคอนแอปใหม่ icons/ (tools/make_icons.py + render_icons.js), manifest.webmanifest ไฟล์จริง, apple-touch-icon/favicon; ลบการสร้าง manifest ด้วย data URI
+- v2.248.0: น้อง AI agent (rwAi.chat สตรีม) + ความจำเจ้าของ S.mem.facts + ระดับสนิท 5 ขั้น (LVT) + toggle petai; fallback คำตอบสำเร็จรูป
