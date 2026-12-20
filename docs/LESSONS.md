@@ -86,3 +86,4 @@
 - **โพสต์ระบบ (เปลี่ยนรูปโปรไฟล์/ปก):** ต้อง mirror ขึ้น Cloud ทันทีและไม่ให้ตกลำดับเมื่อ refresh (seen snapshot) — ไม่งั้นเห็นครั้งแรกแล้วหาย
 - **ธีมสี/โหมดสว่าง:** แอปมี class Tailwind dark ฮาร์ดโค้ด ~1,100 จุด → ใช้ CSS override ด้วย attribute selector (ไม่ใช้ filter:invert) และทดสอบด้วยภาพจริง (build Tailwind ด้วย CLI แล้ว inject) ; text-white ต้องข้ามเมื่ออยู่บนปุ่ม/ไล่สี แต่ overlay modal (fixed) ต้องไม่ถูกข้าม
 - **ข้อความ Error จริง:** ถ้าเน็ตเปิดให้ ลองยิง API ตรงๆ ด้วย curl เพื่ออ่านข้อความ (Cloudinary 'Upload preset not found') แทนเดา
+- **Firestore update เอกสารที่ไม่มี = permission-denied** (ไม่ใช่ not-found) ถ้า Rules อ้าง resource.data → ทุกครั้งที่ update ต้องมี fallback อ่านดูสถานะก่อนฟ้อง Rules

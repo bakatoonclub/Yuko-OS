@@ -3716,7 +3716,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.173.0';
+    const APP_VERSION = '2.174.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3733,6 +3733,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.174.0', date: '2026-12-20', pub: ['แก้รับเพื่อนไม่ได้: ถ้าคำขอเดิมไม่ได้อยู่บน Cloud ระบบส่งคำขอกลับให้เอง และถ้าเป็นเพื่อนกันแล้วก็นับว่าสำเร็จ'], items: ['mirrorFriendAction accept: fallback อ่านเอกสาร friendships แล้วตัดสินใจ'] },
       { v: '2.173.0', date: '2026-12-20', pub: ['คอมเมนต์สวยขึ้น: บับเบิลมนทันสมัย มีรูปโปรไฟล์ ✔️ บัญชีทางการ และป้ายยศ (เจ้าของ/แอดมิน/ผู้ดูแล) ข้างชื่อ', 'ช่องพิมพ์คอมเมนต์แบบแคปซูล ปุ่มส่งโค้งมน', 'ผู้ดูแลปรับยศ/ติ๊กสิทธิ์ให้ใคร คนนั้นจะได้แจ้งเตือนว่าได้รับหรือถูกถอนอะไร'], items: ['notifyRoleChange เทียบกับ yuko_role_seen_<uid>','แจ้งเตือน type role','cmtHtml/ commentsHtml เพิ่ม verifiedBadge'] },
       { v: '2.172.0', date: '2026-12-20', pub: ['ธีมสีใหม่: มืดจริง / สว่างจริง / ตามเครื่อง / กำหนดเองได้ (เลือกสีพื้นหลังและสีเน้นเอง)', 'เมนูด้านซ้าย 🎨 ธีมและสี — ข้อความและการ์ดไม่จมหายในโหมดสว่างอีกต่อไป'], items: ['โมดูล yukoTheme (head) สร้าง CSS override จากสีพื้นหลัง/สีเน้น','โหมดสว่างแปลงการ์ด/ข้อความ/เส้นขอบ/สีตัวอักษรเน้น','เก็บใน yuko_theme_v2'] },
       { v: '2.171.0', date: '2026-12-20', pub: ['กดเข้าแจ้งเตือนแล้วเลขที่กระดิ่งหายทันที (นับว่าอ่านแล้ว)', 'แจ้งเตือนแท็ก/กล่าวถึงคุณไฮไลต์สีเหลืองชัด มีป้าย แท็กคุณ และแต่ละประเภทมีแถบสีต่างกัน'], items: ['nfMarkSeenOnOpen + __nfNewIds คงไฮไลต์ใหม่จนออกจากหน้า','notifSeenReq: คำขอเพื่อนที่เห็นแล้วไม่นับในตัวเลข','แถบสีซ้ายตามประเภท'] },
@@ -17124,7 +17125,15 @@ ${viewUrl}`,
               await acceptNow();
             }
           } else if (action === 'accept') {
-            await acceptNow();
+            try { await acceptNow(); }
+            catch (e1) {
+              // v2.174 ยอมรับไม่ได้ → ดูสาเหตุจริง: เป็นเพื่อนกันแล้ว / ไม่มีคำขอบน Cloud (ส่งตอนยังไม่ได้ผูก Cloud) → ส่งคำขอของเราไปแทน ให้อีกฝั่งกดยอมรับ
+              let sn = null; try { sn = await ref.get(); } catch (e2) {}
+              const d0 = sn && sn.exists ? sn.data() : null;
+              if (d0 && d0.status === 'accepted') { /* สำเร็จอยู่แล้ว */ }
+              else if (!d0) { await ref.set({ users: [uid, t], from: uid, to: t, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() }); try { showToast('คำขอเดิมไม่ได้อยู่บน Cloud — ส่งคำขอกลับให้แล้ว ให้เพื่อนกดยอมรับอีกครั้งค่ะ', 'info'); } catch (e3) {} }
+              else throw e1;
+            }
           } else if (action === 'cancel' || action === 'decline' || action === 'unfriend') {
             await ref.delete();
           }
