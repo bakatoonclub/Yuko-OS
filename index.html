@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.151.0';
+    const APP_VERSION = '2.153.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.153.0', date: '2026-12-20', pub: ['ถ้าเปิดลิงก์จาก Messenger/LINE/Facebook/Instagram แล้วล็อกอิน Google ไม่ได้ ระบบจะพาไปเปิดใน Chrome หรือ Safari ให้'], items: ['ตรวจ in-app browser / Android WebView (FBAN, FBAV, Messenger, Line, Instagram, TikTok, wv) ก่อนล็อกอิน Google', 'Android: ปุ่มเปิดใน Chrome ด้วย intent://; iOS: ขั้นตอนเปิดใน Safari + ปุ่มคัดลอกลิงก์', 'หน้าต้อนรับแสดงแถบเตือนเมื่ออยู่ในเบราว์เซอร์ในแอป'] },
+      { v: '2.152.0', date: '2026-12-20', pub: ['โปรไฟล์ของทุกคนแสดงวันที่สร้างบัญชี'], items: ['yukoJoinedText(u): วันที่สร้างบัญชีจาก createdAt (ซิงก์จาก Cloud) แสดงในภาพรวมโปรไฟล์ตัวเอง (#pfOverviewRows) และโปรไฟล์สมาชิก (#mpJoined)', 'บัญชีเจ้าของที่สร้างล่วงหน้า (createdAt ค่าตั้งต้น) ไม่แสดงวันที่ปลอม'] },
       { v: '2.151.0', date: '2026-12-20', pub: ['ต้องเข้าสู่ระบบหรือสมัครสมาชิกก่อนจึงจะใช้งานระบบและผู้ช่วย AI ได้ มีหน้าต้อนรับสำหรับเข้าสู่ระบบ/สมัคร'], items: ['หน้าต้อนรับ #welcomeGate ครอบทั้งแอปเมื่อ getCurrentUser() เป็น null (z 9000, หน้าต่างล็อกอิน/ข้อกำหนดอยู่เหนือกว่า)', 'ปุ่ม: เข้าสู่ระบบ / สมัครสมาชิก / ดำเนินการต่อด้วย Google', 'ปิดอัตโนมัติทันทีที่ล็อกอินสำเร็จ (sync ทุก 0.8 วิ + หลัง login)'] },
       { v: '2.150.0', date: '2026-12-20', pub: ['บนมือถือ ให้เลือกว่าใช้ iPhone/iPad หรือ Android เพื่อดูวิธีสร้างทางลัดลงหน้าจอ หรือกด ฉันทราบวิธีแล้ว เข้าใช้งานต่อได้เลย'], items: ['#a2hsGate เปลี่ยนเป็นเลือกระบบก่อน: 🍎 iOS / 🤖 Android → แสดงขั้นตอนแบบละเอียด, ปุ่ม ฉันทราบวิธีติดตั้งแล้ว (จำไว้ 14 วัน)', 'คอมพิวเตอร์/แอปที่ติดตั้งแล้วไม่ถามเลย', 'ปุ่มติดตั้งตรง (beforeinstallprompt) ยังใช้ได้บน Android'] },
       { v: '2.149.0', date: '2026-12-20', pub: ['ย้ายการปิด/ลบบัญชีไปไว้ที่ตั้งค่า ต้องยืนยันตามขั้นตอน', 'แอดมินมีบันทึกการทำงาน (log) ที่แอดมินทุกคนดูได้'], items: ['ปุ่มปิดบัญชีย้ายจาก ข้อมูลของฉัน ไป ตั้งค่า (#btnCloseAccount) → หน้าต่าง #closeAcctModal 3 ขั้น: อ่านผลกระทบ/ส่งออกข้อมูล → ติ๊กยืนยัน+พิมพ์คำว่า ลบบัญชี → กดปิดบัญชีถาวร', 'adminLog: เพิ่ม action delpost/delcmt/delmarket บันทึกเมื่อทีมงานลบของคนอื่น (yukoAdminLog) แสดงในแผงแอดมิน Cloud ล่าสุด 100 รายการ', 'ระงับ/แบน/ตั้งบทบาท ถูกบันทึกอยู่แล้ว (moderate/role)'] },
@@ -6865,6 +6867,14 @@ ${memLines}
         C.db.collection('adminLog').add({ by: C.user.uid, byName: me.displayName || me.username || '', target: targetUid || '', targetName: targetName || '', action, detail: String(detail || '').slice(0, 200), role: C.myRole, perms: null, ts: Date.now() }).catch(() => {});
       } catch (e) {}
     };
+    // v2.152: วันที่สร้างบัญชี
+    function yukoJoinedText(u) {
+      try {
+        const t = Number(u && u.createdAt || 0);
+        if (!t || t === 1700000000000) return '';
+        return '🗓️ สร้างบัญชีเมื่อ ' + new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) { return ''; }
+    }
     function canDeletePost(p, cu) { return Boolean(p && cu && (p.authorId === cu.id || isCloudStaff())); }
     function getCurrentUser() {
       function syncVersionBadges() {
@@ -8210,8 +8220,34 @@ ${verifyUrl}`;
       return { user: u, mode, message: msg };
     }
 
+    // v2.153: เบราว์เซอร์ในแอป (Messenger/LINE/IG/FB/WebView) ทำให้หน้า Google/Firebase ใช้ไม่ได้
+    function yukoIsInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|MicroMessenger|TikTok|Twitter|; wv\)|GSA\//.test(ua);
+    }
+    function yukoShowOpenExternal() {
+      document.getElementById('openExtSheet')?.remove();
+      const ua = navigator.userAgent || ''; const isAnd = /Android/.test(ua);
+      const url = BASE_PUBLIC_APP_URL;
+      const intent = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+      const el = document.createElement('div'); el.id = 'openExtSheet';
+      el.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px';
+      el.innerHTML = `<div style="background:#18191a;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;max-width:360px;width:100%;color:#fff;text-align:center">
+        <div style="font-size:34px">🌐</div>
+        <div style="font-weight:800;font-size:16px;margin-top:6px">เปิดใน ${isAnd ? 'Chrome' : 'Safari'} ก่อนนะคะ</div>
+        <p style="font-size:12px;color:#cbd5e1;margin:8px 0 14px;line-height:1.6">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของแอปอื่น (เช่น Messenger/LINE/Facebook) ทำให้ล็อกอิน Google ไม่ได้ ต้องเปิดในเบราว์เซอร์หลักของเครื่อง</p>
+        ${isAnd ? `<a href="${intent}" style="display:block;padding:13px;border-radius:14px;background:#10b981;color:#052e1b;font-weight:800;text-decoration:none">เปิดใน Chrome</a>` : `<div style="text-align:left;font-size:12px;color:#e2e8f0;line-height:1.8;background:rgba(255,255,255,.08);border-radius:12px;padding:10px">1️⃣ แตะปุ่ม <b>⋯</b> หรือ <b>แชร์</b> ของแอปนี้<br>2️⃣ เลือก <b>เปิดใน Safari</b></div>`}
+        <button type="button" id="openExtCopy" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:700">คัดลอกลิงก์ ไปเปิดเอง</button>
+        <button type="button" id="openExtClose" style="margin-top:12px;font-size:12px;color:#94a3b8;text-decoration:underline">ปิด</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('#openExtClose').onclick = () => el.remove();
+      el.querySelector('#openExtCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); showToast('คัดลอกลิงก์แล้ว นำไปวางใน Chrome/Safari ได้เลยค่ะ', 'success'); } catch (e) { window.prompt('คัดลอกลิงก์นี้', url); } };
+    }
+    window.yukoIsInAppBrowser = yukoIsInAppBrowser; window.yukoShowOpenExternal = yukoShowOpenExternal;
+
     async function startGoogleAccountLogin(linkCurrentOpt, preFbUser) {
       const __linkCurrent = linkCurrentOpt === true;
+      if (!preFbUser && yukoIsInAppBrowser()) { yukoShowOpenExternal(); return; }
       // v2.85.0: ใช้ Google ผ่าน Firebase ก่อน → ได้บัญชีเดียวกันทุกเครื่อง
       if (window.YukoCloud && window.YukoCloud.getConfig()) {
         let __fbUser = null;
@@ -12532,6 +12568,9 @@ ${viewUrl}`,
       { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
       document.getElementById('mpUsername').textContent = '@' + target.username;
+      { let jEl = document.getElementById('mpJoined'); const uEl = document.getElementById('mpUsername');
+        if (!jEl && uEl) { jEl = document.createElement('div'); jEl.id = 'mpJoined'; jEl.className = 'text-[11px] text-slate-400 mt-0.5'; uEl.insertAdjacentElement('afterend', jEl); }
+        if (jEl) jEl.textContent = yukoJoinedText(target); }
 
       const fBtn = document.getElementById('btnMpFollow');
       const frBtn = document.getElementById('btnMpFriend');
@@ -13765,6 +13804,7 @@ ${viewUrl}`,
         if (about.work) rows.push(`<div>💼 ${escapeHtml(about.work)}</div>`);
         if (about.birthday) rows.push(`<div>🎂 เกิด ${escapeHtml(about.birthday)}</div>`);
         if (about.bio) rows.push(`<div>✨ ${escapeHtml(about.bio)}</div>`);
+        { const jt = yukoJoinedText(cu); if (jt) rows.push(`<div class="text-slate-300">${jt}</div>`); }
         if (!rows.length) rows.push('<div class="text-slate-400">ยังไม่ได้เพิ่มรายละเอียด — กด "ดูทั้งหมด" เพื่อเพิ่มข้อมูลส่วนตัวได้เลยค่ะ</div>');
         ov.innerHTML = rows.join('');
       }
@@ -18200,6 +18240,7 @@ ${viewUrl}`,
   </script>
 <div id="welcomeGate" class="hidden">
   <div style="width:100%;max-width:360px;text-align:center;color:#fff">
+    <div id="wgInApp" class="hidden" style="margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);font-size:12px;color:#fde68a;line-height:1.5">⚠️ คุณเปิดอยู่ในเบราว์เซอร์ของแอปอื่น ล็อกอิน Google อาจไม่ได้ <button type="button" id="wgOpenExt" style="text-decoration:underline;font-weight:800">วิธีเปิดใน Chrome/Safari</button></div>
     <img class="wg-logo mx-auto" id="wgLogo" alt="Yuko OS" src="">
     <div style="font-size:26px;font-weight:900;margin-top:16px">ยินดีต้อนรับสู่ Yuko OS</div>
     <p style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.6">โซเชียล แชต ผู้ช่วย AI และคอมมูนิตี้ในที่เดียว<br>เข้าสู่ระบบหรือสมัครสมาชิกก่อนเริ่มใช้งานนะคะ</p>
@@ -18235,7 +18276,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function sync() {
     var g = isGuest();
     document.body.classList.toggle('y-guest', g);
-    var wg = document.getElementById('welcomeGate'); if (wg) { wg.classList.toggle('hidden', !g); if (g) { var lg = document.getElementById('wgLogo'); if (lg && !lg.src && typeof getAiAvatar === 'function') { try { lg.src = getAiAvatar(); } catch (e) {} } } }
+    var wg = document.getElementById('welcomeGate'); if (wg) { var ia = document.getElementById('wgInApp'); if (ia && typeof yukoIsInAppBrowser === 'function') ia.classList.toggle('hidden', !yukoIsInAppBrowser()); wg.classList.toggle('hidden', !g); if (g) { var lg = document.getElementById('wgLogo'); if (lg && !lg.src && typeof getAiAvatar === 'function') { try { lg.src = getAiAvatar(); } catch (e) {} } } }
     if (!g) return;
     ensureLoginBtnLabel();
     ['navProfileMiniAvatar', 'menuProfileAvatar', 'pfTimelineAvatarImg', 'pmAvatarPreviewImg'].forEach(function (id) { var el = document.getElementById(id); if (el && el.tagName === 'IMG' && el.src !== PH) el.src = PH; });
@@ -18249,6 +18290,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     if (typeof openAuthModal === 'function') openAuthModal();
   }, true);
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#wgOpenExt')) { if (typeof yukoShowOpenExternal === 'function') yukoShowOpenExternal(); return; }
     var t = e.target.closest && e.target.closest('#wgLogin,#wgRegister,#wgGoogle'); if (!t) return;
     if (typeof openAuthModal === 'function') openAuthModal();
     if (t.id === 'wgRegister') { var r = document.getElementById('authTabRegister'); if (r) r.click(); }
