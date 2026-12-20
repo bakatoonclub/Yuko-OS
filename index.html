@@ -3792,7 +3792,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.185.0';
+    const APP_VERSION = '2.185.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3809,6 +3809,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.185.1', date: '2026-12-20', pub: ['แก้ชื่อมุมซ้ายบนที่ยังขึ้น Yuko OS ในเครื่องเดิม ให้เป็น RealWorld ทุกเครื่องทันที'], items: ['personaName เก่า (Yuko OS) migrate ตอน loadState และตอน render (กันค่าจาก Cloud ย้อนกลับ)'] },
       { v: '2.185.0', date: '2026-12-20', how: ['กดปุ่ม ไลฟ์สด ในช่องโพสต์ → ตั้งชื่อ → กด เริ่มไลฟ์สด','คนอื่นเห็นแถบสีแดง 🔴 LIVE บนฟีด แตะเพื่อเข้าดู','ผู้ชมแตะหน้าจอรัวๆ เพื่อส่งหัวใจ กด 🎁 เพื่อส่งสติกเกอร์'], pub: ['โลโก้ RealWorld ตัวอักษรโค้งมนใหม่','ติดต่อผู้พัฒนาส่งในแอปได้โดยตรง ไม่ต้องผ่านอีเมล','คนที่คุณอาจรู้จัก: ไม่ขึ้นคนที่เป็นเพื่อนแล้ว มีปุ่มเพิ่มเพื่อนหรือติดตามตามที่เจ้าตัวตั้งไว้ (ตั้งได้ที่ ความเป็นส่วนตัวของฟีด)','ไลฟ์สดผ่านระบบของเราเอง ไม่ต้องใช้เว็บภายนอก หน้าจอเต็มสวยงาม ปุ่มใหญ่กดง่าย เริ่ม/หยุดไลฟ์ได้ทันที','ผู้ชมคอมเมนต์ ส่งรีแอค ส่งสติกเกอร์ และแตะจอรัวๆ ส่งหัวใจ ทุกคนเห็นแอนิเมชันลอยขึ้นพร้อมกัน','มีแถบ 🔴 LIVE บนหน้าฟีดให้เพื่อนกดเข้าดู','จบไลฟ์แล้วเลือกบันทึกคลิปไว้โพสต์ลงฟีดได้'], items: ['C.liveOpenHost/C.liveJoin (WebRTC host→viewer, สัญญาณผ่าน lives/{hid}/sig + ice, สูงสุด 8 คน)','lives/{hid} (status/hb/viewers) + chat (msg/react/sticker/join) + Rules ใหม่','ปุ่มไลฟ์เดิม (VDO.Ninja) ถูกดักไปใช้ระบบใหม่; โค้ดเก่ายังอยู่แต่ไม่ถูกเรียก','คนที่คุณอาจรู้จัก: ไม่แสดงคนที่เป็นเพื่อนแล้ว; ปุ่ม เพิ่มเพื่อน/ติดตาม ตามที่อีกฝ่ายตั้ง (friendAdd everyone|fof → field fa บน users doc); performFriendAction add ตรวจ fof','ติดต่อผู้พัฒนา: ปุ่มหลักส่งในแอป (feedback collection) ไม่ผ่านอีเมล','โลโก้ RealWorld ฟอนต์โค้งมน (ui-rounded + stroke โค้ง)'] },
       { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','ลบปุ่ม Passkey / 2FA ออกจากหน้าโปรไฟล์ (ใช้ที่ ตั้งค่า → บัญชี & ความปลอดภัย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
       { v: '2.183.0', date: '2026-12-20', how: ["พิมพ์ข้อความหรือเลือกรูปก่อน แผงตัวเลือกจะขึ้นเอง", "เลือก 🌐 ทั่วไป หรือ 🔞 18+ ดูกล่องสรุปด้านล่างว่าใครเห็นโพสต์"], pub: ['ช่องโพสต์: ซ่อนตัวเลือกไว้ก่อน พอพิมพ์ข้อความหรือเลือกรูป/คลิป ค่อยแสดงแผง "โพสต์นี้เกี่ยวกับอะไร"', 'เลือกหมวด / ทั่วไป หรือ 18+ ด้วยการ์ดใหญ่ชัดเจน มีเครื่องหมายถูก และมีคำเตือนบอกว่าใครเห็นโพสต์บ้าง'], items: ['#feedAudPanel ย้าย feedComposerTag/Privacy/btnFeedSai/feedSaiPanel เข้าแผง; feedAdultChk เป็น input ซ่อน คุมด้วยการ์ด data-aud','สรุปผู้เห็นตาม privacy + 18+ + หมวด (feedAudWho)'] },
@@ -4298,7 +4299,7 @@
             ...parsed,
             memories: Array.isArray(parsed.memories) ? parsed.memories : structuredClone(DEFAULT_MEMORIES),
             tasks: Array.isArray(parsed.tasks) ? parsed.tasks : structuredClone(DEFAULT_TASKS),
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            settings: (() => { const st = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }; if (/^yuko\s*os$/i.test(String(st.personaName || '').trim())) st.personaName = 'RealWorld'; return st; })(),
             chat: Array.isArray(parsed.chat) ? parsed.chat : structuredClone(DEFAULT_CHAT),
             users: Array.isArray(parsed.users) ? parsed.users : undefined,
             userSpaces: (parsed.userSpaces && typeof parsed.userSpaces === 'object') ? parsed.userSpaces : {},
@@ -5441,6 +5442,7 @@ ${memLines}
       document.getElementById('metricTaskDetail').textContent = `${doneTasks} / ${totalTasks} งาน`;
 
       const hasApi = Boolean(state.settings.apiKey && state.settings.apiKey.trim().length > 10);
+      if (/^yuko\s*os$/i.test(String(state.settings.personaName || '').trim())) state.settings.personaName = 'RealWorld';
       document.getElementById('sidebarPersonaName').textContent = state.settings.personaName;
       document.getElementById('mobilePersonaName').textContent = state.settings.personaName;
       const _curUserObj = (state.users || []).find(u => u.id === state.currentUserId);
