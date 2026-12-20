@@ -126,6 +126,15 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('18+: ผู้ใหญ่ (C) เห็นโพสต์ 18+ พร้อมแฟลกและสาย', ad1.has && ad1.adult === true && (ad1.sai || [])[0] === 'cosplay', JSON.stringify(ad1));
   const ad2 = await Cdev.evaluate(async (a) => { state.feedPosts = state.feedPosts.filter(x => x.text !== 'โพสต์ 18+ ทดสอบ'); state.settings.dobSignup = '2012-06-01'; await YukoCloud.loadUserPosts(a); const p = state.feedPosts.find(x => x.text === 'โพสต์ 18+ ทดสอบ'); const cu = state.users.find(x => x.id === state.currentUserId); const fake = { id: 'z', authorId: 'q', adult: true, privacy: 'public' }; state.settings.dobSignup = '1990-01-01'; return { has: !!p, minorSee: (function () { state.settings.dobSignup = '2012-06-01'; const r = canViewerSeePost(fake, cu); state.settings.dobSignup = '1990-01-01'; return r; })() }; }, uidA);
   ok('18+: ผู้ใช้อายุต่ำกว่า 18 ไม่ได้รับ/ไม่เห็นโพสต์ 18+', !ad2.has && !ad2.minorSee, JSON.stringify(ad2));
+  // v2.179 กล่องแจ้งเตือนข้ามเครื่อง + รีแอคคอมเมนต์
+  await A.evaluate((c) => window.yukoInboxSend(c, 'comment', 'ข้อความทดสอบกล่อง'), uidC);
+  const ib1 = await Cdev.waitForFunction(() => (myNotifArr() || []).some(n => /คอมเมนต์โพสต์ของคุณ/.test(n.title || '') && /ข้อความทดสอบกล่อง/.test(n.body || '')), null, { timeout: 15000 }).then(() => true).catch(() => false);
+  ok('แจ้งเตือนข้ามเครื่อง: A คอมเมนต์ → C ได้แจ้งเตือนในแอป', ib1);
+  const rA = (src) => A.evaluate(async ([src, c, u]) => { try { await (new Function('c', 'u', 'return (async()=>{' + src + '})()'))(c, u); return 'ok'; } catch (e) { return 'denied'; } }, [src, uidC, uidA]);
+  ok('กล่องแจ้งเตือน Rules: ปลอมเป็นคนอื่นไม่ได้', await rA(`await YukoCloud.db.collection('inbox').doc(c).collection('items').add({from: c, fn: 'x', t: 'comment', text: 'x', ts: Date.now()});`) === 'denied');
+  ok('กล่องแจ้งเตือน Rules: ชนิดแปลกไม่ได้', await rA(`await YukoCloud.db.collection('inbox').doc(c).collection('items').add({from: u, fn: 'x', t: 'hack', text: 'x', ts: Date.now()});`) === 'denied');
+  ok('กล่องแจ้งเตือน Rules: อ่านกล่องของคนอื่นไม่ได้', await rA(`await YukoCloud.db.collection('inbox').doc(c).collection('items').limit(1).get();`) === 'denied');
+  ok('รีแอคคอมเมนต์ Rules: กดแทนคนอื่นไม่ได้ / อิโมจิแปลกไม่ได้ / ของตัวเองได้', await rA(`const r = YukoCloud.db.collection('posts').doc(u + '_post_adult1').collection('creacts'); let bad = 0; try { await r.doc('abcdefghijklmnop_' + c).set({e: 'like', ts: 1}); } catch (e) { bad++; } try { await r.doc('abcdefghijklmnop_' + u).set({e: 'zzz', ts: 1}); } catch (e) { bad++; } await r.doc('abcdefghijklmnop_' + u).set({e: 'love', ts: 1}); if (bad !== 2) throw new Error('x');`) === 'ok');
   // v2.176 สถานะออนไลน์จริง
   await A.evaluate(async () => { state.myOnline = true; await YukoCloud.presenceBeat(); });
   const pr1 = await Cdev.evaluate(async (a) => { await YukoCloud.presencePull(); const f = state.users.find(x => x.cloudUid === a); return { on: isUserOnline(f), txt: lastSeenText(f), ls: f && f.lastSeen }; }, uidA);

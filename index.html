@@ -3723,7 +3723,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.178.0';
+    const APP_VERSION = '2.179.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3740,6 +3740,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.179.0', date: '2026-12-20', pub: ['กดถูกใจ/รีแอคอิโมจิให้คอมเมนต์ได้ และกดตอบกลับใต้คอมเมนต์ได้ (ตอบซ้อนเป็นเธรด)', 'แจ้งเตือนข้ามเครื่องทุกการโต้ตอบ: ถูกใจโพสต์ คอมเมนต์ ตอบกลับ รีแอค และกล่าวถึง @ — เด้งในแอปของเจ้าของทันที'], items: ['creacts/{cid_uid} + parent ใน comments','inbox/{uid}/items (Rules ใหม่) + startInbox','ต้องวาง Rules ใหม่'] },
       { v: '2.178.0', date: '2026-12-20', pub: ['จำกัดเนื้อหา 18+: ผู้โพสต์ติ๊ก 🔞 เนื้อหา 18+ ได้ (เฉพาะผู้ที่อายุ 18 ขึ้นไปจากวันเกิดตอนสมัคร) คนอายุต่ำกว่า 18 หรือไม่ทราบอายุจะไม่เห็นโพสต์นั้นเลย ผู้ใหญ่ต้องกดยืนยันก่อนดู', 'เลือก สาย/ด้อม ได้ตั้งแต่สมัคร และเลือกสายของโพสต์ตอนโพสต์ (สูงสุด 3) แก้สายของตัวเองได้ในโปรไฟล์'], items: ['viewerIsAdult/adultGate/settings.dobSignup ล็อก','mirror adult/sai ไปกับโพสต์ + importPostDoc กรอง','SAI_LIST เพิ่ม vtuber/bl/fashion/book/meme + saiChipsHtml'] },
       { v: '2.177.0', date: '2026-12-20', pub: ['ฟีดเรียนรู้แรงขึ้น: นอกจากหยุดดู ยังนับ ถูกใจ/คอมเมนต์/บันทึก/แชร์ เป็นความสนใจ และเลื่อนผ่านเร็วๆ จะลดความสนใจลง', 'ปุ่ม 🎯 ฟีดของคุณ ดูได้ว่าสนใจหมวดอะไร/โพสต์ของใครบ่อยสุด + ปิด/ล้างได้'], items: ['yukoInterest.strong/skip/insights/setOn','modal feedInsightModal'] },
       { v: '2.176.0', date: '2026-12-20', pub: ['สถานะออนไลน์เป็นของจริง: เพื่อนที่ไม่ได้ใช้งานจะขึ้น ออฟไลน์ หรือ ใช้งานเมื่อกี่นาที/ชั่วโมง/วันที่แล้ว', 'ใครซ่อนสถานะไว้จะขึ้นออฟไลน์เสมอ', 'แก้ ✔️ และยศในคอมเมนต์ที่ขึ้นซ้ำ (แสดงแบบย่ออันเดียว)'], items: ['users/{uid}.ls/lsHide heartbeat 90 วิ + pull เพื่อน 60 วิ','isUserOnline/lastSeenText','คอมเมนต์ใช้ verifiedBadge compact ในชื่อเดียว'] },
@@ -18133,6 +18134,39 @@ ${viewUrl}`,
       const pref = (k, par, id) => k === 'f' ? C.db.collection('posts').doc(id) : C.db.collection(k === 'g' ? 'groups' : 'pages').doc(par).collection('posts').doc(id);
       const rpath = (k, par, id) => k === 'f' ? 'posts/' + id : (k === 'g' ? 'groups/' : 'pages/') + par + '/posts/' + id;
       const btn = 'px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white text-[11px]';
+      const RX = { like: '👍', love: '❤️', haha: '😂', wow: '😮', sad: '😢', angry: '😡' };
+      // v2.179 กล่องแจ้งเตือนข้ามเครื่อง (inbox/{uid}/items): ผู้โต้ตอบเขียนลงกล่องของเจ้าของ แล้วเครื่องเจ้าของรับ → เด้งแจ้งเตือนในแอป
+      async function sendInbox(toUid, t, text) {
+        try {
+          if (!toUid || toUid === uid() || !(C && C.ready && C.db && C.user)) return;
+          const me0 = (state.users || []).find(x => x.id === state.currentUserId) || {};
+          await C.db.collection('inbox').doc(toUid).collection('items').add({ from: uid(), fn: String(me0.displayName || me0.username || 'สมาชิก').slice(0, 80), t, text: String(text || '').slice(0, 140), ts: Date.now() });
+        } catch (e) {}
+      }
+      window.yukoInboxSend = sendInbox;
+      let inboxUid = '', inboxUn = null;
+      const INBOX_T = { like: ['ถูกใจโพสต์ของคุณ', 'like'], comment: ['คอมเมนต์โพสต์ของคุณ', 'comment'], reply: ['ตอบกลับคอมเมนต์ของคุณ', 'comment'], react: ['แสดงความรู้สึกต่อคอมเมนต์ของคุณ', 'like'], mention: ['กล่าวถึงคุณในคอมเมนต์', 'tag'] };
+      function startInbox() {
+        const u = uid(); if (!u || inboxUid === u) return;
+        if (inboxUn) { try { inboxUn(); } catch (e) {} }
+        inboxUid = u; const t0 = Date.now() - 7 * 86400000;
+        try {
+          inboxUn = C.db.collection('inbox').doc(u).collection('items').orderBy('ts', 'asc').limit(40).onSnapshot(sn => {
+            sn.docChanges().forEach(ch => {
+              if (ch.type !== 'added') return; const x = ch.doc.data() || {};
+              try {
+                const meL = (state.users || []).find(y => y.id === state.currentUserId); const fu = (state.users || []).find(y => y.cloudUid === x.from); const m = INBOX_T[x.t];
+                if (m && meL && Number(x.ts || 0) > t0 && typeof pushSystemNotification === 'function') {
+                  const em = x.t === 'react' ? (RX[String(x.text || '').slice(0, 5)] || '') : '';
+                  pushSystemNotification({ type: m[1], reaction: x.t === 'like' ? 'like' : undefined, toUserId: meL.id, fromId: fu ? fu.id : '', fromName: x.fn || 'สมาชิก', fromAvatar: (fu && fu.avatar) || '', title: `${x.fn || 'สมาชิก'} ${m[0]} ${em}`.trim(), body: x.t === 'react' ? '' : String(x.text || '') });
+                }
+              } catch (e) {}
+              try { ch.doc.ref.delete(); } catch (e) {}
+            });
+          }, () => {});
+        } catch (e) {}
+      }
+      setInterval(startInbox, 4000); setTimeout(startInbox, 2500);
       function bar(k, par, p, canDel) {
         const a = `data-ek="${k}" data-ep="${escapeHtml(par)}" data-eid="${escapeHtml(p.id)}" data-eu="${escapeHtml(p.authorUid || '')}"`;
         return `<div class="flex items-center gap-1.5 mt-2" data-ebar="${escapeHtml(p.id)}"><button type="button" data-eng="like" ${a} class="${btn}">🤍 <span data-ecnt>0</span></button><button type="button" data-eng="cmt" ${a} class="${btn}">💬 <span data-ecc></span>คอมเมนต์</button>${(p.authorUid && p.authorUid !== uid()) ? `<button type="button" data-eng="rep" ${a} class="${btn} hover:text-amber-300">🚩</button>` : ''}</div><div data-ebox="${escapeHtml(p.id)}" class="hidden mt-2 space-y-1.5"></div>`;
@@ -18149,21 +18183,40 @@ ${viewUrl}`,
         }
       }
       function paint(l, c) { l.firstChild.textContent = c.me ? '❤️ ' : '🤍 '; l.querySelector('[data-ecnt]').textContent = c.n; l.classList.toggle('text-rose-300', !!c.me); }
-      function cmtHtml(d, ctx) {
-        const c = d.data(); const mine = c.authorUid === uid();
+      function cmtHtml(d, ctx, st, isReply) {
+        const c = d.data(); const mine = c.authorUid === uid(); st = st || { reacts: {} };
         const __cu = (state.users || []).find(u => u.cloudUid && u.cloudUid === c.authorUid) || (c.authorUid === uid() ? me() : null);
         const __av = (__cu && __cu.avatar) || makeInitialsAvatar(c.authorName || '?');
         let __bd = ''; try { __bd = c.authorUid ? verifiedBadge({ cloudUid: c.authorUid }, true) : ''; } catch (e) {}
-        return `<div class="yc-row flex items-start gap-2.5"><img src="${escapeHtml(__av)}" ${__cu ? `data-view-member="${__cu.id}"` : ''} class="w-8 h-8 rounded-full object-cover bg-slate-900 shrink-0 ring-2 ring-white/10" alt="" /><div class="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-slate-800/80 border border-white/5 px-3.5 py-2 text-[12.5px]"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><b class="text-sky-300">${escapeHtml(c.authorName || 'สมาชิก')}</b>${__bd}${mine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div><span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}</div></div>`;
+        const __rc = (st.reacts && st.reacts[d.id]) || { counts: {}, mine: '' };
+        const __tot = Object.values(__rc.counts).reduce((a, b) => a + b, 0);
+        const __sum = Object.entries(__rc.counts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => RX[e[0]]).join('');
+        const __root = c.parent || d.id;
+        const __act = `<div class="flex items-center gap-3 mt-1 text-[11px] text-slate-400"><button type="button" data-eng="creact" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" data-r="${__rc.mine || 'like'}" class="${__rc.mine ? 'text-sky-300 font-bold' : ''}">${__rc.mine ? RX[__rc.mine] + ' ' : '👍 '}ถูกใจ</button><button type="button" data-eng="cpick" data-cid="${d.id}">😊 รีแอค</button><button type="button" data-eng="creply" data-cid="${__root}" data-name="${escapeHtml(c.authorName || '')}" data-eu="${escapeHtml(c.authorUid || '')}">↩️ ตอบ</button>${__tot ? `<span class="ml-auto px-1.5 py-0.5 rounded-full bg-slate-700/70 text-slate-100">${__sum} ${__tot}</span>` : ''}</div><div data-cpick-row="${d.id}" class="hidden flex gap-1.5 mt-1">${Object.keys(RX).map(k => `<button type="button" data-eng="creact" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" data-r="${k}" class="text-lg hover:scale-125 transition">${RX[k]}</button>`).join('')}</div>`;
+        return `<div class="yc-row flex items-start gap-2.5 ${isReply ? 'ml-10' : ''}"><img src="${escapeHtml(__av)}" ${__cu ? `data-view-member="${__cu.id}"` : ''} class="${isReply ? 'w-7 h-7' : 'w-8 h-8'} rounded-full object-cover bg-slate-900 shrink-0 ring-2 ring-white/10" alt="" /><div class="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-slate-800/80 border border-white/5 px-3.5 py-2 text-[12.5px]"><div class="flex items-center gap-1 flex-wrap leading-tight mb-0.5"><b class="text-sky-300">${escapeHtml(c.authorName || 'สมาชิก')}</b>${__bd}${mine ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">คุณ</span>' : ''}</div><span class="text-slate-200 whitespace-pre-wrap">${escapeHtml(c.text || '')}</span>${(mine || ctx.admin) ? `<button type="button" data-eng="cdel" data-cid="${d.id}" class="ml-2 text-rose-300 text-[10px]">ลบ</button>` : ''}${!mine ? `<button type="button" data-eng="crep" data-cid="${d.id}" data-eu="${escapeHtml(c.authorUid || '')}" class="ml-2 text-slate-500 text-[10px]">🚩</button>` : ''}${__act}</div></div>`;
       }
       function toggleCmt(b) {
         const id = b.dataset.eid; const box = b.closest('[data-ebar]').nextElementSibling; const key = b.dataset.ek + b.dataset.ep + id;
         if (open[key]) { open[key](); delete open[key]; box.classList.add('hidden'); return; }
-        box.classList.remove('hidden'); box.innerHTML = '<div data-elist class="space-y-1.5"></div><div class="flex gap-1.5"><input data-ein maxlength="500" placeholder="เขียนคอมเมนต์..." class="flex-1 h-9 rounded-full bg-slate-800/80 border border-white/10 px-4 text-white text-[12.5px] outline-none focus:border-sky-400"><button type="button" data-eng="csend" class="h-9 px-4 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow">ส่ง</button></div>';
+        box.classList.remove('hidden'); box.innerHTML = '<div data-elist class="space-y-1.5"></div><div data-ereply class="hidden text-[11px] text-sky-300 px-2 pt-1">↩️ กำลังตอบ <b data-ername></b> <button type="button" data-eng="ccancel" class="ml-1 text-slate-400">✕ ยกเลิก</button></div><div class="flex gap-1.5"><input data-ein maxlength="500" placeholder="เขียนคอมเมนต์..." class="flex-1 h-9 rounded-full bg-slate-800/80 border border-white/10 px-4 text-white text-[12.5px] outline-none focus:border-sky-400"><button type="button" data-eng="csend" class="h-9 px-4 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow">ส่ง</button></div>';
         const list = box.querySelector('[data-elist]'); const ref = pref(b.dataset.ek, b.dataset.ep, id);
         const ctx = { admin: !!(window.yukoEngageAdmin && window.yukoEngageAdmin(b.dataset.ek, b.dataset.ep)) };
-        const un = ref.collection('comments').orderBy('ts', 'asc').limit(50).onSnapshot(sn => { list.innerHTML = sn.docs.map(d => cmtHtml(d, ctx)).join('') || '<div class="text-[11px] text-slate-500">ยังไม่มีคอมเมนต์</div>'; const n = b.querySelector('[data-ecc]'); if (n) n.textContent = sn.size ? sn.size + ' ' : ''; }, () => {});
-        open[key] = un;
+        const st = { docs: [], reacts: {} };
+        const draw = () => {
+          const ids = new Set(st.docs.map(d => d.id)); const kids = {}; const tops = [];
+          st.docs.forEach(d => { const pa = d.data().parent; if (pa && ids.has(pa)) (kids[pa] = kids[pa] || []).push(d); else tops.push(d); });
+          let h = ''; tops.forEach(d => { h += cmtHtml(d, ctx, st, false); (kids[d.id] || []).forEach(k => { h += cmtHtml(k, ctx, st, true); }); });
+          const keepOpen = [...list.querySelectorAll('[data-cpick-row]:not(.hidden)')].map(x => x.dataset.cpickRow);
+          list.innerHTML = h || '<div class="text-[11px] text-slate-500">ยังไม่มีคอมเมนต์</div>';
+          keepOpen.forEach(i => { const r = list.querySelector('[data-cpick-row="' + i + '"]'); if (r) r.classList.remove('hidden'); });
+          const n = b.querySelector('[data-ecc]'); if (n) n.textContent = st.docs.length ? st.docs.length + ' ' : '';
+        };
+        const un1 = ref.collection('comments').orderBy('ts', 'asc').limit(80).onSnapshot(sn => { st.docs = sn.docs; draw(); }, () => {});
+        const un2 = ref.collection('creacts').limit(1000).onSnapshot(sn => {
+          const r = {}; sn.docs.forEach(d => { const i = d.id.lastIndexOf('_'); const cid = d.id.slice(0, i), u = d.id.slice(i + 1), e = (d.data() || {}).e; if (!RX[e]) return; const o = r[cid] = r[cid] || { counts: {}, mine: '' }; o.counts[e] = (o.counts[e] || 0) + 1; if (u === uid()) o.mine = e; });
+          st.reacts = r; draw();
+        }, () => {});
+        open[key] = () => { try { un1(); } catch (e) {} try { un2(); } catch (e) {} };
       }
       document.addEventListener('click', async (e) => {
         const t = e.target; if (!t.closest) return; const b = t.closest('[data-eng]'); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -18171,11 +18224,27 @@ ${viewUrl}`,
         const act = b.dataset.eng; const bar0 = b.closest('[data-ebox]'); const anchor = bar0 ? bar0.previousElementSibling.querySelector('[data-eng="cmt"]') : b;
         try {
           if (act === 'like') { const key = b.dataset.ek + b.dataset.ep + b.dataset.eid; const c = cache[key] || { n: 0, me: false, t: Date.now() }; const r = pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').doc(uid());
-            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; } c.t = Date.now(); cache[key] = c; paint(b, c); }
+            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; sendInbox(b.dataset.eu, 'like', ''); } c.t = Date.now(); cache[key] = c; paint(b, c); }
           else if (act === 'cmt') toggleCmt(b);
+          else if (act === 'cpick') { const rw = bar0 && bar0.querySelector('[data-cpick-row="' + b.dataset.cid + '"]'); if (rw) rw.classList.toggle('hidden'); }
+          else if (act === 'creact') {
+            const a = anchor.dataset; const r = pref(a.ek, a.ep, a.eid).collection('creacts').doc(b.dataset.cid + '_' + uid()); const want = b.dataset.r || 'like';
+            const cur = await r.get(); const had = cur.exists ? (cur.data() || {}).e : '';
+            if (had === want) await r.delete(); else { await r.set({ e: want, ts: Date.now() }); if (!had) sendInbox(b.dataset.eu, 'react', want); }
+            const rw = bar0 && bar0.querySelector('[data-cpick-row="' + b.dataset.cid + '"]'); if (rw) rw.classList.add('hidden');
+          }
+          else if (act === 'creply') { bar0.dataset.replyTo = b.dataset.cid; bar0.dataset.replyEu = b.dataset.eu || ''; const rb = bar0.querySelector('[data-ereply]'); if (rb) { rb.classList.remove('hidden'); rb.querySelector('[data-ername]').textContent = b.dataset.name || 'สมาชิก'; } const inp = bar0.querySelector('[data-ein]'); if (inp) { inp.placeholder = 'ตอบ ' + (b.dataset.name || '') + '…'; inp.focus(); } }
+          else if (act === 'ccancel') { delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb = bar0.querySelector('[data-ereply]'); if (rb) rb.classList.add('hidden'); const inp = bar0.querySelector('[data-ein]'); if (inp) inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
           else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
-            inp.value = ''; try { await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); } catch (e3) { inp.value = tx; throw e3; } }
+            inp.value = ''; const rto = bar0.dataset.replyTo || '', rEu = bar0.dataset.replyEu || '';
+              try { await pref(a.ek, a.ep, a.eid).collection('comments').add(Object.assign({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }, rto ? { parent: rto } : {})); } catch (e3) { inp.value = tx; throw e3; }
+              const sent = new Set();
+              const postOwner = b.closest('[data-ebox]') && anchor.dataset.eu;
+              if (rto && rEu) { sendInbox(rEu, 'reply', tx); sent.add(rEu); }
+              if (postOwner && !sent.has(postOwner)) { sendInbox(postOwner, rto ? 'comment' : 'comment', tx); sent.add(postOwner); }
+              (tx.match(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g) || []).forEach(m0 => { const un0 = m0.trim().slice(1).toLowerCase(); const tu = (state.users || []).find(x => String(x.username || '').toLowerCase() === un0 && x.cloudUid); if (tu && !sent.has(tu.cloudUid)) { sent.add(tu.cloudUid); sendInbox(tu.cloudUid, 'mention', tx); } });
+              delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb0 = bar0.querySelector('[data-ereply]'); if (rb0) rb0.classList.add('hidden'); inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; try { const cd = await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).get(); const cx = cd.exists ? cd.data() : null; if (cx && cx.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcmt', 'ลบคอมเมนต์: ' + String(cx.text || '').slice(0, 80), cx.authorUid || '', cx.authorName || ''); } catch (e4) {} await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
           else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: rpath(a.ek, a.ep, a.eid) + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
         } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }
