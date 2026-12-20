@@ -264,3 +264,5 @@
 - v2.240.0: เช็กอินเลือกสถานที่ใกล้ตัว (OSM Overpass+Nominatim ตรงจากเบราว์เซอร์; ภายหลังควรผ่าน Worker แคช)
 - Worker yuko-media-app deploy แล้ว 2026-12-20 จาก tools/worker/delete-video.js (ของเดิมที่รันอยู่ไม่มี op chat/purge/market/pid/ai/img/usage) สำรองตัวเก่า: docs/worker_live_backup_20261220.txt; ผูก AI, CLD_KEY, CLD_SECRET, OWNER_EMAIL ครบ
 - v2.241.0: นาฬิกาเดสก์ท็อป HH:MM:SS.cc (rAF) + วันที่ YYYY-MM-DD
+- v2.242.0: สัตว์เลี้ยงเฟส 1 (rwPet: วิญญาณเรืองแสง, หิว/อารมณ์/ป่วย, ให้อาหาร/เล่น/ยา, คุยสคริปต์, กล่องแจ้งเตือนแยก, ชุดเริ่มต้นฟรี, localStorage rw_pet_v1_<uid>) — ยังไม่ซิงก์ Cloud/คู่รัก/ตลาด (ดู docs/PET.md)
+- v2.243.0: Story editor: storyOvHtml (กรอบ/เอฟเฟกต์/ฟอนต์/สี/หมุน), pinch zoom+rotate, double-tap แก้ข้อความ, แผงตกแต่ง/จัดชั้น; ov cloud limit 12000 ตัด array แทนตัด JSON
