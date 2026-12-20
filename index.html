@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.255.1';
+    const APP_VERSION = '2.255.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.255.2', date: '2026-12-20', how: ['แผงน้อง: เอาปุ่ม ล้างความจำ และ รีเซ็ตน้อง ออก กันกดพลาดจนน้องหาย'], pub: ['เอาปุ่มรีเซ็ตน้องออกจากแผงน้อง'], items: ['เอาปุ่มล้างความจำและรีเซ็ตน้องออก กันกดพลาด'] },
       { v: '2.255.1', date: '2026-12-20', how: ['เมนูซ้าย: ปุ่ม สเป็กเครื่องผู้ใช้ (ระบบ/อุปกรณ์ที่ผู้ใช้ใช้) เห็นเฉพาะเจ้าของระบบเท่านั้น ข้อมูลเก็บเมื่อผู้ใช้กดยินยอมแล้วเท่านั้น'], pub: ['ข้อมูลเครื่องเห็นได้เฉพาะเจ้าของระบบ'], items: ['จำกัดการดูสเป็กเครื่องผู้ใช้ให้เห็นเฉพาะเจ้าของระบบ'] },
       { v: '2.255.0', date: '2026-12-20', how: ['วัดแถบหัวและเมนูล่างจริงตามอุปกรณ์ (iOS/Android/คอม/แท็บเล็ต) แล้วจัดตำแหน่งน้อง ปุ่มชวนเพื่อน และหน้าต่างตลาดไม่ให้ทับกัน', 'แก้หน้าตลาดที่แท็บถูกบีบจนเล็กบนมือถือ', 'คอม: น้องไม่ไปจอดทับแผงขวา'], pub: ['จัดตำแหน่งของลอยไม่ให้ทับกันตามอุปกรณ์'], items: ['ปรับตำแหน่งน้อง ปุ่มลอย และหน้าต่างให้ไม่ทับกันตามอุปกรณ์ที่ใช้'] },
       { v: '2.254.1', date: '2026-12-20', how: ['หา RW ได้จากการใช้งาน: เปิดแอปและใช้งานจริงทุก 10 นาที +1 (สูงสุด 30/วัน) เช็กอินรายวัน +5 เล่นกับน้อง +1 (สูงสุด 10/วัน) ดูแลครบ (กิน+เล่น) +3', 'น้องตัวใหม่ได้ RW เริ่มต้น 30 ไว้ซื้อของชิ้นแรก', 'มีเพดานต่อวันกันเก็บแต้มเร็วเกินไป'], pub: ['หา RW ได้จากการใช้งานและดูแลน้อง'], items: ['หา RW ได้จากการใช้งานแอปและดูแลน้อง มีเพดานต่อวัน'] },
@@ -22173,7 +22174,7 @@ ${viewUrl}`,
         p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • <span class="rwc">RW</span> ' + (S.coins || 0) + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
           + bars() + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"><button type="button" class="bt" data-pa="feed">🍙 ให้อาหาร<br><span style="font-size:10px;color:#fde68a">เหลือ ' + have + '</span></button><button type="button" class="bt" data-pa="play">🎾 เล่นด้วย</button><button type="button" class="bt" data-pa="med"' + (S.sick ? '' : ' disabled') + '>💊 ให้ยา</button></div>'
           + '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="tb' + (tab === 'chat' ? ' a' : '') + '" data-pa="tchat">💬 คุย</button><button type="button" class="tb" data-pa="market">🛍️ ตลาด</button><button type="button" class="tb' + (tab === 'guide' ? ' a' : '') + '" data-pa="tguide">📖 คู่มือ</button><button type="button" class="tb' + (tab === 'inbox' ? ' a' : '') + '" data-pa="tinbox">🔔 แจ้งเตือนน้อง' + (unread() ? ' (' + unread() + ')' : '') + '</button></div><div style="margin-top:6px">' + body + '</div>'
-          + '<div style="margin-top:10px;font-size:10.5px;color:#64748b;text-align:center">ชุดเริ่มต้นฟรี: เบาะนอน • บ้านหลังเล็ก • อาหาร ตลาดไอเท็มเร็วๆ นี้ <button type="button" data-pa="forget" style="color:#fbbf24;margin-left:6px">ล้างความจำ</button><button type="button" data-pa="reset" style="color:#f87171;margin-left:6px">รีเซ็ตน้อง</button></div>';
+          + '<div style="margin-top:10px;font-size:10.5px;color:#64748b;text-align:center">ชุดเริ่มต้นฟรี: เบาะนอน • บ้านหลังเล็ก • อาหาร ไปช้อปได้ที่ปุ่ม 🛍️ ตลาด</div>';
         const r = el.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 20); let x = r.left + r.width / 2 - w / 2; x = Math.max(10, Math.min(window.innerWidth - w - 10, x)); p.style.left = x + 'px';
         const ph = p.offsetHeight; let y = r.top - ph - 12; if (y < 10) y = Math.min(window.innerHeight - ph - 10, r.bottom + 12); p.style.top = Math.max(10, y) + 'px';
         const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight;
