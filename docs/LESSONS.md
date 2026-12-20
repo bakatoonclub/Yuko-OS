@@ -69,3 +69,4 @@
 - ห้ามใช้ signInWithRedirect บน GitHub Pages + iOS Safari (storage ข้ามโดเมนถูกตัด → 'The requested action is invalid') ให้ใช้ popup หรือ GIS ID token
 - signInWithPopup บน iOS ต้องถูกเรียกก่อนมี await ใดๆ หลังกดปุ่ม (ไม่งั้น popup-blocked) → เตรียม Firebase init ล่วงหน้า
 - renderFeedPosts เก็บค่า input คอมเมนต์ที่พิมพ์ค้าง (__keep) → handler ส่งคอมเมนต์ต้องล้าง input ก่อนเรียก render
+- สิทธิ์ในหน้า UI ต้องอิงบทบาทที่ Cloud ยืนยัน (C.myRole) ด้วย ไม่ใช่แค่ perms ในเครื่อง ไม่งั้นเจ้าของที่ล็อกอินด้วยบัญชีใหม่จะจัดการอะไรไม่ได้

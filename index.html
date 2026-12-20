@@ -2165,6 +2165,11 @@
             <span>ออกจากระบบ (Logout)</span>
           </button>
         </div>
+        <div class="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 space-y-2">
+          <div class="text-sm font-bold text-rose-200">🗑️ ปิดบัญชี</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">ลบบัญชีและข้อมูลบน Cloud ถาวร กู้คืนไม่ได้ ต้องยืนยันตามขั้นตอน 3 ขั้น</p>
+          <button type="button" id="btnCloseAccount" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-sm font-bold">ปิดบัญชีของฉัน…</button>
+        </div>
       </section>
     </main>
 
@@ -2562,12 +2567,32 @@
       <button type="button" id="btnFrSave" class="w-full h-12 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold">บันทึกโปรไฟล์ใหม่</button>
     </div>
   </div>
+  <div id="closeAcctModal" class="hidden fixed inset-0 z-[9250] bg-black/75 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-rose-500/40 shadow-2xl p-4 space-y-3" style="padding-bottom:max(16px,env(safe-area-inset-bottom))">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-rose-200">ปิดบัญชี • ขั้นที่ <span id="caStepNo">1</span>/3</h3><button type="button" id="caClose" class="w-9 h-9 rounded-full bg-slate-800 text-white">✕</button></div>
+      <div id="caStep1" class="space-y-2">
+        <p class="text-[12px] text-slate-300 leading-relaxed">สิ่งที่จะถูกลบถาวร: โปรไฟล์ โพสต์ Story โน้ต ประกาศขาย เพื่อน ไฟล์แชต/วิดีโอ/เพลงบน Cloud username และบัญชีเข้าสู่ระบบ <b>กู้คืนไม่ได้</b></p>
+        <button type="button" id="caExport" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 text-sm font-bold">⬇️ ส่งออกข้อมูลของฉันก่อน (แนะนำ)</button>
+        <button type="button" id="caNext1" class="w-full py-2.5 rounded-xl bg-slate-700 text-white text-sm font-bold">ถัดไป</button>
+      </div>
+      <div id="caStep2" class="hidden space-y-2">
+        <label class="flex items-start gap-2 text-[12px] text-slate-200"><input type="checkbox" id="caChk" class="mt-0.5 accent-rose-500"><span>ฉันเข้าใจว่าการปิดบัญชีกู้คืนไม่ได้</span></label>
+        <input id="caWord" type="text" placeholder="พิมพ์คำว่า  ลบบัญชี  เพื่อยืนยัน" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm outline-none">
+        <button type="button" id="caNext2" class="w-full py-2.5 rounded-xl bg-slate-700 text-white text-sm font-bold">ถัดไป</button>
+      </div>
+      <div id="caStep3" class="hidden space-y-2">
+        <p class="text-[12px] text-amber-300">ขั้นสุดท้าย: ถ้าเข้าสู่ระบบมานานกว่า 5 นาที ระบบจะให้ออกจากระบบแล้วเข้าใหม่ก่อน เพื่อความปลอดภัย</p>
+        <button type="button" id="caDelete" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">ปิดบัญชีถาวร</button>
+      </div>
+      <div id="caMsg" class="text-[12px] text-slate-300"></div>
+    </div>
+  </div>
   <div id="myDataModal" class="hidden fixed inset-0 z-[9200] bg-black/70 flex items-end sm:items-center justify-center sm:p-4">
     <div class="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-4 space-y-3" style="padding-bottom:max(16px,env(safe-area-inset-bottom))">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">🔒 ข้อมูลของฉัน (PDPA)</h3><button type="button" id="mdClose" class="w-9 h-9 rounded-full bg-slate-800 text-white">✕</button></div>
       <button type="button" id="mdTerms" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-100 text-sm">📜 อ่านข้อกำหนด &amp; นโยบายความเป็นส่วนตัว</button>
       <button type="button" id="mdExport" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 text-sm font-bold">⬇️ ส่งออกข้อมูลของฉัน (ไฟล์ JSON)</button>
-      <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 space-y-2"><div class="text-sm font-bold text-rose-200">ลบบัญชี Cloud ถาวร</div><div class="text-[11px] text-slate-300">ลบโปรไฟล์ โพสต์ Story เพื่อน ข้อมูลส่วนตัวบน Cloud ยูสเซอร์เนม และบัญชีเข้าสู่ระบบ — <b>กู้คืนไม่ได้</b> (ข้อมูลที่เก็บในเครื่องนี้ ลบแยกได้ที่ตั้งค่า)</div><button type="button" id="mdDelete" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-sm font-bold">ลบบัญชีของฉัน</button></div>
+      <div class="text-[11px] text-slate-400 rounded-xl bg-slate-800/60 p-3">ต้องการปิด/ลบบัญชี? ไปที่ <b>ตั้งค่า</b> ด้านล่างสุด → <b>ปิดบัญชีของฉัน</b></div>
       <div id="mdMsg" class="text-[12px] text-slate-300"></div>
     </div>
   </div>
@@ -2595,15 +2620,25 @@
     </div>
     <div id="cpBody" class="flex-1 overflow-y-auto px-3 pb-24"></div>
   </div>
-  <div id="a2hsGate" class="hidden fixed inset-0 z-[9900] flex items-center justify-center p-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]" style="background:radial-gradient(800px 500px at 50% 0%,#312e81,#0b1020 70%)">
+  <div id="a2hsGate" class="hidden fixed inset-0 z-[9900] flex items-center justify-center p-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)] overflow-y-auto" style="background:radial-gradient(800px 500px at 50% 0%,#312e81,#0b1020 70%)">
     <div class="w-full max-w-sm text-center text-white">
       <div class="text-5xl mb-3">📲</div>
       <div class="text-xl font-extrabold">ติดตั้ง Yuko OS ลงหน้าจอ</div>
-      <p class="text-sm text-slate-300 mt-2 leading-relaxed">เพื่อให้ใช้งานเต็มจอ ลื่นขึ้น และเปิดได้เร็วเหมือนแอปจริง กรุณาเพิ่มไอคอนลงหน้าจอโฮมก่อนใช้งานค่ะ</p>
-      <div id="a2hsSteps" class="mt-4 text-left text-sm bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2"></div>
-      <button type="button" id="a2hsInstall" class="hidden mt-4 w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold">ติดตั้งเลย</button>
-      <button type="button" id="a2hsSkip" class="hidden mt-3 text-xs text-slate-400 underline">ข้ามไปก่อน (จะถามอีกครั้งตอนเปิดครั้งหน้า)</button>
-      <div id="a2hsWait" class="mt-3 text-[11px] text-slate-500"></div>
+      <p class="text-sm text-slate-300 mt-2 leading-relaxed">ใช้งานเต็มจอ ลื่นขึ้น เปิดได้เร็วเหมือนแอปจริง</p>
+      <div id="a2hsPick" class="mt-5 space-y-2.5">
+        <div class="text-xs text-slate-400">เครื่องของคุณเป็นระบบอะไร?</div>
+        <button type="button" data-a2os="ios" class="w-full py-3.5 rounded-2xl bg-white/10 border border-white/20 text-base font-bold">🍎 iPhone / iPad (iOS)</button>
+        <button type="button" data-a2os="android" class="w-full py-3.5 rounded-2xl bg-white/10 border border-white/20 text-base font-bold">🤖 Android</button>
+        <button type="button" id="a2hsKnow" class="w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 text-sm font-extrabold">✅ ฉันทราบวิธีติดตั้งแล้ว เข้าใช้งานต่อ</button>
+      </div>
+      <div id="a2hsGuide" class="hidden mt-4 text-left">
+        <div id="a2hsSteps" class="text-sm bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2.5"></div>
+        <button type="button" id="a2hsInstall" class="hidden mt-3 w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold">ติดตั้งเลย</button>
+        <div class="flex gap-2 mt-3">
+          <button type="button" id="a2hsBack" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sm">← เลือกระบบใหม่</button>
+          <button type="button" id="a2hsDone" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-sm font-bold">ทำแล้ว / เข้าใช้งาน</button>
+        </div>
+      </div>
     </div>
   </div>
   <div id="aiAssistModal" class="hidden fixed inset-0 z-[9150] bg-black/60 flex items-end justify-center">
@@ -3506,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.146.0';
+    const APP_VERSION = '2.151.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3558,11 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.151.0', date: '2026-12-20', pub: ['ต้องเข้าสู่ระบบหรือสมัครสมาชิกก่อนจึงจะใช้งานระบบและผู้ช่วย AI ได้ มีหน้าต้อนรับสำหรับเข้าสู่ระบบ/สมัคร'], items: ['หน้าต้อนรับ #welcomeGate ครอบทั้งแอปเมื่อ getCurrentUser() เป็น null (z 9000, หน้าต่างล็อกอิน/ข้อกำหนดอยู่เหนือกว่า)', 'ปุ่ม: เข้าสู่ระบบ / สมัครสมาชิก / ดำเนินการต่อด้วย Google', 'ปิดอัตโนมัติทันทีที่ล็อกอินสำเร็จ (sync ทุก 0.8 วิ + หลัง login)'] },
+      { v: '2.150.0', date: '2026-12-20', pub: ['บนมือถือ ให้เลือกว่าใช้ iPhone/iPad หรือ Android เพื่อดูวิธีสร้างทางลัดลงหน้าจอ หรือกด ฉันทราบวิธีแล้ว เข้าใช้งานต่อได้เลย'], items: ['#a2hsGate เปลี่ยนเป็นเลือกระบบก่อน: 🍎 iOS / 🤖 Android → แสดงขั้นตอนแบบละเอียด, ปุ่ม ฉันทราบวิธีติดตั้งแล้ว (จำไว้ 14 วัน)', 'คอมพิวเตอร์/แอปที่ติดตั้งแล้วไม่ถามเลย', 'ปุ่มติดตั้งตรง (beforeinstallprompt) ยังใช้ได้บน Android'] },
+      { v: '2.149.0', date: '2026-12-20', pub: ['ย้ายการปิด/ลบบัญชีไปไว้ที่ตั้งค่า ต้องยืนยันตามขั้นตอน', 'แอดมินมีบันทึกการทำงาน (log) ที่แอดมินทุกคนดูได้'], items: ['ปุ่มปิดบัญชีย้ายจาก ข้อมูลของฉัน ไป ตั้งค่า (#btnCloseAccount) → หน้าต่าง #closeAcctModal 3 ขั้น: อ่านผลกระทบ/ส่งออกข้อมูล → ติ๊กยืนยัน+พิมพ์คำว่า ลบบัญชี → กดปิดบัญชีถาวร', 'adminLog: เพิ่ม action delpost/delcmt/delmarket บันทึกเมื่อทีมงานลบของคนอื่น (yukoAdminLog) แสดงในแผงแอดมิน Cloud ล่าสุด 100 รายการ', 'ระงับ/แบน/ตั้งบทบาท ถูกบันทึกอยู่แล้ว (moderate/role)'] },
+      { v: '2.148.0', date: '2026-12-20', pub: ['เข้มงวดสิทธิ์ลบโพสต์: ลบได้เฉพาะโพสต์ของตัวเองหรือทีมงานที่ได้รับสิทธิ์'], items: ['isCloudStaff: ต้องมี deleteOthersPosts === true (เดิม !== false)', 'Story: ลบ/จัดการของคนอื่นได้เฉพาะทีมงานที่ Cloud ยืนยัน (เดิมเช็คแค่ role ในเครื่อง) และ handler ลบเช็คสิทธิ์ซ้ำ', 'ฝั่ง Cloud Rules ถูกบังคับอยู่แล้ว (posts: เจ้าของโพสต์ หรือ canModerate เท่านั้น)'] },
+      { v: '2.147.0', date: '2026-12-20', pub: ['แก้หน้าจัดการผู้ใช้ให้เจ้าของระบบปรับบทบาทและให้สิทธิ์ได้'], items: ['hasPerm: เจ้าของ (Cloud ยืนยันอีเมล) ได้ทุกสิทธิ์, แอดมิน Cloud ได้ isAdmin', 'ensureAuthState: บัญชีที่ใช้อีเมลเจ้าของ (verified) ได้ role admin + isSuperAdmin + adminGrantedBy อัตโนมัติ', 'ปุ่มสลับสิทธิ์/ระงับ/ลบ ใช้ hasPerm ตัวใหม่ (ทำงานทั้งแท็บจัดการผู้ใช้ในเครื่อง และแผงแอดมิน Cloud)'] },
       { v: '2.146.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้ใช้รหัสของระบบ Firebase โดยตรง'], items: ['แผ่นปุ่ม Google (GIS) ใช้ Web client ID ของ Firebase 375277405735-… (ตรงกับ audience ที่ Firebase ยอมรับ) แทน Client ID ของ Drive', 'แสดง error.message ประกอบรหัสเมื่อ GIS ล้มเหลว'] },
       { v: '2.145.0', date: '2026-12-20', pub: ['ส่งคอมเมนต์แล้วช่องพิมพ์จะล้างทันที', 'มีคนคอมเมนต์หรือถูกใจ/รีแอคโพสต์ของคุณ จะขึ้นแจ้งเตือนที่กระดิ่นพร้อมเสียง'], items: ['แก้ข้อความค้างในช่องคอมเมนต์: handler ล้าง input ก่อน renderFeedPosts (กลไก __keep เดิมเก็บข้อความไว้)', 'คอมเมนต์/รีแอคโพสต์ในเครื่อง → pushSystemNotification ไปหาเจ้าของโพสต์', 'Cloud: ฟัง posts/{uid_pid}/likes|comments ของโพสต์ตัวเอง 15 โพสต์ล่าสุด แจ้งเฉพาะรายการใหม่ (dedupe ด้วย localStorage yuko_ntf_seen_<uid>)', 'ปลดล็อกเสียงเตือนบน iOS ด้วยการแตะครั้งแรก'] },
       { v: '2.144.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้เปิดหน้าต่างเลือกบัญชีได้บน iPad/iPhone'], items: ['signInWithGooglePopup: เรียก signInWithPopup แบบ synchronous ทันทีที่กด (ไม่มี await ก่อนหน้า) เพื่อไม่ให้ Safari บล็อก popup', 'เตรียม Firebase ล่วงหน้าตอนโหลดแอป', 'ถ้ายังไม่พร้อมจึงรอ init แล้วตกไปแผ่นปุ่ม Google (GIS)'] },
@@ -6774,7 +6814,11 @@ ${memLines}
       // v2.137: ถอนแอดมินปลอม (ไม่ใช่เจ้าของ และไม่เคยถูกแอดมินแต่งตั้ง) — ฝั่ง Cloud ยังคุมด้วย Rules อยู่แล้ว
       try {
         (state.users || []).forEach(u => {
-          const owner = u.isSuperAdmin && (u.id === 'u_nakanochan' || u.id === 'u_bank') || u.id === 'u_nakanochan' || u.id === 'u_bank' || String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          const ownerMail = String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          const owner = u.id === 'u_nakanochan' || u.id === 'u_bank' || ownerMail;
+          if (ownerMail && (u.emailVerified || u.verified) && (u.role !== 'admin' || !u.isSuperAdmin || !(u.perms && u.perms.isAdmin))) {
+            u.role = 'admin'; u.isSuperAdmin = true; u.perms = defaultPermsForRole('admin'); u.adminGrantedBy = 'owner';
+          }
           if (owner) return;
           if ((u.role === 'admin' || u.isSuperAdmin || (u.perms && u.perms.isAdmin)) && !u.adminGrantedBy) {
             u.role = (u.role === 'guest') ? 'guest' : 'member'; u.isSuperAdmin = false; u.perms = defaultPermsForRole(u.role);
@@ -6812,7 +6856,15 @@ ${memLines}
     }
 
     // v2.103.0 สิทธิ์ลบโพสต์: ของตัวเอง หรือทีมงานที่ Cloud ยืนยันบทบาทและมีสิทธิ์ deleteOthersPosts เท่านั้น
-    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts !== false); } catch (e) { return false; } }
+    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts === true); } catch (e) { return false; } }
+    // v2.149: บันทึกการกระทำของทีมงาน (แอดมินทุกคนเห็นในแผงแอดมิน Cloud)
+    window.yukoAdminLog = function (action, detail, targetUid, targetName) {
+      try {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole))) return;
+        const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
+        C.db.collection('adminLog').add({ by: C.user.uid, byName: me.displayName || me.username || '', target: targetUid || '', targetName: targetName || '', action, detail: String(detail || '').slice(0, 200), role: C.myRole, perms: null, ts: Date.now() }).catch(() => {});
+      } catch (e) {}
+    };
     function canDeletePost(p, cu) { return Boolean(p && cu && (p.authorId === cu.id || isCloudStaff())); }
     function getCurrentUser() {
       function syncVersionBadges() {
@@ -6832,6 +6884,13 @@ ${memLines}
 
     function hasPerm(permKey) {
       const u = getCurrentUser();
+      try {
+        const C = window.YukoCloud;
+        if (u && C && C.ready && C.user && u.cloudUid === C.user.uid) {
+          if (C.myRole === 'owner') return true; // เจ้าของที่ Cloud ยืนยันอีเมลแล้ว
+          if (C.myRole === 'admin' && (permKey === 'isAdmin' || u.perms?.[permKey])) return true;
+        }
+      } catch (e) {}
       return Boolean(u && (u.perms?.isAdmin || u.perms?.[permKey]));
     }
 
@@ -10056,6 +10115,7 @@ ${msg}`;
           const __dp = state.feedPosts.find(x => x.id === btn.dataset.delPost);
           const __cu = (state.users || []).find(x => x.id === state.currentUserId);
           if (!canDeletePost(__dp, __cu)) { showToast('ลบโพสต์ของคนอื่นไม่ได้ค่ะ — เฉพาะเจ้าของโพสต์หรือทีมงานเท่านั้น', 'warn'); return; }
+          if (__dp && __dp.authorId !== __cu.id && typeof yukoAdminLog === 'function') yukoAdminLog('delpost', 'ลบโพสต์: ' + String(__dp.text || '[สื่อ]').slice(0, 80), (((state.users || []).find(u => u.id === __dp.authorId) || {}).cloudUid) || '', __dp.authorName || '');
           if (__dp && __dp.authorId !== __cu.id && __dp.cloud && window.YukoCloud && YukoCloud.db) { try { await YukoCloud.db.collection('posts').doc(__dp.id).delete(); } catch (e) { showToast('ลบโพสต์บน Cloud ไม่สำเร็จ (สิทธิ์ไม่พอ)', 'warn'); return; } }
           if (__dp && __dp.media && __dp.media.vurl && !(await cldDeleteVideo(__dp))) { showToast('ลบไฟล์วิดีโอที่ Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
@@ -12815,7 +12875,7 @@ ${viewUrl}`,
         }
       }
 
-      const canManage = Boolean(cu && (cu.id === s.authorId || isOwnerOrAdminUser(cu)));
+      const canManage = Boolean(cu && (cu.id === s.authorId || isCloudStaff()));
       const delBtn = document.getElementById('btnDeleteStory');
       if (delBtn) delBtn.classList.toggle('hidden', !canManage);
 
@@ -13395,6 +13455,8 @@ ${viewUrl}`,
     document.getElementById('btnCloseStoryViewer')?.addEventListener('click', () => document.getElementById('storyViewerModal')?.classList.add('hidden'));
     document.getElementById('btnDeleteStory')?.addEventListener('click', async () => {
       if (!viewingStoryId) return;
+      { const __st = (state.stories || []).find(x => x.id === viewingStoryId); const __c = getCurrentUser();
+        if (__st && !(__c && (__st.authorId === __c.id || isCloudStaff()))) { showToast('ลบ Story ของคนอื่นไม่ได้ค่ะ', 'warn'); return; } }
       if (!(await yukoConfirm('ยืนยันลบ Story นี้ใช่ไหมคะ?', 'ลบ Story'))) return;
       state.stories = (state.stories || []).filter(s => s.id !== viewingStoryId);
       viewingStoryId = null;
@@ -14523,6 +14585,7 @@ ${viewUrl}`,
             else if (k === 'sold') { await c.db.collection('market').doc(x.id).update({ status: x.status === 'sold' ? 'open' : 'sold' }); d.remove(); }
             else if (k === 'del') { if (!await yukoConfirm('ลบประกาศนี้? (รูปจะถูกลบจาก Cloud ด้วย)', 'ลบ', true)) return;
               if (CLD_WORKER && (x.pids || []).length) { const tok = await c.user.getIdToken(); const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'market', id: x.id }) }); if (!r.ok) { showToast('ลบรูปไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; } }
+              if (x.sellerUid !== c.user.uid && window.yukoAdminLog) window.yukoAdminLog('delmarket', 'ลบประกาศ: ' + String(x.title || '').slice(0, 60), x.sellerUid || '', '');
               await c.db.collection('market').doc(x.id).delete(); d.remove(); }
             else if (k === 'rep') { d.remove(); window.openReport && window.openReport({ type: 'market', id: 'market/' + x.id, uid: x.sellerUid, label: 'ประกาศขาย "' + String(x.title || '').slice(0, 40) + '"' }); }
             else if (k === 'seller') { const u = await c.userByUid(x.sellerUid); if (u) { d.remove(); close(); openMemberProfile(u.id); } else showToast('เปิดโปรไฟล์ผู้ขายไม่ได้ค่ะ', 'warn'); }
@@ -16930,9 +16993,11 @@ ${viewUrl}`,
         if (!box) return;
         if (!['owner', 'admin'].includes(C.myRole)) { box.innerHTML = '<p>ดูได้เฉพาะเจ้าของและแอดมิน</p>'; return; }
         try {
-          const s = await C.db.collection('adminLog').orderBy('ts', 'desc').limit(50).get();
+          const s = await C.db.collection('adminLog').orderBy('ts', 'desc').limit(100).get();
           const rows = [];
-          s.forEach(d => { const x = d.data(); rows.push(x.action === 'moderate'
+          s.forEach(d => { const x = d.data(); rows.push(['delpost', 'delcmt', 'delmarket'].includes(x.action)
+            ? `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> 🗑️ ${escapeHtml(x.detail || '')}${x.targetName ? ' (ของ <b class="text-slate-200">' + escapeHtml(x.targetName) + '</b>)' : ''}</div>`
+            : x.action === 'moderate'
             ? `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> ⚖️ <b class="text-slate-200">${escapeHtml(x.targetName || '')}</b>: ${escapeHtml(x.detail || '')}</div>`
             : x.action === 'rename'
             ? `<div>${new Date(x.ts).toLocaleString('th-TH')} • <b class="text-slate-200">${escapeHtml(x.byName || '')}</b> ขอให้ <b class="text-slate-200">${escapeHtml(x.targetName || '')}</b> เปลี่ยนชื่อ/รูป</div>`
@@ -17168,7 +17233,7 @@ ${viewUrl}`,
           else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
           else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
             inp.value = ''; try { await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); } catch (e3) { inp.value = tx; throw e3; } }
-          else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
+          else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; try { const cd = await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).get(); const cx = cd.exists ? cd.data() : null; if (cx && cx.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcmt', 'ลบคอมเมนต์: ' + String(cx.text || '').slice(0, 80), cx.authorUid || '', cx.authorName || ''); } catch (e4) {} await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
           else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: rpath(a.ek, a.ep, a.eid) + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
         } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }
       }, true);
@@ -17390,18 +17455,19 @@ ${viewUrl}`,
       const scrub = (o) => JSON.parse(JSON.stringify(o, (k, v) => (/pass|hash|salt|token|secret|apikey|api_key|otp|passkey|credential/i.test(k) ? undefined : (typeof v === 'string' && v.length > 300000 ? '[รูป/ไฟล์ขนาดใหญ่ตัดออก]' : v))));
       async function exportData() {
         const u = meL(); if (!u) { showToast('ยังไม่ได้เข้าสู่ระบบค่ะ', 'warn'); return; }
-        $('mdMsg').textContent = 'กำลังรวบรวมข้อมูล...';
+        const __mm = () => ($('closeAcctModal') && !$('closeAcctModal').classList.contains('hidden')) ? $('caMsg') : $('mdMsg');
+        __mm().textContent = 'กำลังรวบรวมข้อมูล...';
         const out = { exportedAt: new Date().toISOString(), appVersion: APP_VERSION, profile: scrub(u), settings: scrub(state.settings || {}), posts: scrub((state.feedPosts || []).filter(p => p.authorId === u.id)), stories: scrub((state.stories || []).filter(x => x.authorId === u.id)), memories: scrub(state.memories || []), tasks: scrub(state.tasks || []), friends: (u.friends || []).slice() };
         try { const uid = myUid(); if (uid) { const d = await C.db.collection('users').doc(uid).get(); out.cloudProfile = scrub(d.data() || {}); const ps = await C.db.collection('posts').where('authorUid', '==', uid).get(); out.cloudPosts = ps.docs.map(x => scrub(x.data())); const sg = await C.db.collection('signups').doc(uid).get().catch(() => null); if (sg && sg.exists) out.signupRecord = sg.data(); } } catch (e) { out.cloudNote = 'ดึงข้อมูล Cloud ไม่สำเร็จ: ' + ((e && e.code) || ''); }
         const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yuko-os-my-data-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-        $('mdMsg').textContent = 'ส่งออกแล้วค่ะ ✅ (ไฟล์ถูกดาวน์โหลดในเครื่อง)';
+        __mm().textContent = 'ส่งออกแล้วค่ะ ✅ (ไฟล์ถูกดาวน์โหลดในเครื่อง)';
       }
       async function deleteAccount() {
         const uid = myUid(); const u = meL(); if (!uid || !u) { showToast('ต้องเข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn'); return; }
         const last = Date.parse((C.user.metadata && C.user.metadata.lastSignInTime) || '') || 0;
-        if (Date.now() - last > 5 * 60 * 1000) { $('mdMsg').innerHTML = '<span class="text-amber-300">เพื่อความปลอดภัย กรุณา <b>ออกจากระบบแล้วเข้าสู่ระบบใหม่</b> ก่อน แล้วกดลบบัญชีอีกครั้งภายใน 5 นาทีค่ะ</span>'; return; }
-        const typed = window.prompt('ลบบัญชี Cloud ถาวร — กู้คืนไม่ได้\\nพิมพ์คำว่า  ลบบัญชี  เพื่อยืนยัน'); if ((typed || '').trim() !== 'ลบบัญชี') { showToast('ยกเลิกแล้วค่ะ', 'info'); return; }
-        $('mdMsg').textContent = 'กำลังลบ...';
+        if (Date.now() - last > 5 * 60 * 1000) { $('caMsg').innerHTML = '<span class="text-amber-300">เพื่อความปลอดภัย กรุณา <b>ออกจากระบบแล้วเข้าสู่ระบบใหม่</b> ก่อน แล้วกดลบบัญชีอีกครั้งภายใน 5 นาทีค่ะ</span>'; return; }
+        /* v2.149: ยืนยันผ่านหน้าต่าง 3 ขั้นในตั้งค่าแล้ว */
+        $('caMsg').textContent = 'กำลังลบ...';
         const db = C.db; const delAll = async (q) => { const sn = await q.get(); for (const d of sn.docs) { try { await d.ref.delete(); } catch (e) {} } };
         try {
           try { if (CLD_WORKER) { const tk = await C.user.getIdToken(); const hd = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk };
@@ -17419,7 +17485,7 @@ ${viewUrl}`,
           try { await db.collection('signups').doc(uid).delete(); } catch (e) {}
           await db.collection('users').doc(uid).delete();
           await C.user.delete();
-        } catch (e) { $('mdMsg').innerHTML = '<span class="text-rose-300">ลบไม่สำเร็จ: ' + escapeHtml((e && e.code) || 'ผิดพลาด') + ' — ลองออกจากระบบ เข้าใหม่ แล้วลบอีกครั้ง</span>'; return; }
+        } catch (e) { $('caMsg').innerHTML = '<span class="text-rose-300">ลบไม่สำเร็จ: ' + escapeHtml((e && e.code) || 'ผิดพลาด') + ' — ลองออกจากระบบ เข้าใหม่ แล้วลบอีกครั้ง</span>'; return; }
         try { u.cloudUid = ''; state.users = (state.users || []).filter(x => x.id !== u.id); state.currentUserId = null; saveState(); } catch (e) {}
         showToast('ลบบัญชี Cloud แล้วค่ะ ขอบคุณที่ใช้บริการ 💙', 'success'); setTimeout(() => location.reload(), 1500);
       }
@@ -17451,7 +17517,12 @@ ${viewUrl}`,
         if (t.closest('#mdClose') || t.id === 'myDataModal') { $('myDataModal').classList.add('hidden'); return; }
         if (t.closest('#mdTerms')) { openTermsModal(); return; }
         if (t.closest('#mdExport')) { exportData(); return; }
-        if (t.closest('#mdDelete')) { deleteAccount(); return; }
+        if (t.closest('#btnCloseAccount')) { if (!meL()) { showToast('ยังไม่ได้เข้าสู่ระบบค่ะ', 'warn'); return; } ['caStep1', 'caStep2', 'caStep3'].forEach((x, i) => $(x).classList.toggle('hidden', i !== 0)); $('caStepNo').textContent = '1'; $('caMsg').textContent = ''; $('caChk').checked = false; $('caWord').value = ''; $('closeAcctModal').classList.remove('hidden'); return; }
+        if (t.closest('#caClose')) { $('closeAcctModal').classList.add('hidden'); return; }
+        if (t.closest('#caExport')) { exportData(); return; }
+        if (t.closest('#caNext1')) { $('caStep1').classList.add('hidden'); $('caStep2').classList.remove('hidden'); $('caStepNo').textContent = '2'; return; }
+        if (t.closest('#caNext2')) { if (!$('caChk').checked || ($('caWord').value || '').trim() !== 'ลบบัญชี') { $('caMsg').innerHTML = '<span class="text-amber-300">ติ๊กยืนยัน และพิมพ์คำว่า ลบบัญชี ให้ถูกต้องก่อนค่ะ</span>'; return; } $('caMsg').textContent = ''; $('caStep2').classList.add('hidden'); $('caStep3').classList.remove('hidden'); $('caStepNo').textContent = '3'; return; }
+        if (t.closest('#caDelete')) { deleteAccount(); return; }
         const rb = t.closest('[data-report]'); if (rb) {
           e.preventDefault(); e.stopPropagation(); const [type, id, who] = rb.dataset.report.split('|'); const lu = (state.users || []).find(x => x.id === who);
           openReport({ type, id, uid: (lu && lu.cloudUid) || (who && who.length > 20 ? who : ''), label: (type === 'user' ? 'ผู้ใช้ ' : type === 'post' ? 'โพสต์ของ ' : 'เนื้อหาของ ') + ((lu && (lu.displayName || lu.username)) || '') });
@@ -18127,10 +18198,26 @@ ${viewUrl}`,
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureLucideIcons(4); });
 
   </script>
+<div id="welcomeGate" class="hidden">
+  <div style="width:100%;max-width:360px;text-align:center;color:#fff">
+    <img class="wg-logo mx-auto" id="wgLogo" alt="Yuko OS" src="">
+    <div style="font-size:26px;font-weight:900;margin-top:16px">ยินดีต้อนรับสู่ Yuko OS</div>
+    <p style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.6">โซเชียล แชต ผู้ช่วย AI และคอมมูนิตี้ในที่เดียว<br>เข้าสู่ระบบหรือสมัครสมาชิกก่อนเริ่มใช้งานนะคะ</p>
+    <button type="button" id="wgLogin" style="width:100%;margin-top:22px;padding:14px;border-radius:16px;background:#0ea5e9;color:#fff;font-weight:800;font-size:15px">เข้าสู่ระบบ</button>
+    <button type="button" id="wgRegister" style="width:100%;margin-top:10px;padding:14px;border-radius:16px;background:#10b981;color:#052e1b;font-weight:800;font-size:15px">สมัครสมาชิกใหม่</button>
+    <button type="button" id="wgGoogle" style="width:100%;margin-top:10px;padding:13px;border-radius:16px;background:#fff;color:#111827;font-weight:700;font-size:14px">G  ดำเนินการต่อด้วย Google Account</button>
+    <p style="font-size:10px;color:#64748b;margin-top:16px">การใช้งานถือว่ายอมรับข้อกำหนดและนโยบายความเป็นส่วนตัว</p>
+  </div>
+</div>
 <style>
 /* v2.143.0 โหมดผู้เยี่ยมชม */
 body.y-guest [data-tab="notifications"], body.y-guest [data-menu-go="notifications"], body.y-guest #navNotifBadge { display: none !important; }
 body.y-guest .fb-floating-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+body.y-guest #authModal { z-index: 9100 !important; }
+body.y-guest #termsModal { z-index: 9200 !important; }
+#welcomeGate { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(900px 600px at 50% 0%, #312e81 0%, #0b1020 65%); overflow-y: auto; }
+#welcomeGate.hidden { display: none; }
+#welcomeGate .wg-logo { width: 96px; height: 96px; border-radius: 28px; object-fit: cover; box-shadow: 0 10px 40px rgba(99,102,241,.5); }
 body.y-guest [data-tab="profile"] .y-guest-login { display: flex; }
 .y-guest-login { display: none; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #fff; line-height: 1.1; }
 body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !important; }
@@ -18148,6 +18235,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function sync() {
     var g = isGuest();
     document.body.classList.toggle('y-guest', g);
+    var wg = document.getElementById('welcomeGate'); if (wg) { wg.classList.toggle('hidden', !g); if (g) { var lg = document.getElementById('wgLogo'); if (lg && !lg.src && typeof getAiAvatar === 'function') { try { lg.src = getAiAvatar(); } catch (e) {} } } }
     if (!g) return;
     ensureLoginBtnLabel();
     ['navProfileMiniAvatar', 'menuProfileAvatar', 'pfTimelineAvatarImg', 'pmAvatarPreviewImg'].forEach(function (id) { var el = document.getElementById(id); if (el && el.tagName === 'IMG' && el.src !== PH) el.src = PH; });
@@ -18160,6 +18248,12 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     e.preventDefault(); e.stopImmediatePropagation();
     if (typeof openAuthModal === 'function') openAuthModal();
   }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#wgLogin,#wgRegister,#wgGoogle'); if (!t) return;
+    if (typeof openAuthModal === 'function') openAuthModal();
+    if (t.id === 'wgRegister') { var r = document.getElementById('authTabRegister'); if (r) r.click(); }
+    if (t.id === 'wgGoogle') { var gb = document.getElementById('btnAuthGoogle'); if (gb) gb.click(); }
+  });
   var tries = 0;
   (function wrapSwitch() {
     if (typeof switchTab !== 'function') { if (tries++ < 40) setTimeout(wrapSwitch, 300); return; }
@@ -18222,47 +18316,54 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
 })();
 </script>
 <script>
-/* v2.138.0 บังคับติดตั้ง Shortcut ลงหน้าจอ (มือถือเท่านั้น) */
+/* v2.150.0 ติดตั้ง Shortcut ลงหน้าจอ: เฉพาะมือถือ เลือก iOS/Android หรือกด ทราบวิธีแล้ว */
 (function () {
   try {
     var ua = navigator.userAgent || '';
     var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var isAndroid = /Android/.test(ua);
-    if (!isIOS && !isAndroid) return;
+    if (!isIOS && !isAndroid) return; // คอมพิวเตอร์: ไม่ถามเลย
     var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (standalone) { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} return; }
     if (/[?&]noinstall=1/.test(location.search)) return;
+    try { var k = Number(localStorage.getItem('yuko_a2hs_know') || 0); if (k && Date.now() - k < 14 * 86400000) return; } catch (e) {}
     var gate = document.getElementById('a2hsGate'); if (!gate) return;
-    var dp = null;
-    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; var b = document.getElementById('a2hsInstall'); if (b) b.classList.remove('hidden'); });
+    var $ = function (id) { return document.getElementById(id); };
+    var dp = null; var inApp = /FBAN|FBAV|Line\/|Instagram|MicroMessenger|Messenger/.test(ua);
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; });
     window.addEventListener('appinstalled', function () { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); });
-    var steps = document.getElementById('a2hsSteps');
-    var inApp = /FBAN|FBAV|Line\/|Instagram|MicroMessenger/.test(ua);
-    if (isIOS) {
-      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Safari</b> ก่อนนะคะ (กด ⋯ แล้วเลือก "เปิดใน Safari")</div>' : '') +
-        '<div>1️⃣ แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ที่แถบล่างของ Safari</div>' +
-        '<div>2️⃣ เลื่อนลงแล้วเลือก <b>เพิ่มลงในหน้าจอโฮม</b></div>' +
-        '<div>3️⃣ กด <b>เพิ่ม</b> แล้วเปิด Yuko OS จากไอคอนบนหน้าจอ</div>';
-    } else {
-      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Chrome</b> ก่อนนะคะ</div>' : '') +
-        '<div>1️⃣ กดปุ่ม <b>ติดตั้งเลย</b> ด้านล่าง</div>' +
-        '<div>หรือแตะเมนู <b>⋮</b> ของ Chrome → <b>เพิ่มลงหน้าจอหลัก / ติดตั้งแอป</b></div>';
+    function show(os) {
+      $('a2hsPick').classList.add('hidden'); $('a2hsGuide').classList.remove('hidden');
+      var warn = inApp ? '<div class="text-amber-300">⚠️ ตอนนี้เปิดอยู่ในแอปอื่น กดเมนู ⋯ แล้วเลือก <b>เปิดใน ' + (os === 'ios' ? 'Safari' : 'Chrome') + '</b> ก่อนนะคะ</div>' : '';
+      if (os === 'ios') {
+        $('a2hsSteps').innerHTML = warn +
+          '<div>1️⃣ เปิดเว็บนี้ใน <b>Safari</b> (ไม่ใช่ Chrome หรือแอปอื่น)</div>' +
+          '<div>2️⃣ แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบล่าง (iPad อยู่แถบบนขวา)</div>' +
+          '<div>3️⃣ เลื่อนลง แตะ <b>เพิ่มลงในหน้าจอโฮม</b> (Add to Home Screen)</div>' +
+          '<div>4️⃣ แตะ <b>เพิ่ม</b> ที่มุมขวาบน</div>' +
+          '<div>5️⃣ กลับหน้าจอโฮม แล้วเปิด <b>Yuko OS</b> จากไอคอนใหม่</div>';
+        $('a2hsInstall').classList.add('hidden');
+      } else {
+        $('a2hsSteps').innerHTML = warn +
+          '<div>1️⃣ เปิดเว็บนี้ใน <b>Chrome</b></div>' +
+          '<div>2️⃣ แตะเมนู <b>⋮</b> (จุดสามจุดมุมขวาบน)</div>' +
+          '<div>3️⃣ เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงหน้าจอหลัก</b></div>' +
+          '<div>4️⃣ แตะ <b>ติดตั้ง / เพิ่ม</b> แล้วเปิด <b>Yuko OS</b> จากไอคอนบนหน้าจอ</div>';
+        if (dp) $('a2hsInstall').classList.remove('hidden');
+      }
     }
-    document.getElementById('a2hsInstall').addEventListener('click', function () {
-      if (!dp) return; dp.prompt(); dp.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); } }).catch(function () {});
+    gate.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-a2os],#a2hsKnow,#a2hsBack,#a2hsDone,#a2hsInstall') : null; if (!t) return;
+      if (t.dataset && t.dataset.a2os) { show(t.dataset.a2os); return; }
+      if (t.id === 'a2hsBack') { $('a2hsGuide').classList.add('hidden'); $('a2hsPick').classList.remove('hidden'); return; }
+      if (t.id === 'a2hsInstall') { if (dp) { dp.prompt(); dp.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); } }).catch(function () {}); } return; }
+      try { localStorage.setItem('yuko_a2hs_know', String(Date.now())); } catch (e) {}
+      gate.classList.add('hidden');
     });
-    var skip = document.getElementById('a2hsSkip');
-    skip.addEventListener('click', function () { try { sessionStorage.setItem('yuko_a2hs_skip', '1'); } catch (e) {} gate.classList.add('hidden'); });
-    var alreadySkipped = false; try { alreadySkipped = sessionStorage.getItem('yuko_a2hs_skip') === '1'; } catch (e) {}
-    if (alreadySkipped) return;
-    setTimeout(function () {
-      gate.classList.remove('hidden');
-      var left = 6, w = document.getElementById('a2hsWait');
-      var t = setInterval(function () {
-        left--; if (left > 0) { w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที'; return; }
-        clearInterval(t); w.textContent = ''; skip.classList.remove('hidden');
-      }, 1000); w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที';
-    }, 2500);
+    var skipped = false; try { skipped = sessionStorage.getItem('yuko_a2hs_skip') === '1'; } catch (e) {}
+    if (skipped) return;
+    setTimeout(function () { gate.classList.remove('hidden'); }, 2500);
+    gate.addEventListener('click', function () { try { sessionStorage.setItem('yuko_a2hs_skip', '1'); } catch (e) {} }, true);
   } catch (e) {}
 })();
 </script>
