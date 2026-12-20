@@ -106,3 +106,4 @@
 - v2.116: แผงแชร์โพสต์ (openShareSheet: รีโพสต์/ส่งเพื่อน/นอกแอป/คัดลอก) • v2.116.1: วิดีโอเก็บใน IndexedDB (vidSave/vidGet/rehydrateVideos) แก้ blob: URL หมดอายุ — คนอื่นยังดูวิดีโอไม่ได้ ต้องมีที่เก็บบน Cloud (รอพี่แบงค์เลือก Firebase Storage/Blaze หรือ Cloudinary)
 - v2.117: วิดีโอขึ้น Cloudinary (cloud v2kacv7m, preset yuko_unsigned unsigned, จำกัด 50MB) • cldPublishVideo → media.vurl/src, mirror ส่ง field vurl, import ตรวจ regex • ต้องสร้าง preset ใน Cloudinary • Rules เพิ่ม okVurl (ไม่บังคับวางทันที) • ลบโพสต์ไม่ลบไฟล์ที่ Cloudinary (unsigned ลบไม่ได้) ระบุในข้อกำหนดแล้ว
 - v2.117.1: ปุ่ม ⚙️ เลือกคุณภาพวิดีโอ Cloudinary (360/720/1080/H.265 เฉพาะเครื่องที่ canPlayType hvc1) เก็บค่าใน localStorage yuko_vq
+- แผนย้ายที่เก็บวิดีโอ: ดู `docs/MIGRATION.md` + `tools/migrate_videos.js` (manifest/download/apply) — เริ่มที่ Cloudinary ฟรี ย้ายไป Cloudflare Stream เมื่อพร้อมผูกบัตร • ค้าง: Worker ลบไฟล์เมื่อลบโพสต์
