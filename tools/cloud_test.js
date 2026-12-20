@@ -166,6 +166,11 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ข้อเสนอ Rules: สมาชิกทั่วไปอ่านข้อเสนอของคนอื่นทั้งหมดไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').get();`) === 'denied');
   ok('ข้อเสนอ Rules: สมาชิกเปลี่ยนสถานะเองไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').doc('t1').update({status:'done'});`) === 'denied');
   ok('ข้อเสนอ Rules: ส่งในนามคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('feedback').doc('t2').set({uid:'someoneelse',type:'bug',text:'ทดสอบปลอม',at:1,status:'new'});`) === 'denied');
+  ok('PDPA Rules: ลบข้อมูลที่มาการสมัครของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('signups').doc(arg).delete();`, uidA) === 'denied');
+  ok('PDPA Rules: ลบโปรไฟล์ของคนอื่นไม่ได้', await tryD(`await YukoCloud.db.collection('users').doc(arg).delete();`, uidA) === 'denied');
+  ok('รายงาน: สมาชิกส่งรายงานโพสต์/ผู้ใช้ได้', await tryD(`const u=YukoCloud.user.uid; await YukoCloud.db.collection('feedback').add({uid:u,type:'report',text:'[สแปม] ทดสอบรายงาน',targetType:'post',targetId:'x',targetUid:arg,ver:'x',device:'',at:1,status:'new',note:''});`, uidA) === 'ok');
+  ok('PDPA: ปุ่มข้อมูลของฉัน/ส่งออก/ลบบัญชี มีในหน้าโปรไฟล์', await A.evaluate(() => !!document.getElementById('btnPfMyData') && !!document.getElementById('mdExport') && !!document.getElementById('mdDelete')));
+  ok('PDPA: ส่งออกข้อมูลของฉันสร้างไฟล์ JSON ได้', await A.evaluate(async () => { document.getElementById('btnPfMyData').click(); const dl = []; const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) dl.push(this.download); else oc.call(this); }; document.getElementById('mdExport').click(); await new Promise(r => setTimeout(r, 2500)); HTMLAnchorElement.prototype.click = oc; return dl.length === 1 && /my-data/.test(dl[0]); }));
   // v2.102.0 เพจ
   const pgid = await A.evaluate(async () => { const u = YukoCloud.user.uid; const r = YukoCloud.db.collection('pages').doc(); await r.set({ name: 'เพจทดสอบ', desc: 'x', avatar: '', ownerUid: u, adminUids: [u], followerUids: [], sai: ['music'], createdAt: Date.now() }); await r.collection('posts').doc(u + '_1').set({ authorUid: u, ts: 1, text: 'โพสต์เพจ' }); return r.id; });
   ok('เพจ: A สร้างเพจและโพสต์ในนามเพจได้', !!pgid);

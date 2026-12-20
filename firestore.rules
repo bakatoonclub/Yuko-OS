@@ -8,7 +8,8 @@ service cloud.firestore {
     // โปรไฟล์สาธารณะ: สมาชิกที่ล็อกอินอ่านได้ / เขียนได้เฉพาะเจ้าของ
     match /users/{uid} {
       allow read: if signedIn();
-      allow write: if isOwner(uid) && request.resource.size() < 20 && request.resource.data.username is string;
+      allow create, update: if isOwner(uid) && request.resource.size() < 20 && request.resource.data.username is string;
+      allow delete: if isOwner(uid);
     }
     // ข้อมูลส่วนตัว (ความจำ งาน แชทกับยูโกะ settings): เจ้าของเท่านั้น
     match /users/{uid}/private/{doc=**} {
@@ -164,7 +165,8 @@ service cloud.firestore {
     match /signups/{uid} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if isOwner(uid) && inc().uid == request.auth.uid;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isOwner(uid);
     }
     // v2.107.0 บัญชีทางการ ✔️: ทุกคนที่ล็อกอินอ่านได้ / เฉพาะเจ้าของระบบ (อีเมลยืนยันแล้ว) เป็นผู้มอบ-ถอน
     match /verified/{uid} {
@@ -175,7 +177,7 @@ service cloud.firestore {
     // v2.109.0 ข้อเสนอ/แจ้งบั๊ก: ผู้ใช้ส่งได้ (อ่านได้เฉพาะของตัวเอง) / เจ้าของระบบและแอดมินอ่านและเปลี่ยนสถานะได้
     match /feedback/{fid} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || myRole() in ['owner', 'admin']);
-      allow create: if signedIn() && !blocked() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other']
+      allow create: if signedIn() && !blocked() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other', 'report']
         && inc().text is string && inc().text.size() >= 5 && inc().text.size() <= 1500 && inc().status == 'new';
       allow update: if signedIn() && myRole() in ['owner', 'admin']
         && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy', 'reviewedAt'])
