@@ -66,4 +66,4 @@
 - Firestore Rules: function ใน nested match มองเห็นได้เฉพาะ scope นั้น
 - บัญชีเริ่มต้นห้ามมีรหัสที่เดาได้ (bank/1234) และ role ตอนสมัครต้องclamp ที่ client (member/guest) เสมอ ส่วนสิทธิ์จริงคุมด้วย Rules
 - Google popup ใช้ไม่ได้ใน iOS โหมดแอป/in-app browser → ต้องมี signInWithRedirect และต้องแสดงรหัส error ไม่กลืนเงียบ
-
+- ห้ามใช้ signInWithRedirect บน GitHub Pages + iOS Safari (storage ข้ามโดเมนถูกตัด → 'The requested action is invalid') ให้ใช้ popup หรือ GIS ID token
