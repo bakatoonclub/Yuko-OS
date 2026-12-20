@@ -3610,6 +3610,10 @@
         </button>
         <div id="svReactionSummary" class="text-[11px] text-white/85 font-semibold truncate"></div>
       </div>
+      <div id="svReplyWrap" class="hidden flex items-center gap-2 pb-1">
+        <input id="svReplyInput" type="text" maxlength="300" autocomplete="off" placeholder="ตอบกลับ Story..." class="flex-1 min-w-0 h-10 px-4 rounded-full bg-white/15 border border-white/25 text-white text-sm placeholder-white/60 outline-none focus:bg-white/20 focus:border-white/50 backdrop-blur-md" />
+        <button type="button" id="svReplySend" class="h-10 px-4 rounded-full bg-[#0866FF] hover:bg-[#0956d6] active:scale-95 text-white text-sm font-bold transition">ส่ง</button>
+      </div>
       <div class="flex items-center justify-between gap-1.5 pb-2">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-sv-rx="❤️" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 active:scale-125 text-xl flex items-center justify-center transition">❤️</button>
@@ -3792,7 +3796,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.186.0';
+    const APP_VERSION = '2.188.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3809,6 +3813,12 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.188.1', date: '2026-12-20', how: ['ไลฟ์: ภาพจะไม่ถูกครอป/ซูมเข้าแล้ว ถ้ายังกว้างไม่พอเลือกเลนส์ 0.5× ได้'], pub: ['แก้กล้องไลฟ์ซูม/ครอปเกินทั้งกล้องหน้าและหลัง ใช้อัตราส่วนตามเซนเซอร์จริงของเครื่อง และรีเซ็ตซูมเริ่มต้น', 'ถ้ากล้องไลฟ์ผิดพลาด จะมีการ์ดให้กดส่งรายงานพร้อมรุ่นเครื่องถึงแอดมินทันที'], items: ['lvMedia: aspectRatio ideal 3:4/4:3 แทน 16:9 บังคับ, applyConstraints zoom=min(1,max), video object-contain', 'rwLvReport → rwErrCard พร้อม rwDev + track.getSettings'] },
+      { v: '2.188.0', date: '2026-12-20', how: ['ตอบ Story: พิมพ์ในช่องด้านล่างตอนดู Story', 'ตอบโน้ต: แตะโน้ตของเพื่อนบนแถบ Story แล้วพิมพ์ตอบ', 'ตั้งใครเห็นอีเมลได้ที่ แก้โปรไฟล์ > ความเป็นส่วนตัว (ค่าเริ่มต้น: เฉพาะฉัน)'], pub: ['ตอบกลับ Story และโน้ตได้ ถ้าเป็นเพื่อนกันเข้าแชตส่วนตัวทันที ถ้ายังไม่เป็นเพื่อนจะส่งเป็นคำขอข้อความ พร้อมแจ้งเตือนและเสียง', 'อีเมลเป็นส่วนตัวโดยค่าเริ่มต้น: ไม่แนบอีเมลไปกับโพสต์ และผลค้นหาด้วยอีเมลแสดงแบบปิดบังบางส่วน (PDPA)'], items: ['rwSendReply/rwSvReplyInit/rwNoteReply; inbox t=sreply (ต้องวาง Rules ใหม่), เพื่อน → directChats + dmSend', 'authorEmail ในโพสต์ว่างทุกจุด + scrub ใน compactStateForStorage; emailMatched mask'] },
+      { v: '2.187.3', date: '2026-12-20', how: ['Story ของฉัน: แตะรูปเพื่อดู แตะ + เพื่อเพิ่มเรื่องใหม่ หรือแตะรูปโปรไฟล์ตัวเองในหน้าโปรไฟล์'], pub: ['กดดู Story ของตัวเองได้แล้ว มีวงแหวนสี + เวลาที่เหลือก่อนหาย + จำนวนเรื่อง', 'Story ทุกคนขึ้นบนฟีดให้ทุกคนเห็นก่อนช่วงระบบยังเล็ก'], items: ['renderStoriesAndNotes: การ์ดตัวเองเปิด viewer เมื่อมี story (ปุ่ม + แยกเพิ่มใหม่), ตัดตัวเองออกจากรายการเพื่อนกันซ้ำ'] },
+      { v: '2.187.2', date: '2026-12-20', how: ['ดูประวัติการอัปเดตได้จากเมนูปัดซ้าย > ประวัติการอัปเดต'], pub: ['เมื่ออัปเดตเวอร์ชัน แอดมินเท่านั้นที่เห็นหน้าประวัติอัตโนมัติ ผู้ใช้ทั่วไปเห็นแค่ป๊อบอัพเล็กด้านล่างบอกเลขเวอร์ชัน'], items: ['showUpdateLogIfNewVersion: เปิด changelog เฉพาะ admin, ผู้ใช้ทั่วไปใช้ rwUpdPop'] },
+      { v: '2.187.1', date: '2026-12-20', how: ['แตะโลโก้ RealWorld ที่มุมซ้ายบนเล่นได้ ครบ 5 ครั้งมีเวทมนตร์'], pub: ['โลโก้ RealWorld เด้งดึ๋งเมื่อแตะ ครบ 5 ครั้งระเบิดเป็นเอฟเฟกต์ใสแบบเวทมนตร์ พร้อมเสียงปิ๊ง'], items: ['rwLogoFx: delegate .rw-logo click, keyframes rwSquish, burst วงแหวน+ประกายใส, WebAudio ปิ๊ง'] },
+      { v: '2.187.0', date: '2026-12-20', how: ['ตอนไลฟ์: แตะหน้าจอสองครั้งเพื่อสลับกล้องหน้า/หลัง','ปุ่มด้านขวาบนเลือกเลนส์ (0.5× / 1× / 2×…) ตามที่เครื่องมี','ครั้งแรกที่ไลฟ์ ระบบขออนุญาตตรวจรุ่นเครื่องครั้งเดียวจบ'], pub: ['ไลฟ์สด: แตะสองทีสลับกล้องหน้า/หลัง และเลือกเลนส์/ซูมตามสเป็กเครื่อง (ถ้าเครื่องรองรับ)','ปรับคุณภาพไลฟ์อัตโนมัติตามเครื่อง: สเป็กต่ำ/กลาง/สูง (ความละเอียด เฟรมเรต บิตเรต จำนวนผู้ชม)','ขออนุญาตตรวจรุ่นเครื่องครั้งเดียว บอกชัดว่าอ่านอะไร เก็บในเครื่องเท่านั้น'], items: ['rwDevProfile: userAgentData high-entropy (model/platformVersion), cores, deviceMemory, WebGL renderer, จอ/DPR → tier low|mid|high เก็บ localStorage rw_dev_v1 (ack ครั้งเดียว rw_dev_ack)','lvLensInit: enumerateDevices + track.getCapabilities().zoom; lvRestartCam แทน lvFlip; double-tap host = flip','sender.setParameters maxBitrate ตาม tier; lvMax() ตาม tier'] },
       { v: '2.186.0', date: '2026-12-20', how: ['อัปโหลดรูป/คลิป/สตอรี่/ไฟล์แชต จะมีหลอดความคืบหน้าด้านบน เสร็จแล้วมีพลุเล็กๆ','ถ้าเกิดข้อผิดพลาด จะมีการ์ดขึ้นมา กด ส่งรายงานถึงทีมงาน ได้ทันที ระบบแนบรายละเอียดให้เอง'], pub: ['หลอดสถานะอัปโหลดสวยๆ พร้อมพลุเล็กๆ เมื่อสำเร็จ (ไม่ต้องอ่านข้อความแจ้ง)','เจอบั๊ก/ข้อผิดพลาด → ขึ้นการ์ดให้กดส่งรายงานถึงแอดมินทันที พร้อมรายละเอียดที่ช่วยหาสาเหตุ'], items: ['cldPill → หลอดความคืบหน้า (parse %), rwUpDone() พลุ, rwFakeProg() สำหรับรูป/สตอรี่','rwErrCard: window error/unhandledrejection (กรองเฉพาะ TypeError/ReferenceError/RangeError/SyntaxError ในโค้ดเรา) + upload fail → feedback(type bug) พร้อม tab/version/device/stack; throttle 60s, dedupe 10 นาที'] },
       { v: '2.185.2', date: '2026-12-20', pub: ['การ์ด คนที่คุณอาจรู้จัก เหลือแค่ ชื่อ จำนวนเพื่อนร่วมกัน ปุ่มเพิ่มเพื่อน/ติดตาม และปุ่มลบ'], items: ['renderPeopleYouMayKnow: reasonTxt = เพื่อนร่วมกัน N คน เท่านั้น'] },
       { v: '2.185.1', date: '2026-12-20', pub: ['แก้ชื่อมุมซ้ายบนที่ยังขึ้น Yuko OS ในเครื่องเดิม ให้เป็น RealWorld ทุกเครื่องทันที'], items: ['personaName เก่า (Yuko OS) migrate ตอน loadState และตอน render (กันค่าจาก Cloud ย้อนกลับ)'] },
@@ -8050,7 +8060,7 @@ ${jsonBody}
         if (!cu || !src) return;
         state.feedPosts.unshift({
           id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username,
-          authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '',
+          authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: '',
           tag: kind === 'cover' ? 'รูปปกใหม่' : 'รูปโปรไฟล์ใหม่', privacy: 'public', authorGender: (cu.about && cu.about.gender) || '',
           text: String(caption || '').trim().slice(0, 300),
           location: '', taggedUsers: [], media: { type: 'image', src }, profileChange: kind, ts: Date.now(), reactions: {}, comments: []
@@ -10248,7 +10258,7 @@ ${msg}`;
           id: 'post_welcome',
           authorName: 'RealWorld Official',
           authorHandle: 'nakanochan',
-          authorEmail: OWNER_EMAIL,
+          authorEmail: '',
           tag: 'อัปเดต',
           text: 'ยินดีต้อนรับสู่หน้าฟีดข่าวของ RealWorld! ตอนนี้โพสต์รูป/วิดีโอ กดรีแอคชันครบ 7 แบบ และส่งสติ๊กเกอร์หรือแนบรูปในคอมเมนต์ได้แล้วค่ะ',
           ts: Date.now(),
@@ -10869,7 +10879,7 @@ ${msg}`;
         authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
         authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
         authorHandle: cu ? cu.username : 'guest',
-        authorEmail: cu ? (cu.email || '') : '',
+        authorEmail: '',
         tag,
         privacy: (document.getElementById('feedComposerPrivacy')?.value || 'public'),
         text: txt,
@@ -11400,7 +11410,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
         authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
         authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '',
         authorHandle: cu ? cu.username : 'guest',
-        authorEmail: cu ? (cu.email || '') : '',
+        authorEmail: '',
         tag: 'ทั่วไป',
         privacy: priv,
         text: txt,
@@ -12108,7 +12118,7 @@ ${viewUrl}`,
           since = days < 1 ? 'เพิ่งเข้าร่วมวันนี้' : (days < 30 ? `เข้าร่วม ${days} วันที่แล้ว` : `สมาชิกตั้งแต่ ${amMonths[d.getMonth()]} ${d.getFullYear() + 543}`);
         }
         const sub = [`<span class="text-sky-300">👥 เพื่อนร่วมกัน ${mutual} คน</span>`, since ? `<span>${since}</span>` : ''].filter(Boolean).join('<span class="mx-1 opacity-40">•</span>');
-        const mail = emailMatched ? `<div class="text-[10px] text-amber-200 truncate">${escapeHtml(u.email)}</div>` : '';
+        const mail = emailMatched ? `<div class="text-[10px] text-amber-200 truncate">${escapeHtml(String(u.email).replace(/^(.{2}).*(@.*)$/, '$1•••$2'))}</div>` : '';
         const btn = 'h-9 px-3.5 rounded-full text-[11px] font-bold transition active:scale-95 ';
         let actBtn = `<button type="button" data-am-act="add:${u.id}" class="${btn}bg-gradient-to-r from-[#0866FF] to-indigo-500 text-white shadow-lg shadow-blue-900/40">+ เพิ่มเพื่อน</button><button type="button" data-am-dismiss="${u.id}" title="ไม่สนใจ ลบออกจากรายการ" class="${btn}bg-white/10 hover:bg-rose-500/30 text-slate-300">ลบ</button>`;
         if (fst === 'friends') actBtn = `<button type="button" data-am-dm="${u.id}" class="${btn}bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">💬 แชท</button>`;
@@ -13321,6 +13331,51 @@ ${viewUrl}`,
       document.addEventListener('submit', (e) => { const f = e.target; if (f && f.querySelector && f.querySelector('#dmChatInput,#liveChatInput') && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
       setTimeout(() => { try { if (loggedIn() && !window.rwTermsAccepted() && !sessionStorage.getItem('rw_terms_asked')) { sessionStorage.setItem('rw_terms_asked', '1'); openTermsModal(); const m = document.getElementById('termsModal'); if (m) m.style.zIndex = '9400'; } } catch (er) {} }, 6000);
     })();
+    // v2.187.1 โลโก้ RealWorld: แตะเด้งดึ๋ง ครบ 5 ครั้งระเบิดเวทมนตร์ + เสียงปิ๊ง
+    (function rwLogoFx() {
+      let n = 0, tmr = 0;
+      function css() {
+        if (document.getElementById('rwLogoCss')) return;
+        const st = document.createElement('style'); st.id = 'rwLogoCss';
+        st.textContent = '@keyframes rwSquish{0%{transform:scale(1)}25%{transform:scale(1.28,.78)}50%{transform:scale(.88,1.2)}75%{transform:scale(1.08,.95)}100%{transform:scale(1)}}.rw-logo{display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 80%}.rw-squish{animation:rwSquish .55s cubic-bezier(.3,1.5,.5,1)}@keyframes rwRing{0%{transform:translate(-50%,-50%) scale(.2);opacity:.9}100%{transform:translate(-50%,-50%) scale(5);opacity:0}}@keyframes rwSpark{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(1.2) rotate(var(--sr));opacity:0}}.rw-ring{position:fixed;z-index:9480;width:60px;height:60px;border-radius:50%;pointer-events:none;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle,rgba(255,255,255,.25),rgba(125,170,255,.12) 60%,transparent 70%);box-shadow:0 0 30px rgba(180,200,255,.7),inset 0 0 20px rgba(255,255,255,.4);animation:rwRing 1.1s ease-out forwards}.rw-spark{position:fixed;z-index:9481;pointer-events:none;font-size:20px;animation:rwSpark 1.3s ease-out forwards;filter:drop-shadow(0 0 8px rgba(190,210,255,.95))}';
+        document.head.appendChild(st);
+      }
+      function ping() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = new AC(); const t = c.currentTime;
+          [[1318.5, 0, .9], [1760, .09, .9], [2637, .2, 1.1]].forEach(([f, d, len]) => {
+            const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.16, t + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+            o.connect(g); g.connect(c.destination); o.start(t + d); o.stop(t + d + len + 0.05);
+          });
+          setTimeout(() => { try { c.close(); } catch (e) {} }, 1800);
+        } catch (e) {}
+      }
+      function tick() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = new AC(); const o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(520 + n * 90, c.currentTime); g.gain.setValueAtTime(0.07, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.14);
+          o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.15); setTimeout(() => { try { c.close(); } catch (e) {} }, 400);
+        } catch (e) {}
+      }
+      function magic(x, y) {
+        css(); ping();
+        for (let i = 0; i < 3; i++) setTimeout(() => { const r = document.createElement('div'); r.className = 'rw-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 1200); }, i * 160);
+        const em = ['✨', '💫', '⭐', '🔮', '✦', '❖'];
+        for (let i = 0; i < 22; i++) {
+          const d = document.createElement('div'); d.className = 'rw-spark'; d.textContent = em[i % em.length]; const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 150;
+          d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--sx', Math.cos(a) * r + 'px'); d.style.setProperty('--sy', Math.sin(a) * r + 'px'); d.style.setProperty('--sr', (Math.random() * 360 - 180) + 'deg'); d.style.fontSize = (14 + Math.random() * 18) + 'px';
+          document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+        }
+        try { if (navigator.vibrate) navigator.vibrate([10, 40, 20]); } catch (e) {}
+      }
+      document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest && e.target.closest('.rw-logo'); if (!el) return;
+        css(); el.classList.remove('rw-squish'); void el.offsetWidth; el.classList.add('rw-squish');
+        n++; clearTimeout(tmr); tmr = setTimeout(() => { n = 0; }, 1600);
+        if (n >= 5) { n = 0; const r = el.getBoundingClientRect(); magic(r.left + r.width / 2, r.top + r.height / 2); } else tick();
+      });
+    })();
     // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
     (function feedAutoplayAndReveal() {
       const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -13474,7 +13529,7 @@ ${viewUrl}`,
           const orig = p.text || '';
           const media = (p.media && p.media.src && String(p.media.src).length < 400000) ? JSON.parse(JSON.stringify(p.media)) : null;
           const txt = `${note() ? note() + '\n\n' : ''}🔁 แชร์จาก ${p.authorName || 'ผู้ใช้'}${orig ? '\n' + orig : ''}`.slice(0, 2900);
-          state.feedPosts.unshift({ id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username, authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '', tag: 'แชร์', privacy: el.querySelector('#shPriv').value || 'public', text: txt, location: '', taggedUsers: [], media, sharedFrom: { id: p.id, authorName: p.authorName || '' }, ts: Date.now(), reactions: {}, comments: [] });
+          state.feedPosts.unshift({ id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username, authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: '', tag: 'แชร์', privacy: el.querySelector('#shPriv').value || 'public', text: txt, location: '', taggedUsers: [], media, sharedFrom: { id: p.id, authorName: p.authorName || '' }, ts: Date.now(), reactions: {}, comments: [] });
           saveState(); renderFeedPosts(); if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
           showToast('แชร์ไปไทม์ไลน์ของคุณแล้วค่ะ 🔁', 'success'); el.remove();
         }
@@ -13750,18 +13805,21 @@ ${viewUrl}`,
       const myAv = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
       const myNote = cu && state.notes[cu.id];
 
+      const myStories = cu ? getActiveStoriesList().filter(x => x.authorId === cu.id).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
+      const hasMine = myStories.length > 0;
       const addCard = `
-        <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" id="snAddStoryCard">
-          <div class="relative mt-4">
+        <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" id="snAddStoryCard" ${hasMine ? 'data-view-story="' + myStories[0].id + '"' : ''}>
+          <div class="relative mt-4 ${hasMine ? 'p-0.5 rounded-full bg-gradient-to-tr from-amber-300 via-rose-400 to-violet-500' : ''}">
             ${myNote ? `<div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-sky-400/50 text-[9px] text-sky-100 shadow">${escapeHtml(myNote.text)}</div>` : ''}
-            <img src="${escapeHtml(myAv)}" class="w-14 h-14 rounded-full object-cover border-2 border-dashed border-sky-400/70 bg-slate-900" />
-            <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center border-2 border-slate-950">+</span>
+            <img src="${escapeHtml(myAv)}" class="w-14 h-14 rounded-full object-cover ${hasMine ? 'border-2 border-slate-950' : 'border-2 border-dashed border-sky-400/70'} bg-slate-900" />
+            <span id="snAddPlus" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center border-2 border-slate-950 shadow">+</span>
           </div>
-          <span class="text-[10px] text-slate-300 font-semibold truncate w-full text-center">Story ของฉัน</span>
+          <span class="text-[10px] ${hasMine ? 'text-white' : 'text-slate-300'} font-semibold truncate w-full text-center">Story ของฉัน</span>
+          ${hasMine ? `<span class="text-[9px] text-amber-200/90">${myStories.length > 1 ? myStories.length + ' เรื่อง · ' : ''}${formatRemaining(myStories[myStories.length - 1].expiresAt)}</span>` : ''}
         </div>
       `;
 
-      const activeStoriesHtml = storyGroups().map(g => {
+      const activeStoriesHtml = storyGroups().filter(g => !cu || g[0].authorId !== cu.id).map(g => {
         const s = g[g.length - 1]; const first = g[0];
         const u = (state.users || []).find(x => x.id === s.authorId);
         const av = (u && u.avatar) || s.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
@@ -13796,9 +13854,9 @@ ${viewUrl}`,
       }).join('');
 
       box.innerHTML = addCard + activeStoriesHtml + notesHtml;
-      document.getElementById('snAddStoryCard')?.addEventListener('click', () => openStoryEditor());
-      box.querySelectorAll('[data-view-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.viewStory)));
-      box.querySelectorAll('[data-open-dm]').forEach(el => el.addEventListener('click', () => openPrivateChat(el.dataset.openDm)));
+      document.getElementById('snAddStoryCard')?.addEventListener('click', (e) => { if (hasMine && !e.target.closest('#snAddPlus')) { openStoryViewer(myStories[0].id); return; } openStoryEditor(); });
+      box.querySelectorAll('[data-view-story]:not(#snAddStoryCard)').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.viewStory)));
+      box.querySelectorAll('[data-open-dm]').forEach(el => el.addEventListener('click', () => rwNoteReply(el.dataset.openDm)));
     }
 
     // v2.98.0 จัดกลุ่ม Story ต่อคน (เรียงเก่า→ใหม่ในแต่ละคน)
@@ -13827,12 +13885,64 @@ ${viewUrl}`,
       rxEl.textContent = top;
     }
 
+    // v2.188 ตอบ Story / ตอบโน้ต: เพื่อน → เข้าแชตส่วนตัวทันที, ยังไม่เป็นเพื่อน → ส่งเป็นคำขอ (แจ้งเตือน+เสียง)
+    function rwSendReply(peerId, quote, text) {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); const peer = (state.users || []).find(x => x.id === peerId);
+      text = String(text || '').trim(); if (!cu || !peer || !text) return false;
+      if (getFriendStatus(cu, peerId) === 'friends') {
+        const key = dmRoomKey(cu.id, peerId); if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {}; if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
+        const msg = { from: cu.id, to: peerId, text: '↩️ ' + quote + '\n' + text, ts: Date.now() };
+        try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(peerId, msg); } catch (e) {}
+        state.directChats[key].push(msg); saveState();
+        try { if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab(); } catch (e) {}
+        showToast('ส่งเข้าแชตของ ' + (peer.displayName || peer.username) + ' แล้ว 💬', 'success'); return true;
+      }
+      if (peer.cloudUid && window.yukoInboxSend) {
+        window.yukoInboxSend(peer.cloudUid, 'sreply', (quote + ': ' + text).slice(0, 140));
+        showToast('ส่งเป็นคำขอข้อความแล้ว — เมื่อเป็นเพื่อนกันจะแชตต่อได้ 🔔', 'success'); return true;
+      }
+      showToast('ส่งไม่ได้ในตอนนี้ (ยังไม่เชื่อม Cloud)', 'warn'); return false;
+    }
+    function rwSvReplyInit(st) {
+      const w = document.getElementById('svReplyWrap'); if (!w) return;
+      const mine = st.authorId === state.currentUserId; w.classList.toggle('hidden', mine);
+      const inp = document.getElementById('svReplyInput'); if (inp) { inp.value = ''; inp.dataset.peer = st.authorId; inp.dataset.q = 'ตอบ Story'; }
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      if (inp && !mine) inp.placeholder = (cu && getFriendStatus(cu, st.authorId) === 'friends') ? 'ตอบกลับ Story... (ส่งเข้าแชต)' : 'ตอบกลับ Story... (ส่งเป็นคำขอ)';
+    }
+    (function () {
+      const go = () => { const i = document.getElementById('svReplyInput'); if (!i || !i.value.trim()) return; if (rwSendReply(i.dataset.peer, i.dataset.q || 'ตอบ Story', i.value)) { i.value = ''; i.blur(); } };
+      document.getElementById('svReplySend')?.addEventListener('click', go);
+      document.getElementById('svReplyInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    })();
+    function rwNoteReply(peerId) {
+      const peer = (state.users || []).find(x => x.id === peerId); const note = peer && state.notes && state.notes[peerId]; if (!peer) return;
+      document.getElementById('rwNoteRp')?.remove();
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); const fr = cu && getFriendStatus(cu, peerId) === 'friends';
+      const nt = note ? String(note.text).slice(0, 40) : '';
+      const d = document.createElement('div'); d.id = 'rwNoteRp'; d.className = 'fixed inset-0 z-[9400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center';
+      d.innerHTML = `<div class="w-full max-w-md bg-[#242526] border border-white/10 rounded-t-3xl sm:rounded-3xl p-4 pb-6 shadow-2xl">
+        <div class="flex items-center gap-3 mb-3"><img src="${escapeHtml(peer.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" class="w-11 h-11 rounded-full object-cover border border-white/20" />
+        <div class="min-w-0 flex-1"><div class="text-sm font-bold text-white truncate">${escapeHtml(peer.displayName || peer.username)}</div><div class="text-[11px] text-slate-400">${fr ? 'ส่งเข้าแชตส่วนตัวทันที' : 'ยังไม่เป็นเพื่อน — ส่งเป็นคำขอข้อความก่อน'}</div></div>
+        <button type="button" id="rwNrX" class="w-8 h-8 rounded-full bg-white/10 text-white font-bold">✕</button></div>
+        ${note ? `<div class="mb-3 px-3 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-sm">💭 ${escapeHtml(note.text)}</div>` : ''}
+        <div class="flex items-center gap-2"><input id="rwNrIn" maxlength="300" placeholder="ตอบกลับโน้ต..." class="flex-1 min-w-0 h-11 px-4 rounded-full bg-slate-900 border border-white/15 text-white text-sm outline-none focus:border-sky-400" /><button type="button" id="rwNrSend" class="h-11 px-5 rounded-full bg-[#0866FF] text-white text-sm font-bold active:scale-95">ส่ง</button></div>
+        ${fr ? `<button type="button" id="rwNrChat" class="mt-3 w-full text-center text-[12px] text-sky-300">เปิดแชตเต็ม →</button>` : ''}</div>`;
+      document.body.appendChild(d);
+      const close = () => d.remove(); d.addEventListener('click', (e) => { if (e.target === d) close(); });
+      d.querySelector('#rwNrX').onclick = close;
+      const go = () => { if (rwSendReply(peerId, 'ตอบโน้ต: ' + nt, d.querySelector('#rwNrIn').value)) close(); };
+      d.querySelector('#rwNrSend').onclick = go; d.querySelector('#rwNrIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      d.querySelector('#rwNrChat')?.addEventListener('click', () => { close(); openPrivateChat(peerId); });
+      setTimeout(() => d.querySelector('#rwNrIn').focus(), 120);
+    }
     function openStoryViewer(storyId, dir) {
       const list = getActiveStoriesList();
       const idx = list.findIndex(x => x.id === storyId);
       const s = idx >= 0 ? list[idx] : (state.stories || []).find(x => x.id === storyId);
       if (!s) { showToast('Story นี้หมดอายุหรือถูกลบแล้วค่ะ', 'info'); return; }
       viewingStoryId = s.id;
+      try { rwSvReplyInit(s); } catch (e) {}
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const u = (state.users || []).find(x => x.id === s.authorId);
 
@@ -17130,6 +17240,9 @@ ${viewUrl}`,
       C.callBusy = () => Boolean(CALL.id);
       // ===== v2.185 ไลฟ์สดผ่านระบบของเรา: lives/{hostUid} + chat + sig (WebRTC เจ้าของไลฟ์ → ผู้ชมโดยตรง) =====
       const LV_MAX = 8;
+      const LV_TIER = { low: { w: 480, h: 854, fps: 20, br: 500000, max: 3, nm: 'ระดับประหยัด 480p' }, mid: { w: 720, h: 1280, fps: 30, br: 1100000, max: 4, nm: 'ระดับกลาง 720p' }, high: { w: 1080, h: 1920, fps: 30, br: 2000000, max: 5, nm: 'ระดับสูง 1080p' } };
+      const lvTier = () => LV_TIER[(window.rwDev && window.rwDev.tier) || 'mid'] || LV_TIER.mid;
+      const lvMax = () => Math.min(LV_MAX, lvTier().max);
       const LV = { open: false, host: false, hid: '', hdoc: null, stream: null, pcs: {}, unsubs: [], rec: null, chunks: [], recOk: true, hbT: 0, joinTs: 0, tapN: 0, tapT: 0, mic: true, cam: true, facing: 'user', pc: null, rIce: [], live: false, stripUn: null, lastStrip: [], vTmr: 0, started: 0 };
       const LV_STK = ['🥰', '😍', '🤩', '🎉', '💖', '🌹', '🦄', '👑', '🔥', '💯', '🍀', '🎈', '🧸', '🍓', '🐱', '✨'];
       const LV_RE = ['❤️', '🔥', '😂', '👏', '😮', '😭'];
@@ -17162,7 +17275,7 @@ ${viewUrl}`,
         lvStyle();
         const d = document.createElement('div'); d.id = 'rwLive'; d.className = 'hidden fixed inset-0 bg-black text-white select-none'; d.style.cssText = 'z-index:9150;touch-action:manipulation';
         d.innerHTML = `
-          <video id="rwLiveVid" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover bg-slate-950"></video>
+          <video id="rwLiveVid" autoplay playsinline muted class="absolute inset-0 w-full h-full object-contain bg-black"></video>
           <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 28%,transparent 55%,rgba(0,0,0,.78))"></div>
           <div id="rwLiveWait" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-8 pointer-events-none"><div class="text-5xl animate-pulse">📡</div><div id="rwLiveWaitTx" class="text-sm text-slate-300">กำลังเชื่อมต่อ...</div></div>
           <div id="rwLiveTap" class="absolute inset-0"></div>
@@ -17176,6 +17289,7 @@ ${viewUrl}`,
             <span id="rwLiveCnt" class="rw-onlive px-2.5 py-1 rounded-full bg-black/45 text-[11px] font-bold">👁 0</span>
             <button type="button" id="rwLiveClose" class="ml-auto w-10 h-10 rounded-full bg-black/45 text-lg font-bold">✕</button>
           </div>
+          <div id="rwLiveLens" class="rw-hostonly absolute right-3 flex flex-col gap-2 items-end" style="top:calc(max(env(safe-area-inset-top),12px) + 56px)"></div>
           <div class="rw-setup rw-hostonly absolute left-0 right-0 px-5 space-y-3" style="bottom:max(env(safe-area-inset-bottom),20px)">
             <div class="text-center text-lg font-black">📹 เตรียมไลฟ์สด</div>
             <input id="rwLiveTitleIn" maxlength="60" placeholder="ตั้งชื่อไลฟ์ (ไม่ใส่ก็ได้)" class="w-full h-12 rounded-2xl bg-white/15 backdrop-blur px-4 text-sm text-white placeholder-slate-300 outline-none border border-white/20">
@@ -17185,7 +17299,8 @@ ${viewUrl}`,
               <button type="button" id="rwLiveCamB" class="rw-live-btn">📷</button>
             </div>
             <button type="button" id="rwLiveGo" class="w-full h-14 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white text-lg font-black tracking-wide">🔴 เริ่มไลฟ์สด</button>
-            <div class="text-[10px] text-center text-slate-300 leading-relaxed">ผู้ชมเชื่อมต่อตรงกับเครื่องคุณ (สูงสุด ${LV_MAX} คนพร้อมกัน) • ห้ามเนื้อหาผิดกฎหมาย/อนาจาร ตามข้อกำหนด RealWorld</div>
+            <div id="rwLiveTierTx" class="text-[11px] text-center text-sky-200 font-semibold"></div>
+            <div class="text-[10px] text-center text-slate-300 leading-relaxed">ผู้ชมเชื่อมต่อตรงกับเครื่องคุณ • ห้ามเนื้อหาผิดกฎหมาย/อนาจาร ตามข้อกำหนด RealWorld • แตะจอสองครั้งเพื่อสลับกล้อง</div>
           </div>
           <div class="rw-onlive absolute left-0 right-0 px-3 space-y-2" style="bottom:max(env(safe-area-inset-bottom),10px)">
             <div id="rwLiveChat" class="space-y-1 overflow-hidden flex flex-col justify-end" style="max-height:34vh;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%)"></div>
@@ -17223,7 +17338,7 @@ ${viewUrl}`,
         while (fx.childElementCount > 70) fx.firstChild.remove();
       }
       function lvTap(x, y) {
-        if (!LV.live && LV.host) return;
+        if (LV.host) { const n = Date.now(); if (n - (LV.lastTap || 0) < 320) { LV.lastTap = 0; lvFlip(); } else LV.lastTap = n; return; }
         lvFx('❤️', x, y); LV.tapN++;
         try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
         if (!LV.tapT) LV.tapT = setTimeout(() => { const n = LV.tapN; LV.tapN = 0; LV.tapT = 0; if (n > 0) lvPost('react', '❤️', n); }, 800);
@@ -17265,21 +17380,92 @@ ${viewUrl}`,
       }
       async function lvMedia() {
         if (LV.stream) { LV.stream.getTracks().forEach(x => x.stop()); LV.stream = null; }
-        LV.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: LV.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+        const T = lvTier();
+        // v2.188.1 ไม่บังคับ 16:9 (ทำให้ครอป/ซูมเข้า) → ขออัตราส่วนเดียวกับเซนเซอร์ 4:3 ตามแนวจอ
+        const por = (window.innerHeight || 1) >= (window.innerWidth || 1);
+        const vc = { width: { ideal: por ? Math.round(T.h * 4 / 3 * 0.75) : Math.round(T.h * 4 / 3) }, height: { ideal: por ? Math.round(T.h * 4 / 3) : T.h }, aspectRatio: { ideal: por ? 3 / 4 : 4 / 3 }, frameRate: { ideal: T.fps, max: T.fps } };
+        if (LV.devId) vc.deviceId = { exact: LV.devId }; else vc.facingMode = LV.facing;
+        LV.stream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: { echoCancellation: true, noiseSuppression: true } });
         const v = lvQ('rwLiveVid'); v.srcObject = LV.stream; v.muted = true; v.style.transform = LV.facing === 'user' ? 'scaleX(-1)' : ''; v.play().catch(() => {});
         LV.stream.getAudioTracks().forEach(x => { x.enabled = LV.mic; }); LV.stream.getVideoTracks().forEach(x => { x.enabled = LV.cam; });
+        try { // รีเซ็ตซูมให้เป็นกว้างสุดที่ไม่ครอป (บางเครื่องเริ่มที่ซูมเข้า)
+          const tr0 = LV.stream.getVideoTracks()[0]; const cp = tr0.getCapabilities ? tr0.getCapabilities() : {};
+          if (cp.zoom && cp.zoom.min != null) await tr0.applyConstraints({ advanced: [{ zoom: Math.max(cp.zoom.min, Math.min(1, cp.zoom.max)) }] });
+        } catch (e) {}
       }
-      async function lvFlip() {
+      async function lvRestartCam() {
         if (!LV.host) return;
-        LV.facing = LV.facing === 'user' ? 'environment' : 'user';
         try {
           const old = LV.stream; await lvMedia();
           const nv = LV.stream.getVideoTracks()[0];
-          Object.values(LV.pcs).forEach(pc => { pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') s.replaceTrack(nv).catch(() => {}); }); });
+          Object.values(LV.pcs).forEach(pc => { pc.getSenders().forEach(x => { if (x.track && x.track.kind === 'video') x.replaceTrack(nv).catch(() => {}); }); });
           if (LV.rec) { LV.recOk = false; try { LV.rec.stop(); } catch (e) {} LV.rec = null; }
           if (old) old.getTracks().forEach(x => x.stop());
-        } catch (e) { showToast('สลับกล้องไม่ได้ค่ะ', 'warn'); LV.facing = LV.facing === 'user' ? 'environment' : 'user'; }
+          lvLensInit();
+        } catch (e) { showToast('สลับกล้อง/เลนส์ไม่ได้ค่ะ', 'warn'); try { rwLvReport('สลับกล้อง/เลนส์ไลฟ์ไม่ได้', e); } catch (x) {} }
       }
+      async function lvFlip() {
+        if (!LV.host) return;
+        const prev = LV.facing, prevDev = LV.devId;
+        LV.facing = LV.facing === 'user' ? 'environment' : 'user'; LV.devId = '';
+        try { await lvRestartCam(); } catch (e) { LV.facing = prev; LV.devId = prevDev; }
+      }
+      function rwLvReport(msg, e) { // v2.188.1 รายงานบั๊กกล้องไลฟ์ พร้อมรุ่นเครื่อง/ค่ากล้องจริง
+        try {
+          const tr = LV.stream && LV.stream.getVideoTracks()[0]; const st = tr && tr.getSettings ? tr.getSettings() : {}; const d = window.rwDev || {};
+          const info = ' | เครื่อง: ' + [d.os, d.model, d.tier].filter(Boolean).join(' ') + ' | กล้องจริง: ' + (st.width || '?') + 'x' + (st.height || '?') + '@' + (st.frameRate || '?') + ' zoom=' + (st.zoom || '-') + ' facing=' + LV.facing;
+          const er = (e && e.name ? e : new Error(String(e && e.message || e || msg))); try { er.message = (er.message || '') + info; } catch (x) {}
+          if (typeof window.rwErrCard === 'function') window.rwErrCard(msg, er);
+        } catch (x) {}
+      }
+      async function lvLensInit() {
+        const box = lvQ('rwLiveLens'); if (!box) return; box.innerHTML = '';
+        const tr = LV.stream && LV.stream.getVideoTracks()[0]; if (!tr) return;
+        let devs = []; try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) {}
+        const set = tr.getSettings ? tr.getSettings() : {}; const curId = set.deviceId || '';
+        const isFrontLbl = (l) => /front|user|facetime|หน้า/i.test(l);
+        const isBackLbl = (l) => /back|rear|environment|หลัง/i.test(l);
+        const wantBack = LV.facing !== 'user';
+        let side = devs.filter(d => { const l = d.label || ''; return wantBack ? !isFrontLbl(l) : !isBackLbl(l); });
+        const cls = (d, i) => { const l = (d.label || '').toLowerCase(); if (/ultra|0\.5|wide-angle|มุมกว้างพิเศษ/.test(l) && !/telephoto/.test(l)) return { z: 0.5, t: '0.5×' }; if (/tele|zoom|2x|3x|5x/.test(l)) return { z: 3, t: 'Tele' }; if (/dual|triple/.test(l)) return { z: 1, t: '1×' }; return { z: 1, t: i === 0 ? '1×' : 'เลนส์ ' + (i + 1) }; };
+        const chips = [];
+        if (side.length > 1) side.map((d, i) => ({ d, c: cls(d, i) })).sort((x, y) => x.c.z - y.c.z).forEach(o => chips.push({ t: o.c.t, dev: o.d.deviceId, on: o.d.deviceId === curId }));
+        let caps = {}; try { caps = tr.getCapabilities ? tr.getCapabilities() : {}; } catch (e) {}
+        if (caps.zoom && caps.zoom.max > caps.zoom.min) { [0.5, 1, 2, 3, 5, 10].filter(z => z >= caps.zoom.min - 0.01 && z <= caps.zoom.max + 0.01).forEach(z => chips.push({ t: z + '×', zoom: z, on: false })); }
+        box.innerHTML = chips.map((c, i) => `<button type="button" data-lens="${i}" class="rw-live-btn" style="height:36px;min-width:46px;font-size:12px;${c.on ? 'background:#facc15;color:#000' : ''}">${c.t}</button>`).join('');
+        box.onclick = async (e) => {
+          const bt = e.target.closest('[data-lens]'); if (!bt) return; const c = chips[+bt.dataset.lens];
+          if (c.zoom) { try { await tr.applyConstraints({ advanced: [{ zoom: c.zoom }] }); box.querySelectorAll('[data-lens]').forEach(x => { const cc = chips[+x.dataset.lens]; if (cc.zoom) { x.style.background = cc.zoom === c.zoom ? '#facc15' : ''; x.style.color = cc.zoom === c.zoom ? '#000' : ''; } }); } catch (er) { showToast('เครื่องนี้ซูมแบบนี้ไม่ได้ค่ะ', 'info'); } return; }
+          if (c.dev) { LV.devId = c.dev; await lvRestartCam(); }
+        };
+      }
+      // ===== โปรไฟล์เครื่อง: ขออนุญาตครั้งเดียว แล้วจำไว้ =====
+      async function rwDevProbe() {
+        const ua = navigator.userAgent || ''; const o = { os: /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'macOS' : 'อื่นๆ', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0, w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1, model: '', osv: '', gpu: '' };
+        try { const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']); o.model = h.model || ''; o.osv = h.platformVersion || ''; } catch (e) {}
+        try { const cv = document.createElement('canvas'); const gl = cv.getContext('webgl') || cv.getContext('experimental-webgl'); const ex = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ex) o.gpu = String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL) || ''); } catch (e) {}
+        let sc = 0; const mx = Math.max(o.w, o.h);
+        if (o.cores >= 8) sc += 2; else if (o.cores >= 6) sc += 1; else if (o.cores && o.cores <= 2) sc -= 2;
+        if (o.mem >= 6) sc += 2; else if (o.mem >= 4) sc += 1; else if (o.mem && o.mem <= 2) sc -= 2;
+        if (o.os === 'iOS') { if (mx >= 844) sc += 2; else if (mx >= 736) sc += 0; else sc -= 1; }
+        const g = o.gpu.toLowerCase(); let m;
+        if ((m = /adreno[^0-9]*([0-9]{3})/.exec(g))) { const n = +m[1]; sc += n >= 700 ? 2 : n >= 600 ? 0 : -1; }
+        else if (/mali-g(7|9)/.test(g)) sc += 1; else if (/mali-(t|g3|g5)/.test(g)) sc -= 1; else if (/apple gpu/.test(g) && o.os !== 'iOS') sc += 1;
+        o.tier = sc >= 3 ? 'high' : (sc <= -1 ? 'low' : 'mid'); o.ts = Date.now(); return o;
+      }
+      window.rwDevEnsure = function () {
+        return new Promise((resolve) => {
+          try { const c = localStorage.getItem('rw_dev_v1'); if (c) { window.rwDev = JSON.parse(c); return resolve(window.rwDev); } } catch (e) {}
+          let ack = ''; try { ack = localStorage.getItem('rw_dev_ack') || ''; } catch (e) {}
+          const fin = async (yes) => { try { localStorage.setItem('rw_dev_ack', yes ? '1' : '0'); } catch (e) {} if (yes) { window.rwDev = await rwDevProbe(); try { localStorage.setItem('rw_dev_v1', JSON.stringify(window.rwDev)); } catch (e) {} } else window.rwDev = { tier: 'mid', os: '', declined: true }; resolve(window.rwDev); };
+          if (ack === '0') { window.rwDev = { tier: 'mid', declined: true }; return resolve(window.rwDev); }
+          if (ack === '1') { rwDevProbe().then(o => { window.rwDev = o; try { localStorage.setItem('rw_dev_v1', JSON.stringify(o)); } catch (e) {} resolve(o); }); return; }
+          const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px';
+          w.innerHTML = '<div style="max-width:340px;width:100%;background:#1e293b;border:1px solid rgba(125,170,255,.35);border-radius:22px;padding:18px;color:#fff"><div style="font-size:30px;text-align:center">📱</div><div style="font-weight:900;font-size:16px;text-align:center;margin:4px 0 8px">ขออนุญาตตรวจรุ่นเครื่อง (ครั้งเดียว)</div><div style="font-size:12px;color:#cbd5e1;line-height:1.7"><b>อ่านอะไร:</b> ระบบปฏิบัติการ รุ่นมือถือ (ถ้าเบราว์เซอร์ให้ข้อมูล) จำนวนแกนซีพียู แรม ขนาดจอ และชิปกราฟิก<br><b>ใช้ทำอะไร:</b> ปรับคุณภาพกล้อง/ไลฟ์ให้ลื่นพอดีกับเครื่องคุณ (เครื่องต่ำ-กลาง-สูง) และเลือกเลนส์ที่เครื่องมี<br><b>เก็บที่ไหน:</b> ในเครื่องคุณเท่านั้น ไม่ส่งออก และจะไม่ถามซ้ำอีก<br><span style="color:#94a3b8">* กล้อง/ไมค์เป็นสิทธิ์ของเบราว์เซอร์ ซึ่งเบราว์เซอร์อาจถามเองตามระบบ</span></div><div style="display:flex;gap:8px;margin-top:14px"><button id="rwDevNo" style="flex:1;height:42px;border-radius:14px;background:rgba(255,255,255,.12);font-size:13px">ไม่ต้อง</button><button id="rwDevYes" style="flex:1.4;height:42px;border-radius:14px;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);font-weight:800;font-size:13px">อนุญาต</button></div></div>';
+          document.body.appendChild(w);
+          w.querySelector('#rwDevYes').onclick = () => { w.remove(); fin(true); }; w.querySelector('#rwDevNo').onclick = () => { w.remove(); fin(false); };
+        });
+      };
       function lvShow(host) {
         lvBuild(); const d = lvQ('rwLive');
         d.classList.remove('hidden'); d.classList.toggle('rw-viewer', !host); d.classList.remove('rw-on');
@@ -17310,7 +17496,8 @@ ${viewUrl}`,
         lvShow(true); LV.hid = uid;
         lvQ('rwLiveHost').textContent = lvName(); lvQ('rwLiveAv').textContent = lvName().slice(0, 1).toUpperCase(); lvQ('rwLiveTitle').textContent = 'เตรียมไลฟ์';
         lvQ('rwLiveWaitTx').textContent = 'กำลังเปิดกล้อง...';
-        try { await lvMedia(); lvQ('rwLiveWait').classList.add('hidden'); }
+        try { await window.rwDevEnsure(); } catch (e) {}
+        try { await lvMedia(); lvQ('rwLiveWait').classList.add('hidden'); lvLensInit(); const T = lvTier(), dv = window.rwDev || {}; lvQ('rwLiveTierTx').textContent = '📱 ' + (dv.model || dv.os || 'เครื่องของคุณ') + ' • ' + T.nm + ' • ผู้ชมสูงสุด ' + lvMax() + ' คน'; }
         catch (e) { lvClose(); showToast('เปิดกล้อง/ไมค์ไม่ได้ — อนุญาตสิทธิ์ในเบราว์เซอร์ก่อนค่ะ', 'warn'); }
       };
       async function lvGoLive() {
@@ -17328,7 +17515,7 @@ ${viewUrl}`,
           snap.docChanges().forEach(ch => {
             const vid = ch.doc.id, d = ch.doc.data() || {};
             if (ch.type === 'removed') { lvHostDrop(vid); return; }
-            if (d.want) { const cur = LV.pcs[vid]; if (cur && cur.__ts === d.ts) return; if (!cur && Object.keys(LV.pcs).length >= LV_MAX) { ch.doc.ref.update({ want: false, full: true }).catch(() => {}); return; } lvHostOffer(vid, d.ts); }
+            if (d.want) { const cur = LV.pcs[vid]; if (cur && cur.__ts === d.ts) return; if (!cur && Object.keys(LV.pcs).length >= lvMax()) { ch.doc.ref.update({ want: false, full: true }).catch(() => {}); return; } lvHostOffer(vid, d.ts); }
             else if (d.answer && LV.pcs[vid] && !LV.pcs[vid].remoteDescription) LV.pcs[vid].setRemoteDescription(d.answer).then(() => lvFlush(LV.pcs[vid])).catch(() => {});
           });
         }, fsErr));
@@ -17343,6 +17530,7 @@ ${viewUrl}`,
         const pc = new RTCPeerConnection(ICE_CFG); pc.__ts = ts; pc.__rq = []; LV.pcs[vid] = pc;
         const sref = lvRef(uid).collection('sig').doc(vid);
         LV.stream.getTracks().forEach(t => pc.addTrack(t, LV.stream));
+        try { pc.getSenders().forEach(sn => { if (sn.track && sn.track.kind === 'video') { const pr = sn.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = lvTier().br; pr.degradationPreference = 'maintain-framerate'; sn.setParameters(pr).catch(() => {}); } }); } catch (e) {}
         pc.onicecandidate = (e) => { if (e.candidate) sref.collection('ice').add({ from: uid, c: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {}); };
         pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { lvHostDrop(vid); } };
         pc.__un = sref.collection('ice').onSnapshot(s => s.docChanges().forEach(ch => { if (ch.type !== 'added') return; const d = ch.doc.data(); if (d.from === uid) return; let c; try { c = JSON.parse(d.c); } catch (e) { return; } if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else pc.__rq.push(c); }), () => {});
@@ -18788,7 +18976,8 @@ ${viewUrl}`,
       }
       window.yukoInboxSend = sendInbox;
       let inboxUid = '', inboxUn = null;
-      const INBOX_T = { like: ['ถูกใจโพสต์ของคุณ', 'like'], comment: ['คอมเมนต์โพสต์ของคุณ', 'comment'], reply: ['ตอบกลับคอมเมนต์ของคุณ', 'comment'], react: ['แสดงความรู้สึกต่อคอมเมนต์ของคุณ', 'like'], mention: ['กล่าวถึงคุณในคอมเมนต์', 'tag'] };
+      window.__rwInboxBeep = (t) => { try { if (t === 'sreply' && typeof playNotifBeep === 'function') playNotifBeep(); } catch (e) {} };
+      const INBOX_T = { sreply: ['ขอส่งข้อความถึงคุณ (ตอบ Story/โน้ต)', 'chat'], like: ['ถูกใจโพสต์ของคุณ', 'like'], comment: ['คอมเมนต์โพสต์ของคุณ', 'comment'], reply: ['ตอบกลับคอมเมนต์ของคุณ', 'comment'], react: ['แสดงความรู้สึกต่อคอมเมนต์ของคุณ', 'like'], mention: ['กล่าวถึงคุณในคอมเมนต์', 'tag'] };
       function startInbox() {
         const u = uid(); if (!u || inboxUid === u) return;
         if (inboxUn) { try { inboxUn(); } catch (e) {} }
@@ -18804,6 +18993,7 @@ ${viewUrl}`,
                   pushSystemNotification({ type: m[1], reaction: x.t === 'like' ? 'like' : undefined, toUserId: meL.id, fromId: fu ? fu.id : '', fromName: x.fn || 'สมาชิก', fromAvatar: (fu && fu.avatar) || '', title: `${x.fn || 'สมาชิก'} ${m[0]} ${em}`.trim(), body: x.t === 'react' ? '' : String(x.text || '') });
                 }
               } catch (e) {}
+              try { window.__rwInboxBeep(x.t); } catch (e) {}
               try { ch.doc.ref.delete(); } catch (e) {}
             });
           }, () => {});
@@ -19324,6 +19514,18 @@ ${viewUrl}`,
       return newlyResolved;
     }
 
+    // v2.187.2 ผู้ใช้ทั่วไป: ป๊อบอัพเล็กด้านล่างบอกเวอร์ชันใหม่ (ประวัติเต็มดูจากเมนูซ้าย)
+    function rwUpdPop(v) {
+      try {
+        document.getElementById('rwUpdPop')?.remove();
+        const d = document.createElement('div'); d.id = 'rwUpdPop';
+        d.style.cssText = 'position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:9300;max-width:92vw;padding:10px 16px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(10px);transition:all .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap';
+        d.textContent = '🎉 อัปเดตเป็นเวอร์ชัน ' + v + ' แล้ว';
+        document.body.appendChild(d);
+        requestAnimationFrame(() => { d.style.opacity = '1'; d.style.transform = 'translate(-50%,0)'; });
+        setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'translate(-50%,20px)'; setTimeout(() => d.remove(), 400); }, 4500);
+      } catch (e) {}
+    }
     (function showUpdateLogIfNewVersion() {
       try {
         const autoCount = autoReconcileFeedbackWithChangelog();
@@ -19331,7 +19533,9 @@ ${viewUrl}`,
         if (lastV !== APP_VERSION) {
           localStorage.setItem(LAST_SEEN_CL_KEY, APP_VERSION);
           setTimeout(() => {
-            openChangelogModal(lastV);
+            let adm = false; try { adm = (typeof isOwnerOrAdminUser === 'function') && isOwnerOrAdminUser(); } catch (e) {}
+            if (adm) openChangelogModal(lastV);
+            else if (lastV) rwUpdPop(APP_VERSION);
             if (autoCount > 0) showToast(`ระบบตรวจพบว่ารายการแจ้งบั๊ก/ฟีเจอร์ ${autoCount} รายการถูกแก้ไขแล้วใน v${APP_VERSION}!`, 'success');
           }, 900);
         }
@@ -19901,6 +20105,7 @@ ${viewUrl}`,
 
     function compactStateForStorage() {
       const posts = Array.isArray(state.feedPosts) ? state.feedPosts : [];
+      posts.forEach(p => { if (p && p.authorEmail) p.authorEmail = ''; }); // v2.187.4 PDPA: ไม่เก็บอีเมลในโพสต์
       if (posts.length > 150) state.feedPosts = posts.slice(0, 150);
       (state.feedPosts || []).forEach((p, i) => {
         if (!p) return;
