@@ -3898,7 +3898,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.268.0';
+    const APP_VERSION = '2.269.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3915,6 +3915,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.269.0', date: '2026-12-20', how: ['ตลาด › ตัวละคร: เพิ่มสายพันธุ์ต่างโลก 30 ตัว เช่น สไลม์ กระต่ายจันทรา นกฮูก หมาป่า จิ้งจอกเก้าหาง ไดโนเสาร์หลายพันธุ์ มังกรน้ำแข็ง กริฟฟิน ยูนิคอร์น ฟีนิกซ์ แบ่งความหายาก ฟรี ถึง ตำนาน', 'แตะรูปเพื่ออ่านประวัติ ความสามารถ วิธีเลี้ยง และความยาก แต่ละสายพันธุ์มีสเตตัสติดตัว'], pub: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว'], items: ['เพิ่มสายพันธุ์น้องต่างโลก 30 ตัว พร้อมประวัติ ความสามารถ และสเตตัสติดตัว'] },
       { v: '2.268.0', date: '2026-12-20', how: ['โพสต์ที่มีลิงก์ YouTube TikTok Instagram Facebook X Spotify และอื่นๆ จะขึ้นเป็นการ์ดตัวอย่างสวยๆ มีภาพปก ชื่อคลิป และช่อง แตะเพื่อเปิดดูได้ทันที'], pub: ['ลิงก์ในโพสต์ขึ้นเป็นการ์ดตัวอย่าง'], items: ['ลิงก์ YouTube TikTok Instagram Facebook ในโพสต์ขึ้นเป็นการ์ดตัวอย่างพร้อมภาพปก'] },
       { v: '2.267.1', date: '2026-12-20', how: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้: เดิมข้อมูลน้องไม่ถูกส่งขึ้น Cloud เลย ตอนนี้ส่งให้อัตโนมัติหลังเปิดแอป และอัปเดตทุก 1 นาทีเมื่อน้องเปลี่ยน เพื่อนจึงเห็นน้องของคุณได้'], pub: ['แก้ดูสัตว์เลี้ยงของคนอื่นไม่ได้'], items: ['แก้ปัญหาดูสัตว์เลี้ยงของคนอื่นไม่ได้ ตอนนี้น้องของทุกคนซิงก์ขึ้น Cloud อัตโนมัติแล้ว'] },
       { v: '2.267.0', date: '2026-12-20', how: ['ตลาดน้อง › 💎 พรีเมียม: ไอเท็มโลกเวทมนตร์ 100 ชิ้น 10 ธีม (เพลิงมังกร น้ำแข็ง ดวงดาว ซากุระ สายฟ้า ทองคำ เงามืด สายรุ้ง ป่าเวท จันทรา) ทั้งมงกุฎ หมวก รัศมี แว่น หน้ากาก ชุดเกราะ สร้อย ปีก ผ้าคลุม แบ่งระดับ หายาก มหากาพย์ ตำนาน เทพนิยาย', 'ใส่แล้วสเตตัสเพิ่มสูง มีออร่าวงเวทหมุนรอบตัวน้องพร้อมประกายตามธีม และฉากเอฟเฟกต์อลังการตอนสวมใส่'], pub: ['เพิ่มไอเท็มพรีเมียม 100 ชิ้นพร้อมออร่าเวทมนตร์'], items: ['เพิ่มไอเท็มพรีเมียมโลกเวทมนตร์ 100 ชิ้น ใส่แล้วมีออร่าและสเตตัสสูง'] },
@@ -22307,6 +22308,42 @@ ${viewUrl}`,
           { id: 'k_night', ic: '🌙', n: 'วิญญาณราตรี', p: 0, hue: 40, br: 0.85 }, { id: 'k_lava', ic: '🔥', n: 'วิญญาณลาวา', p: 150, hue: 160, sat: 1.4 }
         ]
       };
+      /* v2.269 สายพันธุ์ต่างโลก 30 ตัว (ข้อมูลจาก tools/species_data.js) */
+      const SPECIES_SRC = [
+        // id, ic, ชื่อ, H, sat, br, a, b, parts, ราคา, rarity(0 ฟรี,1 สามัญ,2 หายาก,3 มหากาพย์,4 ตำนาน), ยาก 1-5, stat[atk,def,cha,luk], เรื่องราว, สกิล, วิธีเลี้ยง
+        ['s_slime', '🟢', 'สไลม์เมือกเรืองแสง', 125, 1.1, 1, '#86efac', '#bbf7d0', ['slime'], 0, 0, 1, [0, 2, 1, 1], 'เกิดจากหยดน้ำฝนดาวตกที่ตกลงบนทุ่งหญ้าต่างโลก จึงตัวนิ่มและเรืองแสงเวลาดีใจ', 'ยืดตัวหลบการโจมตีได้ (ป้องกันสูง)', 'เลี้ยงง่ายมาก กินอะไรก็ได้ ไม่งอแงนาน'],
+        ['s_moonbun', '🐰', 'กระต่ายจันทรา', 270, 0.9, 1.05, '#e9d5ff', '#f5d0fe', ['earRabbit'], 0, 0, 1, [0, 1, 2, 1], 'กระต่ายที่ตำข้าวบนดวงจันทร์ ตกลงมาที่โลกในคืนจันทร์เต็มดวง ชอบแครอทเงินและคนใจดี', 'เสน่ห์สูง ทำให้ใครก็เอ็นดู', 'เลี้ยงง่าย แต่ขี้เหงา ต้องคุยบ่อยๆ'],
+        ['s_hamster', '🐹', 'แฮมสเตอร์ถุงลม', 38, 1, 1.1, '#fcd9a8', '#fda4af', ['earRound', 'cheeks'], 0, 0, 1, [1, 0, 1, 2], 'นักสะสมเมล็ดพืชจากหุบเขาถุงลม ยัดแก้มเก็บของล้ำค่าไว้ ไม่มีใครรู้ว่ามีกี่ชิ้น', 'โชคดีเจอของตกพื้นบ่อย', 'เลี้ยงง่าย ชอบของขบเคี้ยวและของเล่นเล็กๆ'],
+        ['s_owl', '🦉', 'นกฮูกผู้เฝ้าราตรี', 28, 0.8, 0.95, '#a16207', '#fde68a', ['earOwl', 'ringEyes', 'beak'], 400, 1, 2, [1, 1, 1, 1], 'เฝ้าหอสมุดใต้ดวงดาวของโลกต่างมิติ เห็นทุกอย่างในความมืดและจำได้ทุกเรื่องที่เจ้าของเล่า', 'ความจำเยี่ยม จำของโปรดเร็ว', 'ตื่นกลางคืน ง่วงตอนเช้า ให้อาหารตรงเวลา'],
+        ['s_wolf', '🐺', 'หมาป่าเงินหมอก', 215, 0.35, 1, '#94a3b8', '#e2e8f0', ['earFox', 'snout', 'tailFluffy'], 600, 1, 3, [2, 1, 0, 1], 'หมาป่าผู้พิทักษ์ป่าหมอก หอนปลุกดวงจันทร์ และไม่ทิ้งฝูงไม่ว่าเกิดอะไรขึ้น', 'โจมตีรุนแรง ปกป้องเจ้าของ', 'ต้องเล่นด้วยบ่อย ไม่งั้นจะงอแงและหอน'],
+        ['s_fox9', '🦊', 'จิ้งจอกเก้าหาง', 25, 1.3, 1.05, '#fb923c', '#fff7ed', ['earFox', 'snout', 'tailFluffy'], 900, 2, 4, [1, 0, 3, 0], 'จิ้งจอกจากภูเขาแห่งวิญญาณ มีหางเก้าเส้นตามตำนาน ชอบหลอกเล่นแต่ไม่เคยทำร้ายใคร', 'เสน่ห์สุดยอด แซวเก่งมาก', 'ขี้เล่นและซนบ่อย ต้องมีขนมปลอบติดตัว'],
+        ['s_raccoon', '🦝', 'แร็กคูนจอมขโมย', 0, 0.12, 0.9, '#6b7280', '#d1d5db', ['earRound', 'mask', 'tailFluffy'], 350, 1, 3, [1, 0, 1, 2], 'ขโมยของเงาในตลาดมืดต่างโลก แต่ขโมยเฉพาะของที่คนอื่นลืมไว้ แล้วเอามาคืนเป็นของขวัญ', 'โชคดีเรื่องไอเท็มและของตกพื้น', 'ซนมาก ชอบรื้อกระเป๋า ล้างมือให้สะอาด'],
+        ['s_fennec', '🐕', 'เฟนเน็กทะเลทรายแสงดาว', 40, 0.9, 1.1, '#fcd34d', '#fff7ed', ['earFoxBig', 'snout'], 450, 1, 2, [0, 0, 2, 2], 'จิ้งจอกหูใหญ่แห่งทะเลทรายดาว ฟังเสียงหัวใจของเจ้าของได้จากไกลหลายไมล์', 'ได้ยินอารมณ์เจ้าของ ปลอบเก่ง', 'กลัวร้อนมาก ให้กินของเย็นๆ บ่อยๆ'],
+        ['s_husky', '🐶', 'ไซบีเรียนฮัสกี้พายุหิมะ', 195, 0.45, 1.05, '#cbd5e1', '#f8fafc', ['earFox', 'snout'], 500, 1, 3, [2, 1, 0, 1], 'วิ่งลากเลื่อนข้ามพายุหิมะต่างโลกมาแล้วนับพันไมล์ มีพลังมหาศาลและเสียงหอนสุดเท่', 'พลังงานล้น วิ่งเล่นได้ไม่เหนื่อย', 'ต้องเล่นด้วยทุกวัน ไม่งั้นจะซนหนัก'],
+        ['s_parrot', '🦜', 'นกแก้วสายรุ้ง', 355, 1.3, 1.05, '#ef4444', '#fde047', ['crest', 'beak', 'wingsSm'], 450, 1, 2, [0, 0, 3, 1], 'จำเสียงทุกอย่างที่ได้ยิน แล้วพูดซ้ำตอนที่ไม่มีใครคาดคิด ขวัญใจงานเลี้ยงสวรรค์', 'ปากแซ่บ พูดจาสนุกที่สุด', 'ช่างพูด ต้องคุยด้วยเยอะ เบื่อง่าย'],
+        ['s_mole', '🐭', 'ตัวตุ่นจมูกดาว', 15, 0.55, 0.7, '#78350f', '#f9a8d4', ['earTiny', 'starNose'], 300, 1, 2, [1, 2, 0, 1], 'ขุดอุโมงค์ใต้ดินต่างโลกเชื่อมทุกเมือง จมูกรูปดาวสัมผัสได้ทุกสิ่งแม้ไม่เห็น', 'ขุดหาไอเท็มใต้ดินได้', 'ชอบที่มืดและเงียบ แต่ไม่ชอบถูกปล่อยนาน'],
+        ['s_trex', '🦖', 'ที-เร็กซ์จิ๋วจอมเสียงดัง', 120, 1.1, 0.95, '#22c55e', '#bbf7d0', ['spikes', 'tailLizard'], 1200, 2, 4, [3, 0, 0, 1], 'ลูกของราชาไดโนเสาร์ที่หลุดข้ามมิติ แขนสั้นแต่คำรามเสียงดังสะเทือนปราสาท', 'โจมตีหนักที่สุดในสาย', 'กินจุมาก หิวง่าย ต้องมีอาหารสำรอง'],
+        ['s_tricera', '🦕', 'ไทรเซอราทอปส์โล่เขา', 35, 0.8, 1, '#d97706', '#fde68a', ['horns2', 'hornMid'], 800, 2, 3, [1, 3, 0, 0], 'สามเขาของมันเคยปกป้องฝูงจากพายุเถ้าถ่าน ใจเย็นและแข็งแกร่งดั่งกำแพง', 'ป้องกันสูง รับดาเมจได้เยอะ', 'ใจเย็น เลี้ยงง่ายปานกลาง'],
+        ['s_anky', '🐢', 'แอนคีโลซอรัสเกราะหนาม', 75, 0.9, 0.9, '#65a30d', '#d9f99d', ['spikes', 'tailLizard'], 700, 2, 3, [1, 3, 0, 0], 'เกราะหนามเต็มหลัง ไม่มีใครกล้าแตะ แต่ถ้าถูกใจจะให้เจ้าของลูบได้คนเดียว', 'สะท้อนดาเมจกลับ', 'ขี้ระแวงช่วงแรก ต้องค่อยๆ สร้างความสนิท'],
+        ['s_ptera', '🦅', 'เทอโรแดกทิลลมพัด', 330, 1, 1.05, '#f472b6', '#fbcfe8', ['crest', 'wingsBig', 'beak'], 1000, 2, 4, [2, 0, 1, 1], 'ร่อนข้ามเมฆสีม่วงของมิติที่สาม ส่งจดหมายให้เทพเจ้ามาแล้วนับไม่ถ้วน', 'เร็วมาก หลบการโจมตีได้', 'อยู่นิ่งไม่ได้ ต้องพาเล่นบ่อย'],
+        ['s_stego', '🦎', 'สเตโกซอรัสแผ่นดาว', 150, 1, 0.95, '#14b8a6', '#fde68a', ['plates', 'tailLizard'], 700, 2, 2, [1, 2, 1, 0], 'แผ่นบนหลังรับแสงดาวแล้วเรืองเป็นสีทอง ใช้เป็นเข็มทิศให้นักเดินทางหลงทาง', 'เรืองแสงปลอบใจยามค่ำ', 'เลี้ยงง่าย กินผักผลไม้ดี'],
+        ['s_raptor', '🐲', 'ราปเตอร์สายฟ้า', 15, 1.4, 1, '#f97316', '#fed7aa', ['crest', 'tailLizard', 'snout'], 900, 2, 4, [3, 0, 0, 1], 'นักล่าความเร็วที่วิ่งเร็วกว่าฟ้าผ่า ฉลาดพอจะเปิดประตูกรงเองได้', 'โจมตีเร็ว หลายครั้ง', 'ฉลาดและซน ต้องมีของเล่นสมองให้เล่น'],
+        ['s_icedrag', '🐉', 'มังกรน้ำแข็งน้อย', 190, 1.2, 1.1, '#7dd3fc', '#e0f2fe', ['horns2', 'wingsBig', 'tailLizard'], 3000, 4, 5, [2, 2, 1, 1], 'ฟักจากไข่น้ำแข็งที่ฝังใต้ธารน้ำแข็งนับพันปี หายใจออกเป็นหิมะแวววาว', 'พ่นหิมะเอฟเฟกต์สวย ทุกสถานะสูง', 'เลี้ยงยาก ไม่ชอบร้อน ต้องใส่ใจสม่ำเสมอ'],
+        ['s_griffin', '🦅', 'กริฟฟินแห่งฟ้าทอง', 45, 1.2, 1.1, '#fbbf24', '#fef3c7', ['earFox', 'beak', 'wingsBig'], 2500, 3, 4, [2, 1, 1, 2], 'ครึ่งสิงโตครึ่งนกอินทรีย์ เฝ้าสมบัติของราชาต่างโลกบนยอดเขาลอยฟ้า', 'โชคและพลังโจมตีสมดุล', 'ภูมิใจในตัวเอง ชมบ่อยๆ จะรักมาก'],
+        ['s_unicorn', '🦄', 'ยูนิคอร์นสายหมอก', 315, 0.7, 1.15, '#f5d0fe', '#fdf4ff', ['hornMid', 'earCat'], 2000, 3, 4, [0, 1, 3, 2], 'เกิดในสายหมอกยามรุ่งอรุณของป่าเวทมนตร์ เขาของมันเปลี่ยนความเศร้าเป็นประกายดาว', 'เสน่ห์และโชคสูง ปลอบใจเก่ง', 'ชอบความสะอาดและของหวาน ต้องปรนนิบัติดี'],
+        ['s_shadowcat', '🐱', 'แมวเงาลึกลับ', 265, 0.6, 0.55, '#312e81', '#a78bfa', ['earCat', 'tailLizard'], 500, 1, 3, [2, 0, 1, 1], 'เดินผ่านเงาได้ทุกที่ ปรากฏตัวเฉพาะตอนที่เจ้าของเหงาที่สุด แล้วก็หายไปเงียบๆ', 'หลบหลีกเก่ง ปากแซ่บแบบเย็นชา', 'งอนง่ายและเอาแต่ใจ ต้องให้ขนมแมวเลีย'],
+        ['s_bear', '🐻', 'หมีสปอร์เห็ดป่า', 95, 0.9, 0.95, '#a16207', '#fde68a', ['earRound', 'sprout'], 650, 1, 2, [1, 3, 0, 0], 'จำศีลในป่าเห็ดยักษ์ มีเห็ดงอกบนหัวทุกครั้งที่ฝันดี', 'ป้องกันสูง ฟื้นฟูสุขภาพเร็ว', 'ง่วงบ่อย ชอบนอนและกินน้ำผึ้ง'],
+        ['s_panda', '🐼', 'แพนด้าคริสตัล', 180, 0.08, 1.15, '#1f2937', '#f8fafc', ['earRound', 'patches'], 800, 2, 2, [0, 2, 3, 0], 'กินไผ่คริสตัลที่เรืองแสงในภูเขาน้ำแข็ง ท่าทางเชื่องช้าแต่เสน่ห์ล้นเหลือ', 'เสน่ห์สูง ทำให้ศัตรูใจอ่อน', 'กินจุ เลี้ยงง่ายแต่ขี้เกียจ'],
+        ['s_sprout', '🌱', 'ต้นกล้าจิตวิญญาณ', 105, 1.2, 1.1, '#4ade80', '#bbf7d0', ['sprout', 'sprout'], 300, 1, 1, [0, 1, 1, 2], 'งอกจากเมล็ดของต้นไม้โลกแรก ยิ่งได้รับความรักยิ่งแตกใบใหม่ทุกวัน', 'ดีใจแล้วโชคดีขึ้น', 'เลี้ยงง่าย ชอบน้ำและแสงแดด (เล่นบ่อยๆ)'],
+        ['s_phoenix', '🔥', 'ฟีนิกซ์ไฟดาวหาง', 10, 1.5, 1.15, '#f97316', '#fde047', ['crest', 'wingsBig', 'tailLizard', 'beak'], 3500, 4, 5, [3, 0, 2, 1], 'เกิดใหม่จากเถ้าถ่านดาวหางทุกพันปี ปีกร้อนแต่ไม่เคยทำร้ายเจ้าของ', 'พลังโจมตีและเสน่ห์ตำนาน', 'เลี้ยงยากที่สุด ไวต่ออารมณ์ ต้องดูแลใกล้ชิด'],
+        ['s_octo', '🐙', 'ปลาหมึกอวกาศ', 285, 1.2, 1, '#818cf8', '#c7d2fe', ['tentacles'], 1500, 3, 3, [1, 1, 2, 0], 'ลอยอยู่ในมหาสมุทรระหว่างดวงดาว หนวดแปดเส้นถือของขวัญจากทุกกาแล็กซี', 'หยิบของได้หลายชิ้น ไอเท็มเยอะ', 'ชอบน้ำและของแปลกๆ ขี้สงสัย'],
+        ['s_golem', '🪨', 'โกเล็มหินจิ๋ว', 30, 0.2, 0.75, '#78716c', '#d6d3d1', ['rocks', 'earTiny'], 900, 2, 2, [1, 4, 0, 0], 'ก้อนหินที่ตื่นขึ้นมาเพราะมีคนคุยด้วยทุกวัน แข็งนอกแต่นุ่มข้างใน', 'ป้องกันสูงที่สุด', 'ช้าแต่ไม่เคยทิ้ง ต้องใช้เวลาสร้างความสนิท'],
+        ['s_moth', '🦋', 'ผีเสื้อราตรีฝุ่นดาว', 255, 1, 1, '#c084fc', '#f5d0fe', ['antenna', 'wingsBig'], 600, 1, 3, [0, 0, 3, 1], 'บินตามแสงจันทร์โรยฝุ่นดาวไว้ทุกที่ที่ผ่าน เกิดจากความฝันของดอกไม้ราตรี', 'ฝุ่นดาวเพิ่มโชคและเสน่ห์', 'ไวต่อแสง ชอบออกมาตอนกลางคืน'],
+        ['s_turtle', '🐢', 'เต่าคอสมิค', 160, 1.1, 0.95, '#0d9488', '#99f6e4', ['shell'], 1100, 2, 2, [0, 3, 0, 1], 'แบกจักรวาลไว้บนกระดอง ช้ามากแต่รู้ทุกความลับของเวลา', 'อายุยืนที่สุด สถานะนิ่ง', 'เลี้ยงง่าย ช้า ใจเย็น ไม่ซน'],
+        ['s_alpaca', '🦙', 'อัลปาก้าปุยเมฆ', 300, 0.3, 1.2, '#f8fafc', '#fbcfe8', ['fluff', 'earTiny'], 700, 2, 2, [0, 1, 3, 0], 'ขนปุยนุ่มเหมือนเมฆบนยอดเขาลอยฟ้า ชอบถ่มน้ำลายใส่คนไม่ดีเท่านั้น', 'ปากแซ่บเฉพาะคนที่ไม่ดี เสน่ห์สูง', 'ชอบความอบอุ่นและกอด ต้องเล่นด้วยบ่อย']
+      ];
+      const SPR = ['ฟรี', 'สามัญ', 'หายาก', 'มหากาพย์', 'ตำนาน'], SPC = ['#94a3b8', '#86efac', '#38bdf8', '#a855f7', '#f59e0b'];
+      SPECIES_SRC.forEach(function (r) { const st = { atk: r[12][0], def: r[12][1], cha: r[12][2], luk: r[12][3] }; MK.chr.push({ id: r[0], ic: r[1], n: r[2], hue: r[3] - 200, sat: r[4], br: r[5], col: r[6], p: r[9], sp: 1, rar: r[10], diff: r[11], st: st, story: r[13], skill: r[14], tip: r[15], d: Object.keys(st).filter(function (k) { return st[k]; }).map(function (k) { return { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' }[k] + '+' + st[k]; }).join(' ') + ' • ' + '★'.repeat(r[11]) }); });
       /* v2.267 ไอเท็มพรีเมียม 100 ชิ้น (10 ธีมเวทมนตร์ × 10 แบบ) — ซื้อด้วย RW ที่หาได้ในแอปเท่านั้น ราคาคงที่ */
       const PTH = [
         ['fire', 'เพลิงมังกร', '#fb923c', 0, 1.3, '🔥'], ['ice', 'น้ำแข็งนิรันดร์', '#67e8f9', 170, 1.2, '❄️'], ['star', 'ดวงดาว', '#fde047', 40, 1.25, '⭐'],
@@ -22329,7 +22366,7 @@ ${viewUrl}`,
         if (it.s === 'head') return { cha: v, luk: Math.ceil(v / 2) }; if (it.s === 'face') return { luk: v, cha: Math.ceil(v / 2) };
         if (it.s === 'body') return { def: v, cha: Math.ceil(v / 2) }; return { atk: v, def: Math.ceil(v / 2) };
       }
-      function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
+      function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; { const sk = MK_ALL[S.skin]; if (sk && sk.st) Object.keys(sk.st).forEach(function (a) { t[a] += sk.st[a]; }); } Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
       function statTxt(st) { return Object.keys(st).map(function (a) { return STN[a].split(' ')[0] + '+' + st[a]; }).join(' '); }
       const FAVM = function (id) { return !!(S.fav && (S.fav.f === id || S.fav.t === id)); };
       window.rwPetStats = function () { return totalStats(); };
@@ -22368,7 +22405,7 @@ ${viewUrl}`,
         if (!el || !S) return; mkInit();
         let L = el.querySelector('.rwdeco'); if (!L) { L = document.createElement('div'); L.className = 'rwdeco'; el.appendChild(L); }
         const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' };
-        let h = ''; ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); h += auraHtml();
+        let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); h += auraHtml();
         if (L.getAttribute('data-h') !== h) { L.innerHTML = h; L.setAttribute('data-h', h); }
         { const sig = ['head', 'face', 'body', 'back'].map(function (k) { return S.eq[k] || ''; }).join('|'); if (premSig !== null && sig !== premSig) { const nw = ['head', 'face', 'body', 'back'].map(function (k) { return MK_ALL[S.eq[k]]; }).filter(function (it) { return it && it.pr && premSig.split('|').indexOf(it.id) < 0; })[0]; if (nw) premFx(nw); } premSig = sig; }
         const sk = MK_ALL[S.skin] || MK.chr[0]; const sv = el.querySelector('svg');
@@ -22417,7 +22454,7 @@ ${viewUrl}`,
           + (own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>') + '</div>';
       }
       function mkBody() {
-        mkInit(); let h = '', i = 0;
+        mkInit(); let h = '', i = 0; MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); });
         const premSec = function () {
           if (mkCat !== 'prem' && mkCat !== 'all') return; premCss(); const all = MK.cos.filter(function (it) { return it.pr; });
           if (mkCat === 'all') { h += '<div class="mks">💎 พรีเมียมโลกเวทมนตร์ (100 ชิ้น • ใส่แล้วมีออร่าและสเตตัสสูง)</div><div class="mkg">' + all.filter(function (it) { return it.rar >= 3; }).slice(0, 6).map(premCell).join('') + '</div><div class="mkn"><button type="button" data-mk="cat" data-c="prem" style="padding:7px 14px;border-radius:99px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-weight:800">ดูพรีเมียมทั้งหมด 100 ชิ้น ›</button></div>'; return; }
@@ -22441,7 +22478,9 @@ ${viewUrl}`,
           const ks = Object.keys(S.inv).filter(function (k) { return MK_ALL[k] && S.inv[k] > 0; });
           h += ks.length ? '<div class="mkg" style="margin-top:10px">' + ks.map(function (k) { const it = MK_ALL[k]; return cell(it, '<button type="button" class="o" data-mk="use" data-id="' + k + '">ใช้ (x' + S.inv[k] + ')</button>'); }).join('') + '</div>' : '<div class="mkn" style="margin:40px 0">กระเป๋าว่างอยู่ ไปเลือกซื้อในร้านนะ 🛍️</div>';
         } else {
-          h += '<div class="mks">เลือกตัวละครน้อง (เลือกครั้งแรกฟรี + เปลี่ยนใหม่ได้ฟรีอีก 1 ครั้ง หลังจากนั้น 200 RW)</div><div class="mkg">' + MK.chr.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="' + (S.skin === it.id ? 'o' : 'g') + '" data-mk="skin" data-id="' + it.id + '">' + (S.skin === it.id ? '✓ ใช้อยู่' : 'เลือกตัวนี้') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
+          const chrBtn = function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="' + (S.skin === it.id ? 'o' : 'g') + '" data-mk="skin" data-id="' + it.id + '">' + (S.skin === it.id ? '✓ ใช้อยู่' : 'เลือกตัวนี้') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); };
+          [4, 3, 2, 1, 0].forEach(function (rr) { const arr = MK.chr.filter(function (it) { return it.sp && it.rar === rr; }); if (arr.length) h += '<div class="mks" style="color:' + SPC[rr] + '">🌍 สายพันธุ์ต่างโลก • ' + SPR[rr] + ' (' + arr.length + ') — แตะรูปเพื่ออ่านประวัติและวิธีเลี้ยง</div><div class="mkg">' + arr.map(chrBtn).join('') + '</div>'; });
+          h += '<div class="mks">เลือกตัวละครน้อง (เลือกครั้งแรกฟรี + เปลี่ยนใหม่ได้ฟรีอีก 1 ครั้ง หลังจากนั้น 200 RW)</div><div class="mkg">' + MK.chr.filter(function (it) { return !it.sp; }).map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="' + (S.skin === it.id ? 'o' : 'g') + '" data-mk="skin" data-id="' + it.id + '">' + (S.skin === it.id ? '✓ ใช้อยู่' : 'เลือกตัวนี้') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
         }
         return h;
       }
@@ -22509,6 +22548,7 @@ ${viewUrl}`,
         const st = it.s ? statTxt(statOf(it)) : (it.d || '');
         const w = document.createElement('div'); w.id = 'rwMkPv';
         w.innerHTML = '<div class="pvc"><div style="font-weight:900;font-size:16px">' + it.ic + ' ' + it.n + '</div><div style="font-size:12px;color:#a5b4fc;margin:2px 0 8px">' + st + ' • ลากเพื่อหมุนดู 360°</div><div class="pvs"><div class="pvr">' + stage + '</div></div><div class="pvb"><button type="button" data-pv="x">ปิด</button>' + (own && !cons ? (it.s ? '<button type="button" class="p" data-pv="wear">ใส่เลย</button>' : it.g === 'chr' ? '<button type="button" class="p" data-pv="skin">เลือกตัวนี้</button>' : '') : '<button type="button" class="p" data-pv="buy"><span class="rwc">RW</span> ' + it.p + ' ซื้อ</button>') + '</div></div>';
+        if (it.sp) { const pb = w.querySelector('.pvb'); const ib = document.createElement('div'); ib.style.cssText = 'text-align:left;font-size:12.5px;line-height:1.55;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid ' + SPC[it.rar]; ib.innerHTML = '<div style="font-weight:800;color:' + SPC[it.rar] + '">' + SPR[it.rar] + ' • ความยากในการเลี้ยง ' + '★'.repeat(it.diff) + '☆'.repeat(5 - it.diff) + '</div><div style="margin-top:6px">📜 ' + escapeHtml(it.story) + '</div><div style="margin-top:5px">✨ <b>ความสามารถ:</b> ' + escapeHtml(it.skill) + '</div><div style="margin-top:5px">🍼 <b>วิธีเลี้ยง:</b> ' + escapeHtml(it.tip) + '</div><div style="margin-top:5px;color:#a5b4fc">สเตตัสติดตัว: ' + it.d.split(' • ')[0] + '</div>'; if (pb) pb.parentNode.insertBefore(ib, pb); }
         document.body.appendChild(w); requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('on'); }); });
         const r = w.querySelector('.pvr'); let dn = null, ry = 0;
         w.addEventListener('pointerdown', function (e) { if (!e.target.closest('.pvs')) return; dn = { x: e.clientX, r: ry }; r.classList.add('m'); const cs = getComputedStyle(r).transform; r.style.transform = cs === 'none' ? '' : cs; try { e.target.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -22559,7 +22599,7 @@ ${viewUrl}`,
           '@media(prefers-reduced-motion:reduce){#rwPf .pzi,#rwPf .pr{animation:none!important}#rwPf .pc{transition:none}}';
         document.head.appendChild(c);
       }
-      function pfDeco() { mkInit(); const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' }; let h = ''; ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="position:absolute;line-height:1;' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); return auraHtml() + h; }
+      function pfDeco() { mkInit(); const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' }; let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="position:absolute;line-height:1;top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="position:absolute;line-height:1;' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); return auraHtml() + h; }
       function pfStage() {
         mkInit(); const sc = SCENES.filter(function (x) { return x.id === (S.scene || 'room'); })[0] || SCENES[0]; const m = mood(); const sk = MK_ALL[S.skin] || MK.chr[0];
         const props = (S.props || []).filter(function (id) { return S.owned.indexOf(id) >= 0 && MK_ALL[id]; }).slice(0, 3); const px = ['6%', '78%', '40%'];

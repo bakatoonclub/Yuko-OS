@@ -309,3 +309,4 @@
 - v2.267.0: ไอเท็มพรีเมียม 100 ชิ้น (PTH×PTY ใน MK.cos, pr/rar/fx), statOf ×1.5, ออร่า .rwaura ที่น้อง/โปรไฟล์, premFx ตอนสวม, แท็บ 💎 พรีเมียม + ตัวกรองช่อง
 - v2.267.1: pushPub() ไม่เคยถูกเรียก (หลุดตอนล้างบล็อกซ้ำ v2.249) → เรียกหลัง 8 วิ + ทุก 60 วิ + ตอนซ่อนแท็บ; viewPet แยกข้อความ permission-denied
 - v2.268.0: การ์ดพรีวิวลิงก์ฝั่งแอป (window.rwLinkPreview, Worker op:preview ที่ live อยู่แล้ว, cache meta rw_lpv_v1, YouTube thumb จาก i.ytimg.com)
+- v2.269.0: สายพันธุ์ 30 ตัวใน MK.chr (sp/rar/diff/st/story/skill/tip), สเตตัสติดตัวรวม totalStats, ตัวละครแบ่งตามความหายาก, preview แสดงประวัติ, emblem บนตัวน้อง
