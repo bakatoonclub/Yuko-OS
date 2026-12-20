@@ -918,6 +918,7 @@
             </div>
           </div>
 
+          <div id="pfMyStories" class="hidden mt-4 px-3"></div>
           <!-- Facebook Pill Sub-tabs -->
           <div class="mt-4 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button type="button" data-pf-subtab="posts" class="pf-subtab-btn px-4 py-1.5 rounded-full text-xs font-bold bg-[#263951] text-[#66b2ff] shrink-0 transition">ทั้งหมด</button>
@@ -3851,7 +3852,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.200.1';
+    const APP_VERSION = '2.205.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3868,6 +3869,13 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.205.0', date: '2026-12-20', how: ['ผู้ช่วยไม่เอาชื่อคนอื่นมาเป็นปุ่มลัดแล้ว เปลี่ยนเป็น 🎯 ฉันชอบอะไร ถามได้ว่าเรียนรู้อะไรจากคุณ', 'เรียนรู้เพิ่มจากโพสต์ที่หยุดดูนาน (นอกจากกดถูกใจ/คอมเมนต์/แชร์)'], pub: ['ผู้ช่วยเป็นของแต่ละคนโดยตรง เรียนรู้ความชอบของผู้ใช้คนนั้นเพื่อจัดฟีดให้ตรงใจ เก็บในเครื่อง ล้างได้ทุกเมื่อ'], items: ['chips ไม่มี peerNames, intent ฉันชอบอะไร, dwell learner'] },
+      { v: '2.204.0', date: '2026-12-20', how: ['หน้าโปรไฟล์ของฉัน มีแถว Story ของฉัน (คลิป/รูป) แตะเพื่อดู พร้อมบอกว่าลงเมื่อกี่นาที/ชั่วโมง/วันที่แล้ว และเหลือเวลาอีกเท่าไร', 'การ์ด Story ของฉันในหน้าฟีดบอกเวลาที่ลงด้วย'], pub: ['เห็น Story ของตัวเองในไทม์ไลน์พร้อมเวลาที่ลง Story อยู่ได้ 24 ชม.'], items: ['rwMyStories + rwAgo; #pfMyStories'] },
+      { v: '2.203.1', date: '2026-12-20', how: ['ปิด Story แล้วเสียงคลิปหยุดทันที (รวมถึงตอนเลื่อนข้ามคน/ปิดหน้าต่างอื่นที่มีคลิป)'], pub: ['แก้เสียงคลิปใน Story ค้างหลังกดออก และกันบั๊กเดียวกันทุกหน้าต่างที่มีวิดีโอ/เสียง'], items: ['MutationObserver หยุด video/audio เมื่อ element ถูก hidden/ลบ + เคลียร์ svBody + pagehide/visibility'] },
+      { v: '2.203.0', date: '2026-12-20', how: ['ตอบกลับ Story หรือโน้ต → ในแชตจะมีการ์ดอ้างอิง (รูป/คลิปย่อ + ข้อความ) อยู่เหนือข้อความตอบกลับ'], pub: ['แชตที่ตอบกลับ Story/โน้ตมีการ์ดอ้างอิงสวยๆ ไม่งงว่ามาจากไหน'], items: ['ref {k,t,th,v} ใน dmSend/dmListen + rwMakeRef/rwThumb + refCard (รองรับข้อความเก่า ↩️)'] },
+      { v: '2.202.1', date: '2026-12-20', how: ['โพสต์เปลี่ยนรูปโปรไฟล์ แสดงรูปวงกลม + สถานะ เปลี่ยนรูปประจำตัวใหม่ · เมื่อสักครู่/กี่นาที/กี่ชั่วโมง/กี่วันที่แล้ว'], pub: ['แก้โพสต์เปลี่ยนรูปโปรไฟล์ที่ขึ้นแต่แคปชันไม่มีรูป', 'ถ้าไม่ได้พิมพ์แคปชัน จะขึ้นเป็นการ์ดรูป พร้อมบอกเวลาที่เปลี่ยน'], items: ['pcCardHtml: fallback author avatar + agoTxt'] },
+      { v: '2.202.0', date: '2026-12-20', how: ['แชตกับเพื่อน: เริ่มแชตได้ทันที โชว์เพื่อนทุกคน เรียง ยังไม่อ่าน › ออนไลน์ › แชตล่าสุด', 'กดอัปเดตเอง ถ้ามีข้อความ/สตอรี่/คลิปค้างอยู่ ระบบจะเตือนก่อน'], pub: ['รายการแชตเรียงเพื่อนที่ออนไลน์และแชตล่าสุดขึ้นบนสุด', 'อัปเดตเวอร์ชันอย่างปลอดภัยขึ้น ไม่รีโหลดทับตอนกำลังพิมพ์แคปชัน ทำสตอรี่ หรือถ่ายคลิป', 'บัญชีทดสอบ (Nakano TESTER) มีป้าย 🧪 TEST และปิดปุ่มจัดการสำหรับแอดมิน/เจ้าของ'], items: ['rwIsTestName guard (roster/users tab), getActiveWorkItems +story/dm/live/inputs, reloadLatestVersion confirm'] },
+      { v: '2.201.0', date: '2026-12-20', how: ['ปุ่มไลก์: แตะ 1 ครั้ง = ไลก์ • แตะ 2 ครั้งติดกัน หรือ กดค้าง = เปิดตัวเลือกอารมณ์ แล้วแตะอีโมจิที่ต้องการ (หรือลากนิ้วไปปล่อยบนอีโมจิ)', 'หน้าโปรไฟล์สมาชิกใช้ปุ่มไลก์แบบเดียวกัน'], pub: ['แก้เลื่อนนิ้วเลือกอีโมจิไม่ได้บนมือถือ (เบราว์เซอร์แย่งท่าเลื่อนหน้าจอ) และเพิ่มแตะ 2 ครั้งเพื่อเลือกอารมณ์'], items: ['rwRx.down gesture core; touch-action:none; mpActions single like btn'] },
       { v: '2.200.1', date: '2026-12-20', how: ['แอดมินเปิด/ปิด ปรับประสิทธิภาพอัตโนมัติ ได้ที่ เมนู › สเป็กเครื่องผู้ใช้ (ปิดไว้เป็นค่าเริ่มต้น)'], pub: ['เก็บสเป็กเครื่องเท่าที่จำเป็นเพื่อวิเคราะห์ก่อน ยังไม่ปรับอะไรจนกว่าเจ้าของระบบสั่งเปิด'], items: ['config/perf.autoTune gate: rw-lite + lvTier remote br'] },
       { v: '2.200.0', date: '2026-12-20', how: ['เปลี่ยนรูปโปรไฟล์ → ในฟีดโชว์เป็นการ์ดรูปวงกลมมีวงแหวนสีหมุน (ถึงจะใส่แคปชันก็ใช้การ์ดนี้)', 'ข้างการ์ดมีการ์ดที่ 2: โพสต์/รูปล่าสุดของคนนั้น ถ้าไม่มีจะขึ้นการ์ดคนอื่นให้ทำความรู้จักแทน'], pub: ['การ์ดเปลี่ยนรูปโปรไฟล์ใหม่ สวยขึ้น 2 การ์ดคู่กัน', 'ทุกปุ่มกดแล้วยืดหยุ่นเด้งแบบเจลลี่'], items: ['pcCardHtml 2-card + rwPcRing, rw-jelly global pointerup'] },
       { v: '2.199.1', date: '2026-12-20', how: ['ในหน้าโปรไฟล์สมาชิก แตะ ดูว่าใครรีแอค / แชร์ ใต้โพสต์ได้แล้ว'], pub: ['หน้าโปรไฟล์สมาชิกดูรายชื่อคนรีแอคและยอดแชร์ได้'], items: ['mpActionsHtml + rwWho'] },
@@ -6665,6 +6673,14 @@ ${memLines}
         if (ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && /^(text|search|email|url|tel|password)?$/i.test(ae.type || ''))) && String(ae.value || '').trim() && !/search|q$/i.test(ae.id || '')) items.push('ช่องที่กำลังพิมพ์');
         if (Date.now() - (window.__yukoLastKey || 0) < 10000) items.push('กำลังพิมพ์อยู่');
       } catch (e) {}
+      // v2.202 สตอรี่/กล้อง/แชต/ช่องพิมพ์ใด ๆ ที่เปิดอยู่และมีข้อความค้าง = ห้ามรีโหลดทับ
+      try {
+        const se = document.getElementById('storyEditorModal'); if (se && !se.classList.contains('hidden')) items.push('กำลังทำสตอรี่/ถ่ายคลิป');
+        const dm = (document.getElementById('dmChatInput')?.value || '').trim(); if (dm) items.push('ข้อความแชตส่วนตัวที่พิมพ์ค้าง');
+        const lv = document.getElementById('rwLiveVid'); if (lv && lv.srcObject && lv.offsetParent) items.push('กำลังไลฟ์/เปิดกล้อง');
+        if (Array.from(document.querySelectorAll('textarea,input[type=text]')).some(el => el.offsetParent && String(el.value || '').trim() && !/search|q$|filter/i.test(el.id || '') && !el.closest('#authScreen'))) items.push('มีข้อความที่ยังพิมพ์ไม่เสร็จ');
+        if (document.querySelector('video[src^="blob:"],img[src^="blob:"]') && document.querySelector('[id*="Preview"]:not(.hidden)')) items.push('มีรูป/คลิปที่ยังไม่ได้ส่ง');
+      } catch (e) {}
       return items;
     }
 
@@ -6748,7 +6764,9 @@ ${memLines}
       } catch (e) {}
     }
 
-    async function reloadLatestVersion() {
+    async function reloadLatestVersion(ev) {
+      // v2.202 กดอัปเดตเอง แต่ยังมีงานค้าง → ถามก่อน ไม่รีโหลดทับเงียบ ๆ
+      try { if (ev && ev.type === 'click') { const w = getActiveWorkItems().filter(x => x !== 'กำลังพิมพ์อยู่'); if (w.length && !window.confirm('ยังมีงานที่ไม่เสร็จ:\n• ' + w.join('\n• ') + '\n\nอัปเดตตอนนี้อาจทำให้ข้อความ/คลิปที่ค้างอยู่หาย\nกด "ตกลง" เพื่ออัปเดตเลย หรือ "ยกเลิก" เพื่อทำต่อให้เสร็จก่อน')) return; } } catch (e) {}
       // Protect all state & unsaved drafts before reloading
       try { if (typeof saveState === 'function') saveState(); } catch (e) {}
       saveDraftBackup(true);
@@ -7358,8 +7376,8 @@ ${memLines}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${u.id !== curId ? `<button data-switch-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 text-[11px] font-medium">สลับใช้</button>` : ''}
-              ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-suspend-user="${u.id}" class="px-2 py-1 rounded-lg ${u.suspended ? 'bg-emerald-500/20 text-emerald-200' : 'bg-amber-500/20 text-amber-200'} text-[11px] font-medium">${u.suspended ? 'ปลดระงับ' : 'ระงับ'}</button>` : ''}
-              ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && !window.rwIsTestName(u.displayName) && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-suspend-user="${u.id}" class="px-2 py-1 rounded-lg ${u.suspended ? 'bg-emerald-500/20 text-emerald-200' : 'bg-amber-500/20 text-amber-200'} text-[11px] font-medium">${u.suspended ? 'ปลดระงับ' : 'ระงับ'}</button>` : ''}
+              ${isAdmin && u.id !== 'u_bank' && !u.isSuperAdmin && !window.rwIsTestName(u.displayName) && String(u.email || '').toLowerCase() !== OWNER_EMAIL ? `<button data-del-user="${u.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-300" title="ลบสมาชิก"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -7386,6 +7404,7 @@ ${memLines}
         btn.addEventListener('click', () => {
           const target = state.users.find(x => x.id === btn.dataset.suspendUser);
           if (!target) return;
+          if (window.rwIsTestName(target.displayName)) { showToast('บัญชีทดสอบ ห้ามดำเนินการค่ะ', 'warn'); return; }
           target.suspended = !target.suspended;
           addAudit(`${target.suspended ? 'ระงับ' : 'ปลดระงับ'}บัญชี: ${target.displayName} (@${target.username})`);
           saveState();
@@ -7397,6 +7416,7 @@ ${memLines}
         btn.addEventListener('click', () => {
           const target = state.users.find(x => x.id === btn.dataset.delUser);
           if (!target) return;
+          if (window.rwIsTestName(target.displayName)) { showToast('บัญชีทดสอบ ห้ามดำเนินการค่ะ', 'warn'); return; }
           state.users = state.users.filter(x => x.id !== target.id);
           if (state.currentUserId === target.id) state.currentUserId = state.users[0].id;
           addAudit(`ลบสมาชิก @${target.username}`);
@@ -8114,8 +8134,12 @@ ${jsonBody}
       return !t || /เปลี่ยนรูป(โปรไฟล์|ปก)ใหม่$/.test(t);
     }
     function pcCardHtml(p, cu) {
-      const src = p.media && p.media.src ? escapeHtml(safeSrc(p.media.src)) : '';
       const isC = p.profileChange === 'cover' || p.tag === 'รูปปกใหม่';
+      // v2.202.1 รูปไม่ขึ้น (ซิงก์รูปไม่ทัน/ใหญ่เกิน) → ใช้รูปประจำตัวปัจจุบันของเจ้าของโพสต์แทน
+      let rawSrc = p.media && p.media.src ? safeSrc(p.media.src) : '';
+      if (!rawSrc && !isC) { const au = (state.users || []).find(x => x.id === p.authorId); rawSrc = au && au.avatar ? safeSrc(au.avatar) : (p.authorAvatar ? safeSrc(p.authorAvatar) : ''); }
+      const src = rawSrc ? escapeHtml(rawSrc) : '';
+      const agoTxt = (() => { try { return window.rwAgo ? window.rwAgo(p.ts) : ''; } catch (e) { return ''; } })();
       const self = cu && p.authorId === cu.id;
       let pr = 'เขา';
       if (self) pr = 'คุณ'; else { const a = (state.users || []).find(x => x.id === p.authorId); const g = (p.authorGender || (a && a.about && a.about.gender) || ''); pr = g === 'หญิง' ? 'เธอ' : 'เขา'; }
@@ -8123,6 +8147,7 @@ ${jsonBody}
       const main = `<div class="rwPcCard rounded-2xl overflow-hidden p-3 text-center space-y-2 h-full">
         ${src ? (isC ? `<img src="${src}" data-lightbox-src="${src}" class="w-full h-28 rounded-xl object-cover cursor-zoom-in shadow-lg" loading="lazy">` : `<div class="rwPcRing mx-auto"><img src="${src}" data-lightbox-src="${src}" style="aspect-ratio:1/1;object-position:50% 35%" class="w-full h-full rounded-full object-cover cursor-zoom-in" loading="lazy"></div>`) : ''}
         <div class="text-[13px] font-bold text-white leading-snug">✨ ${pr}ได้เปลี่ยน${what}ใหม่</div>
+        <div class="text-[11px] text-sky-300 font-semibold">${agoTxt ? '🕒 ' + escapeHtml(agoTxt) : ''}</div>
         <div class="text-[10px] text-slate-400">แตะรูปเพื่อดูภาพใหญ่</div></div>`;
       // การ์ดที่ 2: โพสต์/รูปล่าสุดของเจ้าของ ถ้าไม่มีแสดงการ์ดคนอื่นแทน
       let second = '';
@@ -10533,7 +10558,7 @@ ${msg}`;
           const mine = FEED_REACTIONS.find(r => (Array.isArray(rxMap[r.k]) ? rxMap[r.k] : []).includes(myKey));
           const tot = FEED_REACTIONS.reduce((a, r) => a + (Array.isArray(rxMap[r.k]) ? rxMap[r.k].length : 0), 0);
           const top = FEED_REACTIONS.filter(r => (rxMap[r.k] || []).length).sort((a, b) => rxMap[b.k].length - rxMap[a.k].length).slice(0, 3).map(r => r.e).join('');
-          return `<button type="button" data-rxmain="${p.id}" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation" class="px-3.5 py-1.5 rounded-full text-[12px] flex items-center gap-1.5 border transition active:scale-95 ${mine ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}"><span class="text-base leading-none">${mine ? mine.e : '👍'}</span><span>${mine ? mine.label : 'ไลก์'}</span></button>${tot ? `<button type="button" data-rxwho="${p.id}" class="text-[11px] text-slate-300 ml-1 px-2 py-1 rounded-full bg-slate-900/60 border border-slate-800">${top} ${tot} · ดูว่าใคร</button>` : ''}${(() => { const sc = (state.feedPosts || []).filter(x => x.sharedFrom && x.sharedFrom.id === p.id).length + ((p.shareLog || []).length); return sc ? `<button type="button" data-sharewho="${p.id}" class="text-[11px] text-slate-300 px-2 py-1 rounded-full bg-slate-900/60 border border-slate-800">🔁 ${sc} แชร์</button>` : ''; })()}<span class="text-[10px] text-slate-500 ml-auto">กดค้างเลือกอารมณ์</span>`;
+          return `<button type="button" data-rxmain="${p.id}" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none" class="px-3.5 py-1.5 rounded-full text-[12px] flex items-center gap-1.5 border transition active:scale-95 ${mine ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}"><span class="text-base leading-none">${mine ? mine.e : '👍'}</span><span>${mine ? mine.label : 'ไลก์'}</span></button>${tot ? `<button type="button" data-rxwho="${p.id}" class="text-[11px] text-slate-300 ml-1 px-2 py-1 rounded-full bg-slate-900/60 border border-slate-800">${top} ${tot} · ดูว่าใคร</button>` : ''}${(() => { const sc = (state.feedPosts || []).filter(x => x.sharedFrom && x.sharedFrom.id === p.id).length + ((p.shareLog || []).length); return sc ? `<button type="button" data-sharewho="${p.id}" class="text-[11px] text-slate-300 px-2 py-1 rounded-full bg-slate-900/60 border border-slate-800">🔁 ${sc} แชร์</button>` : ''; })()}<span class="text-[10px] text-slate-500 ml-auto">แตะ 2 ครั้ง/กดค้าง = เลือกอารมณ์</span>`;
         })();
 
         const commentsHtml = (p.comments || []).map(c => {
@@ -10688,14 +10713,11 @@ ${msg}`;
       box.querySelectorAll('[data-rxwho]').forEach(b => b.addEventListener('click', () => window.rwWho.rx(b.dataset.rxwho)));
       box.querySelectorAll('[data-sharewho]').forEach(b => b.addEventListener('click', () => window.rwWho.sh(b.dataset.sharewho)));
       box.querySelectorAll('[data-rxmain]').forEach(btn => {
-        const pid = btn.dataset.rxmain; let tm = null, lp = false, sx = 0, sy = 0;
+        const pid = btn.dataset.rxmain;
         const cur = () => { const po = state.feedPosts.find(x => x.id === pid); const o = po && po.reactions || {}; const r = FEED_REACTIONS.find(r0 => (o[r0.k] || []).includes(myKey)); return r ? r.k : ''; };
-        const cancel = () => { clearTimeout(tm); tm = null; };
-        btn.addEventListener('pointerdown', (e) => { lp = false; sx = e.clientX; sy = e.clientY; cancel(); tm = setTimeout(() => { lp = true; try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} window.rwRx.picker(btn, FEED_REACTIONS, cur(), (rk) => rxApply(pid, rk)); }, 420); });
-        btn.addEventListener('pointermove', (e) => { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, cancel));
+        btn.addEventListener('pointerdown', (e) => window.rwRx.down(e, btn, { id: 'f' + pid, list: FEED_REACTIONS, cur, apply: (rk) => rxApply(pid, rk), anchor: () => document.querySelector('[data-rxmain="' + pid + '"]') }));
         btn.addEventListener('contextmenu', (e) => e.preventDefault());
-        btn.addEventListener('click', (e) => { if (lp) { lp = false; e.preventDefault(); return; } const c = cur(); const rk = c || 'like'; if (!c) window.rwRx.fx(btn, '👍', false); rxApply(pid, rk); });
+        btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rxApply(pid, cur() || 'like'); } });
       });
       box.querySelectorAll('[data-friend-act]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -11864,9 +11886,20 @@ ${viewUrl}`,
       let lastMine = -1; msgs.forEach((m, i) => { if (m.from === cu.id) lastMine = i; });
       box.innerHTML = msgs.map((m, i) => {
         const mine = m.from === cu.id;
+        // v2.203 การ์ดอ้างอิง Story/โน้ต (ใหม่ = m.ref, ข้อความเก่า = บรรทัดแรกขึ้นต้น ↩️)
+        let refCard = '', mText = m.text || '';
+        try {
+          let rf = m.ref;
+          if (!rf && /^↩️ /.test(mText) && mText.indexOf('\n') > 0) { const nl = mText.indexOf('\n'); const q = mText.slice(3, nl); mText = mText.slice(nl + 1); rf = { k: /โน้ต/.test(q) ? 'note' : (/Story/i.test(q) ? 'story' : 'other'), t: q.replace(/^ตอบโน้ต:\s*/, ''), th: '', v: 0, legacy: 1 }; }
+          if (rf) {
+            const ownerName = mine ? (peer.displayName || peer.username) : 'คุณ'; const label = rf.k === 'note' ? '💭 โน้ต' : (rf.k === 'story' ? '📖 Story' : '↩️ ข้อความ');
+            const th = rf.th && /^(data:image\/jpeg;base64,|https:\/\/res\.cloudinary\.com\/)/.test(rf.th) ? rf.th : '';
+            refCard = `<div style="display:flex;gap:8px;align-items:stretch;margin:-2px -4px 6px;padding:6px;border-radius:14px;background:rgba(0,0,0,.28);border-left:3px solid ${rf.k === 'note' ? '#38bdf8' : '#e879f9'}">${th ? `<div style="position:relative;width:44px;height:56px;border-radius:9px;overflow:hidden;flex:none;background:#111"><img src="${escapeHtml(th)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.style.display='none'">${rf.v ? '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 4px #000">▶</div>' : ''}</div>` : (rf.k === 'story' ? '<div style="width:44px;height:56px;border-radius:9px;flex:none;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-size:18px">📖</div>' : '')}<div style="min-width:0;flex:1"><div style="font-size:10px;font-weight:700;opacity:.8">${label} ของ${escapeHtml(ownerName)}</div><div style="font-size:12px;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word">${rf.t ? escapeHtml(rf.t) : (rf.v ? '🎬 วิดีโอ' : (th ? '🖼️ รูปภาพ' : ''))}</div></div></div>`;
+          }
+        } catch (e) {}
         const body = m.sticker
           ? `<div class="text-4xl leading-none py-0.5">${escapeHtml(m.sticker)}</div>`
-          : `${m.text ? `<div class="whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}${dmMediaHtml(m)}`;
+          : `${refCard}${mText ? `<div class="whitespace-pre-wrap break-words">${escapeHtml(mText)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}${dmMediaHtml(m)}`;
         const rxs = m.rx && typeof m.rx === 'object' ? Object.values(m.rx).filter(Boolean) : [];
         const rxHtml = rxs.length ? `<div class="rw-rx ${mine ? 'justify-end' : 'justify-start'}"><span>${rxs.map(escapeHtml).join('')}${rxs.length > 1 ? ' ' + rxs.length : ''}</span></div>` : '';
         const tm = new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
@@ -13612,7 +13645,26 @@ ${viewUrl}`,
     })();
 
     // v2.191 ไทม์ไลน์ส่วนตัว: วงแหวน Story รอบรูปโปรไฟล์ + ปุ่มดู Story ของฉัน
+    function rwMyStories() {
+      try {
+        const box = document.getElementById('pfMyStories'); if (!box) return;
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        const my = cu && typeof getActiveStoriesList === 'function' ? getActiveStoriesList().filter(x => x.authorId === cu.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        if (!my.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        const card = (st) => {
+          const m = st.media && st.media.src ? safeSrc(st.media.src) : '';
+          const bgOk = typeof st.bg === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(st.bg) ? st.bg : 'linear-gradient(135deg,#a855f7,#ec4899)';
+          const inner = m ? (st.media.type === 'video' ? `<video src="${escapeHtml(m)}#t=0.1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video><div style="position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.5);border-radius:999px;padding:1px 6px">▶</div>` : `<img src="${escapeHtml(m)}" style="width:100%;height:100%;object-fit:cover" loading="lazy">`) : `<div style="width:100%;height:100%;background:${bgOk};display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:13px;font-weight:700;word-break:break-word">${escapeHtml(String(st.text || '').slice(0, 60))}</div>`;
+          return `<button type="button" data-my-story="${escapeHtml(st.id)}" style="position:relative;flex:none;width:96px;height:150px;border-radius:16px;overflow:hidden;background:#111;border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #f472b6,0 6px 16px rgba(0,0,0,.4);color:#fff;text-align:left">${inner}<div style="position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:10px;line-height:1.3"><b>ลง${window.rwAgo(st.createdAt)}</b><br><span style="opacity:.8">${formatRemaining(st.expiresAt)}</span></div></button>`;
+        };
+        box.classList.remove('hidden');
+        box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px;color:#fff">📖 Story ของฉัน <span style="font-size:11px;color:#94a3b8;font-weight:500">(อยู่ได้ 24 ชม.)</span></b></div><div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px" class="no-scrollbar">${my.map(card).join('')}</div>`;
+        box.querySelectorAll('[data-my-story]').forEach(b => b.addEventListener('click', () => openStoryViewer(b.dataset.myStory)));
+      } catch (e) {}
+    }
+    window.rwMyStories = rwMyStories;
     function rwProfRing() {
+      try { rwMyStories(); } catch (e) {}
       try {
         const wrap = document.getElementById('pfAvatarRingWrap'); if (!wrap) return;
         const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu) return;
@@ -13806,13 +13858,24 @@ ${viewUrl}`,
     }
     function mpActionsHtml(p, cu) {
       const my = cu ? cu.id : 'guest'; const rx = p.reactions || {};
-      const btns = FEED_REACTIONS.map(r => { const a = Array.isArray(rx[r.k]) ? rx[r.k] : []; const on = a.includes(my); return `<button type="button" data-mprx="${p.id}:${r.k}" title="${r.label}" class="px-1.5 py-0.5 rounded-full text-[11px] border ${on ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">${r.e}${a.length ? ' ' + a.length : ''}</button>`; }).join('');
+      const mineR = FEED_REACTIONS.find(r => (Array.isArray(rx[r.k]) ? rx[r.k] : []).includes(my));
+      const btns = `<button type="button" data-mprxmain="${p.id}" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none" class="px-3 py-1 rounded-full text-[12px] flex items-center gap-1 border ${mineR ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300'}"><span class="text-base leading-none">${mineR ? mineR.e : '👍'}</span><span>${mineR ? mineR.label : 'ไลก์'}</span></button>`;
+      const _old = FEED_REACTIONS.map(r => { const a = Array.isArray(rx[r.k]) ? rx[r.k] : []; const on = a.includes(my); return `<button type="button" data-mprx="${p.id}:${r.k}" title="${r.label}" class="px-1.5 py-0.5 rounded-full text-[11px] border ${on ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">${r.e}${a.length ? ' ' + a.length : ''}</button>`; }).join('');
       const cm = (p.comments || []).slice(-3).map(c => `<div class="text-[11px] text-slate-300"><b class="text-white">${escapeHtml(c.author || '')}</b> ${c.sticker ? escapeHtml(c.sticker) : mentionize(c.text || '')}</div>`).join('');
       return `<div class="pt-1.5 space-y-1.5"><div class="flex flex-wrap items-center gap-1">${btns}${(() => { const tot = FEED_REACTIONS.reduce((a, r) => a + (Array.isArray(rx[r.k]) ? rx[r.k].length : 0), 0); const sc = (state.feedPosts || []).filter(x => x.sharedFrom && x.sharedFrom.id === p.id).length + (p.shareLog || []).length; return (tot ? `<button type="button" data-rxwho="${p.id}" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-900/70 border border-slate-800 text-slate-300">👀 ดูว่าใครรีแอค ${tot}</button>` : '') + (sc ? `<button type="button" data-sharewho="${p.id}" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-900/70 border border-slate-800 text-slate-300">🔁 ${sc} แชร์</button>` : ''); })()}<button type="button" data-mpshare="${p.id}" class="ml-auto px-2 py-0.5 rounded-full text-[11px] bg-slate-800 border border-slate-700 text-slate-200">↗ แชร์</button></div>${cm}<div class="flex gap-1.5"><input id="mpc_${p.id}" type="text" placeholder="เขียนคอมเมนต์..." class="flex-1 min-w-0 rounded-lg bg-slate-950/70 border border-slate-700 px-2 py-1 text-[11px] text-white outline-none" /><button type="button" data-mpsend="${p.id}" class="px-2.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">ส่ง</button></div></div>`;
     }
     (function initMpActions() {
       const box = document.getElementById('mpPostsList'); if (!box) return;
       const redraw = () => { try { saveState(); if (activeMemberProfileId) openMemberProfile(activeMemberProfileId, true); } catch (e) {} };
+      box.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest('[data-mprxmain]'); if (!b) return; const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
+        const pid = b.dataset.mprxmain;
+        const cur = () => { const po = (state.feedPosts || []).find(x => x.id === pid); const o = po && po.reactions || {}; const r = FEED_REACTIONS.find(r0 => (o[r0.k] || []).includes(cu.id)); return r ? r.k : ''; };
+        const apply = (rk) => { const po = (state.feedPosts || []).find(x => x.id === pid); if (!po) return; po.reactions = po.reactions || {}; if (!(po.reactions[rk] || []).includes(cu.id)) FEED_REACTIONS.forEach(r0 => { if (r0.k !== rk && Array.isArray(po.reactions[r0.k])) po.reactions[r0.k] = po.reactions[r0.k].filter(x => x !== cu.id); }); const t = document.createElement('button'); t.dataset.mprx = pid + ':' + rk; t.style.display = 'none'; box.appendChild(t); t.click(); t.remove(); };
+        window.rwRx.down(e, b, { id: 'm' + pid, list: FEED_REACTIONS, cur, apply, anchor: () => box.querySelector('[data-mprxmain="' + pid + '"]') });
+      });
+      box.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-mprxmain]')) e.preventDefault(); });
       box.addEventListener('click', async (e) => {
         const cu = (state.users || []).find(x => x.id === state.currentUserId);
         if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
@@ -13981,7 +14044,7 @@ ${viewUrl}`,
     });
 
     // ---- Online Status, Friends Chat (Online First), Stories & Notes (v2.32.0) ----
-    let fcFilterMode = 'online';
+    let fcFilterMode = 'all';
     let pendingStoryMedia = null;
     let viewingStoryId = null;
 
@@ -14060,6 +14123,13 @@ ${viewUrl}`,
       renderFriendsChatTab();
     }
 
+    window.rwAgo = function (ts) {
+      const t = Number(ts || 0); if (!t) return '';
+      const m = Math.floor(Math.max(0, Date.now() - t) / 60000);
+      if (m < 1) return 'เมื่อสักครู่'; if (m < 60) return m + ' นาทีที่แล้ว';
+      const h = Math.floor(m / 60); if (h < 24) return h + ' ชั่วโมงที่แล้ว';
+      const d = Math.floor(h / 24); return d + ' วันที่แล้ว';
+    };
     function formatRemaining(expiresAt) {
       const ms = Math.max(0, (expiresAt || 0) - Date.now());
       const hrs = Math.ceil(ms / 3600000);
@@ -14086,7 +14156,7 @@ ${viewUrl}`,
             <span id="snAddPlus" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center border-2 border-slate-950 shadow">+</span>
           </div>
           <span class="text-[10px] ${hasMine ? 'text-white' : 'text-slate-300'} font-semibold truncate w-full text-center">Story ของฉัน</span>
-          ${hasMine ? `<span class="text-[9px] text-amber-200/90">${myStories.length > 1 ? myStories.length + ' เรื่อง · ' : ''}${formatRemaining(myStories[myStories.length - 1].expiresAt)}</span>` : ''}
+          ${hasMine ? `<span class="text-[9px] text-amber-200/90">${myStories.length > 1 ? myStories.length + ' เรื่อง · ' : ''}${formatRemaining(myStories[myStories.length - 1].expiresAt)}</span><span class="text-[9px] text-slate-400">ลง${window.rwAgo(myStories[myStories.length - 1].createdAt)}</span>` : ''}
         </div>
       `;
 
@@ -14157,12 +14227,12 @@ ${viewUrl}`,
     }
 
     // v2.188 ตอบ Story / ตอบโน้ต: เพื่อน → เข้าแชตส่วนตัวทันที, ยังไม่เป็นเพื่อน → ส่งเป็นคำขอ (แจ้งเตือน+เสียง)
-    function rwSendReply(peerId, quote, text) {
+    function rwSendReply(peerId, quote, text, ref) {
       const cu = (state.users || []).find(x => x.id === state.currentUserId); const peer = (state.users || []).find(x => x.id === peerId);
       text = String(text || '').trim(); if (!cu || !peer || !text) return false;
       if (getFriendStatus(cu, peerId) === 'friends') {
         const key = dmRoomKey(cu.id, peerId); if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {}; if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
-        const msg = { from: cu.id, to: peerId, text: '↩️ ' + quote + '\n' + text, ts: Date.now() };
+        const msg = ref ? { from: cu.id, to: peerId, text, ref, ts: Date.now() } : { from: cu.id, to: peerId, text: '↩️ ' + quote + '\n' + text, ts: Date.now() };
         try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(peerId, msg); } catch (e) {}
         state.directChats[key].push(msg); saveState();
         try { if (typeof renderFriendsChatTab === 'function') renderFriendsChatTab(); } catch (e) {}
@@ -14174,15 +14244,32 @@ ${viewUrl}`,
       }
       showToast('ส่งไม่ได้ในตอนนี้ (ยังไม่เชื่อม Cloud)', 'warn'); return false;
     }
+    function rwThumb(src, w, h) {
+      return new Promise((res) => { try { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight); const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc; cv.getContext('2d').drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); res(cv.toDataURL('image/jpeg', 0.6)); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = src; setTimeout(() => res(''), 4000); } catch (e) { res(''); } });
+    }
+    async function rwMakeRef(kind, obj) {
+      try {
+        const r = { k: kind, t: String((obj && obj.text) || '').slice(0, 120), th: '', v: 0 };
+        const m = obj && obj.media;
+        if (kind === 'story' && m && m.src) {
+          const src = String(m.src);
+          if (m.type === 'video') { r.v = 1; if (/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(src)) r.th = src.replace('/video/upload/', '/video/upload/so_0,w_160,h_200,c_fill,f_jpg/').replace(/\.(mp4|mov|webm|m4v)(\?.*)?$/i, '.jpg'); }
+          else if (/^data:image\//.test(src) || /^https:\/\//.test(src)) r.th = await rwThumb(src, 96, 120);
+          if (r.th && r.th.length > 20000) r.th = '';
+        }
+        return r;
+      } catch (e) { return null; }
+    }
+    window.rwMakeRef = rwMakeRef;
     function rwSvReplyInit(st) {
       const w = document.getElementById('svReplyWrap'); if (!w) return;
       const mine = st.authorId === state.currentUserId; w.classList.toggle('hidden', mine);
-      const inp = document.getElementById('svReplyInput'); if (inp) { inp.value = ''; inp.dataset.peer = st.authorId; inp.dataset.q = 'ตอบ Story'; }
+      const inp = document.getElementById('svReplyInput'); if (inp) { inp.value = ''; inp.dataset.peer = st.authorId; inp.dataset.q = 'ตอบ Story'; inp._st = st; }
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       if (inp && !mine) inp.placeholder = (cu && getFriendStatus(cu, st.authorId) === 'friends') ? 'ตอบกลับ Story... (ส่งเข้าแชต)' : 'ตอบกลับ Story... (ส่งเป็นคำขอ)';
     }
     (function () {
-      const go = () => { const i = document.getElementById('svReplyInput'); if (!i || !i.value.trim()) return; if (rwSendReply(i.dataset.peer, i.dataset.q || 'ตอบ Story', i.value)) { i.value = ''; i.blur(); } };
+      const go = async () => { const i = document.getElementById('svReplyInput'); if (!i || !i.value.trim()) return; const txt = i.value; const ref = i._st ? await rwMakeRef('story', i._st) : null; if (rwSendReply(i.dataset.peer, i.dataset.q || 'ตอบ Story', txt, ref)) { i.value = ''; i.blur(); } };
       document.getElementById('svReplySend')?.addEventListener('click', go);
       document.getElementById('svReplyInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     })();
@@ -14202,7 +14289,7 @@ ${viewUrl}`,
       document.body.appendChild(d);
       const close = () => d.remove(); d.addEventListener('click', (e) => { if (e.target === d) close(); });
       d.querySelector('#rwNrX').onclick = close;
-      const go = () => { if (rwSendReply(peerId, 'ตอบโน้ต: ' + nt, d.querySelector('#rwNrIn').value)) close(); };
+      const go = async () => { const txt = d.querySelector('#rwNrIn').value; const ref = note ? { k: 'note', t: String(note.text || '').slice(0, 120), th: '', v: 0 } : null; if (rwSendReply(peerId, 'ตอบโน้ต: ' + nt, txt, ref)) close(); };
       d.querySelector('#rwNrSend').onclick = go; d.querySelector('#rwNrIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       d.querySelector('#rwNrChat')?.addEventListener('click', () => { close(); openPrivateChat(peerId); });
       setTimeout(() => d.querySelector('#rwNrIn').focus(), 120);
@@ -14418,7 +14505,8 @@ ${viewUrl}`,
         }));
         return;
       }
-      const shown = fcFilterMode === 'online' ? onlineUsers : candidates;
+      const lastTsOf = (u) => { const m = (cu && state.directChats && state.directChats[dmRoomKey(cu.id, u.id)]) || []; const l = m[m.length - 1]; return l ? Number(l.ts || l.t || l.time || 0) : 0; };
+      const shown = (fcFilterMode === 'online' ? onlineUsers : candidates.slice()).sort((a, b) => ((Number((state.dmUnread || {})[b.id]) || 0) > 0) - ((Number((state.dmUnread || {})[a.id]) || 0) > 0) || (isUserOnline(b) - isUserOnline(a)) || (lastTsOf(b) - lastTsOf(a)) || String(a.displayName || '').localeCompare(String(b.displayName || '')));
       if (!shown.length) {
         list.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">${fcFilterMode === 'online' ? 'ยังไม่มีเพื่อนที่ออนไลน์ตอนนี้ — ลองกด "เพื่อนทั้งหมด" หรือแตะปุ่มสีเขียวเพื่อสลับสถานะได้ค่ะ' : 'ยังไม่มีเพื่อนในรายชื่อ — กด "+ เพิ่มเพื่อน" จากหน้าฟีดหรือโปรไฟล์ได้เลยค่ะ'}</div>`;
         return;
@@ -14492,7 +14580,11 @@ ${viewUrl}`,
       const d = RANK_UI[r]; if (!d) return '';
       return ` <span class="yuko-rank" title="ยศ: ${d[0].replace(/^\S+\s/, '')}" style="display:inline-block;vertical-align:middle;font-size:9px;line-height:1;font-weight:800;padding:2px 6px;border-radius:999px;background:${d[1]};color:${d[2]};letter-spacing:.2px;white-space:nowrap">${compact ? d[0].split(' ')[0] : d[0]}</span>`;
     }
+    window.rwIsTestName = (n) => /nakano\s*tester/i.test(String(n || ''));
     function verifiedBadge(who, compact) {
+      try { const u0 = typeof who === 'string' ? (state.users || []).find(x => x.id === who) : who; const tp = (u0 && window.rwIsTestName(u0.displayName)) ? ' <span class="inline-flex align-middle px-1.5 py-px rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[9px] font-bold" title="บัญชีสำหรับทดสอบระบบเท่านั้น">🧪 TEST</span>' : ''; return verifiedBadge0(who, compact) + tp; } catch (e) { return ''; }
+    }
+    function verifiedBadge0(who, compact) {
       try {
         const u = typeof who === 'string' ? (state.users || []).find(x => x.id === who) : who; if (!u) return '';
         const cu = window.YukoCloud && YukoCloud.user; const uid = u.cloudUid || (u.id === state.currentUserId && cu ? cu.uid : '');
@@ -16221,7 +16313,7 @@ ${viewUrl}`,
       function peerNames(n) { const d = load(); return Object.entries(d.peers).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => (state.users || []).find(u => u.id === id)).filter(Boolean); }
       function chips() {
         const out = []; topFeats(3).forEach(k => out.push([FEAT[k].l, () => runFeat(k, true)]));
-        peerNames(2).forEach(u => out.push(['💬 ' + (u.displayName || u.username), () => { close(); openPrivateChat(u.id); }]));
+        out.push(['🎯 ฉันชอบอะไร', () => handle('ฉันชอบอะไร')]);
         ['home', 'chats', 'cosplay', 'notifications'].forEach(k => { if (out.length < 6 && !topFeats(3).includes(k)) out.push([FEAT[k].l, () => runFeat(k, true)]); });
         out.push(['📊 สรุปวันนี้', () => handle('สรุป')]); out.push(['❓ ทำอะไรได้บ้าง', () => handle('ช่วย')]);
         $('aiChips').innerHTML = ''; out.forEach(([l, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = l; b.onclick = () => { me(l.replace(/^\S+\s/, '')); fn(); }; $('aiChips').appendChild(b); });
@@ -16258,6 +16350,17 @@ ${viewUrl}`,
         if (/(ช่วย|ทำอะไรได้|help|วิธีใช้)/.test(q)) { bot('ฉันทำได้ค่ะ:\n• พาไปหน้าต่างๆ: เปิดฟีด / แชท / โปรไฟล์ / แจ้งเตือน / กลุ่ม / เพจ / คอสเพลย์ / ตั้งค่า\n• โพสต์ว่า ...\n• ตั้งโน้ต ...\n• ส่งข้อความหา <ชื่อเพื่อน> ว่า ...\n• เปิดแชทกับ <ชื่อ> / ดูโปรไฟล์ <ชื่อ>\n• สรุปวันนี้\n• สลับโหมดมืด/สว่าง, เช็กอัปเดต\n\n🧠 ถ้าฉันไม่เข้าใจคำไหน แล้วคุณกดไปหน้านั้นเอง ฉันจะจำคำนั้นไว้ให้ค่ะ'); return; }
         if (/^(สวัสดี|หวัดดี|hello|hi|ดี)/.test(q)) { greet(); return; }
         if ((m = q0.match(/^(?:จำไว้ว่า|จำไว้|บันทึกไว้ว่า|ช่วยจำ)\s*[:：]?\s*([\s\S]{2,300})$/))) { d.notes = d.notes || []; d.notes.unshift({ t: m[1].trim(), ts: Date.now() }); d.notes.length = Math.min(d.notes.length, 100); save(); bot('จำไว้แล้วค่ะ 🧠\n“' + escapeHtml(m[1].trim()) + '”\nพิมพ์ <b>ค้นหา …</b> เมื่ออยากให้ช่วยนึก'); return; }
+        if (/(ฉันชอบ|ชอบอะไร|สนใจอะไร|ฟีดของฉัน|เรียนรู้อะไร|รู้จักฉัน|ความสนใจ)/.test(q)) {
+          try {
+            ensurePrivacyState(); const on = !!state.privacy.allowFeedLearning; const sa = (state.feedAffinities && state.feedAffinities.__sai) || {};
+            const top = Object.entries(sa).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6); const mx = top.length ? top[0][1] : 1;
+            const row = ([id, v]) => { const it = SAI_LIST.find(x => x.id === id); return '<div style="margin:5px 0">' + escapeHtml(it ? it.n : id) + '<div style="height:7px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:3px"><div style="height:7px;border-radius:9px;width:' + Math.max(8, Math.round(v / mx * 100)) + '%;background:linear-gradient(90deg,#38bdf8,#a855f7)"></div></div></div>'; };
+            const extra = [['🧹 ล้างสิ่งที่เรียนรู้', () => { state.feedAffinities = state.feedAffinities || {}; state.feedAffinities.__sai = {}; saveState(); try { renderFeedPosts(); } catch (e) {} bot('ล้างสิ่งที่เรียนรู้ของคุณแล้วค่ะ เริ่มเรียนรู้ใหม่จากศูนย์ ✨'); }]];
+            if (!on) extra.unshift(['✅ เปิดให้เรียนรู้', () => { state.privacy.allowFeedLearning = true; saveState(); bot('เปิดแล้วค่ะ ฉันจะเรียนรู้จากสิ่งที่คุณกดถูกใจ คอมเมนต์ และดูนาน เพื่อจัดฟีดให้ตรงใจ 💜'); }]);
+            bot(top.length ? '🎯 <b>สิ่งที่ฉันเรียนรู้เกี่ยวกับคุณ</b> (เฉพาะของคุณคนเดียว เก็บในเครื่องนี้)<br>' + top.map(row).join('') + '<div style="font-size:11px;opacity:.7;margin-top:6px">เรียนรู้จาก: กดถูกใจ/รีแอค คอมเมนต์ แชร์ และโพสต์ที่คุณหยุดดูนาน • ใช้จัดลำดับฟีดให้ตรงใจ</div>' : (on ? 'ยังเรียนรู้ได้ไม่พอค่ะ ลองกดถูกใจ/ดูโพสต์ที่ชอบสักพัก แล้วถามอีกครั้งนะคะ 💜' : 'ตอนนี้ปิดการเรียนรู้ไว้ค่ะ เปิดแล้วฉันจะจัดฟีดให้ตรงใจคุณ'), extra);
+          } catch (e) { bot('ขอโทษค่ะ ดูสิ่งที่เรียนรู้ไม่ได้ตอนนี้'); }
+          return;
+        }
         if (/(จำอะไรไว้|ที่จำไว้|ฉันให้จำ|สิ่งที่จำ)/.test(q)) { const n = (d.notes || []).slice(0, 8); bot(n.length ? '🧠 ที่จำไว้:\n' + n.map((x, i) => (i + 1) + '. ' + escapeHtml(x.t)).join('\n') : 'ยังไม่มีอะไรที่ให้จำไว้ค่ะ ลองพิมพ์ “จำไว้ว่า …”'); return; }
         if ((m = q0.match(/^(?:ค้นหา|ค้น|search|หาโพสต์|หาข้อความ|นึกให้หน่อย)\s*(.+)$/i))) { const r = searchAll(m[1]); if (r.length) showFound(m[1], r); else bot('ไม่เจอ “' + escapeHtml(m[1]) + '” ในแอปเลยค่ะ 🙈'); return; }
         // นำทางด้วยคีย์เวิร์ด (เรียงยาวก่อน)
@@ -18296,6 +18399,7 @@ ${viewUrl}`,
         msg.cid = ref.id;
         const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
         if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
+        if (msg.ref && typeof msg.ref === 'object') { const rf = msg.ref; body.ref = { k: rf.k === 'note' ? 'note' : 'story', t: String(rf.t || '').slice(0, 120), v: rf.v ? 1 : 0 }; if (rf.th && String(rf.th).length < 20000 && /^(data:image\/jpeg;base64,|https:\/\/res\.cloudinary\.com\/)/.test(String(rf.th))) body.ref.th = String(rf.th); }
         if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
         if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); }
         ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
@@ -18341,7 +18445,7 @@ ${viewUrl}`,
             if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
               const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
             }
-            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, ts: m.ts || Date.now(), cid: d.id, rx: m.rx || undefined, edited: m.edited || undefined, readAt: m.readAt || undefined });
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, ts: m.ts || Date.now(), cid: d.id, rx: m.rx || undefined, edited: m.edited || undefined, readAt: m.readAt || undefined, ref: (m.ref && typeof m.ref === 'object') ? m.ref : undefined });
             added++;
             if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
             maxTs = Math.max(maxTs, Number(m.ts || 0));
@@ -18974,6 +19078,7 @@ ${viewUrl}`,
       let roster = [];
       function canSetRole(targetRole, newRole, targetUid) {
         if (targetUid === myUid()) return false;
+        if (roster.some(x => x.uid === targetUid && window.rwIsTestName(x.displayName))) return false; // บัญชีทดสอบ: ห้ามทุกคนดำเนินการ
         if (targetRole === 'owner' || newRole === 'owner') return false;
         if (C.myRole === 'owner') return true;
         if (targetRole === 'banned' && newRole !== 'banned') return false; // v2.159 ปลดแบนได้เฉพาะเจ้าของ
@@ -18981,7 +19086,7 @@ ${viewUrl}`,
         if (C.myRole === 'moderator') return ['member', 'suspended'].includes(targetRole) && ['member', 'suspended'].includes(newRole);
         return false;
       }
-      const canEditPerms = (targetRole, targetUid) => targetUid !== myUid() && targetRole !== 'owner' && (C.myRole === 'owner' || (C.myRole === 'admin' && targetRole !== 'admin'));
+      const canEditPerms = (targetRole, targetUid) => !roster.some(x => x.uid === targetUid && window.rwIsTestName(x.displayName)) && targetUid !== myUid() && targetRole !== 'owner' && (C.myRole === 'owner' || (C.myRole === 'admin' && targetRole !== 'admin'));
 
       async function loadRoster() {
         const list = document.getElementById('cloudAdminList');
@@ -19075,10 +19180,10 @@ ${viewUrl}`,
           const modLine = (r.role === 'banned' || r.role === 'suspended') ? `<div class="mt-2 rounded-lg ${r.role === 'banned' ? 'bg-rose-500/15 border-rose-500/40' : 'bg-amber-500/15 border-amber-500/40'} border px-2.5 py-1.5 text-[11px] text-slate-200">${r.role === 'banned' ? '🚫 ถูกแบนถาวร' : (r.suspendedUntil ? (susActive ? '⛔ ระงับถึง ' + admFmt(r.suspendedUntil) : '⌛ ระงับหมดอายุแล้วเมื่อ ' + admFmt(r.suspendedUntil)) : '⛔ ระงับ (ไม่กำหนดวัน)')}${r.modReason ? '<br>เหตุผล: ' + escapeHtml(r.modReason) : ''}</div>` : '';
           const modBtn = (r.uid !== mine && r.role !== 'owner' && (canSetRole(r.role, 'suspended', r.uid) || canSetRole(r.role, 'banned', r.uid) || canSetRole(r.role, 'member', r.uid))) ? `<button type="button" data-adm-mod="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[12px] font-semibold">⚖️ ลงโทษ / ระงับ / แบน / ปลดโทษ</button>` : '';
           const isVer = Boolean((window.YUKO_VERIFIED || {})[r.uid]);
-          const verifyBtn = (C.myRole === 'owner' && r.uid !== mine) ? `<button type="button" data-adm-verify="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg ${isVer ? 'bg-slate-900 border border-slate-600 text-slate-300' : 'bg-sky-500/20 border border-sky-400/50 text-sky-200'} text-[12px] font-semibold">${isVer ? '✖️ ถอนเครื่องหมายบัญชีทางการ' : '✔️ ให้เครื่องหมายบัญชีทางการ (ยืนยันตัวตนจริง)'}</button>` : '';
+          const verifyBtn = (C.myRole === 'owner' && r.uid !== mine && !window.rwIsTestName(r.displayName)) ? `<button type="button" data-adm-verify="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg ${isVer ? 'bg-slate-900 border border-slate-600 text-slate-300' : 'bg-sky-500/20 border border-sky-400/50 text-sky-200'} text-[12px] font-semibold">${isVer ? '✖️ ถอนเครื่องหมายบัญชีทางการ' : '✔️ ให้เครื่องหมายบัญชีทางการ (ยืนยันตัวตนจริง)'}</button>` : '';
           const lookalike = r.role !== 'owner' && !(window.YUKO_VERIFIED || {})[r.uid] && C.isReservedName(r.displayName, r.username);
-          const tags = (lookalike ? '<span class="inline-block mt-1 mr-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px]">⚠️ ชื่อคล้ายเจ้าของ</span>' : '') + (pending ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px]">⏳ รอเจ้าของบัญชีเปลี่ยนชื่อ/รูป</span>' : '');
-          const renameBtn = (r.uid !== mine && r.role !== 'owner' && (C.myRole === 'owner' || (C.myRole === 'admin' && r.role !== 'admin')))
+          const tags = (window.rwIsTestName(r.displayName) ? '<span class="inline-block mt-1 mr-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[10px]">🧪 บัญชีทดสอบ — ห้ามดำเนินการกับบัญชีนี้</span>' : '') + (lookalike ? '<span class="inline-block mt-1 mr-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px]">⚠️ ชื่อคล้ายเจ้าของ</span>' : '') + (pending ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px]">⏳ รอเจ้าของบัญชีเปลี่ยนชื่อ/รูป</span>' : '');
+          const renameBtn = (!window.rwIsTestName(r.displayName) && r.uid !== mine && r.role !== 'owner' && (C.myRole === 'owner' || (C.myRole === 'admin' && r.role !== 'admin')))
             ? `<button type="button" data-adm-rename="${escapeHtml(r.uid)}" class="mt-2 w-full h-9 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[12px] text-amber-200">🔁 ขอให้เปลี่ยนชื่อ / ยูสเซอร์เนม / รูปโปรไฟล์</button>` : '';
           return `<div class="rounded-xl bg-slate-800/70 border ${lookalike ? 'border-rose-500/60' : 'border-slate-700'} p-3"><div class="flex items-center gap-3"><img src="${escapeHtml(av)}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0"><div class="flex-1 min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(r.displayName)}${verifiedBadgeUid(r.uid)}</div><div class="text-[11px] text-slate-400 truncate">@${escapeHtml(r.username)}</div>${tags}</div>${roleCtl}</div>${admJoinInfo(r)}${modLine}${permBox}${verifyBtn}${modBtn}${renameBtn}</div>`;
         }).join('');
@@ -19492,7 +19597,7 @@ ${viewUrl}`,
         open: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.055, 0.28, 0.09, 'triangle')); tone(2093, 0.3, 0.4, 0.04); },
         pick: () => { [784, 1047, 1568].forEach((f, i) => tone(f, i * 0.05, 0.3, 0.1, 'triangle')); }
       };
-      if (!document.getElementById('rwRxCss')) { const st = document.createElement('style'); st.id = 'rwRxCss'; st.textContent = '@keyframes rwRxIn{0%{opacity:0;transform:translateY(14px) scale(.4)}70%{transform:translateY(-4px) scale(1.18)}100%{opacity:1;transform:none}}@keyframes rwRxSp{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(240deg)}}@keyframes rwRxFloat{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.7)}}@keyframes rwRxGlow{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}.rwRxP{position:fixed;z-index:9700;display:flex;gap:2px;padding:6px 8px;border-radius:999px;background:rgba(28,29,34,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 40px rgba(88,101,242,.45),0 0 0 1px rgba(168,85,247,.25)}.rwRxP button{font-size:28px;width:42px;height:42px;border-radius:50%;line-height:1;opacity:0;animation:rwRxIn .45s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .15s}.rwRxP button:active,.rwRxP button.hv{transform:scale(1.45) translateY(-8px)}.rwRxP button.on{background:rgba(56,189,248,.25)}'; document.head.appendChild(st); }
+      if (!document.getElementById('rwRxCss')) { const st = document.createElement('style'); st.id = 'rwRxCss'; st.textContent = '@keyframes rwRxIn{0%{opacity:0;transform:translateY(14px) scale(.4)}70%{transform:translateY(-4px) scale(1.18)}100%{opacity:1;transform:none}}@keyframes rwRxSp{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(240deg)}}@keyframes rwRxFloat{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.7)}}@keyframes rwRxGlow{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}.rwRxP{position:fixed;z-index:9700;display:flex;gap:2px;padding:6px 8px;border-radius:999px;background:rgba(28,29,34,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 40px rgba(88,101,242,.45),0 0 0 1px rgba(168,85,247,.25)}.rwRxP{touch-action:none}.rwRxP button{font-size:28px;width:42px;height:42px;border-radius:50%;line-height:1;opacity:0;animation:rwRxIn .45s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .15s}.rwRxP button:active,.rwRxP button.hv{transform:scale(1.45) translateY(-8px)}.rwRxP button.on{background:rgba(56,189,248,.25)}'; document.head.appendChild(st); }
       function fx(el, emo, big) {
         try {
           const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; const lite = document.documentElement.classList.contains('rw-lite');
@@ -19520,7 +19625,24 @@ ${viewUrl}`,
         document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
         bg.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); }); 
       }
-      window.rwRx = { fx, picker, snd };
+      // ท่าทาง: แตะ 1 = ไลก์/ยกเลิก • แตะ 2 ครั้งติด หรือ กดค้าง = เปิดตัวเลือกอารมณ์
+      let lastTap = { id: '', t: 0 };
+      function down(e, btn, ctx) {
+        let lp = false, moved = false; const sx = e.clientX, sy = e.clientY;
+        const open = () => { const a = (ctx.anchor && ctx.anchor()) || btn; picker(a, ctx.list, ctx.cur(), ctx.apply); };
+        const tm = setTimeout(() => { lp = true; lastTap = { id: '', t: 0 }; try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} open(); }, 420);
+        const mv = (ev) => { if (Math.abs(ev.clientX - sx) > 12 || Math.abs(ev.clientY - sy) > 12) { moved = true; clearTimeout(tm); } };
+        const end = (ev) => {
+          clearTimeout(tm); btn.removeEventListener('pointermove', mv); btn.removeEventListener('pointerup', end); btn.removeEventListener('pointercancel', end);
+          if (ev.type === 'pointercancel' || lp || moved) return;
+          const now = Date.now();
+          if (lastTap.id === ctx.id && now - lastTap.t < 380) { lastTap = { id: '', t: 0 }; open(); return; }
+          lastTap = { id: ctx.id, t: now };
+          const c = ctx.cur(); if (!c) fx(btn, '👍', false); ctx.apply(c || 'like');
+        };
+        btn.addEventListener('pointermove', mv); btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
+      }
+      window.rwRx = { fx, picker, snd, down };
     })();
 
     // ===== v2.199 ดูว่าใครรีแอค / ใครแชร์ (แชร์แบบไหน + แคปชัน) =====
@@ -19562,6 +19684,46 @@ ${viewUrl}`,
       document.head.appendChild(st);
       // ทุกปุ่ม/อีโมจิ: ยุบแล้วเด้งยืดหยุ่นตอนปล่อย
       document.addEventListener('pointerup', (e) => { try { const b = e.target.closest && e.target.closest('button:not([disabled]),[role="button"],.nav-btn,[data-rx],[data-rxmain]'); if (!b || b.closest('.rwRxP')) return; b.classList.remove('rw-jelly'); void b.offsetWidth; b.classList.add('rw-jelly'); setTimeout(() => b.classList.remove('rw-jelly'), 520); } catch (x) {} }, true);
+    })();
+
+    // ===== v2.203.1 กันเสียงค้าง: ปิด/ซ่อน/ลบหน้าต่างใด ๆ ที่มีคลิป-เสียง → หยุดเล่นทันที =====
+    (function () {
+      function stop(root) {
+        try {
+          if (!root || root.nodeType !== 1) return;
+          const list = root.matches && root.matches('video,audio') ? [root] : Array.from(root.querySelectorAll ? root.querySelectorAll('video,audio') : []);
+          list.forEach(m => { try { if (m.srcObject) return; /* กล้อง/ไลฟ์สด ไม่แตะ */ if (!m.paused) m.pause(); } catch (e) {} });
+          if (root.id === 'storyViewerModal') { const b = document.getElementById('svBody'); if (b) b.innerHTML = ''; }
+        } catch (e) {}
+      }
+      const hiddenNow = (el) => el.classList && (el.classList.contains('hidden') || el.style.display === 'none' || el.style.visibility === 'hidden');
+      const mo = new MutationObserver((muts) => {
+        for (const m of muts) {
+          if (m.type === 'attributes') { const t = m.target; if (t && t.nodeType === 1 && hiddenNow(t)) stop(t); }
+          else if (m.type === 'childList') { m.removedNodes.forEach(n => stop(n)); }
+        }
+      });
+      const start = () => { try { mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true }); } catch (e) {} };
+      if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+      // ออกจากแอป/ล็อกจอ/สลับแท็บ → หยุดคลิปใน Story
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(document.getElementById('storyViewerModal')); });
+      window.addEventListener('pagehide', () => { stop(document.body); });
+      window.rwStopMedia = stop;
+    })();
+
+    // ===== v2.205 เอเจนต์ส่วนตัว: เรียนรู้จากโพสต์ที่ "หยุดดูนาน" (เฉพาะของผู้ใช้คนนั้น ในเครื่องนี้) =====
+    (function () {
+      const dwell = {}, done = new Set();
+      setInterval(() => {
+        try {
+          if (document.hidden || typeof learnSai !== 'function') return; ensurePrivacyState(); if (!state.privacy.allowFeedLearning) return;
+          const vh = innerHeight; document.querySelectorAll('article[data-pid]').forEach(a => {
+            const pid = a.dataset.pid; if (done.has(pid)) return; const r = a.getBoundingClientRect(); if (!r.height) return;
+            const vis = Math.min(r.bottom, vh) - Math.max(r.top, 0); if (vis / Math.min(r.height, vh) < 0.6) return;
+            dwell[pid] = (dwell[pid] || 0) + 1.5; if (dwell[pid] >= 4) { done.add(pid); const po = (state.feedPosts || []).find(x => x.id === pid); if (po && po.authorId !== state.currentUserId) learnSai(po, 3); }
+          });
+        } catch (e) {}
+      }, 1500);
     })();
 
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
