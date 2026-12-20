@@ -3863,7 +3863,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.215.0';
+    const APP_VERSION = '2.215.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3880,6 +3880,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.215.1', date: '2026-12-20', how: ['ถ้า Worker ยังไม่อัปเดตเป็นเวอร์ชันที่มี AI ผู้ช่วยจะข้ามไปใช้คีย์ของผู้ใช้/โหมดออฟไลน์เองโดยไม่ค้าง'] },
       { v: '2.215.0', date: '2026-12-20', how: ['ผู้ช่วยยูโกะใช้ AI ฟรีได้โดยไม่ต้องใส่คีย์ (Cloudflare Workers AI): ตอบแบบสตรีมทีละคำ สลับโมเดลอัตโนมัติ 5 ตัว ถ้าโควตาฟรีวันนี้หมดจะไปใช้คีย์ของผู้ใช้เอง (Gemini/Groq/OpenRouter) หรือโหมดออฟไลน์', 'โหมดคุยด้วยเสียง: พูดเป็นประโยคทันทีที่ AI พิมพ์ได้ ไม่รอตอบจบ', 'สั่งงานด้วยภาษาพูด: สร้างนัดหมาย (เตือนก่อน 5 นาที + ปุ่มใส่ปฏิทินมือถือ .ics), เพิ่มงาน, สร้างภาพ AI คร่าวๆ (ไม่สร้างภาพโป๊/รุนแรง)'], pub: ['ยูโกะคุยไวขึ้น สั่งนัดหมายและวาดภาพได้'], items: ['rwAi', 'rwAiActs', 'rwSpeaker', 'worker op ai/img'] },
       { v: '2.214.0', date: '2026-12-20', how: ['Story ของฉันกดดูซ้ำได้เรื่อยๆ จนหมดเวลาที่ตั้ง (12/24 ชม.) — ถ้ารายการหายไประบบกู้คืนให้เองจากสำเนาในเครื่อง (ถ้ากดลบเองจะไม่กู้)', 'ประกาศทางการเป็นตัวเลือกตอนโพสต์: ติ๊ก 📢 ประกาศ เห็นเฉพาะเจ้าของและสมาชิกที่ได้สิทธิ์ใหม่ "📢 โพสต์ประกาศทางการ" (ติ๊กให้ในแผงจัดการผู้ใช้ ตามยศ)', 'โพสต์ปกติของเจ้าของไม่เป็นประกาศอัตโนมัติอีกต่อไป เลือกเองทีละโพสต์'], pub: ['Story ดูซ้ำได้จนหมดเวลา และเจ้าของเลือกได้ว่าโพสต์ไหนเป็นประกาศ'], items: ['PERMS announce', 'official flag + rules canAnnounce', 'rwStoryBackup/restore'] },
       { v: '2.213.0', date: '2026-12-20', how: ['เมนูซ้าย (เจ้าของ) → 📌 งานค้างของระบบ: รายการสิ่งที่ยังต้องทำ ติ๊กเมื่อเสร็จ มีลิงก์ตรงไปหน้าที่ต้องไป และเตือนวันละครั้งตอนเปิดแอป', 'เตรียมระบบ สมัคร/เข้าสู่ระบบด้วย Facebook: ขอความยินยอมก่อน ดึงเฉพาะชื่อ รูปโปรไฟล์ อีเมล ไม่ทับรูปที่มีอยู่ ไม่ดึงรูปปก/เพื่อน/โพสต์ (ปุ่มยังซ่อนอยู่จนกว่าจะตั้งค่า Meta App)', 'เพิ่มหน้า privacy.html และ data-deletion.html (ฉบับร่าง) สำหรับยื่น Meta'], pub: ['เตรียมล็อกอิน Facebook (ยังไม่เปิดใช้)'], items: ['FB_LOGIN_ENABLED=false', 'rwTodo', 'startFacebookLogin'] },
@@ -20297,7 +20298,7 @@ ${viewUrl}`,
       post: async function (body) {
         const t = await window.YukoCloud.user.getIdToken();
         const res = await fetch(this.URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body) });
-        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const er = new Error(j.error || ('HTTP ' + res.status)); er.code = j.error || res.status; if (er.code === 'noai' || res.status === 501) window.__rwAiOff = 1; er.detail = j.detail || ''; throw er; }
+        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const er = new Error(j.error || ('HTTP ' + res.status)); er.code = j.error || res.status; if (er.code === 'noai' || res.status === 501 || (res.status === 400 && er.code === 'bad')) window.__rwAiOff = 1; // Worker ยังเป็นเวอร์ชันเก่า (ไม่มี op ai) → ปิดทางนี้ในรอบนี้ er.detail = j.detail || ''; throw er; }
         return res;
       },
       chat: async function (messages, onDelta, max) {
