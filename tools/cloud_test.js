@@ -336,6 +336,24 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ค้นหาเพื่อนบน Cloud ด้วยชื่อและ @username เจอคนที่อยู่คนละเครื่อง', srch.byName.includes('nova_new') && srch.byUser.includes('nova_new'), JSON.stringify(srch));
   const sug = await A.evaluate(async () => { state.users = state.users.filter(u => u.username !== 'nova_new' && u.username !== 'novat'); await YukoCloud.loadSuggestions(true); return state.users.filter(u => u.cloudUid && u.id !== state.currentUserId).map(u => u.username); });
   ok('คนที่คุณอาจรู้จัก ดึงสมาชิกจาก Cloud (รวมคนที่ไม่เคยเจอในเครื่อง)', sug.includes('nova_new'), JSON.stringify(sug));
+  // v2.163 ผลงานคอสเพลย์ (cosworks)
+  const CL = 'https://res.cloudinary.com/v2kacv7m';
+  const wkSrc = `const u=YukoCloud.user.uid; await YukoCloud.db.collection('cosworks').doc(u+'_'+arg.id).set(Object.assign({authorUid:u,authorName:'ทดสอบ',ts:Date.now(),title:'ผลงานทดสอบ',character:'Mikasa',text:'x',kind:'album',urls:[arg.v,arg.i],kinds:['video','image'],coverIdx:0,poster:arg.po,n:2}, arg.extra||{}));`;
+  const good = { id: 'w1', v: CL + '/video/upload/vc_h264/abc.mp4', i: CL + '/image/upload/q_auto/def', po: CL + '/video/upload/so_0/abc.jpg' };
+  ok('ผลงาน Rules: สมาชิกลงอัลบั้ม (คลิปเป็นปก + รูป) ได้', await tryP(P1, wkSrc, good) === 'ok');
+  ok('ผลงาน Rules: ลิงก์นอก Cloudinary ถูกปฏิเสธ', await tryP(P1, wkSrc, { ...good, id: 'w2', i: 'https://evil.example/a.png' }) === 'denied');
+  ok('ผลงาน Rules: ปกชี้เกินจำนวนไฟล์ / คีย์แปลกปลอมถูกปฏิเสธ', await tryP(P1, wkSrc, { ...good, id: 'w3', extra: { coverIdx: 5 } }) === 'denied' && await tryP(P1, wkSrc, { ...good, id: 'w4', extra: { evil: 1 } }) === 'denied');
+  ok('ผลงาน Rules: โพสต์แทนคนอื่นไม่ได้', await tryP(P1, `await YukoCloud.db.collection('cosworks').doc(arg[0]+'_zz').set({authorUid:arg[0],authorName:'x',ts:1,title:'ปลอม',kind:'single',urls:[arg[1]],kinds:['image'],coverIdx:0,poster:'',n:1});`, [uidA, CL + '/image/upload/x']) === 'denied');
+  await tryP(O, wkSrc.replace(/'ทดสอบ'/, "'เจ้าของ'"), { ...good, id: 'ow1' });
+  ok('ผลงาน Rules: สมาชิกอื่นลบผลงานคนอื่นไม่ได้', await tryP(A, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, uidP1 + '_w1') === 'denied');
+  ok('ผลงาน Rules: แอดมินลบผลงานเจ้าของไม่ได้', await tryP(D, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, ownerUid + '_ow1') === 'denied');
+  await A.evaluate(() => document.getElementById('btnOpenCosplay')?.click());
+  const gal = await A.waitForSelector('[data-cpwork]', { timeout: 8000 }).then(() => true).catch(() => false);
+  ok('ผลงาน: แกลเลอรีแสดงการ์ดผลงาน และปกเป็นคลิป', gal && await A.evaluate(() => !!document.querySelector('#cpBody video[data-cpvid]') && /📚/.test(document.querySelector('[data-cpwork]').textContent)));
+  await A.evaluate(() => document.querySelector('[data-cpwork]').click());
+  ok('ผลงาน: เปิดดูอัลบั้ม มีคลิป+รูป และปุ่มรายงาน', await A.evaluate(() => { const d = document.getElementById('cpWorkDlg'); return !!d && d.querySelectorAll('video').length === 1 && d.querySelectorAll('img').length === 1 && !!d.querySelector('[data-report^="cosw|"]'); }));
+  await A.evaluate(() => { document.querySelector('[data-cpwclose]')?.click(); document.getElementById('cpClose')?.click(); });
+  ok('ผลงาน Rules: แอดมินลบผลงานสมาชิกได้ / เจ้าของผลงานลบเองได้', await tryP(D, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, uidP1 + '_w1') === 'ok');
   // v2.161 ดำเนินการกับรายงาน
   const p1uid = await P1.evaluate(() => YukoCloud.user.uid);
   await P1.evaluate(async (t) => { await YukoCloud.db.collection('feedback').add({ uid: YukoCloud.user.uid, type: 'report', text: '[สแปม] ทดสอบรายงาน — x', targetType: 'user', targetId: '', targetUid: t, ver: 'x', device: '', at: Date.now(), status: 'new', note: '' }); }, uidA);

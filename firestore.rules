@@ -245,6 +245,34 @@ service cloud.firestore {
       allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc() && okVurl();
       allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
+    // v2.163 ผลงานคอสเพลย์ (Photobook): รูปเดี่ยว/อัลบั้ม/คลิปสั้น — ลิงก์ต้องเป็น Cloudinary ของเราเท่านั้น
+    match /cosworks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().keys().hasOnly(['authorUid', 'authorName', 'ts', 'title', 'character', 'text', 'kind', 'urls', 'kinds', 'coverIdx', 'poster', 'n'])
+        && inc().title is string && inc().title.size() >= 2 && inc().title.size() <= 80 && okText(1000)
+        && (!('character' in inc()) || (inc().character is string && inc().character.size() <= 60))
+        && (!('authorName' in inc()) || (inc().authorName is string && inc().authorName.size() <= 60))
+        && inc().kind in ['single', 'album']
+        && inc().urls is list && inc().kinds is list && inc().urls.size() >= 1 && inc().urls.size() <= 12 && inc().kinds.size() == inc().urls.size()
+        && (inc().kind == 'album' || inc().urls.size() == 1)
+        && inc().coverIdx is int && inc().coverIdx >= 0 && inc().coverIdx < inc().urls.size()
+        && (!('poster' in inc()) || inc().poster == '' || (inc().poster is string && inc().poster.size() < 600 && inc().poster.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*')))
+        && (inc().urls.size() < 1 || inc().urls[0].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 2 || inc().urls[1].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 3 || inc().urls[2].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 4 || inc().urls[3].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 5 || inc().urls[4].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 6 || inc().urls[5].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 7 || inc().urls[6].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 8 || inc().urls[7].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 9 || inc().urls[8].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 10 || inc().urls[9].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 11 || inc().urls[10].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*')) 
+        && (inc().urls.size() < 12 || inc().urls[11].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
+    }
     match /market/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && emailOk() && inc().sellerUid == request.auth.uid && id.split('_')[0] == request.auth.uid
