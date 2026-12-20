@@ -3792,7 +3792,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.185.1';
+    const APP_VERSION = '2.185.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3809,6 +3809,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.185.2', date: '2026-12-20', pub: ['การ์ด คนที่คุณอาจรู้จัก เหลือแค่ ชื่อ จำนวนเพื่อนร่วมกัน ปุ่มเพิ่มเพื่อน/ติดตาม และปุ่มลบ'], items: ['renderPeopleYouMayKnow: reasonTxt = เพื่อนร่วมกัน N คน เท่านั้น'] },
       { v: '2.185.1', date: '2026-12-20', pub: ['แก้ชื่อมุมซ้ายบนที่ยังขึ้น Yuko OS ในเครื่องเดิม ให้เป็น RealWorld ทุกเครื่องทันที'], items: ['personaName เก่า (Yuko OS) migrate ตอน loadState และตอน render (กันค่าจาก Cloud ย้อนกลับ)'] },
       { v: '2.185.0', date: '2026-12-20', how: ['กดปุ่ม ไลฟ์สด ในช่องโพสต์ → ตั้งชื่อ → กด เริ่มไลฟ์สด','คนอื่นเห็นแถบสีแดง 🔴 LIVE บนฟีด แตะเพื่อเข้าดู','ผู้ชมแตะหน้าจอรัวๆ เพื่อส่งหัวใจ กด 🎁 เพื่อส่งสติกเกอร์'], pub: ['โลโก้ RealWorld ตัวอักษรโค้งมนใหม่','ติดต่อผู้พัฒนาส่งในแอปได้โดยตรง ไม่ต้องผ่านอีเมล','คนที่คุณอาจรู้จัก: ไม่ขึ้นคนที่เป็นเพื่อนแล้ว มีปุ่มเพิ่มเพื่อนหรือติดตามตามที่เจ้าตัวตั้งไว้ (ตั้งได้ที่ ความเป็นส่วนตัวของฟีด)','ไลฟ์สดผ่านระบบของเราเอง ไม่ต้องใช้เว็บภายนอก หน้าจอเต็มสวยงาม ปุ่มใหญ่กดง่าย เริ่ม/หยุดไลฟ์ได้ทันที','ผู้ชมคอมเมนต์ ส่งรีแอค ส่งสติกเกอร์ และแตะจอรัวๆ ส่งหัวใจ ทุกคนเห็นแอนิเมชันลอยขึ้นพร้อมกัน','มีแถบ 🔴 LIVE บนหน้าฟีดให้เพื่อนกดเข้าดู','จบไลฟ์แล้วเลือกบันทึกคลิปไว้โพสต์ลงฟีดได้'], items: ['C.liveOpenHost/C.liveJoin (WebRTC host→viewer, สัญญาณผ่าน lives/{hid}/sig + ice, สูงสุด 8 คน)','lives/{hid} (status/hb/viewers) + chat (msg/react/sticker/join) + Rules ใหม่','ปุ่มไลฟ์เดิม (VDO.Ninja) ถูกดักไปใช้ระบบใหม่; โค้ดเก่ายังอยู่แต่ไม่ถูกเรียก','คนที่คุณอาจรู้จัก: ไม่แสดงคนที่เป็นเพื่อนแล้ว; ปุ่ม เพิ่มเพื่อน/ติดตาม ตามที่อีกฝ่ายตั้ง (friendAdd everyone|fof → field fa บน users doc); performFriendAction add ตรวจ fof','ติดต่อผู้พัฒนา: ปุ่มหลักส่งในแอป (feedback collection) ไม่ผ่านอีเมล','โลโก้ RealWorld ฟอนต์โค้งมน (ui-rounded + stroke โค้ง)'] },
       { v: '2.184.0', date: '2026-12-20', how: ["เมนูซ้าย → ประวัติการอัปเดต ดูได้ว่าแต่ละเวอร์ชันเพิ่มอะไร แก้อะไร", "ตอนสมัครให้อ่านสรุปข้อตกลง 6 ข้อแล้วติ๊กยอมรับ"], pub: ['เปลี่ยนชื่อแพลตฟอร์มเป็น RealWorld พร้อมโลโก้ตัวอักษรหนาสีขาว', 'ข้อกำหนดการใช้บริการ + นโยบายความเป็นส่วนตัวฉบับเต็ม (อ้างอิงกฎหมายไทย) ต้องกดยอมรับตั้งแต่สมัคร และต้องยอมรับใหม่เมื่อมีการแก้ไข', 'สมัครสมาชิกมีสรุปข้อตกลงสำคัญ 6 ข้อให้เห็นก่อนกดยอมรับ'], items: ['rebrand: Yuko OS → RealWorld ทุกข้อความที่ผู้ใช้เห็น (คง Drive folder, app key backup, localStorage keys เดิม); personaName เก่า migrate','.rw-logo ฟอนต์หนา 900 สีขาว','termsModal เขียนใหม่ 16 หมวด, TERMS_VERSION 2026-12-20.2, rwTermsGate บังคับยอมรับใหม่ + บันทึก state.settings.termsAcceptedAt/Ver','ข้อความ 18+ ในแผงโพสต์: ห้ามอนาจาร/อวัยวะเพศ/การร่วมเพศ (ผิดกฎหมายไทย)','ลบปุ่ม Passkey / 2FA ออกจากหน้าโปรไฟล์ (ใช้ที่ ตั้งค่า → บัญชี & ความปลอดภัย)','แก้ปุ่ม ✕ โปรไฟล์ไม่ยอมออก: openMemberProfile(skip) ไม่เปิดซ้ำเมื่อปิดอยู่ + ล้าง activeMemberProfileId ทุกทางที่ปิด','ข้อกำหนด: ยอมรับแล้วปุ่มหาย (แสดงสถานะ ✅) จนกว่าเวอร์ชันข้อกำหนดเปลี่ยน; ไม่ยอมรับ = ล็อกฟีเจอร์โพสต์/คอมเมนต์/แชต/เพิ่มเพื่อน/ไลฟ์ (ไม่ออกจากระบบ)','renderChangelogModal: แยกหมวด ฟีเจอร์ใหม่/แก้บั๊ก/วิธีใช้ (field how) + แอดมินเห็นรายละเอียดเทคนิคเต็ม'] },
@@ -12354,9 +12355,7 @@ ${viewUrl}`,
         const avatar = u.avatar || makeInitialsAvatar(u.displayName || u.username);
         const canShowEmail = u.email && (emailMatched || (u.profilePrivacy && u.profilePrivacy.email === 'public'));
         const sharedStyles = getSharedInterestLabels(cu, u);
-        const reasonTxt = emailMatched
-          ? escapeHtml(u.email)
-          : (sharedStyles.length ? `🎯 ชอบ${sharedStyles.slice(0, 2).join(', ')}เหมือนกัน` : (isNewMember ? '🆕 สมาชิกใหม่' : (aff >= 18 ? 'ดูโปรไฟล์บ่อย' : (sharedLikes > 0 ? 'สนใจคล้ายกัน' : (mutualCount > 0 ? `เพื่อนร่วมกัน ${mutualCount} คน` : (canShowEmail ? escapeHtml(u.email) : '@' + escapeHtml(u.username)))))));
+        const reasonTxt = `👥 เพื่อนร่วมกัน ${mutualCount} คน`;
         const canAddF = !(u.friendAdd === 'fof' && mutualCount === 0);
         const isFol = (typeof getMyFollowingIds === 'function') && getMyFollowingIds().includes(u.id);
         let btnHtml = canAddF ? `<button type="button" data-pymk-act="add:${u.id}" class="flex-1 py-2 px-3 rounded-lg bg-[#0866FF] hover:bg-[#0956d6] text-white text-xs font-bold transition">👤+ เพิ่มเพื่อน</button>` : `<button type="button" data-pymk-follow="${u.id}" class="flex-1 py-2 px-3 rounded-lg ${isFol ? 'bg-slate-600' : 'bg-violet-500 hover:bg-violet-400'} text-white text-xs font-bold transition">${isFol ? '✓ ติดตามแล้ว' : '⭐ ติดตาม'}</button>`;
