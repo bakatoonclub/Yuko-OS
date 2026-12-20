@@ -2512,7 +2512,7 @@
         </div>
         <div>
           <label class="text-xs text-slate-400 block mb-1">สิ่งที่ชอบ (คั่นด้วยจุลภาค)</label>
-          <textarea id="pmLikes" rows="3" placeholder="เช่น กาแฟ, ดูหนัง, เล่นเกม, ท่องเที่ยว" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400"></textarea>
+          <textarea id="pmLikes" rows="3" style="min-height:84px" placeholder="เช่น กาแฟ, ดูหนัง, เล่นเกม, ท่องเที่ยว" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400"></textarea>
         </div>
         <div>
           <label class="text-xs text-slate-400 block mb-1">สาย / ด้อมของฉัน (เลือกได้หลายอัน — ฟีดจะแสดงตรงสายมากขึ้น)</label>
@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.222.0';
+    const APP_VERSION = '2.222.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.222.1', date: '2026-12-20', how: ['แก้ช่อง สิ่งที่ชอบ ในหน้า ข้อมูลของพี่ ที่ถูกบีบเหลือบรรทัดเดียวจนอ่านไม่ได้: ตัวกู้ข้อความค้างตั้งความสูงเป็น 0 ตอนหน้าต่างยังซ่อนอยู่ ตอนนี้ข้ามและตั้งความสูงขั้นต่ำให้'], pub: ['แก้ช่องสิ่งที่ชอบเล็กผิดปกติ'], items: ['rwDrafts restore height'] },
       { v: '2.222.0', date: '2026-12-20', how: ['ตอนดู Story ของตัวเอง มีปุ่ม 📤 ลงฟีด (รูป หรือวิดีโอที่ขึ้น Cloud แล้ว)', 'โพสต์ที่มาจาก Story ติดป้าย 📖 จาก Story ในฟีด ไทม์ไลน์ และโปรไฟล์ — เพื่อนก็เห็นป้ายเช่นกัน', 'กันแชร์ซ้ำ Story เดิม'], pub: ['ลง Story ในฟีดได้ พร้อมป้ายบอกว่ามาจาก Story'], items: ['btnStoryToFeed', 'tag จาก Story'] },
       { v: '2.221.0', date: '2026-12-20', how: ['ดีไซน์ RW Luxe ใหม่: โปรไฟล์ตัวเอง/ผู้อื่น/การ์ดโพสต์ทุกที่เป็นสไตล์เดียวกัน มืดหรู มินิมอล เส้นขอบบาง ไล่สีชมพู-ม่วง', 'ปกไล่เฉดกลืนพื้น วงรูปโปรไฟล์เรืองแสง ปุ่มทรงแคปซูล สถิติเป็นการ์ดเล็ก', 'ทุกปุ่มมีเอฟเฟกต์คลื่นแสงเมื่อกด + สั่นเบาๆ การ์ดโพสต์ลอยขึ้นตอนโหลดและยกตัวตอนชี้'], pub: ['หน้าตาโปรไฟล์และโพสต์สวยหรูขึ้น'], items: ['rwLuxe style', 'lx-rip'] },
       { v: '2.220.2', date: '2026-12-20', how: ['เพิ่ม robots.txt + meta noai กันบอท AI เก็บข้อมูล/ซอร์สเว็บ (กันได้เฉพาะบอทที่เคารพกติกา)'], pub: [], items: ['robots.txt'] },
@@ -19925,7 +19926,7 @@ ${viewUrl}`,
           const o = load(); let n = 0;
           $all().forEach(el => {
             if (!el.id || el.value || el.disabled) return; const k = keyOf(el); const d = o[k]; if (!d || !d.v || !d.v.trim()) return;
-            el.value = d.v; if (el.offsetParent !== null) n++; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 160) + 'px'; }
+            el.value = d.v; if (el.offsetParent !== null) n++; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; if (el.scrollHeight > 20 && el.offsetParent !== null) el.style.height = Math.min(el.scrollHeight, 160) + 'px'; else el.style.height = ''; }
           });
           if (n && !toasted) { toasted = true; showToast('กู้คืนข้อความที่พิมพ์ค้างไว้ให้แล้วค่ะ ✍️', 'success'); setTimeout(() => { toasted = false; }, 20000); }
         } catch (e) {}
