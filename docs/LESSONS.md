@@ -114,3 +114,4 @@
 | id ปุ่มซ้ำกับปุ่มเดิม (btnAuthFacebook) | ไม่ grep id ก่อนเพิ่มปุ่ม | grep `id="..."` ก่อนเพิ่มทุกครั้ง ✅ |
 | ตัวแปรหลุดเป็นชื่อเปล่า (RWCSS) ใน JS ที่ฝัง → สคริปต์ล้มทั้งไฟล์ (lint/NODE_CHECK ไม่จับ identifier ที่ไม่มีจริง) | ต่อสตริงใน Python แล้ว placeholder ไม่ถูกแทนที่ | หลัง patch ที่ฝังสตริงยาว ให้รัน smoke test เสมอ และหา pageerror ด้วย playwright (`pageerror`) |
 | ปุ่มบนแถบใน lightbox กดแล้วเงียบ | ตัวจับท่าทางของ lightbox นับ pointerup บนลูกใดๆ เป็น "แตะพื้นที่ว่าง = ปิด" | องค์ประกอบที่ซ้อนใน lightbox ต้อง stopPropagation ของ pointer events |
+| lint UNDEFINED_CALLS เพี้ยน (RealWorld/translate โผล่) หลังแทรกโค้ด | ตัวตัดสตริงของ lint ไม่รองรับ regex literal ที่มี `//` เช่น `/^data:image\//` | ในโค้ดที่ฝังให้เลี่ยง regex literal ที่มี `//` หรือเครื่องหมายคำพูด ใช้ indexOf/RegExp(string) แทน |
