@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.273.1';
+    const APP_VERSION = '2.274.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.274.0', date: '2026-12-20', how: ['สำรองไฮไลต์ขึ้นคลาวด์และกู้กลับอัตโนมัติถ้าข้อมูลในเครื่องหาย', 'กู้รูปและคลิปของโพสต์ที่ไม่แสดง (รวมหน้าคอสเพลย์) จากคลาวด์', 'น้องสัตว์เลี้ยงส่งขึ้นคลาวด์ซ้ำจนสำเร็จ เพื่อนเข้าดูโปรไฟล์แล้วเห็นน้องออกมาต้อนรับ และแก้สีน้องที่มืดเป็นสีดำ'], pub: ['กู้ไฮไลต์ รูปโพสต์ และน้องสัตว์เลี้ยงให้คนอื่นเห็น'], items: ['กู้ไฮไลต์และรูปโพสต์ที่หายกลับมา และน้องสัตว์เลี้ยงขึ้นให้เพื่อนเห็นแน่นอนขึ้น'] },
       { v: '2.273.1', date: '2026-12-20', how: ['ผู้ช่วยยูโกะ: ข้อแนะนำทุกข้อแตะเลือกได้เลย (หรือจะพิมพ์ถามเองก็ได้) เข้าใจคำที่พิมพ์ซ้ำหรือพิมพ์มั่วมากขึ้น และมีคำแนะนำสำหรับมือใหม่เรื่องน้องสัตว์เลี้ยง', 'ปรับโทษเลเวลลดตอนน้องป่วยให้เบาลง (0.5% ต่อครั้ง ลดซ้ำทุก 12 ชั่วโมง สูงสุด 3 ครั้งต่อการป่วย)'], pub: ['ยูโกะ: แตะข้อแนะนำได้ ฉลาดขึ้น'], items: ['ผู้ช่วยยูโกะแตะเลือกข้อแนะนำได้แล้ว และเข้าใจคำพิมพ์ซ้ำ/มั่วมากขึ้น'] },
       { v: '2.273.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยงปรับราคาให้แพงขึ้น เพราะเหรียญหาได้จากการออนไลน์ทุกวัน (สเตตัสของไอเทมไม่เปลี่ยน)', 'เลเวลน้องสูงสุด 1000 แสดง Lv. ในแผงน้อง', 'ถ้าน้องป่วย เลเวลจะลดทันที (และลดต่อทุก 6 ชั่วโมงถ้าไม่ให้ยา) โดยมีคำเตือนตอนสุขภาพต่ำก่อน'], pub: ['ราคาตลาดแพงขึ้น • เลเวลสูงสุด 1000 • น้องป่วยเลเวลลด'], items: ['ตลาดแพงขึ้น เลเวลน้องสูงสุด 1000 และถ้าน้องป่วยเลเวลจะลด ดูแลน้องดีๆ นะ'] },
       { v: '2.272.2', date: '2026-12-20', how: ['Story และโน้ตที่คุณโพสต์ ตอนนี้ผู้ใช้ทุกคนเห็นได้ (ไม่ใช่แค่เพื่อน) และรูป Story ขนาดใหญ่ถูกย่อให้อัตโนมัติ ไม่ถูกข้ามไปเงียบๆ อีก'], pub: ['Story/โน้ตทุกคนเห็นได้'], items: ['Story และโน้ตของคุณทุกคนมองเห็นได้แล้ว'] },
@@ -18822,6 +18823,22 @@ ${viewUrl}`,
         p.text = m.text || ''; p.privacy = m.privacy || 'public'; p.location = m.location || ''; p.authorName = u.displayName || u.username; p.pinned = m.pinned === true; p.pinnedAt = Number(m.pinnedAt) || 0;
         return before !== [p.text, p.privacy, p.location, p.media && p.media.src ? 1 : 0, p.pinned ? 1 : 0].join('|');
       }
+      /* v2.274 กู้รูป/คลิปของโพสต์คนอื่นที่ถูกตัดออกตอนเก็บในเครื่อง (__slimState) — ดึงจากคลาวด์ทีละชุด */
+      C.rehydratePosts = async function () {
+        if (!myUid() || !C.db || C.__rehy) return 0; C.__rehy = true; let n = 0;
+        try {
+          const list = state.feedPosts || [];
+          list.forEach(function (p) { if (p && p.cloud && p.media && p.media.type === 'video' && !p.media.src && p.media.vurl) { p.media.src = p.media.vurl; n++; } });
+          const need = list.filter(function (p) { return p && p.cloud && p.media && !p.media.src && !p.media.pendingVideo && !p.__gone && (p.media.type === 'image' || p.media.type === 'album') && p.id; }).slice(0, 24);
+          for (let i = 0; i < need.length; i += 4) {
+            await Promise.all(need.slice(i, i + 4).map(async function (p) {
+              try { const sn = await C.db.collection('posts').doc(p.id).get(); if (!sn.exists) { p.__gone = 1; return; } if (await importPostDoc(sn)) n++; if (!(p.media && p.media.src)) p.__gone = 1; } catch (e) { p.__gone = 1; }
+            }));
+          }
+          if (n) { try { saveState(); } catch (e) {} try { renderFeedPosts(); } catch (e) {} try { if (window.rwCosRefresh) window.rwCosRefresh(); } catch (e) {} }
+        } finally { C.__rehy = false; }
+        return n;
+      };
       let postQ = Promise.resolve();
       function onPostSnap(snap) {
         postQ = postQ.then(async () => {
@@ -18842,7 +18859,7 @@ ${viewUrl}`,
           col.where('privacy', '==', 'public').where('day', 'in', days).onSnapshot(onPostSnap, fsErr),
           col.where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(onPostSnap, fsErr)
         ];
-        setTimeout(() => { Promise.resolve().then(() => C.restoreMyPosts()).catch(() => {}).then(() => { try { C.mirrorPosts(); } catch (e) {} }); }, 3000);
+        setTimeout(() => { Promise.resolve().then(() => C.restoreMyPosts()).catch(() => {}).then(() => { try { C.mirrorPosts(); } catch (e) {} }).then(() => C.rehydratePosts()).catch(() => {}); }, 3000); setTimeout(() => { try { C.rehydratePosts(); } catch (e) {} }, 20000);
       };
       /* v2.270.3 กู้โพสต์ของตัวเองจากคลาวด์ (เครื่องใหม่/ล้างข้อมูล) */
       C.restoreMyPosts = async function () {
@@ -22442,7 +22459,7 @@ ${viewUrl}`,
         ['s_alpaca', '🦙', 'อัลปาก้าปุยเมฆ', 300, 0.3, 1.2, '#f8fafc', '#fbcfe8', ['fluff', 'earTiny'], 700, 2, 2, [0, 1, 3, 0], 'ขนปุยนุ่มเหมือนเมฆบนยอดเขาลอยฟ้า ชอบถ่มน้ำลายใส่คนไม่ดีเท่านั้น', 'ปากแซ่บเฉพาะคนที่ไม่ดี เสน่ห์สูง', 'ชอบความอบอุ่นและกอด ต้องเล่นด้วยบ่อย']
       ];
       const SPR = ['ฟรี', 'สามัญ', 'หายาก', 'มหากาพย์', 'ตำนาน'], SPC = ['#94a3b8', '#86efac', '#38bdf8', '#a855f7', '#f59e0b'];
-      SPECIES_SRC.forEach(function (r) { const st = { atk: r[12][0], def: r[12][1], cha: r[12][2], luk: r[12][3] }; MK.chr.push({ id: r[0], ic: r[1], n: r[2], hue: r[3] - 200, sat: r[4], br: r[5], col: r[6], p: r[9], sp: 1, rar: r[10], diff: r[11], st: st, story: r[13], skill: r[14], tip: r[15], d: Object.keys(st).filter(function (k) { return st[k]; }).map(function (k) { return { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' }[k] + '+' + st[k]; }).join(' ') + ' • ' + '★'.repeat(r[11]) }); });
+      SPECIES_SRC.forEach(function (r) { const st = { atk: r[12][0], def: r[12][1], cha: r[12][2], luk: r[12][3] }; MK.chr.push({ id: r[0], ic: r[1], n: r[2], hue: r[3] - 200, sat: r[4], br: Math.max(0.8, r[5]), col: r[6], p: r[9], sp: 1, rar: r[10], diff: r[11], st: st, story: r[13], skill: r[14], tip: r[15], d: Object.keys(st).filter(function (k) { return st[k]; }).map(function (k) { return { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' }[k] + '+' + st[k]; }).join(' ') + ' • ' + '★'.repeat(r[11]) }); });
       /* v2.267 ไอเท็มพรีเมียม 100 ชิ้น (10 ธีมเวทมนตร์ × 10 แบบ) — ซื้อด้วย RW ที่หาได้ในแอปเท่านั้น ราคาคงที่ */
       const PTH = [
         ['fire', 'เพลิงมังกร', '#fb923c', 0, 1.3, '🔥'], ['ice', 'น้ำแข็งนิรันดร์', '#67e8f9', 170, 1.2, '❄️'], ['star', 'ดวงดาว', '#fde047', 40, 1.25, '⭐'],
@@ -22909,6 +22926,11 @@ ${viewUrl}`,
       }
       /* v2.267.1: เดิม pushPub ไม่เคยถูกเรียก → น้องไม่เคยขึ้น Cloud คนอื่นจึงดูไม่ได้ • ส่งขึ้นหลังเปิดแอป แล้วทุก 1 นาที (ส่งเฉพาะเมื่อข้อมูลเปลี่ยน) */
       setTimeout(function () { if (S) pushPub(); }, 8000); setInterval(function () { if (S && !document.hidden) pushPub(); }, 60000);
+      /* v2.274 กันน้องไม่ขึ้นคลาวด์: ลองซ้ำทุก 20 วิจนกว่าสำเร็จ + ส่งใหม่เมื่อล็อกอิน/ผูกคลาวด์ */
+      let pubOk = false; const pushPub0 = pushPub; pushPub = async function () { await pushPub0(); if (!window.__rwPetPubErr && pubSig) pubOk = true; };
+      setInterval(function () { if (S && !pubOk && !document.hidden) pushPub(); }, 20000);
+      window.addEventListener('yukocloud:auth', function () { pubSig = ''; pubOk = false; setTimeout(function () { if (S) pushPub(); }, 3500); });
+      window.addEventListener('yukocloud:linked', function () { pubSig = ''; pubOk = false; setTimeout(function () { if (S) pushPub(); }, 3500); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && S) pushPub(); });
       const pcache = {};
       async function fetchPet(uid0) {
@@ -22924,7 +22946,7 @@ ${viewUrl}`,
           let d, er = 0; for (let t = 0; t < 4; t++) { try { d = await fetchPet(uid0); er = 0; } catch (e) { d = undefined; er = (e && e.code === 'permission-denied') ? 2 : 1; if (er === 2) break; } if (d !== undefined) break; await new Promise(function (r) { setTimeout(r, 900); }); }
           if (d === undefined && er === 2) { if (!mini) toast('ระบบดูน้องของเพื่อนกำลังเปิดใช้งาน รออัปเดตจากทีมงานอีกนิดนะคะ 🐾'); return; }
           if (d === undefined) { if (!mini) toast(er ? 'ตอนนี้ยังโหลดน้องของเขาไม่ได้ ลองใหม่อีกครั้งในอีกสักครู่นะคะ 🐾' : 'กำลังเชื่อมต่อ Cloud อยู่ ลองกดอีกครั้งในอีกสักครู่นะคะ 🐾'); return; }
-          if (!d) { if (!mini) toast((ownerName || 'เจ้าของ') + ' ยังไม่มีน้องสัตว์เลี้ยงที่ซิงก์ขึ้น Cloud ค่ะ'); return; }
+          if (!d) { if (!mini) toast((ownerName || 'เจ้าของ') + ' ยังไม่ได้เปิดน้องในแอปเวอร์ชันล่าสุด ให้เจ้าของเปิดแอปแล้วกดเปิดน้องสักครั้ง น้องจะขึ้นให้ทุกคนเห็นค่ะ 🐾'); return; }
           if (mini && me && me.uid === uid0) return;
           ensureCss(); closeView(); const viewer = uname() || 'เพื่อน'; const lv = Math.max(0, Math.min(4, Number(d.lv) || 0)); const mk = LABEL[d.m] ? d.m : 'ok';
           const greet = 'สวัสดี ' + viewer + '! ฉันชื่อ ' + d.name + ' เป็นน้องของ ' + (d.owner || ownerName || 'เจ้าของ') + ' 💫';
@@ -23426,6 +23448,68 @@ ${viewUrl}`,
         if (mm) new MutationObserver(function () { if (mm.classList.contains('hidden') && window.__rwFeedDirty) { window.__rwFeedDirty = 0; setTimeout(function () { try { renderFeedPosts(); } catch (e) {} }, 300); } }).observe(mm, { attributes: true, attributeFilter: ['class'] });
       } catch (e) {}
     })();
+    // ===== v2.274 สำรองไฮไลต์ขึ้นคลาวด์ (users/{uid}/private/hl_*) + กู้กลับเมื่อข้อมูลในเครื่องหาย
+    (function () {
+      const C0 = function () { return window.YukoCloud; };
+      const myU = function () { const C = C0(); return (C && C.ready && C.user) ? C.user.uid : ''; };
+      const priv = function (uid) { return C0().db.collection('users').doc(uid).collection('private'); };
+      function shrinkTo(src, mx, q) {
+        return new Promise(function (res) {
+          try { const im = new Image(); im.onload = function () { try { const k = Math.min(1, mx / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); } catch (e) { res(''); } }; im.onerror = function () { res(''); }; im.src = src; } catch (e) { res(''); }
+        });
+      }
+      async function pack(items) {
+        let mx = 720, q = 0.62;
+        for (let k = 0; k < 4; k++) {
+          const out = [];
+          for (const it of items) {
+            if (it.t === 'image' && it.src) { const s = String(it.src).indexOf('data:image/') === 0 ? await shrinkTo(it.src, mx, q) : it.src; if (s) out.push({ t: 'image', src: s, text: it.text || '' }); }
+            else if (it.t === 'video' && it.vurl) out.push({ t: 'video', vurl: it.vurl, text: it.text || '' });
+            else if (it.t !== 'image' && it.t !== 'video') out.push({ t: it.t, text: it.text || '', bg: it.bg || '' });
+          }
+          if (JSON.stringify(out).length < 880000 || k === 3) return out;
+          mx = Math.round(mx * 0.75); q = Math.max(0.4, q - 0.08);
+        }
+        return [];
+      }
+      async function backup() {
+        const uid = myU(); if (!uid || !C0().db || !Array.isArray(state.highlights)) return;
+        if (!state.hlCloud || typeof state.hlCloud !== 'object') state.hlCloud = {};
+        let ch = false; const ids = state.highlights.map(function (h) { return h.id; });
+        for (const h of state.highlights) {
+          const sig = [h.id, h.name, h.n, h.ts, h.coverIdx, (h.cover && h.cover.src ? h.cover.src.length : 0)].join('|');
+          if (state.hlCloud[h.id] === sig) continue;
+          let data = null; try { data = await yIdbGet('hl_' + h.id); } catch (e) {}
+          const items = data && Array.isArray(data.items) ? data.items : []; if (!items.length) continue;
+          const packed = await pack(items); if (!packed.length) continue;
+          try { await priv(uid).doc('hl_' + h.id).set({ meta: h, items: packed, upd: Date.now() }); state.hlCloud[h.id] = sig; ch = true; } catch (e) {}
+        }
+        for (const id of Object.keys(state.hlCloud)) { if (ids.indexOf(id) < 0) { try { await priv(uid).doc('hl_' + id).delete(); delete state.hlCloud[id]; ch = true; } catch (e) {} } }
+        try { await priv(uid).doc('hl_index').set({ ids: ids, upd: Date.now() }); } catch (e) {}
+        if (ch) { try { saveState(); } catch (e) {} }
+      }
+      async function restore() {
+        const uid = myU(); if (!uid || !C0().db) return 0;
+        let idx; try { idx = await priv(uid).doc('hl_index').get(); } catch (e) { return 0; }
+        if (!idx.exists) return 0; const ids = (idx.data() || {}).ids || []; if (!Array.isArray(state.highlights)) state.highlights = []; if (!state.hlCloud) state.hlCloud = {};
+        let n = 0;
+        for (const id of ids.slice(0, 40)) {
+          if (state.highlights.some(function (h) { return h.id === id; })) continue;
+          try {
+            const s = await priv(uid).doc('hl_' + id).get(); if (!s.exists) continue; const d = s.data() || {}; if (!d.meta || !Array.isArray(d.items) || !d.items.length) continue;
+            await yIdbPut('hl_' + id, { items: d.items }); state.highlights.push(d.meta); state.hlCloud[id] = [d.meta.id, d.meta.name, d.meta.n, d.meta.ts, d.meta.coverIdx, (d.meta.cover && d.meta.cover.src ? d.meta.cover.src.length : 0)].join('|'); n++;
+          } catch (e) {}
+        }
+        if (n) { try { saveState(); } catch (e) {} try { if (window.rwHlRender) window.rwHlRender(); } catch (e) {} try { showToast('กู้ไฮไลต์กลับมา ' + n + ' รายการจากคลาวด์แล้วค่ะ ✨', 'success'); } catch (e) {} }
+        return n;
+      }
+      async function run() { try { await restore(); await backup(); } catch (e) {} }
+      window.rwHlBackup = { run: run, backup: backup, restore: restore };
+      window.addEventListener('yukocloud:auth', function () { setTimeout(run, 10000); });
+      setTimeout(run, 15000); setInterval(function () { if (document.visibilityState === 'visible') backup(); }, 300000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') backup(); });
+    })();
+
     // ===== v2.272 ระบบผู้ติดตาม (ซิงก์คลาวด์ + การ์ดสวย + รายชื่อ + แจ้งเตือน + ฉลองหมุดหมาย)
     (function () {
       const TIERS = [[0, '🌱', 'เพิ่งเริ่ม', '#86efac'], [10, '⭐', 'ดาวรุ่ง', '#fde047'], [50, '🌟', 'ขวัญใจ', '#fbbf24'], [100, '💫', 'ยอดนิยม', '#f0abfc'], [500, '👑', 'ตำนาน', '#fb923c'], [1000, '🔱', 'เหนือตำนาน', '#f43f5e']];
