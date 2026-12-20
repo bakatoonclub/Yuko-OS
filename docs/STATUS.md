@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.157.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.158.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -136,3 +136,4 @@
 - v2.155: yukoIsInAppBrowser เช็ค document.referrer=android-app://… (Chrome Custom Tab จาก Messenger ที่ UA เหมือน Chrome)
 - v2.156: อีเมลยืนยันจริงจาก Firebase (sendEmailVerification) ส่งอัตโนมัติหลังสมัคร + จากโปรไฟล์ แทน OTP/mailto เดิมที่ไม่เคยส่งจริง • ต้องตั้ง Templates ใน Firebase (ภาษาไทย/ผู้ส่ง) ถ้าต้องการ
 - v2.157: ล็อกอิน Google บนมือถือเลิกใช้ signInWithPopup (หน้า firebaseapp.com ขึ้น 'requested action is invalid' ใน Custom Tab/Android) ใช้ GIS ตรง; คอมยังใช้ popup + fallback GIS
+- v2.158: ระบบสมาชิกทุกเบราว์เซอร์: Firebase SDK มี CDN สำรอง (jsDelivr→gstatic→unpkg), สคริปต์ที่โหลดล้มเหลวถูกลบ, GIS โหลดซ้ำ, ข้อความแนะนำใช้อีเมลเมื่อ Google ถูกบล็อก; ทดสอบ UA 11 แบบ (Chrome/Edge/Opera/Samsung/Firefox/Safari/Messenger) สมัคร+ล็อกอินอีเมลผ่านหมด
