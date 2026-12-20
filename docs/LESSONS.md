@@ -61,3 +61,9 @@
 - หน้าต่างซ้อน: modal ใหม่ที่ z สูงกว่า memberProfileModal จะบังโปรไฟล์ที่เปิดจากมัน — ตรวจ z-index ทุกครั้งที่เพิ่ม modal (v2.113.1)
 - ใช้เรนเดอร์การ์ดซ้ำหลายกล่องในหน้าเดียว: ห้าม getElementById กับ id ที่มาจากโพสต์ (ซ้ำกันข้ามกล่อง) ให้ box.querySelector('[id=...]') (v2.115)
 - วิดีโอที่เลือกจากเครื่องเป็น blob: URL หมดอายุเมื่อรีเฟรช ห้ามเก็บ src แบบนั้นเป็นข้อมูลถาวร ต้องเก็บ Blob ใน IndexedDB หรือที่เก็บไฟล์ (v2.116.1); <input type=text> ตัด \n ทิ้ง ข้อความหลายบรรทัดส่งผ่านช่อง DM ต้องแปลงเป็นตัวคั่นก่อน
+- patch script: `s[a:b]` เมื่อ b<a ได้สตริงว่าง แล้ว `s.replace('',…)` พังทั้งไฟล์ → หา end anchor หลัง start และ assert ความยาว
+- ใช้ CSS property `scale:` สำหรับ press-bounce เพื่อไม่ชน `transform` ของ element เดิม
+- Firestore Rules: function ใน nested match มองเห็นได้เฉพาะ scope นั้น
+- บัญชีเริ่มต้นห้ามมีรหัสที่เดาได้ (bank/1234) และ role ตอนสมัครต้องclamp ที่ client (member/guest) เสมอ ส่วนสิทธิ์จริงคุมด้วย Rules
+- Google popup ใช้ไม่ได้ใน iOS โหมดแอป/in-app browser → ต้องมี signInWithRedirect และต้องแสดงรหัส error ไม่กลืนเงียบ
+

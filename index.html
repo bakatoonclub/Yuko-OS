@@ -207,6 +207,61 @@
       html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article { transition: box-shadow .25s ease, border-color .25s ease; }
       html:not(.yuko-low-spec):not(.yuko-android-lite) #feedPostsList article:hover, html:not(.yuko-low-spec):not(.yuko-android-lite) #pfTimelinePosts article:hover { box-shadow: 0 8px 28px rgba(8, 102, 255, .12); border-color: rgba(8, 102, 255, .35); }
     }
+    /* v2.123.1 ซ่อน Drive — ลบบล็อกนี้เพื่อเปิดคืน */
+    #btnSidebarDriveSync, #btnFeedDriveQuick, #btnPfDriveBackup, #btnHomeStatDriveAuth, #btnHomeQuickDriveAuth, #ldDriveAdminRow, #btnQuickDriveSync2, #btnConnectAllGoogle, #driveSyncCard { display: none !important; }
+    /* v2.130.0 ปุ่มสวย เด้ง + กันบันทึกรูป */
+    button:not([disabled]), [role="button"], summary { -webkit-tap-highlight-color: transparent; transition: scale .38s cubic-bezier(.34, 1.7, .55, 1), background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease, box-shadow .25s ease, transform .2s ease, filter .2s ease; }
+    button:not([disabled]):active, [role="button"]:active, summary:active { scale: .93; transition-duration: .08s, .2s, .2s, .2s, .2s, .25s, .2s, .2s; }
+    img[data-view-member], img.rounded-full, button img, .nav-btn img, #pfTimelineAvatar, #pfTimelineCoverImg, #mpAvatarImg, #navProfileMiniAvatar, #ldUserAvatar, #dmPeerAvatar, #pfQuickComposerAvatar, #profileAvatarMenuSheet img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+    button img, .nav-btn img { pointer-events: none; }
+    [data-rx], [data-mprx], [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx] { --rc: 148, 163, 184; position: relative; border-radius: 9999px; background: linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)) !important; border: 1px solid rgba(255, 255, 255, .12) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
+    [data-rx] > span:first-child, [data-mprx] > span:first-child { font-size: 17px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); display: inline-block; transition: scale .3s cubic-bezier(.34, 1.8, .55, 1); }
+    [data-rx$=":like"], [data-mprx$=":like"] { --rc: 59, 130, 246; } [data-rx$=":heart"], [data-mprx$=":heart"] { --rc: 244, 63, 94; } [data-rx$=":love"], [data-mprx$=":love"] { --rc: 236, 72, 153; }
+    [data-rx$=":haha"], [data-mprx$=":haha"] { --rc: 250, 204, 21; } [data-rx$=":smile"], [data-mprx$=":smile"] { --rc: 251, 146, 60; } [data-rx$=":wow"], [data-mprx$=":wow"] { --rc: 168, 85, 247; } [data-rx$=":angry"], [data-mprx$=":angry"] { --rc: 239, 68, 68; }
+    [data-rx].scale-105, [data-mprx].on { background: linear-gradient(145deg, rgba(var(--rc), .42), rgba(var(--rc), .1)) !important; border-color: rgba(var(--rc), .75) !important; box-shadow: 0 0 16px rgba(var(--rc), .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    [data-rx]:hover > span:first-child { scale: 1.25; }
+    [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx] { width: 38px; height: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin: 2px; border-radius: 14px; }
+    [data-send-sticker]:hover, [data-dm-stk]:hover { scale: 1.18; box-shadow: 0 0 14px rgba(125, 211, 252, .35); }
+    @keyframes yEmojiPop { 0% { scale: 1; rotate: 0deg; } 30% { scale: 1.9; rotate: -14deg; } 55% { scale: .85; rotate: 8deg; } 78% { scale: 1.25; rotate: -3deg; } 100% { scale: 1; rotate: 0deg; } }
+    .y-pop > span:first-child, .y-pop { animation: yEmojiPop .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+    .y-burst { position: fixed; z-index: 9999; pointer-events: none; left: 0; top: 0; }
+    .y-burst span { position: absolute; font-size: 20px; left: 0; top: 0; opacity: 0; animation: yBurst .85s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: var(--d, 0s); }
+    @keyframes yBurst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r)); } }
+    @media (prefers-reduced-motion: reduce) { button:not([disabled]), [role="button"] { transition: none !important; } button:not([disabled]):active { scale: 1; } .y-pop, .y-pop > span:first-child, .y-burst span { animation: none !important; } }
+    /* v2.131.0 สื่อแนวตั้ง = การ์ดคู่ */
+    .y-media1.y-portrait { background: transparent; }
+    .y-media1.y-portrait img, .y-media1.y-portrait video { width: auto; max-width: 100%; max-height: 75vh; margin: 0 auto; display: block; }
+    @media (min-width: 640px) {
+      article.y-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 14px; align-items: start; }
+      article.y-split > * { grid-column: 2; }
+      article.y-split > .y-media-col { grid-column: 1; grid-row: 1 / span 30; margin-top: 0 !important; position: sticky; top: 8px; }
+      article.y-split > .y-media-col.y-portrait img, article.y-split > .y-media-col.y-portrait video { width: 100%; max-height: 80vh; object-fit: contain; }
+    }
+    /* v2.134.0 Cosplay Hub */
+    .cp-spark { display: inline-block; animation: cpTw 1.8s ease-in-out infinite; } @keyframes cpTw { 0%, 100% { transform: scale(1) rotate(0); opacity: .7; } 50% { transform: scale(1.35) rotate(18deg); opacity: 1; } }
+    .cp-mas { columns: 2; column-gap: 10px; } .cp-mas > * { break-inside: avoid; margin-bottom: 10px; }
+    .cp-card { border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 28px rgba(0, 0, 0, .35); transition: transform .3s cubic-bezier(.34, 1.5, .55, 1); }
+    .cp-card:active { transform: scale(.97); }
+    .cp-chip { padding: 6px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #e9d5ff; }
+    .cp-chip.on { background: linear-gradient(135deg, #d946ef, #f43f5e); color: #fff; border-color: transparent; box-shadow: 0 4px 16px rgba(217, 70, 239, .45); }
+    /* v2.138.0 a2hs */
+    #a2hsGate b { color: #fbbf24; }
+    /* v2.136.0 Orb ผู้ช่วย */
+    .fb-floating-nav { overflow: visible !important; }
+    #yukoOrb { -webkit-tap-highlight-color: transparent; }
+    .orb { position: relative; width: 56px; height: 56px; border-radius: 50%; margin-top: -26px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(139, 92, 246, .6), 0 0 0 4px rgba(18, 12, 32, .95); }
+    .orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #38bdf8, #a855f7, #f43f5e, #fbbf24, #38bdf8); animation: orbSpin 5s linear infinite; }
+    .orb-in { position: relative; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; background: radial-gradient(circle at 32% 28%, #4c3a8a, #150d2b 70%); animation: orbBreath 3s ease-in-out infinite; text-shadow: 0 0 10px #c4b5fd; }
+    .orb-aura { position: absolute; width: 78px; height: 78px; border-radius: 50%; top: -42px; background: radial-gradient(circle, rgba(167, 139, 250, .5), transparent 65%); animation: orbPulse 2.4s ease-in-out infinite; pointer-events: none; }
+    .orb-sm { margin-top: 0; width: 44px; height: 44px; box-shadow: 0 6px 18px rgba(139, 92, 246, .5); } .orb-sm .orb-in { width: 36px; height: 36px; font-size: 18px; }
+    #yukoOrb:active .orb { scale: .86; } #yukoOrb.orb-go .orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #c4b5fd; animation: orbRing .7s ease-out forwards; }
+    @keyframes orbSpin { to { transform: rotate(360deg); } } @keyframes orbBreath { 0%, 100% { scale: 1; } 50% { scale: 1.07; } } @keyframes orbPulse { 0%, 100% { transform: scale(.85); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } } @keyframes orbRing { to { transform: scale(2.4); opacity: 0; } }
+    html.yuko-low-spec .orb::before, html.yuko-low-spec .orb-aura { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .orb::before, .orb-in, .orb-aura { animation: none !important; } }
+    .ai-b { max-width: 86%; padding: 9px 13px; border-radius: 18px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; animation: yRise .35s cubic-bezier(.22, 1, .36, 1) both; }
+    .ai-b.me { margin-left: auto; background: linear-gradient(135deg, #7c3aed, #0ea5e9); color: #fff; border-bottom-right-radius: 6px; }
+    .ai-b.bot { background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .12); color: #f1f5f9; border-bottom-left-radius: 6px; }
+    .ai-chip { padding: 7px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #ddd6fe; }
     /* v2.122.0 เมนูซ้ายลื่น + เด้งตอบสนอง */
     #fbLeftDrawer { overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; transition: opacity .28s ease; }
     #fbLeftDrawerPanel { will-change: transform; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.35, .45, 1) !important; padding-bottom: env(safe-area-inset-bottom); }
@@ -527,6 +582,11 @@
               <div id="feedAlbumLayoutRow" class="hidden px-1 pt-1.5 flex items-center gap-2 text-[11px] text-slate-300"><span>🎨 เลย์เอาต์</span><select id="feedAlbumLayout" class="bg-[#18191a] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white outline-none"><option value="grid">กริด</option><option value="mosaic">โมเสก (ใหญ่ + เล็ก)</option><option value="rows">เรียงยาว</option><option value="swipe">ปัดข้าง</option></select></div>
             </div>
             <input id="feedMediaInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+            <input id="feedAudioInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" class="hidden" />
+            <div id="feedAudioPreview" class="hidden rounded-xl bg-[#18191a] border border-fuchsia-400/30 p-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-fuchsia-200 mb-1"><span id="feedAudioName" class="truncate font-bold">🎵</span><button type="button" id="btnClearFeedAudio" class="shrink-0 px-2 py-0.5 rounded-full bg-white/10 text-slate-200">✕ เอาออก</button></div>
+              <audio id="feedAudioPlayer" controls preload="metadata" class="w-full"></audio>
+            </div>
             <!-- Check-in & Tag Friends inline panels (v2.63.0) -->
             <div id="feedMetaChips" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <div id="feedCheckinPanel" class="hidden rounded-xl bg-[#18191a] border border-amber-400/30 p-2.5 space-y-2">
@@ -555,6 +615,7 @@
                   <option value="ข่าวสาร">📰 ข่าวสาร</option>
                   <option value="อัปเดต">🚀 อัปเดต</option>
                   <option value="ทั่วไป">💬 ทั่วไป</option>
+                  <option value="คอสเพลย์">🎭 คอสเพลย์</option>
                 </select>
                 <select id="feedComposerPrivacy" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-emerald-200 text-[11px] font-semibold outline-none inline-flex items-center transition" title="ความเป็นส่วนตัวของโพสต์">
                   <option value="public">🌍 สาธารณะ</option>
@@ -618,6 +679,7 @@
             <button type="button" data-feed-filter="media" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🖼️ รูป/วิดีโอ</button>
             <button type="button" data-feed-filter="live" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">🔴 ไลฟ์สด</button>
             <button type="button" id="btnOpenPages" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-pink-500/25 border border-pink-400/50 text-pink-100 shrink-0 transition">📄 เพจ</button>
+            <button type="button" id="btnOpenCosplay" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-fuchsia-500/35 to-rose-500/35 border border-fuchsia-300/60 text-fuchsia-50 shrink-0 transition">🎭 คอสเพลย์</button>
             <button type="button" id="btnOpenGroups" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-violet-500/25 border border-violet-400/50 text-violet-100 shrink-0 transition">👥 กลุ่ม</button>
             <button type="button" data-feed-filter="following" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">⭐ กำลังติดตาม</button>
             <button type="button" data-feed-filter="friends" class="feed-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/80 border border-slate-800 text-slate-300 shrink-0 transition">👥 เพื่อน</button>
@@ -699,6 +761,16 @@
           <div id="pfOverviewRows" class="space-y-1.5 text-xs text-slate-200"></div>
         </div>
 
+        <!-- Badges + Friends (v2.129.0) -->
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <h3 class="text-sm font-bold text-white">เครื่องหมาย</h3>
+          <div id="pfBadgesRow" class="space-y-2"></div>
+        </div>
+        <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
+          <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">เพื่อน</h3><button type="button" id="btnPfFriendsAll" class="text-xs text-[#66b2ff] font-semibold hover:underline">ดูทั้งหมด</button></div>
+          <div id="pfFriendsRow" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
         <!-- Highlights Row (Facebook "ไฮไลท์") -->
         <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
           <h3 class="text-sm font-bold text-white">ไฮไลท์</h3>
@@ -717,6 +789,7 @@
             <div id="pfAttachChip" class="hidden text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span id="pfAttachTxt" class="flex-1 truncate"></span><button type="button" id="pfAttachClear" class="text-slate-300">ล้าง</button></div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" data-pf-tool="media" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-emerald-300 text-[11px] font-semibold">🖼️ รูป/วิดีโอ</button>
+              <button type="button" data-pf-tool="audio" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-fuchsia-300 text-[11px] font-semibold">🎵 เพลง</button>
               <button type="button" data-pf-tool="live" class="h-9 px-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-semibold">🔴 ไลฟ์สด</button>
               <button type="button" data-pf-tool="checkin" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-amber-200 text-[11px] font-semibold">📍 เช็กอิน</button>
               <button type="button" data-pf-tool="tag" class="h-9 px-3 rounded-xl bg-slate-800 border border-slate-600/70 text-violet-200 text-[11px] font-semibold">🏷️ แท็กเพื่อน</button>
@@ -1942,7 +2015,7 @@
         </div>
 
         <!-- Google Drive Database Sync Card -->
-        <div class="glass-accent rounded-2xl p-5 space-y-3 border border-sky-400/35">
+        <div id="driveSyncCard" class="glass-accent rounded-2xl p-5 space-y-3 border border-sky-400/35">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="font-semibold text-sm text-sky-300 flex items-center gap-2">
               <i data-lucide="hard-drive" class="w-4 h-4"></i>
@@ -2103,7 +2176,7 @@
     </button>
 
     <!-- Mobile Floating Pill Bottom Navigation (Facebook iOS Dark Style) -->
-    <nav class="lg:hidden fb-floating-nav grid grid-cols-5 gap-0.5 items-center">
+    <nav class="lg:hidden fb-floating-nav grid grid-cols-6 gap-0.5 items-center">
       <button data-tab="home" class="nav-btn active touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="ฟีดข่าว">
         <i data-lucide="home" class="w-5 h-5"></i>
       </button>
@@ -2114,6 +2187,7 @@
       <button data-tab="chat" class="ai-feature nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="แชทผู้ช่วย">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
       </button>
+      <button type="button" id="yukoOrb" class="relative flex items-center justify-center h-11" title="ผู้ช่วยอัจฉริยะ" aria-label="ผู้ช่วยอัจฉริยะ"><span class="orb-aura"></span><span class="orb"><span class="orb-in">✦</span></span></button>
       <button data-tab="menu" class="nav-btn touch-target flex flex-col items-center justify-center py-2 text-slate-300" title="เมนู">
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
@@ -2510,6 +2584,36 @@
       <div id="fbaList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
     </div>
   </div>
+  <div id="cosplayModal" class="hidden fixed inset-0 z-[9100] flex flex-col" style="background: radial-gradient(900px 480px at 15% -8%, rgba(168, 85, 247, .55), transparent 60%), radial-gradient(800px 460px at 95% 0%, rgba(244, 63, 94, .45), transparent 55%), #0b0614">
+    <div class="shrink-0 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+      <div class="flex items-center gap-2">
+        <button type="button" id="cpClose" class="w-10 h-10 rounded-full bg-white/10 text-white text-lg">‹</button>
+        <div class="min-w-0 flex-1"><div class="text-lg font-extrabold text-white leading-tight">🎭 Cosplay Hub <span class="cp-spark">✨</span></div><div class="text-[11px] text-fuchsia-200/80">แกลเลอรีสวยๆ • ตลาดชุด วิก พร็อพ อุปกรณ์</div></div>
+        <button type="button" id="cpPost" class="px-3 h-9 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white text-xs font-bold shadow-lg">📸 ลงรูป</button>
+      </div>
+      <div class="flex gap-1.5 mt-3" id="cpTabs"></div>
+    </div>
+    <div id="cpBody" class="flex-1 overflow-y-auto px-3 pb-24"></div>
+  </div>
+  <div id="a2hsGate" class="hidden fixed inset-0 z-[9900] flex items-center justify-center p-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),20px)]" style="background:radial-gradient(800px 500px at 50% 0%,#312e81,#0b1020 70%)">
+    <div class="w-full max-w-sm text-center text-white">
+      <div class="text-5xl mb-3">📲</div>
+      <div class="text-xl font-extrabold">ติดตั้ง Yuko OS ลงหน้าจอ</div>
+      <p class="text-sm text-slate-300 mt-2 leading-relaxed">เพื่อให้ใช้งานเต็มจอ ลื่นขึ้น และเปิดได้เร็วเหมือนแอปจริง กรุณาเพิ่มไอคอนลงหน้าจอโฮมก่อนใช้งานค่ะ</p>
+      <div id="a2hsSteps" class="mt-4 text-left text-sm bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2"></div>
+      <button type="button" id="a2hsInstall" class="hidden mt-4 w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold">ติดตั้งเลย</button>
+      <button type="button" id="a2hsSkip" class="hidden mt-3 text-xs text-slate-400 underline">ข้ามไปก่อน (จะถามอีกครั้งตอนเปิดครั้งหน้า)</button>
+      <div id="a2hsWait" class="mt-3 text-[11px] text-slate-500"></div>
+    </div>
+  </div>
+  <div id="aiAssistModal" class="hidden fixed inset-0 z-[9150] bg-black/60 flex items-end justify-center">
+    <div class="w-full max-w-lg h-[82dvh] flex flex-col rounded-t-3xl border border-white/15 overflow-hidden" style="background: radial-gradient(700px 320px at 20% -10%, rgba(168, 85, 247, .45), transparent 60%), radial-gradient(600px 300px at 100% 0%, rgba(56, 189, 248, .35), transparent 55%), #0e0a1c; padding-bottom: env(safe-area-inset-bottom, 0px)">
+      <div class="shrink-0 flex items-center gap-3 px-4 pt-4 pb-2"><span class="orb orb-sm"><span class="orb-in">✦</span></span><div class="min-w-0 flex-1"><div class="text-white font-extrabold leading-tight">ผู้ช่วยยูโกะ</div><div id="aiSub" class="text-[11px] text-violet-200/80 truncate">สั่งงานด้วยภาษาไทย • เรียนรู้จากการใช้งานของคุณ</div></div><button type="button" id="aiMenuBtn" class="w-9 h-9 rounded-full bg-white/10 text-white">⚙️</button><button type="button" id="aiClose" class="w-9 h-9 rounded-full bg-white/10 text-white">✕</button></div>
+      <div id="aiLog" class="flex-1 overflow-y-auto px-4 py-2 space-y-2"></div>
+      <div id="aiChips" class="shrink-0 flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-2"></div>
+      <div class="shrink-0 flex items-center gap-2 px-3 pb-3"><button type="button" id="aiMic" class="w-11 h-11 rounded-full bg-white/10 text-white text-lg hidden">🎤</button><input id="aiInput" type="text" enterkeyhint="send" autocomplete="off" placeholder="พิมพ์สั่งงาน เช่น เปิดแชท / โพสต์ว่า สวัสดี" class="flex-1 min-w-0 h-11 rounded-2xl bg-white/10 border border-white/15 px-4 text-sm text-white outline-none"><button type="button" id="aiSend" class="h-11 px-4 rounded-2xl bg-gradient-to-r from-violet-500 to-sky-500 text-white font-bold text-sm">ส่ง</button></div>
+    </div>
+  </div>
   <div id="cloudAdminModal" class="hidden fixed inset-0 z-[9000] bg-black/70 flex items-end sm:items-center justify-center sm:p-4">
     <div class="w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
       <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-700">
@@ -2519,8 +2623,10 @@
       <div class="px-4 py-2 border-b border-slate-800 flex gap-2">
         <input id="cloudAdminSearch" type="search" autocomplete="off" placeholder="ค้นหาชื่อ หรือ @username" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-slate-800 border border-slate-700 text-base text-white outline-none focus:border-sky-400">
         <button type="button" id="btnCloudAdminReload" class="shrink-0 h-10 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">↻ โหลดใหม่</button>
+        <button type="button" id="btnCloudStatus" class="shrink-0 h-10 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-sm font-bold">📊</button>
         <button type="button" id="btnAdminFeedback" class="shrink-0 h-10 px-3 rounded-xl bg-violet-500/30 hover:bg-violet-500/50 text-violet-100 text-sm font-bold">📬</button>
       </div>
+      <div id="cloudStatusBox" class="hidden px-3 py-2 border-b border-slate-800 max-h-[55vh] overflow-y-auto space-y-2"></div>
       <div id="cloudAdminList" class="flex-1 overflow-y-auto px-3 py-2 space-y-2"></div>
       <details class="px-4 py-2 border-t border-slate-800"><summary class="text-xs text-slate-300 cursor-pointer py-1">📜 บันทึกการแต่งตั้ง (ใคร ทำอะไร เมื่อไหร่)</summary><div id="cloudAdminLog" class="mt-2 max-h-40 overflow-y-auto text-[11px] text-slate-400 space-y-1"></div></details>
     </div>
@@ -2768,7 +2874,7 @@
       <div class="px-3 py-2.5 border-t border-slate-800 flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnToggleDmSticker" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งสติ๊กเกอร์">😊</button>
         <button type="button" id="btnPickDmImg" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="ส่งรูปภาพ">📷</button>
-        <input id="dmImgInput" type="file" accept="image/*" class="hidden" />
+        <input id="dmImgInput" type="file" accept="image/*,video/*,audio/*" class="hidden" />
         <input id="dmChatInput" type="text" placeholder="พิมพ์ข้อความส่วนตัว..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400" />
         <button type="button" id="btnSendDm" class="h-9 px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">ส่ง</button>
       </div>
@@ -3052,7 +3158,7 @@
       <div class="px-5 pb-4 -mt-10 flex items-end gap-3 shrink-0 relative z-10">
         <img id="mpAvatarImg" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover border-4 border-slate-950 bg-slate-900 shadow-lg shrink-0" style="width:80px;height:80px;min-width:80px;" />
         <div class="pb-1 min-w-0 flex-1">
-          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
+          <button type="button" id="mpReportBtn" class="float-right text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-amber-200">🚩 รายงาน</button><button type="button" id="mpManageBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200">⚙️ จัดการผู้ใช้นี้</button><button type="button" id="mpVerifyBtn" class="hidden float-right mr-1.5 text-[11px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200">✅ ให้ติ๊กถูก</button><div id="mpDisplayName" class="text-base font-bold text-white truncate">ชื่อสมาชิก</div>
           <div id="mpUsername" class="text-xs text-slate-400 truncate">@user</div>
         </div>
       </div>
@@ -3262,6 +3368,10 @@
       <div class="flex-1 overflow-y-auto px-3 py-3 space-y-3 safe-bottom">
         <!-- 2-column Shortcut Grid -->
         <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="ldCosplayBtn" class="p-3 rounded-xl bg-gradient-to-br from-fuchsia-600/40 to-rose-500/30 hover:from-fuchsia-600/60 text-left transition">
+            <div class="text-lg">🎭</div>
+            <div class="text-xs font-bold text-white mt-1">คอสเพลย์ & ตลาด</div>
+          </button>
           <button type="button" data-ld-action="friends" class="p-3 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-left transition">
             <div class="text-lg">👥</div>
             <div class="text-xs font-bold text-white mt-1">เพื่อน</div>
@@ -3396,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.122.0';
+    const APP_VERSION = '2.141.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3413,6 +3523,24 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.141.0', date: '2026-12-20', pub: ['แก้ปัญหาเข้าสู่ระบบด้วย Google ไม่ได้บนมือถือ และแสดงสาเหตุให้ชัดเจนเมื่อผิดพลาด'], items: ['startGoogleAccountLogin: เมื่อ popup ถูกบล็อก/ไม่รองรับ (iOS โหมดแอป) → signInWithRedirect แล้วรับผลด้วย getRedirectResult หลังกลับมา', 'error อื่น (unauthorized-domain, network, internal) แสดงรหัสจริง + วิธีแก้ แทนที่จะตกไปหน้า Google Error 400 ของ OAuth เดิม', 'ปุ่มเชื่อม Google ใน Cloud ก็แสดงรหัส error'] },
+      { v: '2.140.0', date: '2026-12-20', pub: ['โพสต์เพลงหรือไฟล์เสียง (MP3, WAV, FLAC, M4A, OGG) ลงฟีดและหน้าโปรไฟล์ได้ กดฟังและลากเลือกช่วงที่ต้องการได้ และแนบรูป/วิดีโอไปพร้อมกันได้'], items: ['ปุ่ม 🎵 เพลง ในช่องโพสต์ (#btnPickFeedAudio, #feedAudioInput) + พรีวิวเครื่องเล่น', 'โพสต์เก็บ audio {name,size,idbKey,url}: ไฟล์ใน IndexedDB (key aud_<postId>) + อัปโหลด Cloudinary โฟลเดอร์ yuko/audio/<uid> เมื่อเชื่อม Cloud (สูงสุด 50MB)', 'เครื่องเล่น .y-audio ใช้ <audio controls> มี seek bar เลือกตำแหน่งฟังได้', 'โพสต์ได้แม้ไม่มีข้อความ ถ้ามีเพลงแนบ'] },
+      { v: '2.139.0', date: '2026-12-20', pub: ['เปลี่ยนรูปโปรไฟล์หรือรูปปก แล้วจะขึ้นเป็นโพสต์ในฟีดและหน้าโปรไฟล์ของคุณ ลบได้ตามปกติ'], items: ['postProfileChange(kind): สร้างโพสต์ tag "รูปโปรไฟล์ใหม่"/"รูปปกใหม่" (privacy public) หลังเปลี่ยนรูปสำเร็จ', 'ใช้ระบบโพสต์เดิมทั้งหมด จึงลบ/ไลก์/คอมเมนต์ได้เหมือนโพสต์ทั่วไป'] },
+      { v: '2.138.0', date: '2026-12-20', pub: ['บนมือถือ แอปจะชวนให้เพิ่มไอคอนลงหน้าจอโฮม เพื่อใช้งานเต็มจอลื่นเหมือนแอปจริง'], items: ['หน้าจอบังคับติดตั้ง (#a2hsGate): ตรวจมือถือที่ยังไม่ใช่โหมด standalone → iOS แสดงขั้นตอน แชร์ > เพิ่มลงหน้าจอโฮม, Android ใช้ beforeinstallprompt', 'กดข้ามได้หลังรอ 6 วินาที (ไม่ล็อกถาวร) และจะถามอีกครั้งเมื่อเปิดแอปใหม่ จนกว่าจะติดตั้ง', 'ไม่แสดงบนคอมพิวเตอร์ / เมื่อเปิดจากไอคอนแล้ว'] },
+      { v: '2.137.0', date: '2026-12-20', pub: ['ปุ่มแชร์ชวนเพื่อนเหลือลิงก์ธรรมดาลิงก์เดียว กดแล้วแชร์/คัดลอกได้ทันที', 'ปรับปรุงความปลอดภัยของบัญชีสมาชิกใหม่'], items: ['แก้บั๊กความปลอดภัย: สมัครใหม่ต้องเป็น member/guest เท่านั้น (ล็อกค่า role ฝั่ง client, ไม่เชื่อ URL/ฟอร์ม/คำเชิญที่ระบุ admin)', 'ถอดรหัสเริ่มต้น bank/1234 (บัญชีเริ่มต้นไม่มีรหัสที่เดาได้อีก)', 'ถอนสิทธิ์แอดมินของบัญชีที่ไม่ใช่เจ้าของและไม่เคยถูกแต่งตั้งโดยแอดมิน (adminGrantedBy) ทุกครั้งที่เปิดแอป', 'ปุ่มชวนเพื่อน (ฟีด/โปรไฟล์/เมนู) แชร์ลิงก์แอปตรงๆ ผ่านเมนูแชร์ของเครื่อง หรือคัดลอกลิงก์'] },
+      { v: '2.136.0', date: '2026-12-20', pub: ['ผู้ช่วยอัจฉริยะ: ปุ่มวงกลมกลางแถบล่าง สั่งงานด้วยภาษาไทย (เปิดหน้า โพสต์ ส่งข้อความ ตั้งโน้ต สรุปวันนี้) และเรียนรู้สิ่งที่คุณใช้บ่อย'], items: ['Orb #yukoOrb กลางแถบล่าง (nav เป็น 6 คอลัมน์) + #aiAssistModal • ตัวแปลคำสั่งไทยแบบ local (rule-based) → เรียกฟังก์ชันของแอปโดยตรง • การกระทำที่ส่งออกภายนอก (โพสต์/ส่งข้อความ/โน้ต) ต้องกดยืนยันก่อน • เรียนรู้: นับการใช้ฟีเจอร์/ชั่วโมงที่ใช้/เพื่อนที่คุยบ่อย + จำวลีใหม่ (alias) จากการที่ผู้ใช้กดไปหน้านั้นเอง — เก็บ localStorage yuko_ai_learn_v1_<uid> เท่านั้น ล้างได้ • ไม่ใช้ LLM ภายนอก'] },
+      { v: '2.135.0', date: '2026-12-20', pub: ['โพสต์จากเพจที่ติดตามขึ้นหน้าฟีด', 'กดถูกใจและคอมเมนต์ข้ามเครื่องได้', 'เตือนให้ยืนยันอีเมล'], items: ['ฟีด: การ์ด 📄 จากเพจที่ติดตาม (#feedPagePosts, โพลทุก 4 นาที) • แถว 🌐 ถูกใจ/คอมเมนต์ข้ามเครื่อง บนโพสต์ที่อยู่บน Cloud (yukoEngage kind f → posts/{id}/likes|comments) • แบนเนอร์ยืนยันอีเมล (ส่งซ้ำ/ตรวจสถานะ) + Rules emailOk() บังคับหลังวันที่ 3 ม.ค. 2027'] },
+      { v: '2.134.0', date: '2026-12-20', pub: ['คอมมูนิตี้คอสเพลย์ใหม่: แกลเลอรีภาพสวยๆ และตลาดลงขายชุด วิก พร็อพ อุปกรณ์ พร้อมทักผู้ขายและรายงานได้'], items: ['Cosplay Hub (#cosplayModal): แท็บแกลเลอรี (โพสต์แท็ก 🎭 คอสเพลย์/#cosplay จัด masonry, เรียงใหม่/ยอดนิยม) • ตลาด market/{uid_ts} (หมวด ชุด/วิก/พร็อพ/อุปกรณ์/อื่นๆ, ราคา, สภาพ, รูป ≤3 ขึ้น Cloudinary yuko/market/<uid>) • ปิดการขาย/ลบประกาศ (Worker op=market ลบรูป) • รายงานประกาศ • แท็กโพสต์ 🎭 คอสเพลย์ • Rules: market'] },
+      { v: '2.131.0', date: '2026-12-20', pub: ['โพสต์รูป/วิดีโอแนวตั้งแสดงเป็นสองการ์ดคู่กัน (รูปซ้าย รายละเอียดขวา) ไม่มีช่องดำว่าง'], items: ['ตรวจทิศทางสื่อ (load/loadedmetadata + MutationObserver) → article.y-split (จอ ≥640px: grid 2 คอลัมน์), มือถือ: ถอดพื้นดำ/จำกัดสูง 75vh • cache ทิศทางตาม src'] },
+      { v: '2.130.0', date: '2026-12-20', pub: ['ปุ่มรีแอคชั่นและสติกเกอร์ดีไซน์ใหม่ มีเอฟเฟกต์เด้งและอนิเมชัน', 'ปุ่มทุกปุ่มเด้งตอบสนองเมื่อกด', 'กดค้างที่รูปโปรไฟล์/ไอคอนไม่ขึ้นเมนูบันทึกรูปอีกต่อไป'], items: ['CSS: ปุ่ม [data-rx]/[data-mprx]/[data-send-sticker]/[data-dm-stk] เป็นแคปซูลแก้วไล่สีตามชนิด + พลุอีโมจิตอนกด (yBurst) + เด้งสปริง • ทุก button ใช้ scale: (ไม่ชน transform เดิม) • กันบันทึกรูป: -webkit-touch-callout:none, user-select:none, pointer-events:none บน button img, ดัก contextmenu/dragstart บนรูปโปรไฟล์/อวตาร/ปก'] },
+      { v: '2.129.0', date: '2026-12-20', pub: ['หน้าโปรไฟล์ตัวเองใหม่: ภาพรวม (บ้านเกิด/ลิงก์โซเชียล), เครื่องหมาย, เพื่อน พร้อมปุ่มดูทั้งหมด, แตะโน้ตบนรูปเพื่อแก้ไข/ลบ'], items: ['โปรไฟล์ตัวเอง: ฟอร์มข้อมูลเพิ่ม hometown/instagram/tiktok/facebook/website (about.*) • การ์ด เครื่องหมาย (#pfBadgesRow) • การ์ด เพื่อน (#pfFriendsRow, ดูทั้งหมด → openAllMembersModal) • ชีตแก้ไข/ลบโน้ตเมื่อแตะบับเบิล'] },
+      { v: '2.128.0', date: '2026-12-20', items: ['แผง 📊 สถานะระบบ ในหน้าจัดการผู้ใช้ (แอดมิน/เจ้าของ): โควตา Cloudinary (เครดิต พื้นที่ แบนด์วิดท์ จำนวนไฟล์) ผ่าน Worker op=usage, ความหน่วง Firestore/Worker, พื้นที่เครื่องนี้, ลิงก์ไปหน้าโควตา Firebase/Cloudflare, เตือนเมื่อใช้เกิน 70%/90%'] },
+      { v: '2.127.0', date: '2026-12-20', pub: ['เจ้าของ/แอดมินกดจัดการผู้ใช้ (ยศ สิทธิ์ ติ๊กถูก ลงโทษ) ได้จากหน้าโปรไฟล์สมาชิก'], items: ['ปุ่ม ⚙️ จัดการผู้ใช้นี้ ในหน้าโปรไฟล์สมาชิก (#mpManageBtn) → เปิดแผงแอดมินและกรองเฉพาะคนนั้น (window.yukoAdminFocus)'] },
+      { v: '2.126.0', date: '2026-12-20', pub: ['Story วิดีโอและ Note ของเพื่อนขึ้นบนทุกเครื่องแล้ว', 'Note แสดงคู่กับ Story ได้'], items: ['Story วิดีโออัปขึ้น Cloudinary (vurl) แล้วซิงก์ให้เพื่อน • Note ซิงก์ผ่านคอลเลกชัน notes/{uid} • เรียก mirrorStories/mirrorNote ทันทีหลังลง • ป้าย Note แสดงบนไอคอน Story'] },
+      { v: '2.125.0', date: '2026-12-20', pub: ['แชตส่งรูป วิดีโอ และไฟล์เสียงได้ เก็บบน Cloud และลบตามเมื่อลบข้อความ'], items: ['แชต: แนบรูป/วิดีโอ/เสียง → Cloudinary โฟลเดอร์ yuko/chat/<uid> (tags chat,u_<uid>) • ปุ่ม 🗑 ลบข้อความตัวเอง → Worker op=chat ลบไฟล์ + ลบเอกสาร • ลบบัญชี → Worker op=purge + ลบวิดีโอโพสต์ • Worker เพิ่ม op usage/purge/chat • Rules: okChatMedia'] },
+      { v: '2.124.0', date: '2026-12-20', pub: ['แตะรูปโปรไฟล์ของคนที่มี Story ดู Story เต็มจอได้ทุกที่'], items: ['capture-click บน img[data-view-member]: ถ้าเจ้าของรูปมี Story ที่ยังไม่หมดอายุ → openStoryViewer (ยกเว้นในตัวดู Story เอง)'] },
+      { v: '2.123.1', date: '2026-12-20', items: ['ซ่อนปุ่ม/การ์ด Google Drive ทุกจุด (ใช้ Cloud ของเราแทน) — โค้ดเดิมยังอยู่ เปิดคืนได้โดยลบกฎ CSS "v2.123.1 ซ่อน Drive"'] },
+      { v: '2.123.0', date: '2026-12-20', items: ['เจ้าของระบบให้/ถอนเครื่องหมายติ๊กถูกได้ทันที (ตัด confirm) ทั้งในแผงแอดมินและปุ่ม ✅ บนหน้าโปรไฟล์สมาชิกทุกคน (#mpVerifyBtn)'] },
       { v: '2.122.0', date: '2026-12-20', pub: ['เมนูแถบซ้ายลื่นขึ้น ลากตามนิ้วได้ ใช้ได้ทั้ง iPhone และ Android ทุกรุ่น', 'ปุ่มและเมนูเด้งตอบสนองตอนกด ทั้งตอนเปิดและปิด'], items: ['Drawer ซ้าย: ลากตามนิ้ว (touch), ปัดปิดตามนิ้ว, สปริงตอนเปิด/จังหวะดึงกลับตอนปิด, แก้บั๊กปิดแล้วเปิดเร็วๆ แล้วเมนูหาย, ปิด backdrop-blur ในเครื่องสเปกต่ำ, overscroll-behavior/touch-action • ปุ่มเมนู/แถบล่าง/การ์ดเมนู :active เด้งสปริง • Modal/Sheet ที่เปิดปิดผ่าน classList hidden มีอนิเมชันเด้งเข้า-ออก'] },
       { v: '2.121.0', date: '2026-12-20', pub: ['โพสต์ในกลุ่มและเพจกดถูกใจ คอมเมนต์ และรายงานได้แล้ว'], items: ['โพสต์ในกลุ่ม/เพจ: ปุ่ม ❤️ ถูกใจ (likes/{uid}), 💬 คอมเมนต์ (comments, ลบของตัวเอง/แอดมินลบได้) และ 🚩 รายงาน (เข้ากล่อง Admin) • ต้องวาง Firestore Rules ชุดใหม่'] },
       { v: '2.120.0', date: '2026-12-20', pub: ['ประวัติการอัปเดตแบบละเอียดแสดงเฉพาะผู้ดูแล — ผู้ใช้ทั่วไปเห็นเวอร์ชันและไฮไลต์สำคัญ'], items: ['ประวัติการแก้ไข (changelog) เต็มเห็นเฉพาะแอดมิน/เจ้าของ (isOwnerOrAdminUser) • ผู้ใช้ทั่วไปเห็นเลขเวอร์ชัน + รายการ pub ที่คัดไว้ต่อรุ่น (ไม่มี pub = ไม่แสดง)'] },
@@ -6601,7 +6729,7 @@ ${memLines}
           createdAt: 1700000000000,
           perms: defaultPermsForRole('admin')
         }];
-        hashPassword('1234').then(h => { state.users[0].pwHash = h; saveState(); });
+        hashPassword('x' + Math.random().toString(36) + Date.now()).then(h => { state.users[0].pwHash = h; saveState(); }); // v2.137: ไม่มีรหัสเริ่มต้นที่เดาได้
       }
       const _bankU = state.users.find(u => u.id === 'u_bank' || String(u.username || '').toLowerCase() === 'bank');
       if (_bankU) {
@@ -6638,6 +6766,16 @@ ${memLines}
       mergeMemberRegistryIntoState();
       deduplicateUsers();
       applyPermanentNameCacheToUsers();
+      // v2.137: ถอนแอดมินปลอม (ไม่ใช่เจ้าของ และไม่เคยถูกแอดมินแต่งตั้ง) — ฝั่ง Cloud ยังคุมด้วย Rules อยู่แล้ว
+      try {
+        (state.users || []).forEach(u => {
+          const owner = u.isSuperAdmin && (u.id === 'u_nakanochan' || u.id === 'u_bank') || u.id === 'u_nakanochan' || u.id === 'u_bank' || String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          if (owner) return;
+          if ((u.role === 'admin' || u.isSuperAdmin || (u.perms && u.perms.isAdmin)) && !u.adminGrantedBy) {
+            u.role = (u.role === 'guest') ? 'guest' : 'member'; u.isSuperAdmin = false; u.perms = defaultPermsForRole(u.role);
+          }
+        });
+      } catch (e) {}
       // v2.63.0 Fix: never auto-login into sender/owner account when opening invite/register/login links or when logged out
       let __urlForcesGuestAuth = false;
       try {
@@ -6786,7 +6924,7 @@ ${memLines}
           if (!u) return;
           if (!u.perms) u.perms = defaultPermsForRole(u.role);
           u.perms[pkey] = !u.perms[pkey];
-          if (pkey === 'isAdmin' && u.perms[pkey]) u.role = 'admin';
+          if (pkey === 'isAdmin' && u.perms[pkey]) { u.role = 'admin'; u.adminGrantedBy = (getCurrentUser() || {}).id || 'admin'; }
           addAudit(`อัปเดตสิทธิ์ "${pkey}" ของ @${u.username} เป็น ${u.perms[pkey] ? 'อนุญาต' : 'ปิด'}`);
           saveState();
           renderUsersTab();
@@ -7304,6 +7442,7 @@ ${jsonBody}
         return;
       }
       const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
+      const safeRole = ['member', 'guest'].includes(matchedInv && matchedInv.role) ? matchedInv.role : (role === 'guest' ? 'guest' : 'member'); // v2.137: สมัครเองเป็น admin ไม่ได้
       let otpVerified = false;
       try {
         const otpRaw = sessionStorage.getItem('yuko_reg_otp_v1');
@@ -7335,10 +7474,10 @@ ${jsonBody}
         displayName,
         email,
         emailVerified,
-        role: matchedInv ? matchedInv.role : role,
+        role: safeRole,
         pwHash: await hashPassword(password),
         createdAt: Date.now(),
-        perms: defaultPermsForRole(matchedInv ? matchedInv.role : role)
+        perms: defaultPermsForRole(safeRole)
       };
       state.users.push(newUser);
       state.loggedOut = false;
@@ -7442,6 +7581,24 @@ ${jsonBody}
       showToast('ช่วยจำลงสมองเรียบร้อยค่ะ!', 'success');
     });
 
+    // v2.139: เปลี่ยนรูปโปรไฟล์/รูปปก → โพสต์ลงฟีด (ลบได้ปกติ)
+    function postProfileChange(kind, src) {
+      try {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId);
+        if (!cu || !src) return;
+        state.feedPosts.unshift({
+          id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username,
+          authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '',
+          tag: kind === 'cover' ? 'รูปปกใหม่' : 'รูปโปรไฟล์ใหม่', privacy: 'public',
+          text: kind === 'cover' ? (cu.displayName || cu.username) + ' เปลี่ยนรูปปกใหม่' : (cu.displayName || cu.username) + ' เปลี่ยนรูปโปรไฟล์ใหม่',
+          location: '', taggedUsers: [], media: { type: 'image', src }, profileChange: kind, ts: Date.now(), reactions: {}, comments: []
+        });
+        saveState();
+        if (typeof renderFeedPosts === 'function') renderFeedPosts();
+        if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+      } catch (e) {}
+    }
+
     // Avatar Upload handlers (user & assistant)
     async function handleUserAvatarUpload(e) {
       const file = e.target.files?.[0];
@@ -7466,6 +7623,7 @@ ${jsonBody}
         renderChat();
         if (typeof renderFeedPosts === 'function') renderFeedPosts();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        postProfileChange('avatar', c.dataUrl);
         showToast(`เปลี่ยนรูปโปรไฟล์เรียบร้อยค่ะ!${driveMsg}`, 'success');
       } catch (err) {
         showToast(err && err.message ? err.message : 'อัปโหลดรูปโปรไฟล์ไม่สำเร็จค่ะ', 'warn');
@@ -7504,6 +7662,7 @@ ${jsonBody}
         if (cvImg) { cvImg.src = c.dataUrl; cvImg.classList.remove('hidden'); }
         saveState();
         if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+        postProfileChange('cover', c.dataUrl);
         showToast('เปลี่ยนรูปปกโปรไฟล์เรียบร้อยค่ะ!', 'success');
 
         // Background non-blocking Drive backup (only when active token exists)
@@ -7987,15 +8146,27 @@ ${verifyUrl}`;
       return { user: u, mode, message: msg };
     }
 
-    async function startGoogleAccountLogin(linkCurrentOpt) {
+    async function startGoogleAccountLogin(linkCurrentOpt, preFbUser) {
       const __linkCurrent = linkCurrentOpt === true;
       // v2.85.0: ใช้ Google ผ่าน Firebase ก่อน → ได้บัญชีเดียวกันทุกเครื่อง
       if (window.YukoCloud && window.YukoCloud.getConfig()) {
         let __fbUser = null;
-        try { __fbUser = await window.YukoCloud.signInWithGooglePopup(); }
+        try { __fbUser = preFbUser || await window.YukoCloud.signInWithGooglePopup(); }
         catch (err) {
-          if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
-          __fbUser = null; // popup ถูกบล็อก/เน็ตมีปัญหา → ใช้วิธีเดิมด้านล่าง
+          const __code = (err && err.code) || '';
+          if (__code === 'auth/popup-closed-by-user' || __code === 'auth/cancelled-popup-request') { showToast('ยกเลิกการเข้าสู่ระบบด้วย Google ค่ะ', 'info'); return; }
+          if (__code === 'auth/popup-blocked' || __code === 'auth/operation-not-supported-in-this-environment' || __code === 'auth/web-storage-unsupported') {
+            try { localStorage.setItem('yuko_g_redirect', '1'); showToast('กำลังพาไปล็อกอินด้วย Google...', 'info'); await window.YukoCloud.signInWithGoogleRedirect(); return; } catch (e2) { err = e2; }
+          }
+          const __c2 = (err && err.code) || __code || 'unknown';
+          const __hint = __c2 === 'auth/unauthorized-domain' ? 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase (Authentication > Settings > Authorized domains > เพิ่ม bakatoonclub.github.io)'
+            : __c2 === 'auth/network-request-failed' ? 'เน็ตมีปัญหา ลองใหม่อีกครั้ง'
+            : __c2 === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Google ใน Firebase (Authentication > Sign-in method)'
+            : __c2 === 'auth/internal-error' || __c2 === 'auth/invalid-api-key' ? 'Firebase ตอบผิดพลาด ลองใหม่หรือเปิดใน Safari/Chrome ปกติ'
+            : 'ลองใหม่หรือเปิดลิงก์ใน Safari/Chrome ปกติ';
+          showToast(`ล็อกอิน Google ไม่สำเร็จ [${__c2}] — ${__hint}`, 'error');
+          try { showAuthFeedback(`Google: ${__c2} — ${__hint}`, 'error'); } catch (e3) {}
+          return;
         }
         if (__fbUser && __fbUser.email) {
           state.loggedOut = false;
@@ -9683,9 +9854,9 @@ ${msg}`;
               mediaHtml = `<div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden bg-slate-950/60">${items.slice(0, 4).map((it, idx) => `<div class="relative"><img src="${it.src}" data-lightbox-src="${it.src}" class="w-full h-40 object-cover cursor-zoom-in" />${idx === 3 && cnt > 4 ? `<div data-lightbox-src="${it.src}" class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-black text-xl cursor-pointer">+${cnt - 4}</div>` : ''}</div>`).join('')}</div>${driveTag}`;
             }
           } else if (p.media.type === 'video') {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
+            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">${p.media.src ? `<video src="${p.media.src}" controls playsinline class="w-full max-h-80 object-contain"></video>` : `<a href="${driveUrl}" target="_blank" rel="noopener" class="block p-4 text-center text-sky-300 text-xs underline">▶ เปิดดูวิดีโอจาก Google Drive</a>`}</div>${driveTag}`;
           } else {
-            mediaHtml = `<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
+            mediaHtml = `<div class="y-media1 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-zoom-in"><img src="${p.media.src}" data-lightbox-src="${p.media.src}" alt="post media" loading="lazy" class="w-full max-h-96 object-contain" /></div>${driveTag}`;
           }
         }
 
@@ -9755,8 +9926,9 @@ ${msg}`;
               ${canDel ? `<button type="button" data-del-post="${p.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-300 text-xs" title="ลบโพสต์">✕</button>` : ''}
             </div>
             ${p.text ? `<p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${mentionize(p.text)}</p>` : ''}
-            ${mediaHtml}
+            ${mediaHtml}${audioHtmlOf(p)}
             <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-800/80">${reactionsHtml}</div>
+            ${(window.yukoEngage && window.YukoCloud && window.YukoCloud.ready && window.YukoCloud.user && (p.cloud || (p.authorId === (cu && cu.id) && p._cs))) ? window.yukoEngage.bar('f', '', { id: p.cloud ? p.id : (window.YukoCloud.user.uid + '_' + p.id), authorUid: p.cloud ? ((((state.users || []).find(u => u.id === p.authorId)) || {}).cloudUid || '') : window.YukoCloud.user.uid }) : ''}
             <div class="flex items-center justify-between gap-1.5 pt-1 text-[11px]">
               <div class="flex items-center gap-1.5">
                 <button type="button" data-share-post="${p.id}" class="px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 font-medium transition">📤 แชร์</button>
@@ -9778,6 +9950,7 @@ ${msg}`;
         ` + ((__inlinePymkHtml && ((__pIdx === 4) || (__pIdx > 4 && (__pIdx - 4) % 12 === 0) || (rankedPosts.length < 5 && __pIdx === rankedPosts.length - 1))) ? __inlinePymkHtml : '');
       }).join('');
 
+      try { if (window.yukoEngage) window.yukoEngage.hydrate(box); } catch (e) {}
       if (feedHasMore && opt.mine) {
         box.insertAdjacentHTML('beforeend', '<div class="text-center py-3"><button type="button" data-pf-more class="px-4 py-2 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-slate-100 text-xs font-bold">ดูโพสต์เพิ่มเติม</button></div>');
         box.querySelector('[data-pf-more]')?.addEventListener('click', () => { window.__pfVisible = (window.__pfVisible || 10) + 10; renderMyTimelinePosts(true); });
@@ -9969,6 +10142,56 @@ ${msg}`;
       });
     }
 
+    // v2.140: แนบเพลง/ไฟล์เสียง
+    let pendingFeedAudio = null;
+    function clearFeedAudio() {
+      pendingFeedAudio = null;
+      const pv = document.getElementById('feedAudioPreview'); if (pv) pv.classList.add('hidden');
+      const pl = document.getElementById('feedAudioPlayer'); if (pl) { try { pl.pause(); } catch (e) {} pl.removeAttribute('src'); try { pl.load(); } catch (e) {} }
+      const inp = document.getElementById('feedAudioInput'); if (inp) inp.value = '';
+    }
+    document.getElementById('feedAudioInput')?.addEventListener('change', (e) => {
+      const f = (e.target.files || [])[0]; if (!f) return;
+      const okExt = /\.(mp3|wav|flac|m4a|aac|ogg|opus|wave)$/i.test(f.name || '');
+      if (!(f.type && f.type.startsWith('audio/')) && !okExt) { showToast('เลือกไฟล์เสียง เช่น MP3, WAV, FLAC, M4A ค่ะ', 'warn'); e.target.value = ''; return; }
+      if (f.size > 50 * 1048576) { showToast('ไฟล์เสียงใหญ่เกิน 50 MB ค่ะ', 'warn'); e.target.value = ''; return; }
+      const url = URL.createObjectURL(f);
+      pendingFeedAudio = { blob: f, name: f.name || 'เพลง', size: f.size, mime: f.type || 'audio/mpeg' };
+      document.getElementById('feedAudioName').textContent = '🎵 ' + pendingFeedAudio.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
+      document.getElementById('feedAudioPlayer').src = url;
+      document.getElementById('feedAudioPreview').classList.remove('hidden');
+    });
+    document.getElementById('btnClearFeedAudio')?.addEventListener('click', clearFeedAudio);
+    document.getElementById('btnPickFeedAudio')?.addEventListener('click', () => document.getElementById('feedAudioInput')?.click());
+    function audioHtmlOf(p) {
+      if (!p || !p.audio) return '';
+      const a = p.audio; const src = a.src || a.url || '';
+      const nm = String(a.name || 'เพลง').replace(/[<>&"]/g, '');
+      return `<div class="y-audio mt-2 rounded-2xl p-3 border border-fuchsia-400/30" style="background:linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,165,233,.12))"><div class="flex items-center gap-2 text-[12px] font-bold text-fuchsia-100 mb-1.5"><span class="text-lg">🎵</span><span class="truncate">${nm}</span></div>${src ? `<audio src="${src}" controls preload="none" class="w-full"></audio>` : `<div class="text-[11px] text-slate-400">ไฟล์เสียงนี้อยู่บนเครื่องอื่น/ยังไม่พร้อมเล่น</div>`}</div>`;
+    }
+    async function rehydrateAudio() {
+      let n = 0;
+      for (const p of (state.feedPosts || [])) {
+        if (!p || !p.audio || !p.audio.idbKey) continue;
+        if (p.audio.src && /^blob:/.test(p.audio.src) && p.audio.__ok) continue;
+        const b = await vidGet(p.audio.idbKey);
+        if (b) { p.audio.src = URL.createObjectURL(b); p.audio.__ok = true; n++; }
+        else if (p.audio.url) p.audio.src = p.audio.url;
+      }
+      if (n) { try { renderFeedPosts(); renderMyTimelinePosts && renderMyTimelinePosts(); } catch (e) {} }
+    }
+    setTimeout(() => rehydrateAudio(), 1700); setTimeout(() => rehydrateAudio(), 5200);
+    async function cldPublishAudio(postId, blob) {
+      try {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user)) return;
+        cldPill('⬆️ กำลังอัปโหลดเพลง 0%');
+        const pid = await cldUploadRaw(blob, 'video', 'yuko/audio/' + C.user.uid, 'audio,u_' + C.user.uid, (pc) => cldPill('⬆️ กำลังอัปโหลดเพลง ' + pc + '%'));
+        cldPill('');
+        const p = (state.feedPosts || []).find(x => x.id === postId);
+        if (p && p.audio) { p.audio.url = `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/f_mp3/${pid}.mp3`; p.audio.pid = pid; saveState(); showToast('เพลงขึ้น Cloud แล้ว ✅', 'success'); }
+      } catch (e) { cldPill(''); }
+    }
+
     document.getElementById('btnPickFeedMedia')?.addEventListener('click', () => {
       document.getElementById('feedMediaInput')?.click();
     });
@@ -10033,7 +10256,7 @@ ${msg}`;
     document.getElementById('btnPublishFeedPost')?.addEventListener('click', async () => {
       const inp = document.getElementById('feedComposerInput');
       const txt = (inp?.value || '').trim();
-      if (!txt && !pendingFeedMedia) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอก่อนโพสต์นะคะ', 'info'); return; }
+      if (!txt && !pendingFeedMedia && !pendingFeedAudio) { showToast('พิมพ์ข้อความหรือเลือกรูป/วิดีโอ/เพลงก่อนโพสต์นะคะ', 'info'); return; }
       const tag = document.getElementById('feedComposerTag')?.value || 'ทั่วไป';
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       ensureFeedPosts();
@@ -10076,6 +10299,11 @@ ${msg}`;
         comments: []
       });
       try { notifyMentions(txt, postId); } catch (e) {}
+      if (pendingFeedAudio && state.feedPosts[0] && state.feedPosts[0].id === postId) {
+        const ab = pendingFeedAudio.blob; const key = 'aud_' + postId;
+        state.feedPosts[0].audio = { name: pendingFeedAudio.name, size: pendingFeedAudio.size, mime: pendingFeedAudio.mime, idbKey: key, src: URL.createObjectURL(ab), __ok: true };
+        vidSave(key, ab); cldPublishAudio(postId, ab); clearFeedAudio();
+      }
       if (mediaSnap && mediaSnap.type === 'video' && mediaSnap.blob && state.feedPosts[0] && state.feedPosts[0].media) { state.feedPosts[0].media.idbKey = postId; vidSave(postId, mediaSnap.blob); cldPublishVideo(postId, mediaSnap.blob); }
       if (inp) inp.value = '';
       pendingFeedMedia = null;
@@ -10440,8 +10668,15 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       window.open(shareUrl, '_blank', 'noopener,noreferrer');
     });
 
-    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => openShareAppModal('register'));
-    document.getElementById('btnShareAppFeed')?.addEventListener('click', () => openShareAppModal('register'));
+    // v2.137: แชร์ลิงก์ธรรมดาลิงก์เดียว (สมัคร/ล็อกอินที่หน้าแรกของแอป)
+    window.quickShareApp = async function () {
+      const url = BASE_PUBLIC_APP_URL;
+      try { if (navigator.share) { await navigator.share({ title: 'Yuko OS', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); showToast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลยค่ะ', 'success'); }
+      catch (e) { window.prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน', url); }
+    };
+    document.getElementById('btnPfInviteFriend')?.addEventListener('click', () => window.quickShareApp());
+    document.getElementById('btnShareAppFeed')?.addEventListener('click', () => window.quickShareApp());
     document.getElementById('btnPfPasskeyShortcut')?.addEventListener('click', () => {
       if (typeof switchTab === 'function') switchTab('settings');
       if (typeof setSettingsSubTab === 'function') setSettingsSubTab('account');
@@ -10542,6 +10777,7 @@ ${url}`, 'เครื่องนี้ไม่รองรับเมนู�
       $('pfPostTools')?.addEventListener('click', (e) => {
         const b = e.target.closest('[data-pf-tool]'); if (!b) return; const k = b.dataset.pfTool;
         if (k === 'media') $('feedMediaInput')?.click();
+        else if (k === 'audio') $('feedAudioInput')?.click();
         else if (k === 'live') { try { $('btnOpenLiveStream')?.click(); } catch (er) {} }
         else if (k === 'checkin') { $('btnFeedCheckin')?.click(); }
         else if (k === 'tag') { $('btnFeedTagFriend')?.click(); }
@@ -10838,6 +11074,22 @@ ${viewUrl}`,
       }
     }
 
+    function dmMediaHtml(m) {
+      const u = m && m.murl; if (!u || !/^https:\/\/res\.cloudinary\.com\//.test(u)) return '';
+      const e = escapeHtml(u);
+      if (m.mkind === 'video') return `<video src="${e}" controls playsinline preload="metadata" class="rounded-xl max-h-56 w-full mt-1 bg-black"></video>`;
+      if (m.mkind === 'audio') return `<audio src="${e}" controls preload="none" class="mt-1 w-full max-w-[240px]"></audio>`;
+      return `<img src="${e}" data-lightbox-src="${e}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />`;
+    }
+    async function dmDeleteMsg(cid, ts) {
+      if (!await yukoConfirm('ลบข้อความนี้ใช่ไหมคะ? (ไฟล์แนบจะถูกลบจาก Cloud ด้วย)', 'ลบ', true)) return;
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !activeDmPeerId) return;
+      const arr = (state.directChats && state.directChats[dmRoomKey(cu.id, activeDmPeerId)]) || [];
+      const m = arr.find(x => (cid && x.cid === cid) || (!cid && x.ts === ts && x.from === cu.id)); if (!m) return;
+      const C = window.YukoCloud;
+      if (cid && C && C.dmDelete) { const ok = await C.dmDelete(activeDmPeerId, cid, !!m.mpid); if (!ok) { showToast('ลบไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; } }
+      const i = arr.indexOf(m); if (i >= 0) arr.splice(i, 1); saveState(); renderPrivateChat();
+    }
     function renderPrivateChat() {
       if (!activeDmPeerId) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
@@ -10856,12 +11108,12 @@ ${viewUrl}`,
         const mine = m.from === cu.id;
         const body = m.sticker
           ? `<div class="text-4xl leading-none py-0.5">${escapeHtml(m.sticker)}</div>`
-          : `${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}`;
+          : `${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" data-lightbox-src="${m.image}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />` : ''}${dmMediaHtml(m)}`;
         return `
           <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[78%] rounded-2xl px-3 py-2 ${m.sticker ? 'bg-transparent' : (mine ? 'bg-sky-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm')}">
               ${body}
-              <div class="text-[9px] opacity-70 mt-0.5 text-right">${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</div>
+              <div class="text-[9px] opacity-70 mt-0.5 text-right">${mine ? `<button type="button" data-dm-del data-dm-cid="${escapeHtml(m.cid || '')}" data-dm-ts="${m.ts || 0}" class="mr-2 opacity-80 hover:opacity-100" title="ลบข้อความ">🗑</button>` : ''}${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</div>
             </div>
           </div>
         `;
@@ -10869,6 +11121,7 @@ ${viewUrl}`,
       box.querySelectorAll('[data-lightbox-src]').forEach(img => {
         img.addEventListener('click', () => openPhotoLightbox(img.dataset.lightboxSrc));
       });
+      box.querySelectorAll('[data-dm-del]').forEach(b => b.addEventListener('click', () => dmDeleteMsg(b.dataset.dmCid, Number(b.dataset.dmTs))));
       box.scrollTop = box.scrollHeight;
     }
 
@@ -10909,17 +11162,18 @@ ${viewUrl}`,
       const key = dmRoomKey(cu.id, activeDmPeerId);
       if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
       if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
-      let driveFileId = null;
-      if (pendingDmMedia && typeof driveAccessToken !== 'undefined' && driveAccessToken && pendingDmMedia.blob) {
-        const up = await uploadMediaToGoogleDrive(pendingDmMedia.blob, pendingDmMedia.name, pendingDmMedia.mime, 'chats');
-        if (up && up.id) driveFileId = up.id;
+      let driveFileId = null; let cup = null;
+      if (pendingDmMedia && pendingDmMedia.blob) {
+        cup = await cldChatUpload(pendingDmMedia);
+        if (!cup && pendingDmMedia.kind && pendingDmMedia.kind !== 'image') { showToast('อัปโหลดไฟล์ขึ้น Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ (ต้องเข้าสู่ระบบ Cloud และไฟล์ไม่เกินขนาดที่กำหนด)', 'warn'); return; }
       }
       const __dmMsg = {
         from: cu.id,
         to: activeDmPeerId,
         text: txt,
         sticker: stickerStr || undefined,
-        image: pendingDmMedia ? pendingDmMedia.dataUrl : undefined,
+        image: (pendingDmMedia && !cup && pendingDmMedia.dataUrl) ? pendingDmMedia.dataUrl : undefined,
+        murl: cup ? cup.url : undefined, mkind: cup ? cup.kind : undefined, mpid: cup ? cup.pid : undefined,
         driveFileId: driveFileId || undefined,
         ts: Date.now()
       };
@@ -10954,10 +11208,17 @@ ${viewUrl}`,
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const c = await compressImageToMedia(file, 960, 0.78);
-          pendingDmMedia = { dataUrl: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_dm_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
-          const thumb = document.getElementById('dmImgPreviewThumb');
-          if (thumb) thumb.src = c.dataUrl;
+          const mt = String(file.type || ''); const thumb = document.getElementById('dmImgPreviewThumb');
+          if (mt.startsWith('video/') || mt.startsWith('audio/')) {
+            const isV = mt.startsWith('video/');
+            if (file.size > (isV ? CLD_MAX : 20 * 1048576)) { showToast(isV ? 'วิดีโอใหญ่เกิน 50 MB ค่ะ' : 'ไฟล์เสียงใหญ่เกิน 20 MB ค่ะ', 'warn'); e.target.value = ''; return; }
+            pendingDmMedia = { kind: isV ? 'video' : 'audio', blob: file, mime: mt, name: file.name || 'file', dataUrl: '' };
+            if (thumb) thumb.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="14" fill="#1e293b"/><text x="48" y="62" font-size="44" text-anchor="middle">' + (isV ? '🎬' : '🎵') + '</text></svg>');
+          } else {
+            const c = await compressImageToMedia(file, 960, 0.78);
+            pendingDmMedia = { kind: 'image', dataUrl: c.dataUrl, blob: c.blob, mime: c.mime, name: `yuko_dm_${Date.now()}.${c.mime === 'image/webp' ? 'webp' : 'jpg'}` };
+            if (thumb) thumb.src = c.dataUrl;
+          }
           document.getElementById('dmImgPreview')?.classList.remove('hidden');
         } catch (err) {
           showToast('แนบรูปในแชทไม่สำเร็จค่ะ', 'warn');
@@ -11032,6 +11293,7 @@ ${viewUrl}`,
       const anyCmt = Array.from(document.querySelectorAll('[id^="cmt_in_"]')).some(el => (el.value || '').trim().length > 0);
       if (anyCmt) return true;
       if (typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia) return true;
+      if (typeof pendingFeedAudio !== 'undefined' && pendingFeedAudio) return true;
       if (typeof pendingCmtImages !== 'undefined' && Object.keys(pendingCmtImages).length > 0) return true;
       return false;
     }
@@ -11861,6 +12123,7 @@ ${viewUrl}`,
     // v2.99.0 สาย/ด้อม
     const SAI_LIST = [
       { id: 'cock', n: '🐓 ไก่ชน/ไก่สวยงาม', kw: ['ไก่ชน', 'ไก่แจ้', 'ไก่สวย', 'ไก่ตัวผู้', 'สนามไก่', 'ไก่'] },
+      { id: 'cosplay', n: '🎭 คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอส', 'วิก', 'พร็อพ', 'prop'] },
       { id: 'anime', n: '🎌 อนิเมะ/มังงะ', kw: ['อนิเมะ', 'anime', 'มังงะ', 'manga', 'โอตาคุ', 'otaku', 'วิบู'] },
       { id: 'cosplay', n: '🎭 คอสเพลย์', kw: ['คอสเพลย์', 'cosplay', 'คอสเพล', 'cos '] },
       { id: 'music', n: '🎸 นักดนตรี/นักร้อง', kw: ['ดนตรี', 'เพลง', 'ร้องเพลง', 'กีตาร์', 'guitar', 'กลอง', 'คอนเสิร์ต', 'band', 'วงดนตรี', 'cover', 'คัฟเวอร์', 'นักร้อง'] },
@@ -11959,6 +12222,29 @@ ${viewUrl}`,
       } catch (e) { return false; }
     }
     function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
+    function cldUploadRaw(blob, rtype, folder, tags, onp) {
+      return new Promise((resolve, reject) => {
+        const fd = new FormData(); fd.append('file', blob, 'f'); fd.append('upload_preset', CLD_PRESET);
+        if (folder) fd.append('folder', folder); if (tags) fd.append('tags', tags);
+        const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/${rtype}/upload`);
+        x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.round(e.loaded / e.total * 100)); };
+        x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else reject(new Error((j.error && j.error.message) || ('HTTP ' + x.status))); } catch (er) { reject(er); } };
+        x.onerror = () => reject(new Error('เครือข่ายขัดข้อง')); x.send(fd);
+      });
+    }
+    async function cldChatUpload(m) {
+      const C = window.YukoCloud; if (!(C && C.ready && C.user && m && m.blob)) return null;
+      const uid = C.user.uid; const kind = m.kind || 'image';
+      try {
+        const rt = kind === 'image' ? 'image' : 'video';
+        cldPill('⬆️ กำลังอัปโหลดไฟล์แชต 0%');
+        const pid = await cldUploadRaw(m.blob, rt, 'yuko/chat/' + uid, 'chat,u_' + uid, (p) => cldPill('⬆️ กำลังอัปโหลดไฟล์แชต ' + p + '%'));
+        cldPill('');
+        const base = `https://res.cloudinary.com/${CLD_CLOUD}/${rt}/upload/`;
+        const url = kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : kind === 'video' ? base + 'vc_h264,ac_aac,q_auto:good,w_720,c_limit/' + pid + '.mp4' : base + 'f_mp3/' + pid + '.mp3';
+        return { url, kind, pid };
+      } catch (e) { cldPill(''); return null; }
+    }
     function cldPill(txt) {
       let el = document.getElementById('vidUpPill');
       if (!txt) { el && el.remove(); return; }
@@ -12158,6 +12444,8 @@ ${viewUrl}`,
         else { cv.src = ''; cv.classList.add('hidden'); }
       }
       setNameWithBadge('mpDisplayName', target.displayName || target.username, target);
+      { const mb = document.getElementById('mpManageBtn'); if (mb) { const C1 = window.YukoCloud; const okm = !!(C1 && ['owner', 'admin', 'moderator'].includes(C1.myRole) && target.cloudUid && target.id !== state.currentUserId); mb.classList.toggle('hidden', !okm); if (okm) mb.dataset.name = target.username || target.displayName || ''; } }
+      { const vb = document.getElementById('mpVerifyBtn'); if (vb) { const C0 = window.YukoCloud; const ok = !!(C0 && C0.myRole === 'owner' && target.cloudUid && target.id !== state.currentUserId); vb.classList.toggle('hidden', !ok); if (ok) { vb.dataset.uid = target.cloudUid; vb.dataset.nm = target.displayName || target.username || ''; const on = !!(window.YUKO_VERIFIED || {})[target.cloudUid]; vb.textContent = on ? '☑️ ถอนติ๊กถูก' : '✅ ให้ติ๊กถูก'; } } }
       { const rb = document.getElementById('mpReportBtn'); if (rb) { rb.setAttribute('data-report', 'user|' + target.id + '|' + target.id); rb.classList.toggle('hidden', target.id === state.currentUserId); } }
       document.getElementById('mpUsername').textContent = '@' + target.username;
 
@@ -12386,6 +12674,7 @@ ${viewUrl}`,
         return `
           <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" data-view-story="${first.id}">
             <div class="relative mt-4 p-0.5 rounded-full bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400">
+              ${state.notes[s.authorId] ? `<div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[9px] text-slate-100 shadow z-10">${escapeHtml(state.notes[s.authorId].text)}</div>` : ''}
               <img src="${escapeHtml(av)}" class="w-13 h-13 rounded-full object-cover border-2 border-slate-950 bg-slate-900" />
               <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'} border-2 border-slate-950"></span>
             </div>
@@ -12966,6 +13255,7 @@ ${viewUrl}`,
         }
         state.stories.unshift({ id, v: 2, authorId: cu ? cu.id : 'guest', authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน', authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '', text: SE.ov.filter(o => o.t === 'text').map(o => o.v).join(' '), media, ov: SE.ov.map(o => ({ ...o })), bg: SE.bg, durationHours: hrs, createdAt: Date.now(), expiresAt: Date.now() + hrs * 3600000 });
         closeStoryEditor(); saveState(); renderStoriesAndNotes();
+        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + p + '%')).then(pid => { cldPill(''); if (_st && _st.media) { _st.media.vurl = cldUrl(pid); saveState(); try { _C.mirrorStories(); } catch (e) {} } }).catch(() => { cldPill(''); }); } } catch (e) {}
         showToast(media && media.type === 'video' ? 'โพสต์ Story แล้วค่ะ (วิดีโอเห็นเฉพาะในเครื่องนี้ก่อน)' : 'โพสต์ Story แล้วค่ะ! 🎉', 'success');
       });
     })();
@@ -13062,7 +13352,7 @@ ${viewUrl}`,
       if (!txt) return;
       state.notes[cu.id] = { text: txt, ts: Date.now(), expiresAt: Date.now() + 24 * 3600000 };
       document.getElementById('createNoteModal')?.classList.add('hidden');
-      saveState();
+      saveState(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {}
       renderStoriesAndNotes();
       renderFriendsChatTab();
       showToast('แชร์ Note 24 ชั่วโมงแล้วค่ะ! 💭', 'success');
@@ -13072,7 +13362,7 @@ ${viewUrl}`,
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       if (cu) delete state.notes[cu.id];
       document.getElementById('createNoteModal')?.classList.add('hidden');
-      saveState();
+      saveState(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {}
       renderStoriesAndNotes();
       renderFriendsChatTab();
       showToast('ลบโน้ตแล้วค่ะ', 'info');
@@ -13252,6 +13542,14 @@ ${viewUrl}`,
     }, true);
 
     // ---- Profile About + Per-Field Privacy + Email Verification Link (v2.35.0) ----
+    function pfEnsureExtraAboutFields() {
+      if (document.getElementById('pfAbout_hometown')) return;
+      const w = document.getElementById('pfAboutWork'); const host = w && w.closest('.grid'); if (!host) return;
+      const div = document.createElement('div'); div.className = 'rounded-xl bg-slate-900/75 border border-slate-800 p-2.5 space-y-1.5';
+      const f = (k, lbl, ph) => `<div><div class="text-[10px] text-slate-400 mb-1">${lbl}</div><input id="pfAbout_${k}" type="text" maxlength="120" placeholder="${ph}" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" /></div>`;
+      div.innerHTML = f('hometown', '🏠 บ้านเกิด', 'เช่น Taito-ku, Tokyo, Japan') + f('instagram', '📷 Instagram', 'ชื่อผู้ใช้ เช่น nakano.tempest') + f('tiktok', '🎵 TikTok', 'ชื่อผู้ใช้') + f('facebook', '📘 Facebook', 'ชื่อหรือลิงก์') + f('website', '🔗 เว็บไซต์', 'https://...');
+      host.parentNode.insertBefore(div, host.nextSibling);
+    }
     function populatePfAboutForm() {
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const about = (cu && cu.about) || (state.settings && state.settings.about) || {};
@@ -13261,6 +13559,7 @@ ${viewUrl}`,
       setV('pfAboutBirthday', about.birthday || '');
       setV('pfAboutLocation', about.location || '');
       setV('pfAboutWork', about.work || '');
+      pfEnsureExtraAboutFields(); ['hometown', 'instagram', 'tiktok', 'facebook', 'website'].forEach(k => setV('pfAbout_' + k, about[k] || ''));
       setV('pfAboutBio', about.bio || (state.settings && state.settings.userLikes) || '');
       setV('pfPrivEmail', priv.email || 'onlyme');
       setV('pfPrivBirthday', priv.birthday || 'friends');
@@ -13305,6 +13604,7 @@ ${viewUrl}`,
         work: (document.getElementById('pfAboutWork')?.value || '').trim(),
         bio: (document.getElementById('pfAboutBio')?.value || '').trim()
       };
+      ['hometown', 'instagram', 'tiktok', 'facebook', 'website'].forEach(k => { const el = document.getElementById('pfAbout_' + k); if (el) about[k] = el.value.trim().slice(0, 120); });
       const aboutPrivacy = {
         email: document.getElementById('pfPrivEmail')?.value || 'onlyme',
         birthday: document.getElementById('pfPrivBirthday')?.value || 'friends',
@@ -13402,7 +13702,58 @@ ${viewUrl}`,
         hl.querySelectorAll('[data-hl-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.hlStory)));
       }
     }
-    document.getElementById('btnPfNoteBubble')?.addEventListener('click', () => document.getElementById('btnOpenCreateNote')?.click());
+    function renderProfileMore() {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      const ov = document.getElementById('pfOverviewRows');
+      if (ov && cu) {
+        const a = cu.about || {}; const rows = [];
+        const ico = (e, t) => `<div class="flex gap-2 items-start"><span>${e}</span><span class="min-w-0 break-words">${t}</span></div>`;
+        if (a.location) rows.push(ico('📍', `อาศัยอยู่ที่ <b>${escapeHtml(a.location)}</b>`));
+        if (a.hometown) rows.push(ico('🏠', `จาก <b>${escapeHtml(a.hometown)}</b>`));
+        if (a.birthday) rows.push(ico('🎂', `เกิด ${escapeHtml(String(a.birthday).slice(0, 4))}`));
+        if (a.work) rows.push(ico('💼', escapeHtml(a.work)));
+        if (a.instagram) rows.push(ico('📷', escapeHtml(a.instagram)));
+        if (a.tiktok) rows.push(ico('🎵', escapeHtml(a.tiktok)));
+        if (a.facebook) rows.push(ico('📘', escapeHtml(a.facebook)));
+        if (a.website && /^https?:\/\//i.test(a.website)) rows.push(ico('🔗', `<a href="${escapeHtml(a.website)}" target="_blank" rel="noopener noreferrer" class="text-[#66b2ff]">${escapeHtml(a.website.replace(/^https?:\/\//i, ''))}</a>`));
+        if (a.bio) rows.push(ico('✨', escapeHtml(a.bio)));
+        if (rows.length) ov.innerHTML = rows.join('');
+      }
+      const bd = document.getElementById('pfBadgesRow');
+      if (bd && cu) {
+        const list = []; const C0 = window.YukoCloud;
+        if (cu.cloudUid && (window.YUKO_VERIFIED || {})[cu.cloudUid]) list.push(['✔️', 'บัญชีทางการที่ยืนยันแล้ว', 'from-sky-500 to-blue-600']);
+        if (C0 && C0.myRole === 'owner') list.push(['👑', 'เจ้าของระบบ Yuko OS', 'from-amber-400 to-orange-500']);
+        else if (C0 && C0.myRole === 'admin') list.push(['🛡️', 'แอดมิน Yuko OS', 'from-violet-500 to-fuchsia-500']);
+        const np = (state.feedPosts || []).filter(p => p.authorId === cu.id).length; const nf = (cu.friends || []).length;
+        if (np >= 5) list.push(['⭐', 'ครีเอเตอร์ที่โพสต์อย่างสม่ำเสมอ', 'from-orange-400 to-pink-500']);
+        if (nf >= 10) list.push(['🤝', 'มีเพื่อนมากกว่า 10 คน', 'from-emerald-400 to-teal-500']);
+        if (cu.emailVerified || cu.verified) list.push(['✉️', 'ยืนยันอีเมลแล้ว', 'from-sky-400 to-cyan-500']);
+        bd.innerHTML = list.length ? list.map(([e, t, g]) => `<div class="flex items-center gap-3"><span class="w-11 h-11 rounded-full bg-gradient-to-br ${g} flex items-center justify-center text-lg shrink-0">${e}</span><span class="text-sm text-white font-semibold">${escapeHtml(t)}</span></div>`).join('') : '<div class="text-xs text-slate-400">ยังไม่มีเครื่องหมาย — โพสต์สม่ำเสมอและชวนเพื่อนเพื่อปลดล็อก</div>';
+      }
+      const fr = document.getElementById('pfFriendsRow');
+      if (fr && cu) {
+        const fl = (cu.friends || []).map(id => (state.users || []).find(u => u.id === id)).filter(Boolean);
+        fl.sort((a, b) => (isUserOnline(b) ? 1 : 0) - (isUserOnline(a) ? 1 : 0));
+        const stActive = (typeof getActiveStoriesList === 'function') ? getActiveStoriesList() : [];
+        fr.innerHTML = fl.length ? fl.slice(0, 8).map(u => { const on = isUserOnline(u); const hasSt = stActive.some(x => x.authorId === u.id); const n = state.notes && state.notes[u.id];
+          return `<div class="flex flex-col items-center gap-1 min-w-0" data-view-member-wrap><div class="relative p-0.5 rounded-full ${hasSt ? 'bg-gradient-to-tr from-sky-400 via-violet-400 to-rose-400' : ''}"><img src="${escapeHtml(u.avatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : ''))}" data-view-member="${u.id}" class="w-16 h-16 rounded-full object-cover bg-slate-900 border-2 border-[#242526] cursor-pointer" />${on ? '<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#242526]"></span>' : ''}</div><div class="text-[11px] text-white text-center leading-tight line-clamp-2 w-full">${escapeHtml(u.displayName || u.username)}</div>${n ? `<div class="text-[9px] text-sky-300 truncate w-full text-center">💭 ${escapeHtml(n.text)}</div>` : ''}</div>`; }).join('')
+          : '<div class="col-span-4 text-xs text-slate-400 py-2">ยังไม่มีเพื่อน — กด "ชวนเพื่อน" หรือสแกน QR เพื่อเพิ่มเพื่อน</div>';
+      }
+    }
+    const _rpfe0 = renderProfileFacebookExtras; renderProfileFacebookExtras = function () { _rpfe0(); try { renderProfileMore(); } catch (e) {} };
+    document.getElementById('btnPfFriendsAll')?.addEventListener('click', () => openAllMembersModal('all'));
+    document.getElementById('btnPfNoteBubble')?.addEventListener('click', () => {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); const n = cu && state.notes && state.notes[cu.id];
+      if (!n) { document.getElementById('btnOpenCreateNote')?.click(); return; }
+      let sh = document.getElementById('pfNoteSheet'); if (sh) sh.remove();
+      sh = document.createElement('div'); sh.id = 'pfNoteSheet'; sh.className = 'fixed inset-0 z-[9300] bg-black/60 flex items-end justify-center y-sheet'; sh.dataset.sheet = '1';
+      sh.innerHTML = `<div class="w-full max-w-md rounded-t-2xl bg-[#242526] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-1"><div class="mx-auto w-10 h-1 rounded-full bg-white/30 mb-3"></div>
+        <button type="button" data-ns="edit" class="w-full flex items-center gap-4 py-3 text-white text-base"><span class="w-11 h-11 rounded-full bg-[#3a3b3c] flex items-center justify-center">✏️</span>แก้ไขคำอธิบายตัวเอง</button>
+        <button type="button" data-ns="del" class="w-full flex items-center gap-4 py-3 text-white text-base"><span class="w-11 h-11 rounded-full bg-[#3a3b3c] flex items-center justify-center">🗑️</span>ลบออก</button></div>`;
+      document.body.appendChild(sh);
+      sh.addEventListener('click', (e) => { const b = e.target.closest('[data-ns]'); if (!b && e.target !== sh) return; sh.remove(); if (!b) return; if (b.dataset.ns === 'edit') document.getElementById('btnOpenCreateNote')?.click(); else document.getElementById('btnClearMyNote')?.click(); });
+    });
     document.getElementById('btnPfOverviewEdit')?.addEventListener('click', () => {
       switchPfSubtab('about');
       populatePfAboutForm();
@@ -14008,6 +14359,316 @@ ${viewUrl}`,
       } catch (e) {}
     })();
 
+    document.addEventListener('click', (e) => {
+      const mb = e.target.closest && e.target.closest('#mpManageBtn'); if (!mb) return;
+      document.getElementById('memberProfileModal')?.classList.add('hidden');
+      try { const _C = window.YukoCloud; Promise.resolve(_C.openAdminPanel()).then(() => window.yukoAdminFocus && window.yukoAdminFocus(mb.dataset.name || '')); } catch (er) {}
+    });
+    document.addEventListener('click', async (e) => {
+      const vb = e.target.closest && e.target.closest('#mpVerifyBtn'); if (!vb) return; const C0 = window.YukoCloud; const uid = vb.dataset.uid;
+      if (!C0 || C0.myRole !== 'owner' || !uid) return; const on = !!(window.YUKO_VERIFIED || {})[uid];
+      try { if (on) await C0.db.collection('verified').doc(uid).delete(); else await C0.db.collection('verified').doc(uid).set({ by: C0.user.uid, at: Date.now(), label: 'บัญชีทางการ', name: String(vb.dataset.nm || '') });
+        vb.textContent = on ? '✅ ให้ติ๊กถูก' : '☑️ ถอนติ๊กถูก'; showToast(on ? 'ถอนเครื่องหมายแล้วค่ะ' : 'ให้เครื่องหมายแล้วค่ะ ✅', 'success'); } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
+    });
+
+    // v2.130.0 พลุอีโมจิตอนกด reaction/สติกเกอร์ + กันกดค้างบันทึกรูป
+    (function () {
+      const SEL = '[data-rx], [data-mprx], [data-send-sticker], [data-dm-stk], [data-story-rx], [data-svrx]';
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest(SEL); if (!b) return;
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) return;
+        const emo = (b.dataset.sendSticker ? b.dataset.sendSticker.split(':').slice(1).join(':') : (b.dataset.dmStk || '')) || ((b.querySelector('span') || b).textContent || '').trim().slice(0, 4) || '✨';
+        const key = b.dataset.rx || b.dataset.mprx || '';
+        const r = b.getBoundingClientRect(); const cx = e.clientX || (r.left + r.width / 2), cy = e.clientY || (r.top + r.height / 2);
+        const w = document.createElement('div'); w.className = 'y-burst'; w.style.transform = `translate(${cx}px,${cy}px)`;
+        const n = document.documentElement.classList.contains('yuko-low-spec') ? 4 : 8;
+        for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * .5; const d = 36 + Math.random() * 38; const sp = document.createElement('span'); sp.textContent = emo; sp.style.setProperty('--x', Math.cos(a) * d + 'px'); sp.style.setProperty('--y', (Math.sin(a) * d - 22) + 'px'); sp.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); sp.style.setProperty('--d', (i * .015) + 's'); w.appendChild(sp); }
+        document.body.appendChild(w); setTimeout(() => w.remove(), 1100);
+        setTimeout(() => { const nb = key ? document.querySelector(`[data-rx="${key}"],[data-mprx="${key}"]`) : b; if (nb && nb.isConnected) { nb.classList.remove('y-pop'); void nb.offsetWidth; nb.classList.add('y-pop'); setTimeout(() => nb.classList.remove('y-pop'), 700); } }, 40);
+      });
+      const NOSAVE = 'img[data-view-member], img.rounded-full, button img, .nav-btn img, #pfTimelineAvatar, #pfTimelineCoverImg, #mpAvatarImg, #navProfileMiniAvatar, #ldUserAvatar, #dmPeerAvatar, #pfQuickComposerAvatar';
+      const block = (e) => { const t = e.target; if (t && t.closest && t.tagName === 'IMG' && t.matches(NOSAVE)) e.preventDefault(); else if (t && t.closest && t.closest('button, .nav-btn') && (t.tagName === 'IMG' || t.querySelector && t.querySelector('img'))) e.preventDefault(); };
+      document.addEventListener('contextmenu', block, true); document.addEventListener('dragstart', block, true);
+    })();
+
+    // v2.131.0 ตรวจสื่อแนวตั้ง → จัดการ์ดคู่
+    (function () {
+      const ori = {}; // src -> 'p' | 'l'
+      function apply(w) {
+        const m = w.querySelector('img, video'); if (!m) return; const src = m.currentSrc || m.src || '';
+        let o = ori[src]; const nw = m.naturalWidth || m.videoWidth || 0, nh = m.naturalHeight || m.videoHeight || 0;
+        if (nw && nh) o = ori[src] = (nh / nw >= 1.1 ? 'p' : 'l');
+        if (!o) return;
+        const art = w.closest('article'); const port = o === 'p';
+        w.classList.toggle('y-portrait', port);
+        if (art && art.contains(w) && w.parentElement === art) { art.classList.toggle('y-split', port); w.classList.toggle('y-media-col', port); }
+      }
+      const scan = (root) => { (root || document).querySelectorAll('.y-media1').forEach(apply); };
+      document.addEventListener('load', (e) => { const t = e.target; if (t && t.tagName === 'IMG') { const w = t.closest && t.closest('.y-media1'); if (w) apply(w); } }, true);
+      document.addEventListener('loadedmetadata', (e) => { const t = e.target; if (t && t.tagName === 'VIDEO') { const w = t.closest && t.closest('.y-media1'); if (w) apply(w); } }, true);
+      const watch = () => { ['feedPostsList', 'pfTimelinePosts'].forEach(id => { const el = document.getElementById(id); if (el && !el.__ySplit) { el.__ySplit = 1; new MutationObserver(() => scan(el)).observe(el, { childList: true }); scan(el); } }); };
+      watch(); setTimeout(watch, 1500); setInterval(watch, 5000);
+    })();
+
+    // ===== v2.134.0 Cosplay Hub =====
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const CATS = [['all', '✨ ทั้งหมด'], ['costume', '👗 ชุด'], ['wig', '💇 วิก'], ['prop', '⚔️ พร็อพ'], ['gear', '🎒 อุปกรณ์'], ['other', '📦 อื่นๆ']];
+      const COND = { new: 'ใหม่', like: 'สภาพดีมาก', used: 'มือสอง' };
+      const CP = { tab: 'gallery', cat: 'all', q: '', sort: 'new', items: [], unsub: null, imgs: [], busy: false };
+      const C = () => window.YukoCloud; const uid = () => { const c = C(); return (c && c.ready && c.user) ? c.user.uid : ''; };
+      const baht = (n) => '฿' + Number(n || 0).toLocaleString('th-TH');
+      function isCos(p) { return p && p.media && p.media.type === 'image' && p.media.src && (p.tag === 'คอสเพลย์' || /(#?cosplay|#?คอสเพลย์)/i.test(p.text || '')); }
+      function score(p) { return Object.values(p.reactions || {}).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0) * 2 + (p.comments || []).length; }
+      function tabs() { const t = [['gallery', '📸 แกลเลอรี'], ['market', '🛍️ ตลาด'], ['sell', '➕ ลงขาย']]; $('cpTabs').innerHTML = t.map(([k, l]) => `<button type="button" data-cptab="${k}" class="cp-chip ${CP.tab === k ? 'on' : ''}">${l}</button>`).join(''); }
+      function stopSub() { if (CP.unsub) { try { CP.unsub(); } catch (e) {} CP.unsub = null; } }
+      function open() {
+        $('cosplayModal').classList.remove('hidden'); CP.tab = 'gallery'; draw();
+      }
+      function close() { stopSub(); $('cosplayModal').classList.add('hidden'); }
+      function startMarket() {
+        stopSub(); const c = C(); if (!uid() || !c.db) { CP.items = []; return; }
+        CP.unsub = c.db.collection('market').orderBy('ts', 'desc').limit(80).onSnapshot(sn => { CP.items = sn.docs.map(d => ({ id: d.id, ...d.data() })); if (CP.tab === 'market') drawMarket(); }, () => {});
+      }
+      function draw() {
+        tabs(); const b = $('cpBody'); if (!b) return;
+        if (CP.tab === 'gallery') { stopSub(); drawGallery(); } else if (CP.tab === 'market') { startMarket(); drawMarket(); } else { stopSub(); drawSell(); }
+      }
+      function drawGallery() {
+        const list = (state.feedPosts || []).filter(isCos); if (CP.sort === 'hot') list.sort((a, b) => score(b) - score(a)); else list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        const hero = `<div class="rounded-3xl p-4 mb-3 text-white" style="background:linear-gradient(135deg,rgba(217,70,239,.35),rgba(244,63,94,.25));border:1px solid rgba(255,255,255,.18)"><div class="text-sm font-extrabold">ยินดีต้อนรับชาวคอสเพลย์ 💜</div><div class="text-[11px] text-fuchsia-100/85 mt-1 leading-relaxed">โพสต์รูปคอสเพลย์ของคุณโดยเลือกแท็ก <b>🎭 คอสเพลย์</b> หรือใส่ #cosplay แล้วภาพจะมาอวดที่นี่ • มีของจะขาย ไปแท็บ 🛍️ ตลาด ได้เลย</div></div>`;
+        const bar = `<div class="flex gap-1.5 mb-3"><button type="button" data-cpsort="new" class="cp-chip ${CP.sort === 'new' ? 'on' : ''}">🕒 ล่าสุด</button><button type="button" data-cpsort="hot" class="cp-chip ${CP.sort === 'hot' ? 'on' : ''}">🔥 ยอดนิยม</button></div>`;
+        const cards = list.map(p => { const u = (state.users || []).find(x => x.id === p.authorId); const nm = (u && (u.displayName || u.username)) || p.authorName || 'สมาชิก'; const sc = score(p);
+          return `<div class="cp-card" data-cpimg="${escapeHtml(p.media.src)}"><img src="${escapeHtml(p.media.src)}" loading="lazy" class="w-full block" style="-webkit-touch-callout:none"><div class="p-2.5"><div class="text-[12px] text-white font-semibold line-clamp-2">${escapeHtml(p.text || '')}</div><div class="flex items-center justify-between mt-1.5 text-[10px] text-fuchsia-100/80"><span class="truncate">${escapeHtml(nm)}</span><span>❤️ ${sc}</span></div></div></div>`; }).join('');
+        $('cpBody').innerHTML = hero + bar + (cards ? `<div class="cp-mas">${cards}</div>` : '<div class="text-center text-fuchsia-100/70 text-sm py-12">ยังไม่มีรูปคอสเพลย์ — กด "📸 ลงรูป" เป็นคนแรกเลย!</div>');
+      }
+      function drawMarket() {
+        const q = CP.q.trim().toLowerCase();
+        const list = CP.items.filter(x => (CP.cat === 'all' || x.cat === CP.cat) && (!q || String(x.title || '').toLowerCase().includes(q) || String(x.text || '').toLowerCase().includes(q)));
+        const head = `<input id="cpSearch" value="${escapeHtml(CP.q)}" placeholder="ค้นหาชุด วิก พร็อพ..." class="w-full h-10 rounded-2xl bg-white/10 border border-white/15 px-4 text-sm text-white outline-none mb-2"><div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-3">${CATS.map(([k, l]) => `<button type="button" data-cpcat="${k}" class="cp-chip ${CP.cat === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-[11px] p-2.5 mb-3 leading-relaxed">⚠️ แอปนี้ไม่ได้รับชำระเงินแทน ตกลงราคา/ส่งของกับผู้ขายเอง ควรดูโปรไฟล์ผู้ขาย ระวังมิจฉาชีพและอย่าโอนมัดจำให้คนไม่รู้จัก พบประกาศผิดปกติกด 🚩 รายงานได้</div>`;
+        const cards = list.map(x => `<div class="cp-card" data-cpitem="${escapeHtml(x.id)}"><div class="relative">${(x.imgs || [])[0] ? `<img src="${escapeHtml(x.imgs[0])}" loading="lazy" class="w-full block" style="-webkit-touch-callout:none">` : '<div class="h-32 flex items-center justify-center text-4xl bg-white/5">🎭</div>'}${x.status === 'sold' ? '<div class="absolute inset-0 bg-black/55 flex items-center justify-center text-white font-extrabold tracking-widest">ขายแล้ว</div>' : ''}<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/55 text-white">${escapeHtml(COND[x.cond] || '')}</span></div><div class="p-2.5"><div class="text-[12px] text-white font-semibold line-clamp-2">${escapeHtml(x.title || '')}</div><div class="text-sm font-extrabold text-fuchsia-300 mt-0.5">${baht(x.price)}</div><div class="text-[10px] text-fuchsia-100/70 truncate">${escapeHtml(x.sellerName || '')}</div></div></div>`).join('');
+        $('cpBody').innerHTML = head + (cards ? `<div class="cp-mas">${cards}</div>` : `<div class="text-center text-fuchsia-100/70 text-sm py-12">${uid() ? 'ยังไม่มีประกาศ — เป็นคนแรกที่ลงขายได้เลย' : 'ต้องเข้าสู่ระบบ Cloud ก่อนจึงจะดูตลาดได้ค่ะ'}</div>`);
+      }
+      function drawSell() {
+        if (!uid()) { $('cpBody').innerHTML = '<div class="text-center text-fuchsia-100/80 text-sm py-12">ต้องเข้าสู่ระบบ Cloud ก่อนจึงจะลงขายได้ค่ะ</div>'; return; }
+        const inp = 'w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm text-white outline-none';
+        $('cpBody').innerHTML = `<div class="space-y-2.5 max-w-md mx-auto"><div class="text-white font-extrabold">➕ ลงขายของคอสเพลย์</div>
+          <input id="cpTitle" maxlength="80" placeholder="ชื่อสินค้า เช่น ชุด Mikasa ไซซ์ M" class="${inp}">
+          <div class="grid grid-cols-2 gap-2"><select id="cpCat" class="${inp}">${CATS.slice(1).map(([k, l]) => `<option value="${k}" class="text-black">${l}</option>`).join('')}</select><select id="cpCond" class="${inp}">${Object.entries(COND).map(([k, l]) => `<option value="${k}" class="text-black">${l}</option>`).join('')}</select></div>
+          <input id="cpPrice" type="number" inputmode="numeric" min="0" max="10000000" placeholder="ราคา (บาท)" class="${inp}">
+          <textarea id="cpText" rows="4" maxlength="1000" placeholder="รายละเอียด ไซซ์ สภาพ ค่าส่ง วิธีรับของ" class="${inp}"></textarea>
+          <div><div class="text-[11px] text-fuchsia-100/80 mb-1">รูปสินค้า (สูงสุด 3 รูป)</div><div id="cpThumbs" class="flex gap-2 mb-2"></div><label class="inline-block px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold cursor-pointer">📷 เลือกรูป<input id="cpFile" type="file" accept="image/*" multiple class="hidden"></label></div>
+          <button type="button" id="cpSubmit" class="w-full h-11 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white font-extrabold shadow-lg">ลงประกาศ</button>
+          <div class="text-[10px] text-fuchsia-100/60 leading-relaxed">ห้ามลงของผิดกฎหมาย/ลิขสิทธิ์เถื่อน/อาวุธจริง ผู้ดูแลลบประกาศและระงับบัญชีได้ การซื้อขายเป็นความรับผิดชอบของผู้ซื้อและผู้ขาย</div></div>`;
+        thumbs();
+      }
+      function thumbs() { const t = $('cpThumbs'); if (t) t.innerHTML = CP.imgs.map((x, i) => `<div class="relative"><img src="${x.dataUrl}" class="w-16 h-16 rounded-xl object-cover"><button type="button" data-cprm="${i}" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px]">✕</button></div>`).join(''); }
+      async function submit() {
+        if (CP.busy) return; const c = C(); const u = uid(); if (!u) return;
+        const title = ($('cpTitle').value || '').trim(), price = Number($('cpPrice').value); const text = ($('cpText').value || '').trim();
+        if (title.length < 2) { showToast('ตั้งชื่อสินค้าอย่างน้อย 2 ตัวอักษรค่ะ', 'warn'); return; }
+        if (!(price >= 0) || price > 10000000 || $('cpPrice').value === '') { showToast('ใส่ราคาให้ถูกต้องค่ะ (0–10,000,000)', 'warn'); return; }
+        CP.busy = true; const btn = $('cpSubmit'); btn.textContent = 'กำลังอัปโหลด...';
+        try {
+          const imgs = [], pids = [];
+          for (const im of CP.imgs.slice(0, 3)) { const pid = await cldUploadRaw(im.blob, 'image', 'yuko/market/' + u, 'market,u_' + u); pids.push(pid); imgs.push(`https://res.cloudinary.com/${CLD_CLOUD}/image/upload/q_auto,f_auto,w_900,c_limit/${pid}`); }
+          const me = (state.users || []).find(x => x.id === state.currentUserId) || {}; const id = u + '_' + Date.now().toString(36);
+          await c.db.collection('market').doc(id).set({ sellerUid: u, sellerName: me.displayName || me.username || '', ts: Date.now(), title, cat: $('cpCat').value, cond: $('cpCond').value, price, text: text.slice(0, 1000), imgs, pids, status: 'open' });
+          CP.imgs = []; showToast('ลงประกาศแล้วค่ะ 🎉', 'success'); CP.tab = 'market'; draw();
+        } catch (e) { showToast('ลงประกาศไม่สำเร็จ: ' + ((e && (e.code || e.message)) || ''), 'warn'); btn.textContent = 'ลงประกาศ'; }
+        finally { CP.busy = false; }
+      }
+      function item(id) {
+        const x = CP.items.find(v => v.id === id); if (!x) return; const mine = x.sellerUid === uid();
+        let d = $('cpItemDlg'); if (d) d.remove(); d = document.createElement('div'); d.id = 'cpItemDlg'; d.className = 'fixed inset-0 z-[9300] bg-black/75 flex items-end sm:items-center justify-center';
+        d.innerHTML = `<div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#17102a] border border-white/15 p-3 space-y-2.5" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+          <div class="flex gap-2 overflow-x-auto snap-x">${(x.imgs || []).map(s => `<img src="${escapeHtml(s)}" data-cpimg="${escapeHtml(s)}" class="h-64 rounded-2xl snap-center object-cover shrink-0" style="-webkit-touch-callout:none">`).join('') || '<div class="h-32 w-full flex items-center justify-center text-5xl">🎭</div>'}</div>
+          <div class="text-white font-extrabold text-lg leading-tight">${escapeHtml(x.title || '')}</div>
+          <div class="flex items-center gap-2"><span class="text-2xl font-extrabold text-fuchsia-300">${baht(x.price)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white">${escapeHtml(COND[x.cond] || '')}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white">${escapeHtml((CATS.find(c => c[0] === x.cat) || [0, ''])[1])}</span>${x.status === 'sold' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">ขายแล้ว</span>' : ''}</div>
+          <div class="text-sm text-slate-200 whitespace-pre-wrap">${escapeHtml(x.text || '')}</div>
+          <div class="text-[11px] text-fuchsia-100/70">ผู้ขาย: <b class="text-white">${escapeHtml(x.sellerName || '')}</b> • ${new Date(x.ts || 0).toLocaleDateString('th-TH')}</div>
+          <div class="grid grid-cols-2 gap-2">${mine ? `<button data-cpa="sold" class="h-10 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-100 text-xs font-bold">${x.status === 'sold' ? '↩️ เปิดขายอีกครั้ง' : '✅ ขายแล้ว'}</button><button data-cpa="del" class="h-10 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-100 text-xs font-bold">🗑 ลบประกาศ</button>` : `<button data-cpa="seller" class="h-10 rounded-xl bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white text-xs font-bold">👤 ดูโปรไฟล์/ทักผู้ขาย</button><button data-cpa="rep" class="h-10 rounded-xl bg-white/10 border border-white/15 text-amber-200 text-xs font-bold">🚩 รายงาน</button>`}</div>
+          <button data-cpa="x" class="w-full h-9 rounded-xl bg-white/10 text-white text-xs">ปิด</button></div>`;
+        document.body.appendChild(d);
+        d.addEventListener('click', async (e) => {
+          if (e.target === d) { d.remove(); return; } const im = e.target.closest('[data-cpimg]'); if (im) { openPhotoLightbox(im.dataset.cpimg); return; }
+          const a = e.target.closest('[data-cpa]'); if (!a) return; const k = a.dataset.cpa; const c = C();
+          try {
+            if (k === 'x') d.remove();
+            else if (k === 'sold') { await c.db.collection('market').doc(x.id).update({ status: x.status === 'sold' ? 'open' : 'sold' }); d.remove(); }
+            else if (k === 'del') { if (!await yukoConfirm('ลบประกาศนี้? (รูปจะถูกลบจาก Cloud ด้วย)', 'ลบ', true)) return;
+              if (CLD_WORKER && (x.pids || []).length) { const tok = await c.user.getIdToken(); const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'market', id: x.id }) }); if (!r.ok) { showToast('ลบรูปไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); return; } }
+              await c.db.collection('market').doc(x.id).delete(); d.remove(); }
+            else if (k === 'rep') { d.remove(); window.openReport && window.openReport({ type: 'market', id: 'market/' + x.id, uid: x.sellerUid, label: 'ประกาศขาย "' + String(x.title || '').slice(0, 40) + '"' }); }
+            else if (k === 'seller') { const u = await c.userByUid(x.sellerUid); if (u) { d.remove(); close(); openMemberProfile(u.id); } else showToast('เปิดโปรไฟล์ผู้ขายไม่ได้ค่ะ', 'warn'); }
+          } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); }
+        });
+      }
+      document.addEventListener('click', async (e) => {
+        const t = e.target; if (!t.closest) return;
+        if (t.closest('#btnOpenCosplay') || t.closest('#ldCosplayBtn')) { try { closeLeftDrawer(); } catch (er) {} open(); return; }
+        if (!t.closest('#cosplayModal')) return;
+        if (t.closest('#cpClose')) { close(); return; }
+        if (t.closest('#cpPost')) { close(); switchTab('home'); const tag = $('feedComposerTag'); if (tag) tag.value = 'คอสเพลย์'; window.scrollTo({ top: 0, behavior: 'smooth' }); showToast('เลือกรูป + เขียนแคปชัน แล้วโพสต์ได้เลยค่ะ (แท็ก 🎭 ตั้งให้แล้ว)', 'info'); return; }
+        let b = t.closest('[data-cptab]'); if (b) { CP.tab = b.dataset.cptab; draw(); return; }
+        b = t.closest('[data-cpsort]'); if (b) { CP.sort = b.dataset.cpsort; drawGallery(); return; }
+        b = t.closest('[data-cpcat]'); if (b) { CP.cat = b.dataset.cpcat; drawMarket(); return; }
+        b = t.closest('[data-cprm]'); if (b) { CP.imgs.splice(Number(b.dataset.cprm), 1); thumbs(); return; }
+        if (t.closest('#cpSubmit')) { submit(); return; }
+        b = t.closest('[data-cpitem]'); if (b) { item(b.dataset.cpitem); return; }
+        b = t.closest('[data-cpimg]'); if (b) { openPhotoLightbox(b.dataset.cpimg); return; }
+      });
+      document.addEventListener('input', (e) => { if (e.target && e.target.id === 'cpSearch') { CP.q = e.target.value; const pos = e.target.selectionStart; drawMarket(); const n = $('cpSearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } });
+      document.addEventListener('change', async (e) => {
+        if (!e.target || e.target.id !== 'cpFile') return;
+        for (const f of [...e.target.files]) { if (CP.imgs.length >= 3) break; try { const c = await compressImageToMedia(f, 1280, 0.8); CP.imgs.push({ dataUrl: c.dataUrl, blob: c.blob }); } catch (er) { showToast('อ่านรูปไม่สำเร็จค่ะ', 'warn'); } }
+        e.target.value = ''; thumbs();
+      });
+    })();
+
+    // ===== v2.135.0 โพสต์จากเพจที่ติดตาม + ยืนยันอีเมล =====
+    (function () {
+      const C = () => window.YukoCloud; const ok = () => { const c = C(); return c && c.ready && c.user && c.db; };
+      let busy = false, last = 0;
+      async function loadPagePosts() {
+        if (!ok() || busy) return; busy = true; const c = C();
+        try {
+          const list = document.getElementById('feedPostsList'); if (!list) return;
+          let box = document.getElementById('feedPagePosts'); if (!box) { box = document.createElement('div'); box.id = 'feedPagePosts'; box.className = 'space-y-2 mb-2'; list.parentNode.insertBefore(box, list); }
+          const ps = await c.db.collection('pages').where('followerUids', 'array-contains', c.user.uid).limit(10).get();
+          let all = [];
+          for (const pg of ps.docs) { try { const sn = await pg.ref.collection('posts').orderBy('ts', 'desc').limit(3).get(); sn.docs.forEach(d => all.push({ id: d.id, pid: pg.id, page: pg.data(), ...d.data() })); } catch (e) {} }
+          all.sort((a, b) => (b.ts || 0) - (a.ts || 0)); all = all.filter(p => Date.now() - (p.ts || 0) < 14 * 86400000).slice(0, 6); last = Date.now();
+          if (!all.length) { box.innerHTML = ''; return; }
+          box.innerHTML = `<div class="flex items-center justify-between px-1"><div class="text-[12px] font-bold text-pink-200">📄 จากเพจที่คุณติดตาม</div><button type="button" id="btnFppToggle" class="text-[11px] text-slate-400">ซ่อน</button></div><div id="fppList" class="space-y-2">${all.map(p => `<div class="rounded-2xl bg-slate-900/70 border border-pink-400/20 p-3"><div class="flex items-center gap-2 text-[11px] text-slate-400"><img src="${escapeHtml(p.page.avatar || '')}" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover bg-slate-800"><b class="text-white">${escapeHtml(p.page.name || '')}</b><span>${new Date(p.ts || 0).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span></div>${p.text ? `<div class="text-sm text-slate-100 mt-1 whitespace-pre-wrap">${mentionize(p.text)}</div>` : ''}${p.msrc ? `<img src="${escapeHtml(safeSrc(p.msrc))}" data-lightbox-src="${escapeHtml(safeSrc(p.msrc))}" class="rounded-xl mt-2 max-h-96 object-contain cursor-zoom-in">` : ''}${window.yukoEngage ? window.yukoEngage.bar('p', p.pid, p) : ''}</div>`).join('')}</div>`;
+          box.querySelector('#btnFppToggle').onclick = (e) => { const l = box.querySelector('#fppList'); l.classList.toggle('hidden'); e.target.textContent = l.classList.contains('hidden') ? 'แสดง' : 'ซ่อน'; };
+          box.querySelectorAll('[data-lightbox-src]').forEach(im => im.addEventListener('click', () => openPhotoLightbox(im.dataset.lightboxSrc)));
+          if (window.yukoEngage) window.yukoEngage.hydrate(box);
+        } catch (e) {} finally { busy = false; }
+      }
+      setInterval(() => { if (ok() && Date.now() - last > 240000) loadPagePosts(); }, 15000);
+      window.addEventListener('yukocloud:auth', () => setTimeout(loadPagePosts, 2500));
+      setTimeout(loadPagePosts, 6000);
+      // ยืนยันอีเมล (แบนเนอร์ + ส่งซ้ำ)
+      function banner() {
+        const c = C(); if (!ok() || c.user.emailVerified) { document.getElementById('emailVerBanner')?.remove(); return; }
+        const prov = (c.user.providerData || []).map(p => p.providerId); if (!prov.includes('password')) return;
+        if (document.getElementById('emailVerBanner')) return;
+        const d = document.createElement('div'); d.id = 'emailVerBanner'; d.className = 'fixed left-2 right-2 z-[9200] rounded-2xl bg-amber-500/95 text-slate-900 shadow-2xl px-3 py-2 flex items-center gap-2 text-[12px]'; d.style.top = 'max(env(safe-area-inset-top),8px)';
+        d.innerHTML = '<span class="flex-1 leading-snug"><b>✉️ ยืนยันอีเมลของคุณ</b><br>ภายใน 3 ม.ค. 2027 ต้องยืนยันจึงจะโพสต์/แชตต่อได้ (เช็คกล่องจดหมายและสแปม)</span><button type="button" data-ev="send" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white font-bold">ส่งอีกครั้ง</button><button type="button" data-ev="chk" class="px-2.5 py-1.5 rounded-xl bg-white/80 font-bold">ฉันยืนยันแล้ว</button><button type="button" data-ev="x" class="px-1.5 text-lg leading-none">✕</button>';
+        d.addEventListener('click', async (e) => { const b = e.target.closest('[data-ev]'); if (!b) return; const k = b.dataset.ev;
+          try { if (k === 'x') d.remove(); else if (k === 'send') { await c.user.sendEmailVerification(); showToast('ส่งอีเมลยืนยันแล้วค่ะ ตรวจกล่องจดหมาย/สแปม', 'success'); } else if (k === 'chk') { await c.user.reload(); await c.user.getIdToken(true); if (c.user.emailVerified) { d.remove(); showToast('ยืนยันอีเมลสำเร็จแล้วค่ะ ✅', 'success'); } else showToast('ยังไม่พบการยืนยัน ลองกดลิงก์ในอีเมลก่อนค่ะ', 'warn'); } } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || ''), 'warn'); } });
+        document.body.appendChild(d);
+      }
+      window.addEventListener('yukocloud:auth', () => setTimeout(banner, 3000)); setTimeout(banner, 8000);
+    })();
+
+    // ===== v2.136.0 ผู้ช่วยอัจฉริยะ (Orb) =====
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const meU = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
+      const KEY = () => 'yuko_ai_learn_v1_' + (state.currentUserId || 'guest');
+      const L = { d: null };
+      function load() { if (L.d && L.k === KEY()) return L.d; L.k = KEY(); try { L.d = JSON.parse(localStorage.getItem(L.k) || '{}'); } catch (e) { L.d = {}; } L.d.f = L.d.f || {}; L.d.h = L.d.h || {}; L.d.peers = L.d.peers || {}; L.d.alias = L.d.alias || {}; L.d.cmds = L.d.cmds || 0; return L.d; }
+      function save() { try { localStorage.setItem(L.k, JSON.stringify(L.d)); } catch (e) {} }
+      let assistRun = false, unknown = null;
+      function logUse(key) {
+        const d = load(); const f = d.f[key] = d.f[key] || { n: 0, t: 0 }; f.n++; f.t = Date.now();
+        const h = new Date().getHours(); d.h[h] = d.h[h] || {}; d.h[h][key] = (d.h[h][key] || 0) + 1; save();
+        if (!assistRun && unknown && Date.now() - unknown.t < 40000 && FEAT[key] && !['home'].includes(key)) { d.alias[unknown.q] = key; unknown = null; save(); showToast('🧠 ผู้ช่วยจำแล้ว: ต่อไปพิมพ์ "' + Object.keys(d.alias).slice(-1)[0] + '" จะพาไป ' + FEAT[key].l + ' เอง', 'success'); }
+      }
+      const clk = (id) => () => { const b = $(id); if (b) b.click(); };
+      const FEAT = {
+        home: { l: '🏠 ฟีด', kw: ['ฟีด', 'หน้าแรก', 'ข่าว', 'home'], run: () => switchTab('home') },
+        chats: { l: '💬 แชตเพื่อน', kw: ['แชท', 'แชต', 'ข้อความ', 'inbox'], run: () => switchTab('friends-chat') },
+        profile: { l: '👤 โปรไฟล์ฉัน', kw: ['โปรไฟล์ฉัน', 'โปรไฟล์ของฉัน', 'โปรไฟล์', 'ไทม์ไลน์', 'หน้าฉัน'], run: () => switchTab('profile') },
+        notifications: { l: '🔔 แจ้งเตือน', kw: ['แจ้งเตือน', 'กระดิ่ง', 'noti'], run: () => switchTab('notifications') },
+        menu: { l: '☰ เมนู', kw: ['เมนู'], run: () => switchTab('menu') },
+        settings: { l: '⚙️ ตั้งค่า', kw: ['ตั้งค่า', 'setting'], run: () => switchTab('settings') },
+        groups: { l: '👥 กลุ่ม', kw: ['กลุ่ม'], run: clk('btnOpenGroups') },
+        pages: { l: '📄 เพจ', kw: ['เพจ', 'page'], run: clk('btnOpenPages') },
+        cosplay: { l: '🎭 คอสเพลย์/ตลาด', kw: ['คอสเพลย์', 'cosplay', 'ตลาด', 'ซื้อขาย', 'ขายของ', 'วิก', 'พร็อพ'], run: clk('btnOpenCosplay') },
+        friends: { l: '🤝 เพื่อน/สมาชิก', kw: ['เพื่อน', 'สมาชิก'], run: () => openAllMembersModal('all') },
+        qr: { l: '🔳 QR เพิ่มเพื่อน', kw: ['qr', 'คิวอาร์'], run: () => openQrFriendModal('myqr') },
+        story: { l: '📸 ลง Story', kw: ['สตอรี่', 'สตอรี', 'story'], run: () => openStoryEditor() },
+        note: { l: '💭 โน้ต', kw: ['โน้ต', 'note'], run: clk('btnOpenCreateNote') },
+        update: { l: '⬆️ เช็กอัปเดต', kw: ['อัปเดต', 'เวอร์ชัน', 'update'], run: () => checkForNewVersion(true) },
+        theme: { l: '🌗 สลับโหมดมืด/สว่าง', kw: ['โหมดมืด', 'โหมดสว่าง', 'ธีม', 'dark'], run: () => { const b = document.querySelector('[data-ld-action="darkmode"]'); if (b) b.click(); } },
+        admin: { l: '👑 จัดการผู้ใช้', kw: ['แอดมิน', 'จัดการผู้ใช้', 'admin'], run: () => { const c = window.YukoCloud; if (c && c.openAdminPanel) c.openAdminPanel(); } }
+      };
+      // log การใช้งานจริงของผู้ใช้
+      const TABKEY = { home: 'home', 'friends-chat': 'chats', profile: 'profile', notifications: 'notifications', menu: 'menu', settings: 'settings' };
+      const _st = switchTab; switchTab = function (n) { try { if (TABKEY[n]) logUse(TABKEY[n]); } catch (e) {} return _st.apply(this, arguments); };
+      const _opc = openPrivateChat; openPrivateChat = function (id) { try { const d = load(); d.peers[id] = (d.peers[id] || 0) + 1; save(); logUse('chats'); } catch (e) {} return _opc.apply(this, arguments); };
+      document.addEventListener('click', (e) => { const t = e.target; if (!t.closest) return; const m = [['#btnOpenGroups', 'groups'], ['#btnOpenPages', 'pages'], ['#btnOpenCosplay,#ldCosplayBtn', 'cosplay'], ['#snAddStoryCard', 'story'], ['#btnOpenCreateNote,#btnPfNoteBubble', 'note']]; for (const [sel, k] of m) if (t.closest(sel)) { logUse(k); break; } }, true);
+
+      // ---------- UI ----------
+      function bot(html, extra) { const d = document.createElement('div'); d.className = 'ai-b bot'; d.innerHTML = html; if (extra) { const w = document.createElement('div'); w.className = 'flex gap-1.5 mt-2 flex-wrap'; extra.forEach(([lbl, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = lbl; b.onclick = () => { w.remove(); fn(); }; w.appendChild(b); }); d.appendChild(w); } $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; return d; }
+      function me(t) { const d = document.createElement('div'); d.className = 'ai-b me'; d.textContent = t; $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e6; }
+      function topFeats(n) {
+        const d = load(); const h = new Date().getHours();
+        return Object.entries(d.f).filter(([k]) => FEAT[k]).map(([k, v]) => { const age = (Date.now() - v.t) / 86400000; const hb = ((d.h[h] || {})[k] || 0) * 2; return [k, v.n * Math.exp(-age / 14) + hb]; }).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+      }
+      function peerNames(n) { const d = load(); return Object.entries(d.peers).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => (state.users || []).find(u => u.id === id)).filter(Boolean); }
+      function chips() {
+        const out = []; topFeats(3).forEach(k => out.push([FEAT[k].l, () => runFeat(k, true)]));
+        peerNames(2).forEach(u => out.push(['💬 ' + (u.displayName || u.username), () => { close(); openPrivateChat(u.id); }]));
+        ['home', 'chats', 'cosplay', 'notifications'].forEach(k => { if (out.length < 6 && !topFeats(3).includes(k)) out.push([FEAT[k].l, () => runFeat(k, true)]); });
+        out.push(['📊 สรุปวันนี้', () => handle('สรุป')]); out.push(['❓ ทำอะไรได้บ้าง', () => handle('ช่วย')]);
+        $('aiChips').innerHTML = ''; out.forEach(([l, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-chip'; b.textContent = l; b.onclick = () => { me(l.replace(/^\S+\s/, '')); fn(); }; $('aiChips').appendChild(b); });
+      }
+      function greet() {
+        const cu = meU(); const h = new Date().getHours(); const g = h < 5 ? 'ดึกแล้วนะคะ' : h < 12 ? 'อรุณสวัสดิ์ค่ะ' : h < 17 ? 'สวัสดีตอนบ่ายค่ะ' : h < 21 ? 'สวัสดีตอนเย็นค่ะ' : 'ราตรีสวัสดิ์ค่ะ';
+        const nm = cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน'; const hints = [];
+        try { const n = document.getElementById('navNotifBadge'); if (n && !n.classList.contains('hidden') && n.textContent) hints.push('🔔 มีแจ้งเตือนใหม่ ' + n.textContent + ' รายการ'); } catch (e) {}
+        try { const d = (document.getElementById('dmUnreadBadge') || {}).textContent; if (d && d !== '0' && !document.getElementById('dmUnreadBadge').classList.contains('hidden')) hints.push('💬 มีข้อความแชตที่ยังไม่ได้อ่าน ' + d); } catch (e) {}
+        try { const mine = (state.feedPosts || []).filter(p => cu && p.authorId === cu.id).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0]; if (!mine || Date.now() - mine.ts > 3 * 86400000) hints.push('✍️ ผ่านมาหลายวันแล้วที่ยังไม่ได้โพสต์ ลองพิมพ์ "โพสต์ว่า ..." ดูไหมคะ'); } catch (e) {}
+        const lr = load(); const learned = Object.keys(lr.f).length;
+        bot(`${g} คุณ${escapeHtml(nm)} 💜\nสั่งงานได้เลยค่ะ เช่น <b>เปิดแชท</b>, <b>โพสต์ว่า สวัสดี</b>, <b>ส่งข้อความหา ชื่อเพื่อน ว่า ...</b>, <b>สรุปวันนี้</b>${hints.length ? '\n\n' + hints.join('\n') : ''}${learned ? '\n\n🧠 ฉันกำลังเรียนรู้สิ่งที่คุณใช้บ่อย — ปุ่มด้านล่างปรับตามเวลาและพฤติกรรมของคุณค่ะ' : ''}`);
+      }
+      function open() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} const o = $('yukoOrb'); if (o) { o.classList.add('orb-go'); setTimeout(() => o.classList.remove('orb-go'), 750); } $('aiAssistModal').classList.remove('hidden'); if (!$('aiLog').children.length) greet(); chips(); setTimeout(() => $('aiInput') && $('aiInput').focus(), 380); }
+      function close() { $('aiAssistModal').classList.add('hidden'); }
+      function runFeat(k, said) { const f = FEAT[k]; if (!f) return; assistRun = true; try { logUse(k); } catch (e) {} bot('ได้ค่ะ กำลังเปิด ' + f.l); setTimeout(() => { try { close(); f.run(); } catch (e) { showToast('เปิดไม่สำเร็จค่ะ', 'warn'); } assistRun = false; }, 380); }
+      function findPeer(q) { q = String(q || '').trim().toLowerCase().replace(/^@/, ''); if (!q) return null; const cu = meU(); const pool = (cu && cu.friends ? cu.friends.map(id => (state.users || []).find(u => u.id === id)).filter(Boolean) : []).concat((state.users || []).filter(u => cu && u.id !== cu.id)); const m = (u) => [u.displayName, u.username].some(v => v && String(v).toLowerCase().includes(q)); return pool.find(u => (u.displayName || '').toLowerCase() === q || (u.username || '').toLowerCase() === q) || pool.find(m) || null; }
+      function confirmAct(text, fn) { bot(text, [['✅ ยืนยัน', async () => { try { await fn(); } catch (e) { bot('ทำไม่สำเร็จค่ะ: ' + escapeHtml((e && e.message) || 'ผิดพลาด')); } }], ['ยกเลิก', () => bot('ยกเลิกแล้วค่ะ')]]); }
+      function stats() {
+        const cu = meU(); const posts = (state.feedPosts || []).filter(p => cu && p.authorId === cu.id); const today = posts.filter(p => Date.now() - p.ts < 86400000).length; const fr = cu && cu.friends ? cu.friends.length : 0; const d = load();
+        const top = topFeats(3).map(k => FEAT[k].l).join(', ') || 'ยังไม่มีข้อมูล'; const stOn = (typeof getActiveStoriesList === 'function') ? getActiveStoriesList().length : 0;
+        return `📊 สรุปของคุณ\n• โพสต์ทั้งหมด ${posts.length} (วันนี้ ${today})\n• เพื่อน ${fr} คน\n• Story ที่กำลังแสดงในแอป ${stOn}\n• ฟีเจอร์ที่คุณใช้บ่อย: ${top}\n• สั่งงานผ่านผู้ช่วยแล้ว ${d.cmds} ครั้ง`;
+      }
+      async function handle(raw) {
+        const q0 = String(raw || '').trim(); if (!q0) return; const q = q0.toLowerCase().replace(/\s+/g, ' '); const d = load(); d.cmds++; save();
+        if (d.alias[q] && FEAT[d.alias[q]]) { runFeat(d.alias[q]); return; }
+        let m;
+        if ((m = q0.match(/^(?:ลง)?โพสต์(?:ว่า)?\s*[:：]?\s*([\s\S]{1,2000})$/))) { const t = m[1].trim(); return confirmAct('จะโพสต์แบบ <b>สาธารณะ</b>:\n“' + escapeHtml(t) + '”', async () => { const i = $('feedComposerInput'), p = $('feedComposerPrivacy'); if (!i) throw new Error('ไม่พบช่องโพสต์'); i.value = t; if (p) p.value = 'public'; $('btnPublishFeedPost').click(); logUse('post'); bot('โพสต์แล้วค่ะ ✅'); setTimeout(() => { close(); switchTab('home'); }, 700); }); }
+        if ((m = q0.match(/^(?:ตั้ง)?(?:โน้ต|note)(?:ว่า)?\s*[:：]?\s*(.{1,150})$/i)) && !/^(โน้ต|note)$/i.test(q0)) { const t = m[1].trim(); return confirmAct('จะตั้งโน้ต 24 ชม.:\n“' + escapeHtml(t) + '”', async () => { const cu = meU(); if (!cu) throw new Error('ยังไม่ได้เข้าสู่ระบบ'); ensureSocialExtras(); state.notes[cu.id] = { text: t, ts: Date.now(), expiresAt: Date.now() + 86400000 }; saveState(); renderStoriesAndNotes(); try { window.YukoCloud && window.YukoCloud.mirrorNote && window.YukoCloud.mirrorNote(); } catch (e) {} bot('ตั้งโน้ตแล้วค่ะ 💭'); }); }
+        if ((m = q0.match(/^(?:ส่งข้อความ|ส่งแชท|ทัก|บอก|พิมพ์หา|แชทหา)\s*(?:หา|ถึง)?\s*(\S+)\s*(?:ว่า|:|：)\s*([\s\S]+)$/))) { const u = findPeer(m[1]); if (!u) { bot('ไม่พบ “' + escapeHtml(m[1]) + '” ในรายชื่อค่ะ'); return; } const t = m[2].trim(); return confirmAct('จะส่งถึง <b>' + escapeHtml(u.displayName || u.username) + '</b>:\n“' + escapeHtml(t) + '”', async () => { openPrivateChat(u.id); const inp = $('dmChatInput'); if (!inp) throw new Error('เปิดห้องแชตไม่ได้'); inp.value = t; await sendPrivateMessage(); bot('ส่งแล้วค่ะ ✅'); setTimeout(close, 600); }); }
+        if ((m = q0.match(/^(?:เปิดแชท(?:กับ)?|แชทกับ|คุยกับ|ไปแชทกับ)\s*(.+)$/))) { const u = findPeer(m[1]); if (u) { bot('เปิดแชตกับ ' + escapeHtml(u.displayName || u.username) + ' ค่ะ'); setTimeout(() => { close(); openPrivateChat(u.id); }, 350); return; } }
+        if ((m = q0.match(/^(?:ดูโปรไฟล์|โปรไฟล์ของ|เปิดโปรไฟล์|หา)\s*(.+)$/))) { const u = findPeer(m[1]); if (u) { bot('เปิดโปรไฟล์ ' + escapeHtml(u.displayName || u.username) + ' ค่ะ'); setTimeout(() => { close(); openMemberProfile(u.id); }, 350); return; } else if (!/โปรไฟล์ฉัน|ของฉัน/.test(q)) { bot('ไม่พบ “' + escapeHtml(m[1]) + '” ค่ะ'); return; } }
+        if (/(สรุป|สถิติ|วันนี้ทำอะไร|รายงาน)/.test(q)) { bot(stats()); return; }
+        if (/(ช่วย|ทำอะไรได้|help|วิธีใช้)/.test(q)) { bot('ฉันทำได้ค่ะ:\n• พาไปหน้าต่างๆ: เปิดฟีด / แชท / โปรไฟล์ / แจ้งเตือน / กลุ่ม / เพจ / คอสเพลย์ / ตั้งค่า\n• โพสต์ว่า ...\n• ตั้งโน้ต ...\n• ส่งข้อความหา <ชื่อเพื่อน> ว่า ...\n• เปิดแชทกับ <ชื่อ> / ดูโปรไฟล์ <ชื่อ>\n• สรุปวันนี้\n• สลับโหมดมืด/สว่าง, เช็กอัปเดต\n\n🧠 ถ้าฉันไม่เข้าใจคำไหน แล้วคุณกดไปหน้านั้นเอง ฉันจะจำคำนั้นไว้ให้ค่ะ'); return; }
+        if (/^(สวัสดี|หวัดดี|hello|hi|ดี)/.test(q)) { greet(); return; }
+        // นำทางด้วยคีย์เวิร์ด (เรียงยาวก่อน)
+        const cand = []; Object.entries(FEAT).forEach(([k, f]) => f.kw.forEach(w => { if (q.includes(w.toLowerCase())) cand.push([w.length, k]); })); cand.sort((a, b) => b[0] - a[0]);
+        if (cand.length && q.length <= 40) { runFeat(cand[0][1]); return; }
+        unknown = { q, t: Date.now() };
+        bot('ยังไม่เข้าใจคำว่า “' + escapeHtml(q0) + '” ค่ะ 🙈\nลองกดไปหน้าที่ต้องการด้วยตัวเองภายใน 40 วินาที ฉันจะจำคำนี้ไว้ให้ หรือเลือกจากปุ่มด้านล่างได้เลย');
+      }
+      function go() { const i = $('aiInput'); const t = i.value.trim(); if (!t) return; i.value = ''; me(t); handle(t); }
+      document.addEventListener('click', (e) => {
+        const t = e.target; if (!t.closest) return;
+        if (t.closest('#yukoOrb')) { open(); return; }
+        if (!t.closest('#aiAssistModal')) return;
+        if (t.id === 'aiAssistModal' || t.closest('#aiClose')) { close(); return; }
+        if (t.closest('#aiSend')) { go(); return; }
+        if (t.closest('#aiMenuBtn')) { bot('🧠 ความจำของผู้ช่วย (อยู่ในเครื่องนี้เท่านั้น ไม่ส่งออก):\nฟีเจอร์ที่เรียนรู้ ' + Object.keys(load().f).length + ' อย่าง • คำที่จำไว้ ' + Object.keys(load().alias).length + ' คำ • เพื่อนที่คุยบ่อย ' + Object.keys(load().peers).length + ' คน', [['🗑 ล้างความจำทั้งหมด', () => { L.d = { f: {}, h: {}, peers: {}, alias: {}, cmds: 0 }; save(); chips(); bot('ล้างความจำแล้วค่ะ เริ่มเรียนรู้ใหม่ 🌱'); }], ['ปิด', () => {}]]); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'aiInput') { e.preventDefault(); go(); } });
+      try { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (SR) { const mic = $('aiMic'); mic.classList.remove('hidden'); mic.onclick = () => { try { const r = new SR(); r.lang = 'th-TH'; r.interimResults = false; mic.textContent = '🎙️'; r.onresult = (ev) => { $('aiInput').value = ev.results[0][0].transcript; go(); }; r.onend = () => { mic.textContent = '🎤'; }; r.onerror = () => { mic.textContent = '🎤'; }; r.start(); } catch (e) {} }; } } catch (e) {}
+      window.yukoAssistant = { open, handle, learn: load };
+    })();
+
     // v2.65.0 Facebook-style Left Side Menu Drawer + Swipe Gestures
     function openLeftDrawer() {
       const wrap = document.getElementById('fbLeftDrawer');
@@ -14112,9 +14773,7 @@ ${viewUrl}`,
         }
         else if (act === 'update') checkForNewVersion(true);
         else if (act === 'share') {
-          const sm = document.getElementById('shareAppModal');
-          if (sm) sm.classList.remove('hidden');
-          else document.getElementById('btnShareAppFeed')?.click();
+          window.quickShareApp();
         }
         else if (act === 'settings') { switchTab('settings'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (act === 'privacy') {
@@ -14928,6 +15587,23 @@ ${viewUrl}`,
         C.user = cred.user;
         return cred.user;
       };
+      C.signInWithGoogleRedirect = async function () {
+        await C.init();
+        if (!C.ready) throw new Error('cloud not ready');
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await C.auth.signInWithRedirect(provider);
+      };
+      // กลับมาจาก redirect → จบการล็อกอินต่อ
+      setTimeout(async () => {
+        try {
+          if (localStorage.getItem('yuko_g_redirect') !== '1') return;
+          localStorage.removeItem('yuko_g_redirect');
+          await C.init(); if (!C.ready) return;
+          const r = await C.auth.getRedirectResult();
+          if (r && r.user) { C.user = r.user; if (typeof startGoogleAccountLogin === 'function') startGoogleAccountLogin(false, r.user); }
+        } catch (e) { try { showToast('ล็อกอิน Google ไม่สำเร็จ [' + ((e && e.code) || 'redirect') + ']', 'error'); } catch (e2) {} }
+      }, 2500);
       C.adoptFirebaseUser = async function (u, fbUser) { return reconcile(u, fbUser); };
 
       // v2.86.0 ชื่อ/โปรไฟล์ตรงกันทุกเครื่อง: เปิดแอปแล้วดึงของล่าสุด + ฟังการเปลี่ยนแปลงโปรไฟล์ตัวเองแบบ realtime
@@ -15020,6 +15696,7 @@ ${viewUrl}`,
         if (typeof p.bio === 'string') u.bio = p.bio;
       }
 
+      C.userByUid = (uid) => localUserForUid(uid, false);
       async function localUserForUid(uid, refresh) {
         let u = (state.users || []).find(x => x.cloudUid === uid);
         if (u && !refresh) return u;
@@ -15280,14 +15957,14 @@ ${viewUrl}`,
         try {
           const friendUids = (cu.friends || []).map(id => { const u = (state.users || []).find(x => x.id === id); return u && u.cloudUid; }).filter(Boolean).slice(0, 400);
           const now = Date.now();
-          const mine = (state.stories || []).filter(x => x && x.authorId === cu.id && !x.cloud && (x.expiresAt || 0) > now && (!x.media || (x.media.type === 'image' && x.media.src && String(x.media.src).length < 450000))).slice(0, 20);
+          const mine = (state.stories || []).filter(x => x && x.authorId === cu.id && !x.cloud && (x.expiresAt || 0) > now && (!x.media || (x.media.type === 'image' && x.media.src && String(x.media.src).length < 450000) || (x.media.type === 'video' && x.media.vurl))).slice(0, 20);
           const prev = Array.isArray(state.cloudStoryIds) ? state.cloudStoryIds : [];
           const want = []; let wrote = 0;
           for (const st of mine) {
             const docId = uid + '_' + st.id; want.push(docId);
-            const sig = [friendUids.length, st.text, st.bg, JSON.stringify(st.ov || []).length, st.media ? st.media.src.length : 0, st.expiresAt].join('|');
+            const sig = [friendUids.length, st.text, st.bg, JSON.stringify(st.ov || []).length, st.media ? String(st.media.vurl || st.media.src || '').length : 0, st.expiresAt].join('|');
             if (st._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, createdAt: st.createdAt || now, day: dayOf(st.createdAt || now), expiresAt: st.expiresAt, durationHours: st.durationHours || 24, viewers: friendUids, v: st.v || 1, bg: Number(st.bg) || 0, text: String(st.text || '').slice(0, 500), ov: JSON.stringify(st.ov || []).slice(0, 4000), mtype: st.media ? 'image' : '', msrc: st.media ? st.media.src : '' };
+            const body = { authorUid: uid, createdAt: st.createdAt || now, day: dayOf(st.createdAt || now), expiresAt: st.expiresAt, durationHours: st.durationHours || 24, viewers: friendUids, v: st.v || 1, bg: Number(st.bg) || 0, text: String(st.text || '').slice(0, 500), ov: JSON.stringify(st.ov || []).slice(0, 4000), mtype: st.media ? st.media.type : '', msrc: (st.media && st.media.type === 'image') ? st.media.src : '', vurl: (st.media && st.media.type === 'video') ? String(st.media.vurl) : '', mtrim: (st.media && st.media.trim) ? JSON.stringify(st.media.trim) : '' };
             try { await C.db.collection('stories').doc(docId).set(body); st._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('stories').doc(id).delete(); wrote++; } catch (e) {} }
@@ -15304,7 +15981,7 @@ ${viewUrl}`,
         const ex = state.stories.find(x => x.id === d.id);
         if (ex) { if (safeSrc(m.msrc) && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: safeSrc(m.msrc) }; return true; } return false; }
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
-        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null, ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
+        state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: (m.mtype === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl || '')) ? { type: 'video', src: m.vurl, trim: (() => { try { return JSON.parse(m.mtrim || '{}'); } catch (e) { return undefined; } })() } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null), ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
       }
       C.startStorySync = function () {
@@ -15321,7 +15998,32 @@ ${viewUrl}`,
             if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); } catch (e) {} }
           })().catch(fsErr);
         }, fsErr)];
-        setTimeout(() => { try { C.mirrorStories(); } catch (e) {} }, 3500);
+        setTimeout(() => { try { C.mirrorStories(); C.mirrorNote(); } catch (e) {} }, 3500);
+        try { storySubs.push(C.db.collection('notes').where('viewers', 'array-contains', uid).onSnapshot(snap => {
+          (async () => {
+            let ch = false; if (!state.notes || typeof state.notes !== 'object') state.notes = {};
+            for (const c of snap.docChanges()) {
+              const m = c.doc.data() || {}; const au = c.doc.id; if (au === uid) continue;
+              let u = (state.users || []).find(x => x.cloudUid === au);
+              if (c.type === 'removed') { if (u && state.notes[u.id] && state.notes[u.id].cloud) { delete state.notes[u.id]; ch = true; } continue; }
+              if (Number(m.expiresAt || 0) <= Date.now()) continue;
+              if (!u) { try { u = await localUserForUid(au, false); } catch (e) {} } if (!u) continue;
+              const cur = state.notes[u.id]; if (cur && cur.ts === m.ts && cur.text === m.text) continue;
+              state.notes[u.id] = { text: String(m.text || '').slice(0, 200), ts: m.ts || Date.now(), expiresAt: m.expiresAt, cloud: true }; ch = true;
+            }
+            if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); renderFriendsChatTab(); } catch (e) {} }
+          })().catch(fsErr);
+        }, fsErr)); } catch (e) {}
+      };
+      C.mirrorNote = async function () {
+        const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db) return;
+        try {
+          const n = state.notes && state.notes[cu.id]; const ref = C.db.collection('notes').doc(uid);
+          if (n && !n.cloud && (n.expiresAt || 0) > Date.now()) {
+            const friendUids = (cu.friends || []).map(id => { const x = (state.users || []).find(y => y.id === id); return x && x.cloudUid; }).filter(Boolean).slice(0, 400);
+            await ref.set({ authorUid: uid, text: String(n.text || '').slice(0, 200), ts: n.ts || Date.now(), expiresAt: n.expiresAt, viewers: friendUids }); state.cloudNoteOn = true;
+          } else if (state.cloudNoteOn) { await ref.delete(); state.cloudNoteOn = false; }
+        } catch (e) { fsErr(e); }
       };
       C.stopStorySync = function () { storySubs.forEach(f => { try { f(); } catch (e) {} }); storySubs = []; };
 
@@ -15425,8 +16127,22 @@ ${viewUrl}`,
         const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
         if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
         if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
+        if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); }
         ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
         return true;
+      };
+      C.dmDelete = async function (peerLocalId, cid, hasFile) {
+        try {
+          const uid = myUid(); const peer = (state.users || []).find(x => x.id === peerLocalId);
+          if (!uid || !peer || !peer.cloudUid || !C.db) return false;
+          const pid = pairId(uid, peer.cloudUid);
+          if (hasFile && CLD_WORKER) {
+            const tok = await C.user.getIdToken();
+            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'chat', pid, mid: cid }) });
+            if (!r.ok) return false;
+          }
+          await C.db.collection('chats').doc(pid).collection('messages').doc(cid).delete(); return true;
+        } catch (e) { return false; }
       };
       function dmListen(uid, other) {
         const pid = pairId(uid, other.cloudUid);
@@ -15439,6 +16155,8 @@ ${viewUrl}`,
           const key = dmRoomKey(cu.id, peer.id);
           if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
           const arr = state.directChats[key] = Array.isArray(state.directChats[key]) ? state.directChats[key] : [];
+          try { snap.docChanges().forEach(ch => { if (ch.type !== 'removed') return; const rid = ch.doc.id; if (!arr.some(x => x.cid === rid)) return;
+            C.db.collection('chats').doc(pid).collection('messages').doc(rid).get().then(dd => { if (dd.exists) return; const i = arr.findIndex(x => x.cid === rid); if (i >= 0) { arr.splice(i, 1); try { saveState(); renderPrivateChat(); } catch (e) {} } }).catch(() => {}); }); } catch (e) {}
           const seen = dmSeenGet(uid, pid);
           let added = 0, newIn = [], maxTs = seen;
           const docs = []; snap.forEach(d => docs.push(d)); docs.reverse();
@@ -15449,7 +16167,7 @@ ${viewUrl}`,
             if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
               const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
             }
-            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, ts: m.ts || Date.now(), cid: d.id });
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, ts: m.ts || Date.now(), cid: d.id });
             added++;
             if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
             maxTs = Math.max(maxTs, Number(m.ts || 0));
@@ -16034,6 +16752,54 @@ ${viewUrl}`,
         loadAdminLog();
       }
 
+      // ===== v2.128.0 แผงสถานะระบบ =====
+      const fmtB = (n) => { n = Number(n) || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; };
+      const barHtml = (pct, label, right) => { const p = Math.max(0, Math.min(100, Number(pct) || 0)); const col = p >= 90 ? 'bg-rose-500' : p >= 70 ? 'bg-amber-400' : 'bg-emerald-400'; return `<div><div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>${label}</span><span>${right}</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="${col} h-2 rounded-full" style="width:${p}%"></div></div></div>`; };
+      const card = (t, body) => `<div class="rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2"><div class="text-xs font-bold text-white">${t}</div>${body}</div>`;
+      async function renderCloudStatus() {
+        const box = document.getElementById('cloudStatusBox'); if (!box) return;
+        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">กำลังตรวจสอบระบบ...</p>';
+        const out = [];
+        // Firestore latency + ตัวเลขสมาชิก
+        let fsMs = -1, users = roster.length, fbNew = '-';
+        try { const t0 = performance.now(); await C.db.collection('roles').doc(myUid()).get(); fsMs = Math.round(performance.now() - t0); } catch (e) {}
+        try { const sn = await C.db.collection('feedback').where('status', '==', 'new').limit(200).get(); fbNew = sn.size; } catch (e) {}
+        const lat = (ms) => ms < 0 ? '<span class="text-rose-300">ติดต่อไม่ได้</span>' : `<span class="${ms > 1200 ? 'text-amber-300' : 'text-emerald-300'}">${ms} ms</span>`;
+        out.push(card('🔥 Firebase (ข้อมูล/บัญชี)', `<div class="text-[12px] text-slate-200 space-y-1"><div>ความเร็วตอบสนอง Firestore: ${lat(fsMs)}</div><div>สมาชิกใน Cloud: <b>${users || '-'}</b> • ข้อเสนอ/รายงานใหม่: <b>${fbNew}</b></div><div class="text-[11px] text-slate-400">แพ็กเกจ Spark (ฟรี): พื้นที่ 1 GiB • อ่าน 50,000/วัน • เขียน 20,000/วัน — Firebase ไม่เปิดตัวเลขที่ใช้ไปให้แอปอ่านตรงๆ ดูตัวเลขจริงที่ปุ่มด้านล่าง</div><a href="https://console.firebase.google.com/project/yuko-os-601b1/usage" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิดหน้าโควตา Firebase ↗</a></div>`));
+        // Cloudinary ผ่าน Worker
+        let cld = '<div class="text-[12px] text-slate-400">ยังไม่ได้ตั้ง CLD_WORKER</div>';
+        if (typeof CLD_WORKER !== 'undefined' && CLD_WORKER) {
+          try {
+            const tok = await C.user.getIdToken(); const t0 = performance.now();
+            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'usage' }) });
+            const wms = Math.round(performance.now() - t0); const j = await r.json().catch(() => ({}));
+            if (!r.ok) cld = `<div class="text-[12px] text-amber-300">อ่านโควตาไม่ได้ (HTTP ${r.status}${j.error ? ' • ' + escapeHtml(j.error) : ''}) — ถ้าเพิ่งอัปเดต ให้รอ Cloudflare Deploy ให้เสร็จก่อนแล้วกด 📊 ใหม่</div>`;
+            else {
+              const u = j.usage || {}; const cr = u.credits || {}; const st = u.storage || {}; const bw = u.bandwidth || {}; const tf = u.transformations || {};
+              const pct = cr.used_percent != null ? cr.used_percent : (cr.limit ? (cr.usage / cr.limit * 100) : 0);
+              cld = `<div class="space-y-2">${barHtml(pct, 'เครดิตที่ใช้ไป (เดือนนี้)', `${(cr.usage != null ? Number(cr.usage).toFixed(2) : '-')} / ${cr.limit != null ? cr.limit : '-'} (${Math.round(pct)}%)`)}
+                <div class="grid grid-cols-2 gap-1.5 text-[12px] text-slate-200"><div>พื้นที่เก็บไฟล์: <b>${fmtB(st.usage)}</b></div><div>แบนด์วิดท์: <b>${fmtB(bw.usage)}</b></div><div>ไฟล์ทั้งหมด: <b>${u.resources != null ? u.resources : '-'}</b></div><div>แปลงไฟล์: <b>${tf.usage != null ? tf.usage : '-'}</b></div></div>
+                <div class="text-[11px] text-slate-400">แพ็กเกจ: ${escapeHtml(String(u.plan || '-'))} • Worker ตอบใน ${wms} ms • อัปเดตล่าสุด ${escapeHtml(String(u.last_updated || '-'))}</div>
+                ${pct >= 90 ? '<div class="text-[12px] text-rose-300 font-bold">⚠️ ใกล้เต็มมาก! ควรย้ายไป Cloudflare Stream/Bunny หรืออัปเกรดแผน</div>' : pct >= 70 ? '<div class="text-[12px] text-amber-300 font-bold">⚠️ ใช้เกิน 70% แล้ว ติดตามใกล้ชิด</div>' : '<div class="text-[12px] text-emerald-300">✅ โควตายังเหลือเยอะ</div>'}</div>`;
+            }
+          } catch (e) { cld = '<div class="text-[12px] text-rose-300">ติดต่อ Worker ไม่ได้ (เครือข่ายหรือยังไม่ Deploy)</div>'; }
+        }
+        out.push(card('🎞️ Cloudinary (รูป/วิดีโอ/เสียง)', cld + '<a href="https://console.cloudinary.com/" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิด Cloudinary ↗</a>'));
+        out.push(card('⚙️ Cloudflare Worker (ตัวกลางลบไฟล์/อ่านโควตา)', `<div class="text-[12px] text-slate-200">ฟรี 100,000 คำขอ/วัน • ที่อยู่: <span class="text-slate-400 break-all">${escapeHtml(typeof CLD_WORKER !== 'undefined' ? CLD_WORKER : '')}</span></div><a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sky-300 text-[12px]">เปิด Cloudflare ↗</a>`));
+        // เครื่องนี้
+        let dev = ''; try { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (e && e.quota) dev = barHtml(e.usage / e.quota * 100, 'พื้นที่เบราว์เซอร์เครื่องนี้', `${fmtB(e.usage)} / ${fmtB(e.quota)}`); } catch (e) {}
+        let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += (k.length + String(localStorage.getItem(k) || '').length) * 2; } } catch (e) {}
+        out.push(card('📱 เครื่องนี้', (dev || '') + `<div class="text-[12px] text-slate-200">ข้อมูลแอป (localStorage): <b>${fmtB(ls)}</b> ${ls > 4 * 1048576 ? '<span class="text-amber-300">(ใกล้เพดานเบราว์เซอร์ ~5 MB)</span>' : ''}</div><div class="text-[11px] text-slate-400">เวอร์ชันแอป v${escapeHtml(APP_VERSION)}</div>`));
+        box.innerHTML = out.join('') + '<button type="button" id="btnCloudStatusRefresh" class="w-full h-9 rounded-xl bg-slate-800 text-slate-200 text-xs">↻ ตรวจสอบใหม่</button>';
+        box.querySelector('#btnCloudStatusRefresh')?.addEventListener('click', renderCloudStatus);
+      }
+      document.getElementById('btnCloudStatus')?.addEventListener('click', () => {
+        const box = document.getElementById('cloudStatusBox'); if (!box) return;
+        if (box.classList.contains('hidden')) { box.classList.remove('hidden'); renderCloudStatus(); } else box.classList.add('hidden');
+      });
+      window.yukoAdminFocus = async function (name) {
+        try { if (!roster.length) await loadRoster(); const inp = document.getElementById('cloudAdminSearch'); if (inp) { inp.value = name; inp.dispatchEvent(new Event('input')); } const l = document.getElementById('cloudAdminList'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { fsErr(e); }
+      };
       function renderRoster() {
         const list = document.getElementById('cloudAdminList');
         if (!list) return;
@@ -16154,7 +16920,7 @@ ${viewUrl}`,
         const vb = ev.target && ev.target.closest ? ev.target.closest('[data-adm-verify]') : null;
         if (vb && C.myRole === 'owner') {
           const r1 = roster.find(x => x.uid === vb.dataset.admVerify); if (!r1) return; const on = Boolean((window.YUKO_VERIFIED || {})[r1.uid]);
-          if (!window.confirm(on ? `ถอนเครื่องหมายบัญชีทางการของ ${r1.displayName} ใช่ไหมคะ?` : `ให้เครื่องหมายบัญชีทางการแก่ ${r1.displayName} (@${r1.username}) — ยืนยันว่าเป็นตัวจริงใช่ไหมคะ?`)) return;
+          
           try { if (on) await C.db.collection('verified').doc(r1.uid).delete(); else await C.db.collection('verified').doc(r1.uid).set({ by: myUid(), at: Date.now(), label: 'บัญชีทางการ', name: String(r1.displayName || '') }); showToast(on ? 'ถอนเครื่องหมายแล้วค่ะ' : 'ให้เครื่องหมายบัญชีทางการแล้วค่ะ ✔️', 'success'); } catch (e) { showToast('ทำรายการไม่สำเร็จ (ต้องเป็นเจ้าของระบบ)', 'warn'); }
           return;
         }
@@ -16323,7 +17089,8 @@ ${viewUrl}`,
     (function () {
       const C = window.YukoCloud; const open = {}; const cache = {};
       const uid = () => (C && C.ready && C.user) ? C.user.uid : '';
-      const pref = (k, par, id) => C.db.collection(k === 'g' ? 'groups' : 'pages').doc(par).collection('posts').doc(id);
+      const pref = (k, par, id) => k === 'f' ? C.db.collection('posts').doc(id) : C.db.collection(k === 'g' ? 'groups' : 'pages').doc(par).collection('posts').doc(id);
+      const rpath = (k, par, id) => k === 'f' ? 'posts/' + id : (k === 'g' ? 'groups/' : 'pages/') + par + '/posts/' + id;
       const btn = 'px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white text-[11px]';
       function bar(k, par, p, canDel) {
         const a = `data-ek="${k}" data-ep="${escapeHtml(par)}" data-eid="${escapeHtml(p.id)}" data-eu="${escapeHtml(p.authorUid || '')}"`;
@@ -16362,14 +17129,14 @@ ${viewUrl}`,
           if (act === 'like') { const key = b.dataset.ek + b.dataset.ep + b.dataset.eid; const c = cache[key] || { n: 0, me: false, t: Date.now() }; const r = pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').doc(uid());
             if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; } c.t = Date.now(); cache[key] = c; paint(b, c); }
           else if (act === 'cmt') toggleCmt(b);
-          else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: (b.dataset.ek === 'g' ? 'groups/' : 'pages/') + b.dataset.ep + '/posts/' + b.dataset.eid, uid: b.dataset.eu, label: 'โพสต์ใน' + (b.dataset.ek === 'g' ? 'กลุ่ม' : 'เพจ') }); }
+          else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
           else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); const tx = (inp.value || '').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
             await pref(a.ek, a.ep, a.eid).collection('comments').add({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }); inp.value = ''; }
           else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
-          else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: (a.ek === 'g' ? 'groups/' : 'pages/') + a.ep + '/posts/' + a.eid + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
+          else if (act === 'crep') { const a = anchor.dataset; window.openReport && window.openReport({ type: 'gcomment', id: rpath(a.ek, a.ep, a.eid) + '/comments/' + b.dataset.cid, uid: b.dataset.eu, label: 'คอมเมนต์' }); }
         } catch (er) { showToast('ทำรายการไม่สำเร็จ: ' + ((er && er.code) || 'ผิดพลาด'), 'warn'); }
       }, true);
-      window.yukoEngage = { bar, hydrate };
+      window.yukoEngage = { bar, hydrate, pref };
       window.yukoEngageAdmin = (k, par) => { try { const x = (window.__engAdm || {})[k + par]; return !!x; } catch (e) { return false; } };
     })();
 
@@ -16601,6 +17368,13 @@ ${viewUrl}`,
         $('mdMsg').textContent = 'กำลังลบ...';
         const db = C.db; const delAll = async (q) => { const sn = await q.get(); for (const d of sn.docs) { try { await d.ref.delete(); } catch (e) {} } };
         try {
+          try { if (CLD_WORKER) { const tk = await C.user.getIdToken(); const hd = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk };
+            const ps = await db.collection('posts').where('authorUid', '==', uid).get();
+            for (const d of ps.docs) { if ((d.data() || {}).vurl) { try { await fetch(CLD_WORKER, { method: 'POST', headers: hd, body: JSON.stringify({ docId: d.id }) }); } catch (e) {} } }
+            try { await fetch(CLD_WORKER, { method: 'POST', headers: hd, body: JSON.stringify({ op: 'purge' }) }); } catch (e) {}
+          } } catch (e) {}
+          try { await db.collection('notes').doc(uid).delete(); } catch (e) {}
+          try { const ms = await db.collection('market').where('sellerUid', '==', uid).get(); for (const d of ms.docs) { try { await d.ref.delete(); } catch (e) {} } } catch (e) {}
           await delAll(db.collection('posts').where('authorUid', '==', uid));
           await delAll(db.collection('stories').where('authorUid', '==', uid));
           await delAll(db.collection('friendships').where('users', 'array-contains', uid));
@@ -17263,6 +18037,14 @@ ${viewUrl}`,
       }, { passive: true });
     })();
 
+    document.addEventListener('click', (e) => {
+      const im = e.target && e.target.closest ? e.target.closest('img[data-view-member]') : null; if (!im) return;
+      if (im.closest('#storyViewerModal, #svViewersSheet, #createStoryModal')) return;
+      const uid = im.getAttribute('data-view-member'); if (!uid || typeof getActiveStoriesList !== 'function') return;
+      const list = getActiveStoriesList().filter(x => x.authorId === uid).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (!list.length) return;
+      e.preventDefault(); e.stopPropagation(); openStoryViewer(list[0].id);
+    }, true);
     document.getElementById('mpAvatarImg')?.addEventListener('click', () => {
       if (!activeMemberProfileId || typeof getActiveStoriesList !== 'function') return;
       const st = getActiveStoriesList().find(x => x.authorId === activeMemberProfileId);
@@ -17309,5 +18091,50 @@ ${viewUrl}`,
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureLucideIcons(4); });
 
   </script>
+<script>
+/* v2.138.0 บังคับติดตั้ง Shortcut ลงหน้าจอ (มือถือเท่านั้น) */
+(function () {
+  try {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    if (!isIOS && !isAndroid) return;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} return; }
+    if (/[?&]noinstall=1/.test(location.search)) return;
+    var gate = document.getElementById('a2hsGate'); if (!gate) return;
+    var dp = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; var b = document.getElementById('a2hsInstall'); if (b) b.classList.remove('hidden'); });
+    window.addEventListener('appinstalled', function () { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); });
+    var steps = document.getElementById('a2hsSteps');
+    var inApp = /FBAN|FBAV|Line\/|Instagram|MicroMessenger/.test(ua);
+    if (isIOS) {
+      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Safari</b> ก่อนนะคะ (กด ⋯ แล้วเลือก "เปิดใน Safari")</div>' : '') +
+        '<div>1️⃣ แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ที่แถบล่างของ Safari</div>' +
+        '<div>2️⃣ เลื่อนลงแล้วเลือก <b>เพิ่มลงในหน้าจอโฮม</b></div>' +
+        '<div>3️⃣ กด <b>เพิ่ม</b> แล้วเปิด Yuko OS จากไอคอนบนหน้าจอ</div>';
+    } else {
+      steps.innerHTML = (inApp ? '<div>⚠️ เปิดลิงก์นี้ใน <b>Chrome</b> ก่อนนะคะ</div>' : '') +
+        '<div>1️⃣ กดปุ่ม <b>ติดตั้งเลย</b> ด้านล่าง</div>' +
+        '<div>หรือแตะเมนู <b>⋮</b> ของ Chrome → <b>เพิ่มลงหน้าจอหลัก / ติดตั้งแอป</b></div>';
+    }
+    document.getElementById('a2hsInstall').addEventListener('click', function () {
+      if (!dp) return; dp.prompt(); dp.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('yuko_a2hs_done', '1'); } catch (e) {} gate.classList.add('hidden'); } }).catch(function () {});
+    });
+    var skip = document.getElementById('a2hsSkip');
+    skip.addEventListener('click', function () { try { sessionStorage.setItem('yuko_a2hs_skip', '1'); } catch (e) {} gate.classList.add('hidden'); });
+    var alreadySkipped = false; try { alreadySkipped = sessionStorage.getItem('yuko_a2hs_skip') === '1'; } catch (e) {}
+    if (alreadySkipped) return;
+    setTimeout(function () {
+      gate.classList.remove('hidden');
+      var left = 6, w = document.getElementById('a2hsWait');
+      var t = setInterval(function () {
+        left--; if (left > 0) { w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที'; return; }
+        clearInterval(t); w.textContent = ''; skip.classList.remove('hidden');
+      }, 1000); w.textContent = 'ข้ามได้ในอีก ' + left + ' วินาที';
+    }, 2500);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
