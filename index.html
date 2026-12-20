@@ -3366,7 +3366,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.115.1';
+    const APP_VERSION = '2.116.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3383,6 +3383,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.116.1', date: '2026-12-20', items: ['แก้บั๊ก: โพสต์วิดีโอแล้วรีเฟรช/ปิดเปิดแอปเล่นไม่ได้ (ลิงก์ชั่วคราวหมดอายุ) — ตอนนี้เก็บไฟล์วิดีโอไว้ในที่เก็บของเครื่อง (IndexedDB) แล้วดึงกลับมาให้อัตโนมัติ ทั้งวิดีโอที่โพสต์และไลฟ์ย้อนหลัง • หมายเหตุ: คนอื่นยังดูวิดีโอไม่ได้จนกว่าจะมีที่เก็บไฟล์บน Cloud'] },
+      { v: '2.116.0', date: '2026-12-20', items: ['แก้การแชร์โพสต์: กด 📤 แชร์ จะเปิดแผงเลือก — 🔁 แชร์ไปไทม์ไลน์ของฉัน (ใส่ข้อความเพิ่มได้ เลือกสาธารณะ/เฉพาะเพื่อน), 💬 ส่งให้เพื่อนในแชท, 📲 แชร์ออกนอกแอป, 📋 คัดลอก • ใช้ได้ทั้งฟีด ไทม์ไลน์ตัวเอง และโปรไฟล์คนอื่น'] },
       { v: '2.115.1', date: '2026-12-20', items: ['ความปลอดภัย: เปิดใช้ Firebase App Check (reCAPTCHA v3) ฝั่งแอป — ยังไม่บังคับ (Enforce) จนกว่าจะตรวจ Metrics'] },
       { v: '2.115.0', date: '2026-12-20', items: ['ไทม์ไลน์ในหน้าโปรไฟล์ตัวเอง: เปลี่ยนเป็นการ์ดโพสต์แบบเดียวกับฟีด — ชื่อ+รูป+เวลา+ความเป็นส่วนตัว, รีแอค, คอมเมนต์ (รวมสติกเกอร์/รูป), แชร์, บันทึก และลบโพสต์ (มีหน้าต่างยืนยันก่อนลบ) • โหลดเพิ่มเมื่อโพสต์เยอะ'] },
       { v: '2.114.0', date: '2026-12-20', items: ['ความปลอดภัย: เตรียมระบบ Firebase App Check (reCAPTCHA v3) กันบอต/สคริปต์ที่ไม่ใช่แอปเรายิง Firestore ตรงๆ — เปิดทำงานเมื่อใส่ site key (ว่างไว้ = ปิด ไม่กระทบการใช้งาน) • CSP เพิ่มโดเมน reCAPTCHA'] },
@@ -9833,12 +9835,7 @@ ${msg}`;
         btn.addEventListener('click', async () => {
           const post = state.feedPosts.find(x => x.id === btn.dataset.sharePost);
           if (!post) return;
-          const shareText = `${post.authorName || 'Yuko OS'}: ${post.text || '(รูป/วิดีโอ)'}
-https://bakatoonclub.github.io/Yuko-OS/index.html`;
-          if (navigator.share) {
-            try { await navigator.share({ title: 'Yuko OS Feed', text: shareText }); return; } catch (e) {}
-          }
-          copyText(shareText, 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!');
+          openShareSheet(post.id);
         });
       });
       box.querySelectorAll('[data-save-post]').forEach(btn => {
@@ -10037,6 +10034,7 @@ https://bakatoonclub.github.io/Yuko-OS/index.html`;
         comments: []
       });
       try { notifyMentions(txt, postId); } catch (e) {}
+      if (mediaSnap && mediaSnap.type === 'video' && mediaSnap.blob && state.feedPosts[0] && state.feedPosts[0].media) { state.feedPosts[0].media.idbKey = postId; vidSave(postId, mediaSnap.blob); }
       if (inp) inp.value = '';
       pendingFeedMedia = null;
       document.getElementById('feedMediaPreview')?.classList.add('hidden');
@@ -11905,6 +11903,69 @@ ${viewUrl}`,
     }
 
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
+    // v2.116.1 เก็บวิดีโอในเครื่อง (IndexedDB) กัน blob: URL หมดอายุ
+    const __vdb = (() => { let p = null; return () => p || (p = new Promise((res, rej) => { try { const r = indexedDB.open('yuko_media', 1); r.onupgradeneeded = () => r.result.createObjectStore('v'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } })); })();
+    function vidSave(key, blob) { return __vdb().then(db => new Promise((res, rej) => { const tx = db.transaction('v', 'readwrite'); tx.objectStore('v').put(blob, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); })).catch(() => {}); }
+    function vidGet(key) { return __vdb().then(db => new Promise((res) => { const rq = db.transaction('v').objectStore('v').get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); })).catch(() => null); }
+    async function rehydrateVideos() {
+      let n = 0;
+      for (const p of (state.feedPosts || [])) {
+        if (!p || !p.media || p.media.type !== 'video' || !p.media.idbKey) continue;
+        if (p.media.src && !/^blob:/.test(p.media.src)) continue;
+        if (window.__rhDone && window.__rhDone.has(p.id) && p.media.src && /^blob:/.test(p.media.src) && window.__rhUrl && window.__rhUrl[p.id] === p.media.src) continue;
+        const b = await vidGet(p.media.idbKey);
+        if (b) { p.media.src = URL.createObjectURL(b); (window.__rhDone = window.__rhDone || new Set()).add(p.id); (window.__rhUrl = window.__rhUrl || {})[p.id] = p.media.src; n++; }
+      }
+      if (n) { try { renderFeedPosts(); renderMyTimelinePosts && renderMyTimelinePosts(); } catch (e) {} }
+    }
+    setTimeout(() => rehydrateVideos(), 1500); setTimeout(() => rehydrateVideos(), 5000);
+    // v2.116.0 แผงแชร์โพสต์
+    function openShareSheet(postId) {
+      const p = (state.feedPosts || []).find(x => x.id === postId); if (!p) { showToast('ไม่พบโพสต์นี้แล้วค่ะ', 'warn'); return; }
+      const cu = (state.users || []).find(x => x.id === state.currentUserId);
+      document.getElementById('shareSheetEl')?.remove();
+      const URLAPP = 'https://bakatoonclub.github.io/Yuko-OS/index.html';
+      const preview = `${p.authorName || 'Yuko OS'}: ${p.text || '(รูป/วิดีโอ)'}`;
+      const el = document.createElement('div'); el.id = 'shareSheetEl';
+      el.className = 'fixed inset-0 z-[9400] bg-black/70 flex items-end sm:items-center justify-center sm:p-4';
+      const friends = ((cu && cu.friends) || []).map(id => (state.users || []).find(u => u.id === id)).filter(Boolean);
+      el.innerHTML = `<div class="bg-[#242526] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[88vh] overflow-y-auto" style="padding-bottom:max(16px,env(safe-area-inset-bottom))">
+        <div class="flex items-center justify-between"><div class="text-white font-bold">แชร์โพสต์</div><button type="button" data-sh="close" class="w-8 h-8 rounded-full bg-[#3a3b3c] text-white">✕</button></div>
+        <div class="rounded-xl bg-[#18191a] border border-white/10 p-2.5 text-[12px] text-slate-300 line-clamp-3 whitespace-pre-wrap">${escapeHtml(preview.slice(0, 160))}</div>
+        <textarea id="shNote" rows="2" maxlength="500" placeholder="พูดอะไรสักหน่อยก่อนแชร์... (ไม่บังคับ)" class="w-full rounded-xl bg-[#18191a] border border-white/10 px-3 py-2 text-sm text-white"></textarea>
+        <div class="flex items-center gap-2"><button type="button" data-sh="repost" class="flex-1 py-2.5 rounded-xl bg-[#0866FF] text-white text-sm font-bold">🔁 แชร์ไปไทม์ไลน์ของฉัน</button>
+          <select id="shPriv" class="rounded-xl bg-[#18191a] border border-white/10 px-2 py-2.5 text-xs text-white"><option value="public">🌍 สาธารณะ</option><option value="friends">👥 เพื่อน</option></select></div>
+        <button type="button" data-sh="dm" class="w-full py-2.5 rounded-xl bg-[#3a3b3c] text-white text-sm font-semibold">💬 ส่งให้เพื่อนในแชท</button>
+        <div id="shFriends" class="hidden space-y-1.5 max-h-48 overflow-y-auto">${friends.length ? friends.map(f => `<button type="button" data-sh-friend="${f.id}" class="w-full flex items-center gap-2 p-2 rounded-xl bg-[#18191a] border border-white/10 text-left"><img src="${escapeHtml(f.avatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(f.displayName || f.username) : ''))}" class="w-8 h-8 rounded-full object-cover"/><span class="text-sm text-white truncate">${escapeHtml(f.displayName || f.username)}</span><span class="ml-auto text-[11px] text-sky-300">ส่ง</span></button>`).join('') : '<div class="text-xs text-slate-400 text-center py-2">ยังไม่มีเพื่อนให้ส่งค่ะ</div>'}</div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-sh="ext" class="py-2.5 rounded-xl bg-[#3a3b3c] text-white text-sm font-semibold">📲 แชร์ออกนอกแอป</button><button type="button" data-sh="copy" class="py-2.5 rounded-xl bg-[#3a3b3c] text-white text-sm font-semibold">📋 คัดลอก</button></div></div>`;
+      document.body.appendChild(el);
+      const note = () => (el.querySelector('#shNote').value || '').trim();
+      const shareText = () => `${note() ? note() + '\n\n' : ''}${preview}\n${URLAPP}`;
+      el.addEventListener('click', async (e) => {
+        const t = e.target;
+        if (t === el || t.closest('[data-sh="close"]')) { el.remove(); return; }
+        if (t.closest('[data-sh="copy"]')) { copyText(shareText(), 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!'); return; }
+        if (t.closest('[data-sh="ext"]')) { if (navigator.share) { try { await navigator.share({ title: 'Yuko OS', text: shareText() }); el.remove(); return; } catch (er) { if (er && er.name === 'AbortError') return; } } copyText(shareText(), 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!'); return; }
+        if (t.closest('[data-sh="dm"]')) { el.querySelector('#shFriends').classList.toggle('hidden'); return; }
+        const fb = t.closest('[data-sh-friend]');
+        if (fb) {
+          const fid = fb.dataset.shFriend; const inp = document.getElementById('dmChatInput'); const prev = typeof activeDmPeerId !== 'undefined' ? activeDmPeerId : null;
+          if (!inp) { copyText(shareText(), 'คัดลอกแล้ว วางในแชทได้เลยค่ะ'); return; }
+          try { activeDmPeerId = fid; inp.value = shareText().replace(/\s*\n+\s*/g, ' • ').slice(0, 1900); await sendPrivateMessage(); showToast('ส่งให้เพื่อนแล้วค่ะ ✅', 'success'); el.remove(); } catch (er) { showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); }
+          finally { activeDmPeerId = prev; inp.value = ''; }
+          return;
+        }
+        if (t.closest('[data-sh="repost"]')) {
+          if (!cu) { showToast('กรุณาเข้าสู่ระบบก่อนค่ะ', 'warn'); return; }
+          const orig = p.text || '';
+          const media = (p.media && p.media.src && String(p.media.src).length < 400000) ? JSON.parse(JSON.stringify(p.media)) : null;
+          const txt = `${note() ? note() + '\n\n' : ''}🔁 แชร์จาก ${p.authorName || 'ผู้ใช้'}${orig ? '\n' + orig : ''}`.slice(0, 2900);
+          state.feedPosts.unshift({ id: 'post_' + Date.now(), authorId: cu.id, authorName: cu.displayName || cu.username, authorAvatar: cu.avatar || (state.settings && state.settings.userAvatar) || '', authorHandle: cu.username, authorEmail: cu.email || '', tag: 'แชร์', privacy: el.querySelector('#shPriv').value || 'public', text: txt, location: '', taggedUsers: [], media, sharedFrom: { id: p.id, authorName: p.authorName || '' }, ts: Date.now(), reactions: {}, comments: [] });
+          saveState(); renderFeedPosts(); if (typeof renderProfileTimeline === 'function') renderProfileTimeline();
+          showToast('แชร์ไปไทม์ไลน์ของคุณแล้วค่ะ 🔁', 'success'); el.remove();
+        }
+      });
+    }
     function mpActionsHtml(p, cu) {
       const my = cu ? cu.id : 'guest'; const rx = p.reactions || {};
       const btns = FEED_REACTIONS.map(r => { const a = Array.isArray(rx[r.k]) ? rx[r.k] : []; const on = a.includes(my); return `<button type="button" data-mprx="${p.id}:${r.k}" title="${r.label}" class="px-1.5 py-0.5 rounded-full text-[11px] border ${on ? 'bg-sky-500/25 border-sky-400/50 text-white font-bold' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">${r.e}${a.length ? ' ' + a.length : ''}</button>`; }).join('');
@@ -11922,7 +11983,7 @@ ${viewUrl}`,
         const sb = e.target.closest('[data-mpsend]');
         if (sb) { const pid = sb.dataset.mpsend; const inp = document.getElementById('mpc_' + pid); const txt = (inp && inp.value || '').trim(); if (!txt) return; const p = (state.feedPosts || []).find(x => x.id === pid); if (!p) return; if (!Array.isArray(p.comments)) p.comments = []; p.comments.push({ author: cu.displayName || cu.username, authorId: cu.id, text: txt, ts: Date.now() }); learnSai(p, 30); if (p.authorId && p.authorId !== cu.id && typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'comment', toUserId: p.authorId, fromId: cu.id, fromName: cu.displayName || cu.username, fromAvatar: cu.avatar || '', title: `${cu.displayName || cu.username} คอมเมนต์โพสต์ของคุณ`, body: txt.slice(0, 60), targetPostId: p.id, playSound: false }); try { notifyMentions(txt, p.id); } catch (er) {} redraw(); return; }
         const sh = e.target.closest('[data-mpshare]');
-        if (sh) { const p = (state.feedPosts || []).find(x => x.id === sh.dataset.mpshare); if (!p) return; const t = `${p.authorName || 'Yuko OS'}: ${p.text || '(รูป/วิดีโอ)'}\nhttps://bakatoonclub.github.io/Yuko-OS/index.html`; if (navigator.share) { try { await navigator.share({ title: 'Yuko OS', text: t }); return; } catch (er) {} } copyText(t, 'คัดลอกโพสต์สำหรับแชร์แล้วค่ะ!'); }
+        if (sh) { const p = (state.feedPosts || []).find(x => x.id === sh.dataset.mpshare); if (!p) return; openShareSheet(p.id); }
       });
       box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('mpc_')) { e.preventDefault(); const b = box.querySelector(`[data-mpsend="${e.target.id.slice(4)}"]`); if (b) b.click(); } });
     })();
@@ -12947,7 +13008,7 @@ ${viewUrl}`,
             const cu = (state.users || []).find(x => x.id === state.currentUserId);
             if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
             state.feedPosts.unshift({
-              id: 'live_replay_' + Date.now(),
+              id: (window.__lrId = 'live_replay_' + Date.now()),
               authorId: cu ? cu.id : 'guest',
               authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน',
               authorAvatar: cu ? (cu.avatar || '') : '',
@@ -12955,7 +13016,7 @@ ${viewUrl}`,
               tag: 'ไลฟ์สด',
               privacy: 'friends',
               text: '🎬 วิดีโอไลฟ์สดย้อนหลัง (บีบอัด/สตรีมอัตโนมัติสำหรับทุกเครื่อง)',
-              media: { type: 'video', src: replayUrl, isLiveReplay: true, compressed: true },
+              media: { type: 'video', src: replayUrl, isLiveReplay: true, compressed: true, idbKey: (vidSave(window.__lrId, blob), window.__lrId) },
               ts: Date.now(),
               reactions: {},
               comments: []
