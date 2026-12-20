@@ -3884,7 +3884,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.243.0';
+    const APP_VERSION = '2.244.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3901,6 +3901,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.244.0', date: '2026-12-20', how: ['อัปโหลดคลิป/รูปขึ้น Cloud แบบลงลายเซ็นผ่านระบบหลังบ้าน ไม่พึ่งค่า preset ที่อาจตั้งผิด (ถ้าลายเซ็นใช้ไม่ได้จะถอยไปแบบเดิมอัตโนมัติ)', 'ถ้า Cloud ยังแปลง/บีบอัดไฟล์ไม่เสร็จ จะยังไม่โชว์คลิปให้เพื่อน รอเสร็จแล้วค่อยขึ้นเอง (ตรวจให้ทุก 20 วินาที ไม่ต้องเปิดค้าง)', 'ลดอาการ Story/โพสต์ขึ้นว่าวิดีโอยังอัปโหลดไม่เสร็จ'], pub: ['คลิปขึ้น Cloud เสถียรขึ้น และโชว์เมื่อพร้อมใช้งานเท่านั้น'], items: ['คลิปขึ้น Cloud เสถียรขึ้น และจะโชว์ให้เพื่อนเมื่อ Cloud แปลงไฟล์เสร็จแล้วเท่านั้น'] },
       { v: '2.243.0', date: '2026-12-20', how: ['Story: บีบสองนิ้วย่อ/ขยาย/หมุนข้อความและสติกเกอร์ได้ (คอมใช้ลูกกลิ้งเมาส์ ถ้ากด Alt = หมุน)', 'ปุ่ม ✨ ตกแต่ง: กรอบ 7 แบบ เอฟเฟกต์ (ขอบดำ นีออน รุ้ง กะพริบ ลอย 3D) ฟอนต์ สีตัวอักษร สีกรอบ ปรับขนาด/หมุน', 'แตะสองครั้ง/ดับเบิลคลิกที่ข้อความเพื่อแก้ไข', 'เพิ่มข้อความและสติกเกอร์ได้หลายชั้น จัดลำดับขึ้นหน้า/ถอยหลัง ทำซ้ำได้'], pub: ['ตกแต่งข้อความและสติกเกอร์ใน Story ได้เต็มที่'], items: ['ตกแต่งข้อความ Story ได้เต็มที่ บีบนิ้วย่อขยายได้ มีกรอบและเอฟเฟกต์'] },
       { v: '2.242.0', date: '2026-12-20', how: ['มีน้องสัตว์เลี้ยงวิญญาณเรืองแสงทุกคนรับฟรี 1 ตัว พร้อมอาหาร เบาะนอน บ้านหลังเล็ก', 'ต้องให้อาหาร เล่นด้วย ให้ยาตอนป่วย น้องมีอารมณ์ หิว งอน โกรธ หัวเราะ', 'มือถือ: จิ้มน้องเด้งดึ๋ง กดค้างเปิดเมนู ลากย้ายได้ • คอม: ชี้เมาส์ดูสถานะ คลิกเปิดช่องคุย', 'มีกล่องแจ้งเตือนของน้องแยกต่างหาก ปิดได้ที่ ลูกเล่น & ธีม'], pub: ['สัตว์เลี้ยงมาสคอต เฟส 1'], items: ['มีน้องสัตว์เลี้ยงให้ดูแลแล้ว ทุกคนรับฟรี 1 ตัว'] },
       { v: '2.241.0', date: '2026-12-20', how: ['นาฬิกาหน้าคอมแสดง ชั่วโมง:นาที:วินาที.เสี้ยววินาที และวันที่แบบ 2026-12-21'], pub: ['นาฬิกาเดสก์ท็อปละเอียดถึงเสี้ยววินาที'], items: ['นาฬิกาบนคอมแสดงวินาทีและเสี้ยววินาที วันที่แบบปี-เดือน-วัน'] },
@@ -13260,11 +13261,47 @@ ${viewUrl}`,
     window.cldDeleteTargets = cldDeleteTargets; window.cldPidOf = cldPidOf;
     setInterval(() => { if (document.visibilityState === 'visible') cldQueueRun(); }, 120000);
     setTimeout(cldQueueRun, 15000); window.addEventListener('online', () => setTimeout(cldQueueRun, 2000));
+    /* v2.244 อัปโหลดแบบลงลายเซ็นผ่าน Worker (ไม่พึ่ง unsigned preset) + รอ Cloud แปลงไฟล์เสร็จก่อนโชว์ */
+    const __cldSig = {};
+    async function cldSign(kind, rt) {
+      const k = kind + ':' + rt; const c = __cldSig[k]; if (c && Date.now() - c.at < 40 * 60000) return c.f;
+      if (window.__cldSignOff && Date.now() < window.__cldSignOff) return null;
+      try { const r = await cldWorker({ op: 'sign', kind: kind, rt: rt }); if (r.ok && r.j && r.j.fields) { __cldSig[k] = { at: Date.now(), f: r.j.fields }; return r.j.fields; } window.__cldSignOff = Date.now() + 120000; } catch (e) { window.__cldSignOff = Date.now() + 120000; }
+      return null;
+    }
+    function cldKindOfFolder(folder) { const m = String(folder || '').split('/'); return m[0] === 'yuko' && m[1] ? m[1] : ''; }
+    async function cldAuthFields(fd, folder, rt) {
+      const kind = cldKindOfFolder(folder) || 'video'; const f = await cldSign(kind, rt);
+      if (f) { Object.keys(f).forEach(function (n) { fd.append(n, f[n]); }); return true; }
+      fd.append('upload_preset', CLD_PRESET); if (folder) fd.append('folder', folder); return false;
+    }
+    async function cldReady(url, tries, gap) {
+      for (let i = 0; i < tries; i++) { try { const r = await fetch(url, { headers: { Range: 'bytes=0-1' } }); if (r.status === 200 || r.status === 206) return true; } catch (e) {} if (i < tries - 1) await new Promise(function (r) { setTimeout(r, gap); }); }
+      return false;
+    }
+    function rwProcQ() { try { return JSON.parse(localStorage.getItem('rw_proc_v1') || '[]'); } catch (e) { return []; } }
+    function rwProcAdd(k, id, url) { const q = rwProcQ().filter(function (x) { return !(x.k === k && x.id === id); }); q.push({ k: k, id: id, url: url, ts: Date.now() }); try { localStorage.setItem('rw_proc_v1', JSON.stringify(q.slice(-30))); } catch (e) {} }
+    let __procBusy = false;
+    async function rwProcRun() {
+      if (__procBusy) return; const q = rwProcQ(); if (!q.length) return; __procBusy = true;
+      try {
+        const keep = [];
+        for (const it of q) {
+          if (Date.now() - it.ts > 3 * 3600000) continue;
+          const tgt = it.k === 's' ? (state.stories || []).find(function (x) { return x.id === it.id; }) : (state.feedPosts || []).find(function (x) { return x.id === it.id; });
+          if (!tgt || !tgt.media || tgt.media.vurl) continue;
+          if (await cldReady(it.url, 1, 0)) { tgt.media.vurl = it.url; if (it.k === 'p') { tgt.media.src = it.url; tgt.media.up = 'ok'; tgt.media.upMsg = ''; } tgt.media.upErr = ''; saveState(); try { const C = window.YukoCloud; if (it.k === 's') C.mirrorStories(); else C.mirrorPosts(); } catch (e) {} try { renderFeedPosts(); renderProfileFacebookExtras(); } catch (e) {} showToast('คลิปประมวลผลเสร็จแล้ว เพื่อนดูได้แล้วค่ะ ✅', 'success'); }
+          else keep.push(it);
+        }
+        try { localStorage.setItem('rw_proc_v1', JSON.stringify(keep)); } catch (e) {}
+      } finally { __procBusy = false; }
+    }
+    window.rwProcRun = rwProcRun; setInterval(function () { try { rwProcRun(); } catch (e) {} }, 20000); setTimeout(function () { try { rwProcRun(); } catch (e) {} }, 9000);
     function cldUrl(publicId) { return `https://res.cloudinary.com/${CLD_CLOUD}/video/upload/vc_h264,ac_aac,q_auto:good,w_720,c_limit/${publicId}.mp4`; }
     function cldUploadRaw(blob, rtype, folder, tags, onp) {
-      return new Promise((resolve, reject) => {
-        const fd = new FormData(); fd.append('file', blob, 'f'); fd.append('upload_preset', CLD_PRESET);
-        if (folder) fd.append('folder', folder); if (tags) fd.append('tags', tags);
+      return new Promise(async (resolve, reject) => {
+        const fd = new FormData(); fd.append('file', blob, 'f');
+        const __sg = await cldAuthFields(fd, folder, rtype === 'image' ? 'image' : 'video'); if (!__sg && tags) fd.append('tags', tags);
         const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/${rtype}/upload`);
         x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.round(e.loaded / e.total * 100)); };
         x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else reject(new Error((j.error && j.error.message) || ('HTTP ' + x.status))); } catch (er) { reject(er); } };
@@ -13375,12 +13412,13 @@ ${viewUrl}`,
       const sk = key ? 'rw_upst_' + key : ''; let resumed = false;
       if (sk) { try { const o = JSON.parse(localStorage.getItem(sk) || 'null'); if (o && o.total === total && o.id && o.pos > 0 && o.pos < total && Date.now() - o.ts < 20 * 3600000) { id = o.id; pos = o.pos; resumed = true; } } catch (e) {} }
       let folder = ''; try { const u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (u) folder = 'yuko/video/' + u; } catch (e) {}
+      const __sgf = await cldSign('video', 'video');
       while (pos < total) {
         const end = Math.min(pos + CH, total), part = blob.slice(pos, end); let ok = false, err = null;
         for (let a = 0; a < 4 && !ok; a++) {
           try {
             last = await new Promise((res, rej) => {
-              const fd = new FormData(); fd.append('file', part, 'v'); fd.append('upload_preset', CLD_PRESET); if (folder) fd.append('folder', folder);
+              const fd = new FormData(); fd.append('file', part, 'v'); if (__sgf) { Object.keys(__sgf).forEach(function (n) { fd.append(n, __sgf[n]); }); } else { fd.append('upload_preset', CLD_PRESET); if (folder) fd.append('folder', folder); }
               const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`); x.timeout = 3 * 60 * 1000;
               x.setRequestHeader('X-Unique-Upload-Id', id); x.setRequestHeader('Content-Range', `bytes ${pos}-${end - 1}/${total}`);
               x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.min(99, Math.round((pos + e.loaded / e.total * (end - pos)) / total * 100))); };
@@ -13406,9 +13444,9 @@ ${viewUrl}`,
       catch (e) { if (e && e.firstChunk) return vidUploadSingle(blob, onp); throw e; }
     }
     function vidUploadSingle(blob, onp) {
-      return new Promise((resolve, reject) => {
-        const fd = new FormData(); fd.append('file', blob, 'v'); fd.append('upload_preset', CLD_PRESET);
-        try { const __u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (__u) fd.append('folder', 'yuko/video/' + __u); } catch (e) {}
+      return new Promise(async (resolve, reject) => {
+        const fd = new FormData(); fd.append('file', blob, 'v'); let __fo = ''; try { const __u = window.YukoCloud && YukoCloud.user && YukoCloud.user.uid; if (__u) __fo = 'yuko/video/' + __u; } catch (e) {}
+        await cldAuthFields(fd, __fo, 'video');
         const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`); x.timeout = 10 * 60 * 1000;
         x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.round(e.loaded / e.total * 100)); };
         x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else { const er = new Error((j.error && j.error.message) || ('HTTP ' + x.status)); er.fatal = x.status >= 400 && x.status < 500; reject(er); } } catch (e) { reject(e); } };
@@ -13430,12 +13468,11 @@ ${viewUrl}`,
         if (!pid) { const eL = lastErr || new Error('อัปโหลดไม่สำเร็จ'); throw eL; }
         const url = cldUrl(pid);
         cldPill('⚙️ กำลังบีบอัดวิดีโอ...');
-        let ok = false;
-        for (let i = 0; i < 30 && !ok; i++) { try { const r = await fetch(url, { headers: { Range: 'bytes=0-1' } }); if (r.status === 200 || r.status === 206) ok = true; } catch (e) {} if (!ok) await new Promise(r => setTimeout(r, 3000)); }
+        const ok = await cldReady(url, 40, 3000);
         const p = (state.feedPosts || []).find(x => x.id === postId);
-        if (p && p.media) { p.media.vurl = url; p.media.src = url; p.media.up = 'ok'; p.media.upMsg = ''; saveState(); try { renderFeedPosts(); renderMyTimelinePosts(); } catch (e) {} }
-        try { if (C.mirrorPosts) C.mirrorPosts(); } catch (e) {}
-        cldPill(''); if (ok) rwUpDone(); else showToast('วิดีโอกำลังประมวลผล อีกสักครู่เพื่อนจะเห็นค่ะ', 'info');
+        if (ok) { if (p && p.media) { p.media.vurl = url; p.media.src = url; p.media.up = 'ok'; p.media.upMsg = ''; saveState(); try { renderFeedPosts(); renderMyTimelinePosts(); } catch (e) {} } try { if (C.mirrorPosts) C.mirrorPosts(); } catch (e) {} }
+        else { rwProcAdd('p', postId, url); if (p && p.media) { p.media.upMsg = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); } }
+        cldPill(''); if (ok) rwUpDone(); else showToast('Cloud กำลังแปลงไฟล์วิดีโอ เพื่อนจะเห็นเมื่อเสร็จค่ะ (ไม่ต้องทำอะไร)', 'info');
       } catch (e) { cldPill(''); try { rwErrCard('อัปโหลดคลิปไม่สำเร็จ', e); } catch (x) {} vidSetStatus(postId, 'fail', (e && e.message) || ''); showToast('คลิปยังไม่ขึ้น Cloud (' + ((e && e.message) || '') + ') — ระบบจะลองใหม่ให้เอง หรือกด ลองอัปโหลดใหม่ ใต้โพสต์ค่ะ', 'warn'); }
       finally { __vidUp.delete(postId); }
     }
@@ -15082,7 +15119,7 @@ ${viewUrl}`,
         state.stories.unshift({ id, v: 2, authorId: cu ? cu.id : 'guest', authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน', authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '', text: SE.ov.filter(o => o.t === 'text').map(o => o.v).join(' '), media, ov: SE.ov.map(o => ({ ...o })), bg: SE.bg, durationHours: hrs, createdAt: Date.now(), expiresAt: Date.now() + hrs * 3600000 });
         closeStoryEditor(); saveState(); renderStoriesAndNotes();
         try { if (media && media.type !== 'video') rwFakeProg('⭕ กำลังลงสตอรี่', 900); } catch (e) {}
-        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + p + '%')).then(pid => { cldPill(''); if (_st && _st.media) { _st.media.vurl = cldUrl(pid); saveState(); try { _C.mirrorStories(); } catch (e) {} } }).catch(() => { cldPill(''); setTimeout(() => { try { resumeStoryUploads(true); } catch (e) {} }, 2000); }); } } catch (e) {}
+        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + p + '%')).then(async pid => { cldPill('⚙️ Cloud กำลังแปลงไฟล์…'); const __u = cldUrl(pid); if (await cldReady(__u, 30, 3000)) { cldPill(''); if (_st && _st.media) { _st.media.vurl = __u; saveState(); try { _C.mirrorStories(); } catch (e) {} } } else { cldPill(''); if (_st) { rwProcAdd('s', _st.id, __u); if (_st.media) { _st.media.upErr = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); } } } }).catch(() => { cldPill(''); setTimeout(() => { try { resumeStoryUploads(true); } catch (e) {} }, 2000); }); } } catch (e) {}
         showToast(media && media.type === 'video' ? 'โพสต์ Story แล้วค่ะ (วิดีโอเห็นเฉพาะในเครื่องนี้ก่อน)' : 'โพสต์ Story แล้วค่ะ! 🎉', 'success');
       });
     })();
@@ -21116,9 +21153,9 @@ ${viewUrl}`,
           try {
             cldPill('⬆️ Story วิดีโอขึ้น Cloud 0%');
             const pid = await vidUploadOnce(b, (pc) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + pc + '%'), 'story_' + st.id);
-            st.media.vurl = cldUrl(pid); st.media.upFails = 0; st.media.upErr = ''; saveState(); cldPill(''); try { renderProfileFacebookExtras(); } catch (x) {}
-            try { C.mirrorStories(); } catch (e) {}
-            showToast('Story วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅', 'success');
+            const __u = cldUrl(pid); st.media.upFails = 0; st.media.upErr = ''; cldPill('⚙️ Cloud กำลังแปลงไฟล์…');
+            if (await cldReady(__u, 30, 3000)) { st.media.vurl = __u; saveState(); cldPill(''); try { renderProfileFacebookExtras(); } catch (x) {} try { C.mirrorStories(); } catch (e) {} showToast('Story วิดีโอขึ้น Cloud แล้ว เพื่อนดูได้แล้วค่ะ ✅', 'success'); }
+            else { rwProcAdd('s', st.id, __u); st.media.upErr = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); cldPill(''); showToast('Cloud กำลังแปลงไฟล์ เพื่อนจะเห็นเมื่อเสร็จค่ะ', 'info'); }
           } catch (e) { cldPill(''); st.media.upFails = fails + 1; st.media.upErr = String((e && e.message) || 'ไม่ทราบสาเหตุ').slice(0, 80); try { saveState(); } catch (x) {} try { if (!st.media.__errShown && typeof rwErrCard === 'function') { st.media.__errShown = true; rwErrCard('อัปโหลด Story วิดีโอไม่สำเร็จ', e); } } catch (x) {} if (force) showToast('Story วิดีโอยังไม่ขึ้น Cloud (' + st.media.upErr + ')', 'warn'); try { renderProfileFacebookExtras(); } catch (x) {} }
           if (!force) break;
         }

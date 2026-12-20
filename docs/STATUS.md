@@ -266,3 +266,4 @@
 - v2.241.0: นาฬิกาเดสก์ท็อป HH:MM:SS.cc (rAF) + วันที่ YYYY-MM-DD
 - v2.242.0: สัตว์เลี้ยงเฟส 1 (rwPet: วิญญาณเรืองแสง, หิว/อารมณ์/ป่วย, ให้อาหาร/เล่น/ยา, คุยสคริปต์, กล่องแจ้งเตือนแยก, ชุดเริ่มต้นฟรี, localStorage rw_pet_v1_<uid>) — ยังไม่ซิงก์ Cloud/คู่รัก/ตลาด (ดู docs/PET.md)
 - v2.243.0: Story editor: storyOvHtml (กรอบ/เอฟเฟกต์/ฟอนต์/สี/หมุน), pinch zoom+rotate, double-tap แก้ข้อความ, แผงตกแต่ง/จัดชั้น; ov cloud limit 12000 ตัด array แทนตัด JSON
+- v2.244.0: อัปโหลด Cloudinary แบบ signed ผ่าน Worker op:sign (fallback preset) + eager transcode; รอ cldReady ก่อนตั้ง vurl, ไม่พร้อม→คิว rw_proc_v1 ตรวจทุก 20 วิ

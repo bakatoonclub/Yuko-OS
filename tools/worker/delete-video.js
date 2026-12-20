@@ -83,6 +83,17 @@ export default {
       return J({ error: 'img_unavailable', detail: last.slice(0, 200) }, 503);
     }
 
+    if (op === 'sign') { /* v2.244 ลงลายเซ็นอัปโหลด Cloudinary (ไม่พึ่ง unsigned preset) */
+      if (!env.CLD_KEY || !env.CLD_SECRET) return J({ error: 'nokey' }, 501);
+      if (!rl(uid)) return J({ error: 'rate' }, 429);
+      const kind = String(body.kind || 'video'); const rt = body.rt === 'image' ? 'image' : 'video';
+      if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos'].includes(kind)) return J({ error: 'kind' }, 400);
+      const params = { folder: 'yuko/' + kind + '/' + uid, timestamp: String(Math.floor(Date.now() / 1000)) };
+      if (rt === 'video' && kind !== 'audio') { params.eager = 'vc_h264,ac_aac,q_auto:good,w_720,c_limit,f_mp4'; params.eager_async = 'true'; }
+      const sigStr = Object.keys(params).sort().map(k => k + '=' + params[k]).join('&') + env.CLD_SECRET;
+      return J({ ok: true, fields: { ...params, api_key: env.CLD_KEY, signature: await sha1(sigStr) } });
+    }
+
     if (op === 'usage') {
       if (!(await isStaff(u, tok, env, false))) return J({ error: 'forbidden' }, 403);
       const t0 = Date.now();
