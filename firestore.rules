@@ -42,6 +42,8 @@ service cloud.firestore {
     function inc() { return request.resource.data; }
     // v2.106.0 ตรวจชนิด/ขนาดรูปและข้อความ (กันยัดข้อมูลมหาศาลหรือผิดชนิดมาทำให้ระบบล่ม)
     function okMsrc() { return !('msrc' in inc()) || (inc().msrc is string && inc().msrc.size() < 500000); }
+    // v2.117: ลิงก์วิดีโอต้องเป็นของ Cloudinary ของเราเท่านั้น
+    function okVurl() { return !('vurl' in inc()) || (inc().vurl is string && inc().vurl.size() < 600 && (inc().vurl == '' || inc().vurl.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*'))); }
     function okText(n) { return !('text' in inc()) || (inc().text is string && inc().text.size() <= n); }
     function ownerAcct() { return signedIn() && request.auth.token.email == 'tetsuyatabasa@gmail.com' && request.auth.token.email_verified == true; }
     function roleOf(uid) {
@@ -93,7 +95,7 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
         && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
-        && okText(3000) && okMsrc();
+        && okText(3000) && okMsrc() && okVurl();
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModerate());
     }
     // v2.100.0 กลุ่มคอมมูนิตี้: ทุกคนที่ล็อกอินเห็นรายชื่อกลุ่มได้ / โพสต์เห็นเฉพาะสมาชิก (กลุ่ม public ใครก็อ่านได้)
