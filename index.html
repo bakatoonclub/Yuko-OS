@@ -3883,7 +3883,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.235.0';
+    const APP_VERSION = '2.236.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3900,6 +3900,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.236.0', date: '2026-12-20', how: ['ปัดซ้าย→ขวา = ย้อนกลับ (ปิดหน้าต่างบนสุด หรือกลับหน้าก่อนหน้า) • ปัดขวา→ซ้าย = ไปหน้าถัดไปที่เพิ่งย้อนมา มีลูกศรบอกที่ขอบจอ (ไม่ทำงานเมื่อปัดในช่องพิมพ์/แถวเลื่อนแนวนอน/วิดีโอ)', 'คอม: ปุ่มข้างเมาส์ย้อน/ไปต่อ, ปัดสองนิ้วบนทัชแพด, Alt+← / Alt+→', 'เมนูใหม่ 🎛️ ลูกเล่น & ธีม เปิด/ปิดแต่ละอย่างได้ (ปัดย้อนกลับ ฯลฯ)'], pub: ['ปัดซ้าย-ขวาเพื่อย้อนกลับ/ไปต่อ'], items: ['rwGoBack', 'rwFx'] },
       { v: '2.235.0', date: '2026-12-20', how: ['ไฮไลท์ของจริง: กด + สร้างไฮไลท์ → ตั้งชื่อ เลือกรูป/คลิปจาก Story และโพสต์ของตัวเอง (สูงสุด 12) จัดลำดับด้วย ◀ ▶', 'เลือกรูป/คลิปเป็นหน้าปก (⭐) และจัดวางหน้าปกได้ ซูม/ซ้าย-ขวา/บน-ล่าง พร้อมตัวอย่างสด', 'แตะไฮไลท์เพื่อดูแบบเลื่อนอัตโนมัติ (แตะขวา/ซ้ายเพื่อข้าม) • ปุ่ม ⋯ แก้ไข/ย้ายตำแหน่ง/ลบ • เก็บถาวร ไม่หายตาม Story 24 ชม.'], pub: ['ไฮไลท์เลือกหน้าปกและตั้งชื่อได้'], items: ['rwHl'] },
       { v: '2.234.1', date: '2026-12-20', how: ['แก้การ์ด Story ของฉัน (หน้าโปรไฟล์) ที่เป็นวิดีโอแต่ขึ้นเป็นกรอบสีม่วงว่างๆ: ดึงภาพตัวอย่างจากไฟล์วิดีโอในเครื่องมาโชว์ และเปิดดูวิดีโอ Story แบบเก่าจากไฟล์ในเครื่องได้'], pub: ['แก้ Story วิดีโอไม่ขึ้นภาพตัวอย่างในโปรไฟล์'], items: ['pfMyStories idb video'] },
       { v: '2.234.0', date: '2026-12-20', how: ['ระบบอัปโหลดคลิป (โพสต์+Story) ทนต่อการปิดจอ/ปัดแอปทิ้ง: จำตำแหน่งชิ้นที่อัปโหลดสำเร็จล่าสุด พอกลับเข้าแอปจะอัปโหลดต่อจากจุดเดิม (ไม่เริ่มใหม่)', 'ตรวจจับการกลับเข้าแอป (เปิดจอ/สลับแอปกลับมา/ต่ออินเทอร์เน็ต/ล็อกอินเสร็จ) แล้วเริ่มอัปโหลดคลิปที่ค้างอัตโนมัติ พร้อมแจ้งจำนวนที่ค้าง', 'ขอให้จอไม่ดับระหว่างอัปโหลด (Wake Lock) และเตือนก่อนปิดหน้าเว็บถ้ากำลังอัปโหลดอยู่', 'กันอัปโหลดค้างเงียบหลังเครื่องหลับ: ถ้าไม่มีความคืบหน้านานจะปลดล็อกแล้วเริ่มต่อให้เอง'], pub: ['อัปโหลดคลิปต่อเองเมื่อกลับเข้าแอป'], items: ['rwKickUploads', 'vidUploadChunked resume'] },
@@ -21302,6 +21303,124 @@ ${viewUrl}`,
       window.rwHlRender = render; window.rwHlOpenEditor = openEditor;
       const o0 = renderProfileFacebookExtras; renderProfileFacebookExtras = function () { o0(); try { render(); } catch (e) {} };
       try { render(); } catch (e) {}
+    })();
+    // ===== v2.236 ปัดย้อนกลับ/ไปต่อ (มือถือ) + เมาส์ปุ่มข้าง/ทัชแพด/คีย์ลัด (คอม) + แผงตั้งค่าลูกเล่น =====
+    (function () {
+      const LS = function (k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+      const SS = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+      window.rwFx = {
+        get: function (k, d) { return LS('rw_fx_' + k, d); },
+        on: function (k, d) { return LS('rw_fx_' + k, d ? '1' : '0') === '1'; },
+        set: function (k, v) { SS('rw_fx_' + k, v ? '1' : '0'); try { window.dispatchEvent(new CustomEvent('rwfx', { detail: { k: k, v: !!v } })); } catch (e) {} }
+      };
+      const hist = [], fwd = []; let cur = 'home', navBusy = false;
+      const sw0 = switchTab; switchTab = function (t) {
+        if (!navBusy && t !== cur) { hist.push(cur); if (hist.length > 30) hist.shift(); fwd.length = 0; }
+        cur = t; return sw0(t);
+      };
+      const NOSWIPE_IDS = ['photoLightboxModal', 'storyViewerModal', 'rwHlView', 'rwFlPop'];
+      function topOverlay() {
+        let best = null, bz = -1;
+        const kids = document.body.children;
+        for (let i = 0; i < kids.length; i++) {
+          const el = kids[i]; if (el.classList.contains('hidden') || el.id === 'rwSwHint') continue;
+          const cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const r = el.getBoundingClientRect(); if (r.width < innerWidth * 0.85 || r.height < innerHeight * 0.5) continue;
+          const z = Number(cs.zIndex) || 0; if (z >= 40 && z >= bz) { best = el; bz = z; }
+        }
+        return best;
+      }
+      function closeOverlay(el) {
+        const sel = '[id*="Close" i],[id*="close" i],[data-close],.rw-xbtn,[aria-label*="ปิด"],[aria-label*="close" i]';
+        const b = el.querySelector(sel);
+        if (b && !b.disabled) { b.click(); return true; }
+        const ev = new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }); document.dispatchEvent(ev);
+        if (el.isConnected && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none') {
+          if (el.id && /^(rw|gis|mod|fb)/.test(el.id) && el.parentNode === document.body) el.remove(); else el.classList.add('hidden');
+        }
+        return true;
+      }
+      function hint(dir) {
+        let h = document.getElementById('rwSwHint'); if (h) h.remove();
+        h = document.createElement('div'); h.id = 'rwSwHint';
+        h.style.cssText = 'position:fixed;top:50%;' + (dir < 0 ? 'right:0' : 'left:0') + ';z-index:2147480000;width:44px;height:64px;margin-top:-32px;border-radius:' + (dir < 0 ? '32px 0 0 32px' : '0 32px 32px 0') + ';background:rgba(99,102,241,.85);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:rwSwH .45s ease-out forwards';
+        h.textContent = dir < 0 ? '›' : '‹'; document.body.appendChild(h); setTimeout(function () { h.remove(); }, 480);
+      }
+      function goBack() {
+        const ov = topOverlay();
+        if (ov) { if (NOSWIPE_IDS.indexOf(ov.id) >= 0) return false; hint(1); closeOverlay(ov); return true; }
+        if (hist.length) { const t = hist.pop(); fwd.push(cur); navBusy = true; try { switchTab(t); } finally { navBusy = false; } hint(1); return true; }
+        return false;
+      }
+      function goForward() {
+        if (topOverlay()) return false;
+        if (fwd.length) { const t = fwd.pop(); hist.push(cur); navBusy = true; try { switchTab(t); } finally { navBusy = false; } hint(-1); return true; }
+        return false;
+      }
+      window.rwGoBack = goBack; window.rwGoForward = goForward;
+      function blocked(t) {
+        for (let el = t; el && el !== document.body; el = el.parentElement) {
+          const tg = el.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || tg === 'VIDEO' || tg === 'AUDIO' || tg === 'CANVAS' || el.isContentEditable || el.hasAttribute('data-noswipe')) return true;
+          if (el.scrollWidth > el.clientWidth + 6) { const ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+        }
+        return false;
+      }
+      let sx = 0, sy = 0, st = 0, ok = false;
+      document.addEventListener('touchstart', function (e) {
+        ok = false; if (!window.rwFx.on('swipe', true) || e.touches.length !== 1) return;
+        const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); ok = !blocked(e.target);
+      }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (!ok) return; ok = false; const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Date.now() - st > 700 || Math.abs(dx) < 90 || Math.abs(dy) > Math.abs(dx) * 0.45) return;
+        if (dx > 0) goBack(); else goForward();
+      }, { passive: true });
+      /* คอม: ปุ่มข้างเมาส์ (ย้อน/ไปต่อ), ทัชแพดปัดสองนิ้วแนวนอน, Alt+←/→ */
+      document.addEventListener('mouseup', function (e) { if (!window.rwFx.on('swipe', true)) return; if (e.button === 3) { if (goBack()) e.preventDefault(); } else if (e.button === 4) { if (goForward()) e.preventDefault(); } });
+      let wacc = 0, wt = 0;
+      document.addEventListener('wheel', function (e) {
+        if (!window.rwFx.on('swipe', true) || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 2 || blocked(e.target)) return;
+        const n = Date.now(); if (n - wt > 400) wacc = 0; wt = n; wacc += e.deltaX;
+        if (Math.abs(wacc) > 260) { const d = wacc; wacc = 0; wt = n + 900; if (d < 0) goBack(); else goForward(); }
+      }, { passive: true });
+      document.addEventListener('keydown', function (e) {
+        if (!window.rwFx.on('swipe', true) || !e.altKey) return;
+        const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return;
+        if (e.key === 'ArrowLeft') { if (goBack()) e.preventDefault(); } else if (e.key === 'ArrowRight') { if (goForward()) e.preventDefault(); }
+      });
+      const css = document.createElement('style'); css.id = 'rwSwCss'; css.textContent = '@keyframes rwSwH{0%{opacity:0;transform:translateX(' + '0' + ')}25%{opacity:1}100%{opacity:0}}';
+      document.head.appendChild(css);
+      /* ===== แผงตั้งค่าลูกเล่น & ประสิทธิภาพ ===== */
+      const ROWS = [
+        ['swipe', '👆 ปัดย้อนกลับ/ไปต่อ', 'ปัดซ้าย→ขวา = ย้อนกลับ • ขวา→ซ้าย = ไปหน้าถัดไป (คอม: ปุ่มข้างเมาส์ / ปัดทัชแพด / Alt+←→)', true],
+        ['desk', '🖥️ เอฟเฟกต์เต็มสุดบนคอม', 'เงาแสงตามเมาส์ การ์ดลอยเมื่อชี้ ลื่น 60fps+ (เปิดเฉพาะเมื่อใช้เมาส์)', true],
+        ['xmas', '🎄 ธีมคริสต์มาส', 'โทนสีเทศกาล หิมะตก และน้องสโนว์แมน', true],
+        ['snow', '❄️ หิมะตก', 'เกล็ดหิมะลอยทั้งหน้าจอ (ปิดแล้วเครื่องเบาขึ้น)', true],
+        ['man', '⛄ น้องสโนว์แมนเด้งดึ๋ง', 'ตัวเล็กบนแถบเมนู จิ้มแล้วเด้ง!', true]
+      ];
+      function openPanel() {
+        document.getElementById('rwFxPanel')?.remove();
+        const d = document.createElement('div'); d.id = 'rwFxPanel'; d.style.cssText = 'position:fixed;inset:0;z-index:9880;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
+        const draw = function () {
+          d.innerHTML = '<div style="width:100%;max-width:520px;max-height:90dvh;overflow:auto;background:#17181d;border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;padding:16px 16px 28px;color:#fff"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🎛️ ลูกเล่น & ประสิทธิภาพ</b><button type="button" id="fxX" style="width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,.1);font-size:18px">✕</button></div>'
+            + ROWS.map(function (r) { const on = window.rwFx.on(r[0], r[3]); return '<button type="button" data-fx="' + r[0] + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)"><span style="min-width:0"><b style="font-size:14px">' + r[1] + '</b><br><span style="font-size:11px;color:#a8b3c7">' + r[2] + '</span></span><span style="flex:none;width:46px;height:26px;border-radius:999px;background:' + (on ? '#22c55e' : '#475569') + ';position:relative"><i style="position:absolute;top:3px;' + (on ? 'right:3px' : 'left:3px') + ';width:20px;height:20px;border-radius:999px;background:#fff"></i></span></button>'; }).join('')
+            + '</div>';
+        };
+        draw(); document.body.appendChild(d);
+        d.addEventListener('click', function (e) {
+          if (e.target === d || e.target.closest('#fxX')) { d.remove(); return; }
+          const b = e.target.closest('[data-fx]'); if (!b) return; const k = b.dataset.fx; const row = ROWS.filter(function (r) { return r[0] === k; })[0];
+          window.rwFx.set(k, !window.rwFx.on(k, row[3])); draw();
+        });
+      }
+      window.rwFxOpen = openPanel;
+      function addMenuCard() {
+        const ref = document.querySelector('button[data-menu-go="invite"]'); if (!ref || document.getElementById('rwFxCard')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'rwFxCard'; b.className = ref.className; b.className = b.className.split('hidden').join('');
+        b.innerHTML = '<span style="font-size:22px;line-height:1">🎛️</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ลูกเล่น & ธีม</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ปัดย้อนกลับ • คริสต์มาส • หิมะ</span></span>';
+        b.addEventListener('click', openPanel); ref.parentNode.appendChild(b);
+      }
+      addMenuCard(); const rm0 = renderMenuHub; renderMenuHub = function () { rm0(); try { addMenuCard(); } catch (e) {} };
     })();
     // ===== v2.121.0 ไลก์/คอมเมนต์/รายงาน โพสต์กลุ่ม-เพจ =====
     (function () {
