@@ -2562,7 +2562,6 @@
           <span class="font-black text-sky-600 text-base leading-none">G</span>
           <span>ดำเนินการต่อด้วย Google Account</span>
         </button>
-        <button type="button" id="btnAuthFacebook" class="hidden w-full py-2.5 px-4 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition shadow" style="background:#1877F2"><span class="font-black text-base leading-none">f</span><span>ดำเนินการต่อด้วย Facebook</span></button>
         <button type="button" id="btnAuthPasskeyLogin" class="w-full py-2 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-100 text-xs font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="fingerprint" class="w-4 h-4 text-sky-300"></i>
           <span>เข้าสู่ระบบด้วย Passkey (Face ID / Touch ID)</span>
@@ -3863,7 +3862,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.215.1';
+    const APP_VERSION = '2.215.2';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3880,6 +3879,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.215.2', date: '2026-12-20', how: ['แก้โค้ดพังจาก 2.215.1 (คอมเมนต์ทับโค้ดในบรรทัดเดียวกัน) และปุ่ม Facebook ซ้ำกับปุ่มเดิมในกริดโซเชียล'], pub: ['แก้บั๊กหน้าเว็บที่เพิ่งอัปเดต'] },
       { v: '2.215.1', date: '2026-12-20', how: ['ถ้า Worker ยังไม่อัปเดตเป็นเวอร์ชันที่มี AI ผู้ช่วยจะข้ามไปใช้คีย์ของผู้ใช้/โหมดออฟไลน์เองโดยไม่ค้าง'] },
       { v: '2.215.0', date: '2026-12-20', how: ['ผู้ช่วยยูโกะใช้ AI ฟรีได้โดยไม่ต้องใส่คีย์ (Cloudflare Workers AI): ตอบแบบสตรีมทีละคำ สลับโมเดลอัตโนมัติ 5 ตัว ถ้าโควตาฟรีวันนี้หมดจะไปใช้คีย์ของผู้ใช้เอง (Gemini/Groq/OpenRouter) หรือโหมดออฟไลน์', 'โหมดคุยด้วยเสียง: พูดเป็นประโยคทันทีที่ AI พิมพ์ได้ ไม่รอตอบจบ', 'สั่งงานด้วยภาษาพูด: สร้างนัดหมาย (เตือนก่อน 5 นาที + ปุ่มใส่ปฏิทินมือถือ .ics), เพิ่มงาน, สร้างภาพ AI คร่าวๆ (ไม่สร้างภาพโป๊/รุนแรง)'], pub: ['ยูโกะคุยไวขึ้น สั่งนัดหมายและวาดภาพได้'], items: ['rwAi', 'rwAiActs', 'rwSpeaker', 'worker op ai/img'] },
       { v: '2.214.0', date: '2026-12-20', how: ['Story ของฉันกดดูซ้ำได้เรื่อยๆ จนหมดเวลาที่ตั้ง (12/24 ชม.) — ถ้ารายการหายไประบบกู้คืนให้เองจากสำเนาในเครื่อง (ถ้ากดลบเองจะไม่กู้)', 'ประกาศทางการเป็นตัวเลือกตอนโพสต์: ติ๊ก 📢 ประกาศ เห็นเฉพาะเจ้าของและสมาชิกที่ได้สิทธิ์ใหม่ "📢 โพสต์ประกาศทางการ" (ติ๊กให้ในแผงจัดการผู้ใช้ ตามยศ)', 'โพสต์ปกติของเจ้าของไม่เป็นประกาศอัตโนมัติอีกต่อไป เลือกเองทีละโพสต์'], pub: ['Story ดูซ้ำได้จนหมดเวลา และเจ้าของเลือกได้ว่าโพสต์ไหนเป็นประกาศ'], items: ['PERMS announce', 'official flag + rules canAnnounce', 'rwStoryBackup/restore'] },
@@ -20190,7 +20190,7 @@ ${viewUrl}`,
     // ===== v2.213 เข้าสู่ระบบด้วย Facebook (ปิดไว้จนกว่าจะตั้งค่า Meta App + Firebase แล้วเปลี่ยน FB_LOGIN_ENABLED) + รายการงานค้างสำหรับเจ้าของ =====
     const FB_LOGIN_ENABLED = false;
     (function () {
-      const btn = document.getElementById('btnAuthFacebook'); if (btn && FB_LOGIN_ENABLED) btn.classList.remove('hidden');
+      const btn = document.getElementById('btnAuthFacebook'); // ปุ่มเดิมในกริดโซเชียล: ตอนเปิดใช้จริงจะเรียกล็อกอิน Facebook แทนข้อความ "ยังไม่พร้อม"
       function consent() {
         return new Promise(res => {
           document.getElementById('rwFbSheet')?.remove();
@@ -20235,7 +20235,7 @@ ${viewUrl}`,
         await startGoogleAccountLogin(false, u);
         if (cs.imp) { const ok = await importPhoto(tok, fid); showToast(ok ? 'ดึงรูปโปรไฟล์จาก Facebook แล้วค่ะ 📸 รูปปกต้องอัปโหลดเอง (Facebook ไม่ให้ดึง)' : 'ไม่ได้ดึงรูป (มีรูปอยู่แล้วหรือดึงไม่ได้) — ตั้งรูปเองได้ที่โปรไฟล์ค่ะ', ok ? 'success' : 'info'); }
       };
-      btn && btn.addEventListener('click', () => window.startFacebookLogin());
+      if (btn && FB_LOGIN_ENABLED) btn.addEventListener('click', (e) => { e.stopImmediatePropagation(); window.startFacebookLogin(); }, true);
     })();
 
     // รายการงานค้าง (เห็นเฉพาะเจ้าของ) — เด้งเตือนวันละครั้งตอนเปิดแอป
@@ -20298,7 +20298,7 @@ ${viewUrl}`,
       post: async function (body) {
         const t = await window.YukoCloud.user.getIdToken();
         const res = await fetch(this.URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body) });
-        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const er = new Error(j.error || ('HTTP ' + res.status)); er.code = j.error || res.status; if (er.code === 'noai' || res.status === 501 || (res.status === 400 && er.code === 'bad')) window.__rwAiOff = 1; // Worker ยังเป็นเวอร์ชันเก่า (ไม่มี op ai) → ปิดทางนี้ในรอบนี้ er.detail = j.detail || ''; throw er; }
+        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (e) {} const er = new Error(j.error || ('HTTP ' + res.status)); er.code = j.error || res.status; if (er.code === 'noai' || res.status === 501 || (res.status === 400 && er.code === 'bad')) window.__rwAiOff = 1; er.detail = j.detail || ''; throw er; }
         return res;
       },
       chat: async function (messages, onDelta, max) {
