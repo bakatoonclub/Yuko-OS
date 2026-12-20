@@ -3792,7 +3792,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.187.2';
+    const APP_VERSION = '2.187.3';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3809,6 +3809,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.187.3', date: '2026-12-20', how: ['Story ของฉัน: แตะรูปเพื่อดู แตะ + เพื่อเพิ่มเรื่องใหม่ หรือแตะรูปโปรไฟล์ตัวเองในหน้าโปรไฟล์'], pub: ['กดดู Story ของตัวเองได้แล้ว มีวงแหวนสี + เวลาที่เหลือก่อนหาย + จำนวนเรื่อง', 'Story ทุกคนขึ้นบนฟีดให้ทุกคนเห็นก่อนช่วงระบบยังเล็ก'], items: ['renderStoriesAndNotes: การ์ดตัวเองเปิด viewer เมื่อมี story (ปุ่ม + แยกเพิ่มใหม่), ตัดตัวเองออกจากรายการเพื่อนกันซ้ำ'] },
       { v: '2.187.2', date: '2026-12-20', how: ['ดูประวัติการอัปเดตได้จากเมนูปัดซ้าย > ประวัติการอัปเดต'], pub: ['เมื่ออัปเดตเวอร์ชัน แอดมินเท่านั้นที่เห็นหน้าประวัติอัตโนมัติ ผู้ใช้ทั่วไปเห็นแค่ป๊อบอัพเล็กด้านล่างบอกเลขเวอร์ชัน'], items: ['showUpdateLogIfNewVersion: เปิด changelog เฉพาะ admin, ผู้ใช้ทั่วไปใช้ rwUpdPop'] },
       { v: '2.187.1', date: '2026-12-20', how: ['แตะโลโก้ RealWorld ที่มุมซ้ายบนเล่นได้ ครบ 5 ครั้งมีเวทมนตร์'], pub: ['โลโก้ RealWorld เด้งดึ๋งเมื่อแตะ ครบ 5 ครั้งระเบิดเป็นเอฟเฟกต์ใสแบบเวทมนตร์ พร้อมเสียงปิ๊ง'], items: ['rwLogoFx: delegate .rw-logo click, keyframes rwSquish, burst วงแหวน+ประกายใส, WebAudio ปิ๊ง'] },
       { v: '2.187.0', date: '2026-12-20', how: ['ตอนไลฟ์: แตะหน้าจอสองครั้งเพื่อสลับกล้องหน้า/หลัง','ปุ่มด้านขวาบนเลือกเลนส์ (0.5× / 1× / 2×…) ตามที่เครื่องมี','ครั้งแรกที่ไลฟ์ ระบบขออนุญาตตรวจรุ่นเครื่องครั้งเดียวจบ'], pub: ['ไลฟ์สด: แตะสองทีสลับกล้องหน้า/หลัง และเลือกเลนส์/ซูมตามสเป็กเครื่อง (ถ้าเครื่องรองรับ)','ปรับคุณภาพไลฟ์อัตโนมัติตามเครื่อง: สเป็กต่ำ/กลาง/สูง (ความละเอียด เฟรมเรต บิตเรต จำนวนผู้ชม)','ขออนุญาตตรวจรุ่นเครื่องครั้งเดียว บอกชัดว่าอ่านอะไร เก็บในเครื่องเท่านั้น'], items: ['rwDevProfile: userAgentData high-entropy (model/platformVersion), cores, deviceMemory, WebGL renderer, จอ/DPR → tier low|mid|high เก็บ localStorage rw_dev_v1 (ack ครั้งเดียว rw_dev_ack)','lvLensInit: enumerateDevices + track.getCapabilities().zoom; lvRestartCam แทน lvFlip; double-tap host = flip','sender.setParameters maxBitrate ตาม tier; lvMax() ตาม tier'] },
@@ -13798,18 +13799,21 @@ ${viewUrl}`,
       const myAv = (cu && cu.avatar) || (state.settings && state.settings.userAvatar) || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
       const myNote = cu && state.notes[cu.id];
 
+      const myStories = cu ? getActiveStoriesList().filter(x => x.authorId === cu.id).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) : [];
+      const hasMine = myStories.length > 0;
       const addCard = `
-        <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" id="snAddStoryCard">
-          <div class="relative mt-4">
+        <div class="w-20 shrink-0 flex flex-col items-center gap-1 cursor-pointer" id="snAddStoryCard" ${hasMine ? 'data-view-story="' + myStories[0].id + '"' : ''}>
+          <div class="relative mt-4 ${hasMine ? 'p-0.5 rounded-full bg-gradient-to-tr from-amber-300 via-rose-400 to-violet-500' : ''}">
             ${myNote ? `<div class="absolute -top-6 left-1/2 -translate-x-1/2 max-w-[82px] truncate px-2 py-0.5 rounded-full bg-slate-800 border border-sky-400/50 text-[9px] text-sky-100 shadow">${escapeHtml(myNote.text)}</div>` : ''}
-            <img src="${escapeHtml(myAv)}" class="w-14 h-14 rounded-full object-cover border-2 border-dashed border-sky-400/70 bg-slate-900" />
-            <span class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center border-2 border-slate-950">+</span>
+            <img src="${escapeHtml(myAv)}" class="w-14 h-14 rounded-full object-cover ${hasMine ? 'border-2 border-slate-950' : 'border-2 border-dashed border-sky-400/70'} bg-slate-900" />
+            <span id="snAddPlus" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-sky-500 text-slate-950 font-bold text-sm flex items-center justify-center border-2 border-slate-950 shadow">+</span>
           </div>
-          <span class="text-[10px] text-slate-300 font-semibold truncate w-full text-center">Story ของฉัน</span>
+          <span class="text-[10px] ${hasMine ? 'text-white' : 'text-slate-300'} font-semibold truncate w-full text-center">Story ของฉัน</span>
+          ${hasMine ? `<span class="text-[9px] text-amber-200/90">${myStories.length > 1 ? myStories.length + ' เรื่อง · ' : ''}${formatRemaining(myStories[myStories.length - 1].expiresAt)}</span>` : ''}
         </div>
       `;
 
-      const activeStoriesHtml = storyGroups().map(g => {
+      const activeStoriesHtml = storyGroups().filter(g => !cu || g[0].authorId !== cu.id).map(g => {
         const s = g[g.length - 1]; const first = g[0];
         const u = (state.users || []).find(x => x.id === s.authorId);
         const av = (u && u.avatar) || s.authorAvatar || (typeof AVATAR_URL !== 'undefined' ? AVATAR_URL : '');
@@ -13844,8 +13848,8 @@ ${viewUrl}`,
       }).join('');
 
       box.innerHTML = addCard + activeStoriesHtml + notesHtml;
-      document.getElementById('snAddStoryCard')?.addEventListener('click', () => openStoryEditor());
-      box.querySelectorAll('[data-view-story]').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.viewStory)));
+      document.getElementById('snAddStoryCard')?.addEventListener('click', (e) => { if (hasMine && !e.target.closest('#snAddPlus')) { openStoryViewer(myStories[0].id); return; } openStoryEditor(); });
+      box.querySelectorAll('[data-view-story]:not(#snAddStoryCard)').forEach(el => el.addEventListener('click', () => openStoryViewer(el.dataset.viewStory)));
       box.querySelectorAll('[data-open-dm]').forEach(el => el.addEventListener('click', () => openPrivateChat(el.dataset.openDm)));
     }
 
