@@ -228,6 +228,26 @@
     .y-burst span { position: absolute; font-size: 20px; left: 0; top: 0; opacity: 0; animation: yBurst .85s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: var(--d, 0s); }
     @keyframes yBurst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r)); } }
     @media (prefers-reduced-motion: reduce) { button:not([disabled]), [role="button"] { transition: none !important; } button:not([disabled]):active { scale: 1; } .y-pop, .y-pop > span:first-child, .y-burst span { animation: none !important; } }
+    /* v2.165.0 โพสต์นุ่ม เป็นมิตร */
+    #feedPostsList article[data-pid], #pfTimelinePosts article[data-pid], #mpPostsList article[data-pid] {
+      border-radius: 26px; padding: 15px 15px 12px; border: 1px solid rgba(148, 163, 184, .14);
+      background: linear-gradient(165deg, rgba(25, 36, 58, .94), rgba(14, 21, 37, .96));
+      box-shadow: 0 14px 30px -18px rgba(2, 6, 23, .85), inset 0 1px 0 rgba(255, 255, 255, .05);
+    }
+    #feedPostsList article[data-pid] > p, #pfTimelinePosts article[data-pid] > p, #mpPostsList article[data-pid] > p { font-size: .95rem; line-height: 1.7; color: #e6eef9; letter-spacing: .005em; }
+    article[data-pid] img[alt="avatar"] { width: 42px; height: 42px; border: 2px solid rgba(15, 23, 42, .9); box-shadow: 0 0 0 2px rgba(56, 189, 248, .55), 0 0 0 6px rgba(56, 189, 248, .10); }
+    article[data-pid] .y-media1 { border: 0; border-radius: 22px; background: linear-gradient(160deg, #0d1527, #111c33); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .85); overflow: hidden; }
+    article[data-pid] .y-media1 img, article[data-pid] .y-media1 video { border-radius: 22px; max-height: 72vh; }
+    article[data-pid] .y-media1.y-portrait { background: transparent; box-shadow: none; }
+    article[data-pid] .y-media1.y-portrait img, article[data-pid] .y-media1.y-portrait video { box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .85); }
+    article[data-pid] .grid.grid-cols-2.gap-1 { gap: 5px; border-radius: 22px; overflow: hidden; background: transparent; }
+    article[data-pid] .grid.grid-cols-2.gap-1 img { border-radius: 14px; }
+    article[data-pid] button.rounded-lg, article[data-pid] button.rounded-full, article[data-pid] .flex-wrap > button { border-radius: 999px; padding-left: 12px; padding-right: 12px; transition: transform .15s ease, background-color .15s ease; }
+    article[data-pid] button:active { transform: scale(.95); }
+    article[data-pid] .border-t { border-color: rgba(148, 163, 184, .10); }
+    article[data-pid] input[type="text"], article[data-pid] textarea { border-radius: 18px; }
+    html.yuko-android-lite article[data-pid], html.yuko-low-spec article[data-pid] { box-shadow: none !important; }
+    html.yuko-android-lite article[data-pid] .y-media1, html.yuko-low-spec article[data-pid] .y-media1 { box-shadow: none; }
     /* v2.131.0 สื่อแนวตั้ง = การ์ดคู่ */
     .y-media1.y-portrait { background: transparent; }
     .y-media1.y-portrait img, .y-media1.y-portrait video { width: auto; max-width: 100%; max-height: 75vh; margin: 0 auto; display: block; }
@@ -616,6 +636,7 @@
                   <option value="อัปเดต">🚀 อัปเดต</option>
                   <option value="ทั่วไป">💬 ทั่วไป</option>
                   <option value="คอสเพลย์">🎭 คอสเพลย์</option>
+                  <option value="มีม">😂 มีม</option>
                 </select>
                 <select id="feedComposerPrivacy" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-emerald-200 text-[11px] font-semibold outline-none inline-flex items-center transition" title="ความเป็นส่วนตัวของโพสต์">
                   <option value="public">🌍 สาธารณะ</option>
@@ -626,6 +647,7 @@
                   <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
                   <span>รูป/วิดีโอ</span>
                 </button>
+                <label id="feedMemeWrap" class="hidden h-9 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer select-none"><input id="feedMemeChk" type="checkbox" class="accent-amber-400"> 😂 คลิปนี้เป็นมีม</label>
                 <button type="button" id="btnOpenLiveStream" class="h-9 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition">
                   <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
                   <span>ไลฟ์สด</span>
@@ -2442,7 +2464,7 @@
         </div>
         <input id="regVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัสเชิญ 6 หลัก (ถ้ามี — ไม่ต้องกรอกก็ได้) อีเมล)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-sky-400 font-mono tracking-widest" />
         <input id="regUsername" required type="text" placeholder="Username ภาษาอังกฤษ (เช่น phinew)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
-        <input id="regPassword" required type="password" minlength="4" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
+        <input id="regPassword" required type="password" minlength="6" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว)" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none focus:border-emerald-400" />
         <div class="rounded-xl bg-slate-900/60 border border-slate-700 p-2.5 space-y-2">
           <div class="text-[11px] font-bold text-emerald-300">🪪 ข้อมูลส่วนตัว (กรอกครั้งเดียวตอนสมัคร)</div>
           <div><div class="text-[10px] text-slate-400 mb-1">🎂 วันเกิด <span class="text-rose-300">*</span> <span id="regAgeHint" class="text-emerald-300 font-bold"></span></div>
@@ -3555,7 +3577,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.164.0';
+    const APP_VERSION = '2.168.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3572,6 +3594,10 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.168.0', date: '2026-12-20', pub: ['ฟีดขึ้นโพสต์ใหม่ล่าสุดของทุกคนที่คุณยังไม่เคยเห็นก่อน (เน้นสดใหม่) พอดูครบแล้วค่อยเรียงตามสิ่งที่คุณหยุดดูบ่อย (คลิป/โพสต์/คนโพสต์)'], items: ['sortFeedByAffinity: _fresh = ยังไม่เคยเห็นตอนเปิดแอป (seenAtStart) และอายุ ≤72 ชม. → เรียงตามเวลาใหม่→เก่า ก่อนทุกกลุ่ม; โพสต์ของตัวเอง ≤6 ชม. ก็ขึ้นบน', 'ส่วนที่เหลือ: เพื่อน/ที่ติดตามก่อน แล้วเรียงด้วยคะแนน (ความสดใหม่ + ความชอบจาก dwell time)', 'บันทึกที่เห็นแล้ว: localStorage yuko_seen_posts_v1_<user> (≤800 รายการ) — ใช้เรียงตอนเปิดแอปครั้งถัดไป ไม่ทำให้ฟีดกระโดดระหว่างเลื่อน'] },
+      { v: '2.167.0', date: '2026-12-20', pub: ['แก้โพสต์รูป/คลิปที่ผู้โพสต์เห็นคนเดียว: ตรวจเจอ 4 สาเหตุและแก้แล้ว', 'โพสต์ของตัวเองที่เพื่อนยังไม่เห็นจะมีป้ายบอกสาเหตุและปุ่มแก้ไข/ส่งเดี๋ยวนี้', 'อัลบั้มหลายรูปส่งขึ้น Cloud ให้เพื่อนเห็นได้แล้ว'], items: ['รหัสผ่านสมัครต้อง ≥6 ตัว (Firebase บังคับ) เดิมแอปให้ 4 ตัว → สร้างบัญชี Cloud ไม่ได้แบบเงียบ → โพสต์ไม่ขึ้น', 'afterLocalLogin บันทึก C.lastLinkError + แจ้งเตือนผู้ใช้เมื่อเชื่อม Cloud ไม่สำเร็จ + หน้าต่าง yukoCloudFix (ตั้งรหัส ≥6 ตัวแล้วเชื่อมใหม่)', 'pushNow: เขียน workspace พลาด (เช่น เกิน 1MB) ไม่ทำให้ mirrorPosts/mirrorStories ข้ามไปอีกต่อไป', 'mirrorPosts: อัลบั้ม (mitems ≤4 รูป ย่อ ≤190k ตัวอักษร/รูป) และรูปเดี่ยวที่ใหญ่เกินจะย่อแทนการทิ้ง', 'โพสต์แล้ว mirror ทันทีที่ 1.5/8 วินาที + วาดฟีดใหม่เมื่อเขียนสำเร็จ'] },
+      { v: '2.166.0', date: '2026-12-20', pub: ['ตอนโพสต์คลิป/รูปมีตัวเลือก 😂 คลิปนี้เป็นมีม (ติดแท็ก มีม)', 'ฟีดจดจำสิ่งที่คุณหยุดดูบ่อย (แท็ก/ประเภทสื่อ/คนโพสต์/แฮชแท็ก) แล้วดันเรื่องแบบนั้นขึ้นมาให้เห็นก่อน พร้อมป้ายบอกเหตุผล'], items: ['yukoInterest: วัดเวลาที่การ์ดอยู่กลางจอ ≥60% (หยุดดู ≥2 วินาที) เก็บใน localStorage yuko_interest_v1_<user> ครึ่งชีวิต 7 วัน — ข้อมูลอยู่ในเครื่อง ไม่ส่งขึ้น Cloud', 'ใช้เพิ่มคะแนนเฉพาะกลุ่ม discovery (เพื่อน/ที่ติดตามยังเรียงตามเวลาเหมือนเดิม)', 'ปิดการเรียนรู้/ล้างได้: localStorage yuko_interest_off=1 หรือ window.yukoInterest.reset()'] },
+      { v: '2.165.0', date: '2026-12-20', pub: ['ปรับหน้าตาโพสต์ให้สวยและเป็นมิตรขึ้น: การ์ดมุมมน เงานุ่ม รูป/คลิปโค้งมนไม่เป็นกล่องแข็ง ปุ่มกลมมน อ่านง่ายขึ้น'], items: ['CSS ชั้นใหม่ครอบ #feedPostsList/#pfTimelinePosts/#mpPostsList article[data-pid] (ไม่แตะ HTML/ตรรกะ)', 'โหมดเครื่องสเปกต่ำ (yuko-android-lite/low-spec) ตัดเงา/เบลอเพื่อความลื่น'] },
       { v: '2.164.0', date: '2026-12-20', pub: ['แก้คลิปที่ผู้โพสต์เห็นแต่คนอื่นไม่เห็น: อัปโหลดขึ้น Cloud ลองซ้ำเอง 3 ครั้ง และถ้าไม่สำเร็จจะลองต่อให้อัตโนมัติเมื่อมีเน็ต/ล็อกอิน Cloud + มีป้ายสถานะและปุ่ม ลองอัปโหลดใหม่', 'คลิปในฟีดเปิดเสียงอัตโนมัติ มีปุ่มลอยปิด/เปิดเสียงตอนเลื่อนฟีด'], items: ['cldPublishVideo: retry 3 ครั้ง, สถานะ media.up = uploading|wait|big|fail|ok, mirrorPosts ทันทีหลังได้ vurl', 'resumeVideoUploads: กู้ blob จาก IndexedDB (idbKey) ทุก 90 วินาที/เมื่อ online/เมื่อ auth เปลี่ยน', 'ป้ายสถานะบนโพสต์คลิปของตัวเอง + ปุ่ม data-vretry', 'เสียง: yuko_feed_sound (ค่าเริ่มต้นเปิด) ถ้าเบราว์เซอร์บล็อกเสียงจะเล่นแบบปิดเสียงและขึ้นปุ่ม แตะเพื่อเปิดเสียง'] },
       { v: '2.163.0', date: '2026-12-20', pub: ['คอมมูนิตี้คอสเพลย์ลงผลงานได้แล้ว: รูปเดี่ยว อัลบั้ม (Photobook) และคลิปสั้น — เลือกรูปหรือคลิปเป็นปกอัลบั้มได้ คลิปปกเล่นวนอัตโนมัติ', 'กดชื่อคอสเพลย์เยอร์เพื่อดูผลงานทั้งหมดของเขา'], items: ['Firestore cosworks/{uid_ts}: urls[] kinds[] coverIdx poster — ลิงก์ต้องเป็น Cloudinary ของเรา, สูงสุด 12 ไฟล์, ลบได้โดยเจ้าของผลงาน/ทีมงาน (เจ้าของระบบถูกคุ้มครอง)', 'คลิป ≤ 50MB และ ≤ 90 วินาที, อัปโหลดขึ้น Cloudinary โฟลเดอร์ yuko/cos/<uid>', 'ผลงานรายงานได้ (type cosw) เจ้าของกด ดำเนินการ แล้วลบผลงานได้'] },
       { v: '2.162.0', date: '2026-12-20', pub: ['สมัครสมาชิกต้องเลือกวันเกิด (แสดงอายุให้ทันที) เพศ และจังหวัด/ที่อยู่ + อาชีพ (ไม่บังคับ) ตั้งแต่แรก', 'สมัครด้วย Google ครั้งแรกจะมีหน้าให้กรอกข้อมูลเหล่านี้ก่อนเริ่มใช้งาน'], items: ['regBirthday/regGender/regLocation/regWork บังคับ 3 อย่างแรก อายุต่ำกว่า 13 ปีสมัครไม่ได้', 'บันทึกลง user.about + aboutPrivacy (วันเกิด/ที่อยู่ = เพื่อนเห็น) และ settings.userAge', 'บัญชี Google ใหม่ตั้ง needProfile → #profGate ต้องกรอกก่อนใช้งาน'] },
@@ -7553,8 +7579,8 @@ ${jsonBody}
         showAuthFeedback('อีเมลนี้ถูกใช้สมัครไปแล้วค่ะ ลองสลับไปแท็บ "เข้าสู่ระบบ" ได้เลย', 'warn');
         return;
       }
-      if (!password || password.length < 4) {
-        showAuthFeedback('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษรค่ะ', 'warn');
+      if (!password || password.length < 6) {
+        showAuthFeedback('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษรค่ะ (ระบบ Cloud บังคับ ไม่งั้นเพื่อนจะไม่เห็นโพสต์ของคุณ)', 'warn');
         return;
       }
       const matchedInv = (state.invites || []).find(i => i.email.toLowerCase() === email && (!i.code || i.code === vcode));
@@ -10069,6 +10095,7 @@ ${msg}`;
         }
 
         try { if (p.media && p.media.type === 'video') mediaHtml += vidUpBadge(p); } catch (e) {}
+        try { mediaHtml += cloudPostBadge(p); } catch (e) {}
         const reactionsHtml = FEED_REACTIONS.map(r => {
           const arr = Array.isArray(rxMap[r.k]) ? rxMap[r.k] : [];
           const active = arr.includes(myKey);
@@ -12392,6 +12419,7 @@ ${viewUrl}`,
       const myFriends = (cu && Array.isArray(cu.friends)) ? cu.friends : [];
       const myFollowing = getMyFollowingIds();
       const now = Date.now();
+      const seen0 = (window.yukoSeenAtStart ? window.yukoSeenAtStart() : null) || new Set();
       return posts.map(p => {
         const ageHours = Math.max(0, (now - (p.ts || now)) / 3600000);
         const recencyScore = Math.max(0, 200 - ageHours * 2.0);
@@ -12404,6 +12432,7 @@ ${viewUrl}`,
         // Tier 1: Friends, Following & Own posts ALWAYS come first (+1000 tier gap)
         if (isFriendOrMine) {
           boost += 1000;
+          try { const ib0 = window.yukoInterest && window.yukoInterest.boost(p); if (ib0 && ib0.score > 0 && !isMine) boost += ib0.score; } catch (e) {}
           if (isFr) reason = 'เพื่อน';
           else if (isFol) reason = 'ติดตามอยู่';
           else if (isMine) reason = 'โพสต์ของคุณ';
@@ -12420,13 +12449,16 @@ ${viewUrl}`,
           boost += shared.length * 45 + reactCnt * 12 + cmtCnt * 15 + mediaBoost + match.length * 220 + Math.min(learned, 260);
           const nm = (id) => ((SAI_LIST.find(x => x.id === id) || {}).n || '').replace(/^\S+\s/, '');
           reason = match.length ? `ตรงสาย ${nm(match[0])}` : (learned > 40 ? `คุณสนใจ ${nm(ps[0])}` : (shared.length ? `สนใจ${shared[0]}เหมือนกัน` : 'แนะนำจากชุมชน'));
+          try { const ib = window.yukoInterest && window.yukoInterest.boost(p); if (ib && ib.score > 0) { boost += ib.score; if (ib.score >= 50 && ib.why) reason = ib.why; } } catch (e) {}
         }
         if (learnOn && p.authorId && p.authorId !== 'guest' && !isMine) {
           const aff = state.feedAffinities[p.authorId];
           if (aff) boost += Math.min(aff.score || 0, 120);
         }
-        return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery' };
-      }).sort((a, b) => ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (a._feedTier === 'friend' ? (Number(b.ts || 0) - Number(a.ts || 0)) : 0) || (b._rankScore - a._rankScore) || (Number(b.ts || 0) - Number(a.ts || 0))); // v2.91.1+v2.99 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
+        const fresh = isMine ? ageHours <= 6 : (!seen0.has(p.id) && ageHours <= 72);
+        if (fresh && !isMine) reason = '🆕 ใหม่' + (reason ? ' • ' + reason : '');
+        return { ...p, _rankScore: recencyScore + boost, _affinityReason: reason, _feedTier: isFriendOrMine ? 'friend' : 'discovery', _fresh: fresh };
+      }).sort((a, b) => ((b._fresh ? 1 : 0) - (a._fresh ? 1 : 0)) || ((a._fresh && b._fresh) ? (Number(b.ts || 0) - Number(a.ts || 0)) : 0) || ((a._feedTier === 'friend' ? 0 : 1) - (b._feedTier === 'friend' ? 0 : 1)) || (b._rankScore - a._rankScore) || (Number(b.ts || 0) - Number(a.ts || 0))); // v2.168 สดใหม่ก่อน แล้วค่อยตามความชอบ.1+v2.99 เพื่อนก่อน (ใหม่สุดขึ้นบน) แล้วเติมคนอื่น
     }
 
     // v2.98.0 รีแอค/คอมเมนต์/แชร์ในหน้าโปรไฟล์คนอื่น
@@ -12547,6 +12579,124 @@ ${viewUrl}`,
       const id = b.dataset.vretry; const p = (state.feedPosts || []).find(x => x.id === id); if (!p || !p.media || !p.media.idbKey) return;
       vidGet(p.media.idbKey).then(bl => { if (!bl) { showToast('ไม่พบไฟล์คลิปในเครื่องนี้แล้วค่ะ กรุณาโพสต์คลิปใหม่', 'warn'); return; } p.media.up = 'wait'; cldPublishVideo(id, bl); });
     }, true);
+    // v2.167 ป้ายสถานะโพสต์ของตัวเองที่เพื่อนยังไม่เห็น + หน้าต่างแก้ไขการเชื่อม Cloud
+    function cloudPostBadge(p) {
+      try {
+        const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !p || p.authorId !== cu.id || p.cloud) return '';
+        if (!['public', 'friends'].includes(p.privacy || 'public') || p._cs) return ''; if (Date.now() - (Number(p.ts) || 0) > 3 * 86400000) return '';
+        if (p.media && p.media.type === 'video' && !p.media.vurl) return ''; // vidUpBadge ดูแลอยู่
+        const C = window.YukoCloud; const linked = !!(C && C.ready && C.user && cu.cloudUid === C.user.uid);
+        const base = 'class="mt-1.5 rounded-xl px-3 py-2 text-[11px] leading-relaxed flex items-center justify-between gap-2 ';
+        if (!linked) return `<div ${base}bg-amber-500/15 border border-amber-400/40 text-amber-100"><span>⚠️ บัญชีนี้ยังไม่เชื่อมกับ Cloud — เพื่อนจึงยังไม่เห็นโพสต์นี้</span><button type="button" data-cloudfix class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold">แก้ไข</button></div>`;
+        return `<div ${base}bg-sky-500/10 border border-sky-400/30 text-sky-100"><span>⏳ กำลังส่งโพสต์ขึ้น Cloud ให้เพื่อนเห็น...</span><button type="button" data-cloudsync class="shrink-0 px-2.5 py-1 rounded-lg bg-sky-400 text-slate-900 font-bold">ส่งเดี๋ยวนี้</button></div>`;
+      } catch (e) { return ''; }
+    }
+    window.yukoCloudFix = function () {
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || !cu.email) { showToast('บัญชีนี้ไม่มีอีเมล เชื่อม Cloud ไม่ได้ค่ะ ลองสมัครใหม่ด้วยอีเมล', 'warn'); return; }
+      document.getElementById('cloudFixDlg')?.remove();
+      const el = document.createElement('div'); el.id = 'cloudFixDlg'; el.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px';
+      el.innerHTML = `<div style="max-width:360px;width:100%;background:#18191a;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:18px;color:#fff"><div style="font-weight:800;font-size:16px">☁️ เชื่อมบัญชีกับ Cloud</div>
+        <p style="font-size:12px;color:#cbd5e1;margin:8px 0 10px;line-height:1.6">เพื่อให้เพื่อนเห็นโพสต์ของคุณ ต้องเชื่อมบัญชีนี้กับ Cloud ก่อน ใส่รหัสผ่าน <b>อย่างน้อย 6 ตัว</b> (ถ้ารหัสเดิมสั้นกว่านี้ นี่คือการตั้งรหัสใหม่)</p>
+        <input id="cfPw" type="password" placeholder="รหัสผ่าน (6 ตัวขึ้นไป)" style="width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px 12px;color:#fff;outline:none">
+        <div id="cfMsg" style="font-size:12px;color:#fca5a5;min-height:18px;margin-top:8px"></div>
+        <button id="cfOk" type="button" style="width:100%;padding:12px;border-radius:14px;background:#10b981;color:#052e1b;font-weight:800;margin-top:4px">เชื่อมเลย</button>
+        <button id="cfNo" type="button" style="width:100%;margin-top:8px;font-size:12px;color:#94a3b8;text-decoration:underline">ปิด</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('#cfNo').onclick = () => el.remove();
+      el.querySelector('#cfOk').onclick = async () => {
+        const pw = el.querySelector('#cfPw').value; const msg = (t) => { el.querySelector('#cfMsg').textContent = t; };
+        if (pw.length < 6) return msg('รหัสผ่านต้องมีอย่างน้อย 6 ตัวค่ะ');
+        const C = window.YukoCloud; if (!C) return msg('ระบบ Cloud ไม่พร้อม'); const btn = el.querySelector('#cfOk'); btn.disabled = true; msg('กำลังเชื่อม...');
+        const oldHash = cu.pwHash;
+        try {
+          cu.pwHash = await hashPassword(pw);
+          await C.afterLocalLogin(cu, pw);
+          const ok = C.ready && C.user && cu.cloudUid === C.user.uid;
+          if (ok) { saveState(); el.remove(); showToast('เชื่อม Cloud สำเร็จ เพื่อนจะเห็นโพสต์ของคุณแล้วค่ะ ✅', 'success'); try { C.mirrorPosts(); } catch (e) {} try { renderFeedPosts(); } catch (e) {} return; }
+          cu.pwHash = oldHash;
+          const code = C.lastLinkError || '';
+          msg(code === 'auth/email-already-in-use' ? 'อีเมลนี้มีบัญชี Cloud อยู่แล้วด้วยรหัสอื่น — ลองใส่รหัสเดิมที่เคยสมัคร หรือกด "ลืมรหัสผ่าน" ตอนล็อกอิน' : ('เชื่อมไม่สำเร็จ' + (code ? ' [' + code + ']' : '') + ' — ตรวจอินเทอร์เน็ตแล้วลองใหม่'));
+        } catch (e) { cu.pwHash = oldHash; msg('เชื่อมไม่สำเร็จ ' + ((e && e.code) || '')); }
+        btn.disabled = false;
+      };
+    };
+    document.addEventListener('click', (e) => {
+      const t = e.target; if (!t || !t.closest) return;
+      if (t.closest('[data-cloudfix]')) { e.preventDefault(); e.stopPropagation(); window.yukoCloudFix(); return; }
+      if (t.closest('[data-cloudsync]')) { e.preventDefault(); e.stopPropagation(); const C = window.YukoCloud; try { C.pushNow && C.pushNow(); C.mirrorPosts && C.mirrorPosts(); } catch (er) {} showToast('กำลังส่งขึ้น Cloud...', 'info'); }
+    }, true);
+    document.getElementById('btnPublishFeedPost')?.addEventListener('click', () => { [1500, 8000].forEach(ms => setTimeout(() => { try { const C = window.YukoCloud; if (C && C.mirrorPosts) C.mirrorPosts(); } catch (e) {} }, ms)); });
+    // v2.166 ตัวเลือก 'คลิปนี้เป็นมีม'
+    (function memeOption() {
+      let memeSet = false;
+      setInterval(() => {
+        try {
+          const w = document.getElementById('feedMemeWrap'), chk = document.getElementById('feedMemeChk'), sel = document.getElementById('feedComposerTag'); if (!w || !chk || !sel) return;
+          const has = !!(typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia);
+          w.classList.toggle('hidden', !has);
+          if (!has && memeSet) { memeSet = false; chk.checked = false; if (sel.value === 'มีม') sel.value = 'ทั่วไป'; }
+          if (sel.value !== 'มีม' && chk.checked) chk.checked = false; else if (sel.value === 'มีม' && has && !chk.checked) chk.checked = true;
+        } catch (e) {}
+      }, 600);
+      document.addEventListener('change', (e) => {
+        if (!e.target || e.target.id !== 'feedMemeChk') return; const sel = document.getElementById('feedComposerTag'); if (!sel) return;
+        memeSet = e.target.checked; sel.value = e.target.checked ? 'มีม' : 'ทั่วไป';
+      });
+    })();
+    // v2.166 เรียนรู้จากสิ่งที่ผู้ใช้หยุดดูบ่อย (เก็บในเครื่องเท่านั้น)
+    (function interestEngine() {
+      const HL = 7 * 86400000;
+      const key = () => 'yuko_interest_v1_' + (state.currentUserId || 'guest');
+      const off = () => { try { return localStorage.getItem('yuko_interest_off') === '1'; } catch (e) { return false; } };
+      let cache = null, ct = 0;
+      function load() {
+        if (cache && Date.now() - ct < 3000) return cache;
+        let o = null; try { o = JSON.parse(localStorage.getItem(key()) || 'null'); } catch (e) {}
+        if (!o || typeof o !== 'object') o = { t: Date.now(), tag: {}, media: {}, author: {}, kw: {} };
+        ['tag', 'media', 'author', 'kw'].forEach(g => { if (!o[g] || typeof o[g] !== 'object') o[g] = {}; });
+        const k = Math.pow(0.5, (Date.now() - (o.t || Date.now())) / HL);
+        if (k < 0.999) { ['tag', 'media', 'author', 'kw'].forEach(g => { for (const x in o[g]) { o[g][x] *= k; if (o[g][x] < 0.05) delete o[g][x]; } }); o.t = Date.now(); }
+        cache = o; ct = Date.now(); return o;
+      }
+      function save(o) {
+        ['tag', 'media', 'author', 'kw'].forEach(g => { const ks = Object.keys(o[g]); if (ks.length > 40) ks.sort((a, b) => o[g][b] - o[g][a]).slice(40).forEach(x => delete o[g][x]); });
+        try { localStorage.setItem(key(), JSON.stringify(o)); } catch (e) {} cache = o; ct = Date.now();
+      }
+      const kwOf = (p) => (String(p.text || '').match(/#[\p{L}\p{N}_]{2,30}/gu) || []).slice(0, 3).map(x => x.toLowerCase());
+      const mediaOf = (p) => (p.media ? String(p.media.type || '') : '');
+      function learn(p, sec) {
+        if (off() || !p || sec < 2) return; const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || p.authorId === cu.id) return;
+        const w = Math.min(sec, 25) / 5; const o = load();
+        if (p.tag) o.tag[p.tag] = (o.tag[p.tag] || 0) + w;
+        const m = mediaOf(p); if (m) o.media[m] = (o.media[m] || 0) + w * 0.6;
+        if (p.authorId && p.authorId !== 'guest') o.author[p.authorId] = (o.author[p.authorId] || 0) + w * 0.5;
+        kwOf(p).forEach(k => { o.kw[k] = (o.kw[k] || 0) + w * 0.4; });
+        save(o);
+      }
+      function boost(p) {
+        if (off() || !p) return null; const o = load(); const parts = [];
+        if (p.tag && o.tag[p.tag]) parts.push([o.tag[p.tag] * 14, p.tag === 'มีม' ? 'คุณชอบดูมีม 😂' : 'คุณมักหยุดดูเรื่อง ' + p.tag]);
+        const m = mediaOf(p); if (m && o.media[m]) parts.push([o.media[m] * 5, m === 'video' ? 'คุณชอบดูคลิป' : (m === 'image' ? 'คุณชอบดูรูป' : 'ตรงกับที่คุณชอบดู')]);
+        if (p.authorId && o.author[p.authorId]) parts.push([o.author[p.authorId] * 10, 'คุณมักหยุดดูโพสต์ของคนนี้']);
+        kwOf(p).forEach(k => { if (o.kw[k]) parts.push([o.kw[k] * 8, 'คุณสนใจ ' + k]); });
+        if (!parts.length) return null; parts.sort((a, b) => b[0] - a[0]);
+        return { score: Math.min(parts.reduce((a, b) => a + b[0], 0), 320), why: parts[0][1] };
+      }
+      // v2.168 โพสต์ที่เห็นแล้ว (ใช้ตอนเปิดแอปครั้งถัดไป — ภายในเซสชันเดียวไม่ขยับลำดับ)
+      const seenKey = () => 'yuko_seen_posts_v1_' + (state.currentUserId || 'guest');
+      let seenStart = null, seenStartFor = '';
+      window.yukoSeenAtStart = () => { const k = seenKey(); if (seenStart && seenStartFor === k) return seenStart; seenStartFor = k; try { seenStart = new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { seenStart = new Set(); } return seenStart; };
+      function markSeen(pid) { try { const k = seenKey(); let a = []; try { a = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {} if (a.includes(pid)) return; a.push(pid); if (a.length > 800) a = a.slice(-800); localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} }
+      window.yukoInterest = { learn, boost, reset: function () { try { localStorage.removeItem(key()); } catch (e) {} cache = null; }, dump: function () { return load(); } };
+      // วัดเวลาที่การ์ดอยู่กลางจอ
+      const starts = new Map();
+      const flush = (el) => { const t0 = starts.get(el); if (!t0) return; starts.delete(el); const sec = (Date.now() - t0) / 1000; const pid = el.dataset && el.dataset.pid; const p = (state.feedPosts || []).find(x => x.id === pid); if (pid && sec >= 1) markSeen(pid); if (p) learn(p, sec); };
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => es.forEach(en => { const el = en.target; if (en.isIntersecting && en.intersectionRatio >= 0.6 && !document.hidden) { if (!starts.has(el)) starts.set(el, Date.now()); } else flush(el); }), { threshold: [0, 0.6, 1] }) : null;
+      function scan() { if (!io) return; document.querySelectorAll('#feedPostsList article[data-pid]').forEach(a => { if (!a.__yi) { a.__yi = 1; io.observe(a); } }); [...starts.keys()].forEach(el => { if (!document.contains(el)) starts.delete(el); }); }
+      setInterval(scan, 1500);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) [...starts.keys()].forEach(flush); });
+      window.addEventListener('pagehide', () => [...starts.keys()].forEach(flush));
+    })();
     // v2.119.0 วิดีโอเล่นอัตโนมัติตอนเลื่อน + เอฟเฟกต์โผล่ของการ์ด
     (function feedAutoplayAndReveal() {
       const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -15881,11 +16031,16 @@ ${viewUrl}`,
           stampProfileChanges(u); // v2.88.1
           try { const rp = await C.db.collection('users').doc(uid).get(); if (rp.exists) applyRemoteProfile(u, rp.data()); } catch (e) {} // v2.88.1 ไม่เขียนทับของใหม่กว่าจากเครื่องอื่น
           const ws = workspaceFromLocal(u.id);
-          await C.db.collection('users').doc(uid).set(profileFromLocal(u), { merge: true });
-          await C.db.collection('users').doc(uid).collection('private').doc('workspace').set(ws);
-          u.cloudWsTs = ws.updatedAt;
+          let wsErr = null;
+          try {
+            await C.db.collection('users').doc(uid).set(profileFromLocal(u), { merge: true });
+            await C.db.collection('users').doc(uid).collection('private').doc('workspace').set(ws);
+            u.cloudWsTs = ws.updatedAt;
+          } catch (e) { wsErr = e; }
+          // v2.167: โพสต์/สตอรี่ต้องขึ้นแม้เขียน workspace พลาด (เช่น เกิน 1MB)
           try { if (C.mirrorPosts) C.mirrorPosts(); } catch (e) {} // v2.91.1
           try { if (C.mirrorStories) C.mirrorStories(); } catch (e) {} // v2.94.0
+          if (wsErr) throw wsErr;
           C.lastSyncAt = Date.now();
           C.lastSyncError = '';
         } catch (e) {
@@ -15943,9 +16098,10 @@ ${viewUrl}`,
       // ล็อกอิน/สมัครในเครื่องสำเร็จ → ผูกกับบัญชี Cloud (สร้างให้ถ้ายังไม่มี) แบบเบื้องหลัง
       C.afterLocalLogin = async function (u, password) {
         try {
+          C.lastLinkError = '';
           if (!u || !u.email || !password) return null;
           await C.init();
-          if (!C.ready) return null;
+          if (!C.ready) { C.lastLinkError = 'cloud-not-ready'; return null; }
           const email = String(u.email).toLowerCase();
           let cred = null;
           if (C.auth.currentUser && C.auth.currentUser.email === email) cred = { user: C.auth.currentUser };
@@ -15956,18 +16112,22 @@ ${viewUrl}`,
                 try { cred = await C.auth.createUserWithEmailAndPassword(email, password);
                   try { await cred.user.sendEmailVerification(); showToast('ส่งอีเมลยืนยันไปที่ ' + email + ' แล้วค่ะ — เปิดอีเมล (เช็คสแปมด้วย) แล้วกดลิงก์', 'success'); } catch (e3) {} }
                 catch (e2) {
+                  C.lastLinkError = e2.code || 'create-failed';
+                  if (e2.code === 'auth/weak-password') { showToast('รหัสผ่านสั้นกว่า 6 ตัว จึงเชื่อม Cloud ไม่ได้ เพื่อนจะยังไม่เห็นโพสต์ — กด "แก้ไข" ใต้โพสต์เพื่อตั้งรหัสใหม่ค่ะ', 'warn'); }
+                  else if (e2.code !== 'auth/email-already-in-use') { showToast('เชื่อม Cloud ไม่สำเร็จ [' + (e2.code || '') + '] — เพื่อนจะยังไม่เห็นโพสต์ ลองใหม่หรือกด "แก้ไข" ใต้โพสต์ค่ะ', 'warn'); }
                   if (e2.code === 'auth/email-already-in-use') {
                     showToast('บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง (รหัสไม่ตรงกับ Cloud) — ไปที่ เมนู หรือ ตั้งค่า → ⚠️ ซิงก์บัญชีนี้ ค่ะ', 'warn');
                   }
                   return null;
                 }
-              } else { return null; }
+              } else { C.lastLinkError = e1.code || 'signin-failed'; return null; }
             }
           }
           C.user = cred.user;
           return await reconcile(u, cred.user);
         } catch (e) {
           C.lastSyncError = (e && (e.code || e.message)) || String(e);
+          C.lastLinkError = C.lastSyncError;
           return null;
         }
       };
@@ -16488,6 +16648,22 @@ ${viewUrl}`,
       const dayOf = (ts) => new Date(Number(ts) || Date.now()).toISOString().slice(0, 10);
       const lastDays = (n) => Array.from({ length: n }, (_, i) => dayOf(Date.now() - i * 86400000));
       let postSubs = [];
+      const __shr = {};
+      async function shrinkImg(src, maxChars) {
+        src = String(src || ''); if (!/^data:image\//.test(src)) return ''; if (src.length <= maxChars) return src;
+        const ck = src.length + ':' + src.slice(-40) + ':' + maxChars; if (__shr[ck] !== undefined) return __shr[ck];
+        let out = '';
+        try {
+          const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+          let dim = Math.min(900, Math.max(im.naturalWidth, im.naturalHeight)), q = 0.72;
+          for (let k = 0; k < 6 && !out; k++) {
+            const sc = dim / Math.max(im.naturalWidth, im.naturalHeight, 1); const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * Math.min(1, sc))); cv.height = Math.max(1, Math.round(im.naturalHeight * Math.min(1, sc)));
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const d = cv.toDataURL('image/jpeg', q);
+            if (d.length <= maxChars) out = d; else { dim = Math.round(dim * 0.8); q = Math.max(0.45, q - 0.06); }
+          }
+        } catch (e) {}
+        __shr[ck] = out; return out;
+      }
       C.mirrorPosts = async function () {
         const uid = myUid(); const cu = me();
         if (!uid || !cu || !C.db || C.__mirroring) return;
@@ -16502,15 +16678,21 @@ ${viewUrl}`,
             const docId = uid + '_' + p.id;
             want.push(docId);
             const priv = p.privacy || 'public';
-            const img = (p.media && p.media.type === 'image' && p.media.src && String(p.media.src).length < 450000) ? p.media.src : '';
+            let img = ''; let mitems = [];
+            if (p.media && p.media.type === 'image' && p.media.src) img = String(p.media.src).length < 450000 ? p.media.src : await shrinkImg(p.media.src, 440000);
+            else if (p.media && p.media.type === 'album' && Array.isArray(p.media.items)) {
+              for (const it of p.media.items.slice(0, 4)) { const sm = await shrinkImg(it && it.src, 190000); if (sm) mitems.push(sm); }
+              if (mitems.length) img = mitems[0];
+            }
             const vurl = (p.media && p.media.type === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) ? p.media.vurl : '';
-            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, vurl].join('|');
+            const sig = [priv, p.text, p.location, p.tag, priv === 'friends' ? friendUids.length : 0, img.length, mitems.length, vurl].join('|');
             if (p._cs === sig && prev.includes(docId)) continue;
-            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl };
+            const body = { authorUid: uid, ts: Number(p.ts) || Date.now(), day: dayOf(p.ts), privacy: priv, viewers: priv === 'friends' ? friendUids : [], text: String(p.text || '').slice(0, 3000), location: String(p.location || '').slice(0, 100), tag: String(p.tag || '').slice(0, 40), mtype: p.media ? String(p.media.type || '') : '', msrc: img, vurl, ...(mitems.length > 1 ? { mitems, mlayout: 'grid' } : {}) };
             try { await C.db.collection('posts').doc(docId).set(body); p._cs = sig; wrote++; } catch (e) { fsErr(e); }
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('posts').doc(id).delete(); wrote++; } catch (e) {} }
           if (wrote || prev.length !== want.length) { state.cloudPostIds = want; try { saveState(); } catch (e) {} }
+          if (wrote) { try { if (typeof renderFeedPosts === 'function') renderFeedPosts(); } catch (e) {} }
         } finally { C.__mirroring = false; }
       };
       async function importPostDoc(d) {
@@ -16523,7 +16705,8 @@ ${viewUrl}`,
         if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
         let p = state.feedPosts.find(x => x.id === d.id);
         const __vu = (typeof m.vurl === 'string' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(m.vurl)) ? m.vurl : '';
-        const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null);
+        const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
+        const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (__mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
           p = { id: d.id, cloud: true, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', authorHandle: u.username, tag: m.tag || '', privacy: m.privacy || 'public', text: m.text || '', location: m.location || '', taggedUsers: [], media, ts: Number(m.ts) || Date.now(), reactions: {}, comments: [] };
           state.feedPosts.push(p); return true;

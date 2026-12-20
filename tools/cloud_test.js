@@ -354,6 +354,10 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
   ok('ผลงาน: เปิดดูอัลบั้ม มีคลิป+รูป และปุ่มรายงาน', await A.evaluate(() => { const d = document.getElementById('cpWorkDlg'); return !!d && d.querySelectorAll('video').length === 1 && d.querySelectorAll('img').length === 1 && !!d.querySelector('[data-report^="cosw|"]'); }));
   await A.evaluate(() => { document.querySelector('[data-cpwclose]')?.click(); document.getElementById('cpClose')?.click(); });
   ok('ผลงาน Rules: แอดมินลบผลงานสมาชิกได้ / เจ้าของผลงานลบเองได้', await tryP(D, `await YukoCloud.db.collection('cosworks').doc(arg).delete();`, uidP1 + '_w1') === 'ok');
+  // v2.167 อัลบั้มในโพสต์ (mitems)
+  const alb = (extra) => `const u=YukoCloud.user.uid; await YukoCloud.db.collection('posts').doc(u+'_alb'+arg.id).set(Object.assign({authorUid:u,ts:Date.now(),day:new Date().toISOString().slice(0,10),privacy:'public',viewers:[],text:'อัลบั้ม',mtype:'album',msrc:'data:image/png;base64,AAAA',mitems:['data:image/png;base64,AAAA','data:image/png;base64,BBBB'],mlayout:'grid'}, ${extra}));`;
+  ok('โพสต์อัลบั้ม Rules: mitems ≤4 รูปขึ้นได้', await tryP(P1, alb('{}'), { id: 1 }) === 'ok');
+  ok('โพสต์อัลบั้ม Rules: 5 รูป / รูปใหญ่เกิน 200KB ถูกปฏิเสธ', await tryP(P1, alb("{mitems:['a','b','c','d','e']}"), { id: 2 }) === 'denied' && await tryP(P1, alb("{mitems:['x'.repeat(250000)]}"), { id: 3 }) === 'denied');
   // v2.161 ดำเนินการกับรายงาน
   const p1uid = await P1.evaluate(() => YukoCloud.user.uid);
   await P1.evaluate(async (t) => { await YukoCloud.db.collection('feedback').add({ uid: YukoCloud.user.uid, type: 'report', text: '[สแปม] ทดสอบรายงาน — x', targetType: 'user', targetId: '', targetUid: t, ver: 'x', device: '', at: Date.now(), status: 'new', note: '' }); }, uidA);

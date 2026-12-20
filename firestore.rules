@@ -45,6 +45,13 @@ service cloud.firestore {
     // v2.117: ลิงก์วิดีโอต้องเป็นของ Cloudinary ของเราเท่านั้น
     function okVurl() { return !('vurl' in inc()) || (inc().vurl is string && inc().vurl.size() < 600 && (inc().vurl == '' || inc().vurl.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*'))); }
     function okChatMedia() { return !('murl' in inc()) || (inc().murl is string && inc().murl.size() < 600 && inc().murl.matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*') && inc().mkind in ['image', 'video', 'audio'] && inc().mpid is string && inc().mpid.size() < 200 && inc().mpid.matches('yuko/chat/' + request.auth.uid + '/.*')); }
+    // v2.167: อัลบั้มในโพสต์ (mitems ≤4 รูป ต่อรูป <200KB) + mlayout สั้นๆ
+    function okMitems() { return !('mitems' in inc()) || (inc().mitems is list && inc().mitems.size() <= 4
+      && (inc().mitems.size() < 1 || (inc().mitems[0] is string && inc().mitems[0].size() < 200000))
+      && (inc().mitems.size() < 2 || (inc().mitems[1] is string && inc().mitems[1].size() < 200000))
+      && (inc().mitems.size() < 3 || (inc().mitems[2] is string && inc().mitems[2].size() < 200000))
+      && (inc().mitems.size() < 4 || (inc().mitems[3] is string && inc().mitems[3].size() < 200000))
+      && (!('mlayout' in inc()) || (inc().mlayout is string && inc().mlayout.size() <= 20))); }
     // v2.135.0 บังคับยืนยันอีเมลหลัง 3 ม.ค. 2027 (ผ่อนผันก่อนหน้านั้น); บัญชี Google/เจ้าของถือว่ายืนยันแล้ว
     function emailOk() { return request.time < timestamp.date(2027, 1, 3) || request.auth.token.email_verified == true; }
     function okText(n) { return !('text' in inc()) || (inc().text is string && inc().text.size() <= n); }
@@ -100,7 +107,7 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
       allow create, update: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
         && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
-        && okText(3000) && okMsrc() && okVurl();
+        && okText(3000) && okMsrc() && okVurl() && okMitems();
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
       match /likes/{lu} {

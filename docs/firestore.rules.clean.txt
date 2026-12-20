@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) && request.resource.size() < 20 && request.resource.data.username is string;
+      allow delete: if isOwner(uid);
+    }
+    match /users/{uid}/private/{doc=**} {
+      allow read, write: if isOwner(uid);
+    }
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+    match /friendships/{pid} {
+      function nd() { return request.resource.data; }
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && nd().from == request.auth.uid && nd().to is string && nd().to != nd().from
+        && nd().users.size() == 2 && nd().from in nd().users && nd().to in nd().users
+        && pid == (nd().from < nd().to ? nd().from + '_' + nd().to : nd().to + '_' + nd().from)
+        && (nd().status == 'pending'
+            || (nd().status == 'accepted' && nd().qr is string && nd().qr.size() >= 16
+                && exists(/databases/$(database)/documents/users/$(nd().to)/private/qr)
+                && get(/databases/$(database)/documents/users/$(nd().to)/private/qr).data.token == nd().qr));
+      allow update: if signedIn() && resource.data.to == request.auth.uid && resource.data.status == 'pending'
+        && nd().status == 'accepted' && nd().diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if signedIn() && request.auth.uid in resource.data.users;
+    }
+    function inc() { return request.resource.data; }
+    function okMsrc() { return !('msrc' in inc()) || (inc().msrc is string && inc().msrc.size() < 500000); }
+    function okVurl() { return !('vurl' in inc()) || (inc().vurl is string && inc().vurl.size() < 600 && (inc().vurl == '' || inc().vurl.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*'))); }
+    function okChatMedia() { return !('murl' in inc()) || (inc().murl is string && inc().murl.size() < 600 && inc().murl.matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*') && inc().mkind in ['image', 'video', 'audio'] && inc().mpid is string && inc().mpid.size() < 200 && inc().mpid.matches('yuko/chat/' + request.auth.uid + '/.*')); }
+    function okMitems() { return !('mitems' in inc()) || (inc().mitems is list && inc().mitems.size() <= 4
+      && (inc().mitems.size() < 1 || (inc().mitems[0] is string && inc().mitems[0].size() < 200000))
+      && (inc().mitems.size() < 2 || (inc().mitems[1] is string && inc().mitems[1].size() < 200000))
+      && (inc().mitems.size() < 3 || (inc().mitems[2] is string && inc().mitems[2].size() < 200000))
+      && (inc().mitems.size() < 4 || (inc().mitems[3] is string && inc().mitems[3].size() < 200000))
+      && (!('mlayout' in inc()) || (inc().mlayout is string && inc().mlayout.size() <= 20))); }
+    function emailOk() { return request.time < timestamp.date(2027, 1, 3) || request.auth.token.email_verified == true; }
+    function okText(n) { return !('text' in inc()) || (inc().text is string && inc().text.size() <= n); }
+    function ownerAcct() { return signedIn() && request.auth.token.email == 'tetsuyatabasa@gmail.com' && request.auth.token.email_verified == true; }
+    function roleOf(uid) {
+      return exists(/databases/$(database)/documents/roles/$(uid))
+        ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'member';
+    }
+    function myRole() { return ownerAcct() ? 'owner' : roleOf(request.auth.uid); }
+    function canModerate() {
+      return ownerAcct() || myRole() == 'admin'
+        || (myRole() == 'moderator' && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+            && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', false) == true);
+    }
+    function canModOver(targetUid) { return canModerate() && roleOf(targetUid) != 'owner'; }
+    function blocked() {
+      return !ownerAcct() && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && (
+        get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'banned'
+        || (get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'suspended'
+            && (get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('suspendedUntil', 0) == 0
+                || get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('suspendedUntil', 0) > request.time.toMillis())));
+    }
+    match /roles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
+        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned'] && (
+          (ownerAcct() && (inc().role != 'owner' || uid == request.auth.uid)
+            && (resource == null || resource.data.role != 'owner' || uid == request.auth.uid))
+          || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended', 'banned']
+            && (resource == null || resource.data.role in ['moderator', 'member', 'suspended', 'banned']))
+          || (myRole() == 'moderator' && uid != request.auth.uid && inc().role in ['member', 'suspended'] && !('perms' in inc())
+            && (resource == null || resource.data.role in ['member', 'suspended']))
+        );
+      allow delete: if ownerAcct() && resource.data.role != 'owner';
+    }
+    match /chats/{pid}/messages/{mid} {
+      allow read: if signedIn() && request.auth.uid in pid.split('_');
+      allow create: if signedIn() && !blocked() && emailOk() && inc().from == request.auth.uid && inc().to is string && inc().to != inc().from
+        && pid == (inc().from < inc().to ? inc().from + '_' + inc().to : inc().to + '_' + inc().from)
+        && inc().users.size() == 2 && inc().from in inc().users && inc().to in inc().users
+        && okText(2000) && okChatMedia()
+        && exists(/databases/$(database)/documents/friendships/$(pid))
+        && get(/databases/$(database)/documents/friendships/$(pid)).data.status == 'accepted';
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+    match /posts/{id} {
+      allow read: if signedIn() && (resource.data.privacy == 'public' || request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
+      allow create, update: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().privacy in ['public', 'friends'] && inc().viewers is list && inc().viewers.size() <= 400
+        && okText(3000) && okMsrc() && okVurl() && okMitems();
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
+      function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
+      match /likes/{lu} {
+        allow read: if signedIn() && pRead();
+        allow create: if isOwner(lu) && !blocked() && pRead();
+        allow delete: if isOwner(lu);
+      }
+      match /comments/{cid} {
+        allow read: if signedIn() && pRead();
+        allow create: if signedIn() && !blocked() && pRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
+      }
+    }
+    match /groups/{gid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().ownerUid == request.auth.uid && inc().adminUids == [request.auth.uid]
+        && inc().memberUids == [request.auth.uid] && inc().pending == [] && inc().privacy in ['public', 'closed']
+        && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 60
+        && (!('desc' in inc()) || inc().desc.size() <= 500);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.adminUids && inc().ownerUid == resource.data.ownerUid
+          && inc().adminUids.hasAll([resource.data.ownerUid]) && inc().memberUids.size() <= 500 && inc().memberUids.hasAll([resource.data.ownerUid])
+          && (inc().adminUids == resource.data.adminUids || request.auth.uid == resource.data.ownerUid)
+          && inc().name.size() >= 2 && inc().name.size() <= 60)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['memberUids']) && resource.data.privacy == 'public'
+          && inc().memberUids.hasAll(resource.data.memberUids) && inc().memberUids.size() == resource.data.memberUids.size() + 1
+          && request.auth.uid in inc().memberUids && resource.data.memberUids.size() < 500)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['memberUids', 'adminUids']) && request.auth.uid in resource.data.memberUids
+          && request.auth.uid != resource.data.ownerUid && !(request.auth.uid in inc().memberUids) && !(request.auth.uid in inc().adminUids)
+          && resource.data.memberUids.hasAll(inc().memberUids) && inc().memberUids.size() == resource.data.memberUids.size() - 1)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['pending']) && inc().pending.hasAll(resource.data.pending)
+          && inc().pending.size() == resource.data.pending.size() + 1 && request.auth.uid in inc().pending)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['pending']) && resource.data.pending.hasAll(inc().pending)
+          && inc().pending.size() == resource.data.pending.size() - 1 && !(request.auth.uid in inc().pending))
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      match /posts/{id} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/groups/$(gid)).data.privacy == 'public'
+          || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids);
+        allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids
+          && okText(3000) && okMsrc();
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
+          || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
+        function gRead() { return get(/databases/$(database)/documents/groups/$(gid)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.memberUids; }
+        match /likes/{lu} {
+          allow read: if signedIn() && gRead();
+          allow create: if isOwner(lu) && !blocked() && gRead();
+          allow delete: if isOwner(lu);
+        }
+        match /comments/{cid} {
+          allow read: if signedIn() && gRead();
+          allow create: if signedIn() && !blocked() && gRead() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
+            || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.adminUids);
+        }
+      }
+    }
+    match /pages/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().ownerUid == request.auth.uid && inc().adminUids == [request.auth.uid]
+        && inc().followerUids == [] && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 60
+        && (!('desc' in inc()) || inc().desc.size() <= 500)
+        && (!('avatar' in inc()) || inc().avatar.size() < 200000);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.adminUids && inc().ownerUid == resource.data.ownerUid
+          && inc().adminUids.hasAll([resource.data.ownerUid])
+          && (inc().adminUids == resource.data.adminUids || request.auth.uid == resource.data.ownerUid)
+          && inc().followerUids == resource.data.followerUids
+          && inc().name.size() >= 2 && inc().name.size() <= 60
+          && (!('avatar' in inc()) || inc().avatar.size() < 200000))
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['followerUids']) && inc().followerUids.hasAll(resource.data.followerUids)
+          && inc().followerUids.size() == resource.data.followerUids.size() + 1 && request.auth.uid in inc().followerUids
+          && resource.data.followerUids.size() < 5000)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['followerUids']) && resource.data.followerUids.hasAll(inc().followerUids)
+          && inc().followerUids.size() == resource.data.followerUids.size() - 1 && !(request.auth.uid in inc().followerUids))
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      match /posts/{id} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids
+          && okText(3000) && okMsrc();
+        allow update: if false;
+        allow delete: if signedIn() && (canModOver(resource.data.authorUid) || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+        match /likes/{lu} {
+          allow read: if signedIn();
+          allow create: if isOwner(lu) && !blocked();
+          allow delete: if isOwner(lu);
+        }
+        match /comments/{cid} {
+          allow read: if signedIn();
+          allow create: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500;
+          allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid)
+            || request.auth.uid in get(/databases/$(database)/documents/pages/$(pid)).data.adminUids);
+        }
+      }
+    }
+    match /signups/{uid} {
+      allow read: if signedIn() && myRole() in ['owner', 'admin'];
+      allow create: if isOwner(uid) && inc().uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isOwner(uid);
+    }
+    match /verified/{uid} {
+      allow read: if signedIn();
+      allow create, update: if ownerAcct() && inc().by == request.auth.uid;
+      allow delete: if ownerAcct();
+    }
+    match /feedback/{fid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || myRole() in ['owner', 'admin']);
+      allow create: if signedIn() && !blocked() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other', 'report']
+        && inc().text is string && inc().text.size() >= 5 && inc().text.size() <= 1500 && inc().status == 'new';
+      allow update: if signedIn() && myRole() in ['owner', 'admin']
+        && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy', 'reviewedAt'])
+        && inc().status in ['new', 'reviewing', 'planned', 'done', 'rejected'];
+      allow delete: if ownerAcct();
+    }
+    match /calls/{cid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.users;
+      allow create: if signedIn() && !blocked() && inc().caller == request.auth.uid && inc().callee is string && inc().callee != inc().caller
+        && inc().users.size() == 2 && inc().caller in inc().users && inc().callee in inc().users && inc().status == 'ringing'
+        && exists(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller))
+        && get(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller)).data.status == 'accepted';
+      allow update: if signedIn() && request.auth.uid in resource.data.users && inc().users == resource.data.users;
+      allow delete: if false;
+      match /ice/{iid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
+        allow create: if signedIn() && inc().from == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/calls/$(cid)).data.users;
+      }
+    }
+    match /stories/{id} {
+      allow read: if signedIn() && (request.auth.uid in resource.data.viewers || resource.data.authorUid == request.auth.uid);
+      allow create, update: if signedIn() && !blocked() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid && inc().viewers is list && inc().viewers.size() <= 400 && okMsrc() && okVurl();
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+    match /cosworks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().authorUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().keys().hasOnly(['authorUid', 'authorName', 'ts', 'title', 'character', 'text', 'kind', 'urls', 'kinds', 'coverIdx', 'poster', 'n'])
+        && inc().title is string && inc().title.size() >= 2 && inc().title.size() <= 80 && okText(1000)
+        && (!('character' in inc()) || (inc().character is string && inc().character.size() <= 60))
+        && (!('authorName' in inc()) || (inc().authorName is string && inc().authorName.size() <= 60))
+        && inc().kind in ['single', 'album']
+        && inc().urls is list && inc().kinds is list && inc().urls.size() >= 1 && inc().urls.size() <= 12 && inc().kinds.size() == inc().urls.size()
+        && (inc().kind == 'album' || inc().urls.size() == 1)
+        && inc().coverIdx is int && inc().coverIdx >= 0 && inc().coverIdx < inc().urls.size()
+        && (!('poster' in inc()) || inc().poster == '' || (inc().poster is string && inc().poster.size() < 600 && inc().poster.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/.*')))
+        && (inc().urls.size() < 1 || inc().urls[0].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 2 || inc().urls[1].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 3 || inc().urls[2].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 4 || inc().urls[3].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 5 || inc().urls[4].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 6 || inc().urls[5].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 7 || inc().urls[6].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 8 || inc().urls[7].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 9 || inc().urls[8].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 10 || inc().urls[9].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 11 || inc().urls[10].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'))
+        && (inc().urls.size() < 12 || inc().urls[11].matches('https://res\\.cloudinary\\.com/v2kacv7m/(image|video)/upload/.*'));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
+    }
+    match /market/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && emailOk() && inc().sellerUid == request.auth.uid && id.split('_')[0] == request.auth.uid
+        && inc().title is string && inc().title.size() >= 2 && inc().title.size() <= 80
+        && inc().cat in ['costume', 'wig', 'prop', 'gear', 'other'] && inc().cond in ['new', 'like', 'used']
+        && inc().price is number && inc().price >= 0 && inc().price <= 10000000 && inc().status == 'open' && okText(1000)
+        && inc().imgs is list && inc().imgs.size() <= 3 && inc().pids is list && inc().pids.size() <= 3
+        && (inc().imgs.size() < 1 || inc().imgs[0].matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*'))
+        && (inc().imgs.size() < 2 || inc().imgs[1].matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*'))
+        && (inc().imgs.size() < 3 || inc().imgs[2].matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*'));
+      allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
+        && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'price', 'title', 'text'])
+        && inc().status in ['open', 'sold'] && inc().price is number && inc().price >= 0 && inc().price <= 10000000 && okText(1000);
+      allow delete: if signedIn() && (resource.data.sellerUid == request.auth.uid || canModOver(resource.data.sellerUid));
+    }
+    match /notes/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || request.auth.uid in resource.data.viewers);
+      allow create, update: if isOwner(uid) && !blocked() && inc().authorUid == uid && inc().viewers is list && inc().viewers.size() <= 400 && okText(200);
+      allow delete: if isOwner(uid);
+    }
+    match /adminLog/{id} {
+      allow read: if signedIn() && myRole() in ['owner', 'admin'];
+      allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
