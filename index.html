@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.251.3';
+    const APP_VERSION = '2.252.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.252.0', date: '2026-12-20', how: ['ของแต่งตัวที่น้องใส่ทุกชิ้นบวกสเตตัส โจมตี/ป้องกัน/เสน่ห์/โชค (แสดงในตลาด) เตรียมไว้สู้และขิงกับน้องคนอื่น', 'สเตตัสของไอเท็มเท่ากันทุกคน ได้มาด้วย RW ที่หาในแอปเท่านั้น'], pub: ['ของแต่งตัวน้องบวกสเตตัสแล้ว'], items: ['ของแต่งตัวที่น้องใส่บวกสเตตัสโจมตี ป้องกัน เสน่ห์ โชค เตรียมไว้สู้กับน้องคนอื่น'] },
       { v: '2.251.3', date: '2026-12-20', how: ['คอม: เอาปุ่ม/การ์ด Discord ฝั่งซ้ายและเมนูออก เหลือการ์ด Discord ที่แผงขวาที่เดียว ไม่ซ้ำกัน'], pub: ['หน้าคอมไม่มี Discord ซ้ำแล้ว'], items: ['แก้ปุ่ม Discord ที่แสดงซ้ำกันบนหน้าคอม'] },
       { v: '2.251.2', date: '2026-12-20', how: ['น้องไม่บังโลโก้ RealWorld: ตอนพักจะย่อตัวเล็กอยู่ใต้โลโก้ และถ้าอยู่ตำแหน่งทับโลโก้จะขยับหลบเอง', 'ลากน้องไปมาแบบหิ้วแมวได้ น้องแกว่งตัวและมีอารมณ์ตอนถูกหิ้ว (หัวเราะ/งอแง/เวียนหัว)'], pub: ['น้องหลบโลโก้ และลากหิ้วได้พร้อมอารมณ์'], items: ['น้องจะไม่บังโลโก้ RealWorld แล้ว และลากหิ้วเล่นได้มีอารมณ์ตอบสนอง'] },
       { v: '2.251.1', date: '2026-12-20', how: ['มือถือ: กดแช่ปุ่ม การ์ด รูป จะไม่ขึ้นเลือกข้อความหรือเมนูแปลกๆ อีก (ช่องพิมพ์/ข้อความแชตยังคัดลอกได้)', 'น้องอารมณ์ดีสุดๆ จะหมุนตัวยิ้มเองเป็นครั้งคราว (ห่างอย่างน้อย 40 วินาที)'], pub: ['แก้กดแช่แล้วเลือกข้อความบนมือถือ'], items: ['แก้ปัญหากดแช่บนมือถือแล้วขึ้นเลือกข้อความ และน้องจะหมุนตัวเมื่ออารมณ์ดี'] },
@@ -22199,6 +22200,16 @@ ${viewUrl}`,
         ]
       };
       const MK_ALL = {}; Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); });
+      /* สเตตัสจากของที่สวมใส่: คำนวณจากราคา/ช่อง เท่ากันทุกคน (ไม่ pay-to-win: ซื้อได้ด้วย RW ที่หาในแอปเท่านั้น) */
+      const STN = { atk: '⚔️ โจมตี', def: '🛡️ ป้องกัน', cha: '💖 เสน่ห์', luk: '🍀 โชค' };
+      function statOf(it) {
+        if (!it || !it.s) return {}; const v = Math.max(1, Math.ceil(it.p / 40));
+        if (it.s === 'head') return { cha: v, luk: Math.ceil(v / 2) }; if (it.s === 'face') return { luk: v, cha: Math.ceil(v / 2) };
+        if (it.s === 'body') return { def: v, cha: Math.ceil(v / 2) }; return { atk: v, def: Math.ceil(v / 2) };
+      }
+      function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
+      function statTxt(st) { return Object.keys(st).map(function (a) { return STN[a].split(' ')[0] + '+' + st[a]; }).join(' '); }
+      window.rwPetStats = function () { return totalStats(); };
       const DAY_CAP = 15;
       let mkTab = 'shop', mkEl = null;
       function mkInit() { S.eq = S.eq || {}; S.owned = S.owned || []; S.inv = S.inv || {}; if (!S.skin) S.skin = 'k_ghost'; if (S.owned.indexOf('k_ghost') < 0) { MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); }); } const d = new Date().toDateString(); if (!S.dayBuy || S.dayBuy.d !== d) S.dayBuy = { d: d, n: 0 }; }
@@ -22223,6 +22234,7 @@ ${viewUrl}`,
           '#rwMk .mkx{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);font-size:16px}' +
           '#rwMk .mkt{display:flex;gap:6px;padding:6px 14px;overflow-x:auto;scrollbar-width:none}#rwMk .mkt button{flex:none;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12.5px;font-weight:700;transition:background .25s,scale .2s}#rwMk .mkt button.a{background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff}#rwMk .mkt button:active{scale:.93}' +
           '#rwMk .mkb{overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 14px 22px}' +
+          '#rwMk .mkst{display:flex;justify-content:space-around;margin:4px 14px 2px;padding:7px 6px;border-radius:14px;background:rgba(255,255,255,.05);font-size:11.5px;color:#cbd5e1}#rwMk .mkst b{color:#fde68a}' +
           '#rwMk .mks{font-size:11px;letter-spacing:.12em;color:#94a3b8;margin:12px 2px 6px;font-weight:800}' +
           '#rwMk .mkg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}' +
           '#rwMk .mki{position:relative;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);text-align:center;opacity:0;translate:0 14px;animation:mkIn .45s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:calc(var(--i,0)*35ms);transition:scale .2s,border-color .2s,background .2s}#rwMk .mki:hover{border-color:rgba(244,114,182,.5);background:rgba(255,255,255,.08)}#rwMk .mki:active{scale:.96}' +
@@ -22240,11 +22252,11 @@ ${viewUrl}`,
       }
       function mkBody() {
         mkInit(); let h = '', i = 0;
-        const cell = function (it, btn) { return '<div class="mki" style="--i:' + (i++) + '"><span class="ic">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + (it.d || (it.s ? { head: 'ของแต่งศีรษะ', face: 'ของแต่งใบหน้า', body: 'ชุด/เสื้อผ้า', back: 'ด้านหลัง' }[it.s] : '')) + '</div>' + btn + '</div>'; };
+        const cell = function (it, btn) { return '<div class="mki" style="--i:' + (i++) + '"><span class="ic">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + (it.d || (it.s ? statTxt(statOf(it)) : '')) + '</div>' + btn + '</div>'; };
         if (mkTab === 'shop') {
           const sec = function (t, arr) { h += '<div class="mks">' + t + '</div><div class="mkg">' + arr.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>'; };
           sec('🍽️ อาหาร', MK.food); sec('💊 ยา', MK.med); sec('🧸 ของเล่น', MK.toy);
-          h += '<div class="mks">👗 ของแต่งตัว (สวยงามอย่างเดียว ไม่เพิ่มพลัง)</div><div class="mkg">' + MK.cos.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
+          h += '<div class="mks">👗 ของแต่งตัว (ใส่แล้วบวกสเตตัสเท่ากันทุกคน)</div><div class="mkg">' + MK.cos.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           h += '<div class="mkn">ซื้อของใช้ได้วันละ ' + DAY_CAP + ' ชิ้น (วันนี้ซื้อแล้ว ' + S.dayBuy.n + ') • แต้มได้จากการใช้งานและดูแลน้อง ราคาและผลของไอเท็มเท่ากันทุกคน ไม่มีการซื้อความเหนือกว่า</div>';
         } else if (mkTab === 'bag') {
           const ks = Object.keys(S.inv).filter(function (k) { return MK_ALL[k] && S.inv[k] > 0; });
@@ -22256,6 +22268,7 @@ ${viewUrl}`,
       }
       function mkDraw(keep) {
         if (!mkEl) return; const b = mkEl.querySelector('.mkb'); const st = b ? b.scrollTop : 0;
+        const sv = totalStats(); const sb = mkEl.querySelector('.mkst'); if (sb) sb.innerHTML = Object.keys(STN).map(function (a) { return '<span>' + STN[a] + ' <b>' + sv[a] + '</b></span>'; }).join('');
         mkEl.querySelector('.mkco').innerHTML = '<span class="rwc">RW</span> ' + (S.coins || 0);
         mkEl.querySelectorAll('.mkt button').forEach(function (x) { x.classList.toggle('a', x.getAttribute('data-t') === mkTab); });
         b.style.scrollBehavior = 'auto'; b.innerHTML = mkBody(); b.scrollTop = keep ? st : 0; b.style.scrollBehavior = '';
@@ -22282,7 +22295,7 @@ ${viewUrl}`,
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
         mkInit(); mkCss(); if (mkEl) mkEl.remove(); act();
         mkEl = document.createElement('div'); mkEl.id = 'rwMk';
-        mkEl.innerHTML = '<div class="mkc"><div class="mkh"><b>🛍️ ตลาดสัตว์เลี้ยง</b><span class="mkco"></span><button type="button" class="mkx" data-mk="x">✕</button></div><div class="mkt"><button type="button" data-mk="tab" data-t="shop">🛒 ร้านค้า</button><button type="button" data-mk="tab" data-t="bag">🎒 กระเป๋า</button><button type="button" data-mk="tab" data-t="chr">🧬 ตัวละคร</button></div><div class="mkb"></div></div>';
+        mkEl.innerHTML = '<div class="mkc"><div class="mkh"><b>🛍️ ตลาดสัตว์เลี้ยง</b><span class="mkco"></span><button type="button" class="mkx" data-mk="x">✕</button></div><div class="mkt"><button type="button" data-mk="tab" data-t="shop">🛒 ร้านค้า</button><button type="button" data-mk="tab" data-t="bag">🎒 กระเป๋า</button><button type="button" data-mk="tab" data-t="chr">🧬 ตัวละคร</button></div><div class="mkst"></div><div class="mkb"></div></div>';
         document.body.appendChild(mkEl); mkTab = 'shop'; mkDraw(false);
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (mkEl) mkEl.classList.add('on'); }); });
         mkEl.addEventListener('click', function (e) {
