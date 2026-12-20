@@ -319,3 +319,6 @@
 - v2.271.2: แชตน้องเต็มจอ มินิมอล ลบข้อความ AI; เพิ่ม docs/DO_DONT.md
 - v2.271.3: บั๊กรายงานอัตโนมัติ DAmIUc9WDgmML8TR2pXt (Android 10 jpeg 75KB โหลดรูปไม่สำเร็จ) → rwDecodeImg ถอดรหัสหลายชั้น (bitmap/img/arrayBuffer re-wrap/dataURL)
 - v2.271.4: แจ้งผู้รายงานเมื่อแก้บั๊ก (watchReplies); v2.271.3: แก้ Android โหลดรูปไม่สำเร็จ (feedback DAmIUc9WDgmML8TR2pXt) ใส่ในตาราง FIXED แล้ว
+- v2.272.0: ระบบผู้ติดตาม rwFollow (คอลเลกชัน follows/{f}_{t}, การ์ด, รายชื่อ, แจ้งเตือน, หมุดหมาย) — ต้อง Publish docs/firestore.rules.clean.txt
+- v2.272.1: ฟอร์มข้อเสนอไม่ต้องใส่ชื่อ; แอดมินเห็น/คัดลอกสรุปพร้อมชื่อโปรไฟล์ผู้ส่ง + ป้าย 🤖 ระบบตรวจจับ
+- v2.272.2: Story/โน้ตเป็นสาธารณะ (public:true + query public==true) รูป Story ใหญ่ย่อก่อนส่งขึ้นคลาวด์; กฎ rules อัปเดต — ต้อง Publish
