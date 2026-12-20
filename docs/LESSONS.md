@@ -118,3 +118,6 @@
 
 ## Google login บนคอม (v2.231.3)
 signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่างจากโฮสต์ (github.io) → เบราว์เซอร์ที่แบ่ง/บล็อก storage ข้ามโดเมน (Chrome ใหม่, Edge, Brave, Firefox ETP, Safari) ขึ้น "The requested action is invalid" แก้ถาวรบน GitHub Pages ไม่ได้ (ทำ proxy /__/auth ไม่ได้) → ใช้ GIS + signInWithCredential เป็นหลัก
+
+## อัปโหลดคลิปบนมือถือ (v2.234)
+เว็บแอปอัปโหลดไม่ได้ตอนแอปถูกปัด/จอดับ (iOS ไม่มี Background Fetch) ทางเดียวคือ: เก็บไฟล์ใน IndexedDB + จำตำแหน่งชิ้นล่าสุด (X-Unique-Upload-Id + Content-Range) แล้วต่อเมื่อกลับเข้าแอป (visibilitychange/pageshow/online) ห้ามเริ่มใหม่ทั้งไฟล์ และต้องมี watchdog ปลดล็อกเมื่อเครื่องหลับค้าง
