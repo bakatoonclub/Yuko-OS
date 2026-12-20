@@ -81,3 +81,4 @@
 - ชื่อ token Cloudflare ที่ใช้: **RealWorld Worker Deploy 2026-12** (สิทธิ์ Account → Workers Scripts → Edit เท่านั้น) — ลบทิ้งทุกครั้งที่ใช้เสร็จ; งานที่ต้องใช้: Worker op preview (ลิงก์พรีวิว) + RW ฝั่งเซิร์ฟเวอร์
 - [ ] แจ้งเตือนในกล่องน้องเมื่อน้องคนอื่นมาเล่น/ตี/ทะเลาะ/เยี่ยม (docs/PET.md) — ทำพร้อมระบบเจอกัน/ศึกสัตว์เลี้ยง
 - [ ] ลิงก์พรีวิว: เขียน Worker op preview แล้วใน tools/worker/delete-video.js (ยังไม่ deploy, ถูกหยุดไว้) เหลือฝั่ง client + deploy
+- [ ] ฉากเจ้าของยืนข้างน้อง + ส่งเหรียญให้เพื่อน (Worker gift + กระดิ่ง) + ตัวละคร 3D ผู้เล่น (docs/PET.md, OPENWORLD.md)

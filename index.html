@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.257.0';
+    const APP_VERSION = '2.258.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.258.1', date: '2026-12-20', how: ['ของโปรดของน้องต้องลองป้อนเอง: ยังไม่รู้จนกว่าจะเจอ พอป้อนถูกน้องดีใจสองเท่าและระบบจดไว้ให้'], pub: ['ของโปรดน้องต้องลองหาเอง'], items: ['ของโปรดของน้องต้องลองป้อนเอง เจอแล้วระบบจดไว้ให้'] },
+      { v: '2.258.0', date: '2026-12-20', how: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง หลังจากนั้นใช้ 🏷️ บัตรเปลี่ยนชื่อ (150 RW) จากตลาด', 'แตะปุ่มเหรียญ RW (ในแผงน้อง ตลาด) ดูว่าได้เหรียญจากไหน และยอดที่ได้วันนี้'], pub: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง และดูแหล่งที่มาของ RW ได้'], items: ['เปลี่ยนชื่อน้องฟรี 2 ครั้ง มีบัตรเปลี่ยนชื่อ และกดดูแหล่งที่มาของเหรียญ RW ได้'] },
       { v: '2.257.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยง: แถบหมวดหมู่ (อาหาร ขนม ยา ของเล่น ศีรษะ ใบหน้า ชุด หลัง ตกแต่งฉาก) หาของง่ายขึ้น', 'แตะรูปไอเท็มเพื่อหมุนดู 360° (ของแต่งตัวจะสวมบนตัวน้องให้ดูก่อนซื้อ) ลากเพื่อหมุนเองได้'], pub: ['ตลาดมีหมวดหมู่และหมุนดูไอเท็ม 360 องศา'], items: ['ตลาดสัตว์เลี้ยงจัดหมวดหมู่ และแตะไอเท็มเพื่อหมุนดู 360 องศาได้'] },
       { v: '2.256.0', date: '2026-12-20', how: ['เมนู → 🐾 โปรไฟล์น้อง: ลากหมุนดูรอบตัว บีบ/เลื่อนล้อเมาส์ซูมดูหน้า ผม และชุด น้องทำท่าตามอารมณ์ปัจจุบันแบบเรียลไทม์', 'แท็บข้อมูล: ความสนิท อารมณ์ สเตตัส | แท็บไอเท็ม: ช่องสวมใส่ 4 ช่อง + ของใช้ | แท็บฉาก: เลือกฉาก 5 แบบ และของตกแต่งในฉาก 3 ชิ้น', 'ตลาดมีของตกแต่งฉากเพิ่ม'], pub: ['เพิ่มโปรไฟล์น้องหมุน/ซูมดูได้ มีฉากและช่องไอเท็ม'], items: ['เพิ่มโปรไฟล์น้อง หมุนและซูมดูตัวละคร เปลี่ยนฉาก ใส่ไอเท็ม ดูสเตตัส'] },
       { v: '2.255.2', date: '2026-12-20', how: ['แผงน้อง: เอาปุ่ม ล้างความจำ และ รีเซ็ตน้อง ออก กันกดพลาดจนน้องหาย'], pub: ['เอาปุ่มรีเซ็ตน้องออกจากแผงน้อง'], items: ['เอาปุ่มล้างความจำและรีเซ็ตน้องออก กันกดพลาด'] },
@@ -22174,7 +22176,7 @@ ${viewUrl}`,
         if (tab === 'chat') body = '<div id="rwPetLog" style="max-height:150px;overflow:auto;display:flex;flex-direction:column">' + (chatLog.length ? chatLog.map(function (c) { return '<div class="ms ' + c[0] + '">' + escapeHtml(c[1]) + '</div>'; }).join('') : '<div class="ms p">สวัสดี~ มาคุยกันนะ 💫</div>') + '</div><div style="display:flex;gap:6px;margin-top:8px"><input id="rwPetIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกับ' + escapeHtml(S.name) + '…" style="flex:1;min-width:0;font-size:16px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;outline:none"><button type="button" data-pa="say" class="bt" style="padding:9px 14px;background:#6366f1">ส่ง</button></div><div style="font-size:10px;color:#64748b;margin-top:5px">🤖 น้องคิดคำตอบเองด้วย AI (ข้อความที่พิมพ์ส่งไปประมวลผลที่ Cloudflare AI) ปิดได้ที่ ลูกเล่น & ธีม • น้องจำได้ ' + ((S.mem && S.mem.facts.length) || 0) + ' เรื่องเกี่ยวกับคุณ</div>';
         else if (tab === 'guide') body = guideHtml();
         else body = '<div style="max-height:200px;overflow:auto">' + (S.inbox.length ? S.inbox.map(function (x) { return '<div style="padding:8px 10px;margin-top:6px;border-radius:12px;background:' + (x.r ? 'rgba(255,255,255,.05)' : 'rgba(99,102,241,.3)') + ';font-size:12px">' + escapeHtml(x.t) + '<div style="font-size:10px;color:#94a3b8;margin-top:2px">' + new Date(x.ts).toLocaleString('th-TH') + '</div></div>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:10px">ยังไม่มีแจ้งเตือนจากน้อง</div>') + '</div>';
-        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • <span class="rwc">RW</span> ' + (S.coins || 0) + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
+        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(S.name) + ' <button type="button" data-pa="rename" style="font-size:13px">✏️</button></div><div style="font-size:11px;color:#a5b4fc">' + LABEL[mood()] + ' • <span data-coin="1" style="cursor:pointer"><span class="rwc">RW</span> ' + (S.coins || 0) + ' ⓘ</span>' + '</div></div><button type="button" data-pa="close" style="font-size:20px;padding:4px 8px">✕</button></div>'
           + bars() + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"><button type="button" class="bt" data-pa="feed">🍙 ให้อาหาร<br><span style="font-size:10px;color:#fde68a">เหลือ ' + have + '</span></button><button type="button" class="bt" data-pa="play">🎾 เล่นด้วย</button><button type="button" class="bt" data-pa="med"' + (S.sick ? '' : ' disabled') + '>💊 ให้ยา</button></div>'
           + '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="tb' + (tab === 'chat' ? ' a' : '') + '" data-pa="tchat">💬 คุย</button><button type="button" class="tb" data-pa="profile">🐾 โปรไฟล์</button><button type="button" class="tb" data-pa="market">🛍️ ตลาด</button><button type="button" class="tb' + (tab === 'guide' ? ' a' : '') + '" data-pa="tguide">📖 คู่มือ</button><button type="button" class="tb' + (tab === 'inbox' ? ' a' : '') + '" data-pa="tinbox">🔔 แจ้งเตือนน้อง' + (unread() ? ' (' + unread() + ')' : '') + '</button></div><div style="margin-top:6px">' + body + '</div>'
           + '<div style="margin-top:10px;font-size:10.5px;color:#64748b;text-align:center">ชุดเริ่มต้นฟรี: เบาะนอน • บ้านหลังเล็ก • อาหาร ไปช้อปได้ที่ปุ่ม 🛍️ ตลาด</div>';
@@ -22233,6 +22235,9 @@ ${viewUrl}`,
           { id: 'd_plant', ic: '🪴', n: 'กระถางต้นไม้', p: 30 }, { id: 'd_candle', ic: '🕯️', n: 'เทียนหอม', p: 40 }, { id: 'd_balloon', ic: '🎈', n: 'ลูกโป่งลอย', p: 45 },
           { id: 'd_chair', ic: '🪑', n: 'เก้าอี้ไม้', p: 60 }, { id: 'd_rainbow', ic: '🌈', n: 'สายรุ้ง', p: 120 }, { id: 'd_fountain', ic: '⛲', n: 'น้ำพุ', p: 180 },
           { id: 'd_tent', ic: '⛺', n: 'เต็นท์ปิกนิก', p: 150 }, { id: 'd_lamp', ic: '🏮', n: 'โคมไฟ', p: 80 }, { id: 'd_star', ic: '🌟', n: 'ดาวประดับ', p: 100 }
+        ],
+        tool: [
+          { id: 'i_rename', ic: '🏷️', n: 'บัตรเปลี่ยนชื่อน้อง', p: 150, d: 'เปลี่ยนชื่อน้องได้ 1 ครั้ง (ใช้ตอนกด ✏️)' }
         ],
         chr: [
           { id: 'k_ghost', ic: '👻', n: 'วิญญาณเรืองแสง', p: 0, hue: 0 }, { id: 'k_pink', ic: '🌸', n: 'วิญญาณซากุระ', p: 0, hue: 130 },
@@ -22304,13 +22309,14 @@ ${viewUrl}`,
         mkInit(); let h = '', i = 0;
         const cell = function (it, btn) { return '<div class="mki" style="--i:' + (i++) + '"><span class="ic" data-mk="pv" data-id="' + it.id + '" title="แตะเพื่อหมุนดู 360°">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + (it.d || (it.s ? statTxt(statOf(it)) : '')) + '</div>' + btn + '</div>'; };
         if (mkTab === 'shop') {
-          h += '<div class="mkcat">' + [['all', '✨ ทั้งหมด'], ['food', '🍽️ อาหาร'], ['treat', '🍬 ขนม'], ['med', '💊 ยา'], ['toy', '🧸 ของเล่น'], ['head', '👒 ศีรษะ'], ['face', '😎 ใบหน้า'], ['body', '👗 ชุด'], ['back', '🪽 หลัง'], ['deco', '🪴 ตกแต่งฉาก']].map(function (c) { return '<button type="button" data-mk="cat" data-c="' + c[0] + '" class="' + (mkCat === c[0] ? 'a' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>';
+          h += '<div class="mkcat">' + [['all', '✨ ทั้งหมด'], ['food', '🍽️ อาหาร'], ['treat', '🍬 ขนม'], ['med', '💊 ยา'], ['toy', '🧸 ของเล่น'], ['head', '👒 ศีรษะ'], ['face', '😎 ใบหน้า'], ['body', '👗 ชุด'], ['back', '🪽 หลัง'], ['deco', '🪴 ตกแต่งฉาก'], ['tool', '🏷️ พิเศษ']].map(function (c) { return '<button type="button" data-mk="cat" data-c="' + c[0] + '" class="' + (mkCat === c[0] ? 'a' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>';
           const showC = function (c) { return mkCat === 'all' || mkCat === c; };
           const sec = function (t, arr, c) { if (!showC(c)) return; h += '<div class="mks">' + t + '</div><div class="mkg">' + arr.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>'; };
-          const fv = MK_ALL[S.fav.f], tv = MK_ALL[S.fav.t]; h += '<div class="mkn" style="margin:8px 0 0">' + (S.naughty ? '😼 น้องกำลังซน ไม่ยอมฟัง — ให้ขนมปลอบนะ! ' : '') + '❤️ ของโปรดของน้อง: ' + fv.ic + ' ' + fv.n + ' • ' + tv.ic + ' ' + tv.n + ' (ให้แล้วดีใจเป็นสองเท่า)</div>';
+          const fv = MK_ALL[S.fav.f], tv = MK_ALL[S.fav.t]; h += '<div class="mkn" style="margin:8px 0 0">' + (S.naughty ? '😼 น้องกำลังซน ไม่ยอมฟัง — ให้ขนมปลอบนะ! ' : '') + '❤️ ของโปรดของน้อง: ' + ((S.favKnown && S.favKnown[S.fav.f]) ? fv.ic + ' ' + fv.n : '❓ ยังไม่รู้ ลองป้อนดูนะ') + ' • ' + ((S.favKnown && S.favKnown[S.fav.t]) ? tv.ic + ' ' + tv.n : '❓ ยังไม่รู้ ลองเล่นดู') + ' (เจอของโปรดแล้วดีใจเป็นสองเท่า)</div>';
           sec('🍽️ อาหาร', MK.food, 'food'); sec('🍬 ขนมปลอบน้อง', MK.treat, 'treat'); sec('💊 ยา', MK.med, 'med'); sec('🧸 ของเล่น', MK.toy, 'toy');
           const cosShow = MK.cos.filter(function (it) { return mkCat === 'all' || mkCat === it.s; });
           if (cosShow.length) h += '<div class="mks">👗 ของแต่งตัว (ใส่แล้วบวกสเตตัสเท่ากันทุกคน)</div><div class="mkg">' + cosShow.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
+          if (showC('tool')) h += '<div class="mks">🏷️ ของใช้พิเศษ</div><div class="mkg">' + MK.tool.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           if (showC('deco')) h += '<div class="mks">🪴 ของตกแต่งฉาก (เอาไปวางในโปรไฟล์น้อง)</div><div class="mkg">' + MK.deco.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" disabled>มีแล้ว ✓</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           h += '<div class="mkn">ซื้อของใช้ได้วันละ ' + DAY_CAP + ' ชิ้น (วันนี้ซื้อแล้ว ' + S.dayBuy.n + ') • แต้มได้จากการใช้งานและดูแลน้อง ราคาและผลของไอเท็มเท่ากันทุกคน ไม่มีการซื้อความเหนือกว่า</div>';
         } else if (mkTab === 'bag') {
@@ -22330,7 +22336,7 @@ ${viewUrl}`,
       }
       function mkBuy(id, ev) {
         const it = MK_ALL[id]; if (!it || !(it.p >= 0) || !S) return; mkInit();
-        const cons = it.g === 'food' || it.g === 'treat' || it.g === 'med' || it.g === 'toy';
+        const cons = it.g === 'food' || it.g === 'treat' || it.g === 'med' || it.g === 'toy' || it.g === 'tool';
         if (!cons && S.owned.indexOf(id) >= 0) { toast('มีของชิ้นนี้แล้วค่ะ'); return; }
         if (cons && S.dayBuy.n >= DAY_CAP) { toast('วันนี้ซื้อของใช้ครบ ' + DAY_CAP + ' ชิ้นแล้ว พรุ่งนี้มาใหม่นะ'); return; }
         if ((S.coins || 0) < it.p) { toast('RW ไม่พอค่ะ ดูแลน้องและใช้งานแอปเพื่อสะสมเพิ่มนะ'); return; }
@@ -22341,10 +22347,11 @@ ${viewUrl}`,
       }
       function mkUse(id) {
         const it = MK_ALL[id]; if (!it || !S.inv[id] || S.inv[id] < 1) return;
-        const fav = FAVM(id) ? 2 : 1; const wasN = S.naughty;
+        const fav = FAVM(id) ? 2 : 1; const wasN = S.naughty; if (fav === 2) { S.favKnown = S.favKnown || {}; if (!S.favKnown[id]) { S.favKnown[id] = 1; toast('เจอของโปรดแล้ว! ' + it.ic + ' ' + it.n + ' 💖'); } }
         if (it.g === 'treat') { S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'food') { if (S.naughty && fav === 1) { bubble('ไม่เอาาา~ อยากกินขนม 😼', 2400); return; } if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹', 2200); return; } S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); if (it.h) S.health = clamp(S.health + it.h); addBond(0.5 * fav); if (fav === 2) S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'med') { if (!S.sick && S.health >= 100) { bubble('น้องแข็งแรงดี ไม่ต้องกินยา', 2200); return; } S.health = clamp(S.health + it.h); S.mood = clamp(S.mood + it.m); S.sick = false; }
+        else if (it.g === 'tool') { toast('ใช้ตอนกดปุ่ม ✏️ เปลี่ยนชื่อ ในแผงน้อง'); return; }
         else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.naughty && fav === 1) { bubble('ไม่เล่นนน ซนอยู่~ 😾', 2400); return; } S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); if (fav === 2) S.naughty = false; transient = 'joy'; transientT = Date.now() + 3000; }
         S.inv[id]--; act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(wasN && !S.naughty ? 'ดีใจจัง! หายซนแล้ว 🥰' : (fav === 2 ? 'ของโปรดเลย!! รักที่สุด 💖' : pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨'])), 2600); save(); mkDraw(true); render();
       }
@@ -22365,6 +22372,15 @@ ${viewUrl}`,
           else if (k === 'skin') { if (S.owned.indexOf(id) >= 0 && S.skin !== id) { if ((S.skinPicks || 0) >= 2) { if ((S.coins || 0) < 200) { toast('เปลี่ยนตัวฟรีได้ครั้งเดียวแล้ว ครั้งต่อไป 200 RW ค่ะ'); return; } S.coins -= 200; } S.skinPicks = (S.skinPicks || 0) + 1; S.skin = id; save(); beep(520, 980); mkBurst(e.clientX, e.clientY, '💫'); mkDraw(true); render(); } }
         });
       }
+      function coinInfo() {
+        mkInit(); const E = earnDay(); const old = document.getElementById('rwCoinSh'); if (old) old.remove(); mkCss();
+        const w = document.createElement('div'); w.id = 'rwCoinSh'; w.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.7);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s';
+        const rows = [['⏱', 'ออนไลน์ในแอป', 'ทุก 10 นาทีที่ใช้งานจริง +1', (E.online || 0) + '/30'], ['📅', 'เช็กอินรายวัน', 'เปิดแอปวันใหม่ +5', 'ทุกวัน'], ['🎾', 'เล่นกับน้อง', 'ครั้งละ +1', (E.play || 0) + '/10'], ['💞', 'ดูแลครบ', 'ให้อาหาร + เล่นในวันเดียวกัน +3', (E.care || 0) + '/3']];
+        w.innerHTML = '<div style="width:min(520px,100%);max-height:80vh;overflow:auto;border-radius:26px 26px 0 0;background:linear-gradient(170deg,#1e1b4b,#0f172a);border:1px solid rgba(165,180,252,.25);padding:18px 16px calc(20px + env(safe-area-inset-bottom));color:#e2e8f0;translate:0 40px;transition:translate .45s cubic-bezier(.2,1.1,.3,1)"><div style="text-align:center"><div style="font-size:12px;color:#94a3b8">เหรียญของคุณ</div><div style="font-size:34px;font-weight:900"><span class="rwc">RW</span> ' + (S.coins || 0) + '</div><div style="font-size:12px;color:#a5b4fc;margin-top:2px">RW ย่อมาจาก RealWorld ใช้ซื้อของในตลาดสัตว์เลี้ยง</div></div><div style="font-size:11px;letter-spacing:.12em;color:#94a3b8;margin:14px 2px 6px;font-weight:800">หาได้จากไหน (ยิ่งอยู่ในแอปนานยิ่งได้)</div>' + rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:6px;border-radius:14px;background:rgba(255,255,255,.06)"><span style="font-size:22px">' + r[0] + '</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800">' + r[1] + '</div><div style="font-size:11px;color:#94a3b8">' + r[2] + '</div></div><div style="font-size:12px;font-weight:800;color:#fde68a">วันนี้ ' + r[3] + '</div></div>'; }).join('') + '<div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(236,72,153,.12);font-size:12px;color:#fbcfe8">🎁 ส่งเหรียญให้เพื่อน: เร็วๆ นี้ (ส่งแล้วเพื่อนจะได้แจ้งเตือนที่รูปกระดิ่งและในกล่องแจ้งเตือนน้อง)</div><button type="button" id="rwCoinX" style="width:100%;margin-top:12px;padding:11px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:800">ปิด</button></div>';
+        document.body.appendChild(w); requestAnimationFrame(function () { w.style.opacity = '1'; const c = w.firstChild; if (c) c.style.translate = '0 0'; });
+        w.addEventListener('click', function (e) { if (e.target === w || e.target.id === 'rwCoinX') { w.style.opacity = '0'; setTimeout(function () { w.remove(); }, 300); } });
+      }
+      document.addEventListener('click', function (e) { const c = e.target.closest && e.target.closest('.mkco,[data-coin]'); if (c && S) { e.stopPropagation(); coinInfo(); } }, true);
       function mkPreview(id) {
         const it = MK_ALL[id]; if (!it) return; mkInit(); const old = document.getElementById('rwMkPv'); if (old) old.remove();
         const own = S.owned.indexOf(id) >= 0, cons = !it.s && it.g !== 'chr' && it.g !== 'deco';
@@ -22528,7 +22544,7 @@ ${viewUrl}`,
           if (k === 'close') closePanel(); else if (k === 'feed') feed(); else if (k === 'play') play(); else if (k === 'med') medicine();
           else if (k === 'tchat') { tab = 'chat'; panel(); } else if (k === 'tguide') { tab = 'guide'; panel(); } else if (k === 'market') openMarket(); else if (k === 'profile') openProfile(); else if (k === 'tinbox') { tab = 'inbox'; S.inbox.forEach(function (x) { x.r = 1; }); save(); panel(); render(); }
           else if (k === 'say') { if (petBusy) return; const i = document.getElementById('rwPetIn'); const t = i && i.value.trim(); if (!t) return; i.value = ''; chatLog.push(['u', t]); const ix = chatLog.push(['p', '…']) - 1; act(); S.mood = clamp(S.mood + 0.8); petBusy = true; panel(); const j0 = document.getElementById('rwPetIn'); if (j0) j0.focus(); let rp = ''; try { rp = await respond(t, function (part) { chatLog[ix][1] = part || '…'; const ns = document.querySelectorAll('#rwPetLog .ms.p'); const n = ns[ns.length - 1]; if (n) n.textContent = chatLog[ix][1]; const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight; }); } catch (e) { rp = reply(t); } petBusy = false; chatLog[ix][1] = rp || reply(t); if (chatLog.length > 30) chatLog.splice(0, chatLog.length - 30); save(); panel(); const j = document.getElementById('rwPetIn'); if (j) j.focus(); }
-          else if (k === 'rename') { const nn = window.prompt('ตั้งชื่อน้อง (ไม่เกิน 16 ตัวอักษร)', S.name); if (nn && nn.trim()) { S.name = nn.trim().slice(0, 16); note('info', 'ตั้งชื่อน้องใหม่เป็น ' + S.name); save(); panel(); bubble('ชอบชื่อนี้จัง! ' + S.name + ' 💫', 2500); } }
+          else if (k === 'rename') { const free = (S.renames || 0) < 2; if (!free && !(S.inv && S.inv.i_rename > 0)) { toast('เปลี่ยนชื่อฟรีครบ 2 ครั้งแล้ว ซื้อ 🏷️ บัตรเปลี่ยนชื่อได้ที่ตลาด'); return; } const nn = window.prompt('ตั้งชื่อน้อง (ไม่เกิน 16 ตัวอักษร)' + (free ? ' — เหลือเปลี่ยนฟรี ' + (2 - (S.renames || 0)) + ' ครั้ง' : ' — ใช้บัตรเปลี่ยนชื่อ 1 ใบ'), S.name); if (nn && nn.trim()) { if (free) S.renames = (S.renames || 0) + 1; else S.inv.i_rename--; S.name = nn.trim().slice(0, 16); note('info', 'ตั้งชื่อน้องใหม่เป็น ' + S.name); save(); panel(); bubble('ชอบชื่อนี้จัง! ' + S.name + ' 💫', 2500); } }
           else if (k === 'forget') { if (window.confirm('ให้น้องลืมเรื่องของเจ้าของที่จำไว้ทั้งหมด?')) { S.mem = { facts: [] }; save(); toast('น้องลืมแล้ว (ความสนิทยังอยู่)'); } }
           else if (k === 'reset') { if (window.confirm('รีเซ็ตน้องกลับเป็นค่าเริ่มต้น? (ชื่อ ของ และแจ้งเตือนจะหายหมด)')) { try { localStorage.removeItem(KEY0 + uid()); } catch (x) {} S = load(); closePanel(); render(); } }
         });
