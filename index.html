@@ -3886,7 +3886,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.253.0';
+    const APP_VERSION = '2.254.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3903,6 +3903,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.254.0', date: '2026-12-20', how: ['ตลาดสัตว์เลี้ยงมีของเพิ่มเป็น 40 กว่าชิ้น: อาหาร ขนมปลอบน้อง (ขนมแมวเลีย กระดูกแทะ แครอท ฯลฯ) ยา และของเล่นหลายราคา', 'น้องมีของโปรด ให้แล้วดีใจเป็นสองเท่า', 'น้องซนเป็นครั้งคราว ไม่ยอมกินไม่ยอมเล่น ต้องให้ขนมปลอบ (หายเองใน 20 นาที)'], pub: ['ตลาดมีของเพิ่ม และน้องมีนิสัยซนต้องปลอบ'], items: ['เพิ่มของในตลาดสัตว์เลี้ยงเยอะขึ้น และน้องมีนิสัยซนต้องให้ขนมที่ชอบปลอบ'] },
       { v: '2.253.0', date: '2026-12-20', how: ['คอม: ลากหัวการ์ดในแผงซ้าย/ขวา (และหัวหน้าต่างตลาดสัตว์เลี้ยง) เพื่อย้ายไปวางตรงไหนก็ได้ ระบบจำตำแหน่งให้', 'ดับเบิลคลิกหัวการ์ดเพื่อคืนตำแหน่งเดิม (ใช้ได้เฉพาะบนคอม)'], pub: ['จัดวางหน้าต่างบนคอมได้อิสระ'], items: ['บนคอมลากย้ายการ์ดและหน้าต่างไปจัดวางเองได้อิสระ ระบบจำตำแหน่งให้'] },
       { v: '2.252.0', date: '2026-12-20', how: ['ของแต่งตัวที่น้องใส่ทุกชิ้นบวกสเตตัส โจมตี/ป้องกัน/เสน่ห์/โชค (แสดงในตลาด) เตรียมไว้สู้และขิงกับน้องคนอื่น', 'สเตตัสของไอเท็มเท่ากันทุกคน ได้มาด้วย RW ที่หาในแอปเท่านั้น'], pub: ['ของแต่งตัวน้องบวกสเตตัสแล้ว'], items: ['ของแต่งตัวที่น้องใส่บวกสเตตัสโจมตี ป้องกัน เสน่ห์ โชค เตรียมไว้สู้กับน้องคนอื่น'] },
       { v: '2.251.3', date: '2026-12-20', how: ['คอม: เอาปุ่ม/การ์ด Discord ฝั่งซ้ายและเมนูออก เหลือการ์ด Discord ที่แผงขวาที่เดียว ไม่ซ้ำกัน'], pub: ['หน้าคอมไม่มี Discord ซ้ำแล้ว'], items: ['แก้ปุ่ม Discord ที่แสดงซ้ำกันบนหน้าคอม'] },
@@ -22036,6 +22037,8 @@ ${viewUrl}`,
       function idleTick() {
         try {
           if (!S || !el || !el.classList.contains('on')) return;
+          if (S.naughty && Date.now() - (S.naughtyAt || 0) > 1200000) { S.naughty = false; bubble('หายซนแล้วน้า~ ขอโทษ 🥺', 3000); save(); }
+          else if (!S.naughty && !S.sick && S.food > 40 && S.mood > 35 && Date.now() - (S.naughtyAt || 0) > 5400000 && Math.random() < 0.012 && (Date.now() - (S.lastAct || 0) < 600000)) { S.naughty = true; S.naughtyAt = Date.now(); bubble(pick(['ฮึ่ม! วันนี้ไม่ฟังใครทั้งนั้น 😼', 'ซนนิดนึงน้า~ แกล้งเธอเล่นๆ 😹', 'ไม่อยากกินข้าว อยากกินขนม! 😾']), 4000); fx('😼', 3); beep(420, 300); save(); }
           if (document.visibilityState === 'visible' && (mood() === 'joy') && Date.now() - lastSpin > 40000 && !document.getElementById('rwPetPnl') && !document.getElementById('rwMk')) { lastSpin = Date.now(); el.style.transition = 'rotate .9s cubic-bezier(.3,1.4,.5,1)'; el.style.rotate = '360deg'; fx(['✨', '💫', '🌟'][Math.floor(Math.random() * 3)], 5); beep(660, 1320); setTimeout(function () { el.style.transition = ''; el.style.rotate = '0deg'; }, 1000); }
           const desk = window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
           const needs = S.sick || S.food < 30 || (document.getElementById('rwPetPnl') != null);
@@ -22073,6 +22076,7 @@ ${viewUrl}`,
         save(); render();
       }
       function feed() {
+        if (S.naughty) { bubble('ไม่เอา! ซนอยู่~ ขอขนมก่อน 😼', 2600); fx('💢', 2); beep(300, 200); return; }
         if (S.sick && S.food > 60) { toast('น้องไม่สบาย ต้องให้ยาก่อนค่ะ'); }
         const have = (S.inv.food_basic || 0) + (S.ration || 0); if (have <= 0) { toast('อาหารหมดแล้ว รอปันส่วนพรุ่งนี้ หรือไปซื้อที่ตลาด 🛍️'); return; }
         if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹 แน่นท้อง', 2500); S.mood = clamp(S.mood - 2); save(); render(); return; }
@@ -22080,6 +22084,7 @@ ${viewUrl}`,
         S.food = clamp(S.food + PET_CFG.feedGain); S.mood = clamp(S.mood + 6); addBond(0.5); act(); transient = 'eat'; transientT = Date.now() + 2800; fx('✨', 5); boing(); beep(380, 760); bubble(pick(['อร่อยจังเลย! 😋', 'ขอบคุณน้า~', 'งั่ม งั่ม']), 2800); save(); render();
       }
       function play() {
+        if (S.naughty) { bubble('ไม่เล่น! ไม่ฟังนะ 😾 (ให้ขนมปลอบดูสิ)', 2600); fx('💢', 2); beep(300, 200); return; }
         if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.food < 8) { bubble('หิวจนเล่นไม่ไหวแล้ว...', 2500); return; }
         S.mood = clamp(S.mood + PET_CFG.playGain); S.food = clamp(S.food - 3); addBond(1); S.coins = (S.coins || 0) + 1; act(); transient = 'joy'; transientT = Date.now() + 3000; fx('🎾', 3); fx('💗', 3); boing(); beep(600, 1000); bubble(pick(['สนุกที่สุด!', 'เล่นอีกนะ นะ นะ', 'ฮ่าๆๆ']), 2800); save(); render();
       }
@@ -22175,15 +22180,37 @@ ${viewUrl}`,
           { id: 'f_bread', ic: '🍞', n: 'ขนมปังอุ่น', p: 5, d: 'อิ่ม +12', f: 12, m: 0 },
           { id: 'f_rice', ic: '🍙', n: 'ข้าวปั้นหน้าหมู', p: 10, d: 'อิ่ม +25 • อารมณ์ +3', f: 25, m: 3 },
           { id: 'f_steak', ic: '🥩', n: 'สเต็กจานโปรด', p: 25, d: 'อิ่ม +45 • อารมณ์ +8', f: 45, m: 8 },
-          { id: 'f_cake', ic: '🍰', n: 'เค้กสตรอว์เบอร์รี', p: 40, d: 'อิ่ม +20 • อารมณ์ +20', f: 20, m: 20 }
+          { id: 'f_cake', ic: '🍰', n: 'เค้กสตรอว์เบอร์รี', p: 40, d: 'อิ่ม +20 • อารมณ์ +20', f: 20, m: 20 },
+          { id: 'f_fish', ic: '🐟', n: 'ปลาย่างหอมๆ', p: 18, d: 'อิ่ม +32 • อารมณ์ +4', f: 32, m: 4 },
+          { id: 'f_sushi', ic: '🍣', n: 'ซูชิแซลมอน', p: 32, d: 'อิ่ม +38 • อารมณ์ +10', f: 38, m: 10 },
+          { id: 'f_fruit', ic: '🍎', n: 'ผลไม้สดชื่น', p: 8, d: 'อิ่ม +15 • สุขภาพ +3', f: 15, m: 2, h: 3 },
+          { id: 'f_ice', ic: '🍦', n: 'ไอศกรีมเย็นๆ', p: 22, d: 'อิ่ม +10 • อารมณ์ +18', f: 10, m: 18 },
+          { id: 'f_feast', ic: '🍱', n: 'เบนโตะจัดเต็ม', p: 55, d: 'อิ่ม +65 • อารมณ์ +10', f: 65, m: 10 }
+        ],
+        treat: [
+          { id: 'y_catlick', ic: '🐱', n: 'ขนมแมวเลีย', p: 12, d: 'ปลอบน้องซน • อารมณ์ +10 • สนิท +1', f: 3, m: 10, b: 1 },
+          { id: 'y_bone', ic: '🦴', n: 'ขนมกระดูกแทะ', p: 12, d: 'ปลอบน้องซน • อารมณ์ +10 • สนิท +1', f: 3, m: 10, b: 1 },
+          { id: 'y_carrot', ic: '🥕', n: 'แครอทกรุบกรอบ', p: 10, d: 'ปลอบน้องซน • อารมณ์ +8 • สนิท +1', f: 4, m: 8, b: 1 },
+          { id: 'y_cookie', ic: '🍪', n: 'คุกกี้ช็อกโกแลต', p: 14, d: 'ปลอบน้องซน • อารมณ์ +12 • สนิท +1', f: 3, m: 12, b: 1 },
+          { id: 'y_candy', ic: '🍬', n: 'ลูกอมหลากรส', p: 9, d: 'ปลอบน้องซน • อารมณ์ +7 • สนิท +1', f: 1, m: 7, b: 1 },
+          { id: 'y_star', ic: '⭐', n: 'ขนมดาวเรืองแสง', p: 20, d: 'ปลอบน้องซน • อารมณ์ +18 • สนิท +2', f: 2, m: 18, b: 2 }
         ],
         med: [
           { id: 'm_basic', ic: '💊', n: 'ยาสามัญ', p: 20, d: 'สุขภาพ +30 • หายป่วย', h: 30, m: 0 },
-          { id: 'm_super', ic: '🧪', n: 'ยาวิเศษ', p: 60, d: 'สุขภาพ +60 • อารมณ์ +10 • หายป่วย', h: 60, m: 10 }
+          { id: 'm_super', ic: '🧪', n: 'ยาวิเศษ', p: 60, d: 'สุขภาพ +60 • อารมณ์ +10 • หายป่วย', h: 60, m: 10 },
+          { id: 'm_vit', ic: '🍊', n: 'วิตามินบำรุง', p: 14, d: 'สุขภาพ +12 • อารมณ์ +3', h: 12, m: 3 },
+          { id: 'm_tonic', ic: '🍵', n: 'ชาสมุนไพร', p: 35, d: 'สุขภาพ +40 • หายป่วย', h: 40, m: 0 }
         ],
         toy: [
           { id: 't_ball', ic: '⚽', n: 'ลูกบอลเด้งดึ๋ง', p: 15, d: 'อารมณ์ +15 • สนิท +1', m: 15, b: 1 },
-          { id: 't_doll', ic: '🧸', n: 'ตุ๊กตาหมีนุ่ม', p: 40, d: 'อารมณ์ +25 • สนิท +2', m: 25, b: 2 }
+          { id: 't_doll', ic: '🧸', n: 'ตุ๊กตาหมีนุ่ม', p: 40, d: 'อารมณ์ +25 • สนิท +2', m: 25, b: 2 },
+          { id: 't_bell', ic: '🔔', n: 'กระดิ่งกรุ๊งกริ๊ง', p: 8, d: 'อารมณ์ +8', m: 8, b: 0 },
+          { id: 't_rope', ic: '🪢', n: 'เชือกดึงเล่น', p: 12, d: 'อารมณ์ +12 • สนิท +1', m: 12, b: 1 },
+          { id: 't_mouse', ic: '🐭', n: 'หนูกลไกวิ่งได้', p: 22, d: 'อารมณ์ +18 • สนิท +1', m: 18, b: 1 },
+          { id: 't_bubble', ic: '🫧', n: 'ฟองสบู่ล่องหน', p: 18, d: 'อารมณ์ +16 • สนิท +1', m: 16, b: 1 },
+          { id: 't_laser', ic: '🔦', n: 'ไฟฉายไล่แสง', p: 28, d: 'อารมณ์ +22 • สนิท +2', m: 22, b: 2 },
+          { id: 't_kite', ic: '🪁', n: 'ว่าวลอยฟ้า', p: 35, d: 'อารมณ์ +26 • สนิท +2', m: 26, b: 2 },
+          { id: 't_puzzle', ic: '🧩', n: 'ปริศนาฝึกสมอง', p: 45, d: 'อารมณ์ +28 • สนิท +3', m: 28, b: 3 }
         ],
         cos: [
           { id: 'c_cap', ic: '🧢', n: 'หมวกแก๊ป', p: 60, s: 'head' }, { id: 'c_crown', ic: '👑', n: 'มงกุฎทอง', p: 300, s: 'head' },
@@ -22210,10 +22237,11 @@ ${viewUrl}`,
       }
       function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
       function statTxt(st) { return Object.keys(st).map(function (a) { return STN[a].split(' ')[0] + '+' + st[a]; }).join(' '); }
+      const FAVM = function (id) { return !!(S.fav && (S.fav.f === id || S.fav.t === id)); };
       window.rwPetStats = function () { return totalStats(); };
       const DAY_CAP = 15;
       let mkTab = 'shop', mkEl = null;
-      function mkInit() { S.eq = S.eq || {}; S.owned = S.owned || []; S.inv = S.inv || {}; if (!S.skin) S.skin = 'k_ghost'; if (S.owned.indexOf('k_ghost') < 0) { MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); }); } const d = new Date().toDateString(); if (!S.dayBuy || S.dayBuy.d !== d) S.dayBuy = { d: d, n: 0 }; }
+      function mkInit() { if (!S.fav) { const fl = MK.food.concat(MK.treat), tl = MK.toy; S.fav = { f: fl[Math.floor(Math.random() * fl.length)].id, t: tl[Math.floor(Math.random() * tl.length)].id }; } S.eq = S.eq || {}; S.owned = S.owned || []; S.inv = S.inv || {}; if (!S.skin) S.skin = 'k_ghost'; if (S.owned.indexOf('k_ghost') < 0) { MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); }); } const d = new Date().toDateString(); if (!S.dayBuy || S.dayBuy.d !== d) S.dayBuy = { d: d, n: 0 }; }
       function decoApply() {
         if (!el || !S) return; mkInit();
         let L = el.querySelector('.rwdeco'); if (!L) { L = document.createElement('div'); L.className = 'rwdeco'; el.appendChild(L); }
@@ -22256,7 +22284,8 @@ ${viewUrl}`,
         const cell = function (it, btn) { return '<div class="mki" style="--i:' + (i++) + '"><span class="ic">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + (it.d || (it.s ? statTxt(statOf(it)) : '')) + '</div>' + btn + '</div>'; };
         if (mkTab === 'shop') {
           const sec = function (t, arr) { h += '<div class="mks">' + t + '</div><div class="mkg">' + arr.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>'; };
-          sec('🍽️ อาหาร', MK.food); sec('💊 ยา', MK.med); sec('🧸 ของเล่น', MK.toy);
+          const fv = MK_ALL[S.fav.f], tv = MK_ALL[S.fav.t]; h += '<div class="mkn" style="margin:8px 0 0">' + (S.naughty ? '😼 น้องกำลังซน ไม่ยอมฟัง — ให้ขนมปลอบนะ! ' : '') + '❤️ ของโปรดของน้อง: ' + fv.ic + ' ' + fv.n + ' • ' + tv.ic + ' ' + tv.n + ' (ให้แล้วดีใจเป็นสองเท่า)</div>';
+          sec('🍽️ อาหาร', MK.food); sec('🍬 ขนมปลอบน้อง', MK.treat); sec('💊 ยา', MK.med); sec('🧸 ของเล่น', MK.toy);
           h += '<div class="mks">👗 ของแต่งตัว (ใส่แล้วบวกสเตตัสเท่ากันทุกคน)</div><div class="mkg">' + MK.cos.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           h += '<div class="mkn">ซื้อของใช้ได้วันละ ' + DAY_CAP + ' ชิ้น (วันนี้ซื้อแล้ว ' + S.dayBuy.n + ') • แต้มได้จากการใช้งานและดูแลน้อง ราคาและผลของไอเท็มเท่ากันทุกคน ไม่มีการซื้อความเหนือกว่า</div>';
         } else if (mkTab === 'bag') {
@@ -22276,7 +22305,7 @@ ${viewUrl}`,
       }
       function mkBuy(id, ev) {
         const it = MK_ALL[id]; if (!it || !(it.p >= 0) || !S) return; mkInit();
-        const cons = it.g === 'food' || it.g === 'med' || it.g === 'toy';
+        const cons = it.g === 'food' || it.g === 'treat' || it.g === 'med' || it.g === 'toy';
         if (!cons && S.owned.indexOf(id) >= 0) { toast('มีของชิ้นนี้แล้วค่ะ'); return; }
         if (cons && S.dayBuy.n >= DAY_CAP) { toast('วันนี้ซื้อของใช้ครบ ' + DAY_CAP + ' ชิ้นแล้ว พรุ่งนี้มาใหม่นะ'); return; }
         if ((S.coins || 0) < it.p) { toast('RW ไม่พอค่ะ ดูแลน้องและใช้งานแอปเพื่อสะสมเพิ่มนะ'); return; }
@@ -22287,10 +22316,12 @@ ${viewUrl}`,
       }
       function mkUse(id) {
         const it = MK_ALL[id]; if (!it || !S.inv[id] || S.inv[id] < 1) return;
-        if (it.g === 'food') { if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹', 2200); return; } S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m); addBond(0.5); transient = 'eat'; transientT = Date.now() + 2800; }
+        const fav = FAVM(id) ? 2 : 1; const wasN = S.naughty;
+        if (it.g === 'treat') { S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
+        else if (it.g === 'food') { if (S.naughty && fav === 1) { bubble('ไม่เอาาา~ อยากกินขนม 😼', 2400); return; } if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹', 2200); return; } S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); if (it.h) S.health = clamp(S.health + it.h); addBond(0.5 * fav); if (fav === 2) S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'med') { if (!S.sick && S.health >= 100) { bubble('น้องแข็งแรงดี ไม่ต้องกินยา', 2200); return; } S.health = clamp(S.health + it.h); S.mood = clamp(S.mood + it.m); S.sick = false; }
-        else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } S.mood = clamp(S.mood + it.m); addBond(it.b); transient = 'joy'; transientT = Date.now() + 3000; }
-        S.inv[id]--; act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨']), 2600); save(); mkDraw(true); render();
+        else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.naughty && fav === 1) { bubble('ไม่เล่นนน ซนอยู่~ 😾', 2400); return; } S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); if (fav === 2) S.naughty = false; transient = 'joy'; transientT = Date.now() + 3000; }
+        S.inv[id]--; act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(wasN && !S.naughty ? 'ดีใจจัง! หายซนแล้ว 🥰' : (fav === 2 ? 'ของโปรดเลย!! รักที่สุด 💖' : pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨'])), 2600); save(); mkDraw(true); render();
       }
       function openMarket() {
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
