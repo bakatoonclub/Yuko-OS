@@ -3541,7 +3541,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.153.0';
+    const APP_VERSION = '2.154.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3558,6 +3558,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.154.0', date: '2026-12-20', pub: ['เปิดลิงก์จากแอปไหนก็สมัคร/ล็อกอินได้ด้วยอีเมลทันที ไม่ต้องเปิดเบราว์เซอร์อื่น'], items: ['หน้าต่าง เปิดใน Chrome/Safari เพิ่มปุ่ม ใช้อีเมลสมัคร/ล็อกอินในหน้านี้เลย (ไม่พึ่ง popup Google)', 'แถบเตือนหน้าต้อนรับในเบราว์เซอร์ในแอป: ชี้ว่าอีเมลใช้ได้ทันที', 'หมายเหตุ: Google บล็อกการล็อกอินในเบราว์เซอร์ฝังตัวเอง (disallowed_useragent) แก้ฝั่งเราไม่ได้'] },
       { v: '2.153.0', date: '2026-12-20', pub: ['ถ้าเปิดลิงก์จาก Messenger/LINE/Facebook/Instagram แล้วล็อกอิน Google ไม่ได้ ระบบจะพาไปเปิดใน Chrome หรือ Safari ให้'], items: ['ตรวจ in-app browser / Android WebView (FBAN, FBAV, Messenger, Line, Instagram, TikTok, wv) ก่อนล็อกอิน Google', 'Android: ปุ่มเปิดใน Chrome ด้วย intent://; iOS: ขั้นตอนเปิดใน Safari + ปุ่มคัดลอกลิงก์', 'หน้าต้อนรับแสดงแถบเตือนเมื่ออยู่ในเบราว์เซอร์ในแอป'] },
       { v: '2.152.0', date: '2026-12-20', pub: ['โปรไฟล์ของทุกคนแสดงวันที่สร้างบัญชี'], items: ['yukoJoinedText(u): วันที่สร้างบัญชีจาก createdAt (ซิงก์จาก Cloud) แสดงในภาพรวมโปรไฟล์ตัวเอง (#pfOverviewRows) และโปรไฟล์สมาชิก (#mpJoined)', 'บัญชีเจ้าของที่สร้างล่วงหน้า (createdAt ค่าตั้งต้น) ไม่แสดงวันที่ปลอม'] },
       { v: '2.151.0', date: '2026-12-20', pub: ['ต้องเข้าสู่ระบบหรือสมัครสมาชิกก่อนจึงจะใช้งานระบบและผู้ช่วย AI ได้ มีหน้าต้อนรับสำหรับเข้าสู่ระบบ/สมัคร'], items: ['หน้าต้อนรับ #welcomeGate ครอบทั้งแอปเมื่อ getCurrentUser() เป็น null (z 9000, หน้าต่างล็อกอิน/ข้อกำหนดอยู่เหนือกว่า)', 'ปุ่ม: เข้าสู่ระบบ / สมัครสมาชิก / ดำเนินการต่อด้วย Google', 'ปิดอัตโนมัติทันทีที่ล็อกอินสำเร็จ (sync ทุก 0.8 วิ + หลัง login)'] },
@@ -8238,9 +8239,11 @@ ${verifyUrl}`;
         <p style="font-size:12px;color:#cbd5e1;margin:8px 0 14px;line-height:1.6">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของแอปอื่น (เช่น Messenger/LINE/Facebook) ทำให้ล็อกอิน Google ไม่ได้ ต้องเปิดในเบราว์เซอร์หลักของเครื่อง</p>
         ${isAnd ? `<a href="${intent}" style="display:block;padding:13px;border-radius:14px;background:#10b981;color:#052e1b;font-weight:800;text-decoration:none">เปิดใน Chrome</a>` : `<div style="text-align:left;font-size:12px;color:#e2e8f0;line-height:1.8;background:rgba(255,255,255,.08);border-radius:12px;padding:10px">1️⃣ แตะปุ่ม <b>⋯</b> หรือ <b>แชร์</b> ของแอปนี้<br>2️⃣ เลือก <b>เปิดใน Safari</b></div>`}
         <button type="button" id="openExtCopy" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:700">คัดลอกลิงก์ ไปเปิดเอง</button>
+        <button type="button" id="openExtEmail" style="width:100%;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700">✉️ ใช้อีเมลสมัคร/ล็อกอินในหน้านี้เลย</button>
         <button type="button" id="openExtClose" style="margin-top:12px;font-size:12px;color:#94a3b8;text-decoration:underline">ปิด</button></div>`;
       document.body.appendChild(el);
       el.querySelector('#openExtClose').onclick = () => el.remove();
+      el.querySelector('#openExtEmail').onclick = () => { el.remove(); try { openAuthModal(); setTimeout(() => { (document.getElementById('loginUsername') || {}).focus && document.getElementById('loginUsername').focus(); }, 150); } catch (e) {} };
       el.querySelector('#openExtCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); showToast('คัดลอกลิงก์แล้ว นำไปวางใน Chrome/Safari ได้เลยค่ะ', 'success'); } catch (e) { window.prompt('คัดลอกลิงก์นี้', url); } };
     }
     window.yukoIsInAppBrowser = yukoIsInAppBrowser; window.yukoShowOpenExternal = yukoShowOpenExternal;
@@ -18240,7 +18243,7 @@ ${viewUrl}`,
   </script>
 <div id="welcomeGate" class="hidden">
   <div style="width:100%;max-width:360px;text-align:center;color:#fff">
-    <div id="wgInApp" class="hidden" style="margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);font-size:12px;color:#fde68a;line-height:1.5">⚠️ คุณเปิดอยู่ในเบราว์เซอร์ของแอปอื่น ล็อกอิน Google อาจไม่ได้ <button type="button" id="wgOpenExt" style="text-decoration:underline;font-weight:800">วิธีเปิดใน Chrome/Safari</button></div>
+    <div id="wgInApp" class="hidden" style="margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);font-size:12px;color:#fde68a;line-height:1.5">⚠️ คุณเปิดอยู่ในเบราว์เซอร์ของแอปอื่น Google อาจใช้ไม่ได้ แต่ <b>สมัคร/ล็อกอินด้วยอีเมลได้ทันที</b> หรือ <button type="button" id="wgOpenExt" style="text-decoration:underline;font-weight:800">เปิดใน Chrome/Safari</button></div>
     <img class="wg-logo mx-auto" id="wgLogo" alt="Yuko OS" src="">
     <div style="font-size:26px;font-weight:900;margin-top:16px">ยินดีต้อนรับสู่ Yuko OS</div>
     <p style="font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.6">โซเชียล แชต ผู้ช่วย AI และคอมมูนิตี้ในที่เดียว<br>เข้าสู่ระบบหรือสมัครสมาชิกก่อนเริ่มใช้งานนะคะ</p>
