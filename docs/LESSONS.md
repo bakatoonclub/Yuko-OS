@@ -137,3 +137,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - บทเรียน: openMemberProfile เคยสั่ง renderFeedPosts ทั้งฟีดทุกครั้ง + saveState เขียน JSON ทั้งก้อนถี่ๆ = ค้างบนมือถือแม้เครื่องแรง ต้องรวม/เลื่อนงานหนัก ไม่ใช่โทษหน่วยความจำ
 - บทเรียน: ห้าม throttle saveState (smoke test โพสต์รูป/อัลบั้ม/ไลฟ์ พัง เพราะโค้ดอ่านจากที่เก็บทันทีหลังบันทึก)
 - บทเรียน: content-visibility:auto บนโพสต์ฟีดทำให้เทสต์โพสต์รูป/อัลบั้ม/ไลฟ์ พัง — อย่าใช้
+- บทเรียน: ห้ามใช้ vh ล้วนกับ modal บนมือถือ (Safari/Chrome แถบเบราว์เซอร์บังปุ่มล่าง) ใช้ dvh + fallback vh และ env(safe-area-inset-bottom) เสมอ ทดสอบทั้งเบราว์เซอร์และ PWA
