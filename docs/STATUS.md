@@ -1,6 +1,6 @@
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
-> เวอร์ชันล่าสุด: **v2.147.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
+> เวอร์ชันล่าสุด: **v2.148.0** (2026-12-20) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)
 > ตรวจสถานะจริงได้ทุกเมื่อ: `node tools/smoke_test.js` (v2.83.0 = 16/16 ผ่าน, v2.82.0 = 8/16)
 
 ## ✅ เสร็จและเสถียรแล้ว — ห้ามแก้/ห้ามรื้อ/ไม่ต้องปรับประสิทธิภาพ (เว้นแต่พี่แบงค์สั่ง)
@@ -126,3 +126,4 @@
 - v2.145: ล้างช่องคอมเมนต์หลังส่ง (กลไก __keep เดิมเก็บข้อความ) + แจ้งเตือนมีเสียงเมื่อมีคนคอมเมนต์/รีแอคโพสต์เรา (ในเครื่อง + Cloud watcher yuko_ntf_seen_<uid>)
 - v2.146: GIS ใช้ Web client ID ของ Firebase (375277405735-mp0d…) ต้องเพิ่ม https://bakatoonclub.github.io ใน Authorized JavaScript origins ของ client นั้นถ้า GIS ใช้ไม่ได้
 - v2.147: จัดการผู้ใช้ — hasPerm ให้เจ้าของ (Cloud ยืนยัน) ทุกสิทธิ์/แอดมิน Cloud ได้ isAdmin + บัญชีอีเมลเจ้าของ verified ได้แอดมินในเครื่องอัตโนมัติ
+- v2.148: กันลบโพสต์/Story คนอื่น — isCloudStaff ต้อง deleteOthersPosts===true, Story ใช้ isCloudStaff แทน role ในเครื่อง (Rules ฝั่ง Cloud บังคับอยู่แล้ว)

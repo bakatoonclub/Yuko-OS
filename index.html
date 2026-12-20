@@ -3506,7 +3506,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.147.0';
+    const APP_VERSION = '2.148.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3523,6 +3523,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.148.0', date: '2026-12-20', pub: ['เข้มงวดสิทธิ์ลบโพสต์: ลบได้เฉพาะโพสต์ของตัวเองหรือทีมงานที่ได้รับสิทธิ์'], items: ['isCloudStaff: ต้องมี deleteOthersPosts === true (เดิม !== false)', 'Story: ลบ/จัดการของคนอื่นได้เฉพาะทีมงานที่ Cloud ยืนยัน (เดิมเช็คแค่ role ในเครื่อง) และ handler ลบเช็คสิทธิ์ซ้ำ', 'ฝั่ง Cloud Rules ถูกบังคับอยู่แล้ว (posts: เจ้าของโพสต์ หรือ canModerate เท่านั้น)'] },
       { v: '2.147.0', date: '2026-12-20', pub: ['แก้หน้าจัดการผู้ใช้ให้เจ้าของระบบปรับบทบาทและให้สิทธิ์ได้'], items: ['hasPerm: เจ้าของ (Cloud ยืนยันอีเมล) ได้ทุกสิทธิ์, แอดมิน Cloud ได้ isAdmin', 'ensureAuthState: บัญชีที่ใช้อีเมลเจ้าของ (verified) ได้ role admin + isSuperAdmin + adminGrantedBy อัตโนมัติ', 'ปุ่มสลับสิทธิ์/ระงับ/ลบ ใช้ hasPerm ตัวใหม่ (ทำงานทั้งแท็บจัดการผู้ใช้ในเครื่อง และแผงแอดมิน Cloud)'] },
       { v: '2.146.0', date: '2026-12-20', pub: ['ปรับการเข้าสู่ระบบด้วย Google ให้ใช้รหัสของระบบ Firebase โดยตรง'], items: ['แผ่นปุ่ม Google (GIS) ใช้ Web client ID ของ Firebase 375277405735-… (ตรงกับ audience ที่ Firebase ยอมรับ) แทน Client ID ของ Drive', 'แสดง error.message ประกอบรหัสเมื่อ GIS ล้มเหลว'] },
       { v: '2.145.0', date: '2026-12-20', pub: ['ส่งคอมเมนต์แล้วช่องพิมพ์จะล้างทันที', 'มีคนคอมเมนต์หรือถูกใจ/รีแอคโพสต์ของคุณ จะขึ้นแจ้งเตือนที่กระดิ่นพร้อมเสียง'], items: ['แก้ข้อความค้างในช่องคอมเมนต์: handler ล้าง input ก่อน renderFeedPosts (กลไก __keep เดิมเก็บข้อความไว้)', 'คอมเมนต์/รีแอคโพสต์ในเครื่อง → pushSystemNotification ไปหาเจ้าของโพสต์', 'Cloud: ฟัง posts/{uid_pid}/likes|comments ของโพสต์ตัวเอง 15 โพสต์ล่าสุด แจ้งเฉพาะรายการใหม่ (dedupe ด้วย localStorage yuko_ntf_seen_<uid>)', 'ปลดล็อกเสียงเตือนบน iOS ด้วยการแตะครั้งแรก'] },
@@ -6817,7 +6818,7 @@ ${memLines}
     }
 
     // v2.103.0 สิทธิ์ลบโพสต์: ของตัวเอง หรือทีมงานที่ Cloud ยืนยันบทบาทและมีสิทธิ์ deleteOthersPosts เท่านั้น
-    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts !== false); } catch (e) { return false; } }
+    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts === true); } catch (e) { return false; } }
     function canDeletePost(p, cu) { return Boolean(p && cu && (p.authorId === cu.id || isCloudStaff())); }
     function getCurrentUser() {
       function syncVersionBadges() {
@@ -12827,7 +12828,7 @@ ${viewUrl}`,
         }
       }
 
-      const canManage = Boolean(cu && (cu.id === s.authorId || isOwnerOrAdminUser(cu)));
+      const canManage = Boolean(cu && (cu.id === s.authorId || isCloudStaff()));
       const delBtn = document.getElementById('btnDeleteStory');
       if (delBtn) delBtn.classList.toggle('hidden', !canManage);
 
@@ -13407,6 +13408,8 @@ ${viewUrl}`,
     document.getElementById('btnCloseStoryViewer')?.addEventListener('click', () => document.getElementById('storyViewerModal')?.classList.add('hidden'));
     document.getElementById('btnDeleteStory')?.addEventListener('click', async () => {
       if (!viewingStoryId) return;
+      { const __st = (state.stories || []).find(x => x.id === viewingStoryId); const __c = getCurrentUser();
+        if (__st && !(__c && (__st.authorId === __c.id || isCloudStaff()))) { showToast('ลบ Story ของคนอื่นไม่ได้ค่ะ', 'warn'); return; } }
       if (!(await yukoConfirm('ยืนยันลบ Story นี้ใช่ไหมคะ?', 'ลบ Story'))) return;
       state.stories = (state.stories || []).filter(s => s.id !== viewingStoryId);
       viewingStoryId = null;
