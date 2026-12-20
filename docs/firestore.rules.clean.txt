@@ -83,7 +83,10 @@ service cloud.firestore {
         && okText(2000) && okChatMedia()
         && exists(/databases/$(database)/documents/friendships/$(pid))
         && get(/databases/$(database)/documents/friendships/$(pid)).data.status == 'accepted';
-      allow update: if false;
+      allow update: if signedIn() && request.auth.uid in pid.split('_') && (
+        (resource.data.from == request.auth.uid && inc().diff(resource.data).affectedKeys().hasOnly(['text', 'edited']) && inc().text is string && inc().text.size() <= 2000)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['rx']) && inc().rx is map && inc().rx.size() <= 2 && inc().rx.keys().hasOnly(pid.split('_')))
+        || (resource.data.to == request.auth.uid && inc().diff(resource.data).affectedKeys().hasOnly(['readAt']) && inc().readAt is int));
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
     }
     match /posts/{id} {
@@ -324,6 +327,16 @@ service cloud.firestore {
       allow read: if signedIn() && (uid == request.auth.uid || request.auth.uid in resource.data.viewers);
       allow create, update: if isOwner(uid) && !blocked() && inc().authorUid == uid && inc().viewers is list && inc().viewers.size() <= 400 && okText(200);
       allow delete: if isOwner(uid);
+    }
+    match /devices/{uid} {
+      allow read: if isOwner(uid) || ownerAcct() || canModerate();
+      allow create, update: if isOwner(uid) && request.resource.size() < 4 && request.resource.data.keys().hasOnly(['os', 'osv', 'model', 'browser', 'cores', 'mem', 'w', 'h', 'dpr', 'gpu', 'fps', 'net', 'tier', 'ver', 'consentVer', 'live', 'at'])
+        && request.resource.data.tier in ['low', 'mid', 'high'];
+      allow delete: if isOwner(uid);
+    }
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if ownerAcct();
     }
     match /adminLog/{id} {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
