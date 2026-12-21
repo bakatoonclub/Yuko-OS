@@ -157,3 +157,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **อย่า `git stash` พร้อมรัน smoke เบื้องหลัง** — ไฟล์ถูกสลับระหว่างรัน ให้ cp ไป /tmp แล้วรัน `node tools/smoke_test.js /tmp/x.html`
 - **auto-update ห้ามให้ช่องพิมพ์ทั่วไปบล็อกถาวร** — ใช้ SOFT/HARD ใน tryAutoUpdate
 - **อย่าสอดบรรทัดโค้ดคั่นกลาง string ที่ต่อด้วย `+` หลายบรรทัด** — svgU เคยถูกวางคั่น SVG0 ทำให้ตัวน้อยเหลือแต่ defs (ฐานลอย/โปรไฟล์ว่าง) → smoke มีเช็ก #rwPet svg path แล้ว
+- **ZWSP (ตัดคำไทย v2.301) อยู่ใน DOM**: เทสต์/โค้ดที่อ่าน innerText ของข้อความไทยต้อง `.replace(/\u200b/g,"")` ก่อนเทียบ
