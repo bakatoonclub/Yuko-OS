@@ -28,6 +28,7 @@
 | 2.366 | ปาร์ตี้: ตัวบอกคนพูด (`parties/{pid}/talk`), แชตส่งรูป (`img`) + รีแอคชัน (`rx`) |
 
 ## ค้าง / ต้องรอ
+0. ✅ พี่วางกฎ Firestore v2.370 แล้ว (รวม worldChat + aeMaps) — ยังรอสั่ง merge v2.369–2.370 เข้า main และทดสอบจริงบนมือถือ
 0. แผนอีเทอเรีย UGC + ฟาร์ม/ร้านอาหาร (เฟส F1–F4): docs/PLAN_AETHERIA_UGC.md (รอพี่อนุมัติ U1)
 0. แผนแชตโลก↔Discord: docs/PLAN_WORLDCHAT.md (รอพี่อนุมัติ)
 0. โลก Open World: W1 เสร็จใน v2.367 (merge เข้า main แล้ว) — ถัดไป W2 (ใช้ของในโลก/NPC) ตาม `docs/PLAN_OPENWORLD.md` • เรื่องโดเมน/Safe Browsing: พี่สนใจโดเมนฟรี (`yuko-os-601b1.web.app` ของ Firebase Hosting) — ต้องเขียนขั้นตอนให้พี่ + ตรวจ title/meta/robots (ยังไม่ได้ทำ)
