@@ -543,6 +543,33 @@
 @media (orientation:landscape) and (min-width:900px){.fixed.inset-0 > div.max-w-sm{max-width:38rem}.fixed.inset-0 > div.max-w-md{max-width:48rem}}
 #privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}  .rw-logo { font-family: ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Varela Round","Arial Rounded MT Bold","Quicksand","Avenir Next","Segoe UI","Roboto",system-ui,sans-serif !important; font-weight: 900 !important; letter-spacing: -0.02em; color: #fff !important; -webkit-text-stroke: 0.04em #fff; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 2px 14px rgba(125,170,255,.5); line-height: 1.05; }
   </style>
+<style id="rwDeskScale">
+@media (min-width:1280px){
+html{font-size:clamp(16px,calc(8px + .65vw),26px);--rwu:calc(1rem / 16)}
+#tab-profile{max-width:60rem!important}
+}
+@media (min-width:1800px){
+#tab-home{max-width:min(64rem,calc(100% - 2 * (250 * var(--rwu))))!important}
+#tab-friends-chat{max-width:72rem!important}
+#tab-chat{max-width:80rem!important}
+#tab-memory,#tab-menu{max-width:min(96rem,100%)!important}
+html [class*="text-[9px]"]{font-size:calc(9 * var(--rwu))!important}
+html [class*="text-[9.5px]"]{font-size:calc(9.5 * var(--rwu))!important}
+html [class*="text-[10px]"]{font-size:calc(10 * var(--rwu))!important}
+html [class*="text-[10.5px]"]{font-size:calc(10.5 * var(--rwu))!important}
+html [class*="text-[11px]"]{font-size:calc(11 * var(--rwu))!important}
+html [class*="text-[11.5px]"]{font-size:calc(11.5 * var(--rwu))!important}
+html [class*="text-[12px]"]{font-size:calc(12 * var(--rwu))!important}
+html [class*="text-[12.5px]"]{font-size:calc(12.5 * var(--rwu))!important}
+html [class*="text-[13px]"]{font-size:calc(13 * var(--rwu))!important}
+html [class*="text-[13.5px]"]{font-size:calc(13.5 * var(--rwu))!important}
+html [class*="text-[14px]"]{font-size:calc(14 * var(--rwu))!important}
+html [class*="text-[14.5px]"]{font-size:calc(14.5 * var(--rwu))!important}
+html [class*="text-[15px]"]{font-size:calc(15 * var(--rwu))!important}
+html [class*="text-[15.5px]"]{font-size:calc(15.5 * var(--rwu))!important}
+html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
+}
+</style>
 </head>
 <body>
   <!-- Auto Update Notification Banner -->
@@ -3908,7 +3935,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.311.0';
+    const APP_VERSION = '2.314.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3952,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.314.0', date: '2026-12-21', pub: ['💻 บนคอมพิวเตอร์ พิมพ์คอมเมนต์แล้วกด Enter เพื่อส่งได้เลย (แชทเพื่อน/แชทสด/แชท AI ส่งด้วย Enter อยู่แล้ว) • Shift+Enter ไม่ส่ง • บนมือถือ Enter ยังขึ้นบรรทัดใหม่ตามเดิม'], dev: ['capture keydown: #cmt_in_* + Enter (ไม่ shift/ctrl/alt, ไม่ isComposing/keyCode 229) + (hover:hover)&(pointer:fine) → คลิก [data-add-cmt] ของโพสต์นั้น; ผ่าน guard need() เดิมของระบบล็อกอิน'], items: [] },
+      { v: '2.313.0', date: '2026-12-21', pub: ['🐓 สัตว์เลี้ยงสายใหม่ "ไก่ชน" 7 สายพันธุ์ในตลาด: ไก่โลก, ไก่ดาวอังคาร, ไก่ดาวนาเมก, ไก่ดาวพฤหัส, ไก่ดาวเสาร์, ไก่อวกาศ, ไก่ดาวพลูโต — หงอน จะงอยปาก หางสีเฉพาะตัว สเตตัสไม่เหมือนกัน', 'ตลาดมีหมวดใหม่ 🥊 สนามไก่ชน: ฝึกสกิล 4 แบบ (จิกแรง ปีกเหล็ก ฝีเท้าไว ใจสู้) เลเวลละ +1 สเตตัส สูงสุด Lv.5 และประลองกับคู่ต่อสู้ 4 ระดับ ชนะได้ RW', 'ของใช้ไก่ชนใหม่: เกราะอก เดือยเหล็ก ผ้าพันเดือย ฯลฯ, ยาแก้ช้ำว่านหางจระเข้ ชุดทำแผล ยาฟื้นพลังหลังศึก และอาหารเสริมบัฟ (ไข่ต้มโปรตีน ข้าวโพดสมุนไพร น้ำผึ้งขมิ้น ชาโสม) ได้บัฟสเตตัสชั่วคราว 45 นาที', 'สเตตัสไก่ชนช่วยลดความเสียหายและเพิ่มโอกาสห้ามน้องตอนตีกัน'], dev: ['client-side catalog: rfAdd() ถูกเรียกใน catApply เพิ่ม MK.chr(7)/cos(8)/med(3)/treat(4 มี bf)/food(1) ไม่ต้องแก้ Worker; decoFor วาด SVG หงอน/ปาก/หาง (sk.rf)', 'S.sk{pw,gd,sp,hr} ระดับ 0–5 (+1 atk/def/luk/cha), S.buffs[{k,v,until}] → totalStats ผ่าน rfBonus; arena: อัตราชนะ logistic((my-opp)/6)+luk, จำกัด 6 ครั้ง/วัน, HP -; mkUse: it.bf → applyBuff', 'plMeet.fightStart: dmg ลดตาม def, โอกาสห้าม + cha'], items: [] },
+      { v: '2.312.0', date: '2026-12-21', pub: ['เดสก์ท็อปใหญ่ขึ้นเหมาะกับขนาดจอ: ตัวหนังสือ ปุ่ม เมนู ทุกหน้าขยายตามความกว้างจอ (จอ 1920 ใหญ่ขึ้นราว 25% จอ 4K ราว 55%) หน้าโปรไฟล์/แชท/เมนูกว้างขึ้น และแผงข้างซ้าย-ขวาขยายตามจอ', 'มือถือและแท็บเล็ตไม่เปลี่ยน'], dev: ['CSS #rwDeskScale @media(min-width:1280px): html font-size clamp(16px, 8px+.65vw, 26px) + --rwu; text-[Npx] 9–16 สเกลด้วย calc(N*--rwu); ขยาย max-width ของ tab-profile/friends-chat/chat/memory/menu/home'], items: [] },
       { v: '2.311.0', date: '2026-12-21', pub: ['แก้ปุ่มเควสรายวันกะพริบรัวเวลาเอาเมาส์ไปวาง (คอมและมือถือ) — ตอนนี้นิ่ง ไม่เด้งหนี', 'เอฟเฟกต์ใหม่ตอนวางเมาส์: ไอคอนโยกเบาๆ วงแสงหมุนเร็วขึ้น ประกายลอยขึ้น และขึ้นข้อความเควสวันนี้', 'แตะบนมือถือมีเอฟเฟกต์กดยุบและเด้งกลับ'], dev: ['rwQOrb: ต้นเหตุ = easing overshoot (1.35) ทำให้ element เด้งผ่านเมาส์ → pointerenter/leave วนลูป + qoWake ซ้ำ; แก้: QO.hv (hover state) ไม่ตั้งเวลา tuck ขณะ hover, ::before ขยาย hit area 16px, transition .hv ไม่ overshoot, burst จำกัด 1.5 วิ'], items: [] },
       { v: '2.310.0', date: '2026-12-21', pub: ['ชีวิตน้อง: น้องมีอายุขัยตามสายพันธุ์ (ธรรมดา 60 วัน • หายาก 90 • มหากาพย์ 120 • ตำนาน 180 • เทพนิยาย 240) ยิ่งเลี้ยงดี อาหารครบ อารมณ์ดี สุขภาพดี ยิ่งอยู่ได้นานขึ้นสูงสุด +30% ดูแลแย่ลดลงได้ −30%', 'ตอนไปเยี่ยมบ้านคนอื่น น้องอารมณ์ไม่ดีหรือเจอน้องก้าวร้าวอาจตีกัน! กดปุ่ม ✋ ห้ามน้อง ได้ (บางตัวไม่ฟัง) ถ้าออกจากหน้าต่างทันจะไม่เจ็บ ถ้าไม่ทันน้องจะบาดเจ็บ HP ลด ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้', 'ถ้าดูแลแย่จน HP เป็น 0 นานเกิน 3 วัน หรือครบอายุขัย น้องจะจากไป — มีหน้ารำลึก ชุบชีวิตได้ภายใน 7 วัน (นักเวทย์ชุบชีวิต เริ่ม 1,500 RW ราคาขึ้นตามจำนวนครั้ง ถ้าตายเพราะอายุขัยแพงกว่าแต่ได้อายุเพิ่ม +15 วัน) หรือรับน้องใหม่ ชื่อเก่าอยู่ในความทรงจำ', '🏥 ตลาดมีหมวดใหม่ โรงหมอรักษาสัตว์อสูร: ตรวจร่างกาย / นักเวทย์รักษาเบื้องต้น / ขั้นสูง (สาหัส) / ชุบชีวิต', 'หน้ารายละเอียดตัวละครในร้านบอกอายุเฉลี่ยและปัจจัยที่ทำให้แข็งแรง/อายุยืน'], dev: ['แก้บั๊ก pfStage/…: MK.chr[0] เป็น undefined เมื่อแคตตาล็อกยังไม่โหลด (Cannot read properties of undefined reading hue, รายงาน LY622gruCRXXAlrlXe97) → fallback {}', 'โรงหมอ (CLINIC) หมวดใหม่ในตลาด: c_check/c_mage1/c_mage2/c_rev จ่าย RW; doRevive ภายใน 7 วัน ราคา 1500×(1+ครั้งที่ชุบ) (ตายเพราะอายุ ×2 และ +15 วัน)', 'pet: LIFE_D=[60,90,120,180,240] ตาม rar; S.care EMA(0.003/15นาที) → lifeDays=base*(0.7+0.6*care/100); S.zeroAt (HP=0) → ตายเมื่อ ≥72ชม.; S.dead={ts,why,age}; memorial(); newPet() เก็บ coins/inv/owned/eq/legacy; isDefaultPet/load() กันกู้ชื่อเก่าเมื่อมี legacy', 'plMeet.fightStart: ปุ่ม #rwPlStop ความสำเร็จ sweet .92/playful .75/spicy .5/feisty .3 (+bond/1000 สูงสุด .15), resolve 3.2 วิ → HP −(8..19)(+4 ถ้าคู่ต่อสู้ feisty) ขั้นต่ำเหลือ 3; plStop เคลียร์ = หนีทัน'], items: [] },
       { v: '2.309.0', date: '2026-12-21', pub: ['พิธีผูกพัน 💞 — เจอน้องครั้งแรกต้องตั้งชื่อให้น้องเพื่อทำพันธสัญญาว่าจะดูแลกัน (ทำครั้งเดียว ชื่อถูกจำถาวร)'], dev: ['pet: S.pact (ts) — ถ้าไม่มี และชื่อ=น้องแสง ไม่เคย rename → rwMagic พิธี (ปิดไม่ได้จนกว่าจะตั้งชื่อ: onClose เปิดซ้ำ); ผู้ใช้เดิมที่มีชื่อแล้วตั้ง pact เงียบๆ; รอ cloudSync สูงสุด 8 วิ กันถามคนที่มีน้องบน Cloud'], items: [] },
@@ -13957,6 +13987,8 @@ ${viewUrl}`,
       }
       window.rwNeedTerms = need;
       document.addEventListener('click', (e) => { const t = e.target && e.target.closest && e.target.closest(LOCK); if (t && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
+      /* v2.314 Enter ส่งคอมเมนต์ (เดสก์ท็อป) */
+      document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.keyCode === 229) return; const id = (e.target && e.target.id) || ''; if (!/^cmt_in_/.test(id)) return; if (!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches)) return; const b = document.querySelector('[data-add-cmt="' + id.slice(7) + '"]'); if (b) { e.preventDefault(); b.click(); } });
       document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const id = (e.target && e.target.id) || ''; if ((/^cmt_in_/.test(id) || id === 'dmChatInput' || id === 'liveChatInput') && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
       document.addEventListener('submit', (e) => { const f = e.target; if (f && f.querySelector && f.querySelector('#dmChatInput,#liveChatInput') && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
       setTimeout(() => { try { if (loggedIn() && !window.rwTermsAccepted() && !sessionStorage.getItem('rw_terms_asked')) { sessionStorage.setItem('rw_terms_asked', '1'); openTermsModal(); const m = document.getElementById('termsModal'); if (m) m.style.zIndex = '9400'; } } catch (er) {} }, 6000);
@@ -22432,15 +22464,15 @@ ${viewUrl}`,
     })();
     // ===== v2.239 เดสก์ท็อป: แผงข้างซ้าย/ขวา + แสงตามเมาส์ + การ์ดลอย + คีย์ลัด (เปิดเมื่อจอกว้าง + ใช้เมาส์ + toggle desk) =====
     (function () {
-      const CSS = '#rwDL,#rwDR{position:fixed;top:84px;width:var(--rwdw,260px);max-height:calc(100vh - 110px);overflow:auto;z-index:20;display:none;flex-direction:column;gap:12px;scrollbar-width:none}'
+      const CSS = '#rwDL,#rwDR{position:fixed;top:84px;width:var(--rwdw,calc(260 * var(--rwu,1px)));max-height:calc(100vh - 110px);overflow:auto;z-index:20;display:none;flex-direction:column;gap:12px;scrollbar-width:none}'
         + '#rwDL::-webkit-scrollbar,#rwDR::-webkit-scrollbar{display:none}body.rw-deskon #ldDiscordBtn,body.rw-deskon #rwDcCard{display:none!important}'
         + 'body.rw-deskon #rwDL,body.rw-deskon #rwDR{display:flex}'
         + '.rwdc{position:relative;border-radius:20px;padding:14px;background:linear-gradient(160deg,rgba(30,41,75,.72),rgba(15,23,42,.72));border:1px solid rgba(148,163,184,.2);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:rwdIn .5s both}'
         + '.rwdc:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.5);box-shadow:0 16px 40px rgba(14,165,233,.18)}'
         + '.rwdc::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(125,211,252,.16),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}'
         + '.rwdc:hover::before{opacity:1}'
-        + '.rwdc h4{font-size:11px;font-weight:700;color:#93c5fd;letter-spacing:.04em;margin-bottom:8px}'
-        + '.rwdbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);color:#e2e8f0;font-size:12.5px;font-weight:600;text-align:left;transition:background .2s,transform .2s}'
+        + '.rwdc h4{font-size:calc(11 * var(--rwu,1px));font-weight:700;color:#93c5fd;letter-spacing:.04em;margin-bottom:8px}'
+        + '.rwdbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);color:#e2e8f0;font-size:calc(12.5 * var(--rwu,1px));font-weight:600;text-align:left;transition:background .2s,transform .2s}'
         + '.rwdbtn:hover{background:rgba(56,189,248,.22);transform:translateX(3px)}'
         + '.rwdbtn+.rwdbtn{margin-top:6px}'
         + '.rwdk{display:inline-block;min-width:20px;padding:1px 6px;margin-right:6px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:10.5px;color:#fff;text-align:center}'
@@ -22509,8 +22541,8 @@ ${viewUrl}`,
         const vis = on && th && !th.classList.contains('hidden');
         if (!vis) { document.body.classList.remove('rw-deskon'); return; }
         const r = th.getBoundingClientRect(); const aside = document.querySelector('aside'); const ax = aside ? aside.getBoundingClientRect().right : 0;
-        const room = Math.min(r.left - ax, window.innerWidth - r.right) - 36; const w = Math.max(0, Math.min(300, room));
-        if (w < 210) { document.body.classList.remove('rw-deskon'); return; }
+        const kk = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const room = Math.min(r.left - ax, window.innerWidth - r.right) - 36; const w = Math.max(0, Math.min(300 * kk, room));
+        if (w < 210 * kk) { document.body.classList.remove('rw-deskon'); return; }
         document.body.classList.add('rw-deskon'); L.style.setProperty('--rwdw', w + 'px'); R.style.setProperty('--rwdw', w + 'px');
         L.style.left = Math.max(ax + 18, r.left - w - 18) + 'px'; R.style.left = (r.right + 18) + 'px';
       }
@@ -23039,7 +23071,7 @@ ${viewUrl}`,
       /* v2.290 แคตตาล็อกตลาดอยู่ที่ Worker (op catalog) ซอร์สอยู่ tools/worker/catalog_src.js — ในแอปไม่มีข้อมูลสินค้า */
       let MK = { food: [], treat: [], med: [], toy: [], cos: [], deco: [], box: [], tool: [], chr: [] }; const MK_ALL = {}; let SPR = [], SPC = [], PRAR = [null], CATV = '';
       const premFilter = function (it) { return 'hue-rotate(' + (it.hue || 0) + 'deg) saturate(1.3) drop-shadow(0 0 6px ' + it.col + ')'; };
-      function catApply(d) { if (!d || !d.MK || !d.v) return false; MK = d.MK; SPR = d.SPR; SPC = d.SPC; PRAR = d.PRAR; Object.keys(MK_ALL).forEach(function (k) { delete MK_ALL[k]; }); Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); }); CATV = d.v; return true; }
+      function catApply(d) { if (!d || !d.MK || !d.v) return false; MK = d.MK; SPR = d.SPR; SPC = d.SPC; PRAR = d.PRAR; Object.keys(MK_ALL).forEach(function (k) { delete MK_ALL[k]; }); Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); }); try { rfAdd(); } catch (e) {} CATV = d.v; return true; }
       try { catApply(JSON.parse(localStorage.getItem('rw_cat_v1') || 'null')); } catch (e) {}
       let catP = null, catAt = 0;
       function catLoad(force) {
@@ -23057,12 +23089,57 @@ ${viewUrl}`,
       }
       setInterval(function () { if (CATV && Date.now() - catAt > 86400000) { catP = null; catLoad(); } }, 3600000);
       const STN = { atk: '⚔️ โจมตี', def: '🛡️ ป้องกัน', cha: '💖 เสน่ห์', luk: '🍀 โชค' };
+      /* v2.313 ไก่ชน: แคตตาล็อกฝั่งแอป (ไม่ต้องแก้ Worker) */
+      const RF_E = { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' };
+      function rfAdd() {
+        const add = function (g, it) { if (MK_ALL[it.id]) return; it.g = g; if (!MK[g]) MK[g] = []; MK[g].push(it); MK_ALL[it.id] = it; };
+        const br = [
+          ['r_earth', 'ไก่โลก', -185, 0.9, 0.95, '#b45309', 1, 900, { atk: 2, def: 1, cha: 0, luk: 1 }, { c: '#dc2626', b: '#f59e0b', t: ['#92400e', '#b45309', '#dc2626'] }, 'ไก่ชนสายพันธุ์ดั้งเดิมของโลก ใจสู้ ทนทาน หางสีแดงน้ำตาลสวยสง่า', 'ใจสู้ไม่ถอย ตีสวนเก่ง', 'เลี้ยงง่าย กินเก่ง ชอบประลองเป็นประจำ'],
+          ['r_mars', 'ไก่ดาวอังคาร', -190, 1.5, 0.95, '#ef4444', 2, 1800, { atk: 3, def: 1, cha: 0, luk: 1 }, { c: '#7f1d1d', b: '#fbbf24', t: ['#991b1b', '#ef4444', '#f97316'] }, 'ฟักบนดาวแดงที่พายุทรายไม่เคยสงบ เดือยแข็งเหมือนหินภูเขาไฟ', 'โจมตีรุนแรงที่สุดสายต้นๆ', 'ใจร้อน ต้องฝึกสม่ำเสมอ พักผ่อนให้พอ'],
+          ['r_namek', 'ไก่ดาวนาเมก', -75, 1.2, 1.0, '#22c55e', 2, 2000, { atk: 1, def: 3, cha: 1, luk: 0 }, { c: '#15803d', b: '#fde047', t: ['#166534', '#22c55e', '#86efac'] }, 'จากดาวที่ท้องฟ้าสีเขียว หนวดเคราเขียวขจี ฟื้นตัวไวเมื่อได้พักใต้ต้นไม้', 'ป้องกันเยี่ยม ฟื้นพลังไว', 'ชอบสงบ ให้อาหารสมุนไพรจะแข็งแรงมาก'],
+          ['r_jupiter', 'ไก่ดาวพฤหัส', -175, 1.3, 1.0, '#f59e0b', 3, 3600, { atk: 3, def: 3, cha: 0, luk: 1 }, { c: '#b45309', b: '#fef3c7', t: ['#92400e', '#f59e0b', '#fde68a'] }, 'ตัวใหญ่ที่สุดในสายพันธุ์ ลายแถบพายุขนาดยักษ์บนปีก แรงโน้มถ่วงสูงทำให้ตีหนักมาก', 'ตัวใหญ่ ทั้งรุกทั้งรับ', 'กินจุ ต้องให้อาหารตรงเวลา'],
+          ['r_saturn', 'ไก่ดาวเสาร์', -155, 1.2, 1.1, '#fbbf24', 3, 3800, { atk: 1, def: 3, cha: 2, luk: 2 }, { c: '#d97706', b: '#fde68a', t: ['#b45309', '#fbbf24', '#fef3c7'] }, 'วงแหวนน้ำแข็งส่องประกายรอบหาง เป็นไก่ชนที่สง่างามที่สุดในกาแล็กซี', 'ป้องกันและเสน่ห์สูง โชคดี', 'ชอบถูกชม เล่นด้วยบ่อยๆ จะอายุยืน'],
+          ['r_space', 'ไก่อวกาศ', 85, 1.3, 0.95, '#818cf8', 3, 4200, { atk: 3, def: 1, cha: 1, luk: 3 }, { c: '#7c3aed', b: '#c4b5fd', t: ['#4338ca', '#818cf8', '#f0abfc'] }, 'โตมาในสถานีอวกาศ ไร้แรงโน้มถ่วง กระโดดเตะได้ไกลสุดๆ หางเรืองแสงเหมือนดาวตก', 'โจมตีกับโชคสูงสุด', 'ขี้เล่น ต้องให้ของเล่นบ่อยๆ'],
+          ['r_pluto', 'ไก่ดาวพลูโต', -10, 1.2, 1.1, '#7dd3fc', 4, 6000, { atk: 3, def: 3, cha: 1, luk: 1 }, { c: '#0369a1', b: '#e0f2fe', t: ['#0ea5e9', '#7dd3fc', '#f0f9ff'] }, 'ราชาแห่งดาวน้ำแข็งชายขอบระบบสุริยะ ตายาก หายาก แข็งแกร่งที่สุด', 'สเตตัสรวมสูงสุดทุกด้าน', 'ต้องดูแลดีมาก อากาศร้อนอารมณ์เสีย']
+        ];
+        br.forEach(function (b) { const st = b[8]; const d = Object.keys(st).filter(function (k) { return st[k]; }).map(function (k) { return RF_E[k] + '+' + st[k]; }).join(' ') + ' • ' + '★★★★★'.slice(0, Math.max(1, b[6] + 1)); add('chr', { id: b[0], ic: '🐓', n: b[1], hue: b[2], sat: b[3], br: b[4], col: b[5], p: b[7], p0: Math.round(b[7] / 2), sp: 1, rar: b[6], diff: b[6] + 1, st: st, rf: b[9], story: b[10], skill: b[11], tip: b[12], d: d }); });
+        const cos = [['r_helm', '⛑️', 'หมวกนักสู้', 450, 'head'], ['r_champ', '🏆', 'มงกุฎแชมป์สนาม', 1500, 'head'], ['r_aim', '🎯', 'แว่นเล็งเป้า', 600, 'face'], ['r_lucky', '🧿', 'ตาวิเศษนำโชค', 900, 'face'], ['r_armor', '🛡️', 'เกราะอกนักสู้', 900, 'body'], ['r_wrap', '🥋', 'ผ้าพันเดือย/คาดอก', 350, 'body'], ['r_spur', '⚔️', 'เดือยเหล็กกล้า', 1300, 'back'], ['r_wing', '🪽', 'ปีกเหล็กฝึกซ้อม', 1800, 'back']];
+        cos.forEach(function (c) { add('cos', { id: c[0], ic: c[1], n: c[2], p: c[3], p0: Math.round(c[3] * 0.4), s: c[4] }); });
+        add('med', { id: 'rm_aloe', ic: '🌿', n: 'ยาแก้ช้ำว่านหางจระเข้', p: 35, p0: 18, d: 'HP +25 • อารมณ์ +3', h: 25, m: 3 });
+        add('med', { id: 'rm_wound', ic: '🩹', n: 'ชุดทำแผลนักสู้', p: 90, p0: 45, d: 'HP +50 • อารมณ์ +4', h: 50, m: 4 });
+        add('med', { id: 'rm_recover', ic: '💊', n: 'ยาฟื้นพลังหลังศึก', p: 180, p0: 90, d: 'HP +85 • อารมณ์ +8', h: 85, m: 8 });
+        add('food', { id: 'rf_paddy', ic: '🌾', n: 'ข้าวเปลือกบำรุงกำลัง', p: 25, p0: 12, d: 'อิ่ม +30 • อารมณ์ +3', f: 30, m: 3 });
+        const bf = [['rb_egg', '🥚', 'ไข่ต้มโปรตีน', 'atk', 'โจมตี'], ['rb_corn', '🌽', 'ข้าวโพดบดสมุนไพร', 'def', 'ป้องกัน'], ['rb_honey', '🍯', 'น้ำผึ้งป่าผสมขมิ้น', 'cha', 'ใจสู้'], ['rb_ginseng', '🍵', 'ชาโสมกระชายดำ', 'luk', 'โชค']];
+        bf.forEach(function (b) { add('treat', { id: b[0], ic: b[1], n: b[2], p: 80, p0: 40, f: 10, m: 4, b: 1, bf: { k: b[3], v: 2, min: 45 }, d: 'บัฟ ' + RF_E[b[3]] + b[4] + ' +2 นาน 45 นาที' }); });
+      }
+      function isRoo() { const sk = S && MK_ALL[S.skin]; return !!(sk && sk.rf); }
+      function rfBonus(t) {
+        if (!S) return; const k = S.sk || {}; t.atk += k.pw || 0; t.def += k.gd || 0; t.luk += k.sp || 0; t.cha += k.hr || 0;
+        const now = Date.now(); (S.buffs || []).forEach(function (b) { if (b.until > now && t[b.k] != null) t[b.k] += b.v; });
+      }
+      function applyBuff(it) { S.buffs = (S.buffs || []).filter(function (b) { return b.until > Date.now() && b.k !== it.bf.k; }); S.buffs.push({ k: it.bf.k, v: it.bf.v, until: Date.now() + it.bf.min * 60000 }); S.mood = clamp(S.mood + it.m); S.food = clamp(S.food + it.f); addBond(it.b); toast('บัฟ ' + RF_E[it.bf.k] + ' +' + it.bf.v + ' นาน ' + it.bf.min + ' นาที 💪'); }
+      const SKL = [['pw', '🥊', 'จิกแรง', 'โจมตี +1 ต่อเลเวล'], ['gd', '🪽', 'ปีกเหล็ก', 'ป้องกัน +1 ต่อเลเวล'], ['sp', '👟', 'ฝีเท้าไว', 'โชค +1 ต่อเลเวล'], ['hr', '🔥', 'ใจสู้', 'เสน่ห์ +1 ต่อเลเวล']];
+      const ARENA = [['a1', '🐤', 'นักสู้ฝึกหัด', 8, 12, 8], ['a2', '🐓', 'ไก่ป่าเจ้าถิ่น', 18, 30, 14], ['a3', '🏆', 'แชมป์ดาวเคราะห์', 32, 70, 20], ['a4', '👑', 'ราชาไก่จักรวาล', 50, 160, 28]];
+      function myPow() { const t = totalStats(); return t.atk * 3 + t.def * 2 + t.luk + t.cha + Math.floor(plvOf() / 2); }
+      function dojoSvc(id) {
+        if (!S) return; if (!isRoo()) { toast('ต้องเลี้ยงไก่ชนก่อนนะ 🐓 (เลือกสายพันธุ์ในแท็บ 🧬 ตัวละคร)'); return; }
+        if (S.dead) { toast('น้องจากไปแล้ว…'); return; }
+        if (id.indexOf('sk_') === 0) { const k = id.slice(3); S.sk = S.sk || {}; const lv = S.sk[k] || 0; if (lv >= 5) { toast('สกิลนี้สูงสุดแล้ว 🌟'); return; } const pr = 120 * (lv + 1) * (lv + 1) / 1 > 0 ? 100 * (lv + 1) * (lv + 1) + 50 : 0; if ((S.coins || 0) < pr) { toast('RW ไม่พอ (ต้องมี ' + pr + ')'); return; } S.coins -= pr; S.sk[k] = lv + 1; save(); beep(520, 1100); try { fx('💪', 5); fx('✨', 4); } catch (e) {} toast('อัปสกิลเป็น Lv.' + (lv + 1) + ' 💪'); render(); try { mkDraw(true); } catch (e) {} return; }
+        const op = ARENA.filter(function (a) { return a[0] === id; })[0]; if (!op) return; const d = new Date().toDateString(); S.arena = S.arena && S.arena.d === d ? S.arena : { d: d, n: 0 };
+        if (S.arena.n >= 6) { toast('วันนี้ประลองครบ 6 ครั้งแล้ว พรุ่งนี้มาใหม่นะ'); return; } if (S.health < 35) { toast('น้องเหนื่อย/เจ็บอยู่ (HP ต่ำกว่า 35) พักหรือใช้ยาก่อน'); return; }
+        const my = myPow(), t = totalStats(); const pw = 1 / (1 + Math.exp((op[3] - my) / 6)) + t.luk * 0.004; const win = Math.random() < Math.min(0.95, pw); S.arena.n++;
+        const dmgBase = op[5] * (win ? 1 : 1.8) * (1 - Math.min(0.5, t.def * 0.04)); const dmg = Math.max(3, Math.round(dmgBase)); S.health = Math.max(3, S.health - dmg);
+        let log = ''; const em = win ? ['💥', '🥊', '⚡'] : ['😵', '💢', '🩹']; for (let i = 1; i <= 3; i++) log += '<div style="margin:2px 0">ยกที่ ' + i + ' ' + em[(i + (win ? 0 : 1)) % 3] + ' ' + (win ? pick(['ตีสวนเข้าเป้า!', 'หลบแล้วจิกเต็มแรง!', 'ปีกปัดป้องไว้ได้!']) : pick(['โดนสวนเต็มๆ', 'เสียหลักไปนิด', 'ยังสู้ต่อ…'])) + '</div>';
+        if (win) { S.coins = (S.coins || 0) + op[4]; S.mood = clamp(S.mood + 6); addBond(1); } else { S.mood = clamp(S.mood - 8); }
+        save(); render(); try { mkDraw(true); } catch (e) {} beep(win ? 700 : 200, win ? 1100 : 120);
+        window.rwMagic && window.rwMagic.open({ title: (win ? '🏆 ชนะ! ' : '😵 แพ้… ') + op[1] + ' ' + op[2], color: win ? '#fbbf24' : '#94a3b8', html: '<div style="text-align:center;font-size:13px;line-height:1.7"><div style="font-size:44px">' + (win ? '🏆' : '🩹') + '</div>' + log + '<div style="margin-top:8px;color:#fde68a;font-weight:800">' + (win ? '+' + op[4] + ' RW' : 'ไม่ได้รางวัล') + ' • HP −' + dmg + '</div><div style="font-size:11px;color:#94a3b8">พลังเรา ' + my + ' vs คู่ต่อสู้ ' + op[3] + ' • วันนี้ประลอง ' + S.arena.n + '/6</div></div>', footer: '<button type="button" class="rw-slime" data-mg="x">ปิด</button>' });
+      }
       function statOf(it) {
         if (!it || !it.s) return {}; const v = Math.max(1, Math.ceil((it.p0 || it.p) / 40 * (it.pr ? 1.5 : 1)));
         if (it.s === 'head') return { cha: v, luk: Math.ceil(v / 2) }; if (it.s === 'face') return { luk: v, cha: Math.ceil(v / 2) };
         if (it.s === 'body') return { def: v, cha: Math.ceil(v / 2) }; return { atk: v, def: Math.ceil(v / 2) };
       }
-      function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; { const sk = MK_ALL[S.skin]; if (sk && sk.st) Object.keys(sk.st).forEach(function (a) { t[a] += sk.st[a]; }); } Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
+      function totalStats() { const t = { atk: 0, def: 0, cha: 0, luk: 0 }; if (!S || !S.eq) return t; rfBonus(t); { const sk = MK_ALL[S.skin]; if (sk && sk.st) Object.keys(sk.st).forEach(function (a) { t[a] += sk.st[a]; }); } Object.keys(S.eq).forEach(function (k) { const st = statOf(MK_ALL[S.eq[k]]); Object.keys(st).forEach(function (a) { t[a] += st[a]; }); }); return t; }
       function statTxt(st) { return Object.keys(st).map(function (a) { return STN[a].split(' ')[0] + '+' + st[a]; }).join(' '); }
       const FAVM = function (id) { return !!(S.fav && (S.fav.f === id || S.fav.t === id)); };
       window.rwPetStats = function () { return totalStats(); };
@@ -23101,7 +23178,7 @@ ${viewUrl}`,
         if (!el || !S) return; mkInit();
         let L = el.querySelector('.rwdeco'); if (!L) { L = document.createElement('div'); L.className = 'rwdeco'; el.appendChild(L); }
         const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' };
-        let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); h += auraHtml();
+        let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; if (sk0 && sk0.rf) { const q = sk0.rf; h += '<span style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 92 104" width="100%" height="100%" style="overflow:visible"><g opacity=".95"><path d="M70 66 C86 62 98 46 96 24 C90 40 82 46 72 50Z" fill="' + q.t[0] + '"/><path d="M70 70 C90 70 104 58 106 38 C98 52 88 58 72 58Z" fill="' + q.t[1] + '"/><path d="M68 76 C86 80 102 72 108 56 C98 66 86 68 70 66Z" fill="' + q.t[2] + '"/></g><path d="M36 16 C34 6 40 2 43 9 C44 1 50 1 51 9 C54 3 60 6 56 16Z" fill="' + q.c + '"/><path d="M42 52 L50 52 L46 60Z" fill="' + q.b + '"/><path d="M44 59 C40 66 52 66 48 59Z" fill="' + q.c + '"/></svg></span>'; } } ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); h += auraHtml();
         if (L.getAttribute('data-h') !== h) { L.innerHTML = h; L.setAttribute('data-h', h); }
         { const sig = ['head', 'face', 'body', 'back'].map(function (k) { return S.eq[k] || ''; }).join('|'); if (premSig !== null && sig !== premSig) { const nw = ['head', 'face', 'body', 'back'].map(function (k) { return MK_ALL[S.eq[k]]; }).filter(function (it) { return it && it.pr && premSig.split('|').indexOf(it.id) < 0; })[0]; if (nw) premFx(nw); } premSig = sig; }
         const sk = MK_ALL[S.skin] || MK.chr[0] || {}; const sv = el.querySelector('svg');
@@ -23160,7 +23237,7 @@ ${viewUrl}`,
         };
         const cell = function (it, btn) { return '<div class="mki" style="--i:' + (i++) + '"><span class="ic" data-mk="pv" data-id="' + it.id + '" title="แตะเพื่อหมุนดู 360°">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + (it.d || (it.s ? statTxt(statOf(it)) : '')) + '</div>' + btn + '</div>'; };
         if (mkTab === 'shop') {
-          h += '<div class="mkcat">' + [['all', '✨ ทั้งหมด'], ['prem', '💎 พรีเมียม'], ['food', '🍽️ อาหาร'], ['treat', '🍬 ขนม'], ['med', '💊 ยา'], ['toy', '🧸 ของเล่น'], ['head', '👒 ศีรษะ'], ['face', '😎 ใบหน้า'], ['body', '👗 ชุด'], ['back', '🪽 หลัง'], ['deco', '🪴 ตกแต่งฉาก'], ['box', '📦 กล่อง'], ['tool', '🏷️ พิเศษ'], ['clinic', '🏥 โรงหมอ']].map(function (c) { return '<button type="button" data-mk="cat" data-c="' + c[0] + '" class="' + (mkCat === c[0] ? 'a' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>';
+          h += '<div class="mkcat">' + [['all', '✨ ทั้งหมด'], ['prem', '💎 พรีเมียม'], ['food', '🍽️ อาหาร'], ['treat', '🍬 ขนม'], ['med', '💊 ยา'], ['toy', '🧸 ของเล่น'], ['head', '👒 ศีรษะ'], ['face', '😎 ใบหน้า'], ['body', '👗 ชุด'], ['back', '🪽 หลัง'], ['deco', '🪴 ตกแต่งฉาก'], ['box', '📦 กล่อง'], ['tool', '🏷️ พิเศษ'], ['dojo', '🥊 สนามไก่ชน'], ['clinic', '🏥 โรงหมอ']].map(function (c) { return '<button type="button" data-mk="cat" data-c="' + c[0] + '" class="' + (mkCat === c[0] ? 'a' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>';
           const showC = function (c) { return mkCat === 'all' || mkCat === c; };
           const sec = function (t, arr, c) { if (!showC(c)) return; h += '<div class="mks">' + t + '</div><div class="mkg">' + arr.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>'; };
           const fv = MK_ALL[S.fav.f], tv = MK_ALL[S.fav.t]; h += '<div class="mkn" style="margin:8px 0 0">' + (S.naughty ? '😼 น้องกำลังซน ไม่ยอมฟัง — ให้ขนมปลอบนะ! ' : '') + '❤️ ของโปรดของน้อง: ' + ((S.favKnown && S.favKnown[S.fav.f]) ? fv.ic + ' ' + fv.n : '❓ ยังไม่รู้ ลองป้อนดูนะ') + ' • ' + ((S.favKnown && S.favKnown[S.fav.t]) ? tv.ic + ' ' + tv.n : '❓ ยังไม่รู้ ลองเล่นดู') + ' (เจอของโปรดแล้วดีใจเป็นสองเท่า)</div>';
@@ -23171,6 +23248,7 @@ ${viewUrl}`,
           if (showC('box')) h += '<div class="mks">📦 กล่องขยายช่องเก็บของ (ซื้อแล้วได้ช่องทันที • ยิ่งขยายราคายิ่งขยับ)</div>' + capBar() + '<div class="mkg">' + MK.box.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           if (showC('tool')) h += '<div class="mks">🏷️ ของใช้พิเศษ</div><div class="mkg">' + MK.tool.map(function (it) { return cell(it, '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
           if (showC('deco')) h += '<div class="mks">🪴 ของตกแต่งฉาก (เอาไปวางในโปรไฟล์น้อง)</div><div class="mkg">' + MK.deco.map(function (it) { const own = S.owned.indexOf(it.id) >= 0; return cell(it, own ? '<button type="button" class="g" disabled>มีแล้ว ✓</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'); }).join('') + '</div>';
+          if (showC('dojo')) { const roo = isRoo(); const t = totalStats(); h += '<div class="mks">🥊 สนามไก่ชน — ฝึกสกิล & ประลอง</div><div class="mkn" style="margin:4px 0">' + (roo ? '🐓 พลังสู้ตอนนี้ <b>' + myPow() + '</b> • ⚔️' + t.atk + ' 🛡️' + t.def + ' 🍀' + t.luk + ' 💖' + t.cha + ' • ประลองวันนี้ ' + ((S.arena && S.arena.d === new Date().toDateString()) ? S.arena.n : 0) + '/6' : '⚠️ ต้องใช้ไก่ชนเป็นตัวละครหลักก่อน (หมวด 🧬 ตัวละคร → ไก่โลก/ไก่ดาวต่างๆ)') + '</div><div class="mks" style="font-size:12px">💪 ฝึกสกิล (สูงสุด Lv.5)</div><div class="mkg">' + SKL.map(function (k) { const lv = (S.sk && S.sk[k[0]]) || 0; return cell({ id: 'sk_' + k[0], ic: k[1], n: k[2] + ' Lv.' + lv, d: k[3] }, lv >= 5 ? '<button type="button" class="g" disabled>สูงสุด ✓</button>' : '<button type="button" data-mk="dojo" data-id="sk_' + k[0] + '"><span class="rwc">RW</span> ' + (100 * (lv + 1) * (lv + 1) + 50) + '</button>'); }).join('') + '</div><div class="mks" style="font-size:12px">🏟️ สนามประลอง</div><div class="mkg">' + ARENA.map(function (a) { return cell({ id: a[0], ic: a[1], n: a[2], d: 'พลัง ' + a[3] + ' • รางวัล ' + a[4] + ' RW • HP −~' + a[5] }, '<button type="button" data-mk="dojo" data-id="' + a[0] + '">สู้!</button>'); }).join('') + '</div>'; }
           if (showC('clinic')) h += '<div class="mks">🏥 โรงหมอรักษาสัตว์อสูร (นักเวทย์รักษา — ไม่นับโควตาซื้อรายวัน)</div><div class="mkn" style="margin:4px 0">' + (S.dead ? '🕯️ น้องจากไปแล้ว — จ้างนักเวทย์ชุบชีวิตได้ภายใน 7 วัน' : (S.health < 40 ? '🚨 น้องอาการหนัก! แนะนำนักเวทย์รักษาขั้นสูง' : 'ดูแลน้องให้ดี อายุจะยืนขึ้น • ยาธรรมดาอยู่หมวด 💊 ยา')) + '</div><div class="mkg">' + CLINIC.map(function (sv) { return cell({ id: sv.id, ic: sv.ic, n: sv.n, d: sv.d }, '<button type="button" data-mk="svc" data-id="' + sv.id + '"><span class="rwc">RW</span> ' + sv.p().toLocaleString() + '</button>'); }).join('') + '</div>';
           h += '<div class="mkn">ซื้อของใช้ได้วันละ ' + DAY_CAP + ' ชิ้น (วันนี้ซื้อแล้ว ' + S.dayBuy.n + ') • แต้มได้จากการใช้งานและดูแลน้อง ราคาและผลของไอเท็มเท่ากันทุกคน ไม่มีการซื้อความเหนือกว่า</div>';
         } else if (mkTab === 'bag') {
@@ -23301,7 +23379,8 @@ ${viewUrl}`,
       function mkUse(id) {
         const it = MK_ALL[id]; if (!it || !S.inv[id] || S.inv[id] < 1) return;
         const fav = FAVM(id) ? 2 : 1; const wasN = S.naughty; if (fav === 2) { S.favKnown = S.favKnown || {}; if (!S.favKnown[id]) { S.favKnown[id] = 1; toast('เจอของโปรดแล้ว! ' + it.ic + ' ' + it.n + ' 💖'); } }
-        if (it.g === 'treat') { S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
+        if (it.bf) { applyBuff(it); S.naughty = false; }
+        else if (it.g === 'treat') { S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'food') { if (S.naughty && fav === 1) { bubble('ไม่เอาาา~ อยากกินขนม 😼', 2400); return; } if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹', 2200); return; } S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); if (it.h) S.health = clamp(S.health + it.h); addBond(0.5 * fav); if (fav === 2) S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'med') { if (!S.sick && S.health >= 100) { bubble('น้องแข็งแรงดี ไม่ต้องกินยา', 2200); return; } S.health = clamp(S.health + it.h); S.mood = clamp(S.mood + it.m); S.sick = false; }
         else if (it.g === 'tool') { toast('ใช้ตอนกดปุ่ม ✏️ เปลี่ยนชื่อ ในแผงน้อง'); return; }
@@ -23321,7 +23400,7 @@ ${viewUrl}`,
           let b = e.target.closest('[data-mk]'); if (!b) { const cd = e.target.closest('.mki'); const ic = cd && cd.querySelector('[data-mk="pv"]'); if (ic) { mkPreview(ic.getAttribute('data-id')); } return; } const k = b.getAttribute('data-mk'), id = b.getAttribute('data-id');
           if (k === 'boxgo') { mkTab = 'shop'; mkCat = 'box'; mkDraw(false); beep(480, 560); return; } if (k === 'pv') { mkPreview(id); return; } if (k === 'cat') { mkCat = b.getAttribute('data-c'); mkDraw(false); beep(480, 560); return; } if (k === 'ps') { mkPs = b.getAttribute('data-c'); mkDraw(true); beep(480, 560); return; }
           if (k === 'x') closeMarket(); else if (k === 'tab') { mkTab = b.getAttribute('data-t'); mkDraw(false); beep(500, 600); }
-          else if (k === 'svc') clinicSvc(id); else if (k === 'buy') mkAsk(id, e); else if (k === 'use') mkUse(id);
+          else if (k === 'dojo') dojoSvc(id); else if (k === 'svc') clinicSvc(id); else if (k === 'buy') mkAsk(id, e); else if (k === 'use') mkUse(id);
           else if (k === 'eq') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = S.eq[it.s] === id ? '' : id; save(); beep(600, 800); mkDraw(true); render(); } }
           else if (k === 'skin') { if (S.owned.indexOf(id) >= 0 && S.skin !== id) { if ((S.skinPicks || 0) >= 2) { if ((S.coins || 0) < 200) { toast('เปลี่ยนตัวฟรีได้ครั้งเดียวแล้ว ครั้งต่อไป 200 RW ค่ะ'); return; } S.coins -= 200; } S.skinPicks = (S.skinPicks || 0) + 1; S.skin = id; save(); beep(520, 980); mkBurst(e.clientX, e.clientY, '💫'); mkDraw(true); render(); } }
         });
@@ -23429,7 +23508,7 @@ ${viewUrl}`,
       function skinFilter(sk) { return sk && sk.hue ? 'hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : ''; }
       function decoFor(eq, skinId) {
         eq = eq || {}; const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' };
-        let h = '', b = null; const sk0 = MK_ALL[skinId]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>';
+        let h = '', b = null; const sk0 = MK_ALL[skinId]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; if (sk0 && sk0.rf) { const q = sk0.rf; h += '<span style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 92 104" width="100%" height="100%" style="overflow:visible"><g opacity=".95"><path d="M70 66 C86 62 98 46 96 24 C90 40 82 46 72 50Z" fill="' + q.t[0] + '"/><path d="M70 70 C90 70 104 58 106 38 C98 52 88 58 72 58Z" fill="' + q.t[1] + '"/><path d="M68 76 C86 80 102 72 108 56 C98 66 86 68 70 66Z" fill="' + q.t[2] + '"/></g><path d="M36 16 C34 6 40 2 43 9 C44 1 50 1 51 9 C54 3 60 6 56 16Z" fill="' + q.c + '"/><path d="M42 52 L50 52 L46 60Z" fill="' + q.b + '"/><path d="M44 59 C40 66 52 66 48 59Z" fill="' + q.c + '"/></svg></span>'; }
         ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[eq[sl]]; if (!it || it.s !== sl) return; if (it.pr && (!b || it.p > b.p)) b = it; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; });
         let a = ''; if (b) { premCss(); a = '<div class="rwaura' + (b.rar >= 4 ? ' r4' : '') + '" style="--ac:' + b.col + '"></div>'; const n = b.rar >= 3 ? 5 : 3; for (let i = 0; i < n; i++) a += '<span class="rwapt" style="--x:' + Math.round((i - (n - 1) / 2) * 22) + 'px;animation-delay:' + (i * 0.6) + 's">' + b.pt + '</span>'; }
         return { html: a + h, filter: skinFilter(MK_ALL[skinId]) };
@@ -24012,11 +24091,11 @@ ${viewUrl}`,
             const b = document.createElement('button'); b.id = 'rwPlStop'; b.type = 'button'; b.textContent = '✋ ห้ามน้อง!'; document.body.appendChild(b); PL.stopBtn = b; let done = false;
             const hurt = function () {
               if (done) return; done = true; if (PL.stopBtn) { PL.stopBtn.remove(); PL.stopBtn = null; } if (!PL.el2 || !S) return;
-              const dmg = 8 + Math.floor(Math.random() * 12) + (theirs === 'feisty' ? 4 : 0); S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); save(); try { render(); } catch (e) {}
+              const dmg = Math.max(2, 8 + Math.floor(Math.random() * 12) + (theirs === 'feisty' ? 4 : 0) - Math.floor(totalStats().def * 0.8)); S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); save(); try { render(); } catch (e) {}
               say2(PL.el2, '🤕 โอ๊ย!'); burst2(['🩹', '💥', '😵'], 5); beep(120, 70); try { navigator.vibrate && navigator.vibrate([60, 40, 90]); } catch (e) {} toast('น้องบาดเจ็บ HP −' + dmg + ' 🤕 ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้'); try { note('info', 'น้องตีกันตอนไปเยี่ยมบ้านเพื่อน HP −' + dmg + ' ใช้ยาฟื้นฟูนะ'); } catch (e) {}
             };
             b.onclick = function () {
-              if (done) return; const pr = ({ sweet: .92, playful: .75, spicy: .5, feisty: .3 })[mine] + Math.min(.15, (S.bond || 0) / 1000); clearTimeout(PL.fightT);
+              if (done) return; const pr = ({ sweet: .92, playful: .75, spicy: .5, feisty: .3 })[mine] + Math.min(.15, (S.bond || 0) / 1000) + Math.min(.1, totalStats().cha * 0.02); clearTimeout(PL.fightT);
               if (Math.random() < pr) { done = true; b.remove(); PL.stopBtn = null; say2(PL.el2, 'โอเคๆ ก็ได้… 😮‍💨'); say2(PL.el, 'ฮึ! วันนี้ไว้หน้าเจ้าของนะ 😤'); burst2(['🕊️', '💤', '✨'], 5); beep(520, 380); toast('ห้ามได้สำเร็จ ✋ น้องไม่เจ็บ'); }
               else { say2(PL.el2, 'ไม่ฟังหรอก! 💢'); toast('น้องไม่ฟัง!'); PL.fightT = setTimeout(hurt, 900); }
             };
