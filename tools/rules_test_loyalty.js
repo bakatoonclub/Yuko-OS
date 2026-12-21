@@ -36,12 +36,19 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'referrals', 'B'), { by: 'A', ts: 1 }); });
   await no('ชวนตัวเองไม่ได้', setDoc(doc(A, 'referrals', 'A'), { by: 'A', ts: 1 }));
   await no('แก้ referrals ไม่ได้', updateDoc(doc(B, 'referrals', 'B'), { by: 'C' }));
-  const pay = (db, uid, inv, rn, extra) => { const b = writeBatch(db); b.set(doc(db, 'refPaid', inv), { by: uid, ts: 1 }); b.update(doc(db, 'loyalty', uid), Object.assign({ refN: rn + 1, refRw: 100, refM: Math.floor(day() / 30), refMRw: 100, refLast: inv, ts: 3 }, extra || {})); return b.commit(); };
-  await yes('A รับแต้มชวน B (ใช้งาน 4 วัน, ปฏิสัมพันธ์ 20)', pay(A, 'A', 'B', 0));
-  await no('รับซ้ำ B ไม่ได้ (create-only)', pay(A, 'A', 'B', 1, { refRw: 200, refMRw: 200 }));
-  await no('คนอื่นรับแทน A ไม่ได้', pay(B, 'B', 'B', 0));
+  const pay = (db, uid, inv, n, rw, extra) => { const b = writeBatch(db); b.set(doc(db, 'refPaid', inv), { by: uid, ts: 1 }); b.update(doc(db, 'loyalty', uid), Object.assign({ refN: n + 1, refRw: rw, refD: day(), refDN: n + 1, refLast: inv, ts: 3 }, extra || {})); return b.commit(); };
+  await yes('A รับแต้มชวน B ทันที 500 (คนที่ 1 ของวัน)', pay(A, 'A', 'B', 0, 500));
+  await no('รับซ้ำ B ไม่ได้ (create-only)', pay(A, 'A', 'B', 1, 1000));
+  await no('คนอื่นรับแทน A ไม่ได้', pay(B, 'B', 'B', 0, 500));
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'loyalty', 'N'), base({ days: 1, acts: 0 })); await setDoc(doc(d, 'referrals', 'N'), { by: 'A', ts: 1 }); });
-  await no('เพื่อนยังไม่ครบ 3 วัน รับไม่ได้', pay(A, 'A', 'N', 1, { refRw: 200, refMRw: 200 }));
+  await yes('เพื่อนเพิ่งสมัคร (ใช้งาน 1 วัน) รับได้ทันที 500', pay(A, 'A', 'N', 1, 1000));
+  await no('โกง: ขอ 5000 ต่อคน', (async () => { await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'referrals', 'N2'), { by: 'A', ts: 1 }); }); return pay(A, 'A', 'N2', 2, 6000); })());
+  await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'loyalty', 'Z'), base({ refN: 5, refRw: 2500, refD: day(), refDN: 5 })); await setDoc(doc(d, 'referrals', 'Z1'), { by: 'Z', ts: 1 }); await setDoc(doc(d, 'referrals', 'Z2'), { by: 'Z', ts: 1 }); await setDoc(doc(d, 'loyalty', 'W'), base({ refN: 19, refRw: 5000, refD: day(), refDN: 19 })); await setDoc(doc(d, 'referrals', 'W1'), { by: 'W', ts: 1 }); await setDoc(doc(d, 'referrals', 'W2'), { by: 'W', ts: 1 }); });
+  const Zc = mkc('Z'), Wc = mkc('W');
+  await yes('คนที่ 6 ของวัน ได้ 250', pay(Zc, 'Z', 'Z1', 5, 2750));
+  await no('คนที่ 6 ขอ 500 ไม่ได้', pay(Zc, 'Z', 'Z2', 6, 3250));
+  await yes('คนที่ 20 ของวัน รับได้', pay(Wc, 'W', 'W1', 19, 5250));
+  await no('คนที่ 21 ของวันเกินเพดาน 20', pay(Wc, 'W', 'W2', 20, 5500));
   await yes('ผู้ถูกชวนรับต้อนรับ +50 (มี referrals)', updateDoc(doc(B, 'loyalty', 'B'), { welcome: true, ts: 4 }));
   await no('รับต้อนรับโดยไม่มี referrals ไม่ได้', upd(A, 'A', { welcome: true }));
   // v2.280 ไลฟ์สดจำกัดสิทธิ์

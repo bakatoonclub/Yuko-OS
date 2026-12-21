@@ -394,13 +394,15 @@ service cloud.firestore {
     // lp = คะแนนสะสม (เข้าวันใหม่ +10, สตรีคครบ 7 วัน +50, ทุก 30 วันของอายุบัญชี +30, ปฏิสัมพันธ์ ≤60/วัน) • taken = RW ที่รับไปแล้ว (≤ lp/10 + โบนัสขึ้นยศ + ชวนเพื่อน + ต้อนรับ 50)
     function lyDay() { return math.floor(request.time.toMillis() / 86400000); }
     function lyBonus(lp) { return (lp >= 500 ? 100 : 0) + (lp >= 2000 ? 300 : 0) + (lp >= 6000 ? 700 : 0) + (lp >= 15000 ? 1500 : 0); }
-    function lyRate(n) { return n < 5 ? 100 : (n < 20 ? 50 : 20); }
+    function lyRate(n) { return n < 5 ? 500 : 250; } // v2.289 ชวนเพื่อนรับทันที: 1–5 ของวัน 500, 6–20 = 250, สูงสุด 20/วัน
+    function lyN(o) { return ('refD' in o && o.refD == lyDay()) ? o.refDN : 0; }
     match /loyalty/{uid} {
       function nd() { return request.resource.data; }
       function od() { return resource.data; }
       function chg() { return nd().diff(od()).affectedKeys(); }
       allow read: if signedIn();
-      allow create: if isOwner(uid) && !blocked() && nd().keys().hasOnly(['lp', 'days', 'streak', 'last', 'act', 'acts', 'age', 'joined', 'taken', 'welcome', 'refN', 'refRw', 'refM', 'refMRw', 'refLast', 'nm', 'ts'])
+      allow create: if isOwner(uid) && !blocked() && nd().keys().hasOnly(['lp', 'days', 'streak', 'last', 'act', 'acts', 'age', 'joined', 'taken', 'welcome', 'refN', 'refRw', 'refM', 'refMRw', 'refD', 'refDN', 'refLast', 'nm', 'ts'])
+        && (!('refD' in nd()) || (nd().refD == 0 && nd().refDN == 0))
         && nd().days == 1 && nd().streak == 1 && nd().last == lyDay() && nd().act is int && nd().act >= 0 && nd().act <= 60 && nd().acts == nd().act
         && nd().lp == 10 + nd().act && nd().age == 0 && nd().joined == request.time && nd().taken == 0 && nd().welcome == false
         && nd().refN == 0 && nd().refRw == 0 && nd().refM == 0 && nd().refMRw == 0 && nd().refLast == '' && (!('nm' in nd()) || (nd().nm is string && nd().nm.size() <= 30));
@@ -419,10 +421,10 @@ service cloud.firestore {
           && nd().taken <= math.floor(od().lp / 10) + lyBonus(od().lp) + od().refRw + (od().welcome ? 50 : 0))
         // P4 โบนัสต้อนรับ (ต้องมาจากลิงก์ชวนจริง)
         || (chg().hasOnly(['welcome', 'ts']) && od().welcome == false && nd().welcome == true && exists(/databases/$(database)/documents/referrals/$(uid)))
-        // P5 รับแต้มชวนเพื่อน 1 คน (ลดหลั่น + เพดาน 1,500 RW/30 วัน) ต้องเขียนคู่กับ refPaid ใน batch เดียว
-        || (chg().hasOnly(['refN', 'refRw', 'refM', 'refMRw', 'refLast', 'ts']) && nd().refN == od().refN + 1 && nd().refLast is string && nd().refLast != ''
-          && nd().refRw == od().refRw + lyRate(od().refN) && nd().refM == math.floor(lyDay() / 30)
-          && (od().refM == nd().refM ? nd().refMRw == od().refMRw + lyRate(od().refN) : nd().refMRw == lyRate(od().refN)) && nd().refMRw <= 1500
+        // P5 รับแต้มชวนเพื่อน 1 คน (ทันที • 500/250 • สูงสุด 20 คน/วัน) ต้องเขียนคู่กับ refPaid ใน batch เดียว
+        || (chg().hasOnly(['refN', 'refRw', 'refD', 'refDN', 'refLast', 'ts']) && nd().refN == od().refN + 1 && nd().refLast is string && nd().refLast != ''
+          && nd().refD == lyDay() && nd().refDN == lyN(od()) + 1 && nd().refDN <= 20
+          && nd().refRw == od().refRw + lyRate(lyN(od()))
           && existsAfter(/databases/$(database)/documents/refPaid/$(nd().refLast)))
       );
       allow delete: if false;
@@ -433,11 +435,10 @@ service cloud.firestore {
         && (!exists(/databases/$(database)/documents/loyalty/$(inv)) || get(/databases/$(database)/documents/loyalty/$(inv)).data.days <= 1);
       allow update, delete: if false;
     }
-    match /refPaid/{inv} { // จ่ายแต้มชวนครั้งเดียวต่อเพื่อน 1 คน (create-only) — เพื่อนต้องใช้งานจริง ≥3 วัน และมีปฏิสัมพันธ์ ≥10 LP
+    match /refPaid/{inv} { // จ่ายแต้มชวนครั้งเดียวต่อเพื่อน 1 คน (create-only) — v2.289 จ่ายทันทีเมื่อเพื่อนสมัคร (ไม่ต้องรอใช้งาน) จำกัด 20 คน/วัน คุมที่ loyalty
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && request.resource.data.keys().hasOnly(['by', 'ts']) && request.resource.data.by == request.auth.uid
         && get(/databases/$(database)/documents/referrals/$(inv)).data.by == request.auth.uid
-        && get(/databases/$(database)/documents/loyalty/$(inv)).data.days >= 3 && get(/databases/$(database)/documents/loyalty/$(inv)).data.acts >= 10
         && getAfter(/databases/$(database)/documents/loyalty/$(request.auth.uid)).data.refLast == inv;
       allow update, delete: if false;
     }
