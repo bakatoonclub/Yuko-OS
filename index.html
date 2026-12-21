@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.361.0';
+    const APP_VERSION = '2.362.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.362.0', date: '2026-12-21', pub: ['💬 แก้คอมเมนต์โพสต์ของคนอื่นที่ส่งแล้วมองไม่เห็น: ตอนคอมเมนต์ในหน้าโปรไฟล์ของคนอื่น คอมเมนต์ที่ส่งจะโผล่ทันที (เดิมต้องรีเฟรชหน้า)'], dev: ['_renderFeedPostsImpl: handler โพสต์/คอมเมนต์/รีแอกต์เรียก renderFeedPosts() ซึ่งไม่วาด #mpPostsList (โปรไฟล์คนอื่น) → เพิ่ม __redraw() วาดซ้ำกล่อง opt.box เดิมด้วย'], items: [] },
       { v: '2.361.0', date: '2026-12-21', pub: ['✨ เมนูลัดผู้ช่วย ✦ มีเสียงฟรุ้งฟริ้งแบบสุ่มทุกครั้งที่เปิด/ปิด/แตะเมนู + เอฟเฟกต์วงแหวนออร่า ประกายลอย และเมนูเด้งเข้า-ออกแบบสมูท แต่ละครั้งไม่ซ้ำกัน (ปิดเสียงได้ตามการตั้งค่าเสียงของแอป)'], dev: ['fix: #rwFanBg/#rwFanM/#rwFanD/#rwFanP หาย (null classList บน Safari tab-profile) → ensure() สร้างใหม่ใต้ body ทุกครั้งก่อนใช้ + กัน null', 'fix: resize (แถบ URL มือถือย่อ/ขยาย) เคยปิดพัดเอง → ปิดเฉพาะตอนข้าม breakpoint 1024', 'rwFan: WebAudio sparkle สุ่มโน้ตเพนทาโทนิก (เปิดขึ้น/ปิดลง/แตะ) เคารพ window.__rwMute, ออร่า .rwFx ring+spark, สุ่ม --rot/--dx jitter ต่อรอบ, ออร่าเรืองที่ไอเทม', 'prefers-reduced-motion/yuko-low-spec: ปิด particle'], items: [] },
       { v: '2.360.0', date: '2026-12-21', pub: ['✦ เมนูลัดผู้ช่วย (ใหม่!): แตะปุ่ม ✦ กลางแถบล่าง (มือถือ) แล้วเมนูจะกางออกเป็นพัด มีชื่อ+คำอธิบายสั้นๆ ของแต่ละระบบ — ตลาด สนามฝึก Quick Play ปาร์ตี้ โค้ดรับของ ภารกิจ น้องสัตว์เลี้ยง และแชตผู้ช่วย แตะแล้วเข้าได้ทันที • บนคอมมีปุ่ม ✦ ลอยมุมขวาล่าง กดแล้วเปิดเป็นแผงการ์ด 2 คอลัมน์ • ข้อมูลเป็นชุดเดียวกับบัญชีของคุณทุกอุปกรณ์'], dev: ['#rwFan: launcher ใหม่ — มือถือ (<lg) พัดแนวตั้งโค้งจาก #yukoOrb, คอม (>=lg) ปุ่ม #rwFanD + แผง #rwFanP แยก CSS/DOM คนละชุด', 'รายการเมนู FAN[] ชุดเดียว เรียก window.rwPetMarket/rwArenaTrain/rwQuickPlay/rwPartyOpen/rwRedeemOpen/rwPetStatus + คลิก #rwQsCard; ซ่อนอัตโนมัติถ้า API ยังไม่โหลด', 'window.rwAiOpen เปิดแชตผู้ช่วยเดิม; คลิก orb เปลี่ยนจาก open() เป็น toggle พัด', 'ไม่มีข้อมูลใหม่/ไม่มี rules ใหม่ — อ่านผ่าน API เดิมที่ผูกกับ uid'], items: [] },
       { v: '2.359.0', date: '2026-12-21', pub: ['🎙️ ไมค์ปาร์ตี้แบบกดค้างพูด (Push-to-Talk) ใหม่! ในเมนู 👥 ปาร์ตี้ มีแท็บ “🎙️ ไมค์” กด “เข้าห้องเสียง” แล้ว กดปุ่มไมค์ค้างไว้เพื่อพูด ปล่อยนิ้วไมค์ปิดทันที (คอม: กดค้าง Space หรือ V) มีปุ่มไมค์ลอยให้กดพูดได้ตอนอยู่หน้าอื่น ปิดเสียงห้องได้ และไมค์จะตัดเองเมื่อสลับแอป/ปล่อยนิ้วหลุด/พูดเกิน 60 วินาที','⚠️ ฟีเจอร์เสียงใช้ vdo.ninja (บริการภายนอก) ทดสอบจริงได้เฉพาะบนอุปกรณ์ที่อนุญาตไมค์ — ถ้าไม่ได้ยินกันบอกพี่ผมจะปรับ'], dev: ['iframe #rwPtVoice → https://vdo.ninja/?room=rwparty-<pid>&push=<uid>&videodevice=0&autostart&cleanoutput; คุมด้วย postMessage {mic:bool} / {mute:bool}; ยิง mic:false ซ้ำหลังโหลดเพื่อเริ่มแบบปิดไมค์','ไม่มีกฎ Firestore ใหม่; ปุ่มลอย #rwPtMic; PTT ใช้ pointer events + visibilitychange/blur failsafe + timeout 60 วิ','พารามิเตอร์ vdo.ninja ยังไม่ได้ยืนยันกับเอกสาร (sandbox เข้า docs.vdo.ninja ไม่ได้) — ต้องทดสอบบนเครื่องจริง'], items: [] },
@@ -10903,6 +10904,7 @@ ${msg}`;
       updateFeedDriveBadge();
       const box = opt.box || document.getElementById('feedPostsList');
       if (!box) return;
+      const __redraw = () => { try { renderFeedPosts(); } catch (e) {} if (opt.box && opt.box.id === 'mpPostsList' && opt.box.isConnected) { try { _renderFeedPostsImpl(opt); } catch (e) {} } };
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const isAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
       const myKey = cu ? cu.id : 'guest';
@@ -11076,7 +11078,7 @@ ${msg}`;
         box.querySelector('[data-pf-more]')?.addEventListener('click', () => { window.__pfVisible = (window.__pfVisible || 10) + 10; renderMyTimelinePosts(true); });
       } else if (feedHasMore) {
         box.insertAdjacentHTML('beforeend', '<div id="feedLoadMoreWrap" class="text-center py-3"><button type="button" id="btnFeedLoadMore" class="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold">โหลดโพสต์เพิ่ม</button></div>');
-        const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; renderFeedPosts(); };
+        const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; __redraw(); };
         document.getElementById('btnFeedLoadMore')?.addEventListener('click', _loadMore);
         if ('IntersectionObserver' in window) {
           if (window.__feedIO) window.__feedIO.disconnect();
@@ -11128,7 +11130,7 @@ ${msg}`;
             } catch (e) {}
           }
           saveState();
-          renderFeedPosts();
+          __redraw();
     renderProfileTimeline();
     updateDmUnreadBadge();
         }
@@ -11178,7 +11180,7 @@ ${msg}`;
           if (__dp && ((__dp.media && __dp.media.vurl) || (__dp.audio && __dp.audio.pid))) { const __f = await cldDeleteVideo(__dp); if (!__f) showToast('ลบโพสต์แล้ว — ไฟล์บน Cloud ระบบจะลบให้เบื้องหลังจนเสร็จ' + (window.__cldDelErr ? ' (' + window.__cldDelErr + ')' : ''), 'info'); }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
-          renderFeedPosts();
+          __redraw();
           showToast('ลบโพสต์เรียบร้อยค่ะ', 'info');
         });
       });
@@ -11197,7 +11199,7 @@ ${msg}`;
           if (idx >= 0) { state.savedPostIds.splice(idx, 1); showToast('ยกเลิกการบันทึกโพสต์แล้วค่ะ', 'info'); }
           else { state.savedPostIds.push(pid); showToast('บันทึกโพสต์ไว้แล้วค่ะ 🔖', 'success'); }
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-report-post]').forEach(btn => {
@@ -11235,7 +11237,7 @@ ${msg}`;
           if (!Array.isArray(post.comments)) post.comments = [];
           post.comments.push({ author: cu ? cu.displayName : 'ผู้มาเยือน', sticker: stk, text: '', ts: Date.now() });
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-pick-cimg]').forEach(btn => {
@@ -11248,7 +11250,7 @@ ${msg}`;
           try {
             const c = await compressImageToMedia(file, 960, 0.75);
             pendingCmtImages[inp.dataset.cimgFile] = c.dataUrl;
-            renderFeedPosts();
+            __redraw();
           } catch (e) {
             showToast('แนบรูปไม่สำเร็จค่ะ', 'warn');
           }
@@ -11257,7 +11259,7 @@ ${msg}`;
       box.querySelectorAll('[data-clr-cimg]').forEach(btn => {
         btn.addEventListener('click', () => {
           delete pendingCmtImages[btn.dataset.clrCimg];
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-add-cmt]').forEach(btn => {
@@ -11279,7 +11281,7 @@ ${msg}`;
             }
           } catch (e) {}
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
     }
