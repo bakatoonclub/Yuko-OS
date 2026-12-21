@@ -417,3 +417,4 @@
 - v2.364 fix ปาร์ตี้: ผู้ถูกเชิญอ่านปาร์ตี้ได้ก่อนกดรับ (rules read + exists invite, test 149/0)
 - v2.365 fix ภารกิจประจำวัน: online/outfit/buy ไม่เคยนับ → เพิ่ม qAdd 3 ที่ (ครบ 6 ข้อรับโบนัสได้)
 - v2.366 ปาร์ตี้: ตัวบอกคนพูด (parties/{pid}/talk presence), แชตส่งรูป (img) + รีแอคชัน (rx) — rules test 161/0
+- 2026-12-21 เพิ่ม docs/HANDOFF.md + .claude/skills/yuko-os/yuko-os.skillknowledge + ชี้จาก INDEX.md/CLAUDE.md (เริ่ม session ใหม่ประหยัดโควตา)
