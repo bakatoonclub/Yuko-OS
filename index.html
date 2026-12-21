@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.310.0';
+    const APP_VERSION = '2.311.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.311.0', date: '2026-12-21', pub: ['แก้ปุ่มเควสรายวันกะพริบรัวเวลาเอาเมาส์ไปวาง (คอมและมือถือ) — ตอนนี้นิ่ง ไม่เด้งหนี', 'เอฟเฟกต์ใหม่ตอนวางเมาส์: ไอคอนโยกเบาๆ วงแสงหมุนเร็วขึ้น ประกายลอยขึ้น และขึ้นข้อความเควสวันนี้', 'แตะบนมือถือมีเอฟเฟกต์กดยุบและเด้งกลับ'], dev: ['rwQOrb: ต้นเหตุ = easing overshoot (1.35) ทำให้ element เด้งผ่านเมาส์ → pointerenter/leave วนลูป + qoWake ซ้ำ; แก้: QO.hv (hover state) ไม่ตั้งเวลา tuck ขณะ hover, ::before ขยาย hit area 16px, transition .hv ไม่ overshoot, burst จำกัด 1.5 วิ'], items: [] },
       { v: '2.310.0', date: '2026-12-21', pub: ['ชีวิตน้อง: น้องมีอายุขัยตามสายพันธุ์ (ธรรมดา 60 วัน • หายาก 90 • มหากาพย์ 120 • ตำนาน 180 • เทพนิยาย 240) ยิ่งเลี้ยงดี อาหารครบ อารมณ์ดี สุขภาพดี ยิ่งอยู่ได้นานขึ้นสูงสุด +30% ดูแลแย่ลดลงได้ −30%', 'ตอนไปเยี่ยมบ้านคนอื่น น้องอารมณ์ไม่ดีหรือเจอน้องก้าวร้าวอาจตีกัน! กดปุ่ม ✋ ห้ามน้อง ได้ (บางตัวไม่ฟัง) ถ้าออกจากหน้าต่างทันจะไม่เจ็บ ถ้าไม่ทันน้องจะบาดเจ็บ HP ลด ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้', 'ถ้าดูแลแย่จน HP เป็น 0 นานเกิน 3 วัน หรือครบอายุขัย น้องจะจากไป — มีหน้ารำลึก ชุบชีวิตได้ภายใน 7 วัน (นักเวทย์ชุบชีวิต เริ่ม 1,500 RW ราคาขึ้นตามจำนวนครั้ง ถ้าตายเพราะอายุขัยแพงกว่าแต่ได้อายุเพิ่ม +15 วัน) หรือรับน้องใหม่ ชื่อเก่าอยู่ในความทรงจำ', '🏥 ตลาดมีหมวดใหม่ โรงหมอรักษาสัตว์อสูร: ตรวจร่างกาย / นักเวทย์รักษาเบื้องต้น / ขั้นสูง (สาหัส) / ชุบชีวิต', 'หน้ารายละเอียดตัวละครในร้านบอกอายุเฉลี่ยและปัจจัยที่ทำให้แข็งแรง/อายุยืน'], dev: ['แก้บั๊ก pfStage/…: MK.chr[0] เป็น undefined เมื่อแคตตาล็อกยังไม่โหลด (Cannot read properties of undefined reading hue, รายงาน LY622gruCRXXAlrlXe97) → fallback {}', 'โรงหมอ (CLINIC) หมวดใหม่ในตลาด: c_check/c_mage1/c_mage2/c_rev จ่าย RW; doRevive ภายใน 7 วัน ราคา 1500×(1+ครั้งที่ชุบ) (ตายเพราะอายุ ×2 และ +15 วัน)', 'pet: LIFE_D=[60,90,120,180,240] ตาม rar; S.care EMA(0.003/15นาที) → lifeDays=base*(0.7+0.6*care/100); S.zeroAt (HP=0) → ตายเมื่อ ≥72ชม.; S.dead={ts,why,age}; memorial(); newPet() เก็บ coins/inv/owned/eq/legacy; isDefaultPet/load() กันกู้ชื่อเก่าเมื่อมี legacy', 'plMeet.fightStart: ปุ่ม #rwPlStop ความสำเร็จ sweet .92/playful .75/spicy .5/feisty .3 (+bond/1000 สูงสุด .15), resolve 3.2 วิ → HP −(8..19)(+4 ถ้าคู่ต่อสู้ feisty) ขั้นต่ำเหลือ 3; plStop เคลียร์ = หนีทัน'], items: [] },
       { v: '2.309.0', date: '2026-12-21', pub: ['พิธีผูกพัน 💞 — เจอน้องครั้งแรกต้องตั้งชื่อให้น้องเพื่อทำพันธสัญญาว่าจะดูแลกัน (ทำครั้งเดียว ชื่อถูกจำถาวร)'], dev: ['pet: S.pact (ts) — ถ้าไม่มี และชื่อ=น้องแสง ไม่เคย rename → rwMagic พิธี (ปิดไม่ได้จนกว่าจะตั้งชื่อ: onClose เปิดซ้ำ); ผู้ใช้เดิมที่มีชื่อแล้วตั้ง pact เงียบๆ; รอ cloudSync สูงสุด 8 วิ กันถามคนที่มีน้องบน Cloud'], items: [] },
       { v: '2.308.0', date: '2026-12-21', pub: ['ผู้สนับสนุนจะได้รับ RW เป็นของขอบคุณตามยอดที่โอน (฿1 = 3 RW) หลังผู้ดูแลอนุมัติ — ไม่เพิ่ม LP/ยศ จึงไม่กระทบความยุติธรรมของสายฟรี', 'หน้าสนับสนุนแสดงทันทีว่ายอดนี้จะได้ RW เท่าไร'], dev: ['เจ้าของ: onSnapshot donations(status==pending) → ป๊อปอัปทันที (ชื่อ/ยอด/สลิป/RW) อนุมัติ=supporters + donations.rw, ไม่ผ่านใส่เหตุผลได้', 'ผู้ใช้: claim donClaims/{donId} ครั้งเดียวข้ามเครื่อง (rules create-only) แล้วเรียก rwPetCredit(rw) เติม S.coins', 'rwFor(amount): ≤1000 บาท x rwPerBaht (config, default 3) ส่วนเกินบาทละ 1 RW, เพดาน 5000', 'ต้องวาง firestore.rules ใหม่ (donClaims)'], items: [] },
@@ -23769,6 +23770,9 @@ ${viewUrl}`,
           + '#rwQOrb .bb{position:absolute;top:50%;translate:0 -50%;white-space:nowrap;padding:7px 12px;border-radius:14px;background:rgba(15,23,42,.96);border:1px solid rgba(165,180,252,.5);color:#fff;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s}'
           + '#rwQOrb.sr .bb{right:calc(100% + 8px)}#rwQOrb.sl .bb{left:calc(100% + 8px)}#rwQOrb .bb.sh{opacity:1}'
           + '#rwQOrb.bn .ic{animation:rwQoBn .8s cubic-bezier(.3,1.6,.5,1)}'
+          + '#rwQOrb::before{content:"";position:absolute;inset:-16px;border-radius:50%}#rwQOrb .ic{transition:font-size .3s,transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}'
+          + '#rwQOrb.hv{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s,width .3s,height .3s;opacity:1}#rwQOrb.hv .ic{transform:scale(1.13);box-shadow:0 0 0 3px rgba(253,224,71,.35),0 0 26px rgba(253,224,71,.65);animation:rwQoWg 1.1s ease-in-out infinite}#rwQOrb.hv .ao{opacity:.95;animation-duration:1.4s}#rwQOrb.hv .rg{opacity:1}'
+          + '#rwQOrb:active .ic{transform:scale(.88)}@keyframes rwQoWg{0%,100%{rotate:0deg}30%{rotate:-9deg}60%{rotate:7deg}}'
           + '@keyframes rwQoSp{to{transform:rotate(360deg)}}@keyframes rwQoPl{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}'
           + '@keyframes rwQoBn{0%{transform:scale(1)}25%{transform:scale(1.35,.7)}50%{transform:translateY(-18px) scale(.9,1.15)}75%{transform:scale(1.12,.9)}100%{transform:scale(1)}}'
           + 'html.rw-lite #rwQOrb .ao,html.rw-lite #rwQOrb .rg{animation:none}@media (prefers-reduced-motion:reduce){#rwQOrb,#rwQOrb .ao,#rwQOrb .rg,#rwQOrb.bn .ic{animation:none;transition:none}}';
@@ -23781,7 +23785,7 @@ ${viewUrl}`,
         QO.x = x; QO.y = y; el.style.transform = 'translate3d(' + Math.round(x + off) + 'px,' + Math.round(y) + 'px,0)';
         el.classList.toggle('tk', QO.tuck); el.classList.toggle('sl', QO.s === 'l'); el.classList.toggle('sr', QO.s !== 'l'); el.classList.toggle('d40', QO.done);
       }
-      function qoWake(ms) { clearTimeout(QO.tm); QO.tuck = false; qoPos(); QO.tm = setTimeout(function () { if (QO.dr) return; QO.tuck = true; qoPos(); }, ms || 3500); }
+      function qoWake(ms) { clearTimeout(QO.tm); QO.tuck = false; qoPos(); QO.tm = setTimeout(function () { if (QO.dr || QO.hv) return; QO.tuck = true; qoPos(); }, ms || 3500); }
       function qoSay(t, ms) { const el = QO.el; if (!el) return; const b = el.querySelector('.bb'); b.textContent = t; b.classList.add('sh'); clearTimeout(QO.bt); QO.bt = setTimeout(function () { b.classList.remove('sh'); }, ms || 3800); qoWake((ms || 3800) + 600); }
       function qoBurst() {
         if (qoRm() || !QO.el) return; const r = QO.el.getBoundingClientRect(); const em = ['✨', '⭐', '✨', '🎁', '✨'];
@@ -23806,7 +23810,11 @@ ${viewUrl}`,
           const Q = qDay(); if (Q && !Q.acc) { Q.acc = 1; save(); qOrbSync(); } qoBurst(); try { beep(660, 990); } catch (x) {} qOpen(); qoWake(2600);
         };
         el.addEventListener('pointerup', up); el.addEventListener('pointercancel', function (e) { if (QO.dr) { QO.dr = null; el.classList.remove('dr'); qoPos(); } });
-        el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !QO.dr) qoWake(2600); });
+        el.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse' || QO.dr || QO.hv) return; QO.hv = true; el.classList.add('hv'); qoWake(2600);
+          if (Date.now() - (QO.hb || 0) > 1500) { QO.hb = Date.now(); qoBurst(); try { const Q = qDay(); if (Q) qoSay('📜 เควสวันนี้ — แตะเพื่อดู', 2200); } catch (x) {} }
+        });
+        el.addEventListener('pointerleave', function (e) { if (!QO.hv) return; QO.hv = false; el.classList.remove('hv'); if (!QO.dr) qoWake(1800); });
         qoPos();
       }
       function qoRemove() { clearTimeout(QO.tm); clearTimeout(QO.bt); if (QO.el) QO.el.remove(); QO.el = null; QO.day = ''; QO.lastReady = -1; QO.done = false; }
