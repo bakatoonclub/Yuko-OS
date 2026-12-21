@@ -67,7 +67,7 @@
   async function send() {
     const C = CU(); const inp = win && win.querySelector('input'); if (!C || !inp) return; const t = inp.value.trim(); if (!t) return;
     if (Date.now() - lastSend < 2000) { try { showToast('พิมพ์เร็วไปนิด รอสักครู่นะ', 'warn'); } catch (e) {} return; } lastSend = Date.now(); inp.value = '';
-    try { await C.db.collection('worldChat').add({ src: 'app', from: C.user.uid, fn: meName(), text: t.slice(0, 300), ts: Date.now() }); sfx('bloop'); bridge('wcsend', { text: t.slice(0, 300), fn: meName() }); } catch (e) { inp.value = t; try { showToast('ส่งไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (er) {} }
+    try { await C.db.collection('worldChat').add({ src: 'app', from: C.user.uid, fn: meName(), text: t.slice(0, 300), ts: Date.now() }); sfx('bloop'); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} bridge('wcsend', { text: t.slice(0, 300), fn: meName() }); } catch (e) { inp.value = t; try { showToast('ส่งไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (er) {} }
   }
   async function bridge(op, body) {
     try { const C = CU(); if (!C || bridgeOff) return null; const tok = await C.user.getIdToken(); const r = await fetch(BR, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(Object.assign({ op: op }, body || {})) }); if (r.status === 501) { bridgeOff = 1; return null; } if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
