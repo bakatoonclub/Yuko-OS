@@ -15,6 +15,7 @@
 | 🔒 ล็อกแล้ว (ห้ามแก้) | `LOCKED.md` | ของที่เสร็จ+พี่ยืนยัน — แก้เฉพาะบั๊ก ไม่รื้อดีไซน์ |
 | ⭐ เวอร์ชันที่พี่ชอบ (ห้ามถอยหลัง) | `GOLDEN.md` | v2.301 = มาตรฐาน + วิธีกู้คืน |
 | 🗺️ แผนอัปเดตถัดไป | `PLAN_NEXT.md` | A ความมั่นคง → B ปรับปรุง → C ฟีเจอร์ใหม่ |
+| 🌀 อีเทอเรีย (โลกสร้างเอง/MMORPG/บ้าน/ฟาร์ม) | `PLAN_AETHERIA_MASTER.md` | แผนแม่บท 5 มิติ + 11 เฟส (ไฟล์ย่อย: PLAN_OPENWORLD, PLAN_AETHERIA_UGC, PLAN_WORLDCHAT) |
 | 🎯 ทิศทาง | `ROADMAP.md` | iOS ก่อน แล้ว Android |
 | 🛡️ Rank / DDoS / ประสิทธิภาพ / ราคาตลาดน้อง | `PLAN_RANK_DDOS_PERF.md` | §3 pet perf, §6 ช่องเก็บของ/กล่อง, §7 referral |
 | 🐾 น้องเลี้ยง | `PET.md`, `PET_ENDGAME.md`, `PET_SOCIAL.md` | |
