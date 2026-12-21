@@ -499,6 +499,16 @@ service cloud.firestore {
         && (request.resource.data.st == 'declined' || (request.resource.data.win in ['from', 'to'] && request.resource.data.tp is int && request.resource.data.tp >= 0 && request.resource.data.tp <= 1000));
       allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
+    // v2.330 ประวัติผู้มาเยี่ยมบ้าน: ผู้เยี่ยมสร้างได้ (1 ครั้ง/ชั่วโมง/บ้าน ตาม id, แก้ไม่ได้) / เจ้าของบ้านอ่าน-ลบ
+    match /visits/{huid}/items/{vid} {
+      allow read, delete: if isOwner(huid);
+      allow create: if signedIn() && !blocked() && huid != request.auth.uid && inc().from == request.auth.uid
+        && inc().keys().hasOnly(['from', 'fn', 'pn', 'd', 'h', 'ts'])
+        && inc().d is string && inc().d.size() == 10 && inc().h is int && inc().h >= 0 && inc().h <= 23
+        && vid == request.auth.uid + '_' + inc().d + '_' + string(inc().h)
+        && inc().fn is string && inc().fn.size() <= 40 && inc().pn is string && inc().pn.size() <= 30 && inc().ts is int;
+      allow update: if false;
+    }
     match /slips/{h} {
       allow create: if signedIn() && !blocked() && h.size() == 64 && inc().uid == request.auth.uid && inc().keys().hasOnly(['uid', 'ts']);
       allow read: if ownerAcct();

@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.329.0';
+    const APP_VERSION = '2.334.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,11 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.334.0', date: '2026-12-21', pub: ['💬 ข้อความแชทเข้าใหม่เด้งเตือนแบบน่ารักผสมเวทมนตร์: ป๊อปอัปเด้งลงมาพร้อมออร่าเรืองแสง ประกายลอยรอบรูปคนส่ง และเสียงกระดิ่งเวทมนตร์ ตอนปิดก็มีเอฟเฟกต์ประกายสลายหายไป จะได้ไม่พลาดข้อความสำคัญ (สายเรียกเข้ายังเสียงเดิม)'], dev: ['wrap triggerIncomingAlert/playIncomingRingTone/closeIncomingAlert (ข้อความเท่านั้น): class rwChIn/rwChOut + สปาร์คเคิล .rwChSp + WebAudio chime 3 โน้ต; auto-dismiss 9 วิ; reduced-motion = ไม่มีอนุภาค'], items: [] },
+      { v: '2.333.0', date: '2026-12-21', pub: ['📜 ประวัติการอัปเดตเรียบเรียงใหม่สำหรับทุกคน: แสดงเฉพาะสิ่งที่เปลี่ยนในแอปแบบเข้าใจง่าย ไม่มีเรื่องของแอดมิน/เจ้าของระบบ/เบื้องหลังระบบปนมา', '🙏 เมื่อแก้บั๊กที่ผู้ใช้แจ้งมา จะขึ้นชื่อผู้แจ้งและข้อความขอบคุณในประวัติอัปเดต (เช่น "ขอบคุณ … ที่แจ้งปัญหา — แก้ไขสำเร็จแล้ว")'], dev: ['renderChangelogModal: ผู้ใช้ทั่วไป/โหมดดูแบบผู้ใช้กรอง pub ที่ตรง adminOnlyPub (เจ้าของระบบ|แอดมิน|ผู้ดูแล|ระบบรายงาน|หน้ารายงาน|Firestore|rules|Worker|admin) และซ่อน release ที่ว่างหลังกรอง; เพิ่มฟิลด์ credits:[{n,t}] ต่อ release แสดงกล่อง 🙏; ทุกครั้งที่แก้บั๊กจากรายงานให้ใส่ credits ในแถว changelog + FIXED'], items: [] },
+      { v: '2.332.0', date: '2026-12-21', pub: ['🔔 กดแจ้งเตือนจากระบบแล้วเห็นรายละเอียดของแจ้งเตือนนั้นจริงๆ (ข้อความเต็ม เวลา ผู้ส่ง) ไม่เด้งไปหน้าประวัติอัปเดตอีก — ถ้าเป็นประกาศอัปเดตเวอร์ชันจึงมีปุ่มเปิดประวัติอัปเดตให้เลือกเอง'], dev: ['renderNotificationsTab click: tp===system → nfDetail(hit) (rwMagic: title/body/เวลา เต็ม; ปุ่ม "📜 ดูประวัติอัปเดต" เฉพาะเมื่อ title/body ตรง /อัปเดต|เวอร์ชัน|update|v\\d/i; fallback alert-style ผ่าน showToast ถ้าไม่มี rwMagic)'], items: [] },
+      { v: '2.331.0', date: '2026-12-21', pub: ['✨ ของขวัญจากพี่แบงค์ตื่นตาตื่นใจขึ้น: กล่องของขวัญเรืองแสงลอยกลางจอ มีออร่าเวทมนตร์และประกายวนรอบ พร้อมข้อความที่พี่ส่งมา แตะกล่องแล้วระเบิดเป็นพุประกายสวยงามพร้อมเสียงกระดิ่งเวทมนตร์ ก่อนเผยของรางวัลที่ได้'], dev: ['rwGift.giftReveal(g, text): overlay .rwGx (aura conic หมุน, orbit sparkle, float), แตะ → shake → flash+shockwave+พุอนุภาค ~44 ชิ้น (CSS vars, สองจังหวะพุ่ง/ตก) + WebAudio chime arpeggio + noise sparkle; prefers-reduced-motion ลดอนุภาค; ของรางวัลถูกใส่กระเป๋าไปก่อนแล้ว (ไม่ผูกกับการแตะ)'], items: [] },
+      { v: '2.330.0', date: '2026-12-21', pub: ['🏡 เยี่ยมบ้านมีชีวิตขึ้น: ตราบใดที่เรายังอยู่ในโปรไฟล์ของคนอื่น น้องของเราจะวนมาคุย เล่น หรือทะเลาะกับน้องเจ้าของบ้านเรื่อยๆ ตามอารมณ์ตอนนั้น (ตีกันได้ แต่ไม่เกิน 2 ยกต่อรอบที่เข้าไป) และน้องคุยกันฉลาดขึ้น ใช้ AI แต่งบทสนทนาตามบุคลิก เจ้าของ และบ้าน', '👣 เจ้าของบ้านได้แจ้งเตือนทุกครั้งที่มีคนมาเยี่ยม: ใครมา เวลากี่โมง วันนี้ครั้งที่เท่าไร พร้อมของขวัญแต้ม RW เล็กน้อย (วันละไม่เกิน 5 ครั้ง) และดูประวัติผู้มาเยี่ยมได้ที่เมนู "👣 ผู้มาเยี่ยมบ้าน"', '🎁 คนที่ไปเยี่ยมก็ได้ของขวัญตามดวง (RW หรือของกินในกระเป๋า มีโอกาสโชคดีพิเศษ) วันละ 3–5 ครั้งแรก (เลขสุ่มทุกวัน) เยี่ยมบ้านเดิมซ้ำในชั่วโมงเดียวกันไม่นับ'], dev: ['plMeet วนซ้ำ (plT(plMeet, 16–25s) หลัง el2 ถูกลบ), PL.fc จำกัดชน ≤2/รอบ, PL.vis บันทึกเยี่ยมครั้งเดียว/plStart; visitOnce→visits/{host}/items/{from_YYYY-MM-DD_h} create-only; visitReward: S.visitD{d,n,cap=3..5} 60% RW 5–15 / 30% ไอเทมกินสุ่ม / 10% RW 25–50; visitListen (onSnapshot orderBy ts limit 100 → pushSystemNotification + rwPetCredit(5) cap 5/วัน ผ่าน S.visitH); พูดคุย AI: rwAi.chat 2 บรรทัด A:/B: จำกัด 6 ครั้ง/วัน (rw_ptalk) fallback บทสำเร็จรูป; menu card #rwVlCard; rules visits + เคสทดสอบ — ต้องวางกฎใหม่'], items: [] },
       { v: '2.329.0', date: '2026-12-21', pub: ['🐾 ย้ายหน้าต่างสัตว์เลี้ยงได้อิสระ: ลากที่แถบชื่อน้อง (ด้านบนของหน้าต่าง) ไปวางตรงไหนก็ได้ ระบบจำตำแหน่งไว้ ดับเบิลคลิก/แตะสองทีที่แถบชื่อ = กลับตำแหน่งเดิม (หน้าต่างแชทเต็มจอไม่ย้าย)'], dev: ['pnlApplyDrag(p): pointer drag บน p.firstElementChild (ไม่แตะ button/input/[data-pa]) → left/top + เก็บ rw_petpnl_xy (clamp ในจอ); panel() เรียกทุกครั้งที่วาดใหม่เพื่อคงตำแหน่ง; dblclick = ล้างค่า; CSS cursor:grab/touch-action:none ใน #rwCalm'], items: [] },
       { v: '2.328.0', date: '2026-12-21', pub: ['👻 แจ้งเตือนจากระบบ (ของขวัญ แก้บั๊กแล้ว ประกาศ ฯลฯ) ใช้รูปน้องผีมาสคอต RealWorld เป็นรูปโปรไฟล์แล้ว แทนตัวอักษร R'], dev: ['pushSystemNotification: type=system ที่ไม่มี fromId/fromAvatar → fromAvatar = icons/icon-192.png; renderer: n.type===system && !fromUser → ใช้ไอคอนมาสคอตกับรายการเก่าด้วย'], items: [] },
       { v: '2.327.0', date: '2026-12-21', pub: ['🛍️ ตลาด/ช่องเก็บของเปิดไม่ติดบางครั้ง: เพิ่มระบบกันพลาด — ถ้าตลาดวาดไม่สำเร็จ ระบบล้างแคชแค็ตตาล็อกในเครื่องแล้วโหลดใหม่ให้เอง และกดปุ่มซ้ำรัวๆ ระหว่างเปิดไม่ทำให้หน้าต่างค้าง'], dev: ['openMarket ห่อ try/catch: error → ลบ rw_cat_v1 + CATV=0 + catLoad(true) แล้วเปิดใหม่ 1 ครั้ง (กัน cache เสีย/เวอร์ชันเก่าทำ mkInit/mkDraw ล้ม); กัน reentrancy ด้วย flag mkOpening (800ms); บันทึก rw_err_log'], items: [] },
@@ -3997,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
       { v: '2.313.0', date: '2026-12-21', pub: ['🐓 สัตว์เลี้ยงสายใหม่ "ไก่ชน" 7 สายพันธุ์ในตลาด: ไก่โลก, ไก่ดาวอังคาร, ไก่ดาวนาเมก, ไก่ดาวพฤหัส, ไก่ดาวเสาร์, ไก่อวกาศ, ไก่ดาวพลูโต — หงอน จะงอยปาก หางสีเฉพาะตัว สเตตัสไม่เหมือนกัน', 'ตลาดมีหมวดใหม่ 🥊 สนามไก่ชน: ฝึกสกิล 4 แบบ (จิกแรง ปีกเหล็ก ฝีเท้าไว ใจสู้) เลเวลละ +1 สเตตัส สูงสุด Lv.5 และประลองกับคู่ต่อสู้ 4 ระดับ ชนะได้ RW', 'ของใช้ไก่ชนใหม่: เกราะอก เดือยเหล็ก ผ้าพันเดือย ฯลฯ, ยาแก้ช้ำว่านหางจระเข้ ชุดทำแผล ยาฟื้นพลังหลังศึก และอาหารเสริมบัฟ (ไข่ต้มโปรตีน ข้าวโพดสมุนไพร น้ำผึ้งขมิ้น ชาโสม) ได้บัฟสเตตัสชั่วคราว 45 นาที', 'สเตตัสไก่ชนช่วยลดความเสียหายและเพิ่มโอกาสห้ามน้องตอนตีกัน'], dev: ['client-side catalog: rfAdd() ถูกเรียกใน catApply เพิ่ม MK.chr(7)/cos(8)/med(3)/treat(4 มี bf)/food(1) ไม่ต้องแก้ Worker; decoFor วาด SVG หงอน/ปาก/หาง (sk.rf)', 'S.sk{pw,gd,sp,hr} ระดับ 0–5 (+1 atk/def/luk/cha), S.buffs[{k,v,until}] → totalStats ผ่าน rfBonus; arena: อัตราชนะ logistic((my-opp)/6)+luk, จำกัด 6 ครั้ง/วัน, HP -; mkUse: it.bf → applyBuff', 'plMeet.fightStart: dmg ลดตาม def, โอกาสห้าม + cha'], items: [] },
       { v: '2.312.0', date: '2026-12-21', pub: ['เดสก์ท็อปใหญ่ขึ้นเหมาะกับขนาดจอ: ตัวหนังสือ ปุ่ม เมนู ทุกหน้าขยายตามความกว้างจอ (จอ 1920 ใหญ่ขึ้นราว 25% จอ 4K ราว 55%) หน้าโปรไฟล์/แชท/เมนูกว้างขึ้น และแผงข้างซ้าย-ขวาขยายตามจอ', 'มือถือและแท็บเล็ตไม่เปลี่ยน'], dev: ['CSS #rwDeskScale @media(min-width:1280px): html font-size clamp(16px, 8px+.65vw, 26px) + --rwu; text-[Npx] 9–16 สเกลด้วย calc(N*--rwu); ขยาย max-width ของ tab-profile/friends-chat/chat/memory/menu/home'], items: [] },
       { v: '2.311.0', date: '2026-12-21', pub: ['แก้ปุ่มเควสรายวันกะพริบรัวเวลาเอาเมาส์ไปวาง (คอมและมือถือ) — ตอนนี้นิ่ง ไม่เด้งหนี', 'เอฟเฟกต์ใหม่ตอนวางเมาส์: ไอคอนโยกเบาๆ วงแสงหมุนเร็วขึ้น ประกายลอยขึ้น และขึ้นข้อความเควสวันนี้', 'แตะบนมือถือมีเอฟเฟกต์กดยุบและเด้งกลับ'], dev: ['rwQOrb: ต้นเหตุ = easing overshoot (1.35) ทำให้ element เด้งผ่านเมาส์ → pointerenter/leave วนลูป + qoWake ซ้ำ; แก้: QO.hv (hover state) ไม่ตั้งเวลา tuck ขณะ hover, ::before ขยาย hit area 16px, transition .hv ไม่ overshoot, burst จำกัด 1.5 วิ'], items: [] },
-      { v: '2.310.0', date: '2026-12-21', pub: ['ชีวิตน้อง: น้องมีอายุขัยตามสายพันธุ์ (ธรรมดา 60 วัน • หายาก 90 • มหากาพย์ 120 • ตำนาน 180 • เทพนิยาย 240) ยิ่งเลี้ยงดี อาหารครบ อารมณ์ดี สุขภาพดี ยิ่งอยู่ได้นานขึ้นสูงสุด +30% ดูแลแย่ลดลงได้ −30%', 'ตอนไปเยี่ยมบ้านคนอื่น น้องอารมณ์ไม่ดีหรือเจอน้องก้าวร้าวอาจตีกัน! กดปุ่ม ✋ ห้ามน้อง ได้ (บางตัวไม่ฟัง) ถ้าออกจากหน้าต่างทันจะไม่เจ็บ ถ้าไม่ทันน้องจะบาดเจ็บ HP ลด ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้', 'ถ้าดูแลแย่จน HP เป็น 0 นานเกิน 3 วัน หรือครบอายุขัย น้องจะจากไป — มีหน้ารำลึก ชุบชีวิตได้ภายใน 7 วัน (นักเวทย์ชุบชีวิต เริ่ม 1,500 RW ราคาขึ้นตามจำนวนครั้ง ถ้าตายเพราะอายุขัยแพงกว่าแต่ได้อายุเพิ่ม +15 วัน) หรือรับน้องใหม่ ชื่อเก่าอยู่ในความทรงจำ', '🏥 ตลาดมีหมวดใหม่ โรงหมอรักษาสัตว์อสูร: ตรวจร่างกาย / นักเวทย์รักษาเบื้องต้น / ขั้นสูง (สาหัส) / ชุบชีวิต', 'หน้ารายละเอียดตัวละครในร้านบอกอายุเฉลี่ยและปัจจัยที่ทำให้แข็งแรง/อายุยืน'], dev: ['แก้บั๊ก pfStage/…: MK.chr[0] เป็น undefined เมื่อแคตตาล็อกยังไม่โหลด (Cannot read properties of undefined reading hue, รายงาน LY622gruCRXXAlrlXe97) → fallback {}', 'โรงหมอ (CLINIC) หมวดใหม่ในตลาด: c_check/c_mage1/c_mage2/c_rev จ่าย RW; doRevive ภายใน 7 วัน ราคา 1500×(1+ครั้งที่ชุบ) (ตายเพราะอายุ ×2 และ +15 วัน)', 'pet: LIFE_D=[60,90,120,180,240] ตาม rar; S.care EMA(0.003/15นาที) → lifeDays=base*(0.7+0.6*care/100); S.zeroAt (HP=0) → ตายเมื่อ ≥72ชม.; S.dead={ts,why,age}; memorial(); newPet() เก็บ coins/inv/owned/eq/legacy; isDefaultPet/load() กันกู้ชื่อเก่าเมื่อมี legacy', 'plMeet.fightStart: ปุ่ม #rwPlStop ความสำเร็จ sweet .92/playful .75/spicy .5/feisty .3 (+bond/1000 สูงสุด .15), resolve 3.2 วิ → HP −(8..19)(+4 ถ้าคู่ต่อสู้ feisty) ขั้นต่ำเหลือ 3; plStop เคลียร์ = หนีทัน'], items: [] },
+      { v: '2.310.0', date: '2026-12-21', credits: [{ n: 'Nakano Tabasa', t: 'เปิดโปรไฟล์น้องบนจอกว้างแล้วขึ้นข้อผิดพลาด' }], pub: ['ชีวิตน้อง: น้องมีอายุขัยตามสายพันธุ์ (ธรรมดา 60 วัน • หายาก 90 • มหากาพย์ 120 • ตำนาน 180 • เทพนิยาย 240) ยิ่งเลี้ยงดี อาหารครบ อารมณ์ดี สุขภาพดี ยิ่งอยู่ได้นานขึ้นสูงสุด +30% ดูแลแย่ลดลงได้ −30%', 'ตอนไปเยี่ยมบ้านคนอื่น น้องอารมณ์ไม่ดีหรือเจอน้องก้าวร้าวอาจตีกัน! กดปุ่ม ✋ ห้ามน้อง ได้ (บางตัวไม่ฟัง) ถ้าออกจากหน้าต่างทันจะไม่เจ็บ ถ้าไม่ทันน้องจะบาดเจ็บ HP ลด ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้', 'ถ้าดูแลแย่จน HP เป็น 0 นานเกิน 3 วัน หรือครบอายุขัย น้องจะจากไป — มีหน้ารำลึก ชุบชีวิตได้ภายใน 7 วัน (นักเวทย์ชุบชีวิต เริ่ม 1,500 RW ราคาขึ้นตามจำนวนครั้ง ถ้าตายเพราะอายุขัยแพงกว่าแต่ได้อายุเพิ่ม +15 วัน) หรือรับน้องใหม่ ชื่อเก่าอยู่ในความทรงจำ', '🏥 ตลาดมีหมวดใหม่ โรงหมอรักษาสัตว์อสูร: ตรวจร่างกาย / นักเวทย์รักษาเบื้องต้น / ขั้นสูง (สาหัส) / ชุบชีวิต', 'หน้ารายละเอียดตัวละครในร้านบอกอายุเฉลี่ยและปัจจัยที่ทำให้แข็งแรง/อายุยืน'], dev: ['แก้บั๊ก pfStage/…: MK.chr[0] เป็น undefined เมื่อแคตตาล็อกยังไม่โหลด (Cannot read properties of undefined reading hue, รายงาน LY622gruCRXXAlrlXe97) → fallback {}', 'โรงหมอ (CLINIC) หมวดใหม่ในตลาด: c_check/c_mage1/c_mage2/c_rev จ่าย RW; doRevive ภายใน 7 วัน ราคา 1500×(1+ครั้งที่ชุบ) (ตายเพราะอายุ ×2 และ +15 วัน)', 'pet: LIFE_D=[60,90,120,180,240] ตาม rar; S.care EMA(0.003/15นาที) → lifeDays=base*(0.7+0.6*care/100); S.zeroAt (HP=0) → ตายเมื่อ ≥72ชม.; S.dead={ts,why,age}; memorial(); newPet() เก็บ coins/inv/owned/eq/legacy; isDefaultPet/load() กันกู้ชื่อเก่าเมื่อมี legacy', 'plMeet.fightStart: ปุ่ม #rwPlStop ความสำเร็จ sweet .92/playful .75/spicy .5/feisty .3 (+bond/1000 สูงสุด .15), resolve 3.2 วิ → HP −(8..19)(+4 ถ้าคู่ต่อสู้ feisty) ขั้นต่ำเหลือ 3; plStop เคลียร์ = หนีทัน'], items: [] },
       { v: '2.309.0', date: '2026-12-21', pub: ['พิธีผูกพัน 💞 — เจอน้องครั้งแรกต้องตั้งชื่อให้น้องเพื่อทำพันธสัญญาว่าจะดูแลกัน (ทำครั้งเดียว ชื่อถูกจำถาวร)'], dev: ['pet: S.pact (ts) — ถ้าไม่มี และชื่อ=น้องแสง ไม่เคย rename → rwMagic พิธี (ปิดไม่ได้จนกว่าจะตั้งชื่อ: onClose เปิดซ้ำ); ผู้ใช้เดิมที่มีชื่อแล้วตั้ง pact เงียบๆ; รอ cloudSync สูงสุด 8 วิ กันถามคนที่มีน้องบน Cloud'], items: [] },
       { v: '2.308.0', date: '2026-12-21', pub: ['ผู้สนับสนุนจะได้รับ RW เป็นของขอบคุณตามยอดที่โอน (฿1 = 3 RW) หลังผู้ดูแลอนุมัติ — ไม่เพิ่ม LP/ยศ จึงไม่กระทบความยุติธรรมของสายฟรี', 'หน้าสนับสนุนแสดงทันทีว่ายอดนี้จะได้ RW เท่าไร'], dev: ['เจ้าของ: onSnapshot donations(status==pending) → ป๊อปอัปทันที (ชื่อ/ยอด/สลิป/RW) อนุมัติ=supporters + donations.rw, ไม่ผ่านใส่เหตุผลได้', 'ผู้ใช้: claim donClaims/{donId} ครั้งเดียวข้ามเครื่อง (rules create-only) แล้วเรียก rwPetCredit(rw) เติม S.coins', 'rwFor(amount): ≤1000 บาท x rwPerBaht (config, default 3) ส่วนเกินบาทละ 1 RW, เพดาน 5000', 'ต้องวาง firestore.rules ใหม่ (donClaims)'], items: [] },
       { v: '2.307.0', date: '2026-12-21', pub: ['น้องเลี้ยงจำชื่อที่ตั้งไว้ถาวร ไม่ต้องตั้งใหม่ แม้เปลี่ยนเครื่องหรือล็อกอินใหม่'], dev: ['pet: สำรองชื่อแยก rw_pet_name_<uid>/<cloudUid>; load() กู้ชื่อกลับถ้าสถานะน้องถูกรีเซ็ตเป็นค่าเริ่มต้น'], items: [] },
@@ -7288,20 +7293,22 @@ ${memLines}
         : '';
       const isAdm0 = (typeof isOwnerOrAdminUser === 'function') && isOwnerOrAdminUser(); const isAdm = isAdm0 && !window.__clAsUser;
       window.__clPrev = prevVersion; const flt = window.__clFilter || 'all';
-      const rels = APP_CHANGELOG.filter(r => Array.isArray(r.pub) && r.pub.length).slice(0, isAdm ? 40 : 15);
+      const adminOnlyPub = (t) => /เจ้าของระบบ|แอดมิน|ผู้ดูแล|ระบบรายงาน|หน้ารายงาน|Firestore|\brules\b|\bWorker\b|\badmin\b/i.test(String(t));
+      const rels = APP_CHANGELOG.map(r => (isAdm || !Array.isArray(r.pub)) ? r : Object.assign({}, r, { pub: r.pub.filter(t => !adminOnlyPub(t)) })).filter(r => (Array.isArray(r.pub) && r.pub.length) || (Array.isArray(r.credits) && r.credits.length)).slice(0, isAdm ? 40 : 15);
       const isBug = (t) => /แก้|บั๊ก|bug|ไม่ติด|ไม่ขึ้น|ไม่หาย|ซ้ำ|ผิดพลาด|error|ค้าง/i.test(t);
       const chip = (k, lb) => `<button type="button" data-clf="${k}" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 ${flt === k ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${lb}</button>`;
       const filters = `<div class="flex gap-1.5 overflow-x-auto no-scrollbar">${chip('all', 'ทั้งหมด')}${chip('feat', '🆕 ฟีเจอร์ใหม่')}${chip('bug', '🐞 แก้บั๊ก')}</div>`;
       const admNote = isAdm0 ? '<div class="flex items-center justify-between gap-2 rounded-xl bg-amber-500/10 border border-amber-400/25 px-3 py-2"><span class="text-[10px] text-amber-300">' + (isAdm ? '🔒 มุมมองแอดมิน (เต็ม): กด "รายละเอียดเทคนิค" ได้' : '👁 กำลังดูแบบผู้ใช้ทั่วไป') + '</span><button type="button" data-cl-as class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold">' + (isAdm ? 'ดูแบบผู้ใช้ทั่วไป' : 'กลับมุมมองแอดมิน') + '</button></div>' : '';
       const cards = rels.map((rel, i) => {
-        const feats = rel.pub.filter(t => !isBug(t)), bugs = rel.pub.filter(isBug);
-        if ((flt === 'feat' && !feats.length) || (flt === 'bug' && !bugs.length)) return '';
+        const pubL = Array.isArray(rel.pub) ? rel.pub : [], cr = Array.isArray(rel.credits) ? rel.credits : []; const feats = pubL.filter(t => !isBug(t)), bugs = pubL.filter(isBug);
+        if ((flt === 'feat' && !feats.length) || (flt === 'bug' && !bugs.length && !cr.length)) return '';
+        const thanks = (flt !== 'feat' && cr.length) ? `<div class="rounded-lg bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-2 space-y-1"><div class="text-[11px] font-bold text-emerald-300">🙏 แก้ไขสำเร็จแล้ว ขอบคุณที่แจ้งปัญหา</div>${cr.map(c => `<div class="text-[11px] text-slate-200 leading-relaxed">• <b class="text-white">${escapeHtml(c.n)}</b> — ${escapeHtml(c.t)} <span class="text-emerald-300">(แก้ไขแล้ว ขอบคุณมากค่ะ 💚)</span></div>`).join('')}</div>` : '';
         const sec = (ico, ttl, arr, cl) => arr.length ? `<div class="space-y-1"><div class="text-[11px] font-bold ${cl}">${ico} ${ttl}</div><ul class="text-xs text-slate-200 space-y-1 list-disc list-inside leading-relaxed">${arr.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul></div>` : '';
         const how = (flt === 'all' && Array.isArray(rel.how) && rel.how.length) ? `<div class="rounded-lg bg-sky-500/10 border border-sky-400/25 px-2.5 py-2 space-y-0.5"><div class="text-[11px] font-bold text-sky-300">💡 วิธีใช้</div>${rel.how.map(h => `<div class="text-[11px] text-slate-200 leading-relaxed">• ${escapeHtml(h)}</div>`).join('')}</div>` : '';
         const __tech = [].concat(Array.isArray(rel.dev) ? rel.dev : [], Array.isArray(rel.items) ? rel.items : []); const adm = (isAdm && flt === 'all' && __tech.length) ? `<details class="text-[10px] text-slate-400"><summary class="cursor-pointer text-amber-300">🔧 รายละเอียดเทคนิค (แอดมิน)</summary><ul class="list-disc list-inside mt-1 space-y-0.5">${__tech.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul></details>` : '';
         return `<div class="rounded-2xl bg-slate-900/80 border ${i === 0 ? 'border-emerald-400/40' : 'border-slate-800'} p-3 space-y-2">
           <div class="flex items-center justify-between gap-2"><span class="font-mono text-xs font-bold ${i === 0 ? 'text-emerald-300' : 'text-sky-300'}">v${escapeHtml(rel.v)}${i === 0 ? ' • ล่าสุด' : ''}</span><span class="text-[10px] text-slate-500">${escapeHtml(rel.date)}</span></div>
-          ${flt !== 'bug' ? sec('🆕', 'ฟีเจอร์ใหม่ / ปรับปรุง', feats, 'text-emerald-300') : ''}${flt !== 'feat' ? sec('🐞', 'แก้บั๊ก', bugs, 'text-amber-300') : ''}${how}${adm}
+          ${flt !== 'bug' ? sec('🆕', 'ฟีเจอร์ใหม่ / ปรับปรุง', feats, 'text-emerald-300') : ''}${flt !== 'feat' ? sec('🐞', 'แก้บั๊ก', bugs, 'text-amber-300') : ''}${thanks}${how}${adm}
         </div>`;
       }).join('');
       box.innerHTML = banner + filters + admNote + (cards || '<div class="text-center text-xs text-slate-500 py-8">ยังไม่มีรายการในหมวดนี้</div>') + resolvedHtml;
@@ -22200,6 +22207,65 @@ ${viewUrl}`,
       const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
       let unsub = null, subUid = '', busy = {};
       function describe(g) { if (g.t === 'rw') return (g.amt >= 0 ? '🪙 +' : '🪙 ') + Number(g.amt).toLocaleString() + ' RW'; if (g.t === 'rwset') return '🪙 ปรับยอดเหรียญเป็น ' + Number(g.amt).toLocaleString() + ' RW'; const it = window.rwPetItem && window.rwPetItem(g.item); return '🎁 ' + (it ? it.ic + ' ' + it.n : g.item) + ' ×' + (g.n || 1); }
+
+      /* v2.331 เปิดของขวัญแบบเวทมนตร์ */
+      function giftSnd(kind) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = giftSnd.c || (giftSnd.c = new AC()); if (ctx.state === 'suspended') ctx.resume().catch(function () {}); const t0 = ctx.currentTime;
+          const tone = function (f, t, d, v, ty) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ty || 'sine'; o.frequency.setValueAtTime(f, t0 + t); g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(v, t0 + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(g); g.connect(ctx.destination); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
+          if (kind === 'appear') { tone(392, 0, .5, .08, 'triangle'); tone(587, .12, .6, .07, 'triangle'); tone(784, .26, .8, .06, 'triangle'); return; }
+          if (kind === 'tap') { tone(180, 0, .25, .18, 'sine'); tone(90, 0, .3, .2, 'sine'); return; }
+          [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, i * .07, .9 - i * .06, .11, 'triangle'); tone(f * 2, i * .07 + .02, .5, .04, 'sine'); });
+          tone(130, 0, .5, .22, 'sine');
+          const n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+          n.buffer = b; const gg = ctx.createGain(); gg.gain.value = .12; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000; n.connect(hp); hp.connect(gg); gg.connect(ctx.destination); n.start(t0);
+        } catch (e) {}
+      }
+      function giftReveal(g, text) {
+        if (!document.getElementById('rwGxCss')) {
+          const c = document.createElement('style'); c.id = 'rwGxCss';
+          c.textContent = '.rwGx{position:fixed;inset:0;z-index:9950;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.55),rgba(2,6,23,.92) 62%);backdrop-filter:blur(5px);animation:rwGxIn .5s ease both;overflow:hidden;color:#fff;text-align:center;padding:20px}'
+            + '@keyframes rwGxIn{from{opacity:0}to{opacity:1}}@keyframes rwGxOut{to{opacity:0;transform:scale(1.05)}}.rwGx.out{animation:rwGxOut .35s ease both}'
+            + '.rwGx .bx{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;font-size:96px;cursor:pointer;animation:rwGxFl 2.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent;user-select:none}'
+            + '@keyframes rwGxFl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}'
+            + '.rwGx .bx::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:conic-gradient(from 0deg,#fde047,#f472b6,#a78bfa,#38bdf8,#34d399,#fde047);filter:blur(22px);opacity:.75;animation:rwGxSp 5s linear infinite;z-index:-1}'
+            + '@keyframes rwGxSp{to{transform:rotate(360deg)}}'
+            + '.rwGx .or{position:absolute;inset:-34px;animation:rwGxSp 6s linear infinite;pointer-events:none}.rwGx .or i{position:absolute;left:50%;top:50%;font-style:normal;font-size:18px;transform:rotate(var(--a)) translateY(-104px);filter:drop-shadow(0 0 8px #fde68a)}'
+            + '.rwGx .cap{margin-top:34px;max-width:min(380px,88vw);padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);box-shadow:0 0 30px rgba(244,114,182,.4);font-size:16px;font-weight:700;line-height:1.5;animation:rwGxUp .7s .3s ease both}'
+            + '.rwGx .cap b{display:block;font-size:13px;color:#fbcfe8;margin-bottom:4px;letter-spacing:.3px}.rwGx .cap span{background:linear-gradient(90deg,#fff,#fde68a,#f9a8d4,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rwGxSh 3s linear infinite}'
+            + '@keyframes rwGxSh{to{background-position:-200% 0}}@keyframes rwGxUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}'
+            + '.rwGx .hint{margin-top:18px;font-size:13px;color:#e9d5ff;animation:rwGxHt 1.4s ease-in-out infinite}@keyframes rwGxHt{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}'
+            + '.rwGx .bx.sk{animation:rwGxSk .5s ease both}@keyframes rwGxSk{0%{transform:scale(1)}20%{transform:scale(1.12) rotate(-8deg)}40%{transform:scale(1.18) rotate(8deg)}60%{transform:scale(1.22) rotate(-6deg)}80%{transform:scale(1.3) rotate(5deg)}100%{transform:scale(1.4);filter:brightness(2.4)}}'
+            + '.rwGx .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:rwGxFlash .7s ease-out both}@keyframes rwGxFlash{0%{opacity:.95}100%{opacity:0}}'
+            + '.rwGx .sw{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid rgba(255,255,255,.9);pointer-events:none;animation:rwGxSw 1s ease-out both}@keyframes rwGxSw{from{transform:scale(.2);opacity:1}to{transform:scale(16);opacity:0}}'
+            + '.rwGx .pt{position:absolute;left:50%;top:50%;pointer-events:none;font-size:var(--sz,20px);animation:rwGxPt var(--du,1.6s) cubic-bezier(.15,.7,.3,1) both}'
+            + '@keyframes rwGxPt{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}45%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15);opacity:1}100%{transform:translate(calc(-50% + var(--dx) * 1.25),calc(-50% + var(--dy) + 240px)) scale(.6) rotate(var(--rt));opacity:0}}'
+            + '.rwGx .rv{animation:rwGxRv .8s cubic-bezier(.2,1.5,.4,1) both}@keyframes rwGxRv{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}'
+            + '.rwGx .rv .big{font-size:30px;font-weight:900;background:linear-gradient(90deg,#fde047,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(253,224,71,.6))}'
+            + '.rwGx .ok{margin-top:22px;padding:12px 34px;border-radius:999px;font-weight:800;font-size:15px;background:linear-gradient(90deg,#f472b6,#a78bfa);box-shadow:0 8px 26px rgba(167,139,250,.5)}'
+            + '@media (prefers-reduced-motion:reduce){.rwGx .bx,.rwGx .bx::before,.rwGx .or,.rwGx .hint{animation:none!important}}';
+          document.head.appendChild(c);
+        }
+        document.getElementById('rwGx')?.remove();
+        const w = document.createElement('div'); w.id = 'rwGx'; w.className = 'rwGx';
+        const orb = [0, 60, 120, 180, 240, 300].map(function (a, i) { return '<i style="--a:' + a + 'deg">' + ['✨', '⭐', '💫', '🌟', '✨', '💖'][i] + '</i>'; }).join('');
+        w.innerHTML = '<div class="bx" id="rwGxB"><span class="or">' + orb + '</span>🎁</div><div class="cap"><b>💌 ของขวัญจากพี่แบงค์</b><span>' + (g.note ? esc(g.note) : 'มีของขวัญมาให้คุณโดยเฉพาะ ✨') + '</span></div><div class="hint" id="rwGxH">แตะกล่องเพื่อเปิดของขวัญ</div>';
+        document.body.appendChild(w); giftSnd('appear'); try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+        let opened = false; const close = function () { w.classList.add('out'); setTimeout(function () { w.remove(); }, 380); };
+        w.addEventListener('click', function (e) {
+          if (opened) { if (e.target.closest('.ok') || e.target === w) close(); return; }
+          if (!e.target.closest('#rwGxB')) return; opened = true; const bx = document.getElementById('rwGxB'); bx.classList.add('sk'); giftSnd('tap'); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (x) {}
+          setTimeout(function () {
+            giftSnd('boom'); try { navigator.vibrate && navigator.vibrate([60, 30, 90]); } catch (x) {}
+            const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, n = rm ? 12 : 44, em = ['✨', '⭐', '💫', '🌟', '💖', '🎉', '🪄', '🔮', '🪙', '🌸'];
+            const f = document.createElement('div'); f.className = 'fl'; w.appendChild(f); for (let k = 0; k < 2; k++) { const s2 = document.createElement('div'); s2.className = 'sw'; s2.style.animationDelay = (k * .18) + 's'; w.appendChild(s2); }
+            for (let i = 0; i < n; i++) { const p = document.createElement('span'); p.className = 'pt'; p.textContent = em[i % em.length]; const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, r = 130 + Math.random() * 260; p.style.setProperty('--dx', Math.cos(a) * r + 'px'); p.style.setProperty('--dy', Math.sin(a) * r * 1.1 + 'px'); p.style.setProperty('--rt', (Math.random() * 540 - 270) + 'deg'); p.style.setProperty('--sz', (14 + Math.random() * 22) + 'px'); p.style.setProperty('--du', (1.3 + Math.random() * 1.1) + 's'); p.style.animationDelay = (Math.random() * .12) + 's'; w.appendChild(p); }
+            bx.style.visibility = 'hidden'; const h = document.getElementById('rwGxH'); if (h) h.remove();
+            const rv = document.createElement('div'); rv.className = 'rv'; rv.innerHTML = '<div style="font-size:15px;color:#fbcfe8">คุณได้รับ</div><div class="big">' + esc(text) + '</div><div style="margin-top:8px;font-size:12px;color:#c4b5fd">เข้ากระเป๋าสัตว์เลี้ยงแล้ว</div><button type="button" class="ok">ขอบคุณค่ะ 💖</button>';
+            bx.parentNode.insertBefore(rv, bx); setTimeout(function () { try { bx.remove(); } catch (x) {} }, 100);
+          }, 520);
+        });
+      }
       async function handle(docSnap, ref) {
         const id = docSnap.id; if (busy[id]) return; busy[id] = 1; const g = docSnap.data();
         try {
@@ -22209,7 +22275,7 @@ ${viewUrl}`,
             mark(id);
             const body = describe(g) + (g.note ? '\n“' + g.note + '”' : '');
             try { pushSystemNotification({ type: 'system', title: '🎁 ของขวัญจากพี่แบงค์', body: body.replace(/\n/g, ' ') }); } catch (e) {}
-            try { if (window.rwMagic) window.rwMagic.open({ title: '🎁 ของขวัญจากพี่แบงค์!', color: '#f472b6', html: '<div style="text-align:center;padding:6px 4px"><div style="font-size:54px;line-height:1.1">🎁</div><div style="font-weight:800;font-size:18px;margin-top:10px">' + esc(describe(g)) + '</div>' + (g.note ? '<div style="margin-top:10px;font-size:13px;color:#cbd5e1">“' + esc(g.note) + '”</div>' : '') + '<div style="margin-top:12px;font-size:11px;color:#94a3b8">เข้ากระเป๋าสัตว์เลี้ยงแล้ว</div></div>' }); else showToast('🎁 ได้รับของขวัญจากพี่แบงค์: ' + describe(g)); } catch (e) {}
+            try { giftReveal(g, describe(g)); } catch (e) { try { showToast('🎁 ได้รับของขวัญจากพี่แบงค์: ' + describe(g)); } catch (x) {} }
           }
           await ref.doc(id).delete().catch(function () {});
         } catch (e) { busy[id] = 0; }
@@ -22290,6 +22356,48 @@ ${viewUrl}`,
           sendPrivateMessage = async function () { if (busy) return; busy = true; try { return await o.apply(this, arguments); } finally { busy = false; } };
           sendPrivateMessage.__lk = 1;
         }
+      } catch (e) {}
+    })();
+
+    // ===== v2.334 ข้อความแชทเข้าใหม่: เด้งน่ารักผสมเวทมนตร์ + เสียง + ปิดแบบประกายสลาย =====
+    (function () {
+      const st = document.createElement('style'); st.id = 'rwChFx';
+      st.textContent = '@keyframes rwChIn{0%{opacity:0;transform:translate(-50%,-140%) scale(.6) rotate(-6deg)}55%{opacity:1;transform:translate(-50%,10px) scale(1.06) rotate(2deg)}75%{transform:translate(-50%,-4px) scale(.98)}100%{transform:translate(-50%,0) scale(1) rotate(0)}}'
+        + '@keyframes rwChOut{0%{opacity:1;transform:translate(-50%,0) scale(1);filter:brightness(1)}40%{transform:translate(-50%,-6px) scale(1.06);filter:brightness(1.6)}100%{opacity:0;transform:translate(-50%,-30px) scale(.4) rotate(8deg);filter:blur(4px)}}'
+        + '@keyframes rwChAu{0%,100%{box-shadow:0 0 0 1.5px rgba(167,139,250,.7),0 0 26px rgba(167,139,250,.55),0 14px 40px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 1.5px rgba(244,114,182,.8),0 0 40px rgba(244,114,182,.65),0 14px 40px rgba(0,0,0,.5)}}'
+        + '#incomingAlertModal.rwChIn{animation:rwChIn .75s cubic-bezier(.2,1.3,.4,1) both}#incomingAlertModal.rwChIn>div{animation:rwChAu 2.4s ease-in-out infinite;border-color:rgba(196,181,253,.7)!important}'
+        + '#incomingAlertModal.rwChOut{animation:rwChOut .38s ease-in both}'
+        + '#incomingAlertModal .rwChSp{position:absolute;left:var(--x);top:var(--y);pointer-events:none;font-size:var(--s,14px);animation:rwChSp var(--d,1.8s) ease-in-out var(--dl,0s) infinite;filter:drop-shadow(0 0 6px rgba(253,224,71,.9))}'
+        + '@keyframes rwChSp{0%{opacity:0;transform:translateY(8px) scale(.4)}40%{opacity:1;transform:translateY(-8px) scale(1.1) rotate(20deg)}100%{opacity:0;transform:translateY(-26px) scale(.5) rotate(-20deg)}}'
+        + '@media (prefers-reduced-motion:reduce){#incomingAlertModal.rwChIn,#incomingAlertModal.rwChIn>div,#incomingAlertModal.rwChOut{animation:none!important}}';
+      document.head.appendChild(st);
+      let ac = null;
+      function chime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = ac || new AC(); if (ac.state === 'suspended') ac.resume().catch(function () {}); const t0 = ac.currentTime;
+          [[784, 0], [988, .09], [1319, .18], [1568, .3]].forEach(function (n) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.12, t0 + n[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .55); o.connect(g); g.connect(ac.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + .6); const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'sine'; o2.frequency.value = n[0] * 2; g2.gain.setValueAtTime(.0001, t0 + n[1]); g2.gain.exponentialRampToValueAtTime(.04, t0 + n[1] + .02); g2.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .35); o2.connect(g2); g2.connect(ac.destination); o2.start(t0 + n[1]); o2.stop(t0 + n[1] + .4); });
+        } catch (e) {}
+      }
+      function sparkles(m) {
+        m.querySelectorAll('.rwChSp').forEach(function (x) { x.remove(); }); if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; const em = ['✨', '⭐', '💫', '🌟', '💖', '🫧'];
+        m.style.position = m.style.position || 'fixed'; for (let i = 0; i < 9; i++) { const sp = document.createElement('span'); sp.className = 'rwChSp'; sp.textContent = em[i % em.length]; sp.style.setProperty('--x', (4 + Math.random() * 92) + '%'); sp.style.setProperty('--y', (Math.random() * 80 - 14) + '%'); sp.style.setProperty('--s', (11 + Math.random() * 12) + 'px'); sp.style.setProperty('--d', (1.4 + Math.random() * 1.2) + 's'); sp.style.setProperty('--dl', (Math.random() * 1.2) + 's'); m.appendChild(sp); }
+      }
+      let autoT = 0;
+      try {
+        const o1 = triggerIncomingAlert;
+        triggerIncomingAlert = function (a) {
+          const r = o1.apply(this, arguments);
+          try { const call = a && (a.type === 'voice' || a.type === 'video'); const m = document.getElementById('incomingAlertModal'); if (m && !call) { m.classList.remove('rwChOut', 'rwChIn'); void m.offsetWidth; m.classList.add('rwChIn'); sparkles(m); clearTimeout(autoT); autoT = setTimeout(function () { if (pendingIncomingAlert === a) closeIncomingAlert(); }, 9000); try { navigator.vibrate && navigator.vibrate([40, 30, 40]); } catch (e) {} } } catch (e) {}
+          return r;
+        };
+        const o2 = playIncomingRingTone;
+        playIncomingRingTone = function (isCall) { if (isCall) return o2.apply(this, arguments); chime(); };
+        const o3 = closeIncomingAlert; let closing = false;
+        closeIncomingAlert = function () {
+          const m = document.getElementById('incomingAlertModal'); clearTimeout(autoT);
+          if (m && !m.classList.contains('hidden') && m.classList.contains('rwChIn') && !closing && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { closing = true; m.classList.remove('rwChIn'); m.classList.add('rwChOut'); setTimeout(function () { m.classList.remove('rwChOut'); closing = false; o3(); }, 380); return; }
+          if (!closing) o3();
+        };
       } catch (e) {}
     })();
     // ===== v2.236.1 ปุ่ม ✕ โปรไฟล์สมาชิก: ตัวปิดสำรองแบบดักที่ระดับเอกสาร (ทำงานแม้ปุ่มเดิมถูกบัง/ตัวฟังหาย) =====
@@ -24430,7 +24538,8 @@ ${viewUrl}`,
           if (!PL.el || PL.el2 || !S || !PL.d) return; mkInit(); const lk = pubLook({ skin: S.skin, eq: S.eq }); const W = innerWidth, H = innerHeight;
           const w = document.createElement('div'); w.id = 'rwPl2'; w.setAttribute('aria-hidden', 'true');
           w.innerHTML = '<div class="in"><div class="rwpv on" data-m="happy" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div></div>';
-          const y0 = Math.max(10, Math.min(H - 80, (PL.py || 200))); w.style.transition = 'none'; w.style.transform = 'translate(' + (-70) + 'px,' + Math.round(y0) + 'px)'; document.body.appendChild(w); PL.el2 = w; try { duelBtn(); } catch (e) {}
+          const y0 = Math.max(10, Math.min(H - 80, (PL.py || 200))); w.style.transition = 'none'; w.style.transform = 'translate(' + (-70) + 'px,' + Math.round(y0) + 'px)'; document.body.appendChild(w); PL.el2 = w; try { duelBtn(); visitOnce(); } catch (e) {}
+          let aiHi = '', aiRe = ''; try { aiTalk(mine, theirs, function (a, b) { aiHi = a; aiRe = b; }); } catch (e) {}
           const mine = persOf(S.skin, S.name), theirs = persOf(PL.d.skin, PL.d.name);
           const say2 = function (el, t) { if (!el) return; const o = el.querySelector('.bb'); if (o) o.remove(); const b = document.createElement('div'); b.className = 'bb'; b.textContent = t; el.appendChild(b); setTimeout(function () { b.remove(); }, 2400); };
           const burst2 = function (em, n) { try { if (PL.host) plBurst(PL.host, em, n); } catch (e) {} };
@@ -24451,16 +24560,17 @@ ${viewUrl}`,
             };
             PL.fightT = setTimeout(hurt, 3200);
           };
-          plT(function () { say2(PL.el2, pick(TL[mine].hi)); beep(620, 900); }, 1500);
-          plT(function () { say2(PL.el, pick(TL[theirs].re)); beep(480, 700); }, 3700);
+          plT(function () { say2(PL.el2, aiHi || pick(TL[mine].hi)); beep(620, 900); }, 1700);
+          plT(function () { say2(PL.el, aiRe || pick(TL[theirs].re)); beep(480, 700); }, 3900);
           plT(function () {
-            if (!PL.el2) return; const bad = mine === 'feisty' || theirs === 'feisty' || (S.mood < 35 && mine !== 'sweet');
+            if (!PL.el2) return; const bad0 = mine === 'feisty' || theirs === 'feisty' || (S.mood < 35 && mine !== 'sweet'); const bad = bad0 && (Math.random() < .6) && ((PL.fc = (PL.fc || 0) + 1) <= 2);
             if (bad) { PL.el2.classList.add('lunge'); PL.el.classList.add('lunge'); burst2(['💢', '💥', '😤'], 5); beep(150, 90); fightStart(); setTimeout(function () { PL.el2 && PL.el2.classList.remove('lunge'); PL.el && PL.el.classList.remove('lunge'); }, 260); }
             else { PL.el2.classList.add('hop'); PL.el.classList.add('hop'); burst2(mine === 'sweet' && theirs === 'sweet' ? ['💖', '🥰', '✨'] : ['✨', '🎵', '😜'], 6); beep(700, 1000); setTimeout(function () { PL.el2 && PL.el2.classList.remove('hop'); PL.el && PL.el.classList.remove('hop'); }, 560); }
           }, 5600);
           plT(function () { say2(PL.el2, mine === 'spicy' || theirs === 'spicy' ? 'โอเค~ ไว้เจอกันใหม่นะ แต่ไม่ได้คิดถึงนะ 💅' : 'ไว้มาเล่นกันอีกนะ บ๊ายบาย 👋'); }, 7200);
           plT(function () { if (!PL.el2) return; PL.el2.style.transform = 'translate(-90px,' + Math.round(PL.py || y0) + 'px)'; }, 9600);
           plT(function () { if (PL.el2) { PL.el2.remove(); PL.el2 = null; } }, 11000);
+          plT(plMeet, 16000 + Math.random() * 9000);
         } catch (e) {}
       }
       function plStep() {
@@ -24540,12 +24650,75 @@ ${viewUrl}`,
         }, function () {}));
       }
       window.addEventListener('yukocloud:auth', function () { dUid = ''; setTimeout(duelListen, 3000); }); setInterval(duelListen, 15000); setTimeout(duelListen, 5000);
+
+      /* ===== v2.330 เยี่ยมบ้าน: บันทึก/แจ้งเตือนผู้มาเยี่ยม + ของขวัญ + น้องคุยกันด้วย AI ===== */
+      const PTH = { sweet: 'อ้อนหวานขี้เล่น', playful: 'ร่าเริงซน', spicy: 'ปากจัดแต่ใจดี', feisty: 'ดุ อารมณ์ร้อน' };
+      function aiTalk(mine, theirs, cb) {
+        try {
+          if (!(window.rwFx && window.rwFx.on('petai', true) && window.rwAi && window.rwAi.avail()) || !PL.d || !S) return;
+          const dk = new Date().toDateString(); let q = {}; try { q = JSON.parse(localStorage.getItem('rw_ptalk') || '{}'); } catch (e) {} if (q.d !== dk) q = { d: dk, n: 0 }; if (q.n >= 6 || PL.talked) return; PL.talked = 1; q.n++; try { localStorage.setItem('rw_ptalk', JSON.stringify(q)); } catch (e) {}
+          const me = uname() || 'เจ้าของ', host = String(PL.d.owner || 'เจ้าของบ้าน').slice(0, 30);
+          const sys = 'เขียนบทสนทนาสั้นๆ ของสัตว์เลี้ยงวิญญาณ 2 ตัวที่เจอกัน: A ชื่อ "' + S.name + '" นิสัย' + PTH[mine] + ' (เจ้าของชื่อ ' + me + ') มาเยี่ยมบ้านของ B ชื่อ "' + String(PL.d.name || 'น้อง').slice(0, 20) + '" นิสัย' + PTH[theirs] + ' (เจ้าของชื่อ ' + host + ') ให้ A ทัก 1 ประโยค แล้ว B ตอบ 1 ประโยค ตามนิสัย อาจพูดถึงเจ้าของ บ้าน หรืออารมณ์ตอนนี้ ภาษาไทย ไม่เกิน 45 ตัวอักษรต่อประโยค ตอบเป็น 2 บรรทัดเท่านั้น ขึ้นต้นด้วย "A:" และ "B:" ห้ามมีอย่างอื่น';
+          window.rwAi.chat([{ role: 'system', content: sys }, { role: 'user', content: 'เริ่มเลย' }], null, 110).then(function (r) {
+            const t = String((r && r.text) || ''), a = /A\s*[:：]\s*(.+)/.exec(t), b = /B\s*[:：]\s*(.+)/.exec(t);
+            if (a && b) cb(a[1].trim().slice(0, 60), b[1].trim().slice(0, 60));
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function dayKey(dt) { dt = dt || new Date(); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+      function visitReward() {
+        try {
+          if (!S) return; const d = new Date().toDateString(); if (!S.visitD || S.visitD.d !== d) S.visitD = { d: d, n: 0, cap: 3 + Math.floor(Math.random() * 3) };
+          if (S.visitD.n >= S.visitD.cap) { toast('วันนี้เยี่ยมบ้านครบโควตารางวัลแล้ว พรุ่งนี้มาใหม่ 🌙'); return; } S.visitD.n++;
+          const r = Math.random(); let msg = '';
+          if (r < .6) { const v = 5 + Math.floor(Math.random() * 11); S.coins = (S.coins || 0) + v; msg = '🪙 +' + v + ' RW'; }
+          else if (r < .9) { const pool = (MK.treat || []).concat(MK.food || []).filter(function (x) { return x && x.id; }); if (pool.length) { const it = pool[Math.floor(Math.random() * pool.length)]; if (!S.inv) S.inv = {}; S.inv[it.id] = (S.inv[it.id] || 0) + 1; msg = '🎁 ' + (it.ic || '') + ' ' + it.n; } else { S.coins = (S.coins || 0) + 8; msg = '🪙 +8 RW'; } }
+          else { const v = 25 + Math.floor(Math.random() * 26); S.coins = (S.coins || 0) + v; msg = '🍀 โชคดี! +' + v + ' RW'; }
+          save(); try { render(); } catch (e) {} toast('👣 ของขวัญเยี่ยมบ้าน (' + S.visitD.n + '/' + S.visitD.cap + '): ' + msg); beep(660, 900);
+        } catch (e) {}
+      }
+      function visitOnce() {
+        if (PL.vis) return; PL.vis = 1; const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S && PL.cu)) return;
+        const now = new Date(), d = dayKey(now), h = now.getHours(), id = C.user.uid + '_' + d + '_' + h, lk = 'rw_vs_' + PL.cu + '_' + id; try { if (localStorage.getItem(lk)) return; } catch (e) {}
+        const cu = getCurrentUser() || {};
+        C.db.collection('visits').doc(PL.cu).collection('items').doc(id).set({ from: C.user.uid, fn: String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40), pn: String(S.name || 'น้อง').slice(0, 30), d: d, h: h, ts: Date.now() })
+          .then(function () { try { localStorage.setItem(lk, '1'); } catch (e) {} visitReward(); }).catch(function () {});
+      }
+      let vUid = '', VL = [];
+      function visitListen() {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S)) return; if (vUid === C.user.uid) return; vUid = C.user.uid; const me = C.user.uid, sk = 'rw_vis_seen_' + me; let seen = 0; try { seen = parseInt(localStorage.getItem(sk) || '0', 10) || 0; } catch (e) {}
+        C.db.collection('visits').doc(me).collection('items').orderBy('ts', 'desc').limit(100).onSnapshot(function (sn) {
+          VL = sn.docs.map(function (x) { return x.data(); }); const fresh = VL.filter(function (x) { return x.ts > seen; }).sort(function (a, b) { return a.ts - b.ts; });
+          if (!fresh.length) return; const dk = dayKey(); let today = VL.filter(function (x) { return x.d === dk; }).length - fresh.filter(function (x) { return x.d === dk; }).length;
+          fresh.forEach(function (x) {
+            if (x.d === dk) today++; const t = new Date(x.ts), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+            if (!S.visitH || S.visitH.d !== new Date().toDateString()) S.visitH = { d: new Date().toDateString(), n: 0 }; let gift = '';
+            if (S.visitH.n < 5 && window.rwPetCredit && window.rwPetCredit(5)) { S.visitH.n++; gift = ' • ได้ของขวัญ +5 RW'; try { save(); } catch (e) {} }
+            try { pushSystemNotification({ type: 'system', title: '👣 มีคนมาเยี่ยมบ้านคุณ', body: x.fn + ' พาน้อง “' + x.pn + '” มาเยี่ยม เวลา ' + hm + ' น. • วันนี้ครั้งที่ ' + today + gift }); } catch (e) {}
+            seen = Math.max(seen, x.ts);
+          });
+          try { localStorage.setItem(sk, String(seen)); } catch (e) {} toast('👣 มีคนมาเยี่ยมบ้านคุณ ' + fresh.length + ' ครั้ง ดูที่การแจ้งเตือน');
+        }, function () { vUid = ''; });
+      }
+      window.addEventListener('yukocloud:auth', function () { vUid = ''; setTimeout(visitListen, 3500); }); setInterval(visitListen, 15000); setTimeout(visitListen, 6000);
+      function visitLog() {
+        const by = {}; VL.forEach(function (x) { (by[x.d] = by[x.d] || []).push(x); }); const days = Object.keys(by).sort().reverse();
+        const h = days.length ? days.map(function (d) { return '<div style="margin-top:12px;font-weight:800">📅 ' + dEsc(d) + ' <span style="color:#a5b4fc;font-weight:600">(' + by[d].length + ' ครั้ง)</span></div>' + by[d].sort(function (a, b) { return b.ts - a.ts; }).map(function (x) { const t = new Date(x.ts); return '<div style="font-size:13px;margin-top:4px;color:#cbd5e1">' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น. — ' + dEsc(x.fn) + ' <span style="color:#94a3b8">(น้อง ' + dEsc(x.pn) + ')</span></div>'; }).join(''); }).join('') : '<div style="text-align:center;color:#94a3b8;padding:18px">ยังไม่มีใครมาเยี่ยมบ้าน ลองแชร์โปรไฟล์ให้เพื่อนดูนะ 🏡</div>';
+        try { window.rwMagic.open({ title: '👣 ผู้มาเยี่ยมบ้าน', color: '#38bdf8', html: '<div style="max-height:60vh;overflow:auto;padding:2px 4px">' + h + '</div>' }); } catch (e) { toast('ยังเปิดประวัติไม่ได้'); }
+      }
+      function vlCard() {
+        const ref = document.querySelector('button[data-menu-go="invite"]'); if (!ref || document.getElementById('rwVlCard')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'rwVlCard'; b.className = ref.className.split('hidden').join('');
+        b.innerHTML = '<span style="font-size:22px;line-height:1">👣</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ผู้มาเยี่ยมบ้าน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ใคร • วันไหน • กี่โมง</span></span>';
+        b.addEventListener('click', visitLog); ref.parentNode.appendChild(b);
+      }
+      try { vlCard(); const rm3 = renderMenuHub; renderMenuHub = function () { rm3(); try { vlCard(); } catch (e) {} }; } catch (e) {}
       async function plStart(host, cloudUid, key) {
         try {
           if (PL.key === key) return; plStop(); PL.key = key; const me0 = window.YukoCloud && window.YukoCloud.user; if (!me0 || me0.uid === cloudUid) { PL.key = key; return; }
           if (!(window.rwFx && window.rwFx.on('pet', true))) return;
           let d; try { d = await fetchPet(cloudUid); } catch (e) { d = null; } if (!d || PL.key !== key) return;
-          ensureCss(); plCss(); PL.d = d; PL.host = host; PL.cu = cloudUid; const lk = pubLook(d); const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
+          ensureCss(); plCss(); PL.d = d; PL.host = host; PL.cu = cloudUid; PL.fc = 0; PL.vis = 0; const lk = pubLook(d); const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
           w.innerHTML = '<div class="in"><div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div></div>';
           const r = host.getBoundingClientRect(); w.style.transform = 'translate(' + Math.round(Math.max(4, r.left)) + 'px,' + Math.round(Math.min(innerHeight - 80, r.bottom + 6)) + 'px)'; document.body.appendChild(w); PL.el = w;
           plT(function () { plSay('สวัสดี! ฉันชื่อ ' + String(d.name || '').slice(0, 12) + ' 👋'); }, 500); plT(plStep, 1800); plT(plMeet, 2600);
@@ -26263,13 +26436,21 @@ ${viewUrl}`,
           const tp = el.dataset.nfType;
           const fid = el.dataset.nfFrom;
           if (fid === '__feedback') { document.getElementById('btnAdminFeedback')?.click(); }
-          else if (tp === 'system') { if (typeof openChangelogModal === 'function') openChangelogModal(); }
+          else if (tp === 'system') { nfDetail(hit); }
           else if (tp === 'friend' && fid) { if (typeof openMemberProfile === 'function') openMemberProfile(fid); }
           else switchTab('home');
         });
       });
     }
 
+    function nfDetail(n) {
+      try {
+        if (!n) return; const esc = escapeHtml, t = new Date(n.ts || Date.now()), when = t.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' เวลา ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น.';
+        const isUpd = /อัปเดต|เวอร์ชัน|update|\bv\d/i.test(String(n.title || '') + ' ' + String(n.body || ''));
+        if (!window.rwMagic) { showToast(String(n.title || '') + ' ' + String(n.body || '')); return; }
+        window.rwMagic.open({ title: esc(n.title || 'การแจ้งเตือน'), color: '#a78bfa', html: '<div style="padding:4px 2px"><div style="display:flex;align-items:center;gap:10px"><img src="icons/icon-192.png" style="width:44px;height:44px;border-radius:12px"><div style="font-size:12px;color:#94a3b8">' + esc(n.fromName || 'RealWorld') + '<br>' + esc(when) + '</div></div><div style="margin-top:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;color:#e2e8f0">' + (esc(n.body || '') || '<span style="color:#94a3b8">(ไม่มีรายละเอียดเพิ่มเติม)</span>') + '</div>' + (isUpd ? '<button type="button" data-nfcl="1" style="margin-top:14px;width:100%;padding:11px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:13px">📜 ดูประวัติอัปเดต</button>' : '') + '</div>', onClick: function (e) { const b = e.target.closest && e.target.closest('[data-nfcl]'); if (b && typeof openChangelogModal === 'function') openChangelogModal(); } });
+      } catch (e) { showToast(String((n && n.title) || '')); }
+    }
     document.querySelectorAll('.nf-ftab').forEach(b => b.addEventListener('click', () => {
       _nfActiveFilter = b.dataset.nfFilter || 'all';
       renderNotificationsTab();
