@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.385.0';
+    const APP_VERSION = '2.386.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.386.0', date: '2026-12-21', pub: ['🖥️ ขนาดหน้าจอคอมเป็นมาตรฐานไม่ใหญ่เกินไป: ปรับขนาดตัวอักษร/ปุ่มอัตโนมัติตามความกว้างจอ (ประมาณ 13–14.5px จากเดิม 16px ทำให้ทุกอย่างเล็กลงราว 10–18%) • ตัวเลือก เล็ก/กลาง/ใหญ่ ใน “ปรับหน้าจอคอม” คูณจากขนาดมาตรฐานนี้ ปรับเองได้อิสระ'], dev: ['v2.315 deskpref: autoPx() = clamp(13, 11.5 + innerWidth/640, 14.5); P.sz เป็นตัวคูณ (เดิมคูณจาก 16px); เพิ่ม resize listener (debounce 160ms + กันวนจาก dispatchEvent ใน apply)', 'แก้ deskui applyPerf เดิมเคลียร์ html.style.fontSize บนคอมทุก 20 วิ (ชนกับ deskpref) → แตะ fontSize เฉพาะมือถือ'], items: [] },
       { v: '2.385.0', date: '2026-12-21', pub: ['🎥🎭 ยศใหม่ “สตรีมเมอร์” และ “วีทูปเบอร์”: ป้ายยศไล่สีเท่ๆ ขึ้นข้างชื่อทั่วแอป แอดมินตั้งให้ได้ที่หน้าจัดการสมาชิก • สิทธิ์เริ่มต้น: เปิดไลฟ์สดได้ (นอกเหนือจากสมาชิกทั่วไป) ไม่มีสิทธิ์ดูแลระบบ — ปรับเพิ่มสิทธิ์รายคนได้ภายหลัง', '⚔️ การ์ด “ผลท้าตีล่าสุด” แทรกในฟีด: เมื่อมีคนท้าตีเสร็จ ผลจะขึ้นให้ทุกคนเห็น (1 รายการ/10 นาที/คน) กดปุ่มไปฝึก/ท้าบ้างได้ (ต้องวางกฎ Firestore ใหม่)'], dev: ['roles: เพิ่ม role streamer/vtuber (กฎ roles create/update, admin ตั้งได้, canLive รวมสองยศนี้); RANK_UI/ROLES/rankUnsub/canSetRole; ตารางสิทธิ์ดู docs/RANKS.md', 'arenaFeed/{uid_ts-ts%600000} {k:duel,a,an,ap,ai,b,bn,bp,w,ts}: อ่านได้ทุกคนที่ล็อกอิน เขียนเฉพาะของตัวเอง; duelResult เรียก rwArenaFeedPush; feedfx โหลด 8 ล่าสุดทุก 5 นาที (เทสต์กฎ 203/0)'], items: [] },
       { v: '2.384.0', date: '2026-12-21', pub: ['🎬 เครื่องเล่นวิดีโอสไตล์ใหม่: วิดีโอในฟีดเหลือภาพปกพร้อมปุ่ม ▶ และเวลา แตะแล้วเด้งเปิดเครื่องเล่นลอยแบบมีเงาและแสงเรืองรอบจอ มีแถบควบคุมกระจกฝ้า (เล่น/หยุด ข้าม ±10 วิ เลื่อนเวลา เสียง ความเร็ว เล่นซ้ำ PiP เต็มจอ) ดับเบิลแตะซ้าย/ขวาเพื่อข้าม คีย์ลัด Space ← → F M Esc', '🎨 ปรับเองได้อิสระ: ⚙️ ในเครื่องเล่น เลือกธีมสี (6 สีสำเร็จรูป + เลือกสีเอง) เปิด/ปิดแสงเรือง แถบกระจกฝ้า เสียงตอนกด และซ่อนแถบอัตโนมัติ — จำค่าไว้ให้'], dev: ['tools/videoplayer_v1.js: window.rwVideoPlayer {open,close}; dress() เอา controls ออกจาก video ใน #feedPostsList (MutationObserver) แล้วใส่ .rwVpB; ธีมเก็บ rw_vp_theme_v1 {c,glow,glass,sfx,hide}; เวลา/ตำแหน่งเล่นต่อกับ video เดิมตอนปิด', 'ยังไม่ครอบคลุม: วิดีโอในแชต/สตอรี่/โปรไฟล์คนอื่น (#mpPostsList) ใช้ตัวเล่นเดิม'], items: [] },
       { v: '2.383.0', date: '2026-12-21', pub: ['🖼️ รูปในโพสต์จัดเลย์เอาต์ตามสัดส่วน: ภาพกว้าง (16:9 ขึ้นไป) ขึ้นเต็มความกว้างตามสัดส่วนจริง • ภาพแนวตั้งแสดงเป็น 2 การ์ดคู่กัน (รูป + การ์ดผู้โพสต์ที่มีชื่อ เวลา ข้อความ และจำนวนรีแอคชัน/คอมเมนต์) ไม่ยืดยาวเต็มจออีกแล้ว', '🧩 การ์ดแทรกระหว่างโพสต์ในฟีด (ทุก ~6 โพสต์): 🎯 เควสต์วันนี้ • 📰 มีอะไรใหม่ในแอป • 🐾 น้องของคุณวันนี้ • 🔮 กำลังสร้าง/เร็วๆ นี้ • 🌀 ประตูข้ามมิติ — กด ✕ ซ่อนทั้งวัน หรือปิดถาวรได้ที่ 🎛️ ลูกเล่น & ธีม'], dev: ['tools/feedfx_v1.js: MutationObserver บน #feedPostsList (childList) → classify รูป .y-media1 img (rwWide ≥1.6 / rwPortrait <0.8 + .rwSide จาก state.feedPosts) และ cards() แทรก .rwFc หลังโพสต์ที่ 3,9,15… (idempotent ไม่ลูป); ไม่แตะ template ของ _renderFeedPostsImpl', 'สวิตช์ rw_fx_fcards (แถวใหม่ใน ROWS ของแผง rwFx, อยู่ใน FXALL ปิด/เปิดทั้งหมด); ซ่อนทั้งวัน rw_fcards_off=toDateString', 'การ์ด ⚔️ผลท้าตี / 🏠ตีบ้านใคร ยังไม่ทำ: ต้องมีคอลเลกชันสาธารณะ arenaFeed + กฎใหม่ (ดู docs/PLAN_FEED_CARDS.md)'], items: [] },
@@ -22249,13 +22250,16 @@ ${viewUrl}`,
       function save() { try { localStorage.setItem(K, JSON.stringify(P)); } catch (e) {} }
       function apply() {
         const h = document.documentElement, ok = !mq || mq.matches;
-        if (ok && typeof P.sz === 'number') h.style.fontSize = (16 * Math.max(.6, Math.min(1.6, P.sz))) + 'px'; else h.style.fontSize = '';
+        /* v2.386 ขนาดมาตรฐานคอม: ฐานตัวอักษรคำนวณจากความกว้างจอ (13–14.5px) ไม่ใหญ่เกิน • ตัวเลือก เล็ก/กลาง/ใหญ่ คูณจากฐานนี้ */
+        if (ok) h.style.fontSize = (autoPx() * (typeof P.sz === 'number' ? Math.max(.6, Math.min(1.6, P.sz)) : 1)).toFixed(2) + 'px'; else h.style.fontSize = '';
         if (ok && P.pos !== 'c') h.setAttribute('data-rwpos', P.pos); else h.removeAttribute('data-rwpos');
         if (ok && P.dx) { h.setAttribute('data-rwdx', '1'); h.style.setProperty('--rwdx', P.dx); } else { h.removeAttribute('data-rwdx'); h.style.removeProperty('--rwdx'); }
         if (ok && P.w !== 'n') h.setAttribute('data-rww', P.w); else h.removeAttribute('data-rww');
         try { window.dispatchEvent(new Event('resize')); } catch (e) {}
       }
       if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+      function autoPx() { try { return Math.max(13, Math.min(14.5, 11.5 + window.innerWidth / 640)); } catch (e) { return 14; } }
+      let rzT = 0, rzOn = 0; window.addEventListener('resize', function () { if (rzOn) return; clearTimeout(rzT); rzT = setTimeout(function () { rzOn = 1; try { apply(); } finally { rzOn = 0; } }, 160); });
       apply();
       const SZ = [['auto', 'อัตโนมัติ'], [.85, 'เล็ก'], [1, 'กลาง'], [1.2, 'ใหญ่'], [1.4, 'ใหญ่มาก']];
       const PS = [['l', '⬅️ ซ้าย'], ['c', '⏺️ กลาง'], ['r', 'ขวา ➡️']], WD = [['s', 'แคบ'], ['n', 'ปกติ'], ['w', 'กว้าง'], ['f', 'เต็มจอ']];
@@ -28386,7 +28390,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   /* ---------- C) ระดับความลื่น + ขนาด UI ---------- */
   function tier() { try { return window.rwDev && window.rwDev.tier || ''; } catch (e) { return ''; } }
   function levelNow() { const v = get('rw_perf_lv', 'auto'); if (v !== 'auto') return v; const t = tier(); return t === 'low' ? 'low' : (t === 'mid' ? 'mid' : 'full'); }
-  function applyPerf() { const h = document.documentElement, l = levelNow(); h.classList.toggle('rw-p-low', l === 'low'); h.classList.toggle('rw-p-mid', l === 'mid'); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; h.style.fontSize = (s === 100 || isDesk()) ? '' : s + '%'; }
+  function applyPerf() { const h = document.documentElement, l = levelNow(); h.classList.toggle('rw-p-low', l === 'low'); h.classList.toggle('rw-p-mid', l === 'mid'); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; if (!isDesk()) h.style.fontSize = s === 100 ? '' : s + '%'; }
   function isDesk() { try { return matchMedia('(min-width:768px) and (pointer:fine)').matches; } catch (e) { return false; } }
   applyPerf(); setTimeout(applyPerf, 3000); setInterval(applyPerf, 20000);
   /* ---------- C2) สวิตช์เอฟเฟกต์รายตัว (แผง 🎛️ ลูกเล่น & ธีม เพิ่มแถวให้) — ทำงานทั้งมือถือและคอม ---------- */

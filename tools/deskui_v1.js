@@ -32,7 +32,7 @@
   /* ---------- C) ระดับความลื่น + ขนาด UI ---------- */
   function tier() { try { return window.rwDev && window.rwDev.tier || ''; } catch (e) { return ''; } }
   function levelNow() { const v = get('rw_perf_lv', 'auto'); if (v !== 'auto') return v; const t = tier(); return t === 'low' ? 'low' : (t === 'mid' ? 'mid' : 'full'); }
-  function applyPerf() { const h = document.documentElement, l = levelNow(); h.classList.toggle('rw-p-low', l === 'low'); h.classList.toggle('rw-p-mid', l === 'mid'); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; h.style.fontSize = (s === 100 || isDesk()) ? '' : s + '%'; }
+  function applyPerf() { const h = document.documentElement, l = levelNow(); h.classList.toggle('rw-p-low', l === 'low'); h.classList.toggle('rw-p-mid', l === 'mid'); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; if (!isDesk()) h.style.fontSize = s === 100 ? '' : s + '%'; }
   function isDesk() { try { return matchMedia('(min-width:768px) and (pointer:fine)').matches; } catch (e) { return false; } }
   applyPerf(); setTimeout(applyPerf, 3000); setInterval(applyPerf, 20000);
   /* ---------- C2) สวิตช์เอฟเฟกต์รายตัว (แผง 🎛️ ลูกเล่น & ธีม เพิ่มแถวให้) — ทำงานทั้งมือถือและคอม ---------- */
