@@ -67,5 +67,18 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('รับ RW ของรายการคนอื่นไม่ได้', setDoc(doc(PM, 'donClaims', 'U1_1'), { uid: 'PM', ts: 1 }));
   await yes('รับ RW รายการที่อนุมัติแล้วของตัวเอง', setDoc(doc(U1, 'donClaims', 'U1_1'), { uid: 'U1', ts: 1 }));
   await no('รับซ้ำรายการเดิมไม่ได้', setDoc(doc(U1, 'donClaims', 'U1_1'), { uid: 'U1', ts: 2 }));
+  // v2.322 gifts: เจ้าของเท่านั้นที่ส่งได้
+  const OWN = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+  await yes('เจ้าของส่ง RW ให้ U1', setDoc(doc(OWN, 'gifts/U1/items', 'g1'), { from: 'OWN', t: 'rw', amt: 5000, note: 'hi', ts: 1 }));
+  await yes('เจ้าของส่งไอเทม', setDoc(doc(OWN, 'gifts/U1/items', 'g2'), { from: 'OWN', t: 'item', item: 'f_bread', n: 3, ts: 1 }));
+  await yes('เจ้าของส่งให้ตัวเอง (ตั้งยอด)', setDoc(doc(OWN, 'gifts/OWN/items', 'g3'), { from: 'OWN', t: 'rwset', amt: 999999, ts: 1 }));
+  await no('สมาชิกทั่วไปส่งของขวัญให้ตัวเองไม่ได้', setDoc(doc(U1, 'gifts/U1/items', 'x1'), { from: 'U1', t: 'rw', amt: 99999, ts: 1 }));
+  await no('สมาชิกทั่วไปส่งให้คนอื่นไม่ได้', setDoc(doc(PM, 'gifts/U1/items', 'x2'), { from: 'PM', t: 'rw', amt: 10, ts: 1 }));
+  await no('เจ้าของใส่ฟิลด์แปลก', setDoc(doc(OWN, 'gifts/U1/items', 'g4'), { from: 'OWN', t: 'rw', amt: 1, ts: 1, evil: 1 }));
+  await no('เจ้าของใส่ amt เกินเพดาน', setDoc(doc(OWN, 'gifts/U1/items', 'g5'), { from: 'OWN', t: 'rw', amt: 999999999, ts: 1 }));
+  await yes('ผู้รับอ่านของขวัญตัวเองได้', getDoc(doc(U1, 'gifts/U1/items', 'g1')));
+  await no('คนอื่นอ่านของขวัญไม่ได้', getDoc(doc(PM, 'gifts/U1/items', 'g1')));
+  await yes('ผู้รับลบหลังรับแล้ว', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'gifts/U1/items', 'g1')));
+  await no('ผู้รับแก้ของขวัญไม่ได้', updateDoc(doc(U1, 'gifts/U1/items', 'g2'), { amt: 1 }));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
