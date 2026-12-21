@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.363.0';
+    const APP_VERSION = '2.364.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.364.0', date: '2026-12-21', pub: ['👥 แก้กดยอมรับคำเชิญปาร์ตี้แล้วขึ้น “เข้าร่วมไม่สำเร็จ” — ตอนนี้เข้าร่วมได้ (ต้องวางกฎ Firestore ชุดใหม่)'], dev: ['rules parties read: เพิ่มเงื่อนไข exists(partyInvites/{uid_pid}) — runTransaction ใน accept() ต้อง tx.get(party) ก่อน update แต่ผู้ถูกเชิญยังไม่ใช่สมาชิก → permission-denied (เทส rules เดิมใช้ updateDoc ตรงๆ เลยไม่เจอ) เพิ่มเคสทดสอบ 149/0'], items: [] },
       { v: '2.363.0', date: '2026-12-21', pub: ['✍️ แก้ช่องพิมพ์แคปชันไม่เคลียร์หลังโพสต์: โพสต์เสร็จแล้วข้อความเดิมจะไม่กลับมาอีก', '🎁 ของขวัญขึ้นหน้าฟีด! เมื่อพี่แบงค์สร้างโค้ดรับของ จะมีการ์ด “ของขวัญจาก…” ขึ้นบนสุดของฟีดข่าว ทุกคนกด “รับเลย” ได้คนละ 1 ครั้งจนกว่าหมดเขต • หลังรับจะเห็นรายชื่อว่าใครรับไปแล้วบ้าง • ทุกครั้งที่มีคนรับ จะมีป๊อปอัปแจ้งเตือนสวยๆ พร้อมเสียง 3 วินาที (แอนิเมชันเข้า-ออกสุ่มทุกครั้ง) • ตอนคุณรับของขวัญก็แจ้งแบบเดียวกัน'], dev: ['fix composer: ระบบกู้ draft (rw_drafts_v2) ยังเก็บข้อความเก่าหลังโพสต์ → restore() หลัง renderFeedPosts/focusin เติมกลับ → เพิ่ม rwDrafts.clear(id) แล้วเรียกตอนโพสต์สำเร็จ', 'gifts/{code} (ประกาศ, owner เขียน, signedIn อ่าน) + gifts/{code}/claimed/{uid} {uid,n,ts} (คนรับสร้างได้เองเมื่อมี codes/{code}/claims/{uid}) — rules ใหม่', 'IIFE v2.363: onSnapshot gifts (limit 6) + claimed (limit 60) → การ์ด #rwGiftBox ก่อน #feedPostsList, popup #rwGpWrap (สุ่ม 5 แบบเข้า/ออก, WebAudio chime, เคารพ __rwMute), สถานะ on/used จาก codes get cache 20s', 'แอดมินสร้างโค้ด: ช่อง “ประกาศขึ้นหน้าฟีด” (ค่าเริ่ม ติ๊ก) สร้าง gifts doc; ลบโค้ดลบ gifts ด้วย; redeem() เรียก rwGiftClaimed'], items: [] },
       { v: '2.362.0', date: '2026-12-21', pub: ['💬 แก้คอมเมนต์โพสต์ของคนอื่นที่ส่งแล้วมองไม่เห็น: ตอนคอมเมนต์ในหน้าโปรไฟล์ของคนอื่น คอมเมนต์ที่ส่งจะโผล่ทันที (เดิมต้องรีเฟรชหน้า)'], dev: ['_renderFeedPostsImpl: handler โพสต์/คอมเมนต์/รีแอกต์เรียก renderFeedPosts() ซึ่งไม่วาด #mpPostsList (โปรไฟล์คนอื่น) → เพิ่ม __redraw() วาดซ้ำกล่อง opt.box เดิมด้วย'], items: [] },
       { v: '2.361.0', date: '2026-12-21', pub: ['✨ เมนูลัดผู้ช่วย ✦ มีเสียงฟรุ้งฟริ้งแบบสุ่มทุกครั้งที่เปิด/ปิด/แตะเมนู + เอฟเฟกต์วงแหวนออร่า ประกายลอย และเมนูเด้งเข้า-ออกแบบสมูท แต่ละครั้งไม่ซ้ำกัน (ปิดเสียงได้ตามการตั้งค่าเสียงของแอป)'], dev: ['fix: #rwFanBg/#rwFanM/#rwFanD/#rwFanP หาย (null classList บน Safari tab-profile) → ensure() สร้างใหม่ใต้ body ทุกครั้งก่อนใช้ + กัน null', 'fix: resize (แถบ URL มือถือย่อ/ขยาย) เคยปิดพัดเอง → ปิดเฉพาะตอนข้าม breakpoint 1024', 'rwFan: WebAudio sparkle สุ่มโน้ตเพนทาโทนิก (เปิดขึ้น/ปิดลง/แตะ) เคารพ window.__rwMute, ออร่า .rwFx ring+spark, สุ่ม --rot/--dx jitter ต่อรอบ, ออร่าเรืองที่ไอเทม', 'prefers-reduced-motion/yuko-low-spec: ปิด particle'], items: [] },
