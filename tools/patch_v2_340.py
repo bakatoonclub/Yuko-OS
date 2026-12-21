@@ -1,0 +1,18 @@
+import sys
+path=sys.argv[1]; s=open(path,encoding='utf-8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, 'anchor %d: %s'%(s.count(a),a[:100]); s=s.replace(a,b)
+rep("const APP_VERSION = '2.339.0';","const APP_VERSION = '2.340.0';")
+rep("{ v: '2.339.0'", "{ v: '2.340.0', date: '2026-12-21', pub: ['🫧 ฟองแชตเพื่อนไม่หายแล้ว: ถ้ายังไม่ได้กดปิด (✕) ฟองแชตจะค้างอยู่มุมขวาจอแม้รีเฟรช/อัปเดต/ปัดแอปทิ้งแล้วเข้าใหม่ เรียงซ้อนเป็นชั้นๆ สวยงาม (แตะหรือเอาเมาส์ชี้เพื่อคลี่ออก) มีแอนิเมชันและเสียงตอนเด้งขึ้นและตอนปิด'], dev: ['rwFl: drawBubbles ไม่ตัด list ทิ้งตอน users ยังไม่โหลด (เดิมทำให้ฟองหายหลังรีเฟรช) + วาดซ้ำ 0.8/2.5/6 วิ หลังเปิดแอป','CSS ซ้อนชั้น margin-top:-26px + z-index ลดหลั่น คลี่ตอน hover/focus-within; ghost clone แอนิเมชันปิด rwflOut; rwSnd open/close/pop'], items: [] },\n      { v: '2.339.0'")
+rep("        list = list.filter(id => peerOf(id));\n        wrap.innerHTML = list.map(id => {","        const vis = list.filter(id => peerOf(id));\n        wrap.innerHTML = vis.map((id, ix) => {")
+rep("return '<div class=\"rwfl-b\" data-flb=\"' + esc(id) + '\" title=","return '<div class=\"rwfl-b\" style=\"z-index:' + (20 - ix) + '\" data-flb=\"' + esc(id) + '\" title=")
+rep("wrap.style.display = show && list.length ? 'flex' : 'none';","wrap.style.display = show && list.some(id => peerOf(id)) ? 'flex' : 'none';")
+rep("      function closePop() { openId = null; layout(); drawBubbles(); }","      function closePop() { openId = null; layout(); drawBubbles(); }\n      function ghostOut(id) { try { const el = wrap.querySelector('[data-flb=\"' + id + '\"]'); if (!el) return; const r = el.getBoundingClientRect(), g = el.cloneNode(true); g.className = 'rwfl-b out'; g.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;z-index:9200;pointer-events:none;animation:rwflOut .45s cubic-bezier(.5,0,.8,.3) forwards'; document.body.appendChild(g); setTimeout(() => g.remove(), 480); rwSnd('close'); } catch (e) {} }")
+rep("        if (a === 'close') { list = list.filter(x => x !== id); save(); return closePop(); }","        if (a === 'close') { ghostOut(id); list = list.filter(x => x !== id); save(); return closePop(); }")
+rep("      function addBubble(id) { if (!id || !peerOf(id)) return; list = [id].concat(list.filter(x => x !== id)).slice(0, 4); save(); }","      function addBubble(id) { if (!id || !peerOf(id)) return; const isNew = list.indexOf(id) < 0; list = [id].concat(list.filter(x => x !== id)).slice(0, 4); save(); if (isNew) { try { rwSnd('pop'); } catch (e) {} } }")
+rep("      window.rwFloatChat = { open: openPop, add: addBubble };","""      /* v2.340 ซ้อนชั้น + คลี่ + แอนิเมชันปิด + คืนฟองหลังรีเฟรช */
+      (function () { const c = document.createElement('style'); c.id = 'rwFlStack'; c.textContent = '#rwFlWrap .rwfl-b+.rwfl-b{margin-top:-26px}#rwFlWrap:hover .rwfl-b+.rwfl-b,#rwFlWrap:focus-within .rwfl-b+.rwfl-b,#rwFlWrap.open .rwfl-b+.rwfl-b{margin-top:0}#rwFlWrap .rwfl-b{transition:margin .35s cubic-bezier(.34,1.56,.64,1),transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;box-shadow:0 0 0 2px rgba(244,114,182,.75),0 0 18px rgba(236,72,153,.45),0 10px 24px -6px rgba(0,0,0,.7)}#rwFlWrap .rwfl-b:hover{transform:scale(1.1) translateX(-3px)}@keyframes rwflOut{0%{opacity:1;transform:scale(1)}35%{transform:scale(1.2) rotate(-6deg)}100%{opacity:0;transform:scale(.1) translateY(-40px) rotate(20deg);filter:blur(5px)}}@media(hover:none){#rwFlWrap .rwfl-b+.rwfl-b{margin-top:-20px}}'; document.head.appendChild(c); })();
+      [800, 2500, 6000].forEach(t => setTimeout(() => { try { layout(); drawBubbles(); } catch (e) {} }, t));
+      window.rwFloatChat = { open: openPop, add: addBubble };""")
+open(path,'w',encoding='utf-8').write(s)
