@@ -175,3 +175,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - ช่องที่ระบบกู้ draft (rw_drafts_v2) ดูแล: เมื่อโค้ดล้างช่องหลังส่งสำเร็จ ต้องเรียก rwDrafts.clear(id) ด้วย ไม่งั้น restore() หลังวาดฟีด/โฟกัสจะเติมข้อความเก่ากลับ (v2.363)
 - ฟีเจอร์ที่ใช้ runTransaction/get ก่อนเขียน ต้องมีเคสทดสอบ rules แบบ get ด้วย ไม่ใช่แค่ update (v2.364 ปาร์ตี้)
 - เพิ่มภารกิจ (QP) ใหม่ต้องมี qAdd(k) เรียกจริงในโค้ด — ตรวจด้วย grep qAdd('k' ทุกครั้ง (v2.365: online/outfit/buy ตกหล่นมาตั้งแต่ v2.260)
+- **ห้าม fetch(data:/blob:) (v2.397)**: CSP connect-src ไม่มี data:/blob: → iOS Safari ขึ้น "Load failed" ใช้ Blob ตรงหรือ `rwDataToBlob(dataUrl)` แทน
