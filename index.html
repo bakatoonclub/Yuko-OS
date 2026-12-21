@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.375.0';
+    const APP_VERSION = '2.376.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.376.0', date: '2026-12-21', pub: ['🌀 ไอคอนแชตโลกเป็นประตูมิติ: วงแหวนสีรุ้งหมุน แกนกลางหมุนวน มีออร่าเรืองแสงหายใจ และป้ายอักษร “แชตโลก” ไล่สี • กดแล้วมีเสียง คลื่นกระจาย และประตูหมุนเร็ว • ซ่อนชิดขอบขวาโดยปกติ', '💌 ปุ่มใหม่ “แชตถึงเพื่อน” (พาสเทลน้ำเงิน-ชมพู) อยู่ชิดขอบขวา โผล่ครึ่งเดียว ดึงออกมาได้ ปล่อยแล้วเด้งกลับแบบสปริง ดึงสุดหรือแตะ = เปิดแชตเพื่อน มีตัวเลขข้อความใหม่และเรืองแสงเมื่อมีคนทัก ลากขึ้น-ลงเพื่อย้ายตำแหน่งได้'], dev: ['worldchat_v1.js: ไอคอนใหม่ .rg/.ct/.ic/em + zap() (sfx tap + burst), ขนาด 58px, ค่าเริ่มต้นชิดขวา', 'tools/friendbtn_v1.js: window.rwFriendBtn, สปริง k=240 c=15 (rAF, dt cap), rubber-band, drag แนวตั้งเก็บ rw_fc_y, อ่าน state.dmUnread, เปิดด้วย switchTab(friends-chat)'], items: [] },
       { v: '2.375.0', date: '2026-12-21', pub: ['✨ หน้าเมนูสวยและกะทัดรัดขึ้น: การ์ดเมนูเตี้ยลงและจัดไอคอนไว้ซ้าย มีขอบเรืองนุ่มๆ และเอฟเฟกต์ตอนกด • หัวเมนูใช้โลโก้ผีน้อยตัวใหม่ (RealWorld) แทนคำว่า “เมนู”'], dev: ['CSS #rwMenuCss (override ด้วย #tab-menu .menu-card ไม่แตะ DOM เดิม) • หัวเมนู: SVG ผีน้อยอินไลน์ + icons/ghost.svg (ยังไม่ได้แทน icon PWA/favicon)'], items: [] },
       { v: '2.374.0', date: '2026-12-21', pub: ['💬 ไอคอนแชตโลกซ่อนเข้าขอบจอได้: ถ้าไม่ได้แตะเกิน 7 วินาที ไอคอนจะเลื่อนเข้าขอบซ้ายหรือขวา เหลือโผล่นิดเดียวแบบจางๆ (ไม่รบกวน) • ลากไปชิดขอบแล้วปล่อยก็ซ่อนทันที • มีคนพิมพ์ใหม่ ไอคอนที่ซ่อนอยู่จะโผล่ออกมามากขึ้นและเรืองแสง/สั่น • แตะหรือเอาเมาส์ชี้เพื่อเรียกกลับออกมา'], dev: ['worldchat_v1.js: docked/side/dockTm, applyDock() ใช้ CSS translate (แยกจาก rotate ของแอนิเมชันสั่น), dockNow()/schedDock(), class .drg ปิด transition ตอนลาก, .sr ย้ายป้ายตัวเลขเมื่อชิดขวา'], items: [] },
       { v: '2.373.0', date: '2026-12-21', pub: ['🌍 แชตโลก: เปลี่ยนป้ายที่มาจาก “📱 แอป” เป็น “🌍 RealWorld” (ใน Discord ชื่อผู้ส่งจะเป็น “ชื่อ • 🌍 RealWorld”) ให้ตรงกับชื่อโลกของเรา'], dev: ['worker wcsend username → fn + " • 🌍 RealWorld" (ต้อง deploy Worker จาก main); worldchat_v1.js ป้าย src=app → 🌍 RealWorld'], items: [] },
@@ -28064,9 +28065,13 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   try { seen = +localStorage.getItem(SK) || 0; } catch (e) {}
   function css() {
     if (document.getElementById('rwWcCss')) return; const c = document.createElement('style'); c.id = 'rwWcCss';
-    c.textContent = '#rwWcOrb{position:fixed;z-index:9300;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 35% 30%,#67e8f9,#6366f1 60%,#4c1d95);box-shadow:0 4px 14px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);transition:translate .35s cubic-bezier(.2,1,.3,1),opacity .35s,left .3s}#rwWcOrb.drg{transition:none}#rwWcOrb.sr b{right:auto;left:-4px}'
-      + '#rwWcOrb::before,#rwWcOrb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(103,232,249,.9);opacity:0;pointer-events:none}'
+    c.textContent = '#rwWcOrb{position:fixed;z-index:9300;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:none;border:0;padding:0;transition:translate .35s cubic-bezier(.2,1,.3,1),opacity .35s,left .3s,scale .2s;animation:rwWcAura 3.4s ease-in-out infinite}#rwWcOrb.drg{transition:none}#rwWcOrb.sr b{right:auto;left:-4px}#rwWcOrb.zap{scale:1.15}'
+      + '#rwWcOrb::before,#rwWcOrb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(196,181,253,.9);opacity:0;pointer-events:none}'
+      + '#rwWcOrb .rg{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#22d3ee,#818cf8,#e879f9,#fb7185,#fbbf24,#22d3ee);-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%);mask:radial-gradient(circle,transparent 52%,#000 56%);animation:rwWcSpin 5s linear infinite;filter:drop-shadow(0 0 6px rgba(167,139,250,.9))}#rwWcOrb.zap .rg{animation-duration:.5s}'
+      + '#rwWcOrb .ct{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,.55),rgba(30,27,75,.96) 64%);box-shadow:inset 0 0 12px rgba(167,139,250,.85);overflow:hidden}#rwWcOrb .ct::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,rgba(196,181,253,.6),transparent 35%,rgba(103,232,249,.45),transparent 70%);animation:rwWcSpin 2.4s linear infinite reverse}#rwWcOrb .ic{position:relative;font-size:19px;filter:drop-shadow(0 0 5px #fff)}'
+      + '#rwWcOrb em{position:absolute;left:50%;top:100%;translate:-50% 3px;white-space:nowrap;font-style:normal;font-weight:900;font-size:11.5px;padding:1px 10px 2px;border-radius:999px;background:rgba(15,23,42,.85);border:1px solid rgba(196,181,253,.55);filter:drop-shadow(0 0 6px rgba(167,139,250,.8))}#rwWcOrb em span{background:linear-gradient(90deg,#67e8f9,#f0abfc,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}#rwWcOrb.dk em{opacity:0}#rwWcOrb .bu{position:absolute;inset:0;border-radius:50%;border:3px solid #e9d5ff;pointer-events:none;animation:rwWcBurst .6s ease-out forwards}'
       + '#rwWcOrb.ping{animation:rwWcShake .5s ease-in-out infinite,rwWcGlow 1.4s ease-in-out infinite}#rwWcOrb.ping::before{animation:rwWcWave 1.6s ease-out infinite}#rwWcOrb.ping::after{animation:rwWcWave 1.6s ease-out .8s infinite}'
+      + '@keyframes rwWcSpin{to{rotate:360deg}}@keyframes rwWcBurst{to{scale:2.6;opacity:0}}@keyframes rwWcAura{0%,100%{box-shadow:0 0 14px 3px rgba(129,140,248,.45),0 0 30px 8px rgba(232,121,249,.2)}50%{box-shadow:0 0 22px 6px rgba(103,232,249,.55),0 0 44px 14px rgba(167,139,250,.35)}}'
       + '#rwWcOrb b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;font-size:11px;line-height:20px;text-align:center;font-weight:900;display:none}#rwWcOrb.un b{display:block}'
       + '@keyframes rwWcShake{0%,100%{rotate:0deg}20%{rotate:-9deg}40%{rotate:8deg}60%{rotate:-6deg}80%{rotate:5deg}}'
       + '@keyframes rwWcGlow{0%,100%{box-shadow:0 0 10px 2px rgba(103,232,249,.6),0 0 24px 6px rgba(129,140,248,.35)}50%{box-shadow:0 0 22px 7px rgba(103,232,249,.95),0 0 46px 16px rgba(167,139,250,.6)}}'
@@ -28077,22 +28082,23 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       + '#rwWc .ls{flex:1;overflow-y:auto;padding:8px 12px;-webkit-overflow-scrolling:touch}#rwWc .m{margin-top:9px;max-width:88%}#rwWc .m.me{margin-left:auto;text-align:right}#rwWc .nm{font-size:11px;color:#c7d2fe;margin:0 4px 2px}#rwWc .tg{display:inline-block;padding:0 6px;border-radius:999px;font-size:9.5px;margin-left:4px;font-weight:800}#rwWc .tg.app{background:rgba(52,211,153,.25);color:#6ee7b7}#rwWc .tg.dc{background:rgba(129,140,248,.3);color:#c7d2fe}'
       + '#rwWc .bb{display:inline-block;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;text-align:left;background:rgba(255,255,255,.1)}#rwWc .m.me .bb{background:linear-gradient(135deg,#6366f1,#8b5cf6)}'
       + '#rwWc .ft{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom) * 0);border-top:1px solid rgba(255,255,255,.1)}#rwWc input{flex:1;min-width:0;height:42px;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.1);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.12);outline:0}#rwWc .sd{width:42px;height:42px;border-radius:50%;background:#6366f1;font-size:17px;color:#fff;flex:none}'
-      + '@media (prefers-reduced-motion:reduce){#rwWcOrb.ping,#rwWcOrb.ping::before,#rwWcOrb.ping::after{animation:none!important}#rwWcOrb.ping{box-shadow:0 0 18px 6px rgba(103,232,249,.9)}#rwWc{transition:none}}';
+      + '@media (prefers-reduced-motion:reduce){#rwWcOrb,#rwWcOrb .rg,#rwWcOrb .ct::before,#rwWcOrb.ping,#rwWcOrb.ping::before,#rwWcOrb.ping::after{animation:none!important}#rwWcOrb.ping{box-shadow:0 0 18px 6px rgba(103,232,249,.9)}#rwWc{transition:none}}';
     document.head.appendChild(c);
   }
   function orb() {
     let o = document.getElementById('rwWcOrb'); if (o) return o; css();
-    o = document.createElement('button'); o.type = 'button'; o.id = 'rwWcOrb'; o.setAttribute('aria-label', 'แชตโลก สายลมสื่อสาร'); o.innerHTML = '💬<b></b>';
+    o = document.createElement('button'); o.type = 'button'; o.id = 'rwWcOrb'; o.setAttribute('aria-label', 'แชตโลก สายลมสื่อสาร'); o.innerHTML = '<i class="rg"></i><i class="ct"></i><span class="ic">💬</span><b></b><em><span>แชตโลก</span></em>';
     let p = null; try { p = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (e) {} const W = innerWidth, H = innerHeight;
-    o.style.left = Math.max(4, Math.min(W - 58, p && p.x != null ? p.x : 10)) + 'px'; o.style.top = Math.max(60, Math.min(H - 110, p && p.y != null ? p.y : H - 230)) + 'px';
+    o.style.left = Math.max(0, Math.min(W - 58, p && p.x != null ? p.x : W - 58)) + 'px'; o.style.top = Math.max(60, Math.min(H - 110, p && p.y != null ? p.y : H - 250)) + 'px';
     let dr = null, moved = 0; o.addEventListener('pointerdown', function (e) { clearTimeout(dockTm); docked = false; applyDock(); o.classList.add('drg'); dr = { x: e.clientX, y: e.clientY, l: o.offsetLeft, t: o.offsetTop }; moved = 0; try { o.setPointerCapture(e.pointerId); } catch (er) {} });
-    o.addEventListener('pointermove', function (e) { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = 1; if (moved) { o.style.left = Math.max(2, Math.min(innerWidth - 56, dr.l + dx)) + 'px'; o.style.top = Math.max(50, Math.min(innerHeight - 60, dr.t + dy)) + 'px'; } });
-    o.addEventListener('pointerup', function () { if (!dr) return; dr = null; o.classList.remove('drg'); if (moved) { try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} const cx0 = o.offsetLeft + 27; if (cx0 < 80 || cx0 > innerWidth - 80) dockNow(); else schedDock(); } else toggle(); });
+    o.addEventListener('pointermove', function (e) { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = 1; if (moved) { o.style.left = Math.max(2, Math.min(innerWidth - 58, dr.l + dx)) + 'px'; o.style.top = Math.max(50, Math.min(innerHeight - 60, dr.t + dy)) + 'px'; } });
+    o.addEventListener('pointerup', function () { if (!dr) return; dr = null; o.classList.remove('drg'); if (moved) { try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} const cx0 = o.offsetLeft + 29; if (cx0 < 80 || cx0 > innerWidth - 80) dockNow(); else schedDock(); } else { zap(o); toggle(); } });
     o.addEventListener('mouseenter', function () { if (docked) { docked = false; applyDock(); } clearTimeout(dockTm); }); o.addEventListener('mouseleave', schedDock);
     document.body.appendChild(o); schedDock(); return o;
   }
-  function applyDock() { const o = document.getElementById('rwWcOrb'); if (!o) return; o.classList.toggle('sr', side === 'r'); if (!docked || win) { o.style.translate = ''; o.style.opacity = ''; return; } const hot = ping || unread() > 0, vis = hot ? 34 : 16; o.style.translate = (side === 'l' ? -(54 - vis) : (54 - vis)) + 'px 0'; o.style.opacity = hot ? '1' : '.55'; }
-  function dockNow() { const o = document.getElementById('rwWcOrb'); if (!o || win) return; side = (o.offsetLeft + 27 < innerWidth / 2) ? 'l' : 'r'; o.style.left = (side === 'l' ? 0 : innerWidth - 54) + 'px'; docked = true; applyDock(); try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} }
+  function zap(o) { try { sfx('tap'); o.classList.add('zap'); const b = document.createElement('i'); b.className = 'bu'; o.appendChild(b); setTimeout(function () { b.remove(); o.classList.remove('zap'); }, 620); } catch (e) {} }
+  function applyDock() { const o = document.getElementById('rwWcOrb'); if (!o) return; o.classList.toggle('sr', side === 'r'); o.classList.toggle('dk', docked && !win); if (!docked || win) { o.style.translate = ''; o.style.opacity = ''; return; } const hot = ping || unread() > 0, vis = hot ? 34 : 16; o.style.translate = (side === 'l' ? -(58 - vis) : (58 - vis)) + 'px 0'; o.style.opacity = hot ? '1' : '.55'; }
+  function dockNow() { const o = document.getElementById('rwWcOrb'); if (!o || win) return; side = (o.offsetLeft + 29 < innerWidth / 2) ? 'l' : 'r'; o.style.left = (side === 'l' ? 0 : innerWidth - 58) + 'px'; docked = true; applyDock(); try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} }
   function schedDock() { clearTimeout(dockTm); dockTm = setTimeout(dockNow, 7000); }
   function unread() { const me = CU() && CU().user.uid; return ALL().filter(function (m) { return m.ts > seen && m.from !== me; }).length; }
   function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; applyDock(); }
@@ -28213,6 +28219,59 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2000);
   window.rwMapMaker = { open: listView, close: close };
+})();
+</script>
+<script>
+/* v2.376 ปุ่ม “แชตถึงเพื่อน” มุมขวา: พาสเทลน้ำเงิน-ชมพู ซ่อนครึ่งดวงชิดขอบขวา ดึงออกมาได้ ปล่อยแล้วเด้งกลับด้วยฟิสิกส์สปริง • ดึงจนสุดหรือแตะ = เปิดแชตเพื่อน */
+(function () {
+  const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
+  const PK = 'rw_fc_y'; let b = null, W = 132, half = 66, x = 0, v = 0, target = 0, raf = 0, drag = null, lastT = 0, crossed = false;
+  function css() {
+    if (document.getElementById('rwFcCss')) return; const c = document.createElement('style'); c.id = 'rwFcCss';
+    c.textContent = '#rwFcBtn{position:fixed;right:0;z-index:9290;height:46px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;border-radius:23px 0 0 23px;border:1px solid rgba(255,255,255,.75);border-right:0;color:#3b2a66;font-weight:900;font-size:13.5px;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(120deg,#a5c8ff 0%,#c9b6ff 52%,#ffb3d9 100%);box-shadow:0 6px 18px -4px rgba(147,130,255,.75),inset 0 1px 0 rgba(255,255,255,.8);will-change:translate}'
+      + '#rwFcBtn:active{cursor:grabbing}#rwFcBtn .ic{font-size:20px;filter:drop-shadow(0 1px 2px rgba(255,255,255,.8))}#rwFcBtn b{position:absolute;left:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;line-height:20px;text-align:center;display:none}#rwFcBtn.un b{display:block}'
+      + '#rwFcBtn::after{content:"";position:absolute;left:5px;top:50%;width:4px;height:18px;margin-top:-9px;border-radius:4px;background:rgba(59,42,102,.28)}#rwFcBtn.un{animation:rwFcGlow 1.6s ease-in-out infinite}'
+      + '@keyframes rwFcGlow{0%,100%{box-shadow:0 6px 18px -4px rgba(147,130,255,.75),0 0 0 0 rgba(255,179,217,.0)}50%{box-shadow:0 6px 22px -2px rgba(255,179,217,.95),0 0 18px 4px rgba(165,200,255,.7)}}'
+      + '@media (prefers-reduced-motion:reduce){#rwFcBtn.un{animation:none}}';
+    document.head.appendChild(c);
+  }
+  function unreadN() { try { const u = state.dmUnread || {}; return Object.keys(u).reduce(function (a, k) { return a + (Number(u[k]) || 0); }, 0); } catch (e) { return 0; } }
+  function paint() { if (!b) return; b.style.translate = (half - x) + 'px 0'; }
+  function step(t) {
+    if (drag) { raf = 0; return; } const dt = Math.min(0.032, (t - lastT) / 1000 || 0.016); lastT = t;
+    const k = 240, c = 15; v += (-k * (x - target) - c * v) * dt; x += v * dt; paint();
+    if (Math.abs(v) < 4 && Math.abs(x - target) < .4) { x = target; v = 0; paint(); raf = 0; return; } raf = requestAnimationFrame(step);
+  }
+  function spring(to, v0) { target = to; if (v0 != null) v = v0; if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } }
+  function openChat() { sfx('up'); try { if (typeof switchTab === 'function') switchTab('friends-chat'); } catch (e) {} }
+  function build() {
+    if (b) return; css(); b = document.createElement('button'); b.type = 'button'; b.id = 'rwFcBtn'; b.setAttribute('aria-label', 'แชตถึงเพื่อน'); b.innerHTML = '<b></b><span class="ic">💌</span><span>แชตถึงเพื่อน</span>'; document.body.appendChild(b);
+    let y = .62; try { const q = parseFloat(localStorage.getItem(PK)); if (q >= .1 && q <= .85) y = q; } catch (e) {} b.style.top = Math.round(innerHeight * y) + 'px';
+    W = b.offsetWidth || 132; half = Math.round(W / 2); x = 0; paint();
+    b.addEventListener('pointerdown', function (e) { cancelAnimationFrame(raf); raf = 0; crossed = false; drag = { sx: e.clientX, sy: e.clientY, x0: x, top0: b.offsetTop, mode: '', t: Date.now() }; try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+    b.addEventListener('pointermove', function (e) {
+      if (!drag) return; const dx = drag.sx - e.clientX, dy = e.clientY - drag.sy;
+      if (!drag.mode && Math.hypot(dx, dy) > 6) drag.mode = Math.abs(dy) > Math.abs(dx) * 1.3 ? 'v' : 'h';
+      if (drag.mode === 'h') { let n = drag.x0 + dx; const max = half + 6; if (n > max) n = max + (n - max) * .25; if (n < -10) n = -10 + (n + 10) * .3; x = n; paint(); if (!crossed && x > half * .6) { crossed = true; sfx('tap'); } }
+      else if (drag.mode === 'v') { b.style.top = Math.max(70, Math.min(innerHeight - 120, drag.top0 + dy)) + 'px'; }
+    });
+    function end() {
+      if (!drag) return; const d = drag; drag = null;
+      if (d.mode === 'v') { try { localStorage.setItem(PK, String(b.offsetTop / innerHeight)); } catch (e) {} spring(0, 0); return; }
+      if (d.mode === 'h') { const out = x > half * .6; if (out) openChat(); spring(0, out ? -260 : 0); return; }
+      sfx('tap'); openChat(); spring(0, -380); /* แตะ = เด้งทักทายแล้วเปิดแชต */
+    }
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', function () { drag = null; spring(0, 0); });
+    b.addEventListener('mouseenter', function () { if (!drag) spring(half * .45, 0); }); b.addEventListener('mouseleave', function () { if (!drag) spring(0, 0); });
+  }
+  function tick() {
+    try {
+      const cu = typeof getCurrentUser === 'function' ? getCurrentUser() : null; const pm = document.getElementById('privateChatModal'); const show = !!cu && !(pm && !pm.classList.contains('hidden'));
+      if (!show) { if (b) b.style.display = 'none'; return; } build(); b.style.display = 'flex'; const n = unreadN(); b.classList.toggle('un', n > 0); b.querySelector('b').textContent = n > 9 ? '9+' : n;
+    } catch (e) {}
+  }
+  setInterval(tick, 2000); setTimeout(tick, 1800); window.addEventListener('resize', function () { if (b) b.style.top = Math.min(innerHeight - 120, b.offsetTop) + 'px'; });
+  window.rwFriendBtn = { open: openChat };
 })();
 </script>
 <script>
