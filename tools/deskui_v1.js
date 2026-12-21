@@ -65,6 +65,7 @@
     const cur = get('rw_perf_lv', 'auto'), sc = parseInt(get('rw_ui_scale', '100'), 10) || 100;
     const html = '<div id="rwPfx"><div style="font-weight:800;font-size:13px">ระดับความลื่น</div>' + LV.map(function (l) { return '<button type="button" class="b' + (cur === l[0] ? ' on' : '') + '" data-pf="lv" data-v="' + l[0] + '">' + l[1] + '<small>' + l[2] + '</small></button>'; }).join('')
       + (isDesk() ? '' : '<div style="font-weight:800;font-size:13px;margin-top:14px">ขนาดตัวอักษร/หน้าจอ <span id="rwPfxSc" style="color:#a5b4fc">' + sc + '%</span></div><input id="rwUiSc" type="range" min="85" max="125" step="5" value="' + sc + '">')
+      + (isDesk() ? '<div style="font-weight:800;font-size:13px;margin-top:14px">แถบซ้ายเดสก์ท็อป</div><div style="display:flex;gap:6px;margin-top:6px">' + [['on', 'เปิดตลอด'], ['auto', 'ซ่อนเอง 5 วิ'], ['off', 'ซ่อนเสมอ']].map(function (m) { return '<button type="button" class="b' + (get('rw_sb_mode', 'auto') === m[0] ? ' on' : '') + '" style="margin:0;text-align:center" data-pf="sb" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div><div style="font-size:11px;color:#94a3b8;margin-top:4px">ชี้เมาส์ที่ขอบซ้ายสุดของจอเพื่อเรียกแถบออกมา • เมนูทั้งหมดอยู่ในหน้าต่างเมนูลอย (กด M)</div>' : '')
       + '<div style="font-weight:800;font-size:13px;margin-top:14px">เอฟเฟกต์ทั้งหมด</div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="b" style="margin:0;text-align:center" data-pf="fxoff">🚫 ปิดทั้งหมด</button><button type="button" class="b" style="margin:0;text-align:center" data-pf="fxon">✨ เปิดทั้งหมด</button></div><button type="button" class="b" data-pf="fxopen">🎛️ เลือกเปิด/ปิดทีละอย่าง<small>แอนิเมชัน ออร่า/เงา เบลอ เสียง สั่น หิมะ ไฟเทศกาล ไอคอนลอย ฯลฯ</small></button>'
       + '<div style="font-weight:800;font-size:13px;margin-top:14px">สเปกเครื่อง (ข้อมูลที่จะคัดลอก)</div><textarea id="rwPfxTx" readonly>' + esc(specText()) + '</textarea><div style="font-size:11px;color:#94a3b8;margin-top:4px">เลื่อนฟีดสักพักก่อนกดคัดลอก ตัวเลขกระตุกจะแม่นขึ้น • ไม่ส่งข้อมูลออกเอง ต้องกดคัดลอกแล้ววางให้ผู้พัฒนาเอง</div></div>';
     window.rwMagic.open({ title: '⚡ ความลื่น & สเปกเครื่อง', color: '#a78bfa', html: html, footer: '<button type="button" class="rw-slime" data-pf="copy">📋 คัดลอกสเปกเครื่อง</button><button type="button" class="rw-slime" data-pf="x">ปิด</button>',
@@ -72,6 +73,7 @@
         const b = ev.target.closest('[data-pf]'); if (!b) return; const a = b.getAttribute('data-pf');
         if (a === 'x') return close();
         if (a === 'lv') { set('rw_perf_lv', b.getAttribute('data-v')); applyPerf(); sfx('tap'); document.querySelectorAll('#rwPfx .b').forEach(function (x) { x.classList.toggle('on', x === b); }); return; }
+        if (a === 'sb') { try { window.rwSbMode && window.rwSbMode(b.getAttribute('data-v')); } catch (e) {} sfx('tap'); document.querySelectorAll('#rwPfx [data-pf=sb]').forEach(function (x) { x.classList.toggle('on', x === b); }); return; }
         if (a === 'fxoff' || a === 'fxon') { const v = a === 'fxon'; FXALL.forEach(function (k) { try { window.rwFx.set(k, v); } catch (e) {} }); applyFx(); sfx('tap'); try { showToast(v ? '✨ เปิดเอฟเฟกต์ทั้งหมดแล้ว' : '🚫 ปิดเอฟเฟกต์ทั้งหมดแล้ว (เปิดคืนได้ที่นี่)'); } catch (e) {} return; }
         if (a === 'fxopen') { close(); setTimeout(function () { try { window.rwFxOpen && window.rwFxOpen(); } catch (e) {} }, 350); return; }
         if (a === 'copy') { fps(900).then(function (f) { const t = specText(f); const tx = document.getElementById('rwPfxTx'); if (tx) tx.value = t; return copy(t); }).then(function (ok) { try { showToast(ok ? '📋 คัดลอกสเปกเครื่องแล้ว วางให้ผู้พัฒนาได้เลย' : 'คัดลอกไม่สำเร็จ ลองเลือกข้อความในกล่องแล้วคัดลอกเอง', ok ? 'success' : 'warn'); } catch (e) {} }); }
@@ -85,5 +87,5 @@
     b.addEventListener('click', panel); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   groups(); setInterval(function () { try { groups(); card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2500);
-  window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
+  window.rwRefreshFeed = refreshFeed; window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
 })();
