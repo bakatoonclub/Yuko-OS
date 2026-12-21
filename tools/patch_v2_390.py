@@ -1,0 +1,28 @@
+import sys
+path=sys.argv[1]; s=open(path,encoding='utf-8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, 'anchor %d: %s'%(s.count(a),a[:100]); s=s.replace(a,b)
+rep("const APP_VERSION = '2.389.0';","const APP_VERSION = '2.390.0';")
+rep("{ v: '2.389.0'", "{ v: '2.390.0', date: '2026-12-21', pub: ['📋 ยศใหม่ “ผู้จัดการ”: แก้ชื่อ รายละเอียด ไอคอน และลงรูปบนการ์ดไอเท็ม/สัตว์ได้ทุกใบ และ ➕ สร้างการ์ดไอเท็มใหม่เข้าตลาดให้ทุกคนซื้อได้ (อาหาร ขนม ของเล่น ของตกแต่ง เสื้อผ้า) มีเพดานราคา 5–500 RW และค่าเอฟเฟกต์กันของโกง • เจ้าของ/แอดมินทำได้อยู่แล้ว และผู้ดูแลที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” (ต้องวางกฎ Firestore ใหม่)', '🎖️ เมื่อได้รับยศ/เปลี่ยนยศ จะมีหน้าต่างแจ้งเตือนเด้งขึ้นที่ผู้ใช้คนนั้นทันที (พร้อมป้ายยศและสิทธิ์ที่ได้) + แจ้งเตือนในระบบ — รวมถึงคนที่ยังไม่เคยมียศมาก่อน และกรณีเปลี่ยนยศตอนออฟไลน์ จะเด้งตอนเปิดแอปครั้งถัดไป'], dev: ['role manager: rules roles list + admin ตั้งได้ + canEditCatalog รวม manager; client ROLES/RANK_UI/rankUnsub/canSetRole/defaultCloudPerms(editCatalog:true)', 'catalogCustom/{x_id} {n,d,ic,img,g,s,p,f,m,h,b,by,ts} + window.rwPetInject (pet IIFE) ฉีดเข้า MK/MK_ALL ซ้ำเมื่อแคตตาล็อกรีโหลด; เทสต์กฎ 231/0', 'notifyRoleChange: กรณีไม่มี snapshot เดิม (prev=null) แต่ยศ≠member → ถือว่าเพิ่งได้ยศ; เพิ่ม rankPopup (rwMagic) + sfx'], items: [] },\n      { v: '2.389.0'")
+# replace catedit block
+a=s.index("/* v2.389 แก้การ์ดไอเท็ม/สัตว์ในตลาดเอง"); b=s.index("</script>",a); s=s[:a]+open('tools/catedit_v1.js',encoding='utf-8').read()+s[b:]
+rep("      window.rwPetItem = function (id) { return MK_ALL[id] || null; };","      window.rwPetItem = function (id) { return MK_ALL[id] || null; };\n      window.rwPetInject = function (arr) { try { (arr || []).forEach(function (x) { if (!x || !x.id || !x.g || !MK[x.g] || MK_ALL[x.id]) return; const o = Object.assign({}, x); MK[x.g].push(o); MK_ALL[x.id] = o; }); return true; } catch (e) { return false; } };")
+rep("moderator: '🧹 ผู้ดูแล', streamer:","moderator: '🧹 ผู้ดูแล', manager: '📋 ผู้จัดการ', streamer:")
+rep("streamer: ['🎥 สตรีมเมอร์', 'linear-gradient(90deg,#ef4444,#f97316)', '#fff'],","manager: ['📋 ผู้จัดการ', 'linear-gradient(90deg,#0ea5e9,#6366f1)', '#fff'], streamer: ['🎥 สตรีมเมอร์', 'linear-gradient(90deg,#ef4444,#f97316)', '#fff'],")
+rep("['owner', 'admin', 'moderator', 'streamer', 'vtuber']).onSnapshot","['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber']).onSnapshot")
+rep("if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber'].includes(newRole);","if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager'].includes(newRole);")
+rep("        if (role === 'moderator') return { ...base, manageUsers: true, deleteOthersPosts: true, viewReports: true };","        if (role === 'manager') return { ...base, editCatalog: true };\n        if (role === 'moderator') return { ...base, manageUsers: true, deleteOthersPosts: true, viewReports: true };")
+# notifyRoleChange: first-time + popup
+rep("        if (!prev || !prev.perms) return;\n        const lines = [];","        if (!prev || !prev.perms) { if (role === 'member') return; prev = { role: 'member', perms: defaultCloudPerms('member') }; }\n        const lines = [];")
+rep("        showToast('🎖️ ' + lines[0], 'info');","        showToast('🎖️ ' + lines[0], 'info');\n        try { if (prev.role !== role && !['member', 'suspended', 'banned'].includes(role)) rankPopup(role, who); } catch (e) {}")
+rep("      function notifyRoleChange(uid, owner, role, perms, data) {","""      const RK_PERK = { admin: 'ดูแลระบบ จัดการสมาชิก ลบเนื้อหา และเปิดไลฟ์สด', moderator: 'ช่วยดูแลชุมชนตามสิทธิ์ที่ได้รับ', manager: 'แก้ชื่อ/รายละเอียด/รูปการ์ดไอเท็มและสัตว์ และสร้างการ์ดไอเท็มใหม่เข้าตลาด', streamer: 'เปิดไลฟ์สดได้ พร้อมป้ายยศ 🎥 ข้างชื่อทั่วแอป', vtuber: 'เปิดไลฟ์สดได้ พร้อมป้ายยศ 🎭 ข้างชื่อทั่วแอป' };
+      const RK_COL = { admin: '#f43f5e', moderator: '#8b5cf6', manager: '#38bdf8', streamer: '#f97316', vtuber: '#ec4899' };
+      function rankPopup(role, who) {
+        if (!window.rwMagic || !window.rwMagic.open) return; const col = RK_COL[role] || '#a78bfa', lb = ROLES[role] || role;
+        window.rwMagic.open({ title: '🎖️ คุณได้รับยศใหม่!', color: col, html: '<div style="text-align:center;padding:8px 4px"><div style="font-size:56px;line-height:1.1;filter:drop-shadow(0 0 16px ' + col + ')">' + esc2(lb).split(' ')[0] + '</div><div style="display:inline-block;margin-top:8px;padding:6px 18px;border-radius:999px;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(120deg,' + col + ',#a78bfa);box-shadow:0 0 22px -2px ' + col + '">' + esc2(lb) + '</div><div style="margin-top:12px;font-size:12.5px;color:#cbd5e1;line-height:1.6">ปรับโดย ' + esc2(who) + '<br>' + esc2(RK_PERK[role] || 'ดูสิทธิ์ใหม่ได้ที่ข้อความแจ้งเตือน') + '</div></div>', footer: '<button type="button" class="rw-slime" data-rp="x">ขอบคุณค่ะ 💜</button>', onClick: function (ev, close) { if (ev.target.closest('[data-rp]')) close(); } });
+        try { window.rwMagic.sfx.up(); setTimeout(function () { window.rwMagic.sfx.bloop(); }, 160); } catch (e) {}
+      }
+      const esc2 = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      function notifyRoleChange(uid, owner, role, perms, data) {""")
+open(path,'w',encoding='utf-8').write(s)
