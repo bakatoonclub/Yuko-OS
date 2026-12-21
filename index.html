@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.307.0';
+    const APP_VERSION = '2.308.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.308.0', date: '2026-12-21', pub: ['ผู้สนับสนุนจะได้รับ RW เป็นของขอบคุณตามยอดที่โอน (฿1 = 3 RW) หลังผู้ดูแลอนุมัติ — ไม่เพิ่ม LP/ยศ จึงไม่กระทบความยุติธรรมของสายฟรี', 'หน้าสนับสนุนแสดงทันทีว่ายอดนี้จะได้ RW เท่าไร'], dev: ['เจ้าของ: onSnapshot donations(status==pending) → ป๊อปอัปทันที (ชื่อ/ยอด/สลิป/RW) อนุมัติ=supporters + donations.rw, ไม่ผ่านใส่เหตุผลได้', 'ผู้ใช้: claim donClaims/{donId} ครั้งเดียวข้ามเครื่อง (rules create-only) แล้วเรียก rwPetCredit(rw) เติม S.coins', 'rwFor(amount): ≤1000 บาท x rwPerBaht (config, default 3) ส่วนเกินบาทละ 1 RW, เพดาน 5000', 'ต้องวาง firestore.rules ใหม่ (donClaims)'], items: [] },
       { v: '2.307.0', date: '2026-12-21', pub: ['น้องเลี้ยงจำชื่อที่ตั้งไว้ถาวร ไม่ต้องตั้งใหม่ แม้เปลี่ยนเครื่องหรือล็อกอินใหม่'], dev: ['pet: สำรองชื่อแยก rw_pet_name_<uid>/<cloudUid>; load() กู้ชื่อกลับถ้าสถานะน้องถูกรีเซ็ตเป็นค่าเริ่มต้น'], items: [] },
       { v: '2.306.0', date: '2026-12-21', pub: ['แตะรูปหรือวิดีโอในคอมเมนต์ → เด้งเป็นป๊อปอัปใหญ่ มีลูกเล่นและแอนิเมชันสุ่มทุกครั้ง', 'ในป๊อปอัปแตะรูป/ชื่อคนคอมเมนต์เพื่อเข้าไทม์ไลน์เขาได้เลย', 'แตะรูปโปรไฟล์/ชื่อในคอมเมนต์ของกลุ่มและเพจ เข้าโปรไฟล์ได้แล้ว'], dev: ['module rwMediaPop: capture click บน .yc-img/.yc-vid ใน .yc-list,[data-elist] → #rwMp (5 แอนิเมชันเข้า/4 ออก สุ่ม, อนุภาค, rw-lite ลดเอฟเฟกต์)', 'delegated [data-elist] [data-view-member] → openMemberProfile'], items: [] },
       { v: '2.305.0', date: '2026-12-21', pub: ['แก้ฟีดและไทม์ไลน์กะพริบถี่ๆ — การ์ดโพสต์จะไม่รีเฟรชซ้ำถ้าไม่มีอะไรเปลี่ยน', 'แก้หน้าต่าง “ทำโปรไฟล์ให้ครบ” ที่ยังถามแนะนำตัว ทั้งที่เขียนไว้แล้ว'], dev: ['_renderFeedPostsImpl: เทียบ HTML เดิม (box.__rwH) ถ้าเหมือนเดิมไม่แตะ DOM; หลังเรนเดอร์ครั้งแรก box.rw-warm ปิดแอนิเมชัน lxIn ไม่ให้เล่นซ้ำทุกรอบ', 'rwProfSetup: hasBio ใช้เงื่อนไขเดียวกับ rwProfComplete (settings.about.bio/userLikes) และเด้งไม่เกินวันละครั้ง'], items: [] },
@@ -20542,6 +20543,8 @@ ${viewUrl}`,
       // ---- sheets
       function sheet(html) { $('rwDonSheet')?.remove(); const d = document.createElement('div'); d.id = 'rwDonSheet'; d.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center'; d.innerHTML = '<div style="width:100%;max-width:460px;max-height:92vh;max-height:92dvh;overflow:auto;background:#1c1d22;border:1px solid rgba(255,255,255,.1);border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#fff">' + html + '</div>'; d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); }); document.body.appendChild(d); return d; }
       const btn = (id, t, bg) => '<button id="' + id + '" style="width:100%;height:46px;margin-top:10px;border-radius:999px;background:' + (bg || '#0866FF') + ';font-weight:800;font-size:15px">' + t + '</button>';
+      function rwFor(a, c) { a = Math.max(0, Number(a) || 0); const k = Math.max(0, Math.min(10, Number((c || cfg || {}).rwPerBaht) || 3)); return Math.min(5000, Math.round(Math.min(a, 1000) * k + Math.max(0, a - 1000))); }
+      window.rwDonRw = rwFor;
       async function openDonate() {
         const c = await loadCfg(true); if (!c || !c.enabled || !c.pp) { showToast('ยังไม่เปิดระบบสนับสนุนค่ะ', 'info'); return; }
         const amts = (Array.isArray(c.amts) && c.amts.length ? c.amts : [59, 99, 199]).slice(0, 6); let amt = amts[1] || amts[0];
@@ -20553,7 +20556,7 @@ ${viewUrl}`,
         d.querySelector('#rwDnQr').onclick = () => {
           const cu = Number(d.querySelector('#rwDnCu').value); const a = cu > 0 ? cu : amt; if (!(a >= 1 && a <= 100000)) { showToast('ใส่ยอดให้ถูกต้องก่อนนะคะ', 'warn'); return; }
           const pl = ppPayload(c.pp, a); if (!pl) { showToast('ตั้งค่าเลขพร้อมเพย์ยังไม่ถูกต้อง แจ้งผู้ดูแลค่ะ', 'warn'); return; }
-          const box = d.querySelector('#rwDnBox'); box.innerHTML = '<div style="text-align:center;margin-top:14px"><div id="rwDnCv"></div><div style="font-weight:900;font-size:20px;margin-top:8px">฿' + a.toFixed(2) + '</div><div style="font-size:12px;color:#94a3b8">โอนเข้าบัญชีพร้อมเพย์ ' + E(c.name || '') + '<br>แคปหน้าจอ QR ไปสแกนในแอปธนาคารได้</div></div><div style="margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)"><div style="font-weight:800;font-size:13px;margin-bottom:6px">โอนแล้ว? แนบสลิปที่นี่</div><input id="rwDnFile" type="file" accept="image/*" style="width:100%;font-size:12px"><div id="rwDnPrev"></div>' + btn('rwDnSend', 'ส่งสลิปให้ตรวจ', '#059669') + '</div>';
+          const box = d.querySelector('#rwDnBox'); box.innerHTML = '<div style="text-align:center;margin-top:14px"><div id="rwDnCv"></div><div style="font-weight:900;font-size:20px;margin-top:8px">฿' + a.toFixed(2) + '</div><div style="font-size:12px;color:#fde68a;margin-top:2px">🎁 เมื่ออนุมัติ รับ +' + rwFor(a, c) + ' RW เป็นของขอบคุณ</div><div style="font-size:12px;color:#94a3b8">โอนเข้าบัญชีพร้อมเพย์ ' + E(c.name || '') + '<br>แคปหน้าจอ QR ไปสแกนในแอปธนาคารได้</div></div><div style="margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)"><div style="font-weight:800;font-size:13px;margin-bottom:6px">โอนแล้ว? แนบสลิปที่นี่</div><input id="rwDnFile" type="file" accept="image/*" style="width:100%;font-size:12px"><div id="rwDnPrev"></div>' + btn('rwDnSend', 'ส่งสลิปให้ตรวจ', '#059669') + '</div>';
           box.querySelector('#rwDnCv').appendChild(qrCanvas(pl, 260)); box.scrollIntoView({ behavior: 'smooth', block: 'start' });
           box.querySelector('#rwDnSend').onclick = async () => {
             const f = box.querySelector('#rwDnFile').files[0]; if (!f) { showToast('เลือกรูปสลิปก่อนค่ะ', 'warn'); return; }
@@ -20564,7 +20567,7 @@ ${viewUrl}`,
               const cp = await compressImageToMedia(f, 1000, 0.72, 300000); const uid = C.user.uid; const now = Date.now(); const cu0 = (state.users || []).find(x => x.id === state.currentUserId);
               const bt = C.db.batch(); bt.set(C.db.collection('slips').doc(h), { uid, ts: now });
               bt.set(C.db.collection('donations').doc(uid + '_' + now), { uid, amount: a, slip: cp.dataUrl, status: 'pending', ts: now, hash: h, name: String((cu0 && (cu0.displayName || cu0.username)) || '').slice(0, 60) });
-              await bt.commit(); showToast('ส่งสลิปแล้วค่ะ ผู้ดูแลจะตรวจและให้สิทธิ์ให้ 💎', 'success'); d.remove();
+              await bt.commit(); try { localStorage.setItem('rw_don_sent', '1'); } catch (e2) {} showToast('ส่งสลิปแล้วค่ะ ผู้ดูแลจะตรวจและให้สิทธิ์ให้ 💎', 'success'); d.remove();
             } catch (e) { b.disabled = false; b.textContent = 'ส่งสลิปให้ตรวจ'; showToast(/permission|PERMISSION/.test(String(e && (e.code || e.message))) ? 'ส่งไม่ได้: สลิปนี้อาจเคยถูกใช้แล้ว หรือระบบยังไม่พร้อม' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); }
           };
         };
@@ -20597,12 +20600,58 @@ ${viewUrl}`,
             try {
               const now = Date.now(); const bt = C.db.batch(); const dref = C.db.collection('donations').doc(r.id);
               if (ok) { const sref = C.db.collection('supporters').doc(r.uid); const ex = await sref.get(); const cf = (await loadCfg(true)) || {}; const days = cf.days == null ? 30 : cf.days; const base = Math.max(now, (ex.exists && ex.data().until) || 0); bt.set(sref, { since: (ex.exists && ex.data().since) || now, until: days ? base + days * 864e5 : 0, tier: 'gold' }); }
-              bt.update(dref, { status: ok ? 'approved' : 'rejected', decidedAt: now, note: note.slice(0, 80), slip: '' }); await bt.commit(); card.remove(); supAt = 0; loadSup(true); showToast(ok ? 'ให้สิทธิ์ Supporter แล้วค่ะ 💎' : 'ปฏิเสธแล้วค่ะ', 'success');
+              bt.update(dref, { status: ok ? 'approved' : 'rejected', decidedAt: now, note: note.slice(0, 80), slip: '', rw: ok ? rwFor(r.amount, cfg) : 0 }); await bt.commit(); card.remove(); supAt = 0; loadSup(true); showToast(ok ? 'ให้สิทธิ์ Supporter แล้วค่ะ 💎' : 'ปฏิเสธแล้วค่ะ', 'success');
             } catch (er) { showToast('ทำรายการไม่สำเร็จ ลองใหม่ค่ะ', 'warn'); }
           });
         } catch (e) { d.querySelector('#rwQb').textContent = 'โหลดไม่ได้ — ต้องวาง Firestore Rules ใหม่ก่อนค่ะ'; }
       }
       window.rwDonate = { open: openDonate, cfg: openCfg, queue: openQueue };
+      // ---- v2.308 ป๊อปอัปแจ้งเจ้าของทันทีเมื่อมีสลิปใหม่ + ผู้ใช้รับ RW ครั้งเดียว
+      (function () {
+        let watching = '', pq = [], shown = null, seen = {};
+        function css() { if ($('rwDpCss')) return; const c = document.createElement('style'); c.id = 'rwDpCss'; c.textContent = '#rwDp{position:fixed;inset:0;z-index:9670;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,10,.72);backdrop-filter:blur(10px);animation:rwDpB .3s both}@keyframes rwDpB{from{opacity:0}to{opacity:1}}#rwDp .au{position:absolute;width:min(92vw,380px);height:min(78dvh,560px);border-radius:36px;background:conic-gradient(from 0deg,#fbbf24,#f472b6,#a78bfa,#38bdf8,#fbbf24);filter:blur(24px);opacity:.55;animation:rwDpS 5s linear infinite}@keyframes rwDpS{to{rotate:360deg}}#rwDp .cd{position:relative;width:min(92vw,380px);max-height:88dvh;overflow:auto;border-radius:26px;padding:16px;background:linear-gradient(170deg,#1e1b4b,#0b0d13);border:1px solid rgba(253,224,71,.4);color:#fff;text-align:center;box-shadow:0 30px 80px -10px rgba(0,0,0,.9);animation:rwDpI .8s both}@keyframes rwDpI{0%{opacity:0;transform:translateY(-240px) rotate(-6deg)}55%{opacity:1;transform:translateY(14px)}75%{transform:translateY(-8px)}100%{transform:none}}#rwDp .em{font-size:38px;animation:rwDpE 1.2s ease-in-out infinite}@keyframes rwDpE{50%{transform:scale(1.15) rotate(8deg)}}#rwDp .am{font-size:30px;font-weight:900;color:#fde68a}#rwDp img.sl{display:block;max-width:100%;max-height:34dvh;margin:10px auto;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#000}#rwDp button{width:100%;height:46px;border-radius:999px;font-weight:800;margin-top:8px}'; document.head.appendChild(c); }
+        async function decide(r, ok) {
+          const C = C0(); const now = Date.now(); let note = ''; if (!ok) { note = prompt('เหตุผลที่ไม่ผ่าน (ผู้ใช้จะเห็น)', 'ไม่พบยอดเข้าบัญชี'); if (note === null) return false; }
+          const cf = (await loadCfg(true)) || {}; const bt = C.db.batch(); const dref = C.db.collection('donations').doc(r.id);
+          if (ok) { const sref = C.db.collection('supporters').doc(r.uid); const ex = await sref.get(); const days = cf.days == null ? 30 : cf.days; const base = Math.max(now, (ex.exists && ex.data().until) || 0); bt.set(sref, { since: (ex.exists && ex.data().since) || now, until: days ? base + days * 864e5 : 0, tier: 'gold' }); }
+          bt.update(dref, { status: ok ? 'approved' : 'rejected', decidedAt: now, note: String(note || '').slice(0, 80), slip: '', rw: ok ? rwFor(r.amount, cf) : 0 }); await bt.commit(); supAt = 0; loadSup(true); return true;
+        }
+        function next() {
+          if (shown || !pq.length) return; const r = pq.shift(); if (seen['d' + r.id]) return next(); shown = r; css();
+          const d = document.createElement('div'); d.id = 'rwDp'; const rw = rwFor(r.amount, cfg);
+          d.innerHTML = '<i class="au"></i><div class="cd"><div class="em">💎</div><div style="font-weight:900;font-size:16px">มีคนโดเนต!</div><div style="font-size:15px;font-weight:800;margin-top:4px" data-n></div><div class="am">฿' + Number(r.amount).toLocaleString() + '</div><div style="font-size:12px;color:#a5f3fc">อนุมัติ → ได้สิทธิ์ Supporter + 🎁 ' + rw + ' RW</div><img class="sl" alt="slip"><div style="font-size:11px;color:#94a3b8">' + new Date(r.ts).toLocaleString('th-TH') + ' • เช็กยอดเข้าบัญชีก่อนกดอนุมัติ</div><button data-ok style="background:linear-gradient(135deg,#10b981,#06b6d4)">✅ อนุมัติ +' + rw + ' RW</button><button data-no style="background:rgba(244,63,94,.2);color:#fda4af">❌ ไม่ผ่าน</button><button data-later style="color:#94a3b8;height:38px;background:rgba(255,255,255,.06)">ไว้ทีหลัง</button></div>';
+          d.querySelector('[data-n]').textContent = r.name || 'ผู้ใช้'; if (r.slip) d.querySelector('img.sl').src = r.slip; else d.querySelector('img.sl').remove();
+          document.body.appendChild(d); try { if (typeof playNotifBeep === 'function') playNotifBeep(); } catch (e) {}
+          const close = function () { d.remove(); shown = null; setTimeout(next, 300); };
+          d.addEventListener('click', async function (e) {
+            if (e.target.closest('[data-later]')) { seen['d' + r.id] = 1; close(); return; }
+            const ok = !!e.target.closest('[data-ok]'), no = !!e.target.closest('[data-no]'); if (!ok && !no) return;
+            if (ok && !confirm('ยืนยันว่าเห็นเงิน ฿' + r.amount + ' เข้าบัญชีแล้ว?')) return;
+            try { const done = await decide(r, ok); if (!done) return; seen['d' + r.id] = 1; showToast(ok ? 'ให้สิทธิ์ + ' + rw + ' RW แล้วค่ะ 💎' : 'ปฏิเสธแล้วค่ะ', 'success'); close(); } catch (er) { showToast('ทำรายการไม่สำเร็จ ลองใหม่ค่ะ', 'warn'); }
+          });
+        }
+        function watch() {
+          try {
+            const C = C0(); if (!isOwner() || !C || !C.ready || !C.user || !C.db || watching === C.user.uid) return; watching = C.user.uid;
+            C.db.collection('donations').where('status', '==', 'pending').limit(20).onSnapshot(function (sn) { sn.docChanges().forEach(function (ch) { if (ch.type === 'added') { const r = Object.assign({ id: ch.doc.id }, ch.doc.data()); if (!seen['d' + r.id] && !pq.some(x => x.id === r.id) && !(shown && shown.id === r.id)) pq.push(r); } }); next(); }, function () { watching = ''; });
+          } catch (e) {}
+        }
+        async function claim() {
+          try {
+            const C = C0(); if (!C || !C.ready || !C.user || !C.db) return; let got = {}; try { got = JSON.parse(localStorage.getItem('rw_don_cl') || '{}'); } catch (e) {}
+            if (!localStorage.getItem('rw_don_sent') && !localStorage.getItem('rw_don_chk_' + C.user.uid)) { localStorage.setItem('rw_don_chk_' + C.user.uid, '1'); } else if (!localStorage.getItem('rw_don_sent')) return;
+            const sn = await C.db.collection('donations').where('uid', '==', C.user.uid).limit(30).get(); let any = false, pend = false;
+            for (const x of sn.docs) { const v = x.data(); if (v.status === 'pending') pend = true; if (v.status !== 'approved' || !(v.rw > 0) || got[x.id]) continue; any = true;
+              try { await C.db.collection('donClaims').doc(x.id).set({ uid: C.user.uid, ts: Date.now() }); if (window.rwPetCredit && window.rwPetCredit(v.rw)) { got[x.id] = 1; showToast('ขอบคุณที่สนับสนุน! ได้รับ +' + v.rw + ' RW 💎', 'success'); try { window.rwUpdPop && 0; } catch (e) {} } }
+              catch (e) { if (e && /permission|PERMISSION/.test(String(e.code || e.message))) got[x.id] = 1; } }
+            localStorage.setItem('rw_don_cl', JSON.stringify(got)); if (!pend) localStorage.removeItem('rw_don_sent');
+          } catch (e) {}
+        }
+        window.rwDonClaim = claim;
+        setInterval(function () { watch(); }, 5000); setTimeout(watch, 3000);
+        setInterval(function () { claim(); }, 60000); setTimeout(claim, 8000);
+      })();
+
     })();
 
     // ===== v2.208 โปรไฟล์: ปุ่มรับเพื่อน + การ์ดข้อมูลสมาชิกใหม่ + เช็กลิสต์โปรไฟล์ของฉัน + แผงจัดการผู้ใช้ย้อนกลับได้ =====
@@ -22619,6 +22668,7 @@ ${viewUrl}`,
         } catch (e) { cBusy = false; }
       }
       window.rwPetCloudSync = cloudSync;
+      window.rwPetCredit = function (n) { try { const id = uid(); if (!id) return false; if (!S || S.__id !== id) { S = load(); if (!S) return false; S.__id = id; delete S.__csync; cSig = impSig(S); setTimeout(cloudSync, 2500); } S.coins = (S.coins || 0) + Math.max(0, Math.floor(n)); save(); return true; } catch (e) { return false; } };
       function save() {
         try {
           if (!S) return; const sg = impSig(S); if (sg !== cSig) { cSig = sg; S.upd = Date.now(); }
