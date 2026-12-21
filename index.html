@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.340.0';
+    const APP_VERSION = '2.342.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.342.0', date: '2026-12-21', pub: ['↩️ ปัดตอบกลับในแชต (เฉพาะมือถือ): ใช้นิ้วปัดข้อความไปทางขวาเพื่อตอบกลับประโยคนั้น จะมีกล่องอ้างอิงข้อความเหนือช่องพิมพ์ และผู้รับเห็นว่าตอบข้อความไหน', '🤒🩹 หน้าจอน้องแสดงสถานะชัดขึ้น: ถ้าป่วยหรือบาดเจ็บ จะมีไอคอน 🤒/🩹/🤕/🚑 ติดที่ตัวน้อง ออร่าเปลี่ยนเป็นโทนแดง และชื่ออารมณ์ในหน้าสถานะบอกอาการด้วย', '⚡ แชตลื่นขึ้นบนทุกเครื่อง: ข้อความที่อยู่นอกจอไม่ต้องคำนวณภาพ (content-visibility) เลื่อนดูแชตยาวๆ ไม่กระตุก'], dev: ['rwDmBind: pointer touch only (pointerType===touch) horizontal drag translateX ≤70px, release ≥56px → rwDmReply(i); ยกเลิก long-press เมื่อขยับ','window.__dmReplyTo={k:msg,t,n} → sendPrivateMessage ref; dmSend รับ k=msg; แถบ #dmReplyBar','#rwPet .stb + data-inj; statusHtml label; CSS [data-dm-msg] touch-action:pan-y + content-visibility:auto'], items: [] },
+      { v: '2.341.0', date: '2026-12-21', pub: ['🩹 ระบบบาดเจ็บ: น้องที่แพ้ท้าตี/ประลอง/ตีกันตอนเยี่ยมบ้านอาจ “บาดเจ็บ” (ระดับ 1–3) และอาจป่วยตามมา พลังสู้ลดลงตามระดับ ถ้าเจ็บหนัก (ระดับ 2 ขึ้นไป) จะลงสนามไม่ได้จนกว่าจะรักษา', '💊 รักษาได้ด้วยไอเท็มในตลาดหมวดยา: 🩹 ผ้าพันแผล • 🧴 ยาสมานแผล • 🧪 โพชั่นฟื้นฟูสมบูรณ์ (หายทุกอย่าง) และยาฟื้นพลังเดิมก็ช่วยลดระดับได้ หรือพักเอง ระดับจะลดลงทีละขั้นตามเวลา', '📜 ดูอาการบาดเจ็บและเวลาหายเองได้ในหน้าสถานะน้อง พร้อมประวัติว่าบาดเจ็บเพราะอะไร/รักษาด้วยอะไร'], dev: ['S.inj={lv,t,why}; injHit(lv,why,sickP) หลังแพ้ (arena/duelApply/PL hurt); injHeal(n); lotSweep: ลดระดับเองทุก 10 ชม.×lv','myPow × (1-0.12*lv); เงื่อนไขห้ามสู้เมื่อ lv>=2 (arena/duel accept/PL fight)','rfAdd: ไอเท็ม inj_band/inj_salve/inj_elixir (med, ij); med เดิม h>=60 ลด 1 ระดับ; mkInfo/mkUse/statusHtml รองรับ'], items: [] },
       { v: '2.340.0', date: '2026-12-21', pub: ['🫧 ฟองแชตเพื่อนไม่หายแล้ว: ถ้ายังไม่ได้กดปิด (✕) ฟองแชตจะค้างอยู่มุมขวาจอแม้รีเฟรช/อัปเดต/ปัดแอปทิ้งแล้วเข้าใหม่ เรียงซ้อนเป็นชั้นๆ สวยงาม (แตะหรือเอาเมาส์ชี้เพื่อคลี่ออก) มีแอนิเมชันและเสียงตอนเด้งขึ้นและตอนปิด'], dev: ['rwFl: drawBubbles ไม่ตัด list ทิ้งตอน users ยังไม่โหลด (เดิมทำให้ฟองหายหลังรีเฟรช) + วาดซ้ำ 0.8/2.5/6 วิ หลังเปิดแอป','CSS ซ้อนชั้น margin-top:-26px + z-index ลดหลั่น คลี่ตอน hover/focus-within; ghost clone แอนิเมชันปิด rwflOut; rwSnd open/close/pop'], items: [] },
       { v: '2.339.0', date: '2026-12-21', pub: ['💬 กล่องแชตส่วนตัวสวยขึ้น: เปิด/ปิดมีแอนิเมชันพร้อมเสียงเอฟเฟกต์ (เสียงเปิดกับเสียงปิดไม่เหมือนกัน) มีออร่าเรืองแสงอ่อนๆ ให้เด่นจากพื้นหลัง', '😍 กดค้างที่ข้อความ → เลือกอีโมจิรีแอคชันได้เยอะขึ้น (ตารางอีโมจิ ไม่ต้องพิมพ์เอง) มีเสียงตอนเปิดเมนู/รีแอค/ส่ง', '🟢🟡🔴 สถานะเพื่อนบนหัวแชตเป็นของจริง: เขียว = ออนไลน์ • เหลือง = เพิ่งออกจากแอปไม่นาน (ยังไม่หายไปไหนไกล) • แดง = ออฟไลน์ แสดง “ใช้งานล่าสุด …” และนับเวลาเดินต่อไปเรื่อยๆ'], dev: ['dmStatusDraw(): ใช้ u.lastSeen (users.ls) — <4นาที เขียว, 4–30นาที เหลือง, เกินนั้น แดง; setInterval 20s + rwSeenPull([peer]) ตอนเปิด; id #dmPeerStatus', 'rwSnd(kind) WebAudio: open/close/pop/react/send; capture listener บน #btnCloseDmModal เล่นอนิเมชันปิด 260ms ก่อนเรียก handler เดิม', 'CSS #privateChatModal>.glass-accent: rwDmIn/rwDmOut + aura box-shadow พัลส์ช้า (ปิดเมื่อ reduced-motion/low-spec)', 'rwDmSheet: ปุ่ม ＋ เปลี่ยนเป็นตารางอีโมจิ 48 ตัว แทน window.prompt'], items: [] },
       { v: '2.338.0', date: '2026-12-21', pub: ['👤 แตะชื่อหรือรูปโปรไฟล์บนหัวกล่องแชต (ทั้งแชตส่วนตัว แชตมุมจอคอม และป๊อปอัปข้อความเข้า) → เด้งไปหน้าโปรไฟล์คนนั้นทันที'], dev: ['drawPop(): #rwflAv/#rwflNm data-view-member + cursor', 'triggerIncomingAlert: incAlertAvatar/Name data-view-member=peerId', 'ตัวจับกลาง data-view-member: ถ้าอยู่ใน #incomingAlertModal ปิด alert, ถ้าอยู่ใน #privateChatModal ซ่อนแชตก่อนเปิดโปรไฟล์ (กันโปรไฟล์โดนบัง)'], items: [] },
@@ -12241,8 +12243,27 @@ ${viewUrl}`,
         else if (a === 'edit') rwDmEdit(i); else if (a === 'del') dmDeleteMsg(m.cid || '', m.ts);
       });
     }
+    /* v2.342 ปัดตอบกลับ (มือถือเท่านั้น) */
+    function rwDmReplyClear() { window.__dmReplyTo = null; document.getElementById('dmReplyBar')?.remove(); }
+    function rwDmReply(i) {
+      const r = rwDmMsgAt(i); if (!r || !r.m || r.m.sys) return; const m = r.m, mine = m.from === r.cu.id; const peer = (state.users || []).find(x => x.id === activeDmPeerId);
+      const t = String(m.text || (m.sticker ? 'สติ๊กเกอร์ ' + m.sticker : m.image || m.murl ? '📷 สื่อ' : '')).replace(/\s+/g, ' ').slice(0, 110); if (!t) return;
+      window.__dmReplyTo = { k: 'msg', t: (mine ? 'คุณ' : (peer && (peer.displayName || peer.username)) || 'เพื่อน') + ': ' + t, v: 0 };
+      const inp = document.getElementById('dmChatInput'); if (!inp) return; document.getElementById('dmReplyBar')?.remove();
+      const b = document.createElement('div'); b.id = 'dmReplyBar'; b.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(99,102,241,.14);font-size:12px;color:#c7d2fe;animation:rwRpIn .25s ease-out';
+      b.innerHTML = '<span style="color:#a5b4fc">↩️</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button type="button" style="color:#94a3b8;padding:2px 8px;font-size:14px">✕</button>';
+      b.children[1].textContent = window.__dmReplyTo.t; b.children[2].addEventListener('click', rwDmReplyClear);
+      const comp = inp.parentElement; comp.parentElement.insertBefore(b, comp); try { rwSnd('pop'); } catch (e) {} try { inp.focus({ preventScroll: true }); } catch (e) {}
+    }
+    (function () { if (document.getElementById('rwRpCss')) return; const c = document.createElement('style'); c.id = 'rwRpCss'; c.textContent = '@keyframes rwRpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#dmMessagesList [data-dm-msg],#rwflBody [data-dm-msg]{touch-action:pan-y;content-visibility:auto;contain-intrinsic-size:auto 44px}#dmMessagesList{contain:layout paint;overscroll-behavior:contain}'; document.head.appendChild(c); })();
     function rwDmBind(box) {
       let pt = 0, lt = 0, lp = 0;
+      /* ปัดข้อความไปขวา = ตอบกลับ (เฉพาะนิ้วบนมือถือ) */
+      let sw = null;
+      box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const b = e.target.closest('[data-dm-msg]'); if (!b || e.target.closest('a,audio,video,input')) return; sw = { b, i: +b.dataset.dmMsg, x: e.clientX, y: e.clientY, on: false, dx: 0 }; });
+      box.addEventListener('pointermove', (e) => { if (!sw || e.pointerType !== 'touch') return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (dx > 14 && dx > Math.abs(dy) * 1.4) { sw.on = true; clearTimeout(pt); } else return; } sw.dx = Math.max(0, Math.min(70, dx)); sw.b.style.transition = 'none'; sw.b.style.transform = 'translateX(' + sw.dx + 'px)'; if (sw.dx >= 56 && !sw.hit) { sw.hit = 1; try { navigator.vibrate && navigator.vibrate(10); } catch (x) {} } }, { passive: true });
+      const swEnd = (e) => { if (!sw) return; const s0 = sw; sw = null; if (!s0.on) return; s0.b.style.transition = 'transform .25s cubic-bezier(.2,1.4,.4,1)'; s0.b.style.transform = ''; lp = 1; setTimeout(() => { lp = 0; }, 80); if (s0.dx >= 56) rwDmReply(s0.i); };
+      box.addEventListener('pointerup', swEnd); box.addEventListener('pointercancel', swEnd);
       box.addEventListener('click', (e) => { const mb = e.target.closest && e.target.closest('[data-dm-more]'); if (!mb) return; e.stopImmediatePropagation(); e.preventDefault(); rwDmSheet(+mb.dataset.dmMore); });
       box.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-dm-msg]'); if (!b || e.target.closest('img,video,a,audio')) return; const i = +b.dataset.dmMsg; lp = 0; clearTimeout(pt); pt = setTimeout(() => { lp = 1; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} rwDmSheet(i); }, 480); });
       ['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach(ev => box.addEventListener(ev, () => clearTimeout(pt), { passive: true }));
@@ -12376,12 +12397,13 @@ ${viewUrl}`,
         image: (pendingDmMedia && !cup && pendingDmMedia.dataUrl) ? pendingDmMedia.dataUrl : undefined,
         murl: cup ? cup.url : undefined, mkind: cup ? cup.kind : undefined, mpid: cup ? cup.pid : undefined,
         driveFileId: driveFileId || undefined,
+        ref: window.__dmReplyTo || undefined,
         ts: Date.now()
       };
       try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(activeDmPeerId, __dmMsg); } catch (e) {} // v2.91 ส่งขึ้น Cloud (ใส่ cid ให้)
       state.directChats[key].push(__dmMsg);
       if (inp && !stickerStr) inp.value = '';
-      pendingDmMedia = null;
+      pendingDmMedia = null; try { rwDmReplyClear(); } catch (e) {}
       document.getElementById('dmImgPreview')?.classList.add('hidden');
       const dmIn = document.getElementById('dmImgInput');
       if (dmIn) dmIn.value = '';
@@ -19248,7 +19270,7 @@ ${viewUrl}`,
         msg.cid = ref.id;
         const body = { users: [uid, peer.cloudUid].sort(), from: uid, to: peer.cloudUid, text: String(msg.text || '').slice(0, 2000), ts: msg.ts || Date.now() };
         if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
-        if (msg.ref && typeof msg.ref === 'object') { const rf = msg.ref; body.ref = { k: rf.k === 'note' ? 'note' : 'story', t: String(rf.t || '').slice(0, 120), v: rf.v ? 1 : 0 }; if (rf.th && String(rf.th).length < 20000 && /^(data:image\/jpeg;base64,|https:\/\/res\.cloudinary\.com\/)/.test(String(rf.th))) body.ref.th = String(rf.th); }
+        if (msg.ref && typeof msg.ref === 'object') { const rf = msg.ref; body.ref = { k: rf.k === 'note' ? 'note' : rf.k === 'msg' ? 'msg' : 'story', t: String(rf.t || '').slice(0, 120), v: rf.v ? 1 : 0 }; if (rf.th && String(rf.th).length < 20000 && /^(data:image\/jpeg;base64,|https:\/\/res\.cloudinary\.com\/)/.test(String(rf.th))) body.ref.th = String(rf.th); }
         if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
         if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); }
         ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
@@ -23276,6 +23298,7 @@ ${viewUrl}`,
         + '#rwPet[data-m=joy]{--p1:#f9a8d4;--p2:#93c5fd;--gl:249,168,212}#rwPet[data-m=happy]{--p1:#7dd3fc;--p2:#f0abfc;--gl:125,211,252}#rwPet[data-m=ok]{--p1:#a5b4fc;--p2:#bae6fd;--gl:165,180,252}'
         + '#rwPet[data-m=sad]{--p1:#94a3b8;--p2:#cbd5e1;--gl:148,163,184}#rwPet[data-m=sulk]{--p1:#c4b5fd;--p2:#a78bfa;--gl:167,139,250}#rwPet[data-m=angry]{--p1:#fca5a5;--p2:#fb923c;--gl:248,113,113}'
         + '#rwPet[data-m=sick]{--p1:#bbf7d0;--p2:#86efac;--gl:134,239,172}#rwPet[data-m=sleep]{--p1:#6366f1;--p2:#818cf8;--gl:99,102,241}#rwPet[data-m=eat]{--p1:#fde68a;--p2:#fbcfe8;--gl:253,230,138}'
+        + '#rwPet .stb{position:absolute;right:-6px;top:-8px;font-size:20px;line-height:1;z-index:4;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));animation:rwpFl 2.6s ease-in-out infinite;pointer-events:none}#rwPet[data-inj]{--gl:248,113,113}#rwPet[data-inj] svg{filter:saturate(.8) drop-shadow(0 6px 10px rgba(var(--gl),.6))}'
         + '#rwPet .au{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(var(--gl),.55),rgba(var(--gl),.14) 52%,transparent 70%);animation:rwpAu 3.2s ease-in-out infinite;pointer-events:none}'
         + '#rwPet .rg{position:absolute;left:50%;top:44%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(var(--gl),.55),transparent 40%,rgba(var(--gl),.35),transparent 80%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 64%,transparent 66%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 64%,transparent 66%);animation:rwpSp 9s linear infinite;pointer-events:none}'
         + '#rwPet .bd{position:absolute;inset:0;animation:rwpFl 3.4s ease-in-out infinite;transform-origin:50% 90%}'
@@ -23423,7 +23446,7 @@ ${viewUrl}`,
       function logH(ev, id, n, x) { try { S.hist = Array.isArray(S.hist) ? S.hist : []; S.hist.push({ t: Date.now(), ev: ev, id: id, n: n || 1, x: String(x || '').slice(0, 90) }); if (S.hist.length > 60) S.hist.splice(0, S.hist.length - 60); } catch (e) {} }
       function lotSweep(now) {
         try {
-          if (!S || !S.inv) return; S.lots = S.lots && typeof S.lots === 'object' ? S.lots : {};
+          if (!S || !S.inv) return; if (injLv() && now - S.inj.t > S.inj.lv * 10 * 3600000) injHeal(1, 'พักผ่อนตามธรรมชาติ'); S.lots = S.lots && typeof S.lots === 'object' ? S.lots : {};
           Object.keys(S.inv).forEach(function (k) {
             const it = MK_ALL[k] || (k === 'food_basic' ? { id: k, g: 'food', ic: '🍙', n: 'อาหารพื้นฐาน' } : null); const sl = shelfOf(it); if (!sl) { delete S.lots[k]; return; }
             const n = Math.max(0, S.inv[k] | 0); let L = Array.isArray(S.lots[k]) ? S.lots[k].filter(function (t) { return t > 0; }) : []; if (L.length > n) L = L.slice(L.length - n); while (L.length < n) L.push(now);
@@ -23619,6 +23642,9 @@ ${viewUrl}`,
         br.forEach(function (b) { const st = b[8]; const d = Object.keys(st).filter(function (k) { return st[k]; }).map(function (k) { return RF_E[k] + '+' + st[k]; }).join(' ') + ' • ' + '★★★★★'.slice(0, Math.max(1, b[6] + 1)); add('chr', { id: b[0], ic: '🐓', n: b[1], hue: b[2], sat: b[3], br: b[4], col: b[5], p: b[7], p0: Math.round(b[7] / 2), sp: 1, rar: b[6], diff: b[6] + 1, st: st, rf: b[9], story: b[10], skill: b[11], tip: b[12], d: d }); });
         const cos = [['r_helm', '⛑️', 'หมวกนักสู้', 450, 'head'], ['r_champ', '🏆', 'มงกุฎแชมป์สนาม', 1500, 'head'], ['r_aim', '🎯', 'แว่นเล็งเป้า', 600, 'face'], ['r_lucky', '🧿', 'ตาวิเศษนำโชค', 900, 'face'], ['r_armor', '🛡️', 'เกราะอกนักสู้', 900, 'body'], ['r_wrap', '🥋', 'ผ้าพันเดือย/คาดอก', 350, 'body'], ['r_spur', '⚔️', 'เดือยเหล็กกล้า', 1300, 'back'], ['r_wing', '🪽', 'ปีกเหล็กฝึกซ้อม', 1800, 'back']];
         cos.forEach(function (c) { add('cos', { id: c[0], ic: c[1], n: c[2], p: c[3], p0: Math.round(c[3] * 0.4), s: c[4] }); });
+        add('med', { id: 'inj_band', ic: '🩹', n: 'ผ้าพันแผล', p: 40, p0: 20, d: 'รักษาบาดเจ็บ −1 ระดับ • HP +10', h: 10, m: 1, ij: 1 });
+        add('med', { id: 'inj_salve', ic: '🧴', n: 'ยาสมานแผล', p: 110, p0: 55, d: 'รักษาบาดเจ็บ −2 ระดับ • HP +25', h: 25, m: 3, ij: 2 });
+        add('med', { id: 'inj_elixir', ic: '🧪', n: 'โพชั่นฟื้นฟูสมบูรณ์', p: 260, p0: 130, d: 'หายบาดเจ็บทุกระดับ + หายป่วย • HP +50', h: 50, m: 8, ij: 9 });
         add('med', { id: 'rm_aloe', ic: '🌿', n: 'ยาแก้ช้ำว่านหางจระเข้', p: 35, p0: 18, d: 'HP +25 • อารมณ์ +3', h: 25, m: 3 });
         add('med', { id: 'rm_wound', ic: '🩹', n: 'ชุดทำแผลนักสู้', p: 90, p0: 45, d: 'HP +50 • อารมณ์ +4', h: 50, m: 4 });
         add('med', { id: 'rm_recover', ic: '💊', n: 'ยาฟื้นพลังหลังศึก', p: 180, p0: 90, d: 'HP +85 • อารมณ์ +8', h: 85, m: 8 });
@@ -23634,17 +23660,29 @@ ${viewUrl}`,
       function applyBuff(it) { S.buffs = (S.buffs || []).filter(function (b) { return b.until > Date.now() && b.k !== it.bf.k; }); S.buffs.push({ k: it.bf.k, v: it.bf.v, until: Date.now() + it.bf.min * 60000 }); S.mood = clamp(S.mood + it.m); S.food = clamp(S.food + it.f); addBond(it.b); toast('บัฟ ' + RF_E[it.bf.k] + ' +' + it.bf.v + ' นาน ' + it.bf.min + ' นาที 💪'); }
       const SKL = [['pw', '🥊', 'จิกแรง', 'โจมตี +1 ต่อเลเวล'], ['gd', '🪽', 'ปีกเหล็ก', 'ป้องกัน +1 ต่อเลเวล'], ['sp', '👟', 'ฝีเท้าไว', 'โชค +1 ต่อเลเวล'], ['hr', '🔥', 'ใจสู้', 'เสน่ห์ +1 ต่อเลเวล']];
       const ARENA = [['a1', '🐤', 'นักสู้ฝึกหัด', 8, 12, 8], ['a2', '🐓', 'ไก่ป่าเจ้าถิ่น', 18, 30, 14], ['a3', '🏆', 'แชมป์ดาวเคราะห์', 32, 70, 20], ['a4', '👑', 'ราชาไก่จักรวาล', 50, 160, 28]];
-      function myPow() { const t = totalStats(); return t.atk * 3 + t.def * 2 + t.luk + t.cha + Math.floor(plvOf() / 2); }
+      /* v2.341 บาดเจ็บหลังแพ้ */
+      function injLv() { return S && S.inj && S.inj.lv > 0 ? S.inj.lv : 0; }
+      function injName(l) { return ['', '🩹 บาดเจ็บเล็กน้อย', '🤕 บาดเจ็บปานกลาง', '🚑 บาดเจ็บสาหัส'][l] || ''; }
+      function injHit(lv, why, sickP) {
+        try {
+          if (!S) return; const l = Math.max(1, Math.min(3, lv | 0)); if (Math.random() > 0.85 && l < 3) return; const was = injLv(); const nl = Math.max(was, l); S.inj = { lv: nl, t: Date.now(), why: String(why || '').slice(0, 40) };
+          let sk = ''; if (!S.sick && Math.random() < (sickP == null ? 0.3 : sickP) + (nl >= 2 ? 0.15 : 0)) { S.sick = true; S.lastSickLoss = Date.now(); S.sickLosses = 0; sk = ' และป่วยตามมา 🤒'; }
+          logH('injury', 'inj', 1, why + ' → ' + injName(nl) + sk); note('sick', injName(nl) + ' (' + why + ')' + sk + ' รักษาด้วยผ้าพันแผล/ยา/โพชั่นในตลาด หรือพักให้หายเอง'); try { toast('น้องได้รับบาดเจ็บ: ' + injName(nl).replace(/^\S+ /, '') + sk); } catch (e) {}
+        } catch (e) {}
+      }
+      function injHeal(n, by) { if (!injLv()) return false; const nl = S.inj.lv - Math.max(1, n | 0); logH('heal', 'inj', 1, (by || 'รักษา') + ' → ' + (nl > 0 ? injName(nl) : 'หายดีแล้ว')); if (nl <= 0) { S.inj = null; try { note('info', 'น้องหายบาดเจ็บแล้ว 💚'); } catch (e) {} } else { S.inj.lv = nl; S.inj.t = Date.now(); } return true; }
+      function injLeft() { try { if (!injLv()) return ''; const ms = S.inj.t + S.inj.lv * 10 * 3600000 - Date.now(); if (ms <= 0) return 'ใกล้หายแล้ว'; const h = Math.floor(ms / 3600000); return 'หายเองลดอีก 1 ระดับใน ' + (h ? h + ' ชม. ' : '') + Math.max(1, Math.floor(ms % 3600000 / 60000)) + ' นาที'; } catch (e) { return ''; } }
+      function myPow() { const t = totalStats(); return Math.max(1, Math.round((t.atk * 3 + t.def * 2 + t.luk + t.cha + Math.floor(plvOf() / 2)) * (1 - 0.12 * injLv()))); }
       function dojoSvc(id) {
         if (!S) return; if (!isRoo()) { toast('ต้องเลี้ยงไก่ชนก่อนนะ 🐓 (เลือกสายพันธุ์ในแท็บ 🧬 ตัวละคร)'); return; }
         if (S.dead) { toast('น้องจากไปแล้ว…'); return; }
         if (id.indexOf('sk_') === 0) { const k = id.slice(3); S.sk = S.sk || {}; const lv = S.sk[k] || 0; if (lv >= 5) { toast('สกิลนี้สูงสุดแล้ว 🌟'); return; } const pr = 120 * (lv + 1) * (lv + 1) / 1 > 0 ? 100 * (lv + 1) * (lv + 1) + 50 : 0; if ((S.coins || 0) < pr) { toast('RW ไม่พอ (ต้องมี ' + pr + ')'); return; } S.coins -= pr; S.sk[k] = lv + 1; save(); beep(520, 1100); try { fx('💪', 5); fx('✨', 4); } catch (e) {} toast('อัปสกิลเป็น Lv.' + (lv + 1) + ' 💪'); render(); try { mkDraw(true); } catch (e) {} return; }
         const op = ARENA.filter(function (a) { return a[0] === id; })[0]; if (!op) return; const d = new Date().toDateString(); S.arena = S.arena && S.arena.d === d ? S.arena : { d: d, n: 0 };
-        if (S.arena.n >= 6) { toast('วันนี้ประลองครบ 6 ครั้งแล้ว พรุ่งนี้มาใหม่นะ'); return; } if (S.health < 35) { toast('น้องเหนื่อย/เจ็บอยู่ (HP ต่ำกว่า 35) พักหรือใช้ยาก่อน'); return; }
+        if (S.arena.n >= 6) { toast('วันนี้ประลองครบ 6 ครั้งแล้ว พรุ่งนี้มาใหม่นะ'); return; } if (S.health < 35) { toast('น้องเหนื่อย/เจ็บอยู่ (HP ต่ำกว่า 35) พักหรือใช้ยาก่อน'); return; } if (injLv() >= 2) { toast(injName(injLv()) + ' ลงสนามไม่ได้ รักษาก่อนนะ (ผ้าพันแผล/ยา/โพชั่นในตลาด)'); return; }
         const my = myPow(), t = totalStats(); const pw = 1 / (1 + Math.exp((op[3] - my) / 6)) + t.luk * 0.004; const win = Math.random() < Math.min(0.95, pw); S.arena.n++;
         const dmgBase = op[5] * (win ? 1 : 1.8) * (1 - Math.min(0.5, t.def * 0.04)); const dmg = Math.max(3, Math.round(dmgBase)); S.health = Math.max(3, S.health - dmg);
         let log = ''; const em = win ? ['💥', '🥊', '⚡'] : ['😵', '💢', '🩹']; for (let i = 1; i <= 3; i++) log += '<div style="margin:2px 0">ยกที่ ' + i + ' ' + em[(i + (win ? 0 : 1)) % 3] + ' ' + (win ? pick(['ตีสวนเข้าเป้า!', 'หลบแล้วจิกเต็มแรง!', 'ปีกปัดป้องไว้ได้!']) : pick(['โดนสวนเต็มๆ', 'เสียหลักไปนิด', 'ยังสู้ต่อ…'])) + '</div>';
-        if (win) { S.coins = (S.coins || 0) + op[4]; S.mood = clamp(S.mood + 6); addBond(1); } else { S.mood = clamp(S.mood - 8); }
+        if (win) { S.coins = (S.coins || 0) + op[4]; S.mood = clamp(S.mood + 6); addBond(1); } else { S.mood = clamp(S.mood - 8); injHit(dmg >= 25 ? 3 : dmg >= 14 ? 2 : 1, 'แพ้การประลอง ' + op[2]); }
         save(); render(); try { mkDraw(true); } catch (e) {} beep(win ? 700 : 200, win ? 1100 : 120);
         window.rwMagic && window.rwMagic.open({ title: (win ? '🏆 ชนะ! ' : '😵 แพ้… ') + op[1] + ' ' + op[2], color: win ? '#fbbf24' : '#94a3b8', html: '<div style="text-align:center;font-size:13px;line-height:1.7"><div style="font-size:44px">' + (win ? '🏆' : '🩹') + '</div>' + log + '<div style="margin-top:8px;color:#fde68a;font-weight:800">' + (win ? '+' + op[4] + ' RW' : 'ไม่ได้รางวัล') + ' • HP −' + dmg + '</div><div style="font-size:11px;color:#94a3b8">พลังเรา ' + my + ' vs คู่ต่อสู้ ' + op[3] + ' • วันนี้ประลอง ' + S.arena.n + '/6</div></div>', footer: '<button type="button" class="rw-slime" data-mg="x">ปิด</button>' });
       }
@@ -23897,7 +23935,7 @@ ${viewUrl}`,
         if (it.bf) { applyBuff(it); S.naughty = false; }
         else if (it.g === 'treat') { S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
         else if (it.g === 'food') { if (S.naughty && fav === 1) { bubble('กินก็ได้... แต่ยังงอนอยู่นะ 😼', 2400); } if (S.food >= 95) { bubble('อิ่มแล้วๆ 🥹', 2200); return; } S.food = clamp(S.food + it.f); S.mood = clamp(S.mood + it.m * fav); if (it.h) S.health = clamp(S.health + it.h); addBond(0.5 * fav); if (fav === 2) S.naughty = false; transient = 'eat'; transientT = Date.now() + 2800; }
-        else if (it.g === 'med') { if (!S.sick && S.health >= 100) { bubble('น้องแข็งแรงดี ไม่ต้องกินยา', 2200); return; } S.health = clamp(S.health + it.h); S.mood = clamp(S.mood + it.m); S.sick = false; }
+        else if (it.g === 'med') { const ijd = it.ij != null ? it.ij : (it.h >= 60 ? 1 : 0); if (!S.sick && S.health >= 100 && !(injLv() && ijd)) { bubble('น้องแข็งแรงดี ไม่ต้องกินยา', 2200); return; } S.health = clamp(S.health + it.h); S.mood = clamp(S.mood + it.m); S.sick = false; if (injLv() && ijd) injHeal(ijd, 'ใช้ ' + it.n); }
         else if (it.g === 'tool') { toast('ใช้ตอนกดปุ่ม ✏️ เปลี่ยนชื่อ ในแผงน้อง'); return; }
         else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.naughty && fav === 1) { bubble('ไม่เล่นนน ซนอยู่~ 😾', 2400); return; } S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); if (fav === 2) S.naughty = false; transient = 'joy'; transientT = Date.now() + 3000; }
         S.inv[id]--; logH('use', id, 1, it.g === 'food' ? 'ให้น้องกิน → อิ่ม +' + it.f + (it.h ? ' สุขภาพ +' + it.h : '') : it.g === 'treat' ? 'ให้ขนมน้อง → อารมณ์/ความสนิทเพิ่ม' : it.g === 'med' ? 'ให้ยาน้อง → สุขภาพ +' + it.h : it.g === 'toy' ? 'เล่นกับน้อง → อารมณ์ +' + it.m : 'ใช้กับน้อง'); act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(wasN && !S.naughty ? 'ดีใจจัง! หายซนแล้ว 🥰' : (fav === 2 ? 'ของโปรดเลย!! รักที่สุด 💖' : pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨'])), 2600); save(); mkDraw(true); render();
@@ -23952,7 +23990,7 @@ ${viewUrl}`,
         if (shelfOf(it)) { h += R('⏳ เก็บได้', shelfOf(it) + ' วันหลังได้รับ', '#fde68a'); const el = S.inv && S.inv[it.id] > 0 ? expLeft(it.id) : ''; if (el) h += R('🕒 ชิ้นที่ใกล้หมดอายุ', el, '#fda4af'); h += '<div style="font-size:10.5px;color:#94a3b8;margin-top:3px">หมดอายุแล้วของจะหายไปจากกระเป๋าเอง ใช้ชิ้นเก่าก่อนเสมอ ดูประวัติได้ที่ 🐾 สถานะน้อง</div>'; }
         if (it.g === 'food') { h += H('ผลเมื่อให้น้องกิน'); h += R('🍚 ความอิ่ม', '+' + it.f, '#86efac'); if (it.m) h += R('😊 อารมณ์', '+' + it.m, '#86efac'); if (it.h) h += R('❤️ สุขภาพ', '+' + it.h, '#86efac'); h += R('💞 ความผูกพัน', '+0.5'); h += H('ข้อควรรู้'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">• ถ้าน้องเป็นของโปรด ผลทุกอย่างได้ ×2<br>• น้องอิ่มเกิน 95% จะไม่กิน<br>• ตอนน้องซนอยู่จะเลือกกินแต่ขนม</div>'; }
         else if (it.g === 'treat') { h += H('ผลเมื่อให้น้องกิน'); h += R('🍚 ความอิ่ม', '+' + it.f, '#86efac'); h += R('😊 อารมณ์', '+' + it.m, '#86efac'); h += R('💞 ความผูกพัน', '+' + it.b, '#86efac'); h += H('ข้อควรรู้'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">• ขนมช่วยให้น้องหายซนได้ทันที<br>• ถ้าเป็นของโปรด ผลทุกอย่างได้ ×2</div>'; }
-        else if (it.g === 'med') { h += H('ผลเมื่อใช้'); h += R('❤️ สุขภาพ', '+' + it.h, '#86efac'); if (it.m) h += R('😊 อารมณ์', '+' + it.m, '#86efac'); h += R('🤒 อาการป่วย', 'หายทันที', '#86efac'); h += H('ข้อควรรู้'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">• ใช้ได้เมื่อน้องป่วยหรือสุขภาพไม่เต็ม<br>• ควรมีติดกระเป๋าไว้เสมอ</div>'; }
+        else if (it.g === 'med') { h += H('ผลเมื่อใช้'); h += R('❤️ สุขภาพ', '+' + it.h, '#86efac'); if (it.m) h += R('😊 อารมณ์', '+' + it.m, '#86efac'); h += R('🤒 อาการป่วย', 'หายทันที', '#86efac'); { const ijd = it.ij != null ? it.ij : (it.h >= 60 ? 1 : 0); if (ijd) h += R('🩹 รักษาบาดเจ็บ', ijd >= 3 ? 'หายทุกระดับ' : '−' + ijd + ' ระดับ', '#86efac'); } h += H('ข้อควรรู้'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">• ใช้ได้เมื่อน้องป่วยหรือสุขภาพไม่เต็ม<br>• ควรมีติดกระเป๋าไว้เสมอ</div>'; }
         else if (it.g === 'toy') { h += H('ผลเมื่อเล่นกับน้อง'); h += R('😊 อารมณ์', '+' + it.m, '#86efac'); h += R('💞 ความผูกพัน', '+' + it.b, '#86efac'); h += H('ข้อควรรู้'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">• ถ้าเป็นของโปรด ผลได้ ×2 และน้องหายซน<br>• เล่นไม่ได้ตอนน้องป่วย</div>'; }
         else if (it.g === 'tool') { h += H('สรรพคุณ'); h += '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5">' + (it.d || '') + '<br>ใช้ที่ปุ่ม ✏️ เปลี่ยนชื่อ ในแผงน้อง</div>'; }
         else if (it.s) {
@@ -24159,16 +24197,17 @@ ${viewUrl}`,
         const age = Math.max(0, Math.floor((Date.now() - (S.born || Date.now())) / 86400000));
         const fv = S.fav && S.favKnown && S.favKnown[S.fav.f] ? MK_ALL[S.fav.f] : null;
         const chip = function (a, b) { return '<div style="flex:1 1 45%;min-width:0;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.07)"><div style="font-size:10px;color:#a5b4fc">' + a + '</div><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + b + '</div></div>'; };
-        let h = '<div data-stbox style="white-space:normal;line-height:1.4"><div style="font-size:12px;color:#fde68a;margin-bottom:4px">' + escapeHtml(LABEL[md] || '') + (S.naughty ? ' • ซนอยู่' : '') + '</div>' + bars();
+        let h = '<div data-stbox style="white-space:normal;line-height:1.4"><div style="font-size:12px;color:#fde68a;margin-bottom:4px">' + escapeHtml(LABEL[md] || '') + (S.naughty ? ' • ซนอยู่' : '') + (S.sick ? ' • ติดสถานะป่วย 🤒' : '') + (injLv() ? ' • ' + injName(injLv()) : '') + '</div>' + bars();
         h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + chip('⭐ เลเวล', 'Lv.' + plvOf()) + chip('💞 ความสนิท', LVN[l]) + chip('📅 อยู่ด้วยกัน', age + ' วัน') + chip('⏳ อายุขัย', age + ' / ' + lifeDays() + ' วัน') + chip('🌿 การดูแล', careLbl()) + chip('🪙 RW', String(S.coins || 0)) + chip('🍽️ ของโปรด', fv ? fv.ic + ' ' + escapeHtml(fv.n) : 'ยังไม่รู้ (ลองให้หลายอย่าง)') + chip('🧩 ชุดที่ใส่', Object.keys(S.eq || {}).filter(function (k) { return S.eq[k]; }).length + ' ชิ้น') + '</div>';
         h += '<div style="display:flex;gap:6px;margin-top:8px">' + Object.keys(STN).map(function (a) { return '<div style="flex:1;text-align:center;padding:6px 2px;border-radius:12px;background:rgba(124,58,237,.25);font-size:11px">' + STN[a].split(' ')[0] + '<br><b style="font-size:14px">' + st[a] + '</b></div>'; }).join('') + '</div>';
+        if (injLv()) h += '<div style="margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);font-size:12px"><b>' + injName(injLv()) + '</b> • พลังสู้ −' + (injLv() * 12) + '%' + (injLv() >= 2 ? ' • ลงสนามไม่ได้' : '') + '<br><span style="color:#fda4af">สาเหตุ: ' + escapeHtml(S.inj.why || '-') + ' • ' + injLeft() + '</span><br><span style="color:#cbd5e1">รักษา: ใช้ผ้าพันแผล/ยา/โพชั่นจากช่องเก็บของด้านล่าง หรือซื้อในตลาดหมวด 💊 ยา</span></div>';
         const ks = Object.keys(S.inv).filter(function (k) { return MK_ALL[k] && S.inv[k] > 0 && ['food', 'treat', 'med', 'toy'].indexOf(MK_ALL[k].g) >= 0; });
         h += '<div style="font-size:11px;letter-spacing:.08em;color:#94a3b8;margin:12px 2px 4px;font-weight:800">🎒 ช่องเก็บของ (แตะเพื่อให้น้อง)</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
           + '<button type="button" class="rw-slime" data-st="feed" style="padding:7px 10px;border-radius:12px;background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.5);font-size:12px;font-weight:700">🍙 ปันส่วน x' + have + '</button>'
           + ks.map(function (k) { const it = MK_ALL[k]; return '<button type="button" class="rw-slime" data-st="use" data-id="' + k + '" style="padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:700">' + it.ic + ' ' + escapeHtml(it.n.slice(0, 10)) + ' x' + S.inv[k] + (FAVM(k) && S.favKnown && S.favKnown[k] ? ' 💖' : '') + '</button>'; }).join('') + '</div></div>';
         try {
-          const EVN = { buy: '🛒 ซื้อ', use: '✅ ใช้', feed: '🍙 ให้อาหาร', exp: '⌛ หมดอายุ' }; const HS = (Array.isArray(S.hist) ? S.hist : []).slice(-25).reverse();
-          h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:11px;letter-spacing:.06em;color:#94a3b8;font-weight:800">📜 ประวัติของใช้ (ซื้อ / ใช้กับอะไร / หมดอายุ)</summary>' + (HS.length ? HS.map(function (e) { const it = MK_ALL[e.id] || (e.id === 'food_basic' ? { ic: '🍙', n: 'อาหารพื้นฐาน' } : { ic: '📦', n: e.id }); return '<div style="font-size:11.5px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06)"><b style="color:' + (e.ev === 'exp' ? '#fda4af' : '#fde68a') + '">' + (EVN[e.ev] || e.ev) + '</b> ' + it.ic + ' ' + escapeHtml(String(it.n || '')) + ' x' + (e.n || 1) + ' <span style="color:#94a3b8;font-size:10.5px">• ' + new Date(e.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span><br><span style="color:#cbd5e1">' + escapeHtml(e.x || '') + '</span></div>'; }).join('') : '<div style="font-size:11.5px;color:#94a3b8;padding:8px 2px">ยังไม่มีประวัติ</div>') + '</details>';
+          const EVN = { buy: '🛒 ซื้อ', use: '✅ ใช้', feed: '🍙 ให้อาหาร', exp: '⌛ หมดอายุ', injury: '🩹 บาดเจ็บ', heal: '💚 รักษา' }; const HS = (Array.isArray(S.hist) ? S.hist : []).slice(-25).reverse();
+          h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:11px;letter-spacing:.06em;color:#94a3b8;font-weight:800">📜 ประวัติของใช้ (ซื้อ / ใช้กับอะไร / หมดอายุ)</summary>' + (HS.length ? HS.map(function (e) { const it = MK_ALL[e.id] || (e.id === 'food_basic' ? { ic: '🍙', n: 'อาหารพื้นฐาน' } : e.id === 'inj' ? { ic: '🩹', n: 'อาการบาดเจ็บ' } : { ic: '📦', n: e.id }); return '<div style="font-size:11.5px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06)"><b style="color:' + (e.ev === 'exp' ? '#fda4af' : '#fde68a') + '">' + (EVN[e.ev] || e.ev) + '</b> ' + it.ic + ' ' + escapeHtml(String(it.n || '')) + ' x' + (e.n || 1) + ' <span style="color:#94a3b8;font-size:10.5px">• ' + new Date(e.t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span><br><span style="color:#cbd5e1">' + escapeHtml(e.x || '') + '</span></div>'; }).join('') : '<div style="font-size:11.5px;color:#94a3b8;padding:8px 2px">ยังไม่มีประวัติ</div>') + '</details>';
         } catch (e) {}
         return h;
       }
@@ -24185,6 +24224,7 @@ ${viewUrl}`,
       window.rwPetStatus = statusWin;
       function render() {
         if (!el || !S) return; const m = mood(); if (m !== curMood) { curMood = m; el.setAttribute('data-m', m); }
+        try { const il = injLv(); if (il) el.setAttribute('data-inj', il); else el.removeAttribute('data-inj'); let sb = el.querySelector('.stb'); if (!sb) { sb = document.createElement('span'); sb.className = 'stb'; el.appendChild(sb); } const ic = (S.sick ? '🤒' : '') + (il ? (il >= 3 ? '🚑' : il >= 2 ? '🤕' : '🩹') : ''); if (sb.textContent !== ic) sb.textContent = ic; sb.style.display = ic ? '' : 'none'; } catch (e) {}
         const d = el.querySelector('.dot'); const u = unread(); if (d) { d.style.display = u ? 'flex' : 'none'; d.textContent = u > 9 ? '9+' : u; }
         const p = document.getElementById('rwPetPnl'); if (p && !(document.activeElement && document.activeElement.id === 'rwPetIn')) panel();
       }
@@ -24637,11 +24677,11 @@ ${viewUrl}`,
           setTimeout(function () { if (!PL.el2) return; w.style.transition = ''; w.style.transform = 'translate(' + Math.round(Math.max(4, Math.min(W - 60, (PL.px || 120) - 62))) + 'px,' + Math.round(PL.py || y0) + 'px)'; beep(560, 800); }, 60);
           const fightStart = function () {
             if (!S || S.dead || PL.fight || !PL.el2) return; PL.fight = 1;
-            if (S.health <= 25) { say2(PL.el2, 'ไม่มีแรงสู้… 😮‍💨'); return; }
+            if (S.health <= 25 || injLv() >= 2) { say2(PL.el2, 'ไม่มีแรงสู้… 😮‍💨'); return; }
             const b = document.createElement('button'); b.id = 'rwPlStop'; b.type = 'button'; b.textContent = '✋ ห้ามน้อง!'; document.body.appendChild(b); PL.stopBtn = b; let done = false;
             const hurt = function () {
               if (done) return; done = true; if (PL.stopBtn) { PL.stopBtn.remove(); PL.stopBtn = null; } if (!PL.el2 || !S) return;
-              const dmg = Math.max(2, 8 + Math.floor(Math.random() * 12) + (theirs === 'feisty' ? 4 : 0) - Math.floor(totalStats().def * 0.8)); S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); save(); try { render(); } catch (e) {}
+              const dmg = Math.max(2, 8 + Math.floor(Math.random() * 12) + (theirs === 'feisty' ? 4 : 0) - Math.floor(totalStats().def * 0.8)); S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); injHit(dmg >= 14 ? 2 : 1, 'ตีกันตอนไปเยี่ยมบ้าน', 0.2); save(); try { render(); } catch (e) {}
               say2(PL.el2, '🤕 โอ๊ย!'); burst2(['🩹', '💥', '😵'], 5); beep(120, 70); try { navigator.vibrate && navigator.vibrate([60, 40, 90]); } catch (e) {} toast('น้องบาดเจ็บ HP −' + dmg + ' 🤕 ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้'); try { note('info', 'น้องตีกันตอนไปเยี่ยมบ้านเพื่อน HP −' + dmg + ' ใช้ยาฟื้นฟูนะ'); } catch (e) {}
             };
             b.onclick = function () {
@@ -24709,7 +24749,7 @@ ${viewUrl}`,
       function duelApply(win, oppName) {
         if (!S) return { rw: 0, dmg: 0 }; const d = new Date().toDateString(); if (!S.duelD || S.duelD.d !== d) S.duelD = { d: d, n: 0 }; let rw = 0, dmg = 0;
         if (win) { if (S.duelD.n < 3) { rw = 20; S.duelD.n++; S.coins = (S.coins || 0) + rw; } S.bond = (S.bond || 0) + 2; S.mood = clamp((S.mood || 50) + 10); }
-        else { dmg = Math.max(2, 6 + Math.floor(Math.random() * 9) - Math.floor(totalStats().def * .5)); S.health = Math.max(3, (S.health || 50) - dmg); S.mood = clamp((S.mood || 50) - 6); S.hurtAt = Date.now(); }
+        else { dmg = Math.max(2, 6 + Math.floor(Math.random() * 9) - Math.floor(totalStats().def * .5)); S.health = Math.max(3, (S.health || 50) - dmg); S.mood = clamp((S.mood || 50) - 6); S.hurtAt = Date.now(); injHit(dmg >= 11 ? 2 : 1, 'แพ้การท้าตีกับ ' + String(oppName || '').slice(0, 14)); }
         save(); try { render(); } catch (e) {} return { rw: rw, dmg: dmg };
       }
       function duelResult(win, me, opp, oppName, mp, op) {
@@ -24725,7 +24765,7 @@ ${viewUrl}`,
             const mine = myPow(); try { window.rwMagic.open({ title: '⚔️ มีคนท้าตี!', color: '#ec4899', html: '<div id="rwDuelQ" style="text-align:center;padding:4px"><div style="font-size:46px">⚔️</div><div style="font-weight:800;font-size:16px;margin-top:8px">' + dEsc(g.fn) + ' ส่งน้อง “' + dEsc(g.fname) + '” มาท้าตีน้อง “' + dEsc(S.name) + '”</div><div style="margin-top:6px;font-size:12px;color:#94a3b8">พลังสู้ฝั่งเขา ' + g.fp + ' • ฝั่งเรา ' + mine + '</div><div style="display:flex;gap:10px;margin-top:16px"><button type="button" data-dq="no" style="flex:1;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700">ปฏิเสธ</button><button type="button" data-dq="ok" style="flex:1;padding:12px;border-radius:14px;background:linear-gradient(90deg,#6366f1,#ec4899);font-weight:800">⚔️ ยอมรับ!</button></div></div>', onClick: function (e, close) {
               const b = e.target.closest && e.target.closest('[data-dq]'); if (!b) return; dMark(id + g.ts); const ref = col.doc(id);
               if (b.dataset.dq === 'no') { ref.update({ st: 'declined', ts2: Date.now() }).catch(function () {}); close && close(); toast('ปฏิเสธคำท้าแล้ว'); return; }
-              if (!S || S.dead || S.health < 30) { ref.update({ st: 'declined', ts2: Date.now() }).catch(function () {}); close && close(); toast('น้องยังไม่พร้อมสู้ (HP ต่ำ) ปฏิเสธให้แล้ว'); return; }
+              if (!S || S.dead || S.health < 30 || injLv() >= 2) { ref.update({ st: 'declined', ts2: Date.now() }).catch(function () {}); close && close(); toast('น้องยังไม่พร้อมสู้ (HP ต่ำ/บาดเจ็บ) ปฏิเสธให้แล้ว'); return; }
               const tp = Math.min(1000, mine), win = Math.random() < 1 / (1 + Math.exp(-(g.fp - tp) / 6)) ? 'from' : 'to';
               ref.update({ st: 'done', tp: tp, tname: String(S.name || '').slice(0, 30), win: win, ts2: Date.now() }).then(function () { close && close(); duelResult(win === 'to', S.name, g.fname, g.fn, tp, g.fp); }).catch(function () { toast('ตอบรับไม่สำเร็จ ลองใหม่อีกครั้ง'); });
             } }); } catch (e) {}
