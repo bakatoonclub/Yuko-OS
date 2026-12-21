@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.372.0';
+    const APP_VERSION = '2.373.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.373.0', date: '2026-12-21', pub: ['🌍 แชตโลก: เปลี่ยนป้ายที่มาจาก “📱 แอป” เป็น “🌍 RealWorld” (ใน Discord ชื่อผู้ส่งจะเป็น “ชื่อ • 🌍 RealWorld”) ให้ตรงกับชื่อโลกของเรา'], dev: ['worker wcsend username → fn + " • 🌍 RealWorld" (ต้อง deploy Worker จาก main); worldchat_v1.js ป้าย src=app → 🌍 RealWorld'], items: [] },
       { v: '2.372.0', date: '2026-12-21', pub: ['💬 แชตโลกเชื่อม Discord (เตรียมพร้อม): ข้อความที่พิมพ์ในแชตโลกจะส่งไปห้อง Discord พร้อมชื่อ “ชื่อ • 📱แอป” และข้อความที่คนพิมพ์ใน Discord จะมาโผล่ในแชตโลกพร้อมป้าย 💬 Discord (อัปเดตทุก ~6–18 วิ) — เริ่มทำงานเมื่อแอดมินตั้งค่าสะพานที่ Cloudflare เสร็จ'], dev: ['worker: op wcsend (Webhook secret DC_WEBHOOK, ล้าง @mention, จำกัด 20/นาที/คน) และ wcpull (บอทอ่านห้อง secret DC_TOKEN + var DC_CHANNEL, แคช 8 วิ, กรองบอท/เว็บฮุก/ข้อความว่าง) — ไม่ตั้งค่า = 501 แล้วไคลเอนต์หยุดเรียกทั้งเซสชัน', 'worldchat_v1.js: bridge()/pull() รวมข้อความ Discord (DCM) กับ Firestore (M) ผ่าน ALL(); ไม่ต้องใช้ Firebase Service Account', 'Worker ต้อง deploy จาก main'], items: [] },
       { v: '2.371.0', date: '2026-12-21', pub: ['👥 การ์ดสมาชิกปาร์ตี้แบบใหม่: เห็นเลเวล หลอด EXP ยศ (🌱ผู้มาเยือน → 🧭นักเดินทาง → ⚔️นักผจญภัย → 🛡️อัศวินมิติ → 🌟วีรชน → 👑ตำนานแห่งอีเทอเรีย) บรรดาศักดิ์ตามอาชีพ และน้องสัตว์เลี้ยงของแต่ละคนยืนข้างตัวเจ้าของ ทำท่าน่ารักต่างกัน (กระโดด โยกตัว พิงเจ้าของ) มีหัวใจลอย'], dev: ['memRow() ใหม่: ใช้ข้อมูลเดิมจาก pets/{uid} (plv, bond, hu.c, skin, eq) — ไม่มีฟิลด์/กฎใหม่', 'rankOf(plv) ตาราง 6 ยศ (1/5/10/20/35/50), EXP bar = (bond%10)/10, ท่าน้องเลือกจากแฮช uid; CSS ฉีดครั้งเดียว #rwPcCss; เคารพ prefers-reduced-motion'], items: [] },
       { v: '2.370.0', date: '2026-12-21', pub: ['🛠️ สร้างแมพของฉัน (U1 อีเทอเรีย): เมนูใหม่ “สร้างแมพของฉัน” ออกแบบแมพกริด 24×24 เลือกพื้น (หญ้า/ทราย/หิมะ/น้ำ/หิน) และวางของตกแต่ง (ต้นไม้ บ้าน น้ำพุ กองไฟ ฯลฯ) ลากนิ้วระบายได้ ตั้งชื่อ บันทึกได้ 5 แมพ แล้วกด ▶ เล่น เดินในแมพที่สร้างเองกับน้อง (ต้องวางกฎ Firestore ใหม่)'], dev: ['tools/mapmaker_v1.js → window.rwMapMaker {open,close}; aeMaps/{uid_slot} {uid,fn,name,g(576 อักษร 0-4),o(576 อักษร 0,a-j),ts}; slot 0-4 = เพดาน 5 แมพ/คน ผ่าน doc id', 'world_v1.js: open(map) รับแมพ (วาดพื้น/ของ/ชน/สุ่มของเกิดเฉพาะจุดเดินได้); window.rwWorld.T = ตารางพื้น/ของ (แคตตาล็อกของเราเท่านั้น ไม่มี HTML จากผู้ใช้)', 'rules aeMaps: regex ^[0-4]{576}$ / ^[0a-j]{576}$, ลบเฉพาะเจ้าของ/ผู้ดูแล; เคสทดสอบเพิ่มใน rules_test_loyalty.js'], items: [] },
@@ -28077,7 +28078,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; }
   function list() {
     const me = CU() && CU().user.uid;
-    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '📱 แอป') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
+    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '🌍 RealWorld') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
   }
   function paint() { try { const l = win && win.querySelector('.ls'); if (!l) return; const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90; l.innerHTML = list(); if (near || !l.__i) { l.scrollTop = l.scrollHeight; l.__i = 1; } } catch (e) {} }
   function markSeen() { const A = ALL(), t = A.length ? A[A.length - 1].ts : Date.now(); seen = Math.max(seen, t); try { localStorage.setItem(SK, String(seen)); } catch (e) {} paintOrb(); }
