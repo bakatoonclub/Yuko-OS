@@ -7,7 +7,7 @@
 1. ~~วางกฎ Firestore~~ ✅ พี่แบงค์วางแล้ว (2026-12-20) — รอทดสอบ: ส่งสลิป/ประกาศทางการ
 2. ตั้งเลขพร้อมเพย์ในแอป (ระบบสนับสนุนนักพัฒนา)
 3. Cloudinary incoming transformation `w_1280,c_limit,vc_h264,q_auto:good`
-4. Deploy Worker `yuko-media-app` เวอร์ชันใหม่ (op ai/img + binding AI) — การ deploy ตรงผ่าน API ถูกบล็อก ต้องให้พี่อนุญาตหรือให้ Cloudflare deploy จาก main (ตรวจ Settings › Bindings ว่ามี AI)
+4. ✅ Worker `yuko-media-app` live ครบแล้ว (ตรวจ 2026-12-21 ด้วย token `RealWorld Worker Deploy 2026-12B`): op ai/img/preview/feed/sign/usage ตรงกับ tools/worker/delete-video.js + binding AI มีแล้ว (Cloudflare deploy จาก main เอง)
 5. Facebook login: สร้าง Meta App + เปิดใน Firebase + บอกให้เปิด `FB_LOGIN_ENABLED`
 6. ✅ ออกแบบยศแล้ว → docs/RANKS.md (ใช้ owner/admin/moderator ที่มีอยู่) • รอพี่ตัดสินใจ: เพิ่มยศ support/creator ไหม (ต้องวาง Rules ใหม่)
 
@@ -106,6 +106,7 @@
 - ขั้นตอน: ล็อกอิน → หาแถว **RealWorld Workers Token** (…c0c8) → จุดสามจุด ⋯ → Delete → ยืนยัน
 - ห้ามลบ `yuko-os build token` (ระบบอื่นใช้) • `realworld-worker` ลบทีหลังได้ถ้าไม่ใช้
 - token ใหม่ `RealWorld Worker Deploy 2026-12` → ลบหลัง deploy Worker (link preview) เสร็จ
+- ⏰ 2026-12-21: token `RealWorld Worker Deploy 2026-12B` (หมดอายุ 2027-01-20) ใช้ตรวจ Worker เสร็จแล้ว ไม่มีอะไรต้อง deploy → **พี่แบงค์ลบได้เลย** (ห้ามลบ `yuko-os build token`)
 
 - ✅ อัปเดต 2026-12-20: `RealWorld Workers Token` (…c0c8) พี่แบงค์ลบแล้ว (เหลือ 3 แถว: Deploy 2026-12 / realworld-worker / yuko-os build token) — ห้ามเตือนเรื่องตัวนี้อีก
 
