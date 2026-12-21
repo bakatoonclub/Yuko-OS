@@ -13,6 +13,7 @@
 4. Skill `.claude/skills/yuko-os/SKILL.md` — ขั้นตอนแก้โค้ดแบบ patch + ตรวจ
 
 ## กฎเหล็ก
+- **ดู `docs/LOCKED.md` ก่อนแตะส่วนใดๆ** — ส่วนที่ 🔒 ห้ามรื้อ/ปรับดีไซน์ซ้ำ แก้เฉพาะบั๊ก • ประวัติอัปเดตต้องมี `pub` (ภาษาผู้ใช้) + `dev`/`items` (เทคนิคสำหรับแอดมิน) ทุกเวอร์ชัน
 - **ห้ามอ่าน `index.html` ทั้งไฟล์** ใช้ `grep -n` แล้วอ่านเฉพาะช่วง (`sed -n a,bp`)
 - แก้ด้วย patch script ที่ assert anchor ต้องเจอ **ครั้งเดียว** (ดู `tools/patch_v2_83.py` เป็นแม่แบบ)
 - ก่อน commit ต้องผ่าน: `python3 tools/lint.py index.html` (exit 0) และ `node tools/smoke_test.js` (ผ่านทั้งหมด)
