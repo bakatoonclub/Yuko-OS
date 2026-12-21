@@ -80,5 +80,19 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('คนอื่นอ่านของขวัญไม่ได้', getDoc(doc(PM, 'gifts/U1/items', 'g1')));
   await yes('ผู้รับลบหลังรับแล้ว', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'gifts/U1/items', 'g1')));
   await no('ผู้รับแก้ของขวัญไม่ได้', updateDoc(doc(U1, 'gifts/U1/items', 'g2'), { amt: 1 }));
+  // v2.323 duels
+  const dv = (o) => Object.assign({ from: 'U1', fn: 'a', fname: 'p', fp: 30, to: 'PM', tn: 'b', st: 'pending', ts: 1 }, o || {});
+  await yes('ท้าตี: สร้างคำท้า', setDoc(doc(U1, 'duels', 'U1_PM'), dv()));
+  await no('ท้าตี: ปลอมเป็นผู้ท้าคนอื่น', setDoc(doc(U1, 'duels', 'PM_U1'), dv({ from: 'PM', to: 'U1' })));
+  await no('ท้าตี: id ไม่ตรงรูปแบบ', setDoc(doc(U1, 'duels', 'zzz'), dv()));
+  await no('ท้าตี: fp เกินเพดาน', setDoc(doc(U1, 'duels', 'U1_X'), dv({ to: 'X', fp: 5000 })));
+  await no('ท้าตี: สร้างโดยมี st=done', setDoc(doc(U1, 'duels', 'U1_Y'), dv({ to: 'Y', st: 'done' })));
+  await no('ท้าตี: ผู้ท้าแก้ผลเองไม่ได้', updateDoc(doc(U1, 'duels', 'U1_PM'), { st: 'done', win: 'from', tp: 1 }));
+  await no('ท้าตี: บุคคลที่สามอ่านไม่ได้', getDoc(doc(mkc('Z3'), 'duels', 'U1_PM')));
+  await no('ท้าตี: ผู้ถูกท้าแก้ฟิลด์ fp ไม่ได้', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', win: 'to', tp: 5, fp: 1 }));
+  await yes('ท้าตี: ผู้ถูกท้าตอบรับ/ตัดสิน', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', win: 'to', tp: 25, tname: 'b', ts2: 2 }));
+  await no('ท้าตี: ตัดสินซ้ำไม่ได้', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', win: 'from', tp: 25, ts2: 3 }));
+  await yes('ท้าตี: ผู้ท้าอ่านผลได้', getDoc(doc(U1, 'duels', 'U1_PM')));
+  await yes('ท้าตี: ผู้ท้าลบหลังรับผล', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'duels', 'U1_PM')));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
