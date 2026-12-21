@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.393.0';
+    const APP_VERSION = '2.394.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.394.0', date: '2026-12-21', pub: ['⌨️ สนามฝึกซ้อมบนคอม: แก้ให้ WASD / ลูกศร เดิน • J หรือ Enter ตี • Space หรือ Shift หลบ • K L ; สกิล • U บัฟ • H ผู้ช่วย • 1–3 ไอเท็ม • Esc ออก ใช้ได้แม้เปิดคีย์บอร์ดภาษาไทยหรือกด Caps Lock (เดิมไม่ติดเพราะอ่านตัวอักษรแทนตำแหน่งปุ่ม)'], dev: ['arena kd/ku: ใช้ e.code (KeyA/KeyW/Space/KeyJ/Digit1…) แทน e.key; แก้ทั้ง tools/arena_v2_345.js และสำเนาใน index.html; ไม่รับเมื่อกด Ctrl/Meta/Alt', 'แผนห้องศึก: docs/PLAN_BATTLE_ROOMS.md'], items: [] },
       { v: '2.393.0', date: '2026-12-21', pub: ['✏️ แก้ปุ่มดินสอไม่ขึ้นเมื่อให้สิทธิ์รายบุคคล: ตอนนี้สมาชิกคนไหนก็ตามที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” (ไม่ต้องเป็นผู้ดูแล/ผู้จัดการ) จะเห็นปุ่ม ✏️ และปุ่ม ➕ สร้างการ์ดในตลาด (ต้องวางกฎ Firestore ใหม่)'], dev: ['rules canEditCatalog: ให้ผ่านเมื่อ roles/{uid}.perms.editCatalog == true ทุกยศ (เดิมเฉพาะ moderator); client can() เช็ก myPerms.editCatalog === true ทุกยศ; เทสต์กฎ 234/0'], items: [] },
       { v: '2.392.0', date: '2026-12-21', pub: ['✏️ ปุ่มดินสอแก้ไขการ์ดในตลาดไม่ยืดยาวแล้ว: เหลือเป็นปุ่มเล็กกลมมนติดมุมขวาบนของการ์ด'], dev: ['.rwEd ใส่ !important กันโดน CSS ปุ่มในตลาด (.mki button) ยืดเต็มความกว้าง'], items: [] },
       { v: '2.391.0', date: '2026-12-21', pub: ['🤖 กล่อง “ข้อเสนอ & บั๊กจากผู้ใช้” (แอดมิน): แต่ละรายงานมีปุ่ม “ให้ AI วิเคราะห์” สรุปสาเหตุที่น่าจะเป็น จุดที่ควรตรวจ แนวทางแก้ และความเร่งด่วน (จำผลไว้ในเครื่อง) และปุ่ม “คัดลอกไปวางให้ Claude Code” รวมรายงาน+ผลวิเคราะห์พร้อมคำสั่ง'], dev: ['tools/fbai_v1.js: MutationObserver บน #fbaList เติมปุ่มต่อการ์ด; rwAi.chat (op ai) เรียกเมื่อกดเท่านั้น prompt วิศวกรอาวุโส ≤10 บรรทัด; cache localStorage rw_fbai_cache_v1 (40 รายการ); ไม่แก้กฎ/ข้อมูลใน Firestore'], items: [] },
@@ -28119,9 +28120,10 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     });
     w.addEventListener('pointermove', function (e) { if (e.pointerId !== joy.id) return; let dx = (e.clientX - joy.ox) / 48, dy = (e.clientY - joy.oy) / 48; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; });
     const up = function (e) { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; } keys.atk = 0; }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
-    const KM = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
-    const kd = function (e) { if (!document.getElementById('rwAr')) return; const k = KM[e.key]; if (k) { keys[k] = 1; e.preventDefault(); return; } const c = e.key.toLowerCase(); if (c === 'j') { keys.atk = 1; act.atk(); } else if (c === ' ') { e.preventDefault(); act.dg(); } else if (c === 'k') act.sk('s1'); else if (c === 'l') act.sk('s2'); else if (c === ';') act.sk('s3'); else if (c === 'u') act.bf(); else if (c === 'h') act.hu(); else if (c === '1' || c === '2' || c === '3') act.it(+c - 1); else if (c === 'escape') { if (over || window.confirm('ออกจากสนามฝึกซ้อม?')) close(); } };
-    const ku = function (e) { const k = KM[e.key]; if (k) keys[k] = 0; if (e.key.toLowerCase() === 'j') keys.atk = 0; };
+    /* v2.394 ใช้ e.code (ตำแหน่งปุ่ม) แทน e.key → WASD/Space ทำงานแม้เปิดคีย์บอร์ดภาษาไทย/ตัวใหญ่ */
+    const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
+    const kd = function (e) { if (!document.getElementById('rwAr')) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KM[e.code]; if (k) { keys[k] = 1; e.preventDefault(); return; } const c = e.code; if (c === 'KeyJ' || c === 'Enter') { e.preventDefault(); keys.atk = 1; act.atk(); } else if (c === 'Space' || c === 'ShiftLeft' || c === 'ShiftRight') { e.preventDefault(); act.dg(); } else if (c === 'KeyK') act.sk('s1'); else if (c === 'KeyL') act.sk('s2'); else if (c === 'Semicolon') act.sk('s3'); else if (c === 'KeyU') act.bf(); else if (c === 'KeyH') act.hu(); else if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') act.it(+c.slice(5) - 1); else if (c === 'Escape') { if (over || window.confirm('ออกจากสนามฝึกซ้อม?')) close(); } };
+    const ku = function (e) { const k = KM[e.code]; if (k) keys[k] = 0; if (e.code === 'KeyJ' || e.code === 'Enter') keys.atk = 0; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const cnt = document.createElement('div'); cnt.className = 'cnt'; cnt.textContent = '3'; w.appendChild(cnt); snd('tick');
     A = { w: w, stop: function () { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); } };
