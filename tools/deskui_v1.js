@@ -88,4 +88,5 @@
   }
   groups(); setInterval(function () { try { groups(); card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2500);
   window.rwRefreshFeed = refreshFeed; window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
+  window.rwPerfApi = { LV: LV, get: get, set: set, applyPerf: applyPerf, applyFx: applyFx, FXALL: FXALL, specText: specText, fps: fps, copy: copy, isDesk: isDesk, oldPanel: panel }; /* v2.403 ให้แผงตั้งค่ารวม (setdock) ใช้ */
 })();
