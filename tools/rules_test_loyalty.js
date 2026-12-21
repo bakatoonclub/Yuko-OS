@@ -187,6 +187,18 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('แชตตี้: คนนอกส่งไม่ได้', setDoc(doc(AD, 'parties/PC/messages', 'm2'), { from: 'AD', fn: 'a', text: 'hi', ts: 1 }));
   await no('แชตตี้: ปลอมชื่อผู้ส่งไม่ได้', setDoc(doc(PM, 'parties/PC/messages', 'm3'), { from: 'U1', fn: 'a', text: 'hi', ts: 1 }));
   await no('แชตตี้: ข้อความยาวเกิน', setDoc(doc(PM, 'parties/PC/messages', 'm4'), { from: 'PM', fn: 'a', text: 'x'.repeat(501), ts: 1 }));
+  await yes('แชตตี้: ส่งรูป https ได้', setDoc(doc(U1, 'parties/PC/messages', 'mi1'), { from: 'U1', fn: 'a', text: '📷 รูปภาพ', img: 'https://res.cloudinary.com/x/y.jpg', ts: 2 }));
+  await no('แชตตี้: รูปไม่ใช่ https', setDoc(doc(U1, 'parties/PC/messages', 'mi2'), { from: 'U1', fn: 'a', text: 'x', img: 'http://x/y.jpg', ts: 2 }));
+  await yes('แชตตี้: รีแอคของตัวเอง', updateDoc(doc(PM, 'parties/PC/messages', 'mi1'), { rx: { PM: 'love' } }));
+  await no('แชตตี้: รีแอคปลอมเป็นคนอื่น', updateDoc(doc(PM, 'parties/PC/messages', 'mi1'), { rx: { PM: 'love', U1: 'up' } }));
+  await no('แชตตี้: รีแอคอีโมจิแปลก', updateDoc(doc(PM, 'parties/PC/messages', 'mi1'), { rx: { PM: 'bomb' } }));
+  await no('แชตตี้: คนนอกรีแอคไม่ได้', updateDoc(doc(AD, 'parties/PC/messages', 'mi1'), { rx: { AD: 'up' } }));
+  await no('แชตตี้: รีแอคพร้อมแก้ข้อความไม่ได้', updateDoc(doc(PM, 'parties/PC/messages', 'mi1'), { rx: { PM: 'up' }, text: 'hack' }));
+  await yes('แชตตี้: พูดอยู่ (talk) ของตัวเอง', setDoc(doc(PM, 'parties/PC/talk', 'PM'), { on: true, ts: 5 }));
+  await no('แชตตี้: talk ของคนอื่น', setDoc(doc(PM, 'parties/PC/talk', 'U1'), { on: true, ts: 5 }));
+  await no('แชตตี้: คนนอกเขียน talk', setDoc(doc(AD, 'parties/PC/talk', 'AD'), { on: true, ts: 5 }));
+  await yes('แชตตี้: สมาชิกอ่าน talk', getDoc(doc(U1, 'parties/PC/talk', 'PM')));
+  await no('แชตตี้: คนนอกอ่าน talk ไม่ได้', getDoc(doc(AD, 'parties/PC/talk', 'PM')));
   await no('แชตตี้: แก้ข้อความไม่ได้', updateDoc(doc(U1, 'parties/PC/messages', 'm1'), { text: 'x' }));
   await yes('แชตตี้: ลบของตัวเองได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'parties/PC/messages', 'm1')));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));

@@ -1,0 +1,48 @@
+# yuko-os.skillknowledge — แผนที่โค้ดสำหรับเริ่ม session ใหม่ (ไม่ต้องอ่าน index.html ทั้งไฟล์)
+# เลขบรรทัดโดยประมาณ ณ v2.366 — ให้ grep "ข้อความ anchor" ซ้ำเสมอ (บรรทัดเลื่อนทุกเวอร์ชัน)
+
+[ไฟล์หลัก]
+index.html            แอปไฟล์เดียว (~1MB) • localStorage + Firestore (project yuko-os-601b1)
+firestore.rules       กฎความปลอดภัย • แก้แล้วต้อง: เพิ่มเคสใน tools/rules_test_loyalty.js + ส่งไฟล์ให้พี่ด้วย SendUserFile
+tools/lint.py         ต้องได้ UNDEFINED_CALLS: [] / NODE_CHECK: OK (MISSING_IDS known 7 ตัวไม่ต้องสน)
+tools/smoke_test.js   ต้อง 29/29
+tools/arena_v2_345.js โค้ดสนามฝึกซ้อม (ฝังใน index.html ด้วย — ใช้ arep() ใน patch เพื่อแก้ทั้งสองที่)
+tools/worker/         Cloudflare Worker yuko-media-app (deploy จาก main เท่านั้น)
+tools/patch_v2_3xx.py แม่แบบ patch: rep(a,b) assert นับ anchor == 1 • ล่าสุด patch_v2_366.py
+
+[คำสั่งทดสอบ]
+python3 tools/lint.py index.html | grep -E "UNDEF|NODE|DUPL"
+node tools/smoke_test.js | tail -1
+timeout 300 /tmp/yfb/node_modules/.bin/firebase emulators:exec --only firestore --project demo-yuko "node tools/rules_test_loyalty.js"   # ล่าสุด 161/0 (ถ้า /tmp/yfb หายต้องติดตั้ง firebase-tools + firebase sdk ตามหัวไฟล์ tools/cloud_test.js)
+UI: Playwright (chromium ติดตั้งแล้ว) NODE_PATH=$(npm root -g) node สคริปต์ • sandbox บล็อก Tailwind CDN → ใช้ tw.css ในเครื่อง • ใช้ window.YukoCloud ปลอมเพื่อทดสอบ UI
+
+[จุดสำคัญใน index.html — grep ด้วยข้อความนี้]
+APP_VERSION / APP_CHANGELOG        "const APP_VERSION" (~4005) / "const APP_CHANGELOG" (~4021)  แถวใหม่ต้องมี pub[] (ภาษาผู้ใช้) + dev[] + items[]
+ฟีด: _renderFeedPostsImpl (~10905) ใช้ร่วมฟีด/ไทม์ไลน์/โปรไฟล์คนอื่น (#mpPostsList) → ใน handler ใช้ __redraw() ไม่ใช่ renderFeedPosts() ตรงๆ
+openMemberProfile (~14558) | ช่องเขียนโพสต์ #feedComposerInput + #btnPublishFeedPost | กู้ draft: "v2.206 ฟีดสลับ" (~20672) window.rwDrafts{snap,restore,clear}
+เมนูลัดผู้ช่วย ✦: CSS "v2.360 เมนูลัดผู้ช่วย" (~443) • DOM #rwFanBg/#rwFanM/#rwFanD/#rwFanP • JS IIFE ท้ายไฟล์ (window.rwFanToggle, ensure() สร้าง element เองถ้าหาย)
+โค้ดรับของ: "v2.353 โค้ดรับของ" (~22487) window.rwRedeem/rwRedeemOpen/rwCodeAdmin • คอลเลกชัน codes, codes/{c}/claims/{uid}
+ของขวัญบนฟีด: "v2.363 ของขวัญบนหน้าฟีด" (~22587) gifts/{code}, gifts/{code}/claimed/{uid} • rwGiftClaimed • การ์ด #rwGiftBox • ป๊อปอัป #rwGpWrap (สุ่ม gIn0-4/gOut0-4)
+ปาร์ตี้: "v2.356 ระบบปาร์ตี้" (~22688) parties, partyInvites • แชต "v2.358 แชตปาร์ตี้" • ไมค์ "v2.359 ไมค์กดค้างพูด" (VO state, iframe #rwPtVoice) • คนพูด "v2.366 ตัวบอกว่าใครกำลังพูด" (parties/{pid}/talk) • messages: text, img, rx{uid:up|love|lol|wow}
+ภารกิจประจำวัน: "v2.260 ภารกิจประจำวัน" (~24898) QP[] (ทุก k ต้องมี qAdd(k) เรียกจริง) qDay/qAuto/qClaim/qBonus • window.rwQuest{open,add,ready}
+สัตว์เลี้ยง (IIFE ใหญ่ ~23050–25500): S=state, MK/MK_ALL=แคตตาล็อก, catApply (~24042) • **ทุก const ที่ rfAdd ใช้ (RF_E, HUG, HUC) ต้องประกาศก่อน catApply** (TDZ)
+  mkBuy (~24448) | statusWin (~24749, window.rwPetStatus) | window.rwPetMarket | rwMagic.open({title,html,footer,onClick,onClose,color}) | rwPetGrant({t:'rw'|'item',...})
+ตัวละครคน: HUG (~24038) huInit (~24076) window.rwPetHuman, rwHuMini, rwHuPub
+เยี่ยมบ้าน/ท้าตี: plScan/plMeet/duelBtn/duelResult (~25357)/nfVisit/nfDuel • แกล้ง: PRK, prankBtn, collection pranks/{host}/items
+สนามฝึก: window.rwArenaTrain/rwArenaStart/rwQuickPlay (~28004) • window.rwPetArena{info,useItem,finish}
+การ์ดเมนู: ปุ่มโคลนจาก button[data-menu-go="invite"] แล้ว re-add ใน renderMenuHub + setInterval 5000
+
+[คอลเลกชัน Firestore ที่เพิ่มช่วง v2.345–2.366]
+visits(+hu,end,act) pranks codes(+claims) parties(+messages,+talk) partyInvites gifts(+claimed) pets.hu duels.fh/th
+
+[กับดักที่เคยพลาด — อย่าทำซ้ำ]
+- TDZ: const ที่ใช้ตอน load ต้องอยู่ก่อน catApply(cache)
+- lint ฟ้อง name( ของตัวแปร let → ใช้ .call(null,…) หรือ holder object
+- patch: anchor ต้องเจอ 1 ครั้ง; ระวังแทนที่ทับฟังก์ชันข้างเคียงหาย (เคยทำ mobile() หายใน patch 361c) → รัน test คลิกจริงหลังแก้
+- ฟังก์ชันที่ลบ/ล้างช่อง input ต้องเรียก rwDrafts.clear(id)
+- rules: ฟีเจอร์ที่ transaction/get ก่อนเขียน ต้องมีเคสทดสอบ get ด้วย (ไม่ใช่แค่ update)
+- element ที่ inject เอง ต้องมี ensure() สร้างซ้ำ
+- ห้ามเปิด PR/merge เอง • commit trailer: Co-Authored-By + Claude-Session ตาม system reminder
+
+[ข้อห้ามด้านความลับ]
+ห้ามขอ/พิมพ์/commit คีย์ใดๆ • Firebase Service Account (ถ้าจำเป็นภายหลัง): ส่งลิงก์+ขั้นตอนก่อน แล้วค่อย request_credential เมื่อพี่พร้อม • token "yuko os build token" ห้ามลบ

@@ -1,9 +1,13 @@
 # สารบัญ — อ่านไฟล์นี้ก่อนเริ่มงานทุกครั้ง (Yuko OS / RealWorld)
 
+> ⚡ **เริ่ม session ใหม่ (ประหยัดโควตา):** อ่านแค่ `CLAUDE.md` → ไฟล์นี้ → `HANDOFF.md` (สถานะ/งานค้างล่าสุด) → `.claude/skills/yuko-os/yuko-os.skillknowledge` (แผนที่โค้ด+คำสั่งทดสอบ+กับดัก) แล้วลงมือได้เลย
+
 ใช้เป็นแผนที่: เจอเรื่องไหน → เปิดไฟล์นั้น ไม่ต้องอ่านทุกไฟล์
 
 | อยากรู้ | เปิดไฟล์ | สรุป |
 |---|---|---|
+| 📍 ตอนนี้ทำถึงไหน / ค้างอะไร | `HANDOFF.md` | เวอร์ชัน main vs branch, ตารางสิ่งที่ทำแล้ว v2.345–2.366, งานค้าง, ข้อจำกัด |
+| 🗺️ จุดสำคัญในโค้ด + คำสั่ง test + กับดัก | `../.claude/skills/yuko-os/yuko-os.skillknowledge` | anchor สำหรับ grep ทุกโมดูล (ปาร์ตี้/ของขวัญ/โค้ด/ภารกิจ/สัตว์ ฯลฯ) |
 | ✅ ทำไปแล้ว / ห้ามแตะ / ไม่ต้องปรับ | `STATUS.md` | ตารางสถานะทุกเวอร์ชัน (ล่าสุดอยู่ใกล้แถว "ผู้ช่วย AI") |
 | ❌ พลาดมาแล้ว / ห้ามทำซ้ำ | `LESSONS.md` | บทเรียน + ข้อจำกัดสถาปัตยกรรม (เช่น anchor patch, stash ตอนเทสต์, auto-update) |
 | 🙅 ชอบ/ไม่ชอบของพี่แบงค์ | `DO_DONT.md` | UI มินิมอล, ขอ token ต้องส่งลิงก์+ขั้นตอนก่อน, งานใหญ่วางแผนก่อน |
@@ -19,7 +23,7 @@
 ## กฎด่วน (จำให้ขึ้นใจ)
 1. ห้ามอ่าน `index.html` ทั้งไฟล์ — `grep -n` แล้ว `sed -n a,bp`
 2. แก้ด้วย `tools/patch_v2_XXX.py` ที่ assert anchor เจอ 1 ครั้ง; **CSS ให้แทรกก่อนทั้งกฎ**
-3. ก่อน commit: `python3 tools/lint.py index.html` + `node tools/smoke_test.js` (28/28)
+3. ก่อน commit: `python3 tools/lint.py index.html` + `node tools/smoke_test.js` (29/29)
 4. ทุกครั้ง: เพิ่ม `APP_VERSION` + แถวบน `APP_CHANGELOG` + แถว `STATUS.md` + `BACKLOG.md`
 5. push เฉพาะ branch ที่กำหนด; ไม่เปิด PR ถ้าไม่สั่ง; ห้ามแปะ secret
 6. ตรรกะสำคัญย้ายไป Worker (`tools/worker/`); Worker deploy จาก `main` เท่านั้น

@@ -515,10 +515,24 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem;
       allow create: if signedIn() && !blocked() && inc().from == request.auth.uid
         && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem
-        && inc().keys().hasOnly(['from', 'fn', 'text', 'ts']) && inc().fn is string && inc().fn.size() <= 40
+        && inc().keys().hasOnly(['from', 'fn', 'text', 'ts', 'img']) && inc().fn is string && inc().fn.size() <= 40
+        && (!('img' in inc().keys()) || (inc().img is string && inc().img.matches('^https://.*') && inc().img.size() <= 400))
         && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500 && inc().ts is int;
-      allow update: if false;
+      // v2.366 รีแอคชัน: สมาชิกแก้ได้เฉพาะ rx และเฉพาะคีย์ของตัวเอง (up/love/lol/wow)
+      allow update: if signedIn() && !blocked() && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+        && inc().rx is map && inc().rx.size() <= 5
+        && inc().rx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in inc().rx) || inc().rx[request.auth.uid] in ['up', 'love', 'lol', 'wow']);
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+    // v2.366 ตัวบอกว่าใครกำลังพูด (presence): สมาชิกอ่านได้ • เขียนได้เฉพาะเอกสารของตัวเอง
+    match /parties/{pid}/talk/{tuid} {
+      allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem;
+      allow create, update: if signedIn() && !blocked() && tuid == request.auth.uid
+        && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem
+        && inc().keys().hasOnly(['on', 'ts']) && inc().on is bool && inc().ts is int;
+      allow delete: if signedIn() && tuid == request.auth.uid;
     }
     match /partyInvites/{iid} {
       allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
