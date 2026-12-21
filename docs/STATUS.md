@@ -328,3 +328,4 @@
 - v2.274.1: น้องเหงาเรียกชื่อเจ้าของ (lonelyLine) + ดึง S.mem.facts มาทัก + prompt ให้ช่วยคิดทุกเรื่องและจำข้อมูลเจ้าของ
 - v2.275.0: ลดอ่าน Firestore — startPostSync/startStorySync ไม่เริ่มฟังซ้ำถ้า key (uid+วัน) เดิม (เดิมรีสตาร์ททุกครั้งที่เพื่อนเปลี่ยน/กดรีเฟรช = อ่านทั้งชุดซ้ำ) + enablePersistence(synchronizeTabs)
 - v2.275.1: sw.js แคชรูป Cloudinary (cache-first, cors fetch, 400 ไฟล์) + docs/MEDIA_SCALE_PLAN.md
+- v2.275.2: viewPet — ไม่มีเอกสารน้อง (เจ้าของยังไม่ได้เปิด) → น้องเริ่มต้นวิ่งออกมาต้อนรับแทน toast
