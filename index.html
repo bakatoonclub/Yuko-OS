@@ -447,6 +447,7 @@
     .rwFi { position: absolute; left: 50%; bottom: 0; width: min(300px, 82vw); display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 18px; color: #fff; text-align: left; border: 1px solid rgba(255,255,255,.18); background: linear-gradient(135deg, rgba(76,58,138,.96), rgba(21,13,43,.97)); box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(168,85,247,.25); opacity: 0; transform: translate(-50%, 0) scale(.3); transition: transform .42s cubic-bezier(.2,1.3,.4,1), opacity .22s; transition-delay: calc(var(--i) * 38ms); pointer-events: none; }
     #rwFanM.on .rwFi { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(var(--dy) * -1)) scale(1); pointer-events: auto; }
     #rwFanM:not(.on) .rwFi { transition-delay: calc((8 - var(--i)) * 14ms); }
+    .rwFi { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .rwFi:active { scale: .96; }
     .rwFi .ic { width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: rgba(255,255,255,.12); flex: none; }
     .rwFi b { display: block; font-size: 13px; font-weight: 800; line-height: 1.15; }
@@ -465,6 +466,18 @@
     @media (max-width: 1023px) { #rwFanP, #rwFanD { display: none !important; } }
     @media (min-width: 1024px) { #rwFanM, #rwFanBg.m { display: none !important; } }
     html.yuko-low-spec #rwFanBg { backdrop-filter: none; }
+    .rwFx { position: fixed; z-index: 9102; pointer-events: none; border-radius: 50%; }
+    .rwFx.ring { border: 2px solid #c4b5fd; box-shadow: 0 0 18px #a855f7, inset 0 0 14px rgba(168,85,247,.6); animation: rwRing .85s ease-out forwards; }
+    .rwFx.sp { width: 8px; height: 8px; background: radial-gradient(circle, #fff, #fbbf24 55%, transparent 70%); animation: rwSp var(--t) ease-out forwards; }
+    @keyframes rwRing { from { transform: scale(.2); opacity: .95; } to { transform: scale(5); opacity: 0; } }
+    @keyframes rwSp { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1.1) rotate(180deg); opacity: 0; } }
+    #rwFanM.on .rwFi { animation: rwGlow 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 140ms); rotate: 0deg; }
+    #rwFanM .rwFi { rotate: var(--rot, 0deg); transition-property: transform, opacity, rotate; }
+    #rwFanM.on .rwFi { rotate: 0deg; }
+    @keyframes rwGlow { 0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(168,85,247,.25); } 50% { box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 18px 2px rgba(168,85,247,.65); } }
+    #rwFanP .rwFi { animation: rwPIn .4s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * 40ms); }
+    @keyframes rwPIn { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }
+    html.yuko-low-spec .rwFx.sp { display: none; } @media (prefers-reduced-motion: reduce) { .rwFx.sp, #rwFanM.on .rwFi { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .orb::before, .orb-in, .orb-aura { animation: none !important; } }
     .ai-b { max-width: 86%; padding: 9px 13px; border-radius: 18px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; animation: yRise .35s cubic-bezier(.22, 1, .36, 1) both; }
     .ai-b.me { margin-left: auto; background: linear-gradient(135deg, #7c3aed, #0ea5e9); color: #fff; border-bottom-right-radius: 6px; }
@@ -3989,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.360.0';
+    const APP_VERSION = '2.362.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4006,6 +4019,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.362.0', date: '2026-12-21', pub: ['💬 แก้คอมเมนต์โพสต์ของคนอื่นที่ส่งแล้วมองไม่เห็น: ตอนคอมเมนต์ในหน้าโปรไฟล์ของคนอื่น คอมเมนต์ที่ส่งจะโผล่ทันที (เดิมต้องรีเฟรชหน้า)'], dev: ['_renderFeedPostsImpl: handler โพสต์/คอมเมนต์/รีแอกต์เรียก renderFeedPosts() ซึ่งไม่วาด #mpPostsList (โปรไฟล์คนอื่น) → เพิ่ม __redraw() วาดซ้ำกล่อง opt.box เดิมด้วย'], items: [] },
+      { v: '2.361.0', date: '2026-12-21', pub: ['✨ เมนูลัดผู้ช่วย ✦ มีเสียงฟรุ้งฟริ้งแบบสุ่มทุกครั้งที่เปิด/ปิด/แตะเมนู + เอฟเฟกต์วงแหวนออร่า ประกายลอย และเมนูเด้งเข้า-ออกแบบสมูท แต่ละครั้งไม่ซ้ำกัน (ปิดเสียงได้ตามการตั้งค่าเสียงของแอป)'], dev: ['fix: #rwFanBg/#rwFanM/#rwFanD/#rwFanP หาย (null classList บน Safari tab-profile) → ensure() สร้างใหม่ใต้ body ทุกครั้งก่อนใช้ + กัน null', 'fix: resize (แถบ URL มือถือย่อ/ขยาย) เคยปิดพัดเอง → ปิดเฉพาะตอนข้าม breakpoint 1024', 'rwFan: WebAudio sparkle สุ่มโน้ตเพนทาโทนิก (เปิดขึ้น/ปิดลง/แตะ) เคารพ window.__rwMute, ออร่า .rwFx ring+spark, สุ่ม --rot/--dx jitter ต่อรอบ, ออร่าเรืองที่ไอเทม', 'prefers-reduced-motion/yuko-low-spec: ปิด particle'], items: [] },
       { v: '2.360.0', date: '2026-12-21', pub: ['✦ เมนูลัดผู้ช่วย (ใหม่!): แตะปุ่ม ✦ กลางแถบล่าง (มือถือ) แล้วเมนูจะกางออกเป็นพัด มีชื่อ+คำอธิบายสั้นๆ ของแต่ละระบบ — ตลาด สนามฝึก Quick Play ปาร์ตี้ โค้ดรับของ ภารกิจ น้องสัตว์เลี้ยง และแชตผู้ช่วย แตะแล้วเข้าได้ทันที • บนคอมมีปุ่ม ✦ ลอยมุมขวาล่าง กดแล้วเปิดเป็นแผงการ์ด 2 คอลัมน์ • ข้อมูลเป็นชุดเดียวกับบัญชีของคุณทุกอุปกรณ์'], dev: ['#rwFan: launcher ใหม่ — มือถือ (<lg) พัดแนวตั้งโค้งจาก #yukoOrb, คอม (>=lg) ปุ่ม #rwFanD + แผง #rwFanP แยก CSS/DOM คนละชุด', 'รายการเมนู FAN[] ชุดเดียว เรียก window.rwPetMarket/rwArenaTrain/rwQuickPlay/rwPartyOpen/rwRedeemOpen/rwPetStatus + คลิก #rwQsCard; ซ่อนอัตโนมัติถ้า API ยังไม่โหลด', 'window.rwAiOpen เปิดแชตผู้ช่วยเดิม; คลิก orb เปลี่ยนจาก open() เป็น toggle พัด', 'ไม่มีข้อมูลใหม่/ไม่มี rules ใหม่ — อ่านผ่าน API เดิมที่ผูกกับ uid'], items: [] },
       { v: '2.359.0', date: '2026-12-21', pub: ['🎙️ ไมค์ปาร์ตี้แบบกดค้างพูด (Push-to-Talk) ใหม่! ในเมนู 👥 ปาร์ตี้ มีแท็บ “🎙️ ไมค์” กด “เข้าห้องเสียง” แล้ว กดปุ่มไมค์ค้างไว้เพื่อพูด ปล่อยนิ้วไมค์ปิดทันที (คอม: กดค้าง Space หรือ V) มีปุ่มไมค์ลอยให้กดพูดได้ตอนอยู่หน้าอื่น ปิดเสียงห้องได้ และไมค์จะตัดเองเมื่อสลับแอป/ปล่อยนิ้วหลุด/พูดเกิน 60 วินาที','⚠️ ฟีเจอร์เสียงใช้ vdo.ninja (บริการภายนอก) ทดสอบจริงได้เฉพาะบนอุปกรณ์ที่อนุญาตไมค์ — ถ้าไม่ได้ยินกันบอกพี่ผมจะปรับ'], dev: ['iframe #rwPtVoice → https://vdo.ninja/?room=rwparty-<pid>&push=<uid>&videodevice=0&autostart&cleanoutput; คุมด้วย postMessage {mic:bool} / {mute:bool}; ยิง mic:false ซ้ำหลังโหลดเพื่อเริ่มแบบปิดไมค์','ไม่มีกฎ Firestore ใหม่; ปุ่มลอย #rwPtMic; PTT ใช้ pointer events + visibilitychange/blur failsafe + timeout 60 วิ','พารามิเตอร์ vdo.ninja ยังไม่ได้ยืนยันกับเอกสาร (sandbox เข้า docs.vdo.ninja ไม่ได้) — ต้องทดสอบบนเครื่องจริง'], items: [] },
       { v: '2.358.0', date: '2026-12-21', pub: ['💬 แชตปาร์ตี้ (ใหม่!): ในเมนู 👥 ปาร์ตี้ มีแท็บ “💬 แชต” ห้องรวมคุยกันได้ทุกคนในตี้ ข้อความแสดงชื่อ เวลา ของเราชิดขวา ของเพื่อนชิดซ้าย มีเสียงและแจ้งเตือนเมื่อมีข้อความใหม่ตอนไม่ได้เปิดห้อง และเลขจำนวนข้อความที่ยังไม่อ่านบนแท็บและการ์ดเมนู','🎙️ ไมค์กดค้างพูดจะตามมาในขั้นถัดไป'], dev: ['parties/{pid}/messages/{mid} {from,fn,text≤500,ts} — กฎ Firestore: สมาชิกอ่าน/เขียน (get parties.mem), ลบของตัวเองได้, แก้ไม่ได้ + rules test','listener orderBy ts desc limit 50 ผูกกับ P.id; ครอบ body/footer/act ของ IIFE ปาร์ตี้ (tab mem/chat)'], items: [] },
@@ -10889,6 +10904,7 @@ ${msg}`;
       updateFeedDriveBadge();
       const box = opt.box || document.getElementById('feedPostsList');
       if (!box) return;
+      const __redraw = () => { try { renderFeedPosts(); } catch (e) {} if (opt.box && opt.box.id === 'mpPostsList' && opt.box.isConnected) { try { _renderFeedPostsImpl(opt); } catch (e) {} } };
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
       const isAdmin = Boolean(cu && (cu.isSuperAdmin || cu.role === 'admin' || String(cu.email || '').toLowerCase() === OWNER_EMAIL));
       const myKey = cu ? cu.id : 'guest';
@@ -11062,7 +11078,7 @@ ${msg}`;
         box.querySelector('[data-pf-more]')?.addEventListener('click', () => { window.__pfVisible = (window.__pfVisible || 10) + 10; renderMyTimelinePosts(true); });
       } else if (feedHasMore) {
         box.insertAdjacentHTML('beforeend', '<div id="feedLoadMoreWrap" class="text-center py-3"><button type="button" id="btnFeedLoadMore" class="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold">โหลดโพสต์เพิ่ม</button></div>');
-        const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; renderFeedPosts(); };
+        const _loadMore = () => { if (window.__feedIO) window.__feedIO.disconnect(); window.__feedVisible = (window.__feedVisible || 12) + 10; __redraw(); };
         document.getElementById('btnFeedLoadMore')?.addEventListener('click', _loadMore);
         if ('IntersectionObserver' in window) {
           if (window.__feedIO) window.__feedIO.disconnect();
@@ -11114,7 +11130,7 @@ ${msg}`;
             } catch (e) {}
           }
           saveState();
-          renderFeedPosts();
+          __redraw();
     renderProfileTimeline();
     updateDmUnreadBadge();
         }
@@ -11164,7 +11180,7 @@ ${msg}`;
           if (__dp && ((__dp.media && __dp.media.vurl) || (__dp.audio && __dp.audio.pid))) { const __f = await cldDeleteVideo(__dp); if (!__f) showToast('ลบโพสต์แล้ว — ไฟล์บน Cloud ระบบจะลบให้เบื้องหลังจนเสร็จ' + (window.__cldDelErr ? ' (' + window.__cldDelErr + ')' : ''), 'info'); }
           state.feedPosts = state.feedPosts.filter(x => x.id !== btn.dataset.delPost);
           saveState();
-          renderFeedPosts();
+          __redraw();
           showToast('ลบโพสต์เรียบร้อยค่ะ', 'info');
         });
       });
@@ -11183,7 +11199,7 @@ ${msg}`;
           if (idx >= 0) { state.savedPostIds.splice(idx, 1); showToast('ยกเลิกการบันทึกโพสต์แล้วค่ะ', 'info'); }
           else { state.savedPostIds.push(pid); showToast('บันทึกโพสต์ไว้แล้วค่ะ 🔖', 'success'); }
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-report-post]').forEach(btn => {
@@ -11221,7 +11237,7 @@ ${msg}`;
           if (!Array.isArray(post.comments)) post.comments = [];
           post.comments.push({ author: cu ? cu.displayName : 'ผู้มาเยือน', sticker: stk, text: '', ts: Date.now() });
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-pick-cimg]').forEach(btn => {
@@ -11234,7 +11250,7 @@ ${msg}`;
           try {
             const c = await compressImageToMedia(file, 960, 0.75);
             pendingCmtImages[inp.dataset.cimgFile] = c.dataUrl;
-            renderFeedPosts();
+            __redraw();
           } catch (e) {
             showToast('แนบรูปไม่สำเร็จค่ะ', 'warn');
           }
@@ -11243,7 +11259,7 @@ ${msg}`;
       box.querySelectorAll('[data-clr-cimg]').forEach(btn => {
         btn.addEventListener('click', () => {
           delete pendingCmtImages[btn.dataset.clrCimg];
-          renderFeedPosts();
+          __redraw();
         });
       });
       box.querySelectorAll('[data-add-cmt]').forEach(btn => {
@@ -11265,7 +11281,7 @@ ${msg}`;
             }
           } catch (e) {}
           saveState();
-          renderFeedPosts();
+          __redraw();
         });
       });
     }
@@ -27860,8 +27876,33 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       { ic: '📜', t: 'ภารกิจประจำวัน', d: 'ทำภารกิจ รับรางวัล', ok: function () { return !!qs('rwQsCard'); }, go: function () { cl('rwQsCard'); } }
     ];
     var isOn = false, last = 0;
-    function mk(f, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'rwFi'; b.style.setProperty('--i', i); b.innerHTML = '<span class="ic">' + f.ic + '</span><span><b>' + f.t + '</b><small>' + f.d + '</small></span>'; b.addEventListener('click', function () { setOn(false); setTimeout(function () { try { f.go(); } catch (e) {} }, 260); }); return b; }
+    var AC0 = null, SC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98];
+    function ping(f, t, d, v, ty) { try { var c = AC0, o = c.createOscillator(), g = c.createGain(); o.type = ty || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
+    function snd(kind) {
+      try {
+        if (window.__rwMute) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!AC0) AC0 = new AC(); if (AC0.state === 'suspended') AC0.resume();
+        var t = AC0.currentTime + 0.01, n = kind === 'tap' ? 2 : 5 + Math.floor(Math.random() * 3), st = Math.floor(Math.random() * 4), dir = kind === 'close' ? -1 : 1;
+        for (var i = 0; i < n; i++) { var k = dir > 0 ? st + i + (Math.random() < .3 ? 1 : 0) : st + n - i; k = Math.max(0, Math.min(SC.length - 1, k)); var f = SC[k] * (kind === 'close' ? 0.5 : 1); ping(f, t + i * (0.055 + Math.random() * 0.03), 0.28 + Math.random() * 0.2, 0.07, i % 2 ? 'triangle' : 'sine'); ping(f * 2.01, t + i * 0.06 + 0.01, 0.16, 0.025, 'sine'); }
+      } catch (e) {}
+    }
+    function fx(x, y, burst) {
+      try {
+        var low = document.documentElement.classList.contains('yuko-low-spec');
+        [0, 140].forEach(function (dl) { var r = document.createElement('div'); r.className = 'rwFx ring'; r.style.cssText = 'left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px;animation-delay:' + dl + 'ms'; document.body.appendChild(r); setTimeout(function () { r.remove(); }, 1100 + dl); });
+        if (low || !burst) return;
+        for (var i = 0; i < 14; i++) { var s = document.createElement('div'); s.className = 'rwFx sp'; var a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 130; s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d - 40) + 'px;--t:' + (0.7 + Math.random() * 0.7) + 's;animation-delay:' + Math.round(Math.random() * 160) + 'ms'; document.body.appendChild(s); setTimeout(function () { s.remove(); }, 1700); }
+      } catch (e) {}
+    }
+    function orbXY() { var o = mobile() ? qs('yukoOrb') : qs('rwFanD'); var r = o ? o.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 40, width: 0, height: 0 }; return [r.left + r.width / 2, r.top + r.height / 2 - (mobile() ? 14 : 0)]; }
+    function mk(f, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'rwFi'; b.style.setProperty('--i', i); b.innerHTML = '<span class="ic">' + f.ic + '</span><span><b>' + f.t + '</b><small>' + f.d + '</small></span>'; b.addEventListener('click', function (ev) { snd('tap'); fx(ev.clientX || 0, ev.clientY || 0, false); setOn(false, true); setTimeout(function () { try { f.go(); } catch (e) {} }, 260); }); return b; }
     function mobile() { return window.innerWidth < 1024; }
+    function ensure() {
+      var B = document.body; if (!B) return false;
+      function mkEl(tag, id, html) { if (!qs(id)) { var e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; B.appendChild(e); } else if (qs(id).parentNode !== B && id !== 'rwFanD') { B.appendChild(qs(id)); } }
+      mkEl('div', 'rwFanBg'); mkEl('div', 'rwFanM'); mkEl('div', 'rwFanP');
+      if (!qs('rwFanD')) { var d = document.createElement('button'); d.type = 'button'; d.id = 'rwFanD'; d.title = 'เมนูลัดผู้ช่วย'; d.setAttribute('aria-label', 'เมนูลัดผู้ช่วย'); d.innerHTML = '<span class="orb-aura" style="top:-10px"></span><span class="orb"><span class="orb-in">✦</span></span>'; B.appendChild(d); }
+      return !!(qs('rwFanBg') && qs('rwFanM') && qs('rwFanP'));
+    }
     function build() {
       var list = FAN.filter(function (f) { try { return f.ok(); } catch (e) { return false; } });
       var m = qs('rwFanM'), p = qs('rwFanP'); if (!m || !p) return;
@@ -27872,14 +27913,14 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       list.forEach(function (f, i) {
         var b = mk(f, i); var t = i / Math.max(1, n - 1);
         b.style.setProperty('--dy', (base + i * 54) + 'px'); b.style.setProperty('--dx', Math.round(Math.sin(t * Math.PI) * -22 + (t - .5) * 26) + 'px');
-        b.style.top = (window.innerHeight) + 'px'; b.style.bottom = 'auto'; m.appendChild(b); p.appendChild(mk(f, i));
+        b.style.setProperty('--rot', (Math.random() * 40 - 20).toFixed(1) + 'deg'); b.style.top = (window.innerHeight) + 'px'; b.style.bottom = 'auto'; m.appendChild(b); p.appendChild(mk(f, i));
       });
       m.style.height = '0';
     }
-    function setOn(v) {
-      isOn = v; var bg = qs('rwFanBg'), m = qs('rwFanM'), p = qs('rwFanP'), o = qs('yukoOrb'), d = qs('rwFanD');
+    function setOn(v, quiet) {
+      if (!ensure()) return; isOn = v; if (!quiet) { snd(v ? 'open' : 'close'); var xy = orbXY(); fx(xy[0], xy[1], v); } var bg = qs('rwFanBg'), m = qs('rwFanM'), p = qs('rwFanP'), o = qs('yukoOrb'), d = qs('rwFanD');
       if (v) { build(); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
-      bg.classList.toggle('on', v); bg.classList.toggle('m', mobile());
+      if (bg) { bg.classList.toggle('on', v); bg.classList.toggle('m', mobile()); }
       if (mobile()) { m.classList.toggle('on', v); if (o) o.classList.toggle('fan-on', v); }
       else { p.classList.toggle('on', v); if (d) d.classList.toggle('fan-on', v); }
       if (!v) { m.classList.remove('on'); p.classList.remove('on'); if (o) o.classList.remove('fan-on'); if (d) d.classList.remove('fan-on'); }
@@ -27887,7 +27928,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     window.rwFanToggle = function () { if (Date.now() - last < 250) return; last = Date.now(); setOn(!isOn); };
     document.addEventListener('click', function (e) { var t = e.target; if (!t || !t.closest) return; if (t.closest('#rwFanD')) { window.rwFanToggle(); return; } if (isOn && (t.id === 'rwFanBg')) setOn(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOn) setOn(false); });
-    window.addEventListener('resize', function () { if (isOn) setOn(false); });
+    var wasM = window.innerWidth < 1024; window.addEventListener('resize', function () { var m = window.innerWidth < 1024; if (m !== wasM) { wasM = m; if (isOn) setOn(false, true); } });
   })();
 </script>
 </body>
