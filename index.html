@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.364.0';
+    const APP_VERSION = '2.365.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.365.0', date: '2026-12-21', pub: ['📜 แก้ภารกิจประจำวันที่ทำไม่ติด: ภารกิจ “อยู่ในแอป 5/15/30 นาที”, “เปลี่ยนชุดให้น้อง” และ “ซื้อของในตลาด” เมื่อก่อนไม่นับความคืบหน้า ทำให้ครบ 6 ข้อรับโบนัสไม่ได้ — ตอนนี้นับแล้ว'], dev: ['QP k=online/outfit/buy ไม่มี qAdd() เรียกที่ไหนเลย → เพิ่ม qAdd(buy) ใน mkBuy, qAdd(outfit) ในปุ่มใส่/ถอดชุด (3 จุด), qAdd(online,null,1) ทุก 60 วิขณะแอปเปิดอยู่หน้าจอ'], items: [] },
       { v: '2.364.0', date: '2026-12-21', pub: ['👥 แก้กดยอมรับคำเชิญปาร์ตี้แล้วขึ้น “เข้าร่วมไม่สำเร็จ” — ตอนนี้เข้าร่วมได้ (ต้องวางกฎ Firestore ชุดใหม่)'], dev: ['rules parties read: เพิ่มเงื่อนไข exists(partyInvites/{uid_pid}) — runTransaction ใน accept() ต้อง tx.get(party) ก่อน update แต่ผู้ถูกเชิญยังไม่ใช่สมาชิก → permission-denied (เทส rules เดิมใช้ updateDoc ตรงๆ เลยไม่เจอ) เพิ่มเคสทดสอบ 149/0'], items: [] },
       { v: '2.363.0', date: '2026-12-21', pub: ['✍️ แก้ช่องพิมพ์แคปชันไม่เคลียร์หลังโพสต์: โพสต์เสร็จแล้วข้อความเดิมจะไม่กลับมาอีก', '🎁 ของขวัญขึ้นหน้าฟีด! เมื่อพี่แบงค์สร้างโค้ดรับของ จะมีการ์ด “ของขวัญจาก…” ขึ้นบนสุดของฟีดข่าว ทุกคนกด “รับเลย” ได้คนละ 1 ครั้งจนกว่าหมดเขต • หลังรับจะเห็นรายชื่อว่าใครรับไปแล้วบ้าง • ทุกครั้งที่มีคนรับ จะมีป๊อปอัปแจ้งเตือนสวยๆ พร้อมเสียง 3 วินาที (แอนิเมชันเข้า-ออกสุ่มทุกครั้ง) • ตอนคุณรับของขวัญก็แจ้งแบบเดียวกัน'], dev: ['fix composer: ระบบกู้ draft (rw_drafts_v2) ยังเก็บข้อความเก่าหลังโพสต์ → restore() หลัง renderFeedPosts/focusin เติมกลับ → เพิ่ม rwDrafts.clear(id) แล้วเรียกตอนโพสต์สำเร็จ', 'gifts/{code} (ประกาศ, owner เขียน, signedIn อ่าน) + gifts/{code}/claimed/{uid} {uid,n,ts} (คนรับสร้างได้เองเมื่อมี codes/{code}/claims/{uid}) — rules ใหม่', 'IIFE v2.363: onSnapshot gifts (limit 6) + claimed (limit 60) → การ์ด #rwGiftBox ก่อน #feedPostsList, popup #rwGpWrap (สุ่ม 5 แบบเข้า/ออก, WebAudio chime, เคารพ __rwMute), สถานะ on/used จาก codes get cache 20s', 'แอดมินสร้างโค้ด: ช่อง “ประกาศขึ้นหน้าฟีด” (ค่าเริ่ม ติ๊ก) สร้าง gifts doc; ลบโค้ดลบ gifts ด้วย; redeem() เรียก rwGiftClaimed'], items: [] },
       { v: '2.362.0', date: '2026-12-21', pub: ['💬 แก้คอมเมนต์โพสต์ของคนอื่นที่ส่งแล้วมองไม่เห็น: ตอนคอมเมนต์ในหน้าโปรไฟล์ของคนอื่น คอมเมนต์ที่ส่งจะโผล่ทันที (เดิมต้องรีเฟรชหน้า)'], dev: ['_renderFeedPostsImpl: handler โพสต์/คอมเมนต์/รีแอกต์เรียก renderFeedPosts() ซึ่งไม่วาด #mpPostsList (โปรไฟล์คนอื่น) → เพิ่ม __redraw() วาดซ้ำกล่อง opt.box เดิมด้วย'], items: [] },
@@ -24419,7 +24420,7 @@ ${viewUrl}`,
         if (it.g === 'box') { S.pages = (S.pages || 0) + it.pg; boxRefresh(); save(); beep(700, 1200); setTimeout(function () { beep(900, 1500); }, 140); toast('ขยายช่องเก็บของ +' + it.pg + ' หน้าแล้ว ' + it.ic + ' (รวม ' + slotCap() + ' ช่อง)'); mkFx(it, ev, 2); mkDraw(true); render(); return; }
         if (cons) { S.inv[id] = (S.inv[id] || 0) + 1; S.dayBuy.n++; } else { S.owned.push(id); if (it.s) S.eq[it.s] = id; if (it.g === 'hu') { huInit(); S.hu.eq[it.hs] = id; } }
         if (cons) { S.lots = S.lots || {}; if (shelfOf(it)) { const L = Array.isArray(S.lots[id]) ? S.lots[id] : []; while (L.length < (S.inv[id] || 0) - 1) L.unshift(Date.now()); L.push(Date.now()); S.lots[id] = L; } logH('buy', id, 1, 'ซื้อจากตลาด RW ' + it.p + (shelfOf(it) ? ' • เก็บได้ ' + shelfOf(it) + ' วัน' : '')); }
-        save(); toast('ซื้อ ' + it.n + ' แล้ว ' + it.ic);
+        save(); try { qAdd('buy'); } catch (e) {} toast('ซื้อ ' + it.n + ' แล้ว ' + it.ic);
         mkFx(it, ev, it.rar); mkDraw(true); render();
       }
       function mkUse(id) {
@@ -24461,7 +24462,7 @@ ${viewUrl}`,
           if (k === 'chrf') { mkChr = b.getAttribute('data-v') || 'all'; mkDraw(true); beep(480, 560); return; } if (k === 'ps') { mkPs = b.getAttribute('data-c'); mkDraw(true); beep(480, 560); return; }
           if (k === 'x') closeMarket(); else if (k === 'tab') { mkTab = b.getAttribute('data-t'); mkDraw(false); beep(500, 600); }
           else if (k === 'dojo') dojoSvc(id); else if (k === 'svc') clinicSvc(id); else if (k === 'buy') mkAsk(id, e); else if (k === 'use') mkUse(id);
-          else if (k === 'eq') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = S.eq[it.s] === id ? '' : id; save(); beep(600, 800); mkDraw(true); render(); } }
+          else if (k === 'eq') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = S.eq[it.s] === id ? '' : id; save(); try { qAdd('outfit'); } catch (e) {} beep(600, 800); mkDraw(true); render(); } }
           else if (k === 'skin') { if (S.owned.indexOf(id) >= 0 && S.skin !== id) { if ((S.skinPicks || 0) >= 2) { if ((S.coins || 0) < 200) { toast('เปลี่ยนตัวฟรีได้ครั้งเดียวแล้ว ครั้งต่อไป 200 RW ค่ะ'); return; } S.coins -= 200; } S.skinPicks = (S.skinPicks || 0) + 1; S.skin = id; save(); beep(520, 980); mkBurst(e.clientX, e.clientY, '💫'); mkDraw(true); render(); } }
         });
       }
@@ -24524,7 +24525,7 @@ ${viewUrl}`,
         w.addEventListener('click', function (e) {
           const b = e.target.closest('[data-pv]'); if (e.target === w || (b && b.getAttribute('data-pv') === 'x')) { w.classList.remove('on'); setTimeout(function () { w.remove(); }, 350); return; } if (!b) return;
           const k = b.getAttribute('data-pv');
-          if (k === 'use') { mkUse(id); w.classList.remove('on'); setTimeout(function () { w.remove(); }, 350); } else if (k === 'buy') { mkAsk(id, e); } else if (k === 'wear') { S.eq[it.s] = id; save(); render(); mkDraw(true); w.remove(); beep(600, 900); } else if (k === 'skin') { S.skin = id; S.skinPicks = (S.skinPicks || 0) + 0; save(); render(); mkDraw(true); w.remove(); }
+          if (k === 'use') { mkUse(id); w.classList.remove('on'); setTimeout(function () { w.remove(); }, 350); } else if (k === 'buy') { mkAsk(id, e); } else if (k === 'wear') { S.eq[it.s] = id; save(); try { qAdd('outfit'); } catch (e) {} render(); mkDraw(true); w.remove(); beep(600, 900); } else if (k === 'skin') { S.skin = id; S.skinPicks = (S.skinPicks || 0) + 0; save(); render(); mkDraw(true); w.remove(); }
         });
       }
       function closeMarket() { if (!mkEl) return; const m = mkEl; mkEl = null; m.classList.remove('on'); setTimeout(function () { m.remove(); }, 450); }
@@ -24654,7 +24655,7 @@ ${viewUrl}`,
           if (k === 'x') closeProfile(); else if (k === 'tab') { pfTab = b.getAttribute('data-t'); pfDraw(false); beep(500, 600); }
           else if (k === 'zf') { pfv.s = 2.4; pfv.x = 0; pfv.y = 70; pfApply(); } else if (k === 'zb') { pfv.s = 2; pfv.x = 0; pfv.y = -20; pfApply(); } else if (k === 'za') { pfv.s = 1; pfv.x = 0; pfv.y = 0; pfv.ry = 0; pfv.rx = 0; pfApply(); }
           else if (k === 'slot') { pfSlot = pfSlot === b.getAttribute('data-sl') ? '' : b.getAttribute('data-sl'); pfDraw(false); }
-          else if (k === 'wear') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = id; save(); render(); pfDraw(true); beep(600, 900); } }
+          else if (k === 'wear') { const it = MK_ALL[id]; if (it && S.owned.indexOf(id) >= 0) { S.eq[it.s] = id; save(); try { qAdd('outfit'); } catch (e) {} render(); pfDraw(true); beep(600, 900); } }
           else if (k === 'strip') { S.eq[pfSlot] = ''; save(); render(); pfDraw(true); }
           else if (k === 'use') { mkUse(id); pfDraw(true); }
           else if (k === 'scene') { S.scene = id; save(); pfDraw(true); beep(500, 800); }
@@ -24918,6 +24919,7 @@ ${viewUrl}`,
         document.body.appendChild(w); qDraw();
       }
       window.rwQuest = { open: qOpen, add: qAdd, ready: qReady };
+      setInterval(function () { try { if (!document.hidden && S && !S.dead) qAdd('online', null, 1); } catch (e) {} }, 60000);
       /* ===== v2.278 ปุ่มภารกิจลอย: ออร่า • ลากได้ • ดีดเกาะขอบจอ • ซ่อนครึ่งตัวเมื่อไม่แตะ • ครบแล้วเด้งเก็บมุมจอ ===== */
       const QO = { el: null, s: 'r', fy: .5, x: 0, y: 0, dr: null, tuck: true, tm: 0, bt: 0, lastReady: -1, day: '', done: false };
       const qoSz = function () { return QO.done ? 40 : 58; };
