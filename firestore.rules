@@ -486,6 +486,38 @@ service cloud.firestore {
         && (!('note' in inc()) || (inc().note is string && inc().note.size() <= 120));
       allow update: if false;
     }
+    // v2.353 โค้ดรับของ: เจ้าของสร้าง/แก้/ลบ • ผู้ใช้ get ได้ทีละโค้ด (เดาชื่อ) ห้าม list • รับ 1 ครั้ง/คน (claims/{uid}) + ตัวนับ used +1 ใน batch เดียวกัน
+    match /codes/{code} {
+      allow get: if signedIn() && !blocked();
+      allow list: if ownerAcct();
+      allow create: if ownerAcct() && code.matches('^[A-Z0-9_-]{3,24}$')
+        && inc().keys().hasOnly(['on', 'title', 'ev', 'rw', 'items', 'msg', 'from', 'to', 'max', 'used', 'ts', 'by'])
+        && inc().on is bool && inc().used == 0 && inc().title is string && inc().title.size() <= 60
+        && inc().rw is int && inc().rw >= 0 && inc().rw <= 10000000
+        && inc().items is map && inc().items.size() <= 12
+        && inc().max is int && inc().max >= 0 && inc().max <= 1000000
+        && inc().from is int && inc().to is int;
+      allow update: if ownerAcct()
+        || (signedIn() && !blocked() && resource.data.on == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+          && inc().used == resource.data.used + 1
+          && (resource.data.max == 0 || inc().used <= resource.data.max)
+          && existsAfter(/databases/$(database)/documents/codes/$(code)/claims/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/codes/$(code)/claims/$(request.auth.uid)));
+      allow delete: if ownerAcct();
+      match /claims/{cuid} {
+        allow read: if isOwner(cuid) || ownerAcct();
+        allow create: if signedIn() && !blocked() && cuid == request.auth.uid
+          && inc().keys().hasOnly(['uid', 'ts']) && inc().uid == cuid && inc().ts is int
+          && get(/databases/$(database)/documents/codes/$(code)).data.on == true
+          && (get(/databases/$(database)/documents/codes/$(code)).data.from == 0 || get(/databases/$(database)/documents/codes/$(code)).data.from <= request.time.toMillis())
+          && (get(/databases/$(database)/documents/codes/$(code)).data.to == 0 || get(/databases/$(database)/documents/codes/$(code)).data.to >= request.time.toMillis())
+          && (get(/databases/$(database)/documents/codes/$(code)).data.max == 0 || get(/databases/$(database)/documents/codes/$(code)).data.used < get(/databases/$(database)/documents/codes/$(code)).data.max)
+          && getAfter(/databases/$(database)/documents/codes/$(code)).data.used == get(/databases/$(database)/documents/codes/$(code)).data.used + 1;
+        allow update: if false;
+        allow delete: if ownerAcct();
+      }
+    }
     // v2.323 ท้าตีแบบทางการ: ผู้ท้าสร้าง (1 คำท้าต่อคู่) / ผู้ถูกท้าตอบรับ-ปฏิเสธได้ครั้งเดียว / ทั้งสองฝ่ายอ่าน-ลบได้
     match /duels/{did} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
