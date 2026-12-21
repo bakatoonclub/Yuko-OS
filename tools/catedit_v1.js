@@ -5,7 +5,7 @@
   const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   let OV = {}, OC = {}, un1 = null, un2 = null; const MOD = {};
-  const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner' || C.myRole === 'admin' || C.myRole === 'manager' || (C.myRole === 'moderator' && !!(C.myPerms && C.myPerms.editCatalog)); } catch (e) { return false; } };
+  const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner' || C.myRole === 'admin' || C.myRole === 'manager' || !!(C.myPerms && C.myPerms.editCatalog === true); } catch (e) { return false; } };
   const tf = function (u) { return String(u || '').replace('/image/upload/', '/image/upload/c_limit,w_240,q_auto,f_auto/'); };
   const GL = { food: '🍽️ อาหาร', treat: '🍬 ขนม', toy: '🧸 ของเล่น', deco: '🛋️ ของตกแต่ง', cos: '👗 เสื้อผ้า/เครื่องแต่งตัว' };
   function listen() { const C = CU(); if (!C) return; try { if (!un1) un1 = C.db.collection('catalogOverrides').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OV = o; apply(); }, function () { un1 = null; }); if (!un2) un2 = C.db.collection('catalogCustom').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OC = o; apply(); }, function () { un2 = null; }); } catch (e) {} }

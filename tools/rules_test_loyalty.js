@@ -288,5 +288,10 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('ยศผู้จัดการ: ตั้งยศให้คนอื่นไม่ได้', setDoc(doc(MGc, 'roles', 'PM6'), { role: 'member', updatedBy: 'MG' }));
   await yes('การ์ดใหม่: ทุกคนอ่านได้', getDoc(doc(U1, 'catalogCustom', 'x_abc123')));
   await yes('การ์ดใหม่: ผู้จัดการลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(MGc, 'catalogCustom', 'x_hat001')));
+  await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PG'), { role: 'member', updatedBy: 'x', perms: { editCatalog: true } }); await setDoc(doc(d, 'roles', 'PN'), { role: 'member', updatedBy: 'x', perms: { editCatalog: false } }); });
+  const PGc = mkc('PG'), PNc = mkc('PN');
+  await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊ก editCatalog แก้การ์ดได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
+  await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊กสร้างการ์ดใหม่ได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
+  await no('สิทธิ์รายบุคคล: สมาชิกที่ไม่ได้ติ๊กแก้ไม่ได้', setDoc(doc(PNc, 'catalogOverrides', 'f_ice'), ov({ by: 'PN' })));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

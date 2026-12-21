@@ -625,7 +625,7 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.get('a', '') == request.auth.uid || canModerate());
     }
     // v2.389 ตัวทับการ์ดไอเท็ม/สัตว์ (ชื่อ/รายละเอียด/ไอคอน/รูป): ทุกคนที่ล็อกอินอ่านได้ • เขียน/ลบ: เจ้าของ แอดมิน หรือผู้ดูแลที่ถูกติ๊กสิทธิ์ editCatalog • รูปต้องเป็น Cloudinary ของเรา
-    function canEditCatalog() { return ownerAcct() || myRole() in ['admin', 'manager'] || (myRole() == 'moderator' && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('editCatalog', false) == true); }
+    function canEditCatalog() { return ownerAcct() || myRole() in ['admin', 'manager'] || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('editCatalog', false) == true); }
     match /catalogOverrides/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^[A-Za-z0-9_]{1,40}$')

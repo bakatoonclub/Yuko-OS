@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.392.0';
+    const APP_VERSION = '2.393.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.393.0', date: '2026-12-21', pub: ['✏️ แก้ปุ่มดินสอไม่ขึ้นเมื่อให้สิทธิ์รายบุคคล: ตอนนี้สมาชิกคนไหนก็ตามที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” (ไม่ต้องเป็นผู้ดูแล/ผู้จัดการ) จะเห็นปุ่ม ✏️ และปุ่ม ➕ สร้างการ์ดในตลาด (ต้องวางกฎ Firestore ใหม่)'], dev: ['rules canEditCatalog: ให้ผ่านเมื่อ roles/{uid}.perms.editCatalog == true ทุกยศ (เดิมเฉพาะ moderator); client can() เช็ก myPerms.editCatalog === true ทุกยศ; เทสต์กฎ 234/0'], items: [] },
       { v: '2.392.0', date: '2026-12-21', pub: ['✏️ ปุ่มดินสอแก้ไขการ์ดในตลาดไม่ยืดยาวแล้ว: เหลือเป็นปุ่มเล็กกลมมนติดมุมขวาบนของการ์ด'], dev: ['.rwEd ใส่ !important กันโดน CSS ปุ่มในตลาด (.mki button) ยืดเต็มความกว้าง'], items: [] },
       { v: '2.391.0', date: '2026-12-21', pub: ['🤖 กล่อง “ข้อเสนอ & บั๊กจากผู้ใช้” (แอดมิน): แต่ละรายงานมีปุ่ม “ให้ AI วิเคราะห์” สรุปสาเหตุที่น่าจะเป็น จุดที่ควรตรวจ แนวทางแก้ และความเร่งด่วน (จำผลไว้ในเครื่อง) และปุ่ม “คัดลอกไปวางให้ Claude Code” รวมรายงาน+ผลวิเคราะห์พร้อมคำสั่ง'], dev: ['tools/fbai_v1.js: MutationObserver บน #fbaList เติมปุ่มต่อการ์ด; rwAi.chat (op ai) เรียกเมื่อกดเท่านั้น prompt วิศวกรอาวุโส ≤10 บรรทัด; cache localStorage rw_fbai_cache_v1 (40 รายการ); ไม่แก้กฎ/ข้อมูลใน Firestore'], items: [] },
       { v: '2.390.0', date: '2026-12-21', pub: ['📋 ยศใหม่ “ผู้จัดการ”: แก้ชื่อ รายละเอียด ไอคอน และลงรูปบนการ์ดไอเท็ม/สัตว์ได้ทุกใบ และ ➕ สร้างการ์ดไอเท็มใหม่เข้าตลาดให้ทุกคนซื้อได้ (อาหาร ขนม ของเล่น ของตกแต่ง เสื้อผ้า) มีเพดานราคา 5–500 RW และค่าเอฟเฟกต์กันของโกง • เจ้าของ/แอดมินทำได้อยู่แล้ว และผู้ดูแลที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” (ต้องวางกฎ Firestore ใหม่)', '🎖️ เมื่อได้รับยศ/เปลี่ยนยศ จะมีหน้าต่างแจ้งเตือนเด้งขึ้นที่ผู้ใช้คนนั้นทันที (พร้อมป้ายยศและสิทธิ์ที่ได้) + แจ้งเตือนในระบบ — รวมถึงคนที่ยังไม่เคยมียศมาก่อน และกรณีเปลี่ยนยศตอนออฟไลน์ จะเด้งตอนเปิดแอปครั้งถัดไป'], dev: ['role manager: rules roles list + admin ตั้งได้ + canEditCatalog รวม manager; client ROLES/RANK_UI/rankUnsub/canSetRole/defaultCloudPerms(editCatalog:true)', 'catalogCustom/{x_id} {n,d,ic,img,g,s,p,f,m,h,b,by,ts} + window.rwPetInject (pet IIFE) ฉีดเข้า MK/MK_ALL ซ้ำเมื่อแคตตาล็อกรีโหลด; เทสต์กฎ 231/0', 'notifyRoleChange: กรณีไม่มี snapshot เดิม (prev=null) แต่ยศ≠member → ถือว่าเพิ่งได้ยศ; เพิ่ม rankPopup (rwMagic) + sfx'], items: [] },
@@ -28804,7 +28805,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   let OV = {}, OC = {}, un1 = null, un2 = null; const MOD = {};
-  const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner' || C.myRole === 'admin' || C.myRole === 'manager' || (C.myRole === 'moderator' && !!(C.myPerms && C.myPerms.editCatalog)); } catch (e) { return false; } };
+  const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner' || C.myRole === 'admin' || C.myRole === 'manager' || !!(C.myPerms && C.myPerms.editCatalog === true); } catch (e) { return false; } };
   const tf = function (u) { return String(u || '').replace('/image/upload/', '/image/upload/c_limit,w_240,q_auto,f_auto/'); };
   const GL = { food: '🍽️ อาหาร', treat: '🍬 ขนม', toy: '🧸 ของเล่น', deco: '🛋️ ของตกแต่ง', cos: '👗 เสื้อผ้า/เครื่องแต่งตัว' };
   function listen() { const C = CU(); if (!C) return; try { if (!un1) un1 = C.db.collection('catalogOverrides').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OV = o; apply(); }, function () { un1 = null; }); if (!un2) un2 = C.db.collection('catalogCustom').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OC = o; apply(); }, function () { un2 = null; }); } catch (e) {} }
