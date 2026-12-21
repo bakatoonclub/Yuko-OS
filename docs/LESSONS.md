@@ -177,3 +177,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - เพิ่มภารกิจ (QP) ใหม่ต้องมี qAdd(k) เรียกจริงในโค้ด — ตรวจด้วย grep qAdd('k' ทุกครั้ง (v2.365: online/outfit/buy ตกหล่นมาตั้งแต่ v2.260)
 - **ห้าม fetch(data:/blob:) (v2.397)**: CSP connect-src ไม่มี data:/blob: → iOS Safari ขึ้น "Load failed" ใช้ Blob ตรงหรือ `rwDataToBlob(dataUrl)` แทน
 - **flex item + overflow-hidden หดตัว (v2.398)**: แท็บใน `main` (desktop = flex-col สูง 100dvh) ถ้ามี overflow-hidden จะหดและตัดเนื้อหา → ต้องใส่ flex-shrink:0
+- **AudioContext (v2.400)**: ห้าม new AudioContext() เองต่อเสียง ใช้ `rwAudio()` (shim คืนตัวกลาง) — context ที่สร้างนอกการคลิกบนคอมค้าง suspended = เงียบ
