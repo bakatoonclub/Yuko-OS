@@ -9,6 +9,7 @@
 //   { op:'ai', messages:[{role,content}] }  แชต AI ฟรี (Cloudflare Workers AI) สตรีม SSE + สลับโมเดลอัตโนมัติ — v2.215
 //   { op:'img', prompt }                    สร้างภาพ AI คร่าวๆ (flux/sdxl) — v2.215
 //   { op:'preview', url }          พรีวิวลิงก์ (YouTube/TikTok/Instagram/Facebook/X/Spotify ฯลฯ) → {site,title,author,thumb(dataURL),desc} — v2.256
+//   { op:'feed', kind:'posts'|'stories'|'notes', have:[ids] }  สำเนาฟีดสาธารณะ (แคช 60 วิ ที่ edge) ลดการอ่าน Firestore — v2.276
 //   { op:'usage' }                 ดูโควตา/พื้นที่ Cloudinary (เจ้าของ/แอดมินเท่านั้น)
 const CLOUD = 'v2kacv7m', PROJECT = 'yuko-os-601b1', WEB_API_KEY = 'AIzaSyDL6LPAjryFX-isnLdCXUj3y9wiaKVpMN0'; // คีย์เว็บ Firebase (สาธารณะ อยู่ในแอปอยู่แล้ว)
 const ORIGIN = 'https://bakatoonclub.github.io';
@@ -73,6 +74,45 @@ async function pvBuild(url) {
 const IMG_BAD = /(nude|naked|porn|sex|hentai|nsfw|gore|เปลือย|โป๊|อนาจาร|เซ็กส์|ลามก)/i;
 const RL = new Map(); // เบาๆ ต่อ isolate: ผู้ใช้ละ 40 ครั้ง/10 นาที (ตัวกันหลักคือโควตาฟรีรายวันของ Workers AI)
 function rl(uid) { const now = Date.now(); const a = (RL.get(uid) || []).filter(t => now - t < 600000); if (a.length >= 40) { RL.set(uid, a); return false; } a.push(now); RL.set(uid, a); if (RL.size > 2000) RL.clear(); return true; }
+/* ===== v2.276 สำเนาฟีดสาธารณะ: อ่าน Firestore ครั้งเดียวต่อ ~60 วิ แล้วแจกทุกคนจากแคช • ถ้า Firestore เกินโควตา ส่งสำเนาล่าสุดแทน ===== */
+const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
+const lastDaysW = (n) => Array.from({ length: n }, (_, i) => dayStr(Date.now() - i * 86400000));
+function fsVal(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return Number(v.integerValue); if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue; if ('nullValue' in v) return null; if ('timestampValue' in v) return Date.parse(v.timestampValue) || 0;
+  if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsVal);
+  if ('mapValue' in v) { const o = {}; const f = (v.mapValue && v.mapValue.fields) || {}; for (const k in f) o[k] = fsVal(f[k]); return o; }
+  return null;
+}
+const FEEDQ = {
+  posts: () => ({ coll: 'posts', limit: 150, where: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
+  stories: () => ({ coll: 'stories', limit: 150, where: [['public', 'EQUAL', { booleanValue: true }], ['day', 'IN', { arrayValue: { values: lastDaysW(8).map(d => ({ stringValue: d })) } }]] }),
+  notes: () => ({ coll: 'notes', limit: 80, where: [['public', 'EQUAL', { booleanValue: true }]] })
+};
+async function feedOp(body, tok, J) {
+  const mk = FEEDQ[String(body.kind || '')]; if (!mk) return J({ error: 'kind' }, 400);
+  const q = mk(); const ck = new Request('https://feed.cache/' + body.kind + '/' + (q.where[1] ? lastDaysW(1)[0] : 'x')); const c = caches.default;
+  let cur = null; try { const h = await c.match(ck); if (h) cur = await h.json(); } catch (e) {}
+  let stale = false;
+  if (!cur || Date.now() - cur.at > 60000) {
+    const filters = q.where.map(w => ({ fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: w[2] } }));
+    const sq = { structuredQuery: { from: [{ collectionId: q.coll }], where: filters.length > 1 ? { compositeFilter: { op: 'AND', filters } } : filters[0], limit: q.limit } };
+    let ok = false;
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(sq) });
+      if (r.ok) {
+        const arr = await r.json(); const docs = [];
+        for (const x of arr) { if (!x.document) continue; const n = x.document.name.split('/').pop(); const d = {}; const f = x.document.fields || {}; for (const k in f) d[k] = fsVal(f[k]); docs.push({ id: n, d }); }
+        cur = { at: Date.now(), docs }; ok = true;
+        await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } }));
+      }
+    } catch (e) {}
+    if (!ok) { if (!cur) return J({ error: 'upstream' }, 502); stale = true; }
+  }
+  const have = new Set(Array.isArray(body.have) ? body.have.slice(0, 3000).map(String) : []);
+  return J({ ok: true, stale, at: cur.at, ids: cur.docs.map(x => x.id), docs: cur.docs.filter(x => !have.has(x.id)) });
+}
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 export default {
   async fetch(req, env) {
@@ -87,6 +127,8 @@ export default {
     if (!lk.ok) return J({ error: 'auth' }, 401);
     const u = ((await lk.json()).users || [])[0]; if (!u) return J({ error: 'auth' }, 401);
     const uid = u.localId; const op = String(body.op || 'post');
+
+    if (op === 'feed') return feedOp(body, tok, J); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 
     if (op === 'ai') {
       if (!env.AI) return J({ error: 'noai' }, 501);

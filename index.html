@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.275.2';
+    const APP_VERSION = '2.276.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.276.0', date: '2026-12-21', how: ['ฟีดสาธารณะ (โพสต์ Story โน้ต) อ่านผ่านสำเนาที่ Cloudflare เก็บไว้ 60 วินาที ทุกคนใช้สำเนาเดียวกัน Firestore ถูกอ่านน้อยลงมากและไม่ขึ้นกับจำนวนผู้ใช้', 'ถ้าสำเนาใช้ไม่ได้ แอปสลับกลับไปอ่านตรงจาก Firestore เอง'], pub: ['โหลดฟีดเร็วและเสถียรขึ้น แม้ผู้ใช้เยอะ'], items: ['โพสต์ Story และโน้ตของคนอื่นโหลดเสถียรขึ้น แม้มีคนใช้งานพร้อมกันเยอะ'] },
       { v: '2.275.2', date: '2026-12-21', how: ['เข้าโปรไฟล์คนที่ยังไม่ได้เปิดน้อง จะมีน้องใหม่วิ่งออกมาต้อนรับแทนข้อความแจ้งเตือน'], pub: ['เข้าโปรไฟล์ใครก็มีน้องออกมาต้อนรับ'], items: ['เข้าไปดูโปรไฟล์เพื่อน จะมีน้องสัตว์เลี้ยงวิ่งออกมาต้อนรับเสมอ แม้เจ้าของยังไม่ได้เปิดน้อง'] },
       { v: '2.275.1', date: '2026-12-21', how: ['แคชรูปและโปสเตอร์วิดีโอในเครื่อง ดูซ้ำไม่โหลดใหม่ ประหยัดเน็ตและโควตา'], pub: ['รูปโหลดไวขึ้นเมื่อเปิดซ้ำ'], items: ['รูปที่เคยดูแล้วเปิดซ้ำได้ทันที ประหยัดเน็ตและโควตา'] },
       { v: '2.275.0', date: '2026-12-21', how: ['ลดการอ่าน Firestore ลงมาก: ฟังโพสต์/Story/โน้ตไม่เริ่มใหม่ซ้ำโดยไม่จำเป็น (เดิมเริ่มใหม่ทุกครั้งที่เพื่อนเปลี่ยนหรือกดรีเฟรช ทำให้อ่านข้อมูลทั้งหมดซ้ำ)', 'เปิดแคชออฟไลน์ของ Firestore ในเครื่อง รีโหลดแล้วไม่ต้องอ่านซ้ำทุกอย่าง'], pub: ['โหลดเร็วขึ้นและประหยัดโควตาคลาวด์'], items: ['โหลด Story โน้ต และน้องสัตว์เลี้ยงเสถียรขึ้น และไม่ทำให้โควตาคลาวด์หมดเร็ว'] },
@@ -18710,6 +18711,25 @@ ${viewUrl}`,
         state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: (m.mtype === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl || '')) ? { type: 'video', src: m.vurl, trim: (() => { try { return JSON.parse(m.mtrim || '{}'); } catch (e) { return undefined; } })() } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null), ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
       }
+      /* v2.276 อ่านฟีดสาธารณะผ่านสำเนาของ Worker (แคช 60 วิ) • ล้มเหลว 2 ครั้งติด → ใช้ listener ตรงเดิมเป็นตัวสำรอง */
+      C.feedPull = function (kind, handler, haveFn, fallback) {
+        let stopped = false, fails = 0, okOnce = false, fbUn = null, timer = null, at = 0; const seen = new Set();
+        async function pull() {
+          if (stopped || fbUn || !C.user) return; at = Date.now();
+          try {
+            const tok = await C.user.getIdToken();
+            const have = (haveFn() || []).concat(Array.from(seen)).slice(0, 2500);
+            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'feed', kind: kind, have: have }) });
+            const j = r.ok ? await r.json() : null; if (!j || !j.ok) throw new Error('feed');
+            fails = 0; okOnce = true; const ch = (j.docs || []).map(x => { seen.add(x.id); return { type: 'added', doc: { id: x.id, exists: true, data: () => x.d } }; });
+            if (ch.length) handler({ docChanges: () => ch });
+          } catch (e) { if ((++fails >= 2 || !okOnce) && !stopped) { try { fbUn = fallback(); } catch (e2) {} } }
+        }
+        const vis = () => { if (document.visibilityState === 'visible' && Date.now() - at > 45000) pull(); };
+        document.addEventListener('visibilitychange', vis);
+        pull(); timer = setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 60000);
+        return function () { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (fbUn) { try { fbUn(); } catch (e) {} } };
+      };
       C.startStorySync = function (force) {
         const uid = myUid(); if (!uid || !C.db) return;
         const days = lastDays(8); const key = uid + '|' + days[0];
@@ -18726,7 +18746,7 @@ ${viewUrl}`,
             if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); } catch (e) {} }
           })().catch(fsErr);
         };
-        storySubs = [C.db.collection('stories').where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(__onStory, fsErr), C.db.collection('stories').where('public', '==', true).where('day', 'in', days).onSnapshot(__onStory, () => {})];
+        storySubs = [C.db.collection('stories').where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(__onStory, fsErr), C.feedPull('stories', __onStory, () => (state.stories || []).filter(x => x && x.cloud).map(x => x.id), () => C.db.collection('stories').where('public', '==', true).where('day', 'in', days).onSnapshot(__onStory, () => {}))];
         setTimeout(() => { try { C.mirrorStories(); C.mirrorNote(); } catch (e) {} }, 3500);
         try { const __onNote = snap => {
           (async () => {
@@ -18742,7 +18762,7 @@ ${viewUrl}`,
             }
             if (ch) { try { saveState(); } catch (e) {} try { renderStoriesAndNotes(); renderFriendsChatTab(); } catch (e) {} }
           })().catch(fsErr);
-        }; storySubs.push(C.db.collection('notes').where('viewers', 'array-contains', uid).onSnapshot(__onNote, fsErr)); storySubs.push(C.db.collection('notes').where('public', '==', true).limit(80).onSnapshot(__onNote, () => {})); } catch (e) {}
+        }; storySubs.push(C.db.collection('notes').where('viewers', 'array-contains', uid).onSnapshot(__onNote, fsErr)); storySubs.push(C.feedPull('notes', __onNote, () => [], () => C.db.collection('notes').where('public', '==', true).limit(80).onSnapshot(__onNote, () => {}))); } catch (e) {}
       };
       C.mirrorNote = async function () {
         const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db) return;
@@ -18865,7 +18885,7 @@ ${viewUrl}`,
         C.stopPostSync();
         const col = C.db.collection('posts');
         postSubs = [
-          col.where('privacy', '==', 'public').where('day', 'in', days).onSnapshot(onPostSnap, fsErr),
+          C.feedPull('posts', onPostSnap, () => (state.feedPosts || []).filter(x => x && x.cloud).map(x => x.id), () => col.where('privacy', '==', 'public').where('day', 'in', days).onSnapshot(onPostSnap, fsErr)),
           col.where('viewers', 'array-contains', uid).where('day', 'in', days).onSnapshot(onPostSnap, fsErr)
         ];
         setTimeout(() => { Promise.resolve().then(() => C.restoreMyPosts()).catch(() => {}).then(() => { try { C.mirrorPosts(); } catch (e) {} }).then(() => C.rehydratePosts()).catch(() => {}); }, 3000); setTimeout(() => { try { C.rehydratePosts(); } catch (e) {} }, 20000);
