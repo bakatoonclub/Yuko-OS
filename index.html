@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.333.0';
+    const APP_VERSION = '2.334.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.334.0', date: '2026-12-21', pub: ['💬 ข้อความแชทเข้าใหม่เด้งเตือนแบบน่ารักผสมเวทมนตร์: ป๊อปอัปเด้งลงมาพร้อมออร่าเรืองแสง ประกายลอยรอบรูปคนส่ง และเสียงกระดิ่งเวทมนตร์ ตอนปิดก็มีเอฟเฟกต์ประกายสลายหายไป จะได้ไม่พลาดข้อความสำคัญ (สายเรียกเข้ายังเสียงเดิม)'], dev: ['wrap triggerIncomingAlert/playIncomingRingTone/closeIncomingAlert (ข้อความเท่านั้น): class rwChIn/rwChOut + สปาร์คเคิล .rwChSp + WebAudio chime 3 โน้ต; auto-dismiss 9 วิ; reduced-motion = ไม่มีอนุภาค'], items: [] },
       { v: '2.333.0', date: '2026-12-21', pub: ['📜 ประวัติการอัปเดตเรียบเรียงใหม่สำหรับทุกคน: แสดงเฉพาะสิ่งที่เปลี่ยนในแอปแบบเข้าใจง่าย ไม่มีเรื่องของแอดมิน/เจ้าของระบบ/เบื้องหลังระบบปนมา', '🙏 เมื่อแก้บั๊กที่ผู้ใช้แจ้งมา จะขึ้นชื่อผู้แจ้งและข้อความขอบคุณในประวัติอัปเดต (เช่น "ขอบคุณ … ที่แจ้งปัญหา — แก้ไขสำเร็จแล้ว")'], dev: ['renderChangelogModal: ผู้ใช้ทั่วไป/โหมดดูแบบผู้ใช้กรอง pub ที่ตรง adminOnlyPub (เจ้าของระบบ|แอดมิน|ผู้ดูแล|ระบบรายงาน|หน้ารายงาน|Firestore|rules|Worker|admin) และซ่อน release ที่ว่างหลังกรอง; เพิ่มฟิลด์ credits:[{n,t}] ต่อ release แสดงกล่อง 🙏; ทุกครั้งที่แก้บั๊กจากรายงานให้ใส่ credits ในแถว changelog + FIXED'], items: [] },
       { v: '2.332.0', date: '2026-12-21', pub: ['🔔 กดแจ้งเตือนจากระบบแล้วเห็นรายละเอียดของแจ้งเตือนนั้นจริงๆ (ข้อความเต็ม เวลา ผู้ส่ง) ไม่เด้งไปหน้าประวัติอัปเดตอีก — ถ้าเป็นประกาศอัปเดตเวอร์ชันจึงมีปุ่มเปิดประวัติอัปเดตให้เลือกเอง'], dev: ['renderNotificationsTab click: tp===system → nfDetail(hit) (rwMagic: title/body/เวลา เต็ม; ปุ่ม "📜 ดูประวัติอัปเดต" เฉพาะเมื่อ title/body ตรง /อัปเดต|เวอร์ชัน|update|v\\d/i; fallback alert-style ผ่าน showToast ถ้าไม่มี rwMagic)'], items: [] },
       { v: '2.331.0', date: '2026-12-21', pub: ['✨ ของขวัญจากพี่แบงค์ตื่นตาตื่นใจขึ้น: กล่องของขวัญเรืองแสงลอยกลางจอ มีออร่าเวทมนตร์และประกายวนรอบ พร้อมข้อความที่พี่ส่งมา แตะกล่องแล้วระเบิดเป็นพุประกายสวยงามพร้อมเสียงกระดิ่งเวทมนตร์ ก่อนเผยของรางวัลที่ได้'], dev: ['rwGift.giftReveal(g, text): overlay .rwGx (aura conic หมุน, orbit sparkle, float), แตะ → shake → flash+shockwave+พุอนุภาค ~44 ชิ้น (CSS vars, สองจังหวะพุ่ง/ตก) + WebAudio chime arpeggio + noise sparkle; prefers-reduced-motion ลดอนุภาค; ของรางวัลถูกใส่กระเป๋าไปก่อนแล้ว (ไม่ผูกกับการแตะ)'], items: [] },
@@ -22355,6 +22356,48 @@ ${viewUrl}`,
           sendPrivateMessage = async function () { if (busy) return; busy = true; try { return await o.apply(this, arguments); } finally { busy = false; } };
           sendPrivateMessage.__lk = 1;
         }
+      } catch (e) {}
+    })();
+
+    // ===== v2.334 ข้อความแชทเข้าใหม่: เด้งน่ารักผสมเวทมนตร์ + เสียง + ปิดแบบประกายสลาย =====
+    (function () {
+      const st = document.createElement('style'); st.id = 'rwChFx';
+      st.textContent = '@keyframes rwChIn{0%{opacity:0;transform:translate(-50%,-140%) scale(.6) rotate(-6deg)}55%{opacity:1;transform:translate(-50%,10px) scale(1.06) rotate(2deg)}75%{transform:translate(-50%,-4px) scale(.98)}100%{transform:translate(-50%,0) scale(1) rotate(0)}}'
+        + '@keyframes rwChOut{0%{opacity:1;transform:translate(-50%,0) scale(1);filter:brightness(1)}40%{transform:translate(-50%,-6px) scale(1.06);filter:brightness(1.6)}100%{opacity:0;transform:translate(-50%,-30px) scale(.4) rotate(8deg);filter:blur(4px)}}'
+        + '@keyframes rwChAu{0%,100%{box-shadow:0 0 0 1.5px rgba(167,139,250,.7),0 0 26px rgba(167,139,250,.55),0 14px 40px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 1.5px rgba(244,114,182,.8),0 0 40px rgba(244,114,182,.65),0 14px 40px rgba(0,0,0,.5)}}'
+        + '#incomingAlertModal.rwChIn{animation:rwChIn .75s cubic-bezier(.2,1.3,.4,1) both}#incomingAlertModal.rwChIn>div{animation:rwChAu 2.4s ease-in-out infinite;border-color:rgba(196,181,253,.7)!important}'
+        + '#incomingAlertModal.rwChOut{animation:rwChOut .38s ease-in both}'
+        + '#incomingAlertModal .rwChSp{position:absolute;left:var(--x);top:var(--y);pointer-events:none;font-size:var(--s,14px);animation:rwChSp var(--d,1.8s) ease-in-out var(--dl,0s) infinite;filter:drop-shadow(0 0 6px rgba(253,224,71,.9))}'
+        + '@keyframes rwChSp{0%{opacity:0;transform:translateY(8px) scale(.4)}40%{opacity:1;transform:translateY(-8px) scale(1.1) rotate(20deg)}100%{opacity:0;transform:translateY(-26px) scale(.5) rotate(-20deg)}}'
+        + '@media (prefers-reduced-motion:reduce){#incomingAlertModal.rwChIn,#incomingAlertModal.rwChIn>div,#incomingAlertModal.rwChOut{animation:none!important}}';
+      document.head.appendChild(st);
+      let ac = null;
+      function chime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = ac || new AC(); if (ac.state === 'suspended') ac.resume().catch(function () {}); const t0 = ac.currentTime;
+          [[784, 0], [988, .09], [1319, .18], [1568, .3]].forEach(function (n) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.12, t0 + n[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .55); o.connect(g); g.connect(ac.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + .6); const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'sine'; o2.frequency.value = n[0] * 2; g2.gain.setValueAtTime(.0001, t0 + n[1]); g2.gain.exponentialRampToValueAtTime(.04, t0 + n[1] + .02); g2.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + .35); o2.connect(g2); g2.connect(ac.destination); o2.start(t0 + n[1]); o2.stop(t0 + n[1] + .4); });
+        } catch (e) {}
+      }
+      function sparkles(m) {
+        m.querySelectorAll('.rwChSp').forEach(function (x) { x.remove(); }); if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; const em = ['✨', '⭐', '💫', '🌟', '💖', '🫧'];
+        m.style.position = m.style.position || 'fixed'; for (let i = 0; i < 9; i++) { const sp = document.createElement('span'); sp.className = 'rwChSp'; sp.textContent = em[i % em.length]; sp.style.setProperty('--x', (4 + Math.random() * 92) + '%'); sp.style.setProperty('--y', (Math.random() * 80 - 14) + '%'); sp.style.setProperty('--s', (11 + Math.random() * 12) + 'px'); sp.style.setProperty('--d', (1.4 + Math.random() * 1.2) + 's'); sp.style.setProperty('--dl', (Math.random() * 1.2) + 's'); m.appendChild(sp); }
+      }
+      let autoT = 0;
+      try {
+        const o1 = triggerIncomingAlert;
+        triggerIncomingAlert = function (a) {
+          const r = o1.apply(this, arguments);
+          try { const call = a && (a.type === 'voice' || a.type === 'video'); const m = document.getElementById('incomingAlertModal'); if (m && !call) { m.classList.remove('rwChOut', 'rwChIn'); void m.offsetWidth; m.classList.add('rwChIn'); sparkles(m); clearTimeout(autoT); autoT = setTimeout(function () { if (pendingIncomingAlert === a) closeIncomingAlert(); }, 9000); try { navigator.vibrate && navigator.vibrate([40, 30, 40]); } catch (e) {} } } catch (e) {}
+          return r;
+        };
+        const o2 = playIncomingRingTone;
+        playIncomingRingTone = function (isCall) { if (isCall) return o2.apply(this, arguments); chime(); };
+        const o3 = closeIncomingAlert; let closing = false;
+        closeIncomingAlert = function () {
+          const m = document.getElementById('incomingAlertModal'); clearTimeout(autoT);
+          if (m && !m.classList.contains('hidden') && m.classList.contains('rwChIn') && !closing && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { closing = true; m.classList.remove('rwChIn'); m.classList.add('rwChOut'); setTimeout(function () { m.classList.remove('rwChOut'); closing = false; o3(); }, 380); return; }
+          if (!closing) o3();
+        };
       } catch (e) {}
     })();
     // ===== v2.236.1 ปุ่ม ✕ โปรไฟล์สมาชิก: ตัวปิดสำรองแบบดักที่ระดับเอกสาร (ทำงานแม้ปุ่มเดิมถูกบัง/ตัวฟังหาย) =====
