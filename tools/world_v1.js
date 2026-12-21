@@ -14,22 +14,30 @@
       + '#rwWd .x{pointer-events:auto;width:38px;height:38px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:17px;flex:none}'
       + '#rwWd .act{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;font-size:30px;color:#fff;background:radial-gradient(circle at 35% 30%,#fbbf24,#b45309);box-shadow:0 4px 16px rgba(0,0,0,.5);display:none}#rwWd .act.on{display:block}'
       + '#rwWd .tip{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#d1fae5;text-shadow:0 1px 3px #000;pointer-events:none}'
-      + '#rwWd .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,185,129,.9);font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#rwWd .toast.on{opacity:1}'
+      + '#rwWd .pt{position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1e1b4b,#020617);animation:rwPtOut 1.3s ease-in .5s forwards}#rwWd .pt i{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;background:conic-gradient(from 0deg,#22d3ee,#8b5cf6,#ec4899,#22d3ee);-webkit-mask:radial-gradient(circle,transparent 28%,#000 30%,#000 62%,transparent 66%);mask:radial-gradient(circle,transparent 28%,#000 30%,#000 62%,transparent 66%);filter:blur(1px) drop-shadow(0 0 24px #a78bfa);animation:rwPtSpin 1.1s linear infinite,rwPtZoom 1.8s ease-in forwards}#rwWd .pt b{position:absolute;bottom:22%;font-size:15px;letter-spacing:.2em;color:#e9d5ff;text-shadow:0 0 12px #a78bfa}@keyframes rwPtSpin{to{rotate:360deg}}@keyframes rwPtZoom{to{scale:3.2}}@keyframes rwPtOut{to{opacity:0;visibility:hidden}}@media (prefers-reduced-motion:reduce){#rwWd .pt{animation-duration:.01s;animation-delay:.9s}#rwWd .pt i{animation:none}}#rwWd .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,185,129,.9);font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#rwWd .toast.on{opacity:1}'
       + '@media (prefers-reduced-motion:reduce){#rwWd{transition:none}}';
     document.head.appendChild(c);
   }
-  function open() {
+  const GRD = [['0', 'หญ้า', '#3a8a45'], ['1', 'ทราย', '#d9c58a'], ['2', 'หิมะ', '#e8f1f8'], ['3', 'น้ำ (เดินไม่ได้)', '#2b6cb0'], ['4', 'หิน', '#7b8794']];
+  const OBJ = [['a', '🌳', 'ต้นไม้', 1], ['b', '🌲', 'สน', 1], ['c', '🏠', 'บ้าน', 1], ['d', '🪨', 'ก้อนหิน', 1], ['e', '🌸', 'ดอกไม้', 0], ['f', '🪧', 'ป้าย', 0], ['g', '⛲', 'น้ำพุ', 1], ['h', '🔥', 'กองไฟ', 0], ['i', '🌾', 'ข้าวสาลี', 0], ['j', '🏕️', 'เต็นท์', 0]];
+  function open(opts) {
+    const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
     if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
-    el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div>';
-    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
+    el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
+    document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
     const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const r = rng(367), trees = [], bushes = [], flowers = [];
     for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
     for (let i = 0; i < 60; i++) bushes.push({ x: r() * SZ, y: r() * SZ }); for (let i = 0; i < 160; i++) flowers.push({ x: r() * SZ, y: r() * SZ, c: ['#fda4af', '#fde68a', '#bae6fd', '#ddd6fe'][i % 4] });
-    const SIGN = { x: SZ / 2 + 190, y: SZ / 2 - 40 };
+    if (MAP) { trees.length = 0; bushes.length = 0; flowers.length = 0; }
+    const SIGN = MAP ? { x: -999, y: -999 } : { x: SZ / 2 + 190, y: SZ / 2 - 40 };
+    const TS = SZ / 24, GC = {}, OE = {}, OB = {}; GRD.forEach(function (g) { GC[g[0]] = g[2]; }); OBJ.forEach(function (o) { OE[o[0]] = o[1]; OB[o[0]] = o[3]; });
+    function tb(x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx > 23 || ty > 23) return true; const i = ty * 24 + tx; return MAP.g[i] === '3' || !!OB[MAP.o[i]]; }
+    function drawMap(cam, w, h) { const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(23, Math.floor((cam.x + w) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(23, Math.floor((cam.y + h) / TS)); for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { cx.fillStyle = GC[MAP.g[ty * 24 + tx]] || '#3a8a45'; cx.fillRect(tx * TS, ty * TS, TS + 1, TS + 1); } }
+    function pushObjs(ents) { for (let ty = 0; ty < 24; ty++) for (let tx = 0; tx < 24; tx++) { const c = MAP.o[ty * 24 + tx]; if (c === '0' || !OE[c]) continue; (function (c, px, py) { ents.push({ y: py + 18, f: function () { cx.font = '54px serif'; cx.fillText(OE[c], px, py); } }); })(c, tx * TS + TS / 2, ty * TS + TS / 2); } }
     let pool = []; try { pool = (window.rwPetPool && window.rwPetPool()) || []; } catch (e) {}
     let avImg = null; try { const cu = (typeof getCurrentUser === 'function') ? getCurrentUser() : null; if (cu && cu.avatar) { avImg = new Image(); avImg.src = cu.avatar; } } catch (e) {}
     const D = daily(); const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
@@ -37,11 +45,11 @@
     function toast(t) { const q = el.querySelector('.toast'); q.textContent = t; q.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { q.classList.remove('on'); }, 1600); }
     function spawn() {
       if (picks.length >= 8) return; const D2 = daily(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
-      const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return;
+      const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return; if (MAP && tb(x, y)) return;
       if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
     }
     for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
-    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = '🌲 ป่าใกล้บ้าน'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
     hud();
     function collect(p) {
       const d = daily(); let ok = false;
@@ -49,7 +57,7 @@
       else if (p.k === 'it' && d.it < CAP_IT) { ok = window.rwPetGrant && window.rwPetGrant({ t: 'item', item: p.id, n: 1 }); if (ok) { d.it++; toast(p.ic + ' ' + p.n + ' เข้ากระเป๋า'); } }
       if (ok) { saveDaily(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
     }
-    function solid(x, y) { for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
+    function solid(x, y) { if (MAP && tb(x, y)) return true; for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
     const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
     actB.addEventListener('click', goMarket); el.querySelector('.x').addEventListener('click', function () { close(); });
     function kd(e) { const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
@@ -58,7 +66,7 @@
     el.addEventListener('pointermove', function (e) { if (joy.on && e.pointerId === joy.id) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; joy.ox = e.clientX - dx; joy.oy = e.clientY - dy; } joy.dx = dx / R; joy.dy = dy / R; } });
     function pu(e) { if (e.pointerId === joy.id) { joy.on = 0; joy.dx = joy.dy = 0; } } el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu);
     function fit() { cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr); } fit(); window.addEventListener('resize', fit);
-    function close(now) { if (!W) return; W.stop = 1; cancelAnimationFrame(W.raf); clearInterval(sp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); const e0 = el; W = null; if (now) e0.remove(); else { e0.classList.remove('on'); setTimeout(function () { e0.remove(); }, 320); } }
+    function close(now) { if (!W) return; W.stop = 1; cancelAnimationFrame(W.raf); clearInterval(sp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); const e0 = el; W = null; try { if (!now) window.rwMagic.sfx.down(); } catch (e) {} if (now) e0.remove(); else { e0.classList.remove('on'); setTimeout(function () { e0.remove(); }, 320); } }
     let last = performance.now(), tm = 0;
     function draw(cam) {
       const w = innerWidth, h = innerHeight; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#2f6b3a'; cx.fillRect(0, 0, w, h);
@@ -66,9 +74,10 @@
       cx.fillStyle = '#35793f'; for (let gx = Math.floor(cam.x / 120) * 120; gx < cam.x + w; gx += 120) for (let gy = Math.floor(cam.y / 120) * 120; gy < cam.y + h; gy += 120) if (((gx / 120 + gy / 120) & 1) === 0) cx.fillRect(gx, gy, 120, 120);
       cx.fillStyle = '#0f2a17'; cx.fillRect(-40, -40, SZ + 80, 40); cx.fillRect(-40, SZ, SZ + 80, 40); cx.fillRect(-40, 0, 40, SZ); cx.fillRect(SZ, 0, 40, SZ);
       cx.fillStyle = '#c4a574'; cx.beginPath(); cx.ellipse(SZ / 2, SZ / 2, 150, 110, 0, 0, 6.3); cx.fill();
+      if (MAP) drawMap(cam, w, h);
       flowers.forEach(function (f) { if (f.x > cam.x - 10 && f.x < cam.x + w + 10 && f.y > cam.y - 10 && f.y < cam.y + h + 10) { cx.fillStyle = f.c; cx.beginPath(); cx.arc(f.x, f.y, 3, 0, 6.3); cx.fill(); } });
       cx.font = '26px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; bushes.forEach(function (b) { if (b.x > cam.x - 30 && b.x < cam.x + w + 30 && b.y > cam.y - 30 && b.y < cam.y + h + 30) cx.fillText('🌿', b.x, b.y); });
-      const ents = []; trees.forEach(function (t) { ents.push({ y: t.y, f: function () { cx.font = Math.round(54 * t.s) + 'px serif'; cx.fillText('🌳', t.x, t.y); } }); });
+      const ents = []; if (MAP) pushObjs(ents); trees.forEach(function (t) { ents.push({ y: t.y, f: function () { cx.font = Math.round(54 * t.s) + 'px serif'; cx.fillText('🌳', t.x, t.y); } }); });
       ents.push({ y: SIGN.y, f: function () { cx.font = '40px serif'; cx.fillText('🏪', SIGN.x, SIGN.y); cx.font = 'bold 11px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('ตลาดสัตว์เลี้ยง', SIGN.x, SIGN.y + 28); } });
       picks.forEach(function (p) { ents.push({ y: p.y, f: function () { const bob = Math.sin(tm * 3 + p.x) * 3; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(p.x, p.y + 12, 11, 4, 0, 0, 6.3); cx.fill(); cx.font = '24px serif'; cx.fillText(p.ic, p.x, p.y + bob); } }); });
       ents.push({ y: pet.y, f: function () { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(pet.x, pet.y + 14, 14, 5, 0, 0, 6.3); cx.fill(); cx.font = '34px serif'; cx.fillText(info.icon || '🐾', pet.x, pet.y + Math.abs(Math.sin(pet.ph)) * -5); cx.font = 'bold 10px sans-serif'; cx.fillStyle = '#fff'; cx.fillText(String(info.name || ""), pet.x, pet.y - 26); } });
@@ -92,9 +101,9 @@
   function card() {
     const ref = document.getElementById('rwArCard') || document.getElementById('rwVlCard'); if (!ref || document.getElementById('rwWdCard')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'rwWdCard'; b.className = ref.className;
-    b.innerHTML = '<span style="font-size:22px;line-height:1">🌲</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">โลกเปิด (เบต้า)</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">เดินเล่นกับน้อง • เก็บของ</span></span>';
+    b.innerHTML = '<span style="font-size:22px;line-height:1">🌀</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ประตูข้ามมิติ</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ก้าวสู่ต่างโลก “อีเทอเรีย” (เบต้า)</span></span>';
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, close: function () { W && W.close && W.close(); } };
+  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); } };
 })();
