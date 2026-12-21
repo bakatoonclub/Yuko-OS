@@ -165,6 +165,16 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('ปาร์ตี้: สมาชิกออกเอง', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1'] }));
   await no('ปาร์ตี้: ยุบเมื่อยังมีคนอื่นไม่ได้', (async () => { await updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1'] }).catch(() => {}); await env.withSecurityRulesDisabled(async (c) => { await updateDoc(doc(c.firestore(), 'parties', 'P1'), { mem: ['U1', 'AD'] }); }); return arU.deleteDoc(doc(U1, 'parties', 'P1')); })());
   await yes('ปาร์ตี้: หัวตี้โอนตำแหน่งตอนออก', updateDoc(doc(U1, 'parties', 'P1'), { mem: ['AD'], lead: 'AD' }));
+  // v2.358 แชตปาร์ตี้
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'parties', 'PC'), { name: 'แชต', ic: '💬', lead: 'U1', mem: ['U1', 'PM'], ts: 1 }); });
+  await yes('แชตตี้: สมาชิกส่งได้', setDoc(doc(U1, 'parties/PC/messages', 'm1'), { from: 'U1', fn: 'a', text: 'สวัสดี', ts: 1 }));
+  await yes('แชตตี้: สมาชิกอีกคนอ่านได้', getDoc(doc(PM, 'parties/PC/messages', 'm1')));
+  await no('แชตตี้: คนนอกอ่านไม่ได้', getDoc(doc(AD, 'parties/PC/messages', 'm1')));
+  await no('แชตตี้: คนนอกส่งไม่ได้', setDoc(doc(AD, 'parties/PC/messages', 'm2'), { from: 'AD', fn: 'a', text: 'hi', ts: 1 }));
+  await no('แชตตี้: ปลอมชื่อผู้ส่งไม่ได้', setDoc(doc(PM, 'parties/PC/messages', 'm3'), { from: 'U1', fn: 'a', text: 'hi', ts: 1 }));
+  await no('แชตตี้: ข้อความยาวเกิน', setDoc(doc(PM, 'parties/PC/messages', 'm4'), { from: 'PM', fn: 'a', text: 'x'.repeat(501), ts: 1 }));
+  await no('แชตตี้: แก้ข้อความไม่ได้', updateDoc(doc(U1, 'parties/PC/messages', 'm1'), { text: 'x' }));
+  await yes('แชตตี้: ลบของตัวเองได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'parties/PC/messages', 'm1')));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));
