@@ -5,6 +5,8 @@
   const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   const meName = function () { try { const cu = getCurrentUser() || {}; return String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40); } catch (e) { return 'ผู้เล่น'; } };
+  const BR = 'https://yuko-media-app.tetsuyatabasa.workers.dev'; let DCM = [], bridgeOff = 0, tickN = 0, dcMax = 0, dcFirst = true;
+  const ALL = function () { return M.concat(DCM).sort(function (a, b) { return a.ts - b.ts; }); };
   const SK = 'rw_wc_seen', PK = 'rw_wc_pos';
   let M = [], unsub = null, started = false, win = null, lastSend = 0, seen = 0, first = true, ping = 0, pingTm = 0;
   try { seen = +localStorage.getItem(SK) || 0; } catch (e) {}
@@ -36,14 +38,14 @@
     o.addEventListener('pointerup', function () { if (!dr) return; dr = null; if (moved) { try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} } else toggle(); });
     document.body.appendChild(o); return o;
   }
-  function unread() { const me = CU() && CU().user.uid; return M.filter(function (m) { return m.ts > seen && m.from !== me; }).length; }
+  function unread() { const me = CU() && CU().user.uid; return ALL().filter(function (m) { return m.ts > seen && m.from !== me; }).length; }
   function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; }
   function list() {
     const me = CU() && CU().user.uid;
-    return M.length ? M.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '📱 แอป') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
+    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '📱 แอป') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
   }
   function paint() { try { const l = win && win.querySelector('.ls'); if (!l) return; const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90; l.innerHTML = list(); if (near || !l.__i) { l.scrollTop = l.scrollHeight; l.__i = 1; } } catch (e) {} }
-  function markSeen() { const t = M.length ? M[M.length - 1].ts : Date.now(); seen = Math.max(seen, t); try { localStorage.setItem(SK, String(seen)); } catch (e) {} paintOrb(); }
+  function markSeen() { const A = ALL(), t = A.length ? A[A.length - 1].ts : Date.now(); seen = Math.max(seen, t); try { localStorage.setItem(SK, String(seen)); } catch (e) {} paintOrb(); }
   function open() {
     if (win) return; if (!CU()) { try { showToast('ต้องล็อกอินก่อนถึงจะแชตโลกได้', 'warn'); } catch (e) {} return; } css(); listen();
     const w = document.createElement('div'); w.id = 'rwWc'; w.innerHTML = '<div class="hd">🌐 สายลมสื่อสาร <small>แชตโลก • แอป ↔ Discord</small><button type="button" aria-label="ปิด">✕</button></div><div class="ls"></div><div class="ft"><input maxlength="300" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ"><button type="button" class="sd" aria-label="ส่ง">➤</button></div>';
@@ -55,7 +57,16 @@
   async function send() {
     const C = CU(); const inp = win && win.querySelector('input'); if (!C || !inp) return; const t = inp.value.trim(); if (!t) return;
     if (Date.now() - lastSend < 2000) { try { showToast('พิมพ์เร็วไปนิด รอสักครู่นะ', 'warn'); } catch (e) {} return; } lastSend = Date.now(); inp.value = '';
-    try { await C.db.collection('worldChat').add({ src: 'app', from: C.user.uid, fn: meName(), text: t.slice(0, 300), ts: Date.now() }); sfx('bloop'); } catch (e) { inp.value = t; try { showToast('ส่งไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (er) {} }
+    try { await C.db.collection('worldChat').add({ src: 'app', from: C.user.uid, fn: meName(), text: t.slice(0, 300), ts: Date.now() }); sfx('bloop'); bridge('wcsend', { text: t.slice(0, 300), fn: meName() }); } catch (e) { inp.value = t; try { showToast('ส่งไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (er) {} }
+  }
+  async function bridge(op, body) {
+    try { const C = CU(); if (!C || bridgeOff) return null; const tok = await C.user.getIdToken(); const r = await fetch(BR, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(Object.assign({ op: op }, body || {})) }); if (r.status === 501) { bridgeOff = 1; return null; } if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+  }
+  async function pull() {
+    if (document.hidden || bridgeOff || !CU()) return; const j = await bridge('wcpull'); if (!j || !j.msgs) return;
+    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx);
+    DCM = j.msgs.map(function (m) { return { src: 'dc', id: 'dc' + m.id, from: 'dc', fn: m.fn, text: m.text, ts: m.ts }; });
+    if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); } paintOrb();
   }
   function listen() {
     const C = CU(); if (!C || unsub) return;
@@ -68,6 +79,6 @@
     }, function () { unsub = null; });
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); paintOrb(); } catch (e) {} }
-  setInterval(boot, 3000); setTimeout(boot, 1500);
+  setInterval(boot, 3000); setInterval(function () { tickN++; if (win || tickN % 3 === 0) pull(); }, 6000); setTimeout(boot, 1500);
   window.rwWorldChat = { open: open, close: close };
 })();

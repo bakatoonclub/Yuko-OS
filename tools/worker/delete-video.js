@@ -127,6 +127,29 @@ async function feedOp(body, tok, J) {
   return J({ ok: true, stale, at: cur.at, ids: cur.docs.map(x => x.id), docs: cur.docs.filter(x => !have.has(x.id)) });
 }
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+/* v2.372 สะพานแชตโลก ↔ Discord: แอป→Discord ผ่าน Webhook (secret DC_WEBHOOK) • Discord→แอป อ่านห้องด้วยบอท (secret DC_TOKEN + ตัวแปร DC_CHANNEL) แคช 8 วิ ไม่ต้องใช้ Firebase Service Account */
+let wcMem = { at: 0, data: null };
+async function wcOp(op, body, uid, env) {
+  const DC = 'https://discord.com/api/v10';
+  if (op === 'wcsend') {
+    if (!env.DC_WEBHOOK) return J({ error: 'nobridge' }, 501);
+    { const g = await hit('wcs:' + uid, 20, 60); if (!g.ok) return TOO(g.retry); }
+    const text = String(body.text || '').trim().slice(0, 300); if (!text) return J({ error: 'bad' }, 400);
+    const fn = (String(body.fn || 'ผู้เล่น').replace(/[@#:`*_~|>]/g, '').replace(/discord|clyde/ig, '').trim().slice(0, 30) || 'ผู้เล่น');
+    const r = await fetch(env.DC_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fn + ' • 📱แอป', content: text, allowed_mentions: { parse: [] } }) });
+    return J({ ok: r.ok, status: r.ok ? 200 : r.status });
+  }
+  if (!env.DC_TOKEN || !env.DC_CHANNEL) return J({ error: 'nobridge' }, 501);
+  { const g = await hit('wcp:' + uid, 40, 60); if (!g.ok) return TOO(g.retry); }
+  const now = Date.now(); if (wcMem.data && now - wcMem.at < 8000) return J(wcMem.data);
+  const r = await fetch(DC + '/channels/' + encodeURIComponent(env.DC_CHANNEL) + '/messages?limit=30', { headers: { Authorization: 'Bot ' + env.DC_TOKEN } });
+  if (!r.ok) return J({ error: 'dc', status: r.status }, 502);
+  const arr = await r.json();
+  const clean = (t) => String(t || '').replace(/<a?:(\w+):\d+>/g, ':$1:').replace(/<@[!&]?\d+>/g, '@ผู้ใช้').replace(/<#\d+>/g, '#ห้อง').slice(0, 300);
+  const msgs = (Array.isArray(arr) ? arr : []).filter(m => m && !m.webhook_id && !(m.author && m.author.bot) && m.content).map(m => ({ id: String(m.id), fn: String((m.member && m.member.nick) || (m.author && (m.author.global_name || m.author.username)) || 'Discord').slice(0, 40), text: clean(m.content), ts: Date.parse(m.timestamp) || now })).reverse();
+  wcMem = { at: now, data: { ok: true, msgs: msgs } };
+  return J(wcMem.data);
+}
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -148,6 +171,7 @@ export default {
       if (body.have === CATALOG.v) return J({ ok: true, same: true, v: CATALOG.v });
       return J(Object.assign({ ok: true }, CATALOG));
     }
+    if (op === 'wcsend' || op === 'wcpull') return wcOp(op, body, uid, env); /* v2.372 สะพานแชตโลก ↔ Discord */
     if (op === 'feed') return feedOp(body, tok, J); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 
     if (op === 'ai') {
