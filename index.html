@@ -4028,7 +4028,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.403.0';
+    const APP_VERSION = '2.404.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4045,6 +4045,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.404.0', date: '2026-12-21', pub: ['☁️ แก้ “บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง” ค้างบางเครื่อง (เช่น iPad): ระบบลองผูกบัญชีให้เองซ้ำอัตโนมัติ (เดิมถ้าข้อมูลในเครื่องโหลดช้ากว่าการล็อกอิน Cloud จะไม่ผูกให้) — เมื่อผูกแล้ว ยศ ของขวัญ สัตว์เลี้ยง และข้อมูลจะตรงกับเครื่องอื่นทันที', '🔍 กล่องเตือนบอกสาเหตุชัดเจน: ยังไม่ได้ล็อกอิน Cloud / ล็อกอินคนละบัญชี (บอกอีเมลแบบซ่อนบางส่วน) พร้อมปุ่ม “🔄 ซิงก์ตอนนี้” และ “ออกแล้วเข้าใหม่” • รายงานบั๊กแนบสถานะการซิงก์ให้อัตโนมัติ'], dev: ['cloudLink: autoLink เทียบอีเมลแบบ trim+lowercase, รันซ้ำทุก 5 วิ 3 นาทีแรก + visibilitychange + หลังสถานะโหลด (กัน race me()=null ตอน yukocloud:auth); C.syncState() คืน {why: ok|noauth|noemail|mismatch, local, cloud}; refreshLinkUi เขียนเหตุผลลง #cloudLinkMsg/#menuCloudWarn + ปุ่ม #btnCloudSyncNow/#btnCloudRelogin; rwDiag.block แนบ ☁️ ซิงก์'], items: [] },
       { v: '2.403.0', date: '2026-12-21', pub: ['🎛️ แผงตั้งค่ารวมใหม่: ลูกเล่น/เอฟเฟกต์ และ ความลื่น/สเปกเครื่อง อยู่ด้วยกันในแผงเดียว เลื่อนออกมาจากด้านขวา (คอม 2 คอลัมน์ • มือถือเป็นแผ่นด้านล่าง) สวิตช์เปิด-ปิดแบบใหม่ มีปุ่มคัดลอกสเปก ประวัติอัปเดต และคืนตำแหน่งวิดเจ็ตในที่เดียว', '🆕 “ประวัติอัปเดต” อยู่ในเมนูลัด ✦ และหน้าต่างเมนูลอย (กด M) แล้ว', '🪟 หน้าต่างเมนูลอย: ปุ่ม ⬜ หรือดับเบิลคลิกหัวหน้าต่าง = ขยายเต็มจอ/คืนขนาด • ลากมุมยืดหดได้ • มีปุ่ม “↺ คืนขนาด/ตำแหน่งเดิม” ด้านล่างเมื่อมีการปรับ • ลากย้ายแล้วมีเอฟเฟกต์+เสียงสุ่ม'], dev: ['tools/setdock_v1.js: #rwSd/#rwSdBg แทน window.rwFxOpen/rwPerfPanel (แผงเดิมเก็บที่ rwFxOpenOld และ rwPerfApi.oldPanel); ใช้ window.rwFxRows (ROWS เดิม) + window.rwPerfApi (deskui: LV/get/set/applyPerf/applyFx/FXALL/specText/fps/copy/isDesk)', 'menuwin: ปุ่ม max + dblclick หัว, .rs คืนค่า (ลบ rw_mw_v1), rsSync เทียบค่าเริ่มต้น, ลากจบเรียก rwDW.fx; SC เพิ่ม 🆕/🎛️; FAN (เมนูลัด ✦) เพิ่ม 🆕 ประวัติอัปเดต'], items: [] },
       { v: '2.402.0', date: '2026-12-21', pub: ['🎩 แต่งตัวน้องได้อิสระ: แตะช่องของที่สวมอยู่ → ❌ ถอดออก ได้ทันที หรือ ✋ จัดตำแหน่ง/ขนาด แล้วลากหมวก แว่น ชุด รองเท้า ปีก ไปวางตรงไหนก็ได้ • บีบ 2 นิ้ว (หรือล้อเมาส์) ย่อ/ขยาย • ปุ่ม ⟲ ⟳ หมุน • ปุ่ม “ค่าเดิม” คืนตำแหน่ง — จำแยกตามน้องแต่ละตัว และเพื่อนเห็นตามที่จัด', '👟 ช่องใหม่ “รองเท้า” (ได้สเตตัสโชค+โจมตี) และของตกแต่งในฉากให้สเตตัสเสน่ห์+โชคด้วย (วางได้ 3 ชิ้น)', '🛍️ ของใหม่เข้าตลาด 100 ชิ้น! หมวก 20 • หน้า/แว่น 15 • ชุด 20 • รองเท้า 15 • ของติดหลัง 10 • ของตกแต่ง 20 — ชื่อสายวัยรุ่นกวนๆ เช่น “หมวกเซฟตี้กันดราม่า” “สูทประชุมที่ควรเป็นอีเมล” “รองเท้าจรวดหนีงาน” (ต้องวางกฎ Firestore ใหม่ เพื่อให้เพื่อนเห็นรองเท้า/ตำแหน่งที่จัด)'], dev: ['pet: dPos()/dOrd() รวมตำแหน่ง 5 ช่อง (เพิ่ม feet) แทน pos ซ้ำ 4 จุด; S.adj[skin][slot]={x,y,r,s} ผ่าน adjClean (clamp ตัวเลข กัน style injection) → dAdj() ใส่ transform; โหมดจัด pfAdj (.st.adjm, .adjT) จับ pointer ใน capture ก่อนท่าทางหมุนเวที รองรับลาก/บีบ 2 นิ้ว/ล้อเมาส์/Shift+ล้อ=หมุน', 'statOf feet={luk:v,atk:v/2}; decoStat (deco ในฉาก ≤3) {cha:p0/60,luk:/2}; pets pub: eq.feet + adj (เฉพาะช่องที่สวม); rules pets: eq keys +feet, adj map keys ⊂ 5 ช่อง (เทสต์กฎ 237/0)', 'catalog_src: +80 cos (nh/nf/nb/nt/nk01..) +20 deco (nd01..) → build_catalog v=cdcb8092d86b (ต้อง merge ให้ Worker deploy)'], items: [] },
       { v: '2.401.0', date: '2026-12-21', pub: ['🧩 วิดเจ็ตบนคอม (นาฬิกา ทางลัด Discord คีย์ลัด ลูกเล่น ชวนเพื่อน): ชี้แล้วมีปุ่ม – ย่อ และ ✕ ซ่อน • ลากย้ายไปวางตรงไหนก็ได้ • ลากมุมขวาล่างเพื่อยืด/หด • ย้ายแล้วจำตำแหน่งไว้ • มีปุ่ม “↺ คืนตำแหน่งวิดเจ็ตเดิม” ด้านล่างจอ (เรียกวิดเจ็ตที่ซ่อนกลับมาด้วย)', '✨ ย้ายวิดเจ็ตหรือปุ่มลอย (โลโก้ ภารกิจ แชตโลก แชตถึงเพื่อน ฯลฯ) จะมีแอนิเมชันและเสียงสุ่มทุกครั้ง • วิดเจ็ตมุมโค้งมนขึ้น และเปลี่ยนเงาสี่เหลี่ยมเป็นแสงฟุ้งตามรูปทรง'], dev: ['tools/deskwidget_v1.js: .rwdc ใน #rwDL/#rwDR ได้ data-wk (id หรือ คอลัมน์:หัวข้อ) + .rwdw-ct/.rwdw-rz; ลากแล้วย้ายเข้า #rwDFree (fixed, ซ่อนเมื่อไม่มี body.rw-deskon); state rw_dw_v1 {key:{x,y,w,h,mn,hide}}; #rwDwReset', 'box-shadow → filter:drop-shadow (ปิดเมื่อ rw-no-glow/rw-p-low); เอฟเฟกต์อนุภาคใช้ Web Animations บน element แยก ไม่แตะ transform ของปุ่มลอย; เสียงผ่าน rwAudio(); window.rwDW'], items: [] },
@@ -19661,7 +19662,7 @@ ${viewUrl}`,
       const me = () => (state.users || []).find(x => x.id === state.currentUserId) || null;
       const linked = () => { const u = me(); return Boolean(u && C.user && u.cloudUid === C.user.uid); };
       const msg = (t) => { const el = document.getElementById('cloudLinkMsg'); if (el) el.textContent = t; };
-      const mask = (em) => String(em || '').replace(/^(.{2}).*(@.*)$/, '$1•••$2');
+      const mask = (em) => String(em || '').trim().replace(/^(.{2}).*(@.*)$/, '$1•••$2');
       C.isLinked = linked;
       // ชื่อตั้งต้นที่ระบบใส่ให้ (พี่แบงค์/คุณ) → ใช้ชื่อจาก Google แทน แต่ไม่ให้ชนะชื่อที่ตั้งเองบน Cloud (เวลา = 0)
       C.fixPlaceholderName = function (u, googleName) {
@@ -19703,6 +19704,15 @@ ${viewUrl}`,
         const need = Boolean(C.ready && u && u.email && !linked());
         document.getElementById('cloudLinkBox')?.classList.toggle('hidden', !need);
         document.getElementById('menuCloudWarn')?.classList.toggle('hidden', !need);
+        if (need) {
+          const st = C.syncState(); const R = { noauth: 'เครื่องนี้ยังไม่ได้ล็อกอิน Cloud (เซสชันหลุด) — กด “G ซิงก์ด้วย Google” หรือใส่รหัสผ่านด้านบน', mismatch: 'เครื่องนี้ล็อกอิน Cloud เป็น ' + (st.cloud || '?') + ' แต่บัญชีในแอปคือ ' + (st.local || '?') + ' — กด “ออกแล้วเข้าใหม่” แล้วเข้าด้วยบัญชีเดิม', noemail: 'บัญชี Cloud นี้ไม่มีอีเมล — ออกแล้วเข้าใหม่ด้วย Google/อีเมลเดิม', pending: 'กำลังผูกบัญชีให้อัตโนมัติ… ถ้าค้างเกิน 10 วินาที กด “🔄 ซิงก์ตอนนี้”' };
+          const box = document.getElementById('cloudLinkBox');
+          if (box && !document.getElementById('cloudSyncWhy')) { const d = document.createElement('div'); d.id = 'cloudSyncWhy'; d.className = 'text-[12px] text-amber-100 bg-black/20 rounded-xl p-2 space-y-2'; d.innerHTML = '<div data-w></div><div class="flex flex-wrap gap-2"><button type="button" id="btnCloudSyncNow" class="h-9 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">🔄 ซิงก์ตอนนี้</button><button type="button" id="btnCloudRelogin" class="h-9 px-3 rounded-xl bg-slate-700 text-white text-xs font-bold">ออกแล้วเข้าใหม่</button></div>'; box.insertBefore(d, box.children[1] || null);
+            d.querySelector('#btnCloudSyncNow').addEventListener('click', async () => { msg('กำลังซิงก์…'); await autoLink(); msg(linked() ? '✓ ซิงก์แล้ว' : (R[C.syncState().why] || 'ยังซิงก์ไม่ได้') + (C.lastSyncError ? ' (' + C.lastSyncError + ')' : '')); });
+            d.querySelector('#btnCloudRelogin').addEventListener('click', async () => { if (!confirm('ออกจาก Cloud ในเครื่องนี้ แล้วเข้าใหม่ด้วยบัญชีเดิม? (ข้อมูลในเครื่องไม่หาย)')) return; try { await C.signOut(); } catch (e) {} C.refreshLinkUi(); msg('ออกแล้ว — กด “G ซิงก์ด้วย Google” หรือใส่รหัสผ่านเพื่อเข้าใหม่'); }); }
+          const w = document.querySelector('#cloudSyncWhy [data-w]'); if (w) w.textContent = '🔍 สาเหตุ: ' + (R[st.why] || st.why);
+          const mw = document.getElementById('menuCloudWarn'); if (mw && !mw.__w) { mw.__w = 1; mw.insertAdjacentHTML('beforeend', '<span data-cw class="block text-[11px] text-amber-200/80 mt-1"></span>'); } const cw = mw && mw.querySelector('[data-cw]'); if (cw) cw.textContent = st.why === 'mismatch' ? 'ล็อกอิน Cloud คนละบัญชี (' + st.cloud + ')' : st.why === 'noauth' ? 'Cloud หลุดการล็อกอิน แตะเพื่อเข้าใหม่' : 'แตะเพื่อดูวิธีแก้';
+        }
         const em = document.getElementById('cloudLinkEmail');
         if (em && u) em.textContent = mask(u.email);
         const g = document.getElementById('btnCloudLinkGoogle');
@@ -19718,13 +19728,24 @@ ${viewUrl}`,
         ['renderMenuHub', 'renderProfileTimeline', 'renderAvatars'].forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} });
         showToast('ซิงก์บัญชีแล้ว ✓ ชื่อ รูป และเพื่อนจะตรงกันทุกเครื่อง', 'success');
       }
+      const nEm = (x) => String(x || '').trim().toLowerCase();
+      C.syncState = function () {
+        const u = me(); if (!C.ready) return { why: 'notready' }; if (!u) return { why: 'nouser' };
+        if (linked()) return { why: 'ok' }; if (!C.user) return { why: 'noauth', local: mask(u.email) };
+        if (!u.email || !C.user.email) return { why: 'noemail', local: mask(u.email), cloud: mask(C.user.email) };
+        if (nEm(u.email) !== nEm(C.user.email)) return { why: 'mismatch', local: mask(u.email), cloud: mask(C.user.email) };
+        return { why: 'pending', local: mask(u.email) };
+      };
+      let alBusy = false;
       async function autoLink() {
         const u = me();
-        if (C.ready && C.user && u && u.email && !linked() && String(C.user.email || '').toLowerCase() === String(u.email).toLowerCase()) {
-          try { await C.adoptFirebaseUser(u, C.user); } catch (e) {}
+        if (!alBusy && C.ready && C.user && u && u.email && !linked() && nEm(C.user.email) === nEm(u.email)) {
+          alBusy = true; try { await C.adoptFirebaseUser(u, C.user); try { saveState(); } catch (e) {} if (linked()) { try { window.dispatchEvent(new Event('yukocloud:linked')); } catch (e) {} ['renderMenuHub', 'renderProfileTimeline', 'renderAvatars'].forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {} }); } } catch (e) { C.lastSyncError = (e && (e.code || e.message)) || String(e); } alBusy = false;
         }
         C.refreshLinkUi();
       }
+      { const t0 = Date.now(); const iv = setInterval(() => { if (Date.now() - t0 > 180000 || linked()) { clearInterval(iv); C.refreshLinkUi(); return; } autoLink(); }, 5000); }
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(autoLink, 400); });
       ['yukocloud:auth', 'yukocloud:linked', 'yukocloud:status'].forEach(ev => window.addEventListener(ev, () => { setTimeout(autoLink, 50); }));
       document.addEventListener('click', (ev) => { if (ev.target && ev.target.closest && ev.target.closest('[data-tab]')) setTimeout(C.refreshLinkUi, 60); }, true);
       document.getElementById('menuCloudWarn')?.addEventListener('click', () => { switchTab('settings'); setTimeout(() => document.getElementById('cloudLinkBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120); });
@@ -28596,7 +28617,8 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function analyze(msg) { const t = String(msg || ''); for (let i = 0; i < R.length; i++) { const m = R[i][0].exec(t); if (m) return R[i][1](m); } return ['ยังสรุปสาเหตุแน่ชัดไม่ได้ — ดูตำแหน่ง/ขั้นตอนก่อนหน้าประกอบ', 'ลองทำซ้ำตามขั้นตอนก่อนหน้า แล้วดู stack']; }
   function block(msg) {
     try { const a = analyze(msg), J = window.rwJank || {}; const lv = (function () { try { return localStorage.getItem('rw_perf_lv') || 'auto'; } catch (e) { return 'auto'; } })();
-      return ('\n🧠 สาเหตุที่น่าจะเป็น: ' + a[0] + '\n🔧 แนวทาง: ' + a[1] + (loc ? '\n📍 ตำแหน่ง: ' + loc : '') + (acts.length ? '\n👣 ก่อนหน้านี้กด: ' + acts.join(' › ') : '') + '\n⚙️ ความลื่น: ' + lv + (window.rwDev && window.rwDev.tier ? ' • เครื่อง ' + window.rwDev.tier : '') + (J.fr ? ' • กระตุก ' + J.lg + '/' + J.fr + ' เฟรม' : '')).slice(0, 560);
+      let cs = ''; try { const st = window.YukoCloud && window.YukoCloud.syncState ? window.YukoCloud.syncState() : null; if (st) cs = '\n☁️ ซิงก์: ' + st.why + (st.local ? ' • แอป ' + st.local : '') + (st.cloud ? ' • Cloud ' + st.cloud : ''); } catch (e) {}
+      return cs + ('\n🧠 สาเหตุที่น่าจะเป็น: ' + a[0] + '\n🔧 แนวทาง: ' + a[1] + (loc ? '\n📍 ตำแหน่ง: ' + loc : '') + (acts.length ? '\n👣 ก่อนหน้านี้กด: ' + acts.join(' › ') : '') + '\n⚙️ ความลื่น: ' + lv + (window.rwDev && window.rwDev.tier ? ' • เครื่อง ' + window.rwDev.tier : '') + (J.fr ? ' • กระตุก ' + J.lg + '/' + J.fr + ' เฟรม' : '')).slice(0, 560);
     } catch (e) { return ''; }
   }
   window.rwDiag = { analyze: analyze, block: block };

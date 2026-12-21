@@ -178,3 +178,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **ห้าม fetch(data:/blob:) (v2.397)**: CSP connect-src ไม่มี data:/blob: → iOS Safari ขึ้น "Load failed" ใช้ Blob ตรงหรือ `rwDataToBlob(dataUrl)` แทน
 - **flex item + overflow-hidden หดตัว (v2.398)**: แท็บใน `main` (desktop = flex-col สูง 100dvh) ถ้ามี overflow-hidden จะหดและตัดเนื้อหา → ต้องใส่ flex-shrink:0
 - **AudioContext (v2.400)**: ห้าม new AudioContext() เองต่อเสียง ใช้ `rwAudio()` (shim คืนตัวกลาง) — context ที่สร้างนอกการคลิกบนคอมค้าง suspended = เงียบ
+- **race ผูกบัญชี (v2.404)**: event yukocloud:auth อาจมาก่อน state.users โหลด → me()=null แล้วไม่ผูกอีกเลย ต้องมีการลองซ้ำ (interval/visibilitychange)
