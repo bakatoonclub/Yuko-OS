@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.342.0';
+    const APP_VERSION = '2.343.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.343.0', date: '2026-12-21', pub: ['👣 แจ้งเตือนมีคนมาเยี่ยมบ้าน: ขึ้นรูปโปรไฟล์และชื่อคนที่มาเยี่ยม แตะดูรายละเอียด/โปรไฟล์ของเขา/ประวัติผู้มาเยี่ยมได้', '⚔️ แจ้งเตือนท้าตี: ขึ้นรูปโปรไฟล์เจ้าของ+น้อง สองฝั่ง VS กัน บอกสั้นๆ ว่าใครชนะ/แพ้ แตะเพื่อดูการ์ด VS และกด “ดูรายละเอียดการต่อสู้” เพื่อดูวัน-เวลา พลังสู้ โอกาสชนะ รางวัล HP ที่เสีย บาดเจ็บ (มีตารางคะแนนสมาชิกปาร์ตี้เมื่อระบบปาร์ตี้มา)', '📜 ประวัติการต่อสู้ทั้งหมด 30 ครั้งล่าสุด เปิดจากหน้ารายละเอียดได้'], dev: ['pushSystemNotification รับ kind/x; renderNf: kind=duel → nfVsAv(x) รูปคู่ VS','nfDetail → nfDuel/nfVisit; window.rwDuelLog/rwVisitLog','duelResult(...,oppUid) บันทึก S.duelLog (30) + แจ้งเตือน kind=duel x={me,op,win,mp,op,ch,rw,dmg,inj,party?}','visitListen: fromId/fromAvatar จาก user ที่ cloudUid ตรง + kind=visit'], items: [] },
       { v: '2.342.0', date: '2026-12-21', pub: ['↩️ ปัดตอบกลับในแชต (เฉพาะมือถือ): ใช้นิ้วปัดข้อความไปทางขวาเพื่อตอบกลับประโยคนั้น จะมีกล่องอ้างอิงข้อความเหนือช่องพิมพ์ และผู้รับเห็นว่าตอบข้อความไหน', '🤒🩹 หน้าจอน้องแสดงสถานะชัดขึ้น: ถ้าป่วยหรือบาดเจ็บ จะมีไอคอน 🤒/🩹/🤕/🚑 ติดที่ตัวน้อง ออร่าเปลี่ยนเป็นโทนแดง และชื่ออารมณ์ในหน้าสถานะบอกอาการด้วย', '⚡ แชตลื่นขึ้นบนทุกเครื่อง: ข้อความที่อยู่นอกจอไม่ต้องคำนวณภาพ (content-visibility) เลื่อนดูแชตยาวๆ ไม่กระตุก'], dev: ['rwDmBind: pointer touch only (pointerType===touch) horizontal drag translateX ≤70px, release ≥56px → rwDmReply(i); ยกเลิก long-press เมื่อขยับ','window.__dmReplyTo={k:msg,t,n} → sendPrivateMessage ref; dmSend รับ k=msg; แถบ #dmReplyBar','#rwPet .stb + data-inj; statusHtml label; CSS [data-dm-msg] touch-action:pan-y + content-visibility:auto'], items: [] },
       { v: '2.341.0', date: '2026-12-21', pub: ['🩹 ระบบบาดเจ็บ: น้องที่แพ้ท้าตี/ประลอง/ตีกันตอนเยี่ยมบ้านอาจ “บาดเจ็บ” (ระดับ 1–3) และอาจป่วยตามมา พลังสู้ลดลงตามระดับ ถ้าเจ็บหนัก (ระดับ 2 ขึ้นไป) จะลงสนามไม่ได้จนกว่าจะรักษา', '💊 รักษาได้ด้วยไอเท็มในตลาดหมวดยา: 🩹 ผ้าพันแผล • 🧴 ยาสมานแผล • 🧪 โพชั่นฟื้นฟูสมบูรณ์ (หายทุกอย่าง) และยาฟื้นพลังเดิมก็ช่วยลดระดับได้ หรือพักเอง ระดับจะลดลงทีละขั้นตามเวลา', '📜 ดูอาการบาดเจ็บและเวลาหายเองได้ในหน้าสถานะน้อง พร้อมประวัติว่าบาดเจ็บเพราะอะไร/รักษาด้วยอะไร'], dev: ['S.inj={lv,t,why}; injHit(lv,why,sickP) หลังแพ้ (arena/duelApply/PL hurt); injHeal(n); lotSweep: ลดระดับเองทุก 10 ชม.×lv','myPow × (1-0.12*lv); เงื่อนไขห้ามสู้เมื่อ lv>=2 (arena/duel accept/PL fight)','rfAdd: ไอเท็ม inj_band/inj_salve/inj_elixir (med, ij); med เดิม h>=60 ลด 1 ระดับ; mkInfo/mkUse/statusHtml รองรับ'], items: [] },
       { v: '2.340.0', date: '2026-12-21', pub: ['🫧 ฟองแชตเพื่อนไม่หายแล้ว: ถ้ายังไม่ได้กดปิด (✕) ฟองแชตจะค้างอยู่มุมขวาจอแม้รีเฟรช/อัปเดต/ปัดแอปทิ้งแล้วเข้าใหม่ เรียงซ้อนเป็นชั้นๆ สวยงาม (แตะหรือเอาเมาส์ชี้เพื่อคลี่ออก) มีแอนิเมชันและเสียงตอนเด้งขึ้นและตอนปิด'], dev: ['rwFl: drawBubbles ไม่ตัด list ทิ้งตอน users ยังไม่โหลด (เดิมทำให้ฟองหายหลังรีเฟรช) + วาดซ้ำ 0.8/2.5/6 วิ หลังเปิดแอป','CSS ซ้อนชั้น margin-top:-26px + z-index ลดหลั่น คลี่ตอน hover/focus-within; ghost clone แอนิเมชันปิด rwflOut; rwSnd open/close/pop'], items: [] },
@@ -24752,8 +24753,22 @@ ${viewUrl}`,
         else { dmg = Math.max(2, 6 + Math.floor(Math.random() * 9) - Math.floor(totalStats().def * .5)); S.health = Math.max(3, (S.health || 50) - dmg); S.mood = clamp((S.mood || 50) - 6); S.hurtAt = Date.now(); injHit(dmg >= 11 ? 2 : 1, 'แพ้การท้าตีกับ ' + String(oppName || '').slice(0, 14)); }
         save(); try { render(); } catch (e) {} return { rw: rw, dmg: dmg };
       }
-      function duelResult(win, me, opp, oppName, mp, op) {
-        const r = duelApply(win, oppName);
+      window.rwDuelLog = function () {
+        try {
+          const L = (S && Array.isArray(S.duelLog)) ? S.duelLog : []; if (!L.length) { toast('ยังไม่มีประวัติการต่อสู้'); return; }
+          const h = L.map(function (x, i) { return '<div data-dl="' + i + '" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer">' + nfVsAv(x) + '<div style="flex:1;min-width:0;font-size:12.5px"><b style="color:' + (x.win ? '#fde68a' : '#93c5fd') + '">' + (x.win ? '🏆 ชนะ' : '💥 แพ้') + '</b> vs ' + dEsc(x.op.n) + ' <span style="color:#94a3b8">(น้อง ' + dEsc(x.op.pet) + ')</span><br><span style="font-size:11px;color:#94a3b8">' + dEsc(nfWhen(x.ts)) + '</span></div><span style="color:#64748b">›</span></div>'; }).join('');
+          const w = L.filter(function (x) { return x.win; }).length;
+          window.rwMagic.open({ title: '⚔️ ประวัติการต่อสู้', color: '#ec4899', html: '<div style="font-size:12px;color:#cbd5e1;margin-bottom:6px">ชนะ ' + w + ' • แพ้ ' + (L.length - w) + ' • อัตราชนะ ' + Math.round(w / L.length * 100) + '%</div><div style="max-height:58vh;overflow:auto">' + h + '</div>', onClick: function (ev, close) { const r = ev.target.closest && ev.target.closest('[data-dl]'); if (!r) return; const x = L[+r.getAttribute('data-dl')]; close && close(); setTimeout(function () { nfDuel({ ts: x.ts, x: x }); }, 320); } });
+        } catch (e) {}
+      };
+      function duelResult(win, me, opp, oppName, mp, op, oppUid) {
+        const ij0 = injLv(); const r = duelApply(win, oppName);
+        try {
+          const cu = getCurrentUser() || {}, ou = oppUid ? (state.users || []).find(function (u) { return u && u.cloudUid === oppUid; }) : null, sk = MK_ALL[S.skin];
+          const rec = { ts: Date.now(), mode: 'ท้าตีแบบทางการ 1v1', win: !!win, me: { n: String(cu.displayName || cu.username || 'ฉัน').slice(0, 40), av: cu.avatar || '', pet: String(me || '').slice(0, 30), pi: (sk && sk.ic) || '🐾', pow: mp }, op: { n: String(oppName || '').slice(0, 40), av: (ou && ou.avatar) || '', id: ou ? ou.id : '', pet: String(opp || '').slice(0, 30), pi: '🐾', pow: op }, ch: 1 / (1 + Math.exp(-((Number(mp) || 0) - (Number(op) || 0)) / 6)), rw: r.rw, dmg: r.dmg, inj: injLv() > ij0 ? injName(injLv()) : '' };
+          S.duelLog = Array.isArray(S.duelLog) ? S.duelLog : []; S.duelLog.unshift(rec); if (S.duelLog.length > 30) S.duelLog.length = 30; save();
+          pushSystemNotification({ type: 'system', kind: 'duel', fromId: rec.op.id, fromName: rec.op.n, title: (win ? '🏆 ชนะท้าตี! ' : '💥 แพ้ท้าตี ') + 'น้อง ' + rec.me.pet + ' VS น้อง ' + rec.op.pet, body: (win ? '+' + r.rw + ' RW' : 'HP −' + r.dmg + (rec.inj ? ' • ' + rec.inj : '')) + ' • แตะเพื่อดูรายละเอียด', x: rec });
+        } catch (e) {}
         try { window.rwMagic.open({ title: win ? '🏆 ชนะการท้าตี!' : '💥 แพ้การท้าตี', color: win ? '#fbbf24' : '#60a5fa', html: '<div style="text-align:center;padding:6px 4px"><div style="font-size:50px">' + (win ? '🏆' : '🤕') + '</div><div style="font-weight:800;font-size:16px;margin-top:8px">' + dEsc(me) + ' (พลัง ' + mp + ') vs ' + dEsc(opp) + ' (พลัง ' + op + ')</div><div style="margin-top:8px;font-size:13px;color:#cbd5e1">เจ้าของ ' + dEsc(oppName) + '</div><div style="margin-top:10px;font-size:14px;font-weight:700">' + (win ? '🪙 +' + r.rw + ' RW' + (r.rw ? '' : ' (ครบโควตารางวัลวันนี้แล้ว)') + ' • 💖 ผูกพัน +2' : '🩹 HP −' + r.dmg + ' ใช้ยาในกระเป๋าฟื้นฟูได้') + '</div></div>' }); } catch (e) { toast((win ? '🏆 ชนะ! ' : '💥 แพ้… ') + (win ? '+' + r.rw + ' RW' : 'HP −' + r.dmg)); }
       }
       let dUnsub = [], dUid = '';
@@ -24767,14 +24782,14 @@ ${viewUrl}`,
               if (b.dataset.dq === 'no') { ref.update({ st: 'declined', ts2: Date.now() }).catch(function () {}); close && close(); toast('ปฏิเสธคำท้าแล้ว'); return; }
               if (!S || S.dead || S.health < 30 || injLv() >= 2) { ref.update({ st: 'declined', ts2: Date.now() }).catch(function () {}); close && close(); toast('น้องยังไม่พร้อมสู้ (HP ต่ำ/บาดเจ็บ) ปฏิเสธให้แล้ว'); return; }
               const tp = Math.min(1000, mine), win = Math.random() < 1 / (1 + Math.exp(-(g.fp - tp) / 6)) ? 'from' : 'to';
-              ref.update({ st: 'done', tp: tp, tname: String(S.name || '').slice(0, 30), win: win, ts2: Date.now() }).then(function () { close && close(); duelResult(win === 'to', S.name, g.fname, g.fn, tp, g.fp); }).catch(function () { toast('ตอบรับไม่สำเร็จ ลองใหม่อีกครั้ง'); });
+              ref.update({ st: 'done', tp: tp, tname: String(S.name || '').slice(0, 30), win: win, ts2: Date.now() }).then(function () { close && close(); duelResult(win === 'to', S.name, g.fname, g.fn, tp, g.fp, g.from); }).catch(function () { toast('ตอบรับไม่สำเร็จ ลองใหม่อีกครั้ง'); });
             } }); } catch (e) {}
           });
         }, function () { dUid = ''; }));
         dUnsub.push(col.where('from', '==', me).onSnapshot(function (sn) {
           sn.docChanges().forEach(function (ch) {
             if (ch.type === 'removed') return; const g = ch.doc.data(), id = ch.doc.id; if (g.st === 'pending' || dDone().indexOf(id + g.ts + 'r') >= 0) return; dMark(id + g.ts + 'r');
-            if (g.st === 'declined') toast('เจ้าของน้อง “' + (g.tn || 'อีกฝั่ง') + '” ปฏิเสธคำท้า'); else if (g.st === 'done') duelResult(g.win === 'from', g.fname, g.tname || g.tn, g.tn || 'อีกฝั่ง', g.fp, g.tp);
+            if (g.st === 'declined') toast('เจ้าของน้อง “' + (g.tn || 'อีกฝั่ง') + '” ปฏิเสธคำท้า'); else if (g.st === 'done') duelResult(g.win === 'from', g.fname, g.tname || g.tn, g.tn || 'อีกฝั่ง', g.fp, g.tp, g.to);
             const bt = document.getElementById('rwPlDuel'); if (bt) { bt.disabled = false; bt.textContent = '⚔️ ท้าตีแบบทางการ'; }
             ch.doc.ref.delete().catch(function () {});
           });
@@ -24825,13 +24840,14 @@ ${viewUrl}`,
             if (x.d === dk) today++; const t = new Date(x.ts), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
             if (!S.visitH || S.visitH.d !== new Date().toDateString()) S.visitH = { d: new Date().toDateString(), n: 0 }; let gift = '';
             if (S.visitH.n < 5 && window.rwPetCredit && window.rwPetCredit(5)) { S.visitH.n++; gift = ' • ได้ของขวัญ +5 RW'; try { save(); } catch (e) {} }
-            try { pushSystemNotification({ type: 'system', title: '👣 มีคนมาเยี่ยมบ้านคุณ', body: x.fn + ' พาน้อง “' + x.pn + '” มาเยี่ยม เวลา ' + hm + ' น. • วันนี้ครั้งที่ ' + today + gift }); } catch (e) {}
+            try { const vu = (state.users || []).find(function (u) { return u && u.cloudUid === x.from; }); pushSystemNotification({ type: 'system', kind: 'visit', fromId: vu ? vu.id : '', fromName: x.fn, fromAvatar: (vu && vu.avatar) || '', title: '👣 ' + x.fn + ' มาเยี่ยมบ้านคุณ', body: 'พาน้อง “' + x.pn + '” มาเยี่ยม เวลา ' + hm + ' น. • วันนี้ครั้งที่ ' + today + gift, x: { fn: x.fn, pn: x.pn, av: (vu && vu.avatar) || '', ts: x.ts, nth: today, gift: gift.replace(/^ • /, '') } }); } catch (e) {}
             seen = Math.max(seen, x.ts);
           });
           try { localStorage.setItem(sk, String(seen)); } catch (e) {} toast('👣 มีคนมาเยี่ยมบ้านคุณ ' + fresh.length + ' ครั้ง ดูที่การแจ้งเตือน');
         }, function () { vUid = ''; });
       }
       window.addEventListener('yukocloud:auth', function () { vUid = ''; setTimeout(visitListen, 3500); }); setInterval(visitListen, 15000); setTimeout(visitListen, 6000);
+      window.rwVisitLog = function () { visitLog(); };
       function visitLog() {
         const by = {}; VL.forEach(function (x) { (by[x.d] = by[x.d] || []).push(x); }); const days = Object.keys(by).sort().reverse();
         const h = days.length ? days.map(function (d) { return '<div style="margin-top:12px;font-weight:800">📅 ' + dEsc(d) + ' <span style="color:#a5b4fc;font-weight:600">(' + by[d].length + ' ครั้ง)</span></div>' + by[d].sort(function (a, b) { return b.ts - a.ts; }).map(function (x) { const t = new Date(x.ts); return '<div style="font-size:13px;margin-top:4px;color:#cbd5e1">' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น. — ' + dEsc(x.fn) + ' <span style="color:#94a3b8">(น้อง ' + dEsc(x.pn) + ')</span></div>'; }).join(''); }).join('') : '<div style="text-align:center;color:#94a3b8;padding:18px">ยังไม่มีใครมาเยี่ยมบ้าน ลองแชร์โปรไฟล์ให้เพื่อนดูนะ 🏡</div>';
@@ -26380,7 +26396,7 @@ ${viewUrl}`,
         fromAvatar: opts.fromAvatar || (((opts.type || 'system') === 'system' && !opts.fromId) ? 'icons/icon-192.png' : ''),
         title: opts.title || 'แจ้งเตือนใหม่',
         body: opts.body || '',
-        targetPostId: opts.targetPostId || '',
+        targetPostId: opts.targetPostId || '', kind: opts.kind || undefined, x: opts.x || undefined,
         read: false,
         ts: Date.now()
       };
@@ -26483,7 +26499,7 @@ ${viewUrl}`,
         return `
           <div data-nf-read="${n.id}" data-nf-type="${n.type}" data-nf-from="${n.fromId || ''}" class="nf-item relative flex items-start gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition ${typeBar} ${isNew ? (isTag ? '' : 'bg-[#263951]/45 hover:bg-[#263951]/60') : 'hover:bg-white/5'}">
             <div class="relative shrink-0">
-              <img src="${escapeHtml(av)}" ${n.fromId ? `data-view-member="${n.fromId}"` : ''} class="w-14 h-14 rounded-full object-cover bg-slate-900" />
+              ${n.kind === 'duel' && n.x ? nfVsAv(n.x) : `<img src="${escapeHtml(av)}" ${n.fromId ? `data-view-member="${n.fromId}"` : ''} class="w-14 h-14 rounded-full object-cover bg-slate-900" />`}
               <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full ${bd[1]} border-2 border-[#18191a] flex items-center justify-center text-[11px] leading-none">${bd[0]}</span>
             </div>
             <div class="min-w-0 flex-1 pt-0.5">
@@ -26574,7 +26590,35 @@ ${viewUrl}`,
       });
     }
 
+    /* v2.343 แจ้งเตือนเยี่ยมบ้าน/ท้าตีแบบมีรูป + VS + รายละเอียด */
+    function nfAvOf(p) { return (p && p.av) || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar((p && p.n) || '?') : ''); }
+    function nfVsAv(x) {
+      const e = escapeHtml; return '<div style="position:relative;width:56px;height:56px"><img src="' + e(nfAvOf(x.me)) + '" style="position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px ' + (x.win ? '#fbbf24' : '#60a5fa') + '"><img src="' + e(nfAvOf(x.op)) + '" style="position:absolute;right:0;bottom:0;width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px ' + (x.win ? '#64748b' : '#fbbf24') + '"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ec4899,#8b5cf6);border-radius:8px;padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.5)">VS</span></div>';
+    }
+    function nfWhen(ts) { const t = new Date(ts || Date.now()); return t.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' • ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น.'; }
+    function nfDuel(n) {
+      try {
+        const e = escapeHtml, x = n.x || {}, me = x.me || {}, op = x.op || {};
+        const side = function (p, w, col) { return '<div style="flex:1;min-width:0;text-align:center"><div style="position:relative;width:68px;height:68px;margin:0 auto"><img src="' + e(nfAvOf(p)) + '" style="width:68px;height:68px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px ' + col + ',0 0 18px ' + col + '"><span style="position:absolute;right:-6px;bottom:-4px;font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">' + e(p.pi || '🐾') + '</span>' + (w ? '<span style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:20px">👑</span>' : '') + '</div><div style="font-weight:800;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + e(p.n || '-') + '</div><div style="font-size:11.5px;color:#cbd5e1">น้อง ' + e(p.pet || '-') + '</div><div style="font-size:11px;color:#a5b4fc">พลัง ' + e(String(p.pow == null ? '-' : p.pow)) + '</div></div>'; };
+        const R = function (a, b, c) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px"><span style="color:#94a3b8">' + a + '</span><b style="text-align:right;color:' + (c || '#e2e8f0') + '">' + b + '</b></div>'; };
+        const short = x.win ? '🏆 น้อง ' + e(me.pet || '') + ' ชนะ น้อง ' + e(op.pet || '') : '💥 น้อง ' + e(me.pet || '') + ' แพ้ น้อง ' + e(op.pet || '');
+        let det = R('📅 วัน-เวลา', e(nfWhen(x.ts || n.ts))) + R('🎯 รูปแบบ', e(x.mode || 'ท้าตีแบบทางการ 1v1')) + R('⚡ พลังสู้', e(String(me.pow)) + ' vs ' + e(String(op.pow))) + (x.ch != null ? R('🎲 โอกาสชนะก่อนสู้', Math.round(x.ch * 100) + '%') : '') + R('🏁 ผล', x.win ? 'ชนะ' : 'แพ้', x.win ? '#fbbf24' : '#93c5fd') + R('🪙 รางวัล', x.win ? '+' + (x.rw || 0) + ' RW' + (x.rw ? '' : ' (ครบโควตาวันนี้)') : 'ไม่มี', x.win ? '#86efac' : '#94a3b8') + (x.win ? R('💖 ความผูกพัน', '+2', '#86efac') : R('🩹 HP ที่เสีย', '−' + (x.dmg || 0), '#fda4af')) + (x.inj ? R('🤕 ผลหลังสู้', e(x.inj), '#fda4af') : '');
+        if (Array.isArray(x.party) && x.party.length) det += '<div style="font-size:11px;color:#a5b4fc;font-weight:800;margin:10px 0 4px">👥 คะแนนสมาชิกปาร์ตี้</div><table style="width:100%;font-size:11.5px;border-collapse:collapse"><tr style="color:#94a3b8"><td>ชื่อ</td><td style="text-align:right">คะแนน</td><td style="text-align:right">ตี</td><td style="text-align:right">ดาเมจ</td></tr>' + x.party.map(function (p) { return '<tr><td>' + e(p.n || '') + '</td><td style="text-align:right">' + e(String(p.sc || 0)) + '</td><td style="text-align:right">' + e(String(p.hit || 0)) + '</td><td style="text-align:right">' + e(String(p.dmg || 0)) + '</td></tr>'; }).join('') + '</table>';
+        const html = '<div style="padding:2px"><div style="display:flex;align-items:center;gap:6px">' + side(me, x.win, x.win ? '#fbbf24' : '#60a5fa') + '<div style="font-size:26px;font-weight:900;background:linear-gradient(135deg,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">VS</div>' + side(op, !x.win, !x.win ? '#fbbf24' : '#64748b') + '</div><div style="margin-top:14px;text-align:center;font-weight:800;font-size:14px;color:' + (x.win ? '#fde68a' : '#bfdbfe') + '">' + short + '</div><div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:2px">' + e(nfWhen(x.ts || n.ts)) + '</div><div id="nfDuelDet" style="display:none;margin-top:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.05)">' + det + '</div></div>';
+        const foot = '<button type="button" class="rw-slime" data-nd="det">📜 ดูรายละเอียดการต่อสู้</button>' + (op.id ? '<button type="button" class="rw-slime" data-nd="pf">👤 โปรไฟล์คู่ต่อสู้</button>' : '') + '<button type="button" class="rw-slime" data-nd="log">⚔️ ประวัติทั้งหมด</button>';
+        window.rwMagic.open({ title: x.win ? '🏆 ผลท้าตี: ชนะ!' : '💥 ผลท้าตี: แพ้', color: x.win ? '#fbbf24' : '#60a5fa', html: html, footer: foot, onClick: function (ev, close) { const b = ev.target.closest && ev.target.closest('[data-nd]'); if (!b) return; const k = b.getAttribute('data-nd'); if (k === 'det') { const d = document.getElementById('nfDuelDet'); if (d) { const on = d.style.display === 'none'; d.style.display = on ? '' : 'none'; b.textContent = on ? '🔼 ซ่อนรายละเอียด' : '📜 ดูรายละเอียดการต่อสู้'; } } else if (k === 'pf') { close && close(); setTimeout(function () { try { openMemberProfile(op.id); } catch (er) {} }, 300); } else if (k === 'log') { close && close(); setTimeout(function () { try { window.rwDuelLog && window.rwDuelLog(); } catch (er) {} }, 350); } } });
+      } catch (er) { showToast(String(n.title || '')); }
+    }
+    function nfVisit(n) {
+      try {
+        const e = escapeHtml, x = n.x || {};
+        const html = '<div style="text-align:center;padding:4px"><div style="position:relative;width:80px;height:80px;margin:0 auto"><img src="' + e(nfAvOf({ av: x.av, n: x.fn })) + '" style="width:80px;height:80px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #38bdf8,0 0 20px rgba(56,189,248,.6)"><span style="position:absolute;right:-6px;bottom:-4px;font-size:26px">🐾</span></div><div style="font-weight:800;font-size:16px;margin-top:10px">' + e(x.fn || '') + '</div><div style="font-size:13px;color:#cbd5e1;margin-top:2px">พาน้อง “' + e(x.pn || '') + '” มาเยี่ยมบ้านคุณ</div><div style="font-size:12px;color:#94a3b8;margin-top:6px">' + e(nfWhen(x.ts || n.ts)) + (x.nth ? ' • วันนี้ครั้งที่ ' + e(String(x.nth)) : '') + '</div>' + (x.gift ? '<div style="margin-top:8px;color:#86efac;font-weight:700;font-size:13px">' + e(x.gift) + '</div>' : '') + '</div>';
+        const foot = (n.fromId ? '<button type="button" class="rw-slime" data-nv="pf">👤 ดูโปรไฟล์</button>' : '') + '<button type="button" class="rw-slime" data-nv="log">👣 ผู้มาเยี่ยมทั้งหมด</button>';
+        window.rwMagic.open({ title: '👣 มีคนมาเยี่ยมบ้าน', color: '#38bdf8', html: html, footer: foot, onClick: function (ev, close) { const b = ev.target.closest && ev.target.closest('[data-nv]'); if (!b) return; close && close(); const k = b.getAttribute('data-nv'); setTimeout(function () { try { if (k === 'pf') openMemberProfile(n.fromId); else window.rwVisitLog && window.rwVisitLog(); } catch (er) {} }, 320); } });
+      } catch (er) { showToast(String(n.title || '')); }
+    }
     function nfDetail(n) {
+      if (n && n.kind === 'duel' && n.x && window.rwMagic) { nfDuel(n); return; } if (n && n.kind === 'visit' && n.x && window.rwMagic) { nfVisit(n); return; }
       try {
         if (!n) return; const esc = escapeHtml, t = new Date(n.ts || Date.now()), when = t.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }) + ' เวลา ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น.';
         const isUpd = /อัปเดต|เวอร์ชัน|update|\bv\d/i.test(String(n.title || '') + ' ' + String(n.body || ''));
