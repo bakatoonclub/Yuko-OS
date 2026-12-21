@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.329.0';
+    const APP_VERSION = '2.330.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.330.0', date: '2026-12-21', pub: ['🏡 เยี่ยมบ้านมีชีวิตขึ้น: ตราบใดที่เรายังอยู่ในโปรไฟล์ของคนอื่น น้องของเราจะวนมาคุย เล่น หรือทะเลาะกับน้องเจ้าของบ้านเรื่อยๆ ตามอารมณ์ตอนนั้น (ตีกันได้ แต่ไม่เกิน 2 ยกต่อรอบที่เข้าไป) และน้องคุยกันฉลาดขึ้น ใช้ AI แต่งบทสนทนาตามบุคลิก เจ้าของ และบ้าน', '👣 เจ้าของบ้านได้แจ้งเตือนทุกครั้งที่มีคนมาเยี่ยม: ใครมา เวลากี่โมง วันนี้ครั้งที่เท่าไร พร้อมของขวัญแต้ม RW เล็กน้อย (วันละไม่เกิน 5 ครั้ง) และดูประวัติผู้มาเยี่ยมได้ที่เมนู "👣 ผู้มาเยี่ยมบ้าน"', '🎁 คนที่ไปเยี่ยมก็ได้ของขวัญตามดวง (RW หรือของกินในกระเป๋า มีโอกาสโชคดีพิเศษ) วันละ 3–5 ครั้งแรก (เลขสุ่มทุกวัน) เยี่ยมบ้านเดิมซ้ำในชั่วโมงเดียวกันไม่นับ'], dev: ['plMeet วนซ้ำ (plT(plMeet, 16–25s) หลัง el2 ถูกลบ), PL.fc จำกัดชน ≤2/รอบ, PL.vis บันทึกเยี่ยมครั้งเดียว/plStart; visitOnce→visits/{host}/items/{from_YYYY-MM-DD_h} create-only; visitReward: S.visitD{d,n,cap=3..5} 60% RW 5–15 / 30% ไอเทมกินสุ่ม / 10% RW 25–50; visitListen (onSnapshot orderBy ts limit 100 → pushSystemNotification + rwPetCredit(5) cap 5/วัน ผ่าน S.visitH); พูดคุย AI: rwAi.chat 2 บรรทัด A:/B: จำกัด 6 ครั้ง/วัน (rw_ptalk) fallback บทสำเร็จรูป; menu card #rwVlCard; rules visits + เคสทดสอบ — ต้องวางกฎใหม่'], items: [] },
       { v: '2.329.0', date: '2026-12-21', pub: ['🐾 ย้ายหน้าต่างสัตว์เลี้ยงได้อิสระ: ลากที่แถบชื่อน้อง (ด้านบนของหน้าต่าง) ไปวางตรงไหนก็ได้ ระบบจำตำแหน่งไว้ ดับเบิลคลิก/แตะสองทีที่แถบชื่อ = กลับตำแหน่งเดิม (หน้าต่างแชทเต็มจอไม่ย้าย)'], dev: ['pnlApplyDrag(p): pointer drag บน p.firstElementChild (ไม่แตะ button/input/[data-pa]) → left/top + เก็บ rw_petpnl_xy (clamp ในจอ); panel() เรียกทุกครั้งที่วาดใหม่เพื่อคงตำแหน่ง; dblclick = ล้างค่า; CSS cursor:grab/touch-action:none ใน #rwCalm'], items: [] },
       { v: '2.328.0', date: '2026-12-21', pub: ['👻 แจ้งเตือนจากระบบ (ของขวัญ แก้บั๊กแล้ว ประกาศ ฯลฯ) ใช้รูปน้องผีมาสคอต RealWorld เป็นรูปโปรไฟล์แล้ว แทนตัวอักษร R'], dev: ['pushSystemNotification: type=system ที่ไม่มี fromId/fromAvatar → fromAvatar = icons/icon-192.png; renderer: n.type===system && !fromUser → ใช้ไอคอนมาสคอตกับรายการเก่าด้วย'], items: [] },
       { v: '2.327.0', date: '2026-12-21', pub: ['🛍️ ตลาด/ช่องเก็บของเปิดไม่ติดบางครั้ง: เพิ่มระบบกันพลาด — ถ้าตลาดวาดไม่สำเร็จ ระบบล้างแคชแค็ตตาล็อกในเครื่องแล้วโหลดใหม่ให้เอง และกดปุ่มซ้ำรัวๆ ระหว่างเปิดไม่ทำให้หน้าต่างค้าง'], dev: ['openMarket ห่อ try/catch: error → ลบ rw_cat_v1 + CATV=0 + catLoad(true) แล้วเปิดใหม่ 1 ครั้ง (กัน cache เสีย/เวอร์ชันเก่าทำ mkInit/mkDraw ล้ม); กัน reentrancy ด้วย flag mkOpening (800ms); บันทึก rw_err_log'], items: [] },
@@ -24430,7 +24431,8 @@ ${viewUrl}`,
           if (!PL.el || PL.el2 || !S || !PL.d) return; mkInit(); const lk = pubLook({ skin: S.skin, eq: S.eq }); const W = innerWidth, H = innerHeight;
           const w = document.createElement('div'); w.id = 'rwPl2'; w.setAttribute('aria-hidden', 'true');
           w.innerHTML = '<div class="in"><div class="rwpv on" data-m="happy" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div></div>';
-          const y0 = Math.max(10, Math.min(H - 80, (PL.py || 200))); w.style.transition = 'none'; w.style.transform = 'translate(' + (-70) + 'px,' + Math.round(y0) + 'px)'; document.body.appendChild(w); PL.el2 = w; try { duelBtn(); } catch (e) {}
+          const y0 = Math.max(10, Math.min(H - 80, (PL.py || 200))); w.style.transition = 'none'; w.style.transform = 'translate(' + (-70) + 'px,' + Math.round(y0) + 'px)'; document.body.appendChild(w); PL.el2 = w; try { duelBtn(); visitOnce(); } catch (e) {}
+          let aiHi = '', aiRe = ''; try { aiTalk(mine, theirs, function (a, b) { aiHi = a; aiRe = b; }); } catch (e) {}
           const mine = persOf(S.skin, S.name), theirs = persOf(PL.d.skin, PL.d.name);
           const say2 = function (el, t) { if (!el) return; const o = el.querySelector('.bb'); if (o) o.remove(); const b = document.createElement('div'); b.className = 'bb'; b.textContent = t; el.appendChild(b); setTimeout(function () { b.remove(); }, 2400); };
           const burst2 = function (em, n) { try { if (PL.host) plBurst(PL.host, em, n); } catch (e) {} };
@@ -24451,16 +24453,17 @@ ${viewUrl}`,
             };
             PL.fightT = setTimeout(hurt, 3200);
           };
-          plT(function () { say2(PL.el2, pick(TL[mine].hi)); beep(620, 900); }, 1500);
-          plT(function () { say2(PL.el, pick(TL[theirs].re)); beep(480, 700); }, 3700);
+          plT(function () { say2(PL.el2, aiHi || pick(TL[mine].hi)); beep(620, 900); }, 1700);
+          plT(function () { say2(PL.el, aiRe || pick(TL[theirs].re)); beep(480, 700); }, 3900);
           plT(function () {
-            if (!PL.el2) return; const bad = mine === 'feisty' || theirs === 'feisty' || (S.mood < 35 && mine !== 'sweet');
+            if (!PL.el2) return; const bad0 = mine === 'feisty' || theirs === 'feisty' || (S.mood < 35 && mine !== 'sweet'); const bad = bad0 && (Math.random() < .6) && ((PL.fc = (PL.fc || 0) + 1) <= 2);
             if (bad) { PL.el2.classList.add('lunge'); PL.el.classList.add('lunge'); burst2(['💢', '💥', '😤'], 5); beep(150, 90); fightStart(); setTimeout(function () { PL.el2 && PL.el2.classList.remove('lunge'); PL.el && PL.el.classList.remove('lunge'); }, 260); }
             else { PL.el2.classList.add('hop'); PL.el.classList.add('hop'); burst2(mine === 'sweet' && theirs === 'sweet' ? ['💖', '🥰', '✨'] : ['✨', '🎵', '😜'], 6); beep(700, 1000); setTimeout(function () { PL.el2 && PL.el2.classList.remove('hop'); PL.el && PL.el.classList.remove('hop'); }, 560); }
           }, 5600);
           plT(function () { say2(PL.el2, mine === 'spicy' || theirs === 'spicy' ? 'โอเค~ ไว้เจอกันใหม่นะ แต่ไม่ได้คิดถึงนะ 💅' : 'ไว้มาเล่นกันอีกนะ บ๊ายบาย 👋'); }, 7200);
           plT(function () { if (!PL.el2) return; PL.el2.style.transform = 'translate(-90px,' + Math.round(PL.py || y0) + 'px)'; }, 9600);
           plT(function () { if (PL.el2) { PL.el2.remove(); PL.el2 = null; } }, 11000);
+          plT(plMeet, 16000 + Math.random() * 9000);
         } catch (e) {}
       }
       function plStep() {
@@ -24540,12 +24543,75 @@ ${viewUrl}`,
         }, function () {}));
       }
       window.addEventListener('yukocloud:auth', function () { dUid = ''; setTimeout(duelListen, 3000); }); setInterval(duelListen, 15000); setTimeout(duelListen, 5000);
+
+      /* ===== v2.330 เยี่ยมบ้าน: บันทึก/แจ้งเตือนผู้มาเยี่ยม + ของขวัญ + น้องคุยกันด้วย AI ===== */
+      const PTH = { sweet: 'อ้อนหวานขี้เล่น', playful: 'ร่าเริงซน', spicy: 'ปากจัดแต่ใจดี', feisty: 'ดุ อารมณ์ร้อน' };
+      function aiTalk(mine, theirs, cb) {
+        try {
+          if (!(window.rwFx && window.rwFx.on('petai', true) && window.rwAi && window.rwAi.avail()) || !PL.d || !S) return;
+          const dk = new Date().toDateString(); let q = {}; try { q = JSON.parse(localStorage.getItem('rw_ptalk') || '{}'); } catch (e) {} if (q.d !== dk) q = { d: dk, n: 0 }; if (q.n >= 6 || PL.talked) return; PL.talked = 1; q.n++; try { localStorage.setItem('rw_ptalk', JSON.stringify(q)); } catch (e) {}
+          const me = uname() || 'เจ้าของ', host = String(PL.d.owner || 'เจ้าของบ้าน').slice(0, 30);
+          const sys = 'เขียนบทสนทนาสั้นๆ ของสัตว์เลี้ยงวิญญาณ 2 ตัวที่เจอกัน: A ชื่อ "' + S.name + '" นิสัย' + PTH[mine] + ' (เจ้าของชื่อ ' + me + ') มาเยี่ยมบ้านของ B ชื่อ "' + String(PL.d.name || 'น้อง').slice(0, 20) + '" นิสัย' + PTH[theirs] + ' (เจ้าของชื่อ ' + host + ') ให้ A ทัก 1 ประโยค แล้ว B ตอบ 1 ประโยค ตามนิสัย อาจพูดถึงเจ้าของ บ้าน หรืออารมณ์ตอนนี้ ภาษาไทย ไม่เกิน 45 ตัวอักษรต่อประโยค ตอบเป็น 2 บรรทัดเท่านั้น ขึ้นต้นด้วย "A:" และ "B:" ห้ามมีอย่างอื่น';
+          window.rwAi.chat([{ role: 'system', content: sys }, { role: 'user', content: 'เริ่มเลย' }], null, 110).then(function (r) {
+            const t = String((r && r.text) || ''), a = /A\s*[:：]\s*(.+)/.exec(t), b = /B\s*[:：]\s*(.+)/.exec(t);
+            if (a && b) cb(a[1].trim().slice(0, 60), b[1].trim().slice(0, 60));
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function dayKey(dt) { dt = dt || new Date(); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+      function visitReward() {
+        try {
+          if (!S) return; const d = new Date().toDateString(); if (!S.visitD || S.visitD.d !== d) S.visitD = { d: d, n: 0, cap: 3 + Math.floor(Math.random() * 3) };
+          if (S.visitD.n >= S.visitD.cap) { toast('วันนี้เยี่ยมบ้านครบโควตารางวัลแล้ว พรุ่งนี้มาใหม่ 🌙'); return; } S.visitD.n++;
+          const r = Math.random(); let msg = '';
+          if (r < .6) { const v = 5 + Math.floor(Math.random() * 11); S.coins = (S.coins || 0) + v; msg = '🪙 +' + v + ' RW'; }
+          else if (r < .9) { const pool = (MK.treat || []).concat(MK.food || []).filter(function (x) { return x && x.id; }); if (pool.length) { const it = pool[Math.floor(Math.random() * pool.length)]; if (!S.inv) S.inv = {}; S.inv[it.id] = (S.inv[it.id] || 0) + 1; msg = '🎁 ' + (it.ic || '') + ' ' + it.n; } else { S.coins = (S.coins || 0) + 8; msg = '🪙 +8 RW'; } }
+          else { const v = 25 + Math.floor(Math.random() * 26); S.coins = (S.coins || 0) + v; msg = '🍀 โชคดี! +' + v + ' RW'; }
+          save(); try { render(); } catch (e) {} toast('👣 ของขวัญเยี่ยมบ้าน (' + S.visitD.n + '/' + S.visitD.cap + '): ' + msg); beep(660, 900);
+        } catch (e) {}
+      }
+      function visitOnce() {
+        if (PL.vis) return; PL.vis = 1; const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S && PL.cu)) return;
+        const now = new Date(), d = dayKey(now), h = now.getHours(), id = C.user.uid + '_' + d + '_' + h, lk = 'rw_vs_' + PL.cu + '_' + id; try { if (localStorage.getItem(lk)) return; } catch (e) {}
+        const cu = getCurrentUser() || {};
+        C.db.collection('visits').doc(PL.cu).collection('items').doc(id).set({ from: C.user.uid, fn: String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40), pn: String(S.name || 'น้อง').slice(0, 30), d: d, h: h, ts: Date.now() })
+          .then(function () { try { localStorage.setItem(lk, '1'); } catch (e) {} visitReward(); }).catch(function () {});
+      }
+      let vUid = '', VL = [];
+      function visitListen() {
+        const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S)) return; if (vUid === C.user.uid) return; vUid = C.user.uid; const me = C.user.uid, sk = 'rw_vis_seen_' + me; let seen = 0; try { seen = parseInt(localStorage.getItem(sk) || '0', 10) || 0; } catch (e) {}
+        C.db.collection('visits').doc(me).collection('items').orderBy('ts', 'desc').limit(100).onSnapshot(function (sn) {
+          VL = sn.docs.map(function (x) { return x.data(); }); const fresh = VL.filter(function (x) { return x.ts > seen; }).sort(function (a, b) { return a.ts - b.ts; });
+          if (!fresh.length) return; const dk = dayKey(); let today = VL.filter(function (x) { return x.d === dk; }).length - fresh.filter(function (x) { return x.d === dk; }).length;
+          fresh.forEach(function (x) {
+            if (x.d === dk) today++; const t = new Date(x.ts), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+            if (!S.visitH || S.visitH.d !== new Date().toDateString()) S.visitH = { d: new Date().toDateString(), n: 0 }; let gift = '';
+            if (S.visitH.n < 5 && window.rwPetCredit && window.rwPetCredit(5)) { S.visitH.n++; gift = ' • ได้ของขวัญ +5 RW'; try { save(); } catch (e) {} }
+            try { pushSystemNotification({ type: 'system', title: '👣 มีคนมาเยี่ยมบ้านคุณ', body: x.fn + ' พาน้อง “' + x.pn + '” มาเยี่ยม เวลา ' + hm + ' น. • วันนี้ครั้งที่ ' + today + gift }); } catch (e) {}
+            seen = Math.max(seen, x.ts);
+          });
+          try { localStorage.setItem(sk, String(seen)); } catch (e) {} toast('👣 มีคนมาเยี่ยมบ้านคุณ ' + fresh.length + ' ครั้ง ดูที่การแจ้งเตือน');
+        }, function () { vUid = ''; });
+      }
+      window.addEventListener('yukocloud:auth', function () { vUid = ''; setTimeout(visitListen, 3500); }); setInterval(visitListen, 15000); setTimeout(visitListen, 6000);
+      function visitLog() {
+        const by = {}; VL.forEach(function (x) { (by[x.d] = by[x.d] || []).push(x); }); const days = Object.keys(by).sort().reverse();
+        const h = days.length ? days.map(function (d) { return '<div style="margin-top:12px;font-weight:800">📅 ' + dEsc(d) + ' <span style="color:#a5b4fc;font-weight:600">(' + by[d].length + ' ครั้ง)</span></div>' + by[d].sort(function (a, b) { return b.ts - a.ts; }).map(function (x) { const t = new Date(x.ts); return '<div style="font-size:13px;margin-top:4px;color:#cbd5e1">' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' น. — ' + dEsc(x.fn) + ' <span style="color:#94a3b8">(น้อง ' + dEsc(x.pn) + ')</span></div>'; }).join(''); }).join('') : '<div style="text-align:center;color:#94a3b8;padding:18px">ยังไม่มีใครมาเยี่ยมบ้าน ลองแชร์โปรไฟล์ให้เพื่อนดูนะ 🏡</div>';
+        try { window.rwMagic.open({ title: '👣 ผู้มาเยี่ยมบ้าน', color: '#38bdf8', html: '<div style="max-height:60vh;overflow:auto;padding:2px 4px">' + h + '</div>' }); } catch (e) { toast('ยังเปิดประวัติไม่ได้'); }
+      }
+      function vlCard() {
+        const ref = document.querySelector('button[data-menu-go="invite"]'); if (!ref || document.getElementById('rwVlCard')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'rwVlCard'; b.className = ref.className.split('hidden').join('');
+        b.innerHTML = '<span style="font-size:22px;line-height:1">👣</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ผู้มาเยี่ยมบ้าน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ใคร • วันไหน • กี่โมง</span></span>';
+        b.addEventListener('click', visitLog); ref.parentNode.appendChild(b);
+      }
+      try { vlCard(); const rm3 = renderMenuHub; renderMenuHub = function () { rm3(); try { vlCard(); } catch (e) {} }; } catch (e) {}
       async function plStart(host, cloudUid, key) {
         try {
           if (PL.key === key) return; plStop(); PL.key = key; const me0 = window.YukoCloud && window.YukoCloud.user; if (!me0 || me0.uid === cloudUid) { PL.key = key; return; }
           if (!(window.rwFx && window.rwFx.on('pet', true))) return;
           let d; try { d = await fetchPet(cloudUid); } catch (e) { d = null; } if (!d || PL.key !== key) return;
-          ensureCss(); plCss(); PL.d = d; PL.host = host; PL.cu = cloudUid; const lk = pubLook(d); const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
+          ensureCss(); plCss(); PL.d = d; PL.host = host; PL.cu = cloudUid; PL.fc = 0; PL.vis = 0; const lk = pubLook(d); const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
           w.innerHTML = '<div class="in"><div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div></div>';
           const r = host.getBoundingClientRect(); w.style.transform = 'translate(' + Math.round(Math.max(4, r.left)) + 'px,' + Math.round(Math.min(innerHeight - 80, r.bottom + 6)) + 'px)'; document.body.appendChild(w); PL.el = w;
           plT(function () { plSay('สวัสดี! ฉันชื่อ ' + String(d.name || '').slice(0, 12) + ' 👋'); }, 500); plT(plStep, 1800); plT(plMeet, 2600);

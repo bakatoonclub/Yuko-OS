@@ -94,5 +94,14 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('ท้าตี: ตัดสินซ้ำไม่ได้', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', win: 'from', tp: 25, ts2: 3 }));
   await yes('ท้าตี: ผู้ท้าอ่านผลได้', getDoc(doc(U1, 'duels', 'U1_PM')));
   await yes('ท้าตี: ผู้ท้าลบหลังรับผล', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'duels', 'U1_PM')));
+  // v2.330 visits
+  const vv = (o) => Object.assign({ from: 'U1', fn: 'a', pn: 'p', d: '2026-12-21', h: 9, ts: 1 }, o || {});
+  await yes('เยี่ยมบ้าน: ผู้เยี่ยมบันทึกได้', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), vv()));
+  await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
+  await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
+  await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));
+  await no('เยี่ยมบ้าน: แก้ซ้ำ id เดิมไม่ได้ (กันฟาร์ม)', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), vv({ ts: 2 })));
+  await yes('เยี่ยมบ้าน: เจ้าของบ้านอ่านได้', getDoc(doc(PM, 'visits/PM/items', 'U1_2026-12-21_9')));
+  await no('เยี่ยมบ้าน: คนอื่นอ่านไม่ได้', getDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9')));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
