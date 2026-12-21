@@ -61,5 +61,11 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('ผู้ได้รับสิทธิ์ canLive เริ่มไลฟ์ได้', setDoc(doc(PM, 'lives', 'PM'), Object.assign(live(), { host: 'PM' })));
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'config', 'live'), { open: true }); });
   await yes('เมื่อเจ้าของเปิด config/live ทุกคนไลฟ์ได้', setDoc(doc(U1, 'lives', 'U1'), live()));
+  // v2.308 donClaims: รับ RW ครั้งเดียวต่อรายการที่อนุมัติแล้ว
+  await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'donations', 'U1_1'), { uid: 'U1', amount: 59, status: 'approved', ts: 1, rw: 177 }); await setDoc(doc(d, 'donations', 'U1_2'), { uid: 'U1', amount: 59, status: 'pending', ts: 2 }); });
+  await no('รับ RW ของรายการที่ยัง pending ไม่ได้', setDoc(doc(U1, 'donClaims', 'U1_2'), { uid: 'U1', ts: 1 }));
+  await no('รับ RW ของรายการคนอื่นไม่ได้', setDoc(doc(PM, 'donClaims', 'U1_1'), { uid: 'PM', ts: 1 }));
+  await yes('รับ RW รายการที่อนุมัติแล้วของตัวเอง', setDoc(doc(U1, 'donClaims', 'U1_1'), { uid: 'U1', ts: 1 }));
+  await no('รับซ้ำรายการเดิมไม่ได้', setDoc(doc(U1, 'donClaims', 'U1_1'), { uid: 'U1', ts: 2 }));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

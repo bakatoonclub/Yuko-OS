@@ -467,6 +467,13 @@ service cloud.firestore {
         && inc().keys().hasOnly(['uid', 'amount', 'slip', 'status', 'ts', 'hash', 'name']);
       allow update, delete: if ownerAcct();
     }
+    // v2.308 รับ RW จากการสนับสนุน: สร้างได้ครั้งเดียวต่อรายการ (กันรับซ้ำข้ามเครื่อง) และต้องเป็นรายการที่อนุมัติแล้วของตัวเอง
+    match /donClaims/{id} {
+      allow read: if signedIn() && id.split('_')[0] == request.auth.uid;
+      allow create: if signedIn() && !blocked() && id.split('_')[0] == request.auth.uid && inc().uid == request.auth.uid && inc().keys().hasOnly(['uid', 'ts'])
+        && exists(/databases/$(database)/documents/donations/$(id)) && get(/databases/$(database)/documents/donations/$(id)).data.status == 'approved'
+        && get(/databases/$(database)/documents/donations/$(id)).data.uid == request.auth.uid;
+    }
     match /slips/{h} {
       allow create: if signedIn() && !blocked() && h.size() == 64 && inc().uid == request.auth.uid && inc().keys().hasOnly(['uid', 'ts']);
       allow read: if ownerAcct();
