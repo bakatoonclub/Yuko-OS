@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.396.0';
+    const APP_VERSION = '2.397.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.397.0', date: '2026-12-21', pub: ['🖼️ แก้อัปโหลดรูปแล้วขึ้น “แนบสื่อไม่สำเร็จ: Load failed” (พบบน iPhone): สาเหตุคือแอปพยายามอ่านรูปที่บีบอัดแล้วผ่านลิงก์ภายในที่ระบบความปลอดภัยของเบราว์เซอร์ไม่อนุญาต ตอนนี้ส่งไฟล์ที่บีบอัดแล้วไปอัปโหลดตรงๆ ไม่ผ่านขั้นตอนนั้น • รูปการ์ดไอเท็ม/สัตว์บีบให้เล็กเหลือไม่เกิน 640px เร็วและเบาขึ้น • แก้เรื่องเดียวกันในส่วนรูปที่ AI สร้างด้วย'], dev: ['สาเหตุ: CSP connect-src ไม่มี data:/blob: แต่ upImage ทำ fetch(c.dataUrl) (และตัวสร้างรูป AI ทำ fetch(data:…)) → Safari โยน TypeError Load failed', 'แก้: window.rwDataToBlob(dataUrl) (atob→Blob) + upImage ใช้ c.blob ตรงๆ; upImage(file, uid, opt{max,limit}) และ rwCmtUploadMedia รับ pm.max; catedit ส่ง max:640'], items: [] },
       { v: '2.396.0', date: '2026-12-21', pub: ['⚡ แก้การ์ดไอเท็ม/สัตว์ให้บันทึกแล้วเห็นทันที: เปลี่ยนชื่อ/รายละเอียด/ไอคอน/รูป หรือสร้างการ์ดใหม่ หน้าตลาดจะอัปเดตทันทีโดยไม่ต้องเปิดใหม่ (เดิมต้องรอและไม่มีอะไรเกิดขึ้น) • ถ้าบันทึกกับเซิร์ฟเวอร์ไม่สำเร็จ จะย้อนกลับและบอกสาเหตุชัดๆ (เช่น ยังไม่ได้วางกฎ Firestore ล่าสุด / ไม่มีสิทธิ์)'], dev: ['catedit: commit()/remove() optimistic (อัปเดต OV/OC → apply → rwPetRedraw → ปิดหน้าต่าง แล้ว set/delete; ล้มเหลว → revert + toast พร้อม e.code); snapshot ก็ redraw', 'pet IIFE: window.rwPetRedraw() (mkDraw+pfDraw+render), window.rwPetUninject(id)'], items: [] },
       { v: '2.395.0', date: '2026-12-21', pub: ['🐾 โปรไฟล์น้อง: แท็บใหม่ “คอลเลกชัน” รวมสัตว์เลี้ยงทุกตัวที่ซื้อมา แตะตัวไหนก็เปลี่ยนมาโชว์ตัวนั้นทันที (เปลี่ยนฟรีไม่จำกัด) • แต่ละตัวมีของของตัวเอง: เสื้อผ้า/หน้า-ผม/หลัง + ของตกแต่ง 3 ช่อง + ช่องไอเท็มพก (บัฟ) 2 ช่อง — สลับตัวแล้วชุดและของตกแต่งของตัวนั้นกลับมาเอง', '🧩 ช่องข้างตัวน้อง: ซ้ายคือช่องสวมใส่ (หัว/หน้า/ชุด/หลัง) ขวาคือของตกแต่ง 3 ช่อง และช่องไอเท็มพก 2 ช่อง (ยาที่ใส่ไว้จะถูกจัดไว้ลำดับแรกในสนามฝึกซ้อม) แตะช่องเพื่อเลือกของ'], dev: ['pet IIFE: switchPet(id) เก็บ/คืนบันเดิลต่อสัตว์ใน S.eqBy[skin] = {eq, props, bf, scene}; ตลาด action skin เรียก switchPet (เลิกค่าเปลี่ยน 200 RW); pfSide() ช่องข้างเวที; tab pets; S.bf[2] ช่องพก; rwPetArena.info เรียงยา bf ก่อน', 'ยังไม่ครอบคลุม: ชื่อ/อายุ/ความสนิทยังใช้ร่วมกันทุกตัว; ช่อง “บัฟ” เป็นยา (group med) ก่อน — บัฟตามแผน PLAN_CATALOG_POWER มาทีหลัง'], items: [] },
       { v: '2.394.0', date: '2026-12-21', pub: ['⌨️ สนามฝึกซ้อมบนคอม: แก้ให้ WASD / ลูกศร เดิน • J หรือ Enter ตี • Space หรือ Shift หลบ • K L ; สกิล • U บัฟ • H ผู้ช่วย • 1–3 ไอเท็ม • Esc ออก ใช้ได้แม้เปิดคีย์บอร์ดภาษาไทยหรือกด Caps Lock (เดิมไม่ติดเพราะอ่านตัวอักษรแทนตำแหน่งปุ่ม)'], dev: ['arena kd/ku: ใช้ e.code (KeyA/KeyW/Space/KeyJ/Digit1…) แทน e.key; แก้ทั้ง tools/arena_v2_345.js และสำเนาใน index.html; ไม่รับเมื่อกด Ctrl/Meta/Alt', 'แผนห้องศึก: docs/PLAN_BATTLE_ROOMS.md'], items: [] },
@@ -10403,6 +10404,7 @@ ${msg}`;
         cv.toBlob(bl => { cv.width = cv.height = 0; if (bl) resolve(bl); else reject(new Error('บีบรูปไม่สำเร็จ')); }, mime, q);
       });
     }
+    window.rwDataToBlob = function (du) { const m = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(String(du || '')); if (!m) throw new Error('รูปไม่ถูกต้อง'); const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: m[1] || 'image/jpeg' }); };
     function rwBlobToUrl(bl) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('อ่านรูปไม่สำเร็จ')); r.readAsDataURL(bl); }); }
     async function compressImageToMedia(file, maxDim = 1280, quality = 0.78, limit = 440000) {
       try { window.__rwLastUp = { name: String(file && file.name || '').slice(0, 40), type: file && file.type || '', size: file && file.size || 0 }; } catch (e) {}
@@ -21299,7 +21301,7 @@ ${viewUrl}`,
           } else if (k === 'IMAGE') {
             showToast('🎨 กำลังวาดภาพ รอสักครู่นะคะ', 'info');
             const r = await window.rwAi.image(String(v).slice(0, 400));
-            if (r && r.image) { const bl = await (await fetch('data:' + (r.mime || 'image/jpeg') + ';base64,' + r.image)).blob(); const c = await compressImageToMedia(new File([bl], 'ai.jpg', { type: bl.type }), 768, 0.75, 120000); out.img = c.dataUrl; }
+            if (r && r.image) { const bl = window.rwDataToBlob('data:' + (r.mime || 'image/jpeg') + ';base64,' + r.image); const c = await compressImageToMedia(new File([bl], 'ai.jpg', { type: bl.type }), 768, 0.75, 120000); out.img = c.dataUrl; }
           }
         } catch (e) { if (k === 'IMAGE') { out.text += '\n(วาดภาพไม่สำเร็จ' + (e && e.code === 'quota' ? ' — โควตาฟรีวันนี้หมดแล้ว ลองพรุ่งนี้นะคะ' : e && e.code === 'refused' ? ' — ไม่สร้างภาพประเภทนี้ค่ะ' : '') + ')'; } }
       }
@@ -23424,8 +23426,8 @@ ${viewUrl}`,
         }
         return '';
       };
-      async function upImage(file, uid) {
-        const c = await compressImageToMedia(file, 1080, 0.78); const bl = await (await fetch(c.dataUrl)).blob();
+      async function upImage(file, uid, opt) {
+        const c = await compressImageToMedia(file, (opt && opt.max) || 1080, 0.78, (opt && opt.limit) || 440000); const bl = c.blob || window.rwDataToBlob(c.dataUrl);
         const fd = new FormData(); fd.append('file', bl, 'c.jpg'); fd.append('upload_preset', CLD_PRESET); if (uid) fd.append('folder', 'yuko/cmt/' + uid);
         const r = await fetch('https://api.cloudinary.com/v1_1/' + CLD_CLOUD + '/image/upload', { method: 'POST', body: fd }); const j = await r.json();
         if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดรูปไม่สำเร็จ');
@@ -23434,7 +23436,7 @@ ${viewUrl}`,
       window.rwCmtUploadMedia = async function (pm) {
         try {
           const C = window.YukoCloud; const uid = C && C.user && C.user.uid;
-          if (pm.kind === 'image') { cldPill('⬆️ กำลังอัปโหลดรูป…'); const u = await upImage(pm.file, uid); cldPill(''); return u; }
+          if (pm.kind === 'image') { cldPill('⬆️ กำลังอัปโหลดรูป…'); const u = await upImage(pm.file, uid, pm.max ? { max: pm.max, limit: 160000 } : null); cldPill(''); return u; }
           const pid = await vidUploadOnce(pm.file, function (pc) { cldPill('⬆️ กำลังอัปโหลดคลิป ' + pc + '%'); }, 'cmt_' + Date.now()); cldPill(''); return cldUrl(pid);
         } catch (e) { cldPill(''); showToast('แนบสื่อไม่สำเร็จ: ' + ((e && e.message) || 'ลองใหม่'), 'warn'); return ''; }
       };
@@ -28893,7 +28895,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
           await commit('catalogOverrides', id, doc, close, 'บันทึกการ์ดแล้ว ✨');
         }
       } });
-    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image' }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
+    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image', max: 640 }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
   }
   document.addEventListener('click', function (e) { const n = e.target && e.target.closest && e.target.closest('.rwCeNew'); if (n) { e.stopPropagation(); editor(''); return; } const b = e.target && e.target.closest && e.target.closest('.rwEd'); if (!b) return; e.stopPropagation(); e.preventDefault(); editor(b.getAttribute('data-ed')); }, true);
   function enhance() {

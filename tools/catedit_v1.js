@@ -62,7 +62,7 @@
           await commit('catalogOverrides', id, doc, close, 'บันทึกการ์ดแล้ว ✨');
         }
       } });
-    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image' }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
+    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image', max: 640 }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
   }
   document.addEventListener('click', function (e) { const n = e.target && e.target.closest && e.target.closest('.rwCeNew'); if (n) { e.stopPropagation(); editor(''); return; } const b = e.target && e.target.closest && e.target.closest('.rwEd'); if (!b) return; e.stopPropagation(); e.preventDefault(); editor(b.getAttribute('data-ed')); }, true);
   function enhance() {
