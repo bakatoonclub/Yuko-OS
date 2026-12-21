@@ -509,6 +509,20 @@ service cloud.firestore {
         && inc().d is string && inc().d.size() == 10 && inc().h is int && inc().h >= 0 && inc().h <= 23
         && vid == request.auth.uid + '_' + inc().d + '_' + string(inc().h)
         && inc().fn is string && inc().fn.size() <= 40 && inc().pn is string && inc().pn.size() <= 30 && inc().ts is int;
+      // v2.349 ผู้เยี่ยมบันทึกเวลาออก + สิ่งที่ทำ (end/act เท่านั้น)
+      allow update: if signedIn() && resource.data.from == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['end', 'act'])
+        && inc().end is int && (!('act' in inc().keys()) || (inc().act is list && inc().act.size() <= 8));
+    }
+    // v2.349 แกล้งเพื่อนตอนเยี่ยมบ้าน: ผู้แกล้งสร้างได้ ≤3 ครั้ง/วัน/บ้าน (id ลงท้าย 0-2, แก้ไม่ได้) / เจ้าของบ้านอ่าน-ลบ
+    match /pranks/{huid}/items/{pid} {
+      allow read, delete: if isOwner(huid);
+      allow create: if signedIn() && !blocked() && huid != request.auth.uid && inc().from == request.auth.uid
+        && inc().keys().hasOnly(['from', 'fn', 'k', 'd', 'ts'])
+        && inc().k in ['slip', 'smelly', 'tickle', 'sour', 'foam']
+        && inc().d is string && inc().d.size() == 10 && inc().ts is int
+        && inc().fn is string && inc().fn.size() <= 40
+        && pid.matches('^' + request.auth.uid + '_' + inc().d + '_[0-2]$');
       allow update: if false;
     }
     match /slips/{h} {

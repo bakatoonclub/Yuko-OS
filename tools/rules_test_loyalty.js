@@ -99,6 +99,16 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('เยี่ยมบ้าน: ผู้เยี่ยมบันทึกได้', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), vv()));
   await yes('เยี่ยมบ้าน: แนบสกิน+ชุด', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_8'), vv({ h: 8, sk: 'rooster1', eq: { head: 'a', face: '', body: '', back: '' } })));
   await no('เยี่ยมบ้าน: eq มี key แปลก', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_7'), vv({ h: 7, eq: { hack: 'x' } })));
+  await yes('เยี่ยมบ้าน: ผู้เยี่ยมบันทึกเวลาออก', updateDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), { end: 1766300000000, act: ['fight', 'pk:slip'] }));
+  await no('เยี่ยมบ้าน: แก้ฟิลด์อื่นไม่ได้', updateDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), { fn: 'x' }));
+  await no('เยี่ยมบ้าน: คนอื่นแก้ end ไม่ได้', updateDoc(doc(AD, 'visits/PM/items', 'U1_2026-12-21_9'), { end: 1 }));
+  await yes('แกล้ง: ส่งได้', setDoc(doc(U1, 'pranks/PM/items', 'U1_2026-12-21_0'), { from: 'U1', fn: 'a', k: 'slip', d: '2026-12-21', ts: 1 }));
+  await no('แกล้ง: ซ้ำ id เดิมไม่ได้', setDoc(doc(U1, 'pranks/PM/items', 'U1_2026-12-21_0'), { from: 'U1', fn: 'a', k: 'slip', d: '2026-12-21', ts: 2 }));
+  await no('แกล้ง: ครั้งที่ 4 ไม่ได้', setDoc(doc(U1, 'pranks/PM/items', 'U1_2026-12-21_3'), { from: 'U1', fn: 'a', k: 'slip', d: '2026-12-21', ts: 1 }));
+  await no('แกล้ง: ชนิดแปลกไม่ได้', setDoc(doc(U1, 'pranks/PM/items', 'U1_2026-12-21_1'), { from: 'U1', fn: 'a', k: 'bomb', d: '2026-12-21', ts: 1 }));
+  await no('แกล้ง: แกล้งตัวเองไม่ได้', setDoc(doc(U1, 'pranks/U1/items', 'U1_2026-12-21_0'), { from: 'U1', fn: 'a', k: 'slip', d: '2026-12-21', ts: 1 }));
+  await yes('แกล้ง: เจ้าของบ้านอ่านได้', getDoc(doc(PM, 'pranks/PM/items', 'U1_2026-12-21_0')));
+  await no('แกล้ง: คนอื่นอ่านไม่ได้', getDoc(doc(U1, 'pranks/PM/items', 'U1_2026-12-21_0')));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));
