@@ -150,3 +150,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **SVG ที่ใส่หลายชุดในหน้าเดียวห้ามใช้ `id` ไล่สี/ฟิลเตอร์ซ้ำ** — `url(#id)` ชี้ตัวแรกในเอกสาร ถ้าตัวแรกซ่อนอยู่ (display:none) หรืออยู่ใต้ตัวแปร CSS คนละชุด สีจะกลายเป็นดำ/ผิดสี (น้องโปรไฟล์เป็นตัวดำ v2.277.1) → สร้าง id ใหม่ทุกครั้ง และประกาศตัวแปรสีให้ทุก container ที่ใช้ SVG
 
 - **ถ่ายภาพ UI ในแซนด์บ็อกซ์ที่บล็อก cdn.tailwindcss.com:** `npm i tailwindcss@3.4.17` แล้วรัน `tailwindcss --content index.html -o tw.css` ฉีด `<link>` ตอนทดสอบ จะได้ภาพที่ตรงกับของจริง (ถ้าไม่ใส่ เลย์เอาต์พังและเข้าใจผิดว่าดีไซน์เสีย)
+
+- แคตตาล็อกตลาดน้อง (v2.290) ไม่ได้อยู่ใน index.html แล้ว: แก้ที่ `tools/worker/catalog_src.js` → `node tools/build_catalog.js` ฝังลง Worker → merge main ให้ Cloudflare deploy; ถ้า Worker ยังไม่อัปเดต ตลาดจะเปิดไม่ได้ (ยกเว้นเครื่องที่มีแคช `rw_cat_v1`). โค้ด UI (เช่น premFilter) ต้องอยู่ฝั่งแอป ไม่ใช่ใน catalog_src
