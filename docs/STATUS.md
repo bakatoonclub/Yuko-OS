@@ -329,3 +329,4 @@
 - v2.275.0: ลดอ่าน Firestore — startPostSync/startStorySync ไม่เริ่มฟังซ้ำถ้า key (uid+วัน) เดิม (เดิมรีสตาร์ททุกครั้งที่เพื่อนเปลี่ยน/กดรีเฟรช = อ่านทั้งชุดซ้ำ) + enablePersistence(synchronizeTabs)
 - v2.275.1: sw.js แคชรูป Cloudinary (cache-first, cors fetch, 400 ไฟล์) + docs/MEDIA_SCALE_PLAN.md
 - v2.275.2: viewPet — ไม่มีเอกสารน้อง (เจ้าของยังไม่ได้เปิด) → น้องเริ่มต้นวิ่งออกมาต้อนรับแทน toast
+- v2.276.0: Worker op feed (posts/stories/notes สาธารณะ แคช edge 60 วิ + have-filter + stale fallback) + C.feedPull ฝั่งแอป (ล้ม 2 ครั้ง→listener เดิม) — ต้อง deploy Worker ก่อนจึงมีผล
