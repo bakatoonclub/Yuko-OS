@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.390.0';
+    const APP_VERSION = '2.392.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.392.0', date: '2026-12-21', pub: ['✏️ ปุ่มดินสอแก้ไขการ์ดในตลาดไม่ยืดยาวแล้ว: เหลือเป็นปุ่มเล็กกลมมนติดมุมขวาบนของการ์ด'], dev: ['.rwEd ใส่ !important กันโดน CSS ปุ่มในตลาด (.mki button) ยืดเต็มความกว้าง'], items: [] },
+      { v: '2.391.0', date: '2026-12-21', pub: ['🤖 กล่อง “ข้อเสนอ & บั๊กจากผู้ใช้” (แอดมิน): แต่ละรายงานมีปุ่ม “ให้ AI วิเคราะห์” สรุปสาเหตุที่น่าจะเป็น จุดที่ควรตรวจ แนวทางแก้ และความเร่งด่วน (จำผลไว้ในเครื่อง) และปุ่ม “คัดลอกไปวางให้ Claude Code” รวมรายงาน+ผลวิเคราะห์พร้อมคำสั่ง'], dev: ['tools/fbai_v1.js: MutationObserver บน #fbaList เติมปุ่มต่อการ์ด; rwAi.chat (op ai) เรียกเมื่อกดเท่านั้น prompt วิศวกรอาวุโส ≤10 บรรทัด; cache localStorage rw_fbai_cache_v1 (40 รายการ); ไม่แก้กฎ/ข้อมูลใน Firestore'], items: [] },
       { v: '2.390.0', date: '2026-12-21', pub: ['📋 ยศใหม่ “ผู้จัดการ”: แก้ชื่อ รายละเอียด ไอคอน และลงรูปบนการ์ดไอเท็ม/สัตว์ได้ทุกใบ และ ➕ สร้างการ์ดไอเท็มใหม่เข้าตลาดให้ทุกคนซื้อได้ (อาหาร ขนม ของเล่น ของตกแต่ง เสื้อผ้า) มีเพดานราคา 5–500 RW และค่าเอฟเฟกต์กันของโกง • เจ้าของ/แอดมินทำได้อยู่แล้ว และผู้ดูแลที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” (ต้องวางกฎ Firestore ใหม่)', '🎖️ เมื่อได้รับยศ/เปลี่ยนยศ จะมีหน้าต่างแจ้งเตือนเด้งขึ้นที่ผู้ใช้คนนั้นทันที (พร้อมป้ายยศและสิทธิ์ที่ได้) + แจ้งเตือนในระบบ — รวมถึงคนที่ยังไม่เคยมียศมาก่อน และกรณีเปลี่ยนยศตอนออฟไลน์ จะเด้งตอนเปิดแอปครั้งถัดไป'], dev: ['role manager: rules roles list + admin ตั้งได้ + canEditCatalog รวม manager; client ROLES/RANK_UI/rankUnsub/canSetRole/defaultCloudPerms(editCatalog:true)', 'catalogCustom/{x_id} {n,d,ic,img,g,s,p,f,m,h,b,by,ts} + window.rwPetInject (pet IIFE) ฉีดเข้า MK/MK_ALL ซ้ำเมื่อแคตตาล็อกรีโหลด; เทสต์กฎ 231/0', 'notifyRoleChange: กรณีไม่มี snapshot เดิม (prev=null) แต่ยศ≠member → ถือว่าเพิ่งได้ยศ; เพิ่ม rankPopup (rwMagic) + sfx'], items: [] },
       { v: '2.389.0', date: '2026-12-21', pub: ['✏️ ผู้จัดการแก้การ์ดไอเท็ม/สัตว์ได้เอง: ในตลาดน้อง ผู้ที่มีสิทธิ์จะเห็นปุ่ม ✏️ ที่มุมการ์ด แก้ ชื่อ รายละเอียด ไอคอน และอัปโหลดรูปแทนอิโมจิได้ กด “กลับค่าเดิม” เพื่อคืนของเดิม — ค่าพลังและราคาไม่เปลี่ยน • สิทธิ์: เจ้าของ แอดมิน และผู้ดูแลที่ถูกติ๊กสิทธิ์ “แก้การ์ดไอเท็ม/สัตว์” ในหน้าจัดการสมาชิก (ต้องวางกฎ Firestore ใหม่)'], dev: ['tools/catedit_v1.js: catalogOverrides/{itemId} {n,d,ic,img,by,ts} → ทับ MK_ALL ผ่าน rwPetItem (เก็บ __o กู้คืน), รูปแสดงโดยแทน .ic ในตลาด (Cloudinary c_limit,w_240); perm ใหม่ editCatalog (PERMS/defaultCloudPerms=false); rules canEditCatalog + เทสต์ 13 เคส', 'รูปแสดงเฉพาะการ์ดในตลาด (ที่อื่นยังใช้อิโมจิ/ไอคอนที่แก้)'], items: [] },
       { v: '2.388.0', date: '2026-12-21', pub: ['😝 เปลี่ยนชื่อของในเกมทั้งหมดให้จำง่าย กวนๆ ฮาๆ สไตล์วัยรุ่น: อาหาร/ขนม/ยา/ของเล่น/เสื้อผ้า/ของตกแต่ง/กล่อง/สัตว์เลี้ยงทุกสายพันธุ์/ชุดตัวละครคน/ชื่อบอทคู่ซ้อม (เช่น “ก๋วยเตี๋ยวเรือล่ม”, “ฮัสกี้ดื้อสุดแรง”, “เสื้อเกราะกันดราม่า”) • ค่าพลัง ราคา และของที่ซื้อไปแล้วเหมือนเดิมทุกอย่าง เปลี่ยนเฉพาะชื่อที่เห็น'], dev: ['tools/worker/catalog_src.js: เพิ่ม NICK map (id→ชื่อใหม่) หลังสร้าง MK_ALL + แก้ชื่อธีม/ชนิดของพรีเมียม 100 ชิ้น (PTH/PTY) แล้วรัน node tools/build_catalog.js (CAT v 6826e195e2d9) — ต้อง merge เข้า main เพื่อ deploy Worker ถึงจะเห็นชื่อใหม่ (ไคลเอนต์ดึงแคตตาล็อกจาก Worker)', 'index.html: ชื่อเกียร์ตัวละครคน HUG 15 ชิ้น + BN ชื่อบอท; ไม่แตะ id/สเตตัส/ราคา; เลี่ยงคำเสี่ยงเว็บพนัน (เจ้ามือ→สายหลอก, ลูกเต๋าทอง→ลูกเต๋านำโชค)'], items: [] },
@@ -28817,7 +28819,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     Object.keys(MOD).forEach(function (id) { if (all[id]) return; const it = window.rwPetItem(id); if (it && it.__o) { it.n = it.__o.n; it.d = it.__o.d; it.ic = it.__o.ic; it.story = it.__o.story; delete it.__o; } delete MOD[id]; });
   }
   const st = document.createElement('style'); st.id = 'rwCeCss';
-  st.textContent = '.mkc .mki{position:relative}.mkc .mki .rwEd{position:absolute;right:4px;top:4px;z-index:3;width:24px;height:24px;border-radius:8px;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3)}.mkc .mki .rwEd:hover{background:#7c3aed}.rwCeNew{padding:6px 12px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#6366f1,#ec4899);margin-left:6px}#rwCe .f{display:block;margin-top:10px;font-size:12px;color:#cbd5e1}#rwCe input[type=text],#rwCe input[type=number],#rwCe textarea,#rwCe select{width:100%;margin-top:4px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;outline:0}#rwCe select option{color:#000}#rwCe textarea{height:70px;resize:none}#rwCe .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rwCe .pv{display:flex;align-items:center;gap:10px;margin-top:6px}#rwCe .pv img{width:72px;height:72px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.08)}#rwCe .pv button{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:12px}';
+  st.textContent = '.mkc .mki{position:relative}.mkc .mki .rwEd{position:absolute!important;right:4px!important;top:4px!important;left:auto!important;bottom:auto!important;z-index:3;width:26px!important;min-width:0!important;max-width:26px!important;height:26px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:9px!important;font-size:12px!important;line-height:1!important;display:flex!important;align-items:center;justify-content:center;flex:none!important;background:rgba(0,0,0,.6)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;opacity:.85}.mkc .mki .rwEd:hover{opacity:1}.mkc .mki .rwEd:hover{background:#7c3aed}.rwCeNew{padding:6px 12px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#6366f1,#ec4899);margin-left:6px}#rwCe .f{display:block;margin-top:10px;font-size:12px;color:#cbd5e1}#rwCe input[type=text],#rwCe input[type=number],#rwCe textarea,#rwCe select{width:100%;margin-top:4px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;outline:0}#rwCe select option{color:#000}#rwCe textarea{height:70px;resize:none}#rwCe .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rwCe .pv{display:flex;align-items:center;gap:10px;margin-top:6px}#rwCe .pv img{width:72px;height:72px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.08)}#rwCe .pv button{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:12px}';
   document.head.appendChild(st);
   const num = function (v, a, b) { v = parseInt(v, 10); return isFinite(v) ? Math.max(a, Math.min(b, v)) : 0; };
   function editor(id) {
@@ -28859,6 +28861,39 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   setInterval(function () { listen(); apply(); enhance(); }, 900);
   window.rwCatEdit = { open: editor, can: can };
+})();
+</script>
+<script>
+/* v2.391 กล่อง feedback ฝั่งแอดมิน: ปุ่ม “🤖 ให้ AI วิเคราะห์” ต่อรายงาน → สรุปสาเหตุที่น่าจะเป็น/จุดเช็ก/แนวทางแก้/ความเร่งด่วน (Workers AI ผ่าน rwAi.chat เท่านั้นเมื่อแอดมินกดเอง ไม่เรียกอัตโนมัติ) + ปุ่มคัดลอกรายงาน+วิเคราะห์ไปวางใน Claude Code */
+(function () {
+  const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const KC = 'rw_fbai_cache_v1';
+  const hash = function (s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return String(h); };
+  const cache = function () { try { return JSON.parse(localStorage.getItem(KC) || '{}'); } catch (e) { return {}; } };
+  const putCache = function (k, v) { try { const c = cache(), ks = Object.keys(c); if (ks.length > 40) delete c[ks[0]]; c[k] = v; localStorage.setItem(KC, JSON.stringify(c)); } catch (e) {} };
+  const SYS = 'คุณคือวิศวกรอาวุโสของแอป RealWorld/Yuko OS (แอปไฟล์เดียว HTML+JavaScript, Firestore, Cloudflare Worker, เก็บข้อมูลใน localStorage). วิเคราะห์รายงานบั๊กที่ได้รับ ตอบเป็นภาษาไทย กระชับไม่เกิน 10 บรรทัด ใช้หัวข้อ: 1) สาเหตุที่น่าจะเป็น (เรียงตามความน่าจะเป็น) 2) จุดที่ควรตรวจในโค้ด 3) แนวทางแก้ 4) ความเร่งด่วน (ต่ำ/กลาง/สูง) — อย่าเดาเกินหลักฐาน ถ้าข้อมูลไม่พอให้บอกชัดว่าขาดอะไร';
+  const st = document.createElement('style'); st.id = 'rwFbAiCss';
+  st.textContent = '.rwFbAiB{padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#6366f1,#ec4899)}.rwFbAiR{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(99,102,241,.14);border:1px solid rgba(165,180,252,.35);font-size:12.5px;line-height:1.6;color:#e0e7ff;white-space:pre-wrap}.rwFbAiR small{display:block;margin-top:6px;color:#94a3b8;font-size:10.5px}';
+  document.head.appendChild(st);
+  function enhance(list) {
+    Array.prototype.forEach.call(list.children, function (card) {
+      if (!card.querySelector || card.querySelector('.rwFbAiB')) return; const tx = card.querySelector('.whitespace-pre-wrap'); if (!tx) return; const key = hash(tx.textContent);
+      const row = document.createElement('div'); row.className = 'flex flex-wrap gap-1.5 items-center'; row.innerHTML = '<button type="button" class="rwFbAiB">🤖 ให้ AI วิเคราะห์</button><button type="button" class="rwFbAiB" data-cp="1" style="background:rgba(255,255,255,.12)">📋 คัดลอกไปวางให้ Claude Code</button>'; card.appendChild(row);
+      const box = document.createElement('div'); box.className = 'rwFbAiR'; box.style.display = 'none'; card.appendChild(box);
+      const c0 = cache()[key]; if (c0) { box.style.display = 'block'; box.innerHTML = esc(c0) + '<small>บันทึกผลวิเคราะห์ไว้ในเครื่องนี้</small>'; }
+      row.addEventListener('click', async function (e) {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.getAttribute('data-cp')) { const an = (cache()[key] || ''); const t = '[รายงานบั๊ก RealWorld]\n' + tx.textContent.trim() + (an ? '\n\n[ผลวิเคราะห์เบื้องต้นโดย AI]\n' + an : '') + '\n\nช่วยหาสาเหตุจริงในโค้ด (index.html / tools/) แล้วเสนอ patch'; try { await navigator.clipboard.writeText(t); showToast('คัดลอกแล้ว — วางใน Claude Code ได้เลย'); } catch (er) { showToast('คัดลอกไม่สำเร็จ', 'warn'); } return; }
+        if (!window.rwAi || !window.rwAi.avail()) { showToast('ผู้ช่วย AI ยังไม่พร้อม (ต้องล็อกอิน Cloud)', 'warn'); return; }
+        b.disabled = true; b.textContent = '🤖 กำลังวิเคราะห์…'; box.style.display = 'block'; box.textContent = '';
+        try { const r = await window.rwAi.chat([{ role: 'system', content: SYS }, { role: 'user', content: String(tx.textContent).trim().slice(0, 1400) }], function (d, full) { box.textContent = full; }, 600); box.innerHTML = esc(r.text) + '<small>วิเคราะห์โดย ' + esc(r.model || 'Workers AI') + ' • เป็นการประเมินเบื้องต้น ตรวจโค้ดจริงก่อนแก้</small>'; putCache(key, r.text); }
+        catch (er) { box.textContent = er && er.code === 'rate' ? 'ถูกจำกัดความถี่ ลองใหม่ในอีกสักครู่' : 'วิเคราะห์ไม่สำเร็จ (' + ((er && er.code) || 'error') + ')'; }
+        b.disabled = false; b.textContent = '🤖 ให้ AI วิเคราะห์';
+      });
+    });
+  }
+  function boot() { const list = document.getElementById('fbaList'); if (!list) return setTimeout(boot, 1500); let busy = 0; new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { enhance(list); } catch (e) {} }); }).observe(list, { childList: true }); enhance(list); }
+  boot();
 })();
 </script>
 <script>

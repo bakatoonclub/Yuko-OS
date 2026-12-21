@@ -416,6 +416,8 @@
 - v2.363 ของขวัญขึ้นฟีด: gifts + gifts/{code}/claimed (rules test 147/0), การ์ด #rwGiftBox, popup คนรับ 3 วิ สุ่มแอนิเมชัน+เสียง; fix ช่องแคปชันไม่เคลียร์ (rwDrafts.clear)
 - v2.364 fix ปาร์ตี้: ผู้ถูกเชิญอ่านปาร์ตี้ได้ก่อนกดรับ (rules read + exists invite, test 149/0)
 - v2.365 fix ภารกิจประจำวัน: online/outfit/buy ไม่เคยนับ → เพิ่ม qAdd 3 ที่ (ครบ 6 ข้อรับโบนัสได้)
+- v2.392 ปุ่มดินสอแก้ไขการ์ดเป็นปุ่มเล็กมุมขวาบน (กัน CSS .mki button ยืด)
+- v2.391 ปุ่ม ให้ AI วิเคราะห์ ฝั่งแอดมินในกล่อง feedback + คัดลอกไป Claude Code (tools/fbai_v1.js)
 - v2.390 ยศ manager + สร้างการ์ดไอเท็มใหม่ (catalogCustom, rwPetInject) + popup แจ้งยศ (rankPopup) เทสต์กฎ 231/0
 - v2.389 ผู้จัดการแก้การ์ดไอเท็ม/สัตว์เอง (ชื่อ/รายละเอียด/ไอคอน/รูป) catalogOverrides + perm editCatalog (เทสต์กฎ 216/0) tools/catedit_v1.js
 - v2.388 เปลี่ยนชื่อของในเกมทั้งหมดสไตล์วัยรุ่นกวนๆ (catalog NICK map + HUG + BN) — ต้อง merge เพื่อ deploy Worker
