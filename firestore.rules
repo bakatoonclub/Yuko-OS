@@ -524,11 +524,13 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if signedIn() && !blocked() && inc().from == request.auth.uid && inc().to is string && inc().to != request.auth.uid
         && did == request.auth.uid + '_' + inc().to && inc().st == 'pending'
-        && inc().keys().hasOnly(['from', 'fn', 'fname', 'fp', 'to', 'tn', 'st', 'ts'])
+        && inc().keys().hasOnly(['from', 'fn', 'fname', 'fp', 'to', 'tn', 'st', 'ts', 'fh'])
+        && (!('fh' in inc().keys()) || (inc().fh is map && inc().fh.keys().hasOnly(['c', 'l', 'hat', 'coat', 'acc']) && inc().fh.c in ['med', 'chef', 'guard', 'gamb'] && inc().fh.l is int && inc().fh.l >= 1 && inc().fh.l <= 99 && (!('hat' in inc().fh) || (inc().fh.hat is string && inc().fh.hat.size() <= 24)) && (!('coat' in inc().fh) || (inc().fh.coat is string && inc().fh.coat.size() <= 24)) && (!('acc' in inc().fh) || (inc().fh.acc is string && inc().fh.acc.size() <= 24))))
         && inc().fp is int && inc().fp >= 0 && inc().fp <= 1000 && inc().ts is int
         && inc().fn is string && inc().fn.size() <= 40 && inc().fname is string && inc().fname.size() <= 30 && inc().tn is string && inc().tn.size() <= 30;
       allow update: if signedIn() && resource.data.to == request.auth.uid && resource.data.st == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'tp', 'tname', 'win', 'ts2'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'tp', 'tname', 'win', 'ts2', 'th'])
+        && (!('th' in request.resource.data.keys()) || (request.resource.data.th is map && request.resource.data.th.keys().hasOnly(['c', 'l', 'hat', 'coat', 'acc']) && request.resource.data.th.c in ['med', 'chef', 'guard', 'gamb'] && request.resource.data.th.l is int && request.resource.data.th.l >= 1 && request.resource.data.th.l <= 99 && (!('hat' in request.resource.data.th) || (request.resource.data.th.hat is string && request.resource.data.th.hat.size() <= 24)) && (!('coat' in request.resource.data.th) || (request.resource.data.th.coat is string && request.resource.data.th.coat.size() <= 24)) && (!('acc' in request.resource.data.th) || (request.resource.data.th.acc is string && request.resource.data.th.acc.size() <= 24))))
         && request.resource.data.st in ['declined', 'done']
         && (request.resource.data.st == 'declined' || (request.resource.data.win in ['from', 'to'] && request.resource.data.tp is int && request.resource.data.tp >= 0 && request.resource.data.tp <= 1000));
       allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
