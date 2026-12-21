@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.295.0';
+    const APP_VERSION = '2.297.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.297.0', date: '2026-12-21', how: ['คลิปในโพสต์แสดง 👁 ยอดวิว (นับ 1 คน 1 ครั้ง ไม่นับเจ้าของ) ทุกคนเห็นเหมือนกัน', 'ลบโพสต์คลิป = ลบไฟล์บน Cloud ทิ้งด้วย (มีคิวลองใหม่) • ลงใหม่ = ยอดวิวเริ่มนับ 0'], items: ['posts/{id}/views/{gen}_{uid} + count() aggregate', 'ต้องวางกฎ Firestore ใหม่ (match /views)'] },
+      { v: '2.296.0', date: '2026-12-21', how: ['แชต: ขึ้น ✓/✓✓ อ่านแล้ว (พร้อมเวลา) ทุกข้อความของเรา • ปุ่ม ⋯ บนบับเบิลเปิดเมนู แก้ไข/ลบ/รีแอค ได้ทันที', 'เมื่อคู่สนทนาลบข้อความ จะขึ้นแถบ 🗑 "ลบข้อความ" ในแชตและแจ้งเตือน'], items: ['rwDmSheet จากปุ่ม data-dm-more', 'removed handler เพิ่ม sys entry'] },
       { v: '2.295.0', date: '2026-12-21', how: ['เมนูซ้าย: การ์ดเวอร์ชัน + ปุ่มตรวจสอบอัปเดต + มีอะไรใหม่ + ลิขสิทธิ์ © RealWorld', 'อัปเดตอัตโนมัติกลับมาทำงาน: ไม่ถูกบล็อกด้วยช่องพิมพ์ทั่วไปอีก (บล็อกเฉพาะงานค้างจริง) และอัปเดตเมื่อพับจอ', 'แตะ Story ที่ค้างอัปโหลดแล้วลองใหม่ได้จริง: ปลดล็อกที่ค้าง/แจ้งสาเหตุ (เช่นไฟล์หาย)'], items: ['tryAutoUpdate แยก SOFT/HARD work items', 'resumeStoryUploads(force) กู้ blob จาก src และแจ้ง toast ทุกเหตุที่ข้าม', 'แก้ CSS member profile ที่ทำให้ข้อความโพสต์หาย'] },
       { v: '2.294.0', date: '2026-12-21', how: ['แก้กรอบดำในไทม์ไลน์/โปรไฟล์: วิดีโอแสดงเฟรมแรกแทนจอดำ (เช่นบน iPhone) • ระหว่างรอโหลดเป็นกรอบไล่สีเรืองๆ ไม่ใช่ดำสนิท • รูปที่โหลดพลาดลองใหม่ให้เองหนึ่งครั้ง', 'ประหยัดโควตา: วิดีโอ/รูปที่ยังไม่เลื่อนมาใกล้จอจะยังไม่โหลดเลย โหลดเฉพาะเมตาดาต้า+เฟรมแรก (ไม่โหลดทั้งคลิป) และโหลดเมื่อเลื่อนใกล้ถึงเท่านั้น'], pub: ['แก้จอดำของวิดีโอ/รูปในไทม์ไลน์ และโหลดเฉพาะที่ใกล้จอเพื่อประหยัดโควตา'], items: ['แก้จอดำวิดีโอ/รูปในไทม์ไลน์ + โหลดแบบประหยัดโควตา'] },
       { v: '2.293.0', date: '2026-12-21', how: ['รูปในคอมเมนต์: จัดเป็นการ์ดกรอบโค้งตามสัดส่วนภาพ (แนวนอนพอดี • แนวตั้ง/สกรีนช็อตอยู่กลางกรอบพื้นหลังเบลอ • สี่เหลี่ยมจัตุรัสเต็มกรอบ) ไม่ยืดไม่เบี้ยว', 'กดโปรไฟล์จากคอมเมนต์: ของตัวเองไปหน้าโปรไฟล์จริงของเรา ของคนอื่นใช้การ์ดโพสต์ชุดเดียวกับฟีด/ไทม์ไลน์จริง (ข้อมูลและหน้าตาเหมือนกัน) ไม่ใช่รายการย่อแบบเก่า', 'อัปเดตเวอร์ชันสำเร็จ: ป๊อปอัปขนาดกำลังดี บอกเวอร์ชันและสิ่งใหม่ มีออร่า เข้า-ออกแบบสุ่ม 4 แบบ พร้อมเสียงเวทมนตร์ต่างกัน'], pub: ['รูปคอมเมนต์เป็นการ์ดพอดีภาพ โปรไฟล์จากคอมเมนต์ตรงกับไทม์ไลน์จริง ป๊อปอัปอัปเดตสวยขึ้น'], items: ['จัดรูปคอมเมนต์ตามสัดส่วน โปรไฟล์จากคอมเมนต์ใช้การ์ดโพสต์จริง ป๊อปอัปอัปเดตมีแอนิเมชัน'] },
@@ -12104,6 +12106,7 @@ ${viewUrl}`,
     }
     function rwDmBind(box) {
       let pt = 0, lt = 0, lp = 0;
+      box.addEventListener('click', (e) => { const mb = e.target.closest && e.target.closest('[data-dm-more]'); if (!mb) return; e.stopImmediatePropagation(); e.preventDefault(); rwDmSheet(+mb.dataset.dmMore); });
       box.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-dm-msg]'); if (!b || e.target.closest('img,video,a,audio')) return; const i = +b.dataset.dmMsg; lp = 0; clearTimeout(pt); pt = setTimeout(() => { lp = 1; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} rwDmSheet(i); }, 480); });
       ['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach(ev => box.addEventListener(ev, () => clearTimeout(pt), { passive: true }));
       box.addEventListener('click', (e) => {
@@ -12144,6 +12147,7 @@ ${viewUrl}`,
       const prevN = Number(box.dataset.n || 0); box.dataset.n = String(msgs.length);
       let lastMine = -1; msgs.forEach((m, i) => { if (m.from === cu.id) lastMine = i; });
       box.innerHTML = msgs.map((m, i) => {
+        if (m.sys) return `<div style="text-align:center;margin:8px 0"><span style="display:inline-block;font-size:11px;color:#fda4af;background:rgba(244,63,94,.10);border:1px solid rgba(244,63,94,.25);padding:4px 12px;border-radius:999px">🗑 ${escapeHtml(m.text || 'ข้อความถูกลบ')} · ${new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
         const mine = m.from === cu.id;
         // v2.203 การ์ดอ้างอิง Story/โน้ต (ใหม่ = m.ref, ข้อความเก่า = บรรทัดแรกขึ้นต้น ↩️)
         let refCard = '', mText = m.text || '';
@@ -12162,8 +12166,10 @@ ${viewUrl}`,
         const rxs = m.rx && typeof m.rx === 'object' ? Object.values(m.rx).filter(Boolean) : [];
         const rxHtml = rxs.length ? `<div class="rw-rx ${mine ? 'justify-end' : 'justify-start'}"><span>${rxs.map(escapeHtml).join('')}${rxs.length > 1 ? ' ' + rxs.length : ''}</span></div>` : '';
         const tm = new Date(m.ts || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        const st = mine ? (m.readAt ? '✓✓ อ่านแล้ว' : (m.cid ? '✓ ส่งแล้ว' : '⏳')) : '';
-        const meta = `<div class="text-[9px] opacity-70 mt-0.5 text-right">${m.edited ? 'แก้ไขแล้ว · ' : ''}${tm}${i === lastMine && st ? ' · ' + st : ''}</div>`;
+        const rt = m.readAt ? new Date(m.readAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
+        const st = mine ? (m.readAt ? '<span style="color:#7dd3fc;font-weight:700">✓✓ อ่านแล้ว' + (i === lastMine ? ' ' + rt : '') + '</span>' : (m.cid ? '✓ ส่งแล้ว' : '⏳')) : '';
+        const more = mine ? ' <button type="button" data-dm-more="' + i + '" aria-label="ตัวเลือกข้อความ" style="margin-left:4px;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.14);font-size:12px;line-height:16px;font-weight:900">⋯</button>' : '';
+        const meta = `<div class="text-[9px] opacity-80 mt-0.5 text-right">${m.edited ? '✏️ แก้ไขแล้ว · ' : ''}${tm}${st ? ' · ' + st : ''}${more}</div>`;
         const isNew = i >= prevN && prevN > 0;
         return `
           <div class="flex ${mine ? 'justify-end' : 'justify-start'} ${isNew ? 'rw-pop' : ''}">
@@ -19127,7 +19133,7 @@ ${viewUrl}`,
           if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {};
           const arr = state.directChats[key] = Array.isArray(state.directChats[key]) ? state.directChats[key] : [];
           try { snap.docChanges().forEach(ch => { if (ch.type !== 'removed') return; const rid = ch.doc.id; if (!arr.some(x => x.cid === rid)) return;
-            C.db.collection('chats').doc(pid).collection('messages').doc(rid).get().then(dd => { if (dd.exists) return; const i = arr.findIndex(x => x.cid === rid); if (i >= 0) { arr.splice(i, 1); try { saveState(); renderPrivateChat(); } catch (e) {} } }).catch(() => {}); }); } catch (e) {}
+            C.db.collection('chats').doc(pid).collection('messages').doc(rid).get().then(dd => { if (dd.exists) return; const i = arr.findIndex(x => x.cid === rid); if (i >= 0) { const gone = arr[i]; arr.splice(i, 1); if (gone.from !== cu.id) { const nm0 = peer.displayName || peer.username || 'คู่สนทนา'; arr.push({ sys: 'del', from: '', to: '', text: nm0 + ' ลบข้อความ' + (gone.text ? ' "' + String(gone.text).slice(0, 24) + '"' : ''), ts: Date.now() }); arr.sort((a, b) => (a.ts || 0) - (b.ts || 0)); try { if (typeof pushSystemNotification === 'function' && !(activeDmPeerId === peer.id && document.getElementById('privateChatModal') && !document.getElementById('privateChatModal').classList.contains('hidden'))) pushSystemNotification({ type: 'chat', toUserId: cu.id, fromId: peer.id, fromName: nm0, fromAvatar: peer.avatar || '', title: nm0, body: '🗑 ลบข้อความ', playSound: false }); } catch (e) {} } try { saveState(); renderPrivateChat(); } catch (e) {} } }).catch(() => {}); }); } catch (e) {}
           try { let chg = 0; snap.docChanges().forEach(ch => { if (ch.type !== 'modified') return; const x = arr.find(y => y.cid === ch.doc.id); if (!x) return; const dd = ch.doc.data() || {}; x.rx = dd.rx || undefined; x.edited = dd.edited || undefined; x.readAt = dd.readAt || undefined; if (typeof dd.text === 'string') x.text = dd.text; chg++; }); if (chg) { try { saveState(); } catch (e) {} if (typeof renderPrivateChat === 'function') renderPrivateChat(); } } catch (e) {}
           const seen = dmSeenGet(uid, pid);
           let added = 0, newIn = [], maxTs = seen;
@@ -25157,6 +25163,30 @@ ${viewUrl}`,
       document.addEventListener('load', function (e) { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rwi) t.dataset.rok = '1'; }, true);
       document.addEventListener('error', function (e) { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.rwi || t.dataset.rwRetry) return; const s2 = t.getAttribute('src') || ''; if (!/^https?:/.test(s2)) return; t.dataset.rwRetry = '1'; setTimeout(function () { t.src = s2 + (s2.indexOf('?') < 0 ? '?' : '&') + '_r=' + Date.now(); }, 1200); }, true);
       scan();
+    })();
+    // ===== v2.297 ยอดวิวคลิป: นับ 1 คน = 1 วิว (posts/{id}/views/{gen}_{uid}) แสดง 👁 ให้ทุกคนเห็น; ลบโพสต์/ลงใหม่ = โพสต์ใหม่ นับ 0 และลบไฟล์ Cloud
+    (function () {
+      const cache = {}; const AREAV = '#feedPostsList,#pfTimelinePosts,#mpPostsList,#pfSavedPostsList';
+      function cu() { return (state.users || []).find(x => x.id === state.currentUserId); }
+      function post(id) { return (state.feedPosts || []).find(x => x.id === id); }
+      function gen(p) { return Number(p && p.vgen) || 0; }
+      function ok(p) { return p && p.cloud && p.media && p.media.type === 'video' && p.media.vurl && window.YukoCloud && YukoCloud.db && YukoCloud.user; }
+      function n2(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'K' : String(n); }
+      function paint(a, n) { let c = a.querySelector('[data-rwvw]'); if (!c) { c = document.createElement('div'); c.setAttribute('data-rwvw', '1'); c.style.cssText = 'margin:6px 14px 0;font-size:11px;font-weight:700;color:#a5b4fc;display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(99,102,241,.14);border:1px solid rgba(129,140,248,.28)'; const v = a.querySelector('video'); const host = v && (v.closest('.y-media1') || v.parentElement); if (host && host.parentElement) host.parentElement.insertBefore(c, host.nextSibling); else a.appendChild(c); } c.textContent = '👁 ' + n2(n) + ' ครั้ง'; }
+      async function count(a, p) {
+        const k = p.id + '_' + gen(p), t = cache[k]; if (t && Date.now() - t.t < 300000) return paint(a, t.n);
+        try { const C = YukoCloud, g = gen(p) + '_', col = C.db.collection('posts').doc(p.id).collection('views'); const F = firebase.firestore.FieldPath.documentId(); const r = await col.where(F, '>=', g).where(F, '<', g + '\uf8ff').count().get(); const n = r.data().count; cache[k] = { t: Date.now(), n }; paint(a, n); } catch (e) {}
+      }
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); const p = post(e.target.getAttribute('data-pid')); if (ok(p)) count(e.target, p); }); }, { rootMargin: '200px' }) : null;
+      function scan() { try { document.querySelectorAll(AREAV).forEach(function (r) { r.querySelectorAll('article[data-pid]').forEach(function (a) { if (a.__rwvw || !a.querySelector('video')) return; a.__rwvw = 1; if (io) io.observe(a); }); }); } catch (e) {} }
+      if (window.MutationObserver) { let q = 0; new MutationObserver(function () { if (q) return; q = 1; setTimeout(function () { q = 0; scan(); }, 400); }).observe(document.body, { childList: true, subtree: true }); }
+      document.addEventListener('play', function (e) {
+        const v = e.target; if (!v || v.tagName !== 'VIDEO') return; const a = v.closest && v.closest('article[data-pid]'); if (!a) return;
+        const p = post(a.getAttribute('data-pid')), u = cu(); if (!ok(p) || !u || p.authorId === u.id) return;
+        const key = 'rw_vw_' + p.id + '_' + gen(p); try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (x) {}
+        const C = YukoCloud; C.db.collection('posts').doc(p.id).collection('views').doc(gen(p) + '_' + C.user.uid).set({ ts: Date.now() }).then(function () { const k = p.id + '_' + gen(p); if (cache[k]) cache[k].n++; count(a, p); }).catch(function () { try { localStorage.removeItem(key); } catch (x) {} });
+      }, true);
+      setTimeout(scan, 2000);
     })();
     // v2.187.2 ผู้ใช้ทั่วไป: ป๊อบอัพเล็กด้านล่างบอกเวอร์ชันใหม่ (ประวัติเต็มดูจากเมนูซ้าย)
     function rwUpdPop(v, from) {

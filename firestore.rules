@@ -115,6 +115,11 @@ service cloud.firestore {
         && okText(3000) && okMsrc() && okVurl() && okMitems() && (inc().get('official', false) != true || canAnnounce());
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
+      // v2.297 ยอดวิวคลิป: 1 คน 1 เอกสาร (<gen>_<uid>) สร้างได้เฉพาะของตัวเอง นับด้วย count()
+      match /views/{vu} {
+        allow read: if signedIn() && pRead();
+        allow create: if signedIn() && !blocked() && vu.matches('^[0-9]+_' + request.auth.uid + '$') && pRead();
+      }
       match /likes/{lu} {
         allow read: if signedIn() && pRead();
         allow create: if isOwner(lu) && !blocked() && pRead();
