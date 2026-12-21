@@ -60,7 +60,10 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/roles/$(uid))
         ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'member';
     }
-    function myRole() { return ownerAcct() ? 'owner' : roleOf(request.auth.uid); }
+    function myRole() {
+      let stored = signedIn() ? roleOf(request.auth.uid) : 'member';
+      return ownerAcct() ? 'owner' : (stored == 'owner' ? 'member' : stored);
+    }
     // v2.103.0 ผู้ดูแลที่ลบโพสต์คนอื่นได้: เจ้าของ / แอดมิน / ผู้ดูแลที่ถูกติ๊กสิทธิ์ deleteOthersPosts (ผู้ใช้ทั่วไป = ไม่ได้เด็ดขาด)
     function canModerate() {
       return ownerAcct() || myRole() == 'admin'
@@ -88,8 +91,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
         && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager'] && (
-          (ownerAcct() && (inc().role != 'owner' || uid == request.auth.uid)
-            && (resource == null || resource.data.role != 'owner' || uid == request.auth.uid))
+          (ownerAcct() && (uid == request.auth.uid ? inc().role == 'owner' : inc().role != 'owner'))
           || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager']
             && (resource == null || resource.data.role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager']))
           || (myRole() == 'moderator' && uid != request.auth.uid && inc().role in ['member', 'suspended'] && !('perms' in inc())
@@ -652,7 +654,7 @@ service cloud.firestore {
         && inc().ic is string && inc().ic.size() >= 1 && inc().ic.size() <= 8
         && (!('img' in inc().keys()) || (inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*')))
         && inc().g in ['food', 'treat', 'toy', 'deco', 'cos'] && inc().p is int && inc().p >= 5 && inc().p <= 500
-        && (inc().g != 'cos' || ('s' in inc().keys() && inc().s in ['head', 'face', 'body', 'back']))
+        && (inc().g != 'cos' || ('s' in inc().keys() && inc().s in ['head', 'face', 'body', 'back', 'feet']))
         && (inc().g == 'cos' || !('s' in inc().keys()))
         && (!('f' in inc().keys()) || (inc().f is int && inc().f >= 0 && inc().f <= 60))
         && (!('m' in inc().keys()) || (inc().m is int && inc().m >= 0 && inc().m <= 25))
