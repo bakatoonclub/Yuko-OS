@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.366.0';
+    const APP_VERSION = '2.367.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.367.0', date: '2026-12-21', pub: ['🌲 โลกเปิด (เบต้า W1): เมนูใหม่ “โลกเปิด” — เดินเล่นในป่าพร้อมน้องที่เดินตาม ลากนิ้วเพื่อเดิน (คอม WASD) เดินชนของเพื่อเก็บเข้ากระเป๋า มีอาหาร/ขนมและเหรียญ RW สุ่มเกิด (จำกัดวันละ 20 ชิ้น / 30 RW) และมีร้านตลาดสัตว์เลี้ยงในโลกให้เดินเข้าไปกดได้'], dev: ['tools/world_v1.js → <script> หลังสนามฝึก: window.rwWorld {open,close}; canvas 2D, dpr≤1.5, ไม่แตะระบบเดิม', 'ใช้ rwPetArena.info() (ชื่อ/ไอคอน/อาชีพคน), rwPetGrant (ของ/RW), rwPetMarket; pet IIFE เพิ่ม window.rwPetPool() คืน food+treat', 'เพดานต่อวันเก็บใน localStorage rw_world_d (ฝั่งไคลเอนต์ ยังไม่ตรวจที่ Worker)'], items: [] },
       { v: '2.366.0', date: '2026-12-21', pub: ['🎙️ ปาร์ตี้: เห็นแล้วว่าใครกำลังพูด — มีป้าย “🗣️ ชื่อ กำลังพูด” ลอยขึ้นให้เห็นทุกหน้าจอตอนเพื่อนกดไมค์ • 💬 แชตปาร์ตี้ส่งรูปได้ (ปุ่ม 📷) แตะรูปเพื่อดูใหญ่ • กดรีแอคชัน 👍❤️😂😮 ที่ข้อความได้ (ต้องวางกฎ Firestore ใหม่)'], dev: ['parties/{pid}/talk/{uid} {on,ts} (เขียนตอนกด/ปล่อย PTT + heartbeat 4 วิ, ผู้ฟังตัดทิ้งถ้า ts เก่ากว่า 9 วิ) — ไม่พึ่ง vdo.ninja', 'messages: เพิ่มฟิลด์ img (https ≤400) + rx {uid:up|love|lol|wow} แก้ได้เฉพาะคีย์ของตัวเอง; อัปรูปผ่าน rwCmtUploadMedia', 'rules test เพิ่มเคส img/rx/talk'], items: [] },
       { v: '2.365.0', date: '2026-12-21', pub: ['📜 แก้ภารกิจประจำวันที่ทำไม่ติด: ภารกิจ “อยู่ในแอป 5/15/30 นาที”, “เปลี่ยนชุดให้น้อง” และ “ซื้อของในตลาด” เมื่อก่อนไม่นับความคืบหน้า ทำให้ครบ 6 ข้อรับโบนัสไม่ได้ — ตอนนี้นับแล้ว'], dev: ['QP k=online/outfit/buy ไม่มี qAdd() เรียกที่ไหนเลย → เพิ่ม qAdd(buy) ใน mkBuy, qAdd(outfit) ในปุ่มใส่/ถอดชุด (3 จุด), qAdd(online,null,1) ทุก 60 วิขณะแอปเปิดอยู่หน้าจอ'], items: [] },
       { v: '2.364.0', date: '2026-12-21', pub: ['👥 แก้กดยอมรับคำเชิญปาร์ตี้แล้วขึ้น “เข้าร่วมไม่สำเร็จ” — ตอนนี้เข้าร่วมได้ (ต้องวางกฎ Firestore ชุดใหม่)'], dev: ['rules parties read: เพิ่มเงื่อนไข exists(partyInvites/{uid_pid}) — runTransaction ใน accept() ต้อง tx.get(party) ก่อน update แต่ผู้ถูกเชิญยังไม่ใช่สมาชิก → permission-denied (เทส rules เดิมใช้ updateDoc ตรงๆ เลยไม่เจอ) เพิ่มเคสทดสอบ 149/0'], items: [] },
@@ -23609,6 +23610,7 @@ ${viewUrl}`,
       }
       window.rwPetCloudSync = cloudSync;
       window.rwPetItem = function (id) { return MK_ALL[id] || null; };
+      window.rwPetPool = function () { try { mkInit(); return (MK.food || []).concat(MK.treat || []).filter(function (x) { return x && x.id; }).map(function (x) { return { id: x.id, ic: x.ic, n: x.n }; }); } catch (e) { return []; } };
       window.rwPetCatLoad = function () { return catLoad(); }; window.rwPetAllItems = function () { return Object.keys(MK_ALL).map(function (k) { return MK_ALL[k]; }); };
       window.rwPetGrant = function (g) {
         try {
@@ -28002,6 +28004,108 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   window.rwQuickPlay = quick;
   window.rwArenaTrain = menu; window.rwArenaStart = start;
+})();
+</script>
+<script>
+/* v2.367 โลกเปิด W1: ฉาก 2D เดินเล่นกับน้อง เก็บของเข้ากระเป๋า (ใช้ API เดิม rwPetGrant/rwPetArena.info/rwPetPool) */
+(function () {
+  let W = null;
+  const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const SZ = 1800, CAP_IT = 20, CAP_RW = 30, KEY = 'rw_world_d';
+  function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function daily() { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o.d === today() ? o : { d: today(), it: 0, rw: 0 }; } catch (e) { return { d: today(), it: 0, rw: 0 }; } }
+  function saveDaily(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function rng(seed) { let s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function css() {
+    if (document.getElementById('rwWdCss')) return; const c = document.createElement('style'); c.id = 'rwWdCss';
+    c.textContent = '#rwWd{position:fixed;inset:0;z-index:9900;background:#14301c;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;opacity:0;transition:opacity .3s}#rwWd.on{opacity:1}#rwWd canvas{position:absolute;inset:0;width:100%;height:100%}'
+      + '#rwWd .hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none}#rwWd .pill{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-size:12.5px;font-weight:800}'
+      + '#rwWd .x{pointer-events:auto;width:38px;height:38px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:17px;flex:none}'
+      + '#rwWd .act{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;font-size:30px;color:#fff;background:radial-gradient(circle at 35% 30%,#fbbf24,#b45309);box-shadow:0 4px 16px rgba(0,0,0,.5);display:none}#rwWd .act.on{display:block}'
+      + '#rwWd .tip{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#d1fae5;text-shadow:0 1px 3px #000;pointer-events:none}'
+      + '#rwWd .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,185,129,.9);font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#rwWd .toast.on{opacity:1}'
+      + '@media (prefers-reduced-motion:reduce){#rwWd{transition:none}}';
+    document.head.appendChild(c);
+  }
+  function open() {
+    if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
+    if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
+    if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
+    css(); const el = document.createElement('div'); el.id = 'rwWd';
+    el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div>';
+    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
+    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const r = rng(367), trees = [], bushes = [], flowers = [];
+    for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
+    for (let i = 0; i < 60; i++) bushes.push({ x: r() * SZ, y: r() * SZ }); for (let i = 0; i < 160; i++) flowers.push({ x: r() * SZ, y: r() * SZ, c: ['#fda4af', '#fde68a', '#bae6fd', '#ddd6fe'][i % 4] });
+    const SIGN = { x: SZ / 2 + 190, y: SZ / 2 - 40 };
+    let pool = []; try { pool = (window.rwPetPool && window.rwPetPool()) || []; } catch (e) {}
+    let avImg = null; try { const cu = (typeof getCurrentUser === 'function') ? getCurrentUser() : null; if (cu && cu.avatar) { avImg = new Image(); avImg.src = cu.avatar; } } catch (e) {}
+    const D = daily(); const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
+    W = { el: el, raf: 0, stop: 0 };
+    function toast(t) { const q = el.querySelector('.toast'); q.textContent = t; q.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { q.classList.remove('on'); }, 1600); }
+    function spawn() {
+      if (picks.length >= 8) return; const D2 = daily(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
+      const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return;
+      if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
+    }
+    for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
+    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = '🌲 ป่าใกล้บ้าน'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    hud();
+    function collect(p) {
+      const d = daily(); let ok = false;
+      if (p.k === 'rw' && d.rw < CAP_RW) { const a = Math.min(p.a, CAP_RW - d.rw); ok = window.rwPetGrant && window.rwPetGrant({ t: 'rw', amt: a }); if (ok) { d.rw += a; toast('🪙 +' + a + ' RW'); } }
+      else if (p.k === 'it' && d.it < CAP_IT) { ok = window.rwPetGrant && window.rwPetGrant({ t: 'item', item: p.id, n: 1 }); if (ok) { d.it++; toast(p.ic + ' ' + p.n + ' เข้ากระเป๋า'); } }
+      if (ok) { saveDaily(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
+    }
+    function solid(x, y) { for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
+    const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
+    actB.addEventListener('click', goMarket); el.querySelector('.x').addEventListener('click', function () { close(); });
+    function kd(e) { const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    el.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; if (!joy.on) { joy.on = 1; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} } });
+    el.addEventListener('pointermove', function (e) { if (joy.on && e.pointerId === joy.id) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; joy.ox = e.clientX - dx; joy.oy = e.clientY - dy; } joy.dx = dx / R; joy.dy = dy / R; } });
+    function pu(e) { if (e.pointerId === joy.id) { joy.on = 0; joy.dx = joy.dy = 0; } } el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu);
+    function fit() { cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr); } fit(); window.addEventListener('resize', fit);
+    function close(now) { if (!W) return; W.stop = 1; cancelAnimationFrame(W.raf); clearInterval(sp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); const e0 = el; W = null; if (now) e0.remove(); else { e0.classList.remove('on'); setTimeout(function () { e0.remove(); }, 320); } }
+    let last = performance.now(), tm = 0;
+    function draw(cam) {
+      const w = innerWidth, h = innerHeight; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#2f6b3a'; cx.fillRect(0, 0, w, h);
+      cx.save(); cx.translate(-cam.x, -cam.y);
+      cx.fillStyle = '#35793f'; for (let gx = Math.floor(cam.x / 120) * 120; gx < cam.x + w; gx += 120) for (let gy = Math.floor(cam.y / 120) * 120; gy < cam.y + h; gy += 120) if (((gx / 120 + gy / 120) & 1) === 0) cx.fillRect(gx, gy, 120, 120);
+      cx.fillStyle = '#0f2a17'; cx.fillRect(-40, -40, SZ + 80, 40); cx.fillRect(-40, SZ, SZ + 80, 40); cx.fillRect(-40, 0, 40, SZ); cx.fillRect(SZ, 0, 40, SZ);
+      cx.fillStyle = '#c4a574'; cx.beginPath(); cx.ellipse(SZ / 2, SZ / 2, 150, 110, 0, 0, 6.3); cx.fill();
+      flowers.forEach(function (f) { if (f.x > cam.x - 10 && f.x < cam.x + w + 10 && f.y > cam.y - 10 && f.y < cam.y + h + 10) { cx.fillStyle = f.c; cx.beginPath(); cx.arc(f.x, f.y, 3, 0, 6.3); cx.fill(); } });
+      cx.font = '26px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; bushes.forEach(function (b) { if (b.x > cam.x - 30 && b.x < cam.x + w + 30 && b.y > cam.y - 30 && b.y < cam.y + h + 30) cx.fillText('🌿', b.x, b.y); });
+      const ents = []; trees.forEach(function (t) { ents.push({ y: t.y, f: function () { cx.font = Math.round(54 * t.s) + 'px serif'; cx.fillText('🌳', t.x, t.y); } }); });
+      ents.push({ y: SIGN.y, f: function () { cx.font = '40px serif'; cx.fillText('🏪', SIGN.x, SIGN.y); cx.font = 'bold 11px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('ตลาดสัตว์เลี้ยง', SIGN.x, SIGN.y + 28); } });
+      picks.forEach(function (p) { ents.push({ y: p.y, f: function () { const bob = Math.sin(tm * 3 + p.x) * 3; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(p.x, p.y + 12, 11, 4, 0, 0, 6.3); cx.fill(); cx.font = '24px serif'; cx.fillText(p.ic, p.x, p.y + bob); } }); });
+      ents.push({ y: pet.y, f: function () { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(pet.x, pet.y + 14, 14, 5, 0, 0, 6.3); cx.fill(); cx.font = '34px serif'; cx.fillText(info.icon || '🐾', pet.x, pet.y + Math.abs(Math.sin(pet.ph)) * -5); cx.font = 'bold 10px sans-serif'; cx.fillStyle = '#fff'; cx.fillText(String(info.name || ""), pet.x, pet.y - 26); } });
+      ents.push({ y: me.y, f: function () { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(me.x, me.y + 16, 16, 6, 0, 0, 6.3); cx.fill(); const by = me.y - Math.abs(Math.sin(tm * 10)) * (me.vx || me.vy ? 3 : 0);
+        if (avImg && avImg.complete && avImg.naturalWidth) { cx.save(); cx.beginPath(); cx.arc(me.x, by - 6, 18, 0, 6.3); cx.clip(); cx.drawImage(avImg, me.x - 18, by - 24, 36, 36); cx.restore(); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(me.x, by - 6, 18, 0, 6.3); cx.stroke(); } else { cx.font = '36px serif'; cx.fillText('🧑', me.x, by - 4); }
+        if (info.hu && info.hu.ic) { cx.font = '16px serif'; cx.fillText(info.hu.ic, me.x + 17, by - 22); } } });
+      ents.sort(function (a, b) { return a.y - b.y; }); ents.forEach(function (e) { e.f(); }); cx.restore();
+      if (joy.on) { cx.globalAlpha = .35; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(joy.ox, joy.oy, 56, 0, 6.3); cx.fill(); cx.globalAlpha = .6; cx.beginPath(); cx.arc(joy.ox + joy.dx * 56, joy.oy + joy.dy * 56, 24, 0, 6.3); cx.fill(); cx.globalAlpha = 1; }
+    }
+    function loop(now) {
+      if (!W || W.stop) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
+      let ix = joy.dx, iy = joy.dy; if (keys.a || keys.arrowleft) ix -= 1; if (keys.d || keys.arrowright) ix += 1; if (keys.w || keys.arrowup) iy -= 1; if (keys.s || keys.arrowdown) iy += 1; const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
+      const sp2 = 160; me.vx = ix * sp2; me.vy = iy * sp2; const nx = me.x + me.vx * dt, ny = me.y + me.vy * dt; if (!solid(nx, me.y)) me.x = Math.max(20, Math.min(SZ - 20, nx)); if (!solid(me.x, ny)) me.y = Math.max(20, Math.min(SZ - 20, ny)); if (ix) me.face = ix > 0 ? 1 : -1;
+      const tx = me.x - me.face * 44, ty = me.y + 18, dd = Math.hypot(tx - pet.x, ty - pet.y); if (dd > 6) { const k = Math.min(1, dt * 4.5); pet.x += (tx - pet.x) * k; pet.y += (ty - pet.y) * k; pet.ph += dt * Math.min(14, dd / 8); }
+      for (let i = picks.length - 1; i >= 0; i--) { const p = picks[i]; if (Math.hypot(p.x - me.x, p.y - me.y) < 30 || Math.hypot(p.x - pet.x, p.y - pet.y) < 26) { const was = collect(p); picks.splice(i, 1); if (was) setTimeout(spawn, 1500); } }
+      actB.classList.toggle('on', Math.hypot(SIGN.x - me.x, SIGN.y - me.y) < 70);
+      draw({ x: Math.max(0, Math.min(SZ - innerWidth, me.x - innerWidth / 2)) + (SZ < innerWidth ? (SZ - innerWidth) / 2 : 0), y: Math.max(0, Math.min(SZ - innerHeight, me.y - innerHeight / 2)) }); W.raf = requestAnimationFrame(loop);
+    }
+    W.raf = requestAnimationFrame(loop); W.close = close;
+  }
+  function card() {
+    const ref = document.getElementById('rwArCard') || document.getElementById('rwVlCard'); if (!ref || document.getElementById('rwWdCard')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'rwWdCard'; b.className = ref.className;
+    b.innerHTML = '<span style="font-size:22px;line-height:1">🌲</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">โลกเปิด (เบต้า)</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">เดินเล่นกับน้อง • เก็บของ</span></span>';
+    b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
+  setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
+  window.rwWorld = { open: open, close: function () { W && W.close && W.close(); } };
 })();
 </script>
 <script>
