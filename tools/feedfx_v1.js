@@ -4,6 +4,14 @@
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   const get = function (k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const day = function () { return new Date().toDateString(); };
+  const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
+  /* ผลท้าตีสาธารณะ: arenaFeed/{uid_บล็อก10นาที} — เขียนโดยผู้ที่ท้าเสร็จ (จำกัด 1 ข้อความ/10 นาที/คน ด้วย id) */
+  const AF = { list: [], t: 0 }; let FBOX = null;
+  async function loadAF() { const C = CU(); if (!C || Date.now() - AF.t < 300000) return; AF.t = Date.now(); try { const sn = await C.db.collection('arenaFeed').orderBy('ts', 'desc').limit(8).get(); const a = []; sn.forEach(function (d) { a.push(d.data()); }); AF.list = a; if (FBOX && a.length) { FBOX.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); run(FBOX); } } catch (e) {} }
+  window.rwArenaFeedPush = function (rec, oppUid) {
+    try { const C = CU(); if (!C || !rec) return; const ts = Date.now(); const d = { k: 'duel', a: C.user.uid, an: String(rec.me.n || 'ผู้เล่น').slice(0, 40), ap: String(rec.me.pet || '').slice(0, 30), ai: String(rec.me.pi || '🐾').slice(0, 8), b: String(oppUid || '').slice(0, 40), bn: String(rec.op.n || 'คู่ต่อสู้').slice(0, 40), bp: String(rec.op.pet || '').slice(0, 30), w: rec.win ? 'a' : 'b', ts: ts };
+      C.db.collection('arenaFeed').doc(C.user.uid + '_' + (ts - ts % 600000)).set(d).catch(function () {}); } catch (e) {}
+  };
   const st = document.createElement('style'); st.id = 'rwFeedFxCss';
   st.textContent = 'article[data-pid] .y-media1.rwWide img{width:100%;height:auto;max-height:56vw;object-fit:cover;aspect-ratio:var(--ar)}'
     + 'article[data-pid] .y-media1.rwPortrait{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;background:transparent!important;box-shadow:none!important;overflow:visible;align-items:stretch}article[data-pid] .y-media1.rwPortrait>img{width:100%;height:100%;max-height:62vh;object-fit:cover;border-radius:22px;aspect-ratio:var(--ar)}'
@@ -31,6 +39,7 @@
     const tz = [['🗺️', 'แดนพเนจร', 'โลกผจญภัยกว้างๆ มีมอนสเตอร์ บอส และดันเจียนให้ลุย'], ['🌾', 'ไร่สายรุ้ง', 'ปลูกผัก ทำอาหาร เปิดร้านของตัวเอง'], ['🏡', 'บ้านลอยฟ้า', 'ตกแต่งเกาะส่วนตัว ให้เพื่อนมาเยี่ยม'], ['🏰', 'เมืองลูมินาร์', 'หอกิลด์ รับเควสต์ ร้านยา ร้านเสื้อผ้า บ้านสัตว์เลี้ยง']][qhash(day()) % 4];
     const C = {
       news: log ? ['📰', 'มีอะไรใหม่ในแอป', 'เวอร์ชัน ' + log.v.replace(/\.0$/, ''), String((log.pub && log.pub[0]) || '').replace(/^[^\wก-๙]+/, '').slice(0, 110), 'ดูทั้งหมด', function () { try { openChangelogModal(); } catch (e) {} }] : null,
+      duel: AF.list.length ? (function () { const x = AF.list[qhash(day() + AF.list.length) % AF.list.length], aw = x.w === 'a'; return ['⚔️', 'ผลท้าตีล่าสุด', (aw ? x.an : x.bn) + ' ชนะ ' + (aw ? x.bn : x.an), 'น้อง ' + (x.ai || '🐾') + ' ' + (x.ap || '') + ' VS น้อง ' + (x.bp || '') + ' • ' + (typeof nfRelTime === 'function' ? nfRelTime(x.ts) : ''), 'ไปฝึก/ท้าบ้าง', function () { window.rwArenaTrain && window.rwArenaTrain(); }]; })() : null,
       soon: ['🔮', 'กำลังสร้าง • เร็วๆ นี้', tz[1], tz[2], 'ดูประตูข้ามมิติ', function () { window.rwWorld && window.rwWorld.open(); }],
       pet: pet ? [pet.icon || '🐾', 'น้องของคุณวันนี้', pet.name + ' • Lv ' + (pet.plv || pet.blv || 1), 'แวะไปทักทาย ให้อาหาร หรือพาไปฝึกซ้อมกัน', 'ไปหาน้อง', function () { window.rwPet && window.rwPet.open && window.rwPet.open(); }] : null,
       quest: ['🎯', 'ภารกิจวันนี้', qn ? 'มี ' + qn + ' ข้อรอรับรางวัล!' : 'อีเวนต์ประจำวัน + เควสต์หลัก/ย่อย', 'ทำภารกิจรับ RW ได้ทั้งดูแลน้อง ผจญภัย และเล่นกับเพื่อน', 'เปิดภารกิจ', function () { window.rwQuest && window.rwQuest.open(); }],
@@ -38,7 +47,7 @@
     }; return C[k] || null;
   }
   function qhash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
-  const ORDER = ['quest', 'news', 'pet', 'soon', 'world'];
+  const ORDER = ['duel', 'quest', 'news', 'pet', 'duel', 'soon', 'world'];
   function cards(box) {
     if (hidden()) { box.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); return; } const arts = Array.prototype.slice.call(box.children).filter(function (x) { return x.matches && x.matches('article[data-pid]'); }); if (arts.length < 3) return;
     const want = []; for (let i = 2; i < arts.length; i += 6) want.push(arts[i]); const have = box.querySelectorAll('.rwFc').length; if (have === want.length && Array.prototype.every.call(box.querySelectorAll('.rwFc'), function (c) { return c.previousElementSibling && want.indexOf(c.previousElementSibling) >= 0; })) return;
@@ -49,6 +58,6 @@
     box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
     try { cards(box); } catch (e) {}
   }
-  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
+  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; loadAF(); setInterval(loadAF, 60000); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
   boot();
 })();

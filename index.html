@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.384.0';
+    const APP_VERSION = '2.385.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.385.0', date: '2026-12-21', pub: ['🎥🎭 ยศใหม่ “สตรีมเมอร์” และ “วีทูปเบอร์”: ป้ายยศไล่สีเท่ๆ ขึ้นข้างชื่อทั่วแอป แอดมินตั้งให้ได้ที่หน้าจัดการสมาชิก • สิทธิ์เริ่มต้น: เปิดไลฟ์สดได้ (นอกเหนือจากสมาชิกทั่วไป) ไม่มีสิทธิ์ดูแลระบบ — ปรับเพิ่มสิทธิ์รายคนได้ภายหลัง', '⚔️ การ์ด “ผลท้าตีล่าสุด” แทรกในฟีด: เมื่อมีคนท้าตีเสร็จ ผลจะขึ้นให้ทุกคนเห็น (1 รายการ/10 นาที/คน) กดปุ่มไปฝึก/ท้าบ้างได้ (ต้องวางกฎ Firestore ใหม่)'], dev: ['roles: เพิ่ม role streamer/vtuber (กฎ roles create/update, admin ตั้งได้, canLive รวมสองยศนี้); RANK_UI/ROLES/rankUnsub/canSetRole; ตารางสิทธิ์ดู docs/RANKS.md', 'arenaFeed/{uid_ts-ts%600000} {k:duel,a,an,ap,ai,b,bn,bp,w,ts}: อ่านได้ทุกคนที่ล็อกอิน เขียนเฉพาะของตัวเอง; duelResult เรียก rwArenaFeedPush; feedfx โหลด 8 ล่าสุดทุก 5 นาที (เทสต์กฎ 203/0)'], items: [] },
       { v: '2.384.0', date: '2026-12-21', pub: ['🎬 เครื่องเล่นวิดีโอสไตล์ใหม่: วิดีโอในฟีดเหลือภาพปกพร้อมปุ่ม ▶ และเวลา แตะแล้วเด้งเปิดเครื่องเล่นลอยแบบมีเงาและแสงเรืองรอบจอ มีแถบควบคุมกระจกฝ้า (เล่น/หยุด ข้าม ±10 วิ เลื่อนเวลา เสียง ความเร็ว เล่นซ้ำ PiP เต็มจอ) ดับเบิลแตะซ้าย/ขวาเพื่อข้าม คีย์ลัด Space ← → F M Esc', '🎨 ปรับเองได้อิสระ: ⚙️ ในเครื่องเล่น เลือกธีมสี (6 สีสำเร็จรูป + เลือกสีเอง) เปิด/ปิดแสงเรือง แถบกระจกฝ้า เสียงตอนกด และซ่อนแถบอัตโนมัติ — จำค่าไว้ให้'], dev: ['tools/videoplayer_v1.js: window.rwVideoPlayer {open,close}; dress() เอา controls ออกจาก video ใน #feedPostsList (MutationObserver) แล้วใส่ .rwVpB; ธีมเก็บ rw_vp_theme_v1 {c,glow,glass,sfx,hide}; เวลา/ตำแหน่งเล่นต่อกับ video เดิมตอนปิด', 'ยังไม่ครอบคลุม: วิดีโอในแชต/สตอรี่/โปรไฟล์คนอื่น (#mpPostsList) ใช้ตัวเล่นเดิม'], items: [] },
       { v: '2.383.0', date: '2026-12-21', pub: ['🖼️ รูปในโพสต์จัดเลย์เอาต์ตามสัดส่วน: ภาพกว้าง (16:9 ขึ้นไป) ขึ้นเต็มความกว้างตามสัดส่วนจริง • ภาพแนวตั้งแสดงเป็น 2 การ์ดคู่กัน (รูป + การ์ดผู้โพสต์ที่มีชื่อ เวลา ข้อความ และจำนวนรีแอคชัน/คอมเมนต์) ไม่ยืดยาวเต็มจออีกแล้ว', '🧩 การ์ดแทรกระหว่างโพสต์ในฟีด (ทุก ~6 โพสต์): 🎯 เควสต์วันนี้ • 📰 มีอะไรใหม่ในแอป • 🐾 น้องของคุณวันนี้ • 🔮 กำลังสร้าง/เร็วๆ นี้ • 🌀 ประตูข้ามมิติ — กด ✕ ซ่อนทั้งวัน หรือปิดถาวรได้ที่ 🎛️ ลูกเล่น & ธีม'], dev: ['tools/feedfx_v1.js: MutationObserver บน #feedPostsList (childList) → classify รูป .y-media1 img (rwWide ≥1.6 / rwPortrait <0.8 + .rwSide จาก state.feedPosts) และ cards() แทรก .rwFc หลังโพสต์ที่ 3,9,15… (idempotent ไม่ลูป); ไม่แตะ template ของ _renderFeedPostsImpl', 'สวิตช์ rw_fx_fcards (แถวใหม่ใน ROWS ของแผง rwFx, อยู่ใน FXALL ปิด/เปิดทั้งหมด); ซ่อนทั้งวัน rw_fcards_off=toDateString', 'การ์ด ⚔️ผลท้าตี / 🏠ตีบ้านใคร ยังไม่ทำ: ต้องมีคอลเลกชันสาธารณะ arenaFeed + กฎใหม่ (ดู docs/PLAN_FEED_CARDS.md)'], items: [] },
       { v: '2.382.0', date: '2026-12-21', pub: ['🖥️ เดสก์ท็อป: แถบซ้ายซ่อนอัตโนมัติ — ค่าเริ่มต้นซ่อนเองหลัง 5 วินาทีที่ไม่ได้ชี้ ชี้เมาส์ที่ขอบซ้ายสุดเพื่อเรียกออกมา (เลื่อนเด้งนุ่มๆ) เลือกโหมดได้ที่ ⚡ ความลื่น & สเปกเครื่อง: เปิดตลอด / ซ่อนเอง 5 วิ / ซ่อนเสมอ (เมนูทั้งหมดอยู่ในเมนูลอย กด M)', '👻 โลโก้ RealWorld ลอยอยู่มุมจอ (เดสก์ท็อป) ทรงแคปซูลโค้งมน มีออร่าหายใจ แสงวิ่ง ตัวหนังสือไล่สีแวววาว • ลากย้ายได้อิสระ ปล่อยแล้วดูดติดมุมแบบเด้ง • กดแล้วมีคลื่นกระจาย ประกายลอย เสียงฟรุ้งฟริ้ง และรีเฟรชฟีดข่าว • ไม่ได้ใช้นานจะหดเหลือแค่ผีน้อย ชี้เมาส์แล้วขยายกลับ'], dev: ['tools/deskshell_v1.js: html.rw-sb-fix + aside.rwSb(.show) + #rwSbEdge; rw_sb_mode (on|auto|off, default auto); sbKey กัน applySb รัวทุก tick; window.rwSbMode', '#rwLogoFab (class rw-logo → ใช้เอฟเฟกต์บีบ/ไข่อีสเตอร์เดิมด้วย) ตำแหน่ง rw_lfab_v1 {c,ox,oy} ดูดติดมุมด้วย transition cubic-bezier overshoot; window.rwRefreshFeed/rwLogoFab.burst'], items: [] },
@@ -15339,7 +15340,7 @@ ${viewUrl}`,
     // v2.107.0 บัญชีทางการ ✔️ (ข้อมูลจากคอลเลกชัน verified ที่เจ้าของระบบเท่านั้นเขียนได้)
     window.YUKO_VERIFIED = window.YUKO_VERIFIED || {};
     window.YUKO_RANKS = window.YUKO_RANKS || {};
-    const RANK_UI = { owner: ['👑 ผู้ก่อตั้ง', '#f59e0b', '#1c1203'], admin: ['🛡️ แอดมิน', '#f43f5e', '#fff'], moderator: ['🔧 ผู้ดูแล', '#8b5cf6', '#fff'] };
+    const RANK_UI = { owner: ['👑 ผู้ก่อตั้ง', '#f59e0b', '#1c1203'], admin: ['🛡️ แอดมิน', '#f43f5e', '#fff'], moderator: ['🔧 ผู้ดูแล', '#8b5cf6', '#fff'], streamer: ['🎥 สตรีมเมอร์', 'linear-gradient(90deg,#ef4444,#f97316)', '#fff'], vtuber: ['🎭 วีทูปเบอร์', 'linear-gradient(90deg,#8b5cf6,#ec4899,#22d3ee)', '#fff'] };
     function rankPill(uid, compact) {
       let r = window.YUKO_RANKS[uid]; if (!r && window.YUKO_VERIFIED[uid] && window.YUKO_VERIFIED[uid].label === 'เจ้าของระบบ') r = 'owner';
       const d = RANK_UI[r]; if (!d) return '';
@@ -19751,7 +19752,7 @@ ${viewUrl}`,
     (function () {
       const C = window.YukoCloud;
       if (!C) return;
-      const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ', banned: '🚫 ถูกแบน' };
+      const ROLES = { owner: '👑 เจ้าของ', admin: '🛡️ แอดมิน', moderator: '🧹 ผู้ดูแล', streamer: '🎥 สตรีมเมอร์', vtuber: '🎭 วีทูปเบอร์', member: '👤 สมาชิก', suspended: '⛔ ถูกระงับ', banned: '🚫 ถูกแบน' };
       const PERMS = [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชท'], ['media', 'ส่งรูป/ไฟล์เสียง'], ['call', 'โทร'], ['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['manageUsers', 'จัดการผู้ใช้'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ'], ['viewReports', 'ดูรายงาน'], ['announce', '📢 โพสต์ประกาศทางการ']];
       const BLOCKED_WHEN_SUSPENDED = ['createGroup', 'createPage', 'post', 'comment', 'chat', 'media', 'call', 'live', 'manageUsers', 'deleteOthersPosts', 'viewReports'];
       C.ROLE_LABELS = ROLES;
@@ -19959,7 +19960,7 @@ ${viewUrl}`,
       let rankUnsub = null; // v2.108.0 ยศของทีมงาน (เจ้าของ/แอดมิน/ผู้ดูแล) — อ่านเฉพาะบทบาทพิเศษ
       window.addEventListener('yukocloud:linked', () => {
         if (rankUnsub || !C.db) return;
-        rankUnsub = C.db.collection('roles').where('role', 'in', ['owner', 'admin', 'moderator']).onSnapshot(sn => {
+        rankUnsub = C.db.collection('roles').where('role', 'in', ['owner', 'admin', 'moderator', 'streamer', 'vtuber']).onSnapshot(sn => {
           const m = {}; sn.forEach(d => { const r = (d.data() || {}).role; if (r) m[d.id] = r; }); window.YUKO_RANKS = m;
           try { window.dispatchEvent(new Event('yukocloud:verified')); } catch (e) {} try { renderFeedPosts(); } catch (e) {}
         }, () => {});
@@ -20053,7 +20054,7 @@ ${viewUrl}`,
         if (targetRole === 'owner' || newRole === 'owner') return false;
         if (C.myRole === 'owner') return true;
         if (targetRole === 'banned' && newRole !== 'banned') return false; // v2.159 ปลดแบนได้เฉพาะเจ้าของ
-        if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned'].includes(newRole);
+        if (C.myRole === 'admin') return ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber'].includes(targetRole) && ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber'].includes(newRole);
         if (C.myRole === 'moderator') return ['member', 'suspended'].includes(targetRole) && ['member', 'suspended'].includes(newRole);
         return false;
       }
@@ -25480,7 +25481,7 @@ ${viewUrl}`,
         try {
           const cu = getCurrentUser() || {}, ou = oppUid ? (state.users || []).find(function (u) { return u && u.cloudUid === oppUid; }) : null, sk = MK_ALL[S.skin];
           const rec = { ts: Date.now(), mode: 'ท้าตีแบบทางการ 1v1', win: !!win, me: { n: String(cu.displayName || cu.username || 'ฉัน').slice(0, 40), av: cu.avatar || '', pet: String(me || '').slice(0, 30), pi: (sk && sk.ic) || '🐾', pow: mp, hu: huPub() || null }, op: { hu: oppHu || null, n: String(oppName || '').slice(0, 40), av: (ou && ou.avatar) || '', id: ou ? ou.id : '', pet: String(opp || '').slice(0, 30), pi: '🐾', pow: op }, ch: 1 / (1 + Math.exp(-((Number(mp) || 0) - (Number(op) || 0)) / 6)), rw: r.rw, dmg: r.dmg, inj: injLv() > ij0 ? injName(injLv()) : '' };
-          S.duelLog = Array.isArray(S.duelLog) ? S.duelLog : []; S.duelLog.unshift(rec); if (S.duelLog.length > 30) S.duelLog.length = 30; save();
+          S.duelLog = Array.isArray(S.duelLog) ? S.duelLog : []; S.duelLog.unshift(rec); if (S.duelLog.length > 30) S.duelLog.length = 30; save(); try { window.rwArenaFeedPush && window.rwArenaFeedPush(rec, oppUid); } catch (e) {}
           pushSystemNotification({ type: 'system', kind: 'duel', fromId: rec.op.id, fromName: rec.op.n, title: (win ? '🏆 ชนะท้าตี! ' : '💥 แพ้ท้าตี ') + 'น้อง ' + rec.me.pet + ' VS น้อง ' + rec.op.pet, body: (win ? '+' + r.rw + ' RW' : 'HP −' + r.dmg + (rec.inj ? ' • ' + rec.inj : '')) + ' • แตะเพื่อดูรายละเอียด', x: rec });
         } catch (e) {}
         try { window.rwMagic.open({ title: win ? '🏆 ชนะการท้าตี!' : '💥 แพ้การท้าตี', color: win ? '#fbbf24' : '#60a5fa', html: '<div style="text-align:center;padding:6px 4px"><div style="font-size:50px">' + (win ? '🏆' : '🤕') + '</div><div style="font-weight:800;font-size:16px;margin-top:8px">' + dEsc(me) + ' (พลัง ' + mp + ') vs ' + dEsc(opp) + ' (พลัง ' + op + ')</div><div style="margin-top:8px;font-size:13px;color:#cbd5e1">เจ้าของ ' + dEsc(oppName) + '</div><div style="margin-top:10px;font-size:14px;font-weight:700">' + (win ? '🪙 +' + r.rw + ' RW' + (r.rw ? '' : ' (ครบโควตารางวัลวันนี้แล้ว)') + ' • 💖 ผูกพัน +2' : '🩹 HP −' + r.dmg + ' ใช้ยาในกระเป๋าฟื้นฟูได้') + '</div></div>' }); } catch (e) { toast((win ? '🏆 ชนะ! ' : '💥 แพ้… ') + (win ? '+' + r.rw + ' RW' : 'HP −' + r.dmg)); }
@@ -28628,6 +28629,14 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   const get = function (k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const day = function () { return new Date().toDateString(); };
+  const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
+  /* ผลท้าตีสาธารณะ: arenaFeed/{uid_บล็อก10นาที} — เขียนโดยผู้ที่ท้าเสร็จ (จำกัด 1 ข้อความ/10 นาที/คน ด้วย id) */
+  const AF = { list: [], t: 0 }; let FBOX = null;
+  async function loadAF() { const C = CU(); if (!C || Date.now() - AF.t < 300000) return; AF.t = Date.now(); try { const sn = await C.db.collection('arenaFeed').orderBy('ts', 'desc').limit(8).get(); const a = []; sn.forEach(function (d) { a.push(d.data()); }); AF.list = a; if (FBOX && a.length) { FBOX.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); run(FBOX); } } catch (e) {} }
+  window.rwArenaFeedPush = function (rec, oppUid) {
+    try { const C = CU(); if (!C || !rec) return; const ts = Date.now(); const d = { k: 'duel', a: C.user.uid, an: String(rec.me.n || 'ผู้เล่น').slice(0, 40), ap: String(rec.me.pet || '').slice(0, 30), ai: String(rec.me.pi || '🐾').slice(0, 8), b: String(oppUid || '').slice(0, 40), bn: String(rec.op.n || 'คู่ต่อสู้').slice(0, 40), bp: String(rec.op.pet || '').slice(0, 30), w: rec.win ? 'a' : 'b', ts: ts };
+      C.db.collection('arenaFeed').doc(C.user.uid + '_' + (ts - ts % 600000)).set(d).catch(function () {}); } catch (e) {}
+  };
   const st = document.createElement('style'); st.id = 'rwFeedFxCss';
   st.textContent = 'article[data-pid] .y-media1.rwWide img{width:100%;height:auto;max-height:56vw;object-fit:cover;aspect-ratio:var(--ar)}'
     + 'article[data-pid] .y-media1.rwPortrait{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;background:transparent!important;box-shadow:none!important;overflow:visible;align-items:stretch}article[data-pid] .y-media1.rwPortrait>img{width:100%;height:100%;max-height:62vh;object-fit:cover;border-radius:22px;aspect-ratio:var(--ar)}'
@@ -28655,6 +28664,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     const tz = [['🗺️', 'แดนพเนจร', 'โลกผจญภัยกว้างๆ มีมอนสเตอร์ บอส และดันเจียนให้ลุย'], ['🌾', 'ไร่สายรุ้ง', 'ปลูกผัก ทำอาหาร เปิดร้านของตัวเอง'], ['🏡', 'บ้านลอยฟ้า', 'ตกแต่งเกาะส่วนตัว ให้เพื่อนมาเยี่ยม'], ['🏰', 'เมืองลูมินาร์', 'หอกิลด์ รับเควสต์ ร้านยา ร้านเสื้อผ้า บ้านสัตว์เลี้ยง']][qhash(day()) % 4];
     const C = {
       news: log ? ['📰', 'มีอะไรใหม่ในแอป', 'เวอร์ชัน ' + log.v.replace(/\.0$/, ''), String((log.pub && log.pub[0]) || '').replace(/^[^\wก-๙]+/, '').slice(0, 110), 'ดูทั้งหมด', function () { try { openChangelogModal(); } catch (e) {} }] : null,
+      duel: AF.list.length ? (function () { const x = AF.list[qhash(day() + AF.list.length) % AF.list.length], aw = x.w === 'a'; return ['⚔️', 'ผลท้าตีล่าสุด', (aw ? x.an : x.bn) + ' ชนะ ' + (aw ? x.bn : x.an), 'น้อง ' + (x.ai || '🐾') + ' ' + (x.ap || '') + ' VS น้อง ' + (x.bp || '') + ' • ' + (typeof nfRelTime === 'function' ? nfRelTime(x.ts) : ''), 'ไปฝึก/ท้าบ้าง', function () { window.rwArenaTrain && window.rwArenaTrain(); }]; })() : null,
       soon: ['🔮', 'กำลังสร้าง • เร็วๆ นี้', tz[1], tz[2], 'ดูประตูข้ามมิติ', function () { window.rwWorld && window.rwWorld.open(); }],
       pet: pet ? [pet.icon || '🐾', 'น้องของคุณวันนี้', pet.name + ' • Lv ' + (pet.plv || pet.blv || 1), 'แวะไปทักทาย ให้อาหาร หรือพาไปฝึกซ้อมกัน', 'ไปหาน้อง', function () { window.rwPet && window.rwPet.open && window.rwPet.open(); }] : null,
       quest: ['🎯', 'ภารกิจวันนี้', qn ? 'มี ' + qn + ' ข้อรอรับรางวัล!' : 'อีเวนต์ประจำวัน + เควสต์หลัก/ย่อย', 'ทำภารกิจรับ RW ได้ทั้งดูแลน้อง ผจญภัย และเล่นกับเพื่อน', 'เปิดภารกิจ', function () { window.rwQuest && window.rwQuest.open(); }],
@@ -28662,7 +28672,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     }; return C[k] || null;
   }
   function qhash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
-  const ORDER = ['quest', 'news', 'pet', 'soon', 'world'];
+  const ORDER = ['duel', 'quest', 'news', 'pet', 'duel', 'soon', 'world'];
   function cards(box) {
     if (hidden()) { box.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); return; } const arts = Array.prototype.slice.call(box.children).filter(function (x) { return x.matches && x.matches('article[data-pid]'); }); if (arts.length < 3) return;
     const want = []; for (let i = 2; i < arts.length; i += 6) want.push(arts[i]); const have = box.querySelectorAll('.rwFc').length; if (have === want.length && Array.prototype.every.call(box.querySelectorAll('.rwFc'), function (c) { return c.previousElementSibling && want.indexOf(c.previousElementSibling) >= 0; })) return;
@@ -28673,7 +28683,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
     try { cards(box); } catch (e) {}
   }
-  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
+  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; loadAF(); setInterval(loadAF, 60000); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
   boot();
 })();
 </script>
