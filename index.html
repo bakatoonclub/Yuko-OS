@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.276.0';
+    const APP_VERSION = '2.277.1';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,8 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.277.1', date: '2026-12-21', how: ['แก้สัตว์เลี้ยงเป็นตัวดำในโปรไฟล์/ตลาด/น้องของเพื่อน: ทุกที่ใช้สีและหน้าตาเดียวกับน้องบนหน้าจอ', 'น้องของเพื่อนที่มาเยี่ยมสวมสกินและชุดเหมือนที่เจ้าของใส่จริง (ซิงก์ผ่าน Cloud)'], pub: ['น้องทุกที่หน้าตาและการแต่งตัวตรงกับน้องบนหน้าจอ'], items: ['แก้น้องเป็นตัวสีดำ และให้ชุด/สกินตรงกันทุกที่ รวมถึงน้องของเพื่อน'] },
+      { v: '2.277.0', date: '2026-12-21', how: ['ธีมคริสต์มาส (1 ธ.ค.–7 ม.ค.): ไฟประดับสีแดงเขียวทองบนแถบเมนู หิมะตก และน้องสโนว์แมนเด้งดึ๋ง เปิด/ปิดแยกได้ที่ เมนู › 🎛️ ลูกเล่น & ธีม', 'หิมะลดจำนวนเองในเครื่องที่ช้า หยุดตอนสลับแอป และไม่แสดงถ้าเครื่องตั้งลดการเคลื่อนไหว'], pub: ['ธีมคริสต์มาส หิมะตก และน้องสโนว์แมน'], items: ['ธีมคริสต์มาส: หิมะตก ไฟประดับ และน้องสโนว์แมนบนแถบเมนู (ปิดได้ที่ 🎛️ ลูกเล่น & ธีม)'] },
       { v: '2.276.0', date: '2026-12-21', how: ['ฟีดสาธารณะ (โพสต์ Story โน้ต) อ่านผ่านสำเนาที่ Cloudflare เก็บไว้ 60 วินาที ทุกคนใช้สำเนาเดียวกัน Firestore ถูกอ่านน้อยลงมากและไม่ขึ้นกับจำนวนผู้ใช้', 'ถ้าสำเนาใช้ไม่ได้ แอปสลับกลับไปอ่านตรงจาก Firestore เอง'], pub: ['โหลดฟีดเร็วและเสถียรขึ้น แม้ผู้ใช้เยอะ'], items: ['โพสต์ Story และโน้ตของคนอื่นโหลดเสถียรขึ้น แม้มีคนใช้งานพร้อมกันเยอะ'] },
       { v: '2.275.2', date: '2026-12-21', how: ['เข้าโปรไฟล์คนที่ยังไม่ได้เปิดน้อง จะมีน้องใหม่วิ่งออกมาต้อนรับแทนข้อความแจ้งเตือน'], pub: ['เข้าโปรไฟล์ใครก็มีน้องออกมาต้อนรับ'], items: ['เข้าไปดูโปรไฟล์เพื่อน จะมีน้องสัตว์เลี้ยงวิ่งออกมาต้อนรับเสมอ แม้เจ้าของยังไม่ได้เปิดน้อง'] },
       { v: '2.275.1', date: '2026-12-21', how: ['แคชรูปและโปสเตอร์วิดีโอในเครื่อง ดูซ้ำไม่โหลดใหม่ ประหยัดเน็ตและโควตา'], pub: ['รูปโหลดไวขึ้นเมื่อเปิดซ้ำ'], items: ['รูปที่เคยดูแล้วเปิดซ้ำได้ทันที ประหยัดเน็ตและโควตา'] },
@@ -21783,6 +21785,85 @@ ${viewUrl}`,
       P.report = function () { return { lite: P.lite && enabled(), jankPct: Math.round(P.jank * 100), samples: P.samples, tier: (window.rwDev && window.rwDev.tier) || '', fps: (window.rwDev && window.rwDev.fps) || 0 }; };
       apply();
     })();
+    // ===== v2.277 ธีมคริสต์มาส: ไฟประดับ + หิมะตก (canvas เบาๆ) + น้องสโนว์แมนเด้งดึ๋ง • ทำงานเฉพาะ 1 ธ.ค.–7 ม.ค. =====
+    (function () {
+      const X = { force: null };
+      function season() { if (X.force != null) return X.force; const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 7); }
+      function fx(k) { return !!(window.rwFx && window.rwFx.on(k, true)); }
+      function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+      function lite() { return document.documentElement.classList.contains('rw-lite'); }
+      const st = document.createElement('style'); st.id = 'rwXmasCss';
+      st.textContent = 'html.rw-xmas .fb-floating-nav::before{content:"";position:absolute;left:14px;right:14px;top:-3px;height:6px;border-radius:6px;pointer-events:none;'
+        + 'background:radial-gradient(circle,#ff4d5e 0 2px,transparent 3px) 0 50%/36px 6px repeat-x,radial-gradient(circle,#3ddc84 0 2px,transparent 3px) 12px 50%/36px 6px repeat-x,radial-gradient(circle,#ffd166 0 2px,transparent 3px) 24px 50%/36px 6px repeat-x;'
+        + 'filter:drop-shadow(0 0 3px rgba(255,209,102,.8));animation:rwXmTw 2.4s ease-in-out infinite}'
+        + '@keyframes rwXmTw{0%,100%{opacity:1}50%{opacity:.55}}'
+        + '#rwSnow{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:9000}'
+        + '#rwMan{position:fixed;z-index:41;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));animation:rwManIdle 2.8s ease-in-out infinite;transform-origin:50% 100%}'
+        + '#rwMan.j{animation:rwManJ .7s cubic-bezier(.3,1.6,.5,1)}'
+        + '@keyframes rwManIdle{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}'
+        + '@keyframes rwManJ{0%{transform:scale(1,1)}20%{transform:scale(1.25,.75)}45%{transform:translateY(-16px) scale(.85,1.2)}70%{transform:translateY(0) scale(1.15,.88)}100%{transform:scale(1,1)}}'
+        + '.rwManP{position:fixed;z-index:42;pointer-events:none;font-size:14px;animation:rwManP 1s ease-out forwards}'
+        + '@keyframes rwManP{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),-46px) scale(1.1)}}'
+        + 'html.rw-lite #rwMan{animation:none}html.rw-lite.rw-xmas .fb-floating-nav::before{animation:none}'
+        + '@media (prefers-reduced-motion:reduce){#rwMan,#rwMan.j,html.rw-xmas .fb-floating-nav::before{animation:none}}';
+      document.head.appendChild(st);
+      /* ----- หิมะ ----- */
+      let cv = null, ctx = null, flakes = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1;
+      function size() { if (!cv) return; dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      function count() { const desk = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches; const low = window.rwDev && window.rwDev.tier === 'low'; return lite() || low ? 16 : (desk ? 60 : 36); }
+      function flake(top) { return { x: Math.random() * W, y: top ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, v: 18 + Math.random() * 34, w: Math.random() * 6.28, a: .45 + Math.random() * .5 }; }
+      function tick(t) {
+        raf = 0; if (!cv) return;
+        if (document.visibilityState !== 'visible') return;
+        const dt = Math.min(.1, (t - (last || t)) / 1000); last = t;
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i]; f.y += f.v * dt; f.w += dt * 1.3; const x = f.x + Math.sin(f.w) * 12;
+          if (f.y > H + 8) { flakes[i] = flake(false); continue; }
+          ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.283); ctx.fill();
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function snowOn() {
+        if (cv) return; cv = document.createElement('canvas'); cv.id = 'rwSnow'; cv.setAttribute('aria-hidden', 'true'); ctx = cv.getContext('2d');
+        if (!ctx) { cv = null; return; }
+        document.body.appendChild(cv); size(); ctx.fillStyle = '#fff'; flakes = []; for (let i = 0, n = count(); i < n; i++) flakes.push(flake(true));
+        last = 0; raf = requestAnimationFrame(tick);
+      }
+      function snowOff() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) cv.remove(); cv = null; ctx = null; flakes = []; }
+      window.addEventListener('resize', function () { if (cv) { size(); ctx.fillStyle = '#fff'; } }, { passive: true });
+      document.addEventListener('visibilitychange', function () { if (cv && !raf && document.visibilityState === 'visible') { last = 0; raf = requestAnimationFrame(tick); } });
+      /* ----- น้องสโนว์แมน ----- */
+      let man = null;
+      function place() {
+        if (!man) return; const nav = document.querySelector('.fb-floating-nav'); const r = nav && nav.offsetParent !== null ? nav.getBoundingClientRect() : null;
+        if (r && r.width) { man.style.left = Math.round(r.right - 44) + 'px'; man.style.top = Math.round(r.top - 30) + 'px'; man.style.right = ''; man.style.bottom = ''; }
+        else { man.style.left = ''; man.style.top = ''; man.style.right = '18px'; man.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + 18px)'; }
+      }
+      function puff() {
+        const r = man.getBoundingClientRect(); const em = ['❄️', '✨', '🎁', '❄️'];
+        for (let i = 0; i < 4; i++) { const p = document.createElement('span'); p.className = 'rwManP'; p.textContent = em[i]; p.style.left = (r.left + 10) + 'px'; p.style.top = (r.top + 4) + 'px'; p.style.setProperty('--dx', ((i - 1.5) * 18) + 'px'); document.body.appendChild(p); setTimeout(function () { p.remove(); }, 1050); }
+      }
+      function manOn() {
+        if (man) { place(); return; }
+        man = document.createElement('button'); man.type = 'button'; man.id = 'rwMan'; man.className = 'rw-nofx'; man.textContent = '⛄'; man.setAttribute('aria-label', 'น้องสโนว์แมน');
+        man.addEventListener('click', function () { man.classList.remove('j'); void man.offsetWidth; man.classList.add('j'); if (!reduced()) puff(); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} });
+        man.addEventListener('animationend', function (e) { if (e.animationName === 'rwManJ') man.classList.remove('j'); });
+        document.body.appendChild(man); place();
+      }
+      function manOff() { if (man) man.remove(); man = null; }
+      window.addEventListener('resize', place, { passive: true });
+      setInterval(function () { if (man && document.visibilityState === 'visible') place(); }, 2000);
+      function apply() {
+        const on = season() && fx('xmas');
+        document.documentElement.classList.toggle('rw-xmas', on);
+        if (on && fx('snow') && !reduced()) { if (cv && flakes.length !== count()) snowOff(); snowOn(); } else snowOff();
+        if (on && fx('man')) manOn(); else manOff();
+      }
+      window.addEventListener('rwfx', apply); window.addEventListener('rwperf', apply);
+      window.rwXmas = { apply: apply, setSeason: function (v) { X.force = v; apply(); }, state: function () { return { on: document.documentElement.classList.contains('rw-xmas'), snow: !!cv, man: !!man }; } };
+      if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
+    })();
     // ===== v2.237.1 ปุ่ม Discord ทางการ (เมนูซ้าย + หน้าเมนู) — ตั้งลิงก์เชิญที่ RW_DISCORD =====
     const RW_DISCORD = 'https://discord.gg/5qxak5qZRc'; /* ใส่ลิงก์เชิญ Discord ทางการ (https://discord.gg/xxxx) — ไม่ใช่ความลับ */
     (function () {
@@ -22195,7 +22276,8 @@ ${viewUrl}`,
         + '#rwPet.walk .bd{animation:rwpHop .34s ease-in-out infinite}#rwPet.fl svg{transform:scaleX(-1)}'
         + '@keyframes rwpHop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}'
         + '@media (prefers-reduced-motion:reduce){#rwPet{transition:none}#rwPet .bd,#rwPet .au,#rwPet .rg,#rwPet .pp{animation:none!important}}';
-      const SVG = '<svg viewBox="-4 -16 128 132"><defs><linearGradient id="rwpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient><radialGradient id="rwpH" cx=".35" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+      let svgN = 0; const SVG0 = '<svg viewBox="-4 -16 128 132"><defs><linearGradient id="rwpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient><radialGradient id="rwpH" cx=".35" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+      const svgU = function () { const n = ++svgN; return SVG0.split('rwpG').join('rwpG' + n).split('rwpH').join('rwpH' + n); };
         + '<path d="M58 10C48 -2 60 -8 62 -16C70 -6 72 4 64 10Z" fill="url(#rwpG)" opacity=".9"/>'
         + '<path d="M60 8C90 8 104 34 104 62L104 100Q95 90 86 100Q77 110 68 100Q60 92 52 100Q43 110 34 100Q25 90 16 100L16 62C16 34 30 8 60 8Z" fill="url(#rwpG)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>'
         + '<ellipse cx="42" cy="30" rx="18" ry="12" fill="url(#rwpH)"/>'
@@ -22746,8 +22828,8 @@ ${viewUrl}`,
         const it = MK_ALL[id]; if (!it) return; mkInit(); const old = document.getElementById('rwMkPv'); if (old) old.remove();
         const own = S.owned.indexOf(id) >= 0, cons = !it.s && it.g !== 'chr' && it.g !== 'deco';
         let stage;
-        if (it.s) { const eq = {}; Object.keys(S.eq).forEach(function (k) { eq[k] = S.eq[k]; }); eq[it.s] = id; const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' }; let dh = ''; ['back', 'body', 'face', 'head'].forEach(function (sl) { const x = MK_ALL[eq[sl]]; if (x) dh += '<span style="position:absolute;line-height:1;' + pos[sl] + (x.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + '">' + x.ic + '</span>'; }); const sk = MK_ALL[S.skin] || MK.chr[0]; stage = '<div class="rwpv on" data-m="happy" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bd">' + SVG + '</div><div class="rwdeco" style="position:absolute;inset:0">' + dh + '</div></div>'; }
-        else if (it.g === 'chr') { stage = '<div class="rwpv on" data-m="happy" style="filter:hue-rotate(' + (it.hue || 0) + 'deg) saturate(' + (it.sat || 1) + ') brightness(' + (it.br || 1) + ')"><div class="au"></div><div class="rg"></div><div class="bd">' + SVG + '</div></div>'; }
+        if (it.s) { const eq = {}; Object.keys(S.eq).forEach(function (k) { eq[k] = S.eq[k]; }); eq[it.s] = id; const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' }; let dh = ''; ['back', 'body', 'face', 'head'].forEach(function (sl) { const x = MK_ALL[eq[sl]]; if (x) dh += '<span style="position:absolute;line-height:1;' + pos[sl] + (x.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + '">' + x.ic + '</span>'; }); const sk = MK_ALL[S.skin] || MK.chr[0]; stage = '<div class="rwpv on" data-m="happy" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bd">' + svgU() + '</div><div class="rwdeco" style="position:absolute;inset:0">' + dh + '</div></div>'; }
+        else if (it.g === 'chr') { stage = '<div class="rwpv on" data-m="happy" style="filter:hue-rotate(' + (it.hue || 0) + 'deg) saturate(' + (it.sat || 1) + ') brightness(' + (it.br || 1) + ')"><div class="au"></div><div class="rg"></div><div class="bd">' + svgU() + '</div></div>'; }
         else stage = '<div class="pvi">' + it.ic + '</div>';
         const st = it.s ? statTxt(statOf(it)) : (it.d || '');
         const w = document.createElement('div'); w.id = 'rwMkPv';
@@ -22804,12 +22886,22 @@ ${viewUrl}`,
         document.head.appendChild(c);
       }
       function pfDeco() { mkInit(); const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' }; let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="position:absolute;line-height:1;top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="position:absolute;line-height:1;' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; }); return auraHtml() + h; }
+      function skinFilter(sk) { return sk && sk.hue ? 'hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : ''; }
+      function decoFor(eq, skinId) {
+        eq = eq || {}; const pos = { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92' };
+        let h = '', b = null; const sk0 = MK_ALL[skinId]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>';
+        ['back', 'body', 'face', 'head'].forEach(function (sl) { const it = MK_ALL[eq[sl]]; if (!it || it.s !== sl) return; if (it.pr && (!b || it.p > b.p)) b = it; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + '">' + it.ic + '</span>'; });
+        let a = ''; if (b) { premCss(); a = '<div class="rwaura' + (b.rar >= 4 ? ' r4' : '') + '" style="--ac:' + b.col + '"></div>'; const n = b.rar >= 3 ? 5 : 3; for (let i = 0; i < n; i++) a += '<span class="rwapt" style="--x:' + Math.round((i - (n - 1) / 2) * 22) + 'px;animation-delay:' + (i * 0.6) + 's">' + b.pt + '</span>'; }
+        return { html: a + h, filter: skinFilter(MK_ALL[skinId]) };
+      }
+      function pubLook(d) { const eq = {}; ['head', 'face', 'body', 'back'].forEach(function (k) { const v = d && d.eq && d.eq[k]; if (typeof v === 'string' && MK_ALL[v]) eq[k] = v; }); return decoFor(eq, d && typeof d.skin === 'string' ? d.skin : ''); }
+      window.rwPetLook = pubLook;
       function pfStage() {
         mkInit(); const sc = SCENES.filter(function (x) { return x.id === (S.scene || 'room'); })[0] || SCENES[0]; const m = mood(); const sk = MK_ALL[S.skin] || MK.chr[0];
         const props = (S.props || []).filter(function (id) { return S.owned.indexOf(id) >= 0 && MK_ALL[id]; }).slice(0, 3); const px = ['6%', '78%', '40%'];
         return '<div class="st" style="background:' + sc.bg + '"><div class="fl" style="background:' + sc.fl + '"></div>'
           + props.map(function (id, i) { return '<span class="pr" style="left:' + px[i] + ';bottom:' + (i === 2 ? '6%' : '14%') + ';animation-delay:' + (i * 0.6) + 's">' + MK_ALL[id].ic + '</span>'; }).join('')
-          + '<div class="pz ' + (POSE[m] || 'pz-ok') + '" id="rwPfPz"><div class="pzi"><div class="rwpv on" data-m="' + m + '" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bed"></div><div class="bd">' + SVG + '</div><div class="rwdeco">' + pfDeco() + '</div></div></div></div>'
+          + '<div class="pz ' + (POSE[m] || 'pz-ok') + '" id="rwPfPz"><div class="pzi"><div class="rwpv on" data-m="' + m + '"><div class="au"></div><div class="rg"></div><div class="bed"></div><div class="bd" style="' + (sk.hue ? 'filter:' + skinFilter(sk) : '') + '">' + svgU() + '</div><div class="rwdeco">' + pfDeco() + '</div></div></div></div>'
           + '<div class="mb">' + LABEL[m] + '</div><div class="zb"><button type="button" data-pf="zf">🔍 หน้า/ผม</button><button type="button" data-pf="zb">👕 ชุด</button><button type="button" data-pf="za">↺ ทั้งตัว</button></div></div>';
       }
       const pfv = { ry: 0, rx: 0, s: 1, x: 0, y: 0, vr: 0 };
@@ -22903,7 +22995,7 @@ ${viewUrl}`,
         if (built) return; built = true;
         ensureCss();
         el = document.createElement('div'); el.id = 'rwPet'; el.setAttribute('data-m', 'happy');
-        el.innerHTML = '<div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd">' + SVG + '</div><div class="dot"></div>';
+        el.innerHTML = '<div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd">' + svgU() + '</div><div class="dot"></div>';
         document.body.appendChild(el); const b = document.createElement('div'); b.id = 'rwPetBub'; document.body.appendChild(b);
         let down = null, drag = false, lp = 0;
         el.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: Date.now(), px: parseFloat(el.style.left), py: parseFloat(el.style.top), mouse: e.pointerType === 'mouse' }; drag = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} if (!down.mouse) lp = setTimeout(function () { if (down && !drag) { down.long = true; openPanel(); } }, 550); });
@@ -22950,6 +23042,10 @@ ${viewUrl}`,
           }
         } catch (e) { try { if (el) el.classList.remove('on'); } catch (x) {} }
       }
+      (function () { if (document.getElementById('rwPvVars')) return; const pal = { joy: ['#f9a8d4', '#93c5fd', '249,168,212'], happy: ['#7dd3fc', '#f0abfc', '125,211,252'], ok: ['#a5b4fc', '#bae6fd', '165,180,252'], sad: ['#94a3b8', '#cbd5e1', '148,163,184'], sulk: ['#c4b5fd', '#a78bfa', '167,139,250'], angry: ['#fca5a5', '#fb923c', '248,113,113'], sick: ['#bbf7d0', '#86efac', '134,239,172'], sleep: ['#6366f1', '#818cf8', '99,102,241'], eat: ['#fde68a', '#fbcfe8', '253,230,138'] };
+        let c = '.rwpv{--p1:#a5b4fc;--p2:#bae6fd;--gl:165,180,252}.rwpv .rwdeco{position:absolute;inset:0;pointer-events:none}.rwpv .rwdeco span{position:absolute;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}';
+        Object.keys(pal).forEach(function (k) { c += '.rwpv[data-m=' + k + ']{--p1:' + pal[k][0] + ';--p2:' + pal[k][1] + ';--gl:' + pal[k][2] + '}'; });
+        const st = document.createElement('style'); st.id = 'rwPvVars'; st.textContent = c; document.head.appendChild(st); })();
       function ensureCss() { if (document.getElementById('rwPetCss')) return; const st = document.createElement('style'); st.id = 'rwPetCss'; st.textContent = CSS + '.rwpv{position:relative!important;left:auto!important;top:auto!important;margin:0 auto;z-index:auto!important;cursor:pointer}'; document.head.appendChild(st); }
       const RANKS = ['🥉 บรอนซ์', '🥈 ซิลเวอร์', '🥇 โกลด์', '💎 แพลทินัม', '👑 ไดมอนด์'];
       let pubT = 0, pubSig = '';
@@ -22958,7 +23054,10 @@ ${viewUrl}`,
         try {
           const C = window.YukoCloud; const cu = getCurrentUser(); if (!(S && C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid)) return;
           const m = mood(); const d = { name: String(S.name).slice(0, 16), owner: String(cu.displayName || cu.username || '').slice(0, 30), plv: Math.min(1000, 1 + Math.floor((S.bond || 0) / 10)), lv: lvl(), bond: Math.min(99999, Math.floor(S.bond || 0)), m: LABEL[m] ? m : 'ok' };
-          const sig = JSON.stringify(d); if (sig === pubSig) return; d.ts = Date.now(); await C.db.collection('pets').doc(C.user.uid).set(d); pubSig = sig; window.__rwPetPubErr = '';
+          const base = JSON.stringify(d); mkInit(); const d2 = JSON.parse(base); d2.skin = String(S.skin || '').slice(0, 24); d2.eq = {}; ['head', 'face', 'body', 'back'].forEach(function (k) { d2.eq[k] = String(S.eq && S.eq[k] || '').slice(0, 24); });
+          const sig = JSON.stringify(d2); if (sig === pubSig) return; const ref = C.db.collection('pets').doc(C.user.uid); d2.ts = Date.now();
+          try { await ref.set(d2); } catch (e1) { if (!(e1 && e1.code === 'permission-denied')) throw e1; d.ts = Date.now(); await ref.set(d); } /* กฎ Firestore ยังไม่อัปเดต → ส่งแบบเดิมไปก่อน */
+          pubSig = sig; window.__rwPetPubErr = '';
         } catch (e) { window.__rwPetPubErr = (e && e.code) || 'err'; }
       }
       /* v2.267.1: เดิม pushPub ไม่เคยถูกเรียก → น้องไม่เคยขึ้น Cloud คนอื่นจึงดูไม่ได้ • ส่งขึ้นหลังเปิดแอป แล้วทุก 1 นาที (ส่งเฉพาะเมื่อข้อมูลเปลี่ยน) */
@@ -22987,7 +23086,7 @@ ${viewUrl}`,
           if (mini && me && me.uid === uid0) return;
           ensureCss(); closeView(); const viewer = uname() || 'เพื่อน'; const lv = Math.max(0, Math.min(4, Number(d.lv) || 0)); const mk = LABEL[d.m] ? d.m : 'ok';
           const greet = 'สวัสดี ' + viewer + '! ฉันชื่อ ' + d.name + ' เป็นน้องของ ' + (d.owner || ownerName || 'เจ้าของ') + ' 💫';
-          const creature = '<div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd">' + SVG + '</div></div>';
+          const lk = pubLook(d); const creature = '<div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div>';
           const w = document.createElement('div');
           if (mini) {
             w.id = 'rwPetVm'; w.style.cssText = 'position:fixed;left:10px;bottom:84px;z-index:9400;width:210px;animation:rwpIn .35s both';
@@ -23130,8 +23229,8 @@ ${viewUrl}`,
           if (PL.key === key) return; plStop(); PL.key = key; const me0 = window.YukoCloud && window.YukoCloud.user; if (!me0 || me0.uid === cloudUid) { PL.key = key; return; }
           if (!(window.rwFx && window.rwFx.on('pet', true))) return;
           let d; try { d = await fetchPet(cloudUid); } catch (e) { d = null; } if (!d || PL.key !== key) return;
-          ensureCss(); plCss(); PL.d = d; PL.host = host; const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
-          w.innerHTML = '<div class="in"><div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd">' + SVG + '</div></div></div>';
+          ensureCss(); plCss(); PL.d = d; PL.host = host; const lk = pubLook(d); const mk = LABEL[d.m] ? d.m : 'ok'; const w = document.createElement('div'); w.id = 'rwPl';
+          w.innerHTML = '<div class="in"><div class="rwpv on" data-m="' + mk + '" style="width:92px;height:104px"><div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div></div>';
           const r = host.getBoundingClientRect(); w.style.transform = 'translate(' + Math.round(Math.max(4, r.left)) + 'px,' + Math.round(Math.min(innerHeight - 80, r.bottom + 6)) + 'px)'; document.body.appendChild(w); PL.el = w;
           plT(function () { plSay('สวัสดี! ฉันชื่อ ' + String(d.name || '').slice(0, 12) + ' 👋'); }, 500); plT(plStep, 1800);
         } catch (e) {}

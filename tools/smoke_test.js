@@ -184,6 +184,15 @@ function serve() {
     return { rings, sent: cu.friendRequestsSent.includes(t.id) };
   });
   ok('เพิ่มเพื่อนแล้วเสียงไม่ดังที่เครื่องผู้ส่ง (ดังเฉพาะแจ้งเตือนของตัวเอง)', snd.rings === 1 && snd.sent, JSON.stringify(snd));
+  // v2.277 ธีมคริสต์มาส: เปิดในฤดู, ปิดได้แยกส่วน, นอกฤดูไม่แสดง
+  const xm = await B.evaluate(() => {
+    const r = { rm: matchMedia('(prefers-reduced-motion: reduce)').matches }; window.rwXmas.setSeason(true); window.rwFx.set('xmas', true); window.rwFx.set('snow', true); window.rwFx.set('man', true);
+    r.on = window.rwXmas.state(); document.getElementById('rwMan') && document.getElementById('rwMan').click();
+    window.rwFx.set('snow', false); r.noSnow = window.rwXmas.state();
+    window.rwXmas.setSeason(false); r.off = window.rwXmas.state(); window.rwXmas.setSeason(null); window.rwFx.set('snow', true);
+    return r;
+  });
+  ok('ธีมคริสต์มาส: หิมะ+สโนว์แมนขึ้นในฤดู ปิดหิมะแยกได้ นอกฤดูหายหมด', xm.on.on && xm.on.man && (xm.on.snow || xm.rm) && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();

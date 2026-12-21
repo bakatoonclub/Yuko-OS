@@ -330,3 +330,6 @@
 - v2.275.1: sw.js แคชรูป Cloudinary (cache-first, cors fetch, 400 ไฟล์) + docs/MEDIA_SCALE_PLAN.md
 - v2.275.2: viewPet — ไม่มีเอกสารน้อง (เจ้าของยังไม่ได้เปิด) → น้องเริ่มต้นวิ่งออกมาต้อนรับแทน toast
 - v2.276.0: Worker op feed (posts/stories/notes สาธารณะ แคช edge 60 วิ + have-filter + stale fallback) + C.feedPull ฝั่งแอป (ล้ม 2 ครั้ง→listener เดิม) — ต้อง deploy Worker ก่อนจึงมีผล
+
+- v2.277.0: ธีมคริสต์มาส (1 ธ.ค.–7 ม.ค.) ไฟประดับ+หิมะ canvas+น้องสโนว์แมน เปิด/ปิดแยกใน 🎛️
+- v2.277.1: แก้น้องเป็นตัวดำ (สาเหตุ: id ไล่สี rwpG/rwpH ซ้ำหลาย SVG + ตัวแปรสี --p1/--p2 มีเฉพาะ #rwPet) → id ไม่ซ้ำต่อ SVG + ตัวแปรสีทุก .rwpv; โปรไฟล์ใช้ฟิลเตอร์สกินที่ตัวน้องอย่างเดียวเหมือนบนจอ; น้องเพื่อนใส่สกิน/ชุดจริงของเจ้าของ (pets.skin/eq) ⚠ ต้องวางกฎ Firestore ใหม่
