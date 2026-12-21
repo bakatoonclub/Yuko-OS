@@ -136,6 +136,18 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('โค้ด: ยังไม่ถึงเวลา', setDoc(doc(OWN, 'codes', 'FUT1'), cd({ from: 4102444800000 })));
   await no('โค้ด: ยังไม่ถึงเวลารับไม่ได้', redeem(U1, 'U1', 'FUT1'));
   await yes('โค้ด: เจ้าของลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(OWN, 'codes', 'FUT1')));
+  const gf = (o) => Object.assign({ code: 'SONGKRAN', ev: 'x', title: 'x', rw: 5, items: {}, msg: '', from: 0, to: 0, max: 0, ts: 1, by: 'OWN' }, o || {});
+  await yes('ของขวัญ: เจ้าของประกาศได้', setDoc(doc(OWN, 'gifts', 'SONGKRAN'), gf()));
+  await no('ของขวัญ: สมาชิกประกาศไม่ได้', setDoc(doc(U1, 'gifts', 'HACKG'), gf({ code: 'HACKG' })));
+  await no('ของขวัญ: ฟิลด์แปลก', setDoc(doc(OWN, 'gifts', 'EVILG'), gf({ evil: 1 })));
+  await yes('ของขวัญ: สมาชิกอ่านได้', getDoc(doc(U1, 'gifts', 'SONGKRAN')));
+  await yes('ของขวัญ: คนที่รับแล้ว (U1) ลงชื่อได้', setDoc(doc(U1, 'gifts/SONGKRAN/claimed', 'U1'), { uid: 'U1', n: 'ทดสอบ', ts: 5 }));
+  await no('ของขวัญ: ลงชื่อแทนคนอื่นไม่ได้', setDoc(doc(U1, 'gifts/SONGKRAN/claimed', 'PM'), { uid: 'PM', n: 'x', ts: 5 }));
+  await no('ของขวัญ: ยังไม่เคยรับจริง ลงชื่อไม่ได้', setDoc(doc(AD, 'gifts/SONGKRAN/claimed', 'AD'), { uid: 'AD', n: 'x', ts: 5 }));
+  await no('ของขวัญ: ชื่อยาวเกิน', setDoc(doc(PM, 'gifts/SONGKRAN/claimed', 'PM'), { uid: 'PM', n: 'x'.repeat(50), ts: 5 }));
+  await yes('ของขวัญ: PM ลงชื่อได้', setDoc(doc(PM, 'gifts/SONGKRAN/claimed', 'PM'), { uid: 'PM', n: 'พีเอ็ม', ts: 6 }));
+  await yes('ของขวัญ: อ่านรายชื่อได้', getDoc(doc(U1, 'gifts/SONGKRAN/claimed', 'PM')));
+  await no('ของขวัญ: แก้ชื่อซ้ำไม่ได้', setDoc(doc(PM, 'gifts/SONGKRAN/claimed', 'PM'), { uid: 'PM', n: 'แก้', ts: 7 }));
   await yes('เยี่ยมบ้าน: แนบตัวละครคน', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_6'), vv({ h: 6, hu: { c: 'med', l: 3, hat: 'hu_cap' } })));
   await no('เยี่ยมบ้าน: ตัวละครคนอาชีพแปลก', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_5'), vv({ h: 5, hu: { c: 'god', l: 3 } })));
   const pet = (o) => Object.assign({ name: 'น้อง', owner: 'a', plv: 1, lv: 0, bond: 0, m: 'ok', ts: 1 }, o || {});
