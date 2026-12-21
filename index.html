@@ -394,6 +394,9 @@
       background: linear-gradient(165deg, rgba(25, 36, 58, .94), rgba(14, 21, 37, .96));
       box-shadow: 0 14px 30px -18px rgba(2, 6, 23, .85), inset 0 1px 0 rgba(255, 255, 255, .05);
     }
+    #mpPostsList article[data-pid] [data-toggle-follow],#mpPostsList article[data-pid] [data-friend-act],#mpPostsList article[data-pid] [data-open-dm],#mpPostsList article[data-pid] .bg-violet-500\/15{display:none!important}
+    #mpPostsList>div:first-child{letter-spacing:.04em!important}
+    #mpPostsList article[data-pid] .text-slate-500{letter-spacing:0!important}
     #feedPostsList article[data-pid] > p, #pfTimelinePosts article[data-pid] > p, #mpPostsList article[data-pid] > p { font-size: .95rem; line-height: 1.7; color: #e6eef9; letter-spacing: .005em; }
     article[data-pid] img[alt="avatar"] { width: 42px; height: 42px; border: 2px solid rgba(15, 23, 42, .9); box-shadow: 0 0 0 2px rgba(56, 189, 248, .55), 0 0 0 6px rgba(56, 189, 248, .10); }
     article[data-pid] .y-media1 { border: 0; border-radius: 22px; background: linear-gradient(160deg, #0d1527, #111c33); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .85); overflow: hidden; }
@@ -3812,6 +3815,11 @@
           <button type="button" data-ld-action="switch" class="w-full py-2.5 rounded-xl bg-[#3a3b3c] hover:bg-[#4e4f50] text-white text-xs font-bold">⇄ สลับบัญชี / เข้าสู่ระบบ</button>
           <button type="button" data-ld-action="logout" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">ออกจากระบบ (Logout)</button>
         </div>
+        <div id="rwAbout" class="rw-about">
+          <div class="rwa-top"><div class="rwa-logo">RW</div><div class="rwa-t"><b>RealWorld</b><span id="rwaVer">v</span></div><span class="rwa-ok" id="rwaState">● ล่าสุด</span></div>
+          <div class="rwa-row"><button type="button" id="rwaChk" class="rwa-b pri">🔄 ตรวจสอบอัปเดต</button><button type="button" id="rwaLog" class="rwa-b">📜 มีอะไรใหม่</button></div>
+          <div class="rwa-c">© <span id="rwaYr">2026</span> RealWorld · Yuko OS<br>สงวนลิขสิทธิ์ ห้ามคัดลอกหรือนำไปใช้โดยไม่ได้รับอนุญาต<br>พัฒนาด้วย ♥ โดยทีม RealWorld</div>
+        </div>
       </div>
     </div>
     <div id="fbLeftDrawerBackdrop" class="flex-1"></div>
@@ -3900,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.292.0';
+    const APP_VERSION = '2.295.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3917,6 +3925,9 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.295.0', date: '2026-12-21', how: ['เมนูซ้าย: การ์ดเวอร์ชัน + ปุ่มตรวจสอบอัปเดต + มีอะไรใหม่ + ลิขสิทธิ์ © RealWorld', 'อัปเดตอัตโนมัติกลับมาทำงาน: ไม่ถูกบล็อกด้วยช่องพิมพ์ทั่วไปอีก (บล็อกเฉพาะงานค้างจริง) และอัปเดตเมื่อพับจอ', 'แตะ Story ที่ค้างอัปโหลดแล้วลองใหม่ได้จริง: ปลดล็อกที่ค้าง/แจ้งสาเหตุ (เช่นไฟล์หาย)'], items: ['tryAutoUpdate แยก SOFT/HARD work items', 'resumeStoryUploads(force) กู้ blob จาก src และแจ้ง toast ทุกเหตุที่ข้าม', 'แก้ CSS member profile ที่ทำให้ข้อความโพสต์หาย'] },
+      { v: '2.294.0', date: '2026-12-21', how: ['แก้กรอบดำในไทม์ไลน์/โปรไฟล์: วิดีโอแสดงเฟรมแรกแทนจอดำ (เช่นบน iPhone) • ระหว่างรอโหลดเป็นกรอบไล่สีเรืองๆ ไม่ใช่ดำสนิท • รูปที่โหลดพลาดลองใหม่ให้เองหนึ่งครั้ง', 'ประหยัดโควตา: วิดีโอ/รูปที่ยังไม่เลื่อนมาใกล้จอจะยังไม่โหลดเลย โหลดเฉพาะเมตาดาต้า+เฟรมแรก (ไม่โหลดทั้งคลิป) และโหลดเมื่อเลื่อนใกล้ถึงเท่านั้น'], pub: ['แก้จอดำของวิดีโอ/รูปในไทม์ไลน์ และโหลดเฉพาะที่ใกล้จอเพื่อประหยัดโควตา'], items: ['แก้จอดำวิดีโอ/รูปในไทม์ไลน์ + โหลดแบบประหยัดโควตา'] },
+      { v: '2.293.0', date: '2026-12-21', how: ['รูปในคอมเมนต์: จัดเป็นการ์ดกรอบโค้งตามสัดส่วนภาพ (แนวนอนพอดี • แนวตั้ง/สกรีนช็อตอยู่กลางกรอบพื้นหลังเบลอ • สี่เหลี่ยมจัตุรัสเต็มกรอบ) ไม่ยืดไม่เบี้ยว', 'กดโปรไฟล์จากคอมเมนต์: ของตัวเองไปหน้าโปรไฟล์จริงของเรา ของคนอื่นใช้การ์ดโพสต์ชุดเดียวกับฟีด/ไทม์ไลน์จริง (ข้อมูลและหน้าตาเหมือนกัน) ไม่ใช่รายการย่อแบบเก่า', 'อัปเดตเวอร์ชันสำเร็จ: ป๊อปอัปขนาดกำลังดี บอกเวอร์ชันและสิ่งใหม่ มีออร่า เข้า-ออกแบบสุ่ม 4 แบบ พร้อมเสียงเวทมนตร์ต่างกัน'], pub: ['รูปคอมเมนต์เป็นการ์ดพอดีภาพ โปรไฟล์จากคอมเมนต์ตรงกับไทม์ไลน์จริง ป๊อปอัปอัปเดตสวยขึ้น'], items: ['จัดรูปคอมเมนต์ตามสัดส่วน โปรไฟล์จากคอมเมนต์ใช้การ์ดโพสต์จริง ป๊อปอัปอัปเดตมีแอนิเมชัน'] },
       { v: '2.292.0', date: '2026-12-21', how: ['แถบอัปโหลดใหม่: การ์ดมีออร่า หลอดไล่สีเรืองแสงยืดหยุ่นเด้งดึ๋ง ตัวเลขเปอร์เซ็นต์เด้งทุกครั้งที่ขยับ • แตะอัปโหลดใหม่/ต่อ ก็ขึ้นทันที', 'อัปโหลดวิดีโอสำเร็จ: หลอดเต็มแล้วระเบิดแตกเป็นเศษประกายพร้อมเสียงเวทมนตร์ แล้วมีข้อความกลางจอเด้งดึ๋ง "อัปโหลดสำเร็จ! วิดีโอของคุณถูกเผยแพร่สู่สาธารณะแล้ว" (แตะปิดได้ ปิดเองใน 3 วิ)'], pub: ['แถบอัปโหลดวิดีโอสวยขึ้น หลอดระเบิดเมื่อสำเร็จพร้อมข้อความกลางจอ'], items: ['แถบอัปโหลดใหม่ + เอฟเฟกต์ระเบิดเมื่อวิดีโอเผยแพร่สำเร็จ'] },
       { v: '2.291.0', date: '2026-12-21', how: ['โพสต์/Story วิดีโอที่ยังอัปโหลดไม่เสร็จ จะไม่แสดงให้คนอื่นเห็นเลย (เห็นเฉพาะเจ้าของพร้อมแถบสถานะ) พออัปโหลดเสร็จค่อยขึ้นพร้อมกัน — ไม่มีโพสต์วิดีโอว่าง/Story ว่างให้เพื่อนงงอีก', 'พับจอ/สลับแอป/ปัดแอปทิ้งแล้วกลับมา: อัปโหลดต่อให้อัตโนมัติทันที (ต่อจากชิ้นที่ค้าง ไม่เริ่มใหม่) • ถ้าเครือข่ายค้างเงียบจะสะดุดแล้วลองใหม่เอง • ทำคิวต่อทีละคลิปจนครบ'], pub: ['วิดีโอที่ยังอัปโหลดไม่เสร็จไม่โชว์ให้คนอื่น และอัปโหลดต่ออัตโนมัติเมื่อกลับเข้าแอป'], items: ['ซ่อนโพสต์/Story ที่ยังอัปโหลดไม่เสร็จ + อัปโหลดต่อหลังพับจอ/ปัดทิ้ง'] },
       { v: '2.290.0', date: '2026-12-21', how: ['ย้ายแคตตาล็อกตลาดน้อง (สินค้า ราคา สเตตัส เรื่องเล่า สายพันธุ์) ไปไว้ที่ Cloudflare Worker (op catalog) — ในไฟล์แอปไม่มีข้อมูลสินค้าอีก คนก๊อปไฟล์ไปจะไม่ได้ตลาด • โหลดครั้งเดียวแล้วแคชในเครื่อง (ตรวจเวอร์ชันทุกวัน)'], pub: ['ตลาดน้องโหลดจากเซิร์ฟเวอร์ ปลอดภัยขึ้น'], items: ['ย้ายแคตตาล็อกตลาดไป Worker'] },
@@ -7032,7 +7043,9 @@ ${memLines}
         if (f.autoUpdateCheck === false || f.autoApplyUpdate === false) return false;
         if (!detectedNewVersion || compareVersions(detectedNewVersion, APP_VERSION) <= 0) return false;
         if (!/^https?:/i.test(location.protocol)) return false;
-        if (getActiveWorkItems().length) return false;
+        { const SOFT = ['มีข้อความที่ยังพิมพ์ไม่เสร็จ', 'กำลังพิมพ์อยู่']; const wi = getActiveWorkItems(); window.__rwUpdWhy = wi;
+          const hard = wi.filter(x => SOFT.indexOf(x) < 0); if (hard.length) return false;
+          if (wi.length && document.visibilityState === 'visible' && Date.now() - (window.__yukoLastKey || 0) < 60000) return false; }
         const tgt = localStorage.getItem('yuko_updating_to_v'), ts = Number(localStorage.getItem('yuko_updating_ts') || 0);
         if (tgt && compareVersions(detectedNewVersion, tgt) <= 0 && Date.now() - ts < 5 * 60 * 1000) return false; // กันลูปรีโหลดซ้ำ
         if (window.__yukoAutoUpd) return false;
@@ -7040,19 +7053,31 @@ ${memLines}
         saveDraftBackup(true);
         showToast(`กำลังอัปเดตเป็น v${detectedNewVersion}…`, 'info');
         setTimeout(() => {
-          if (getActiveWorkItems().length) { window.__yukoAutoUpd = false; return; } // เพิ่งเริ่มพิมพ์ → ยกเลิก
+          if (getActiveWorkItems().filter(x => x !== 'มีข้อความที่ยังพิมพ์ไม่เสร็จ').length && document.visibilityState === 'visible' && Date.now() - (window.__yukoLastKey || 0) < 10000) { window.__yukoAutoUpd = false; return; } // เพิ่งเริ่มพิมพ์ → ยกเลิก
           reloadLatestVersion();
         }, 1500);
         return true;
       } catch (e) { return false; }
     }
     window.yukoTryAutoUpdate = tryAutoUpdate;
+    (function () {
+      const st = document.createElement('style'); st.textContent = '.rw-about{margin:6px 0 90px;padding:14px;border-radius:20px;background:linear-gradient(145deg,rgba(244,114,182,.10),rgba(167,139,250,.08));border:1px solid rgba(255,255,255,.09)}.rwa-top{display:flex;align-items:center;gap:10px}.rwa-logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#f472b6,#a78bfa);box-shadow:0 8px 20px -8px rgba(244,114,182,.7)}.rwa-t{flex:1;display:flex;flex-direction:column;line-height:1.25}.rwa-t b{color:#fff;font-size:14px}.rwa-t span{color:#a5adc2;font-size:12px;font-family:ui-monospace,monospace}.rwa-ok{font-size:11px;font-weight:700;color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);padding:3px 9px;border-radius:999px}.rwa-ok.new{color:#fcd34d;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.4)}.rwa-row{display:flex;gap:8px;margin:12px 0 10px}.rwa-b{flex:1;padding:9px 6px;border-radius:14px;font-size:12px;font-weight:800;color:#e7e9f0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:transform .25s cubic-bezier(.34,1.7,.55,1)}.rwa-b.pri{background:linear-gradient(135deg,#f472b6,#a78bfa);border:0;color:#fff}.rwa-b:active{transform:scale(.92)}.rwa-b.spin{opacity:.7;pointer-events:none}.rwa-c{font-size:10.5px;line-height:1.6;color:#8b91a3;text-align:center}';
+      document.head.appendChild(st);
+      function fill() { const v = document.getElementById('rwaVer'); if (v) v.textContent = 'เวอร์ชัน ' + APP_VERSION; const y = document.getElementById('rwaYr'); if (y) y.textContent = String(new Date().getFullYear()); const o = document.getElementById('rwaState'); if (o) { const nw = typeof detectedNewVersion !== 'undefined' && detectedNewVersion && compareVersions(detectedNewVersion, APP_VERSION) > 0; o.textContent = nw ? '⬆ มี v' + detectedNewVersion : '● ล่าสุด'; o.classList.toggle('new', !!nw); } }
+      document.addEventListener('click', function (e) {
+        const c = e.target.closest && e.target.closest('#rwaChk,#rwaLog'); if (!c) return;
+        if (c.id === 'rwaLog') { openChangelogModal(); return; }
+        c.classList.add('spin'); c.textContent = '⏳ กำลังตรวจสอบ…';
+        Promise.resolve(checkForNewVersion(true)).finally(function () { setTimeout(function () { c.classList.remove('spin'); c.textContent = '🔄 ตรวจสอบอัปเดต'; fill(); }, 800); });
+      });
+      fill(); setInterval(fill, 5000);
+    })();
     setInterval(() => { if (detectedNewVersion) tryAutoUpdate('idle'); }, 15000);
     document.addEventListener('visibilitychange', () => { if (detectedNewVersion && document.visibilityState === 'hidden') tryAutoUpdate('hidden'); });
 
     function showUpdateNotification(latest, note, forcePopup = false) {
       const activeItems = getActiveWorkItems();
-      if (!activeItems.length && tryAutoUpdate('found')) return;
+      if (tryAutoUpdate('found')) return;
       const warnBox = document.getElementById('updPopWorkWarn');
       const warnText = document.getElementById('updPopWorkText');
       const btnNow = document.getElementById('btnUpdPopNow');
@@ -10725,6 +10750,7 @@ ${msg}`;
       const myFollowing = getMyFollowingIds();
       const filteredPosts = state.feedPosts.filter(p => {
         if (opt.mine) return Boolean(cu && (p.authorId === cu.id || p.authorHandle === cu.username));
+        if (opt.author) return p.authorId === opt.author && canViewerSeePost(p, cu);
         if (!canViewerSeePost(p, cu)) return false;
         // Live stream posts are visible to friends & the author ONLY
         const isLivePost = p.tag === 'ไลฟ์สด' || (p.text && p.text.includes('กำลังไลฟ์สด'));
@@ -14042,7 +14068,7 @@ ${viewUrl}`,
         };
         box.classList.remove('hidden');
         box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px;color:#fff">📖 Story ของฉัน <span style="font-size:11px;color:#94a3b8;font-weight:500">(อยู่ได้ 24 ชม.)</span></b></div><div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px" class="no-scrollbar">${my.map(card).join('')}</div>`;
-        box.querySelectorAll('[data-my-story]').forEach(b => b.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('[data-st-retry]')) { ev.stopPropagation(); try { const sx = (state.stories || []).find(x => x.id === ev.target.closest('[data-st-retry]').dataset.stRetry); if (sx && sx.media) sx.media.upFails = 0; window.resumeStoryUploads && window.resumeStoryUploads(true); showToast('กำลังลองอัปโหลด Story ใหม่… ⬆️ (เปิดแอปค้างไว้)', 'info'); } catch (e) {} return; } openStoryViewer(b.dataset.myStory); }));
+        box.querySelectorAll('[data-my-story]').forEach(b => b.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('[data-st-retry]')) { ev.stopPropagation(); try { const sx = (state.stories || []).find(x => x.id === ev.target.closest('[data-st-retry]').dataset.stRetry); if (sx && sx.media) { sx.media.upFails = 0; sx.media.upErr = ''; } try { window.__rwUpBeat = 0; } catch (e) {} window.resumeStoryUploads && window.resumeStoryUploads(true); showToast('กำลังลองอัปโหลด Story ใหม่… ⬆️ (เปิดแอปค้างไว้)', 'info'); } catch (e) {} return; } openStoryViewer(b.dataset.myStory); }));
         box.querySelectorAll('video[data-idbvid]').forEach(v => { yIdbGet(v.dataset.idbvid).then(bl => { if (bl) { v.src = URL.createObjectURL(bl) + '#t=0.1'; } }).catch(() => {}); });
       } catch (e) {}
     }
@@ -14290,6 +14316,7 @@ ${viewUrl}`,
     let activeMemberProfileId = null;
     function openMemberProfile(memberId, skipCount = false) {
       if (skipCount && document.getElementById('memberProfileModal')?.classList.contains('hidden')) return;
+      if (!skipCount && memberId && memberId === state.currentUserId) { try { document.getElementById('memberProfileModal')?.classList.add('hidden'); switchTab('profile'); switchPfSubtab('posts'); renderProfileTimeline(); window.scrollTo(0, 0); return; } catch (e) {} }
       const target = (state.users || []).find(u => u.id === memberId);
       if (!target) { showToast('ไม่พบข้อมูลโปรไฟล์นี้ค่ะ', 'warn'); return; }
       activeMemberProfileId = memberId;
@@ -14350,16 +14377,10 @@ ${viewUrl}`,
       }
       const pList = document.getElementById('mpPostsList');
       if (pList) {
-        pList.innerHTML = posts.length
-          ? window.rwPinSort(posts).slice(0, 10).map(p => `
-              <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 text-xs space-y-1">
-                <div class="text-[10px] text-slate-500 flex items-center gap-1.5">${p.pinned ? '<span class="text-amber-300 font-bold">📌 ปักหมุด</span>' : ''}<span>${new Date(p.ts || Date.now()).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</span>${getPostPrivacyBadge(p)}${p.location ? `<span class="text-amber-300/80">• 📍 ${escapeHtml(p.location)}</span>` : ''}</div>
-                ${p.text ? `<div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(p.text)}</div>` : ''}
-                ${window.rwMpMedia(p)}
-                ${mpActionsHtml(p, cu)}
-              </div>
-            `).join('')
-          : '<div class="text-xs text-slate-400 text-center py-4">ยังไม่มีโพสต์ที่มองเห็นได้ค่ะ (อาจตั้งเป็นเฉพาะเพื่อนหรือส่วนตัว 🔒)</div>';
+        /* v2.293 ใช้การ์ดโพสต์ชุดเดียวกับฟีด/ไทม์ไลน์จริง */
+        pList.style.letterSpacing = 'normal'; pList.classList.add('space-y-3');
+        if (posts.length) { try { _renderFeedPostsImpl({ box: pList, author: target.id }); } catch (e) { pList.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">โหลดโพสต์ไม่สำเร็จ ลองเปิดใหม่อีกครั้งนะคะ</div>'; } }
+        else pList.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">ยังไม่มีโพสต์ที่มองเห็นได้ค่ะ (อาจตั้งเป็นเฉพาะเพื่อนหรือส่วนตัว)</div>';
       }
       try { if (pList && window.yukoEngage) window.yukoEngage.hydrate(pList); } catch (e) {}
       document.getElementById('memberProfileModal')?.classList.remove('hidden');
@@ -21041,7 +21062,7 @@ ${viewUrl}`,
     })();
     // ===== v2.221 RW Luxe: สไตล์เดียวกันทั้งแพลตฟอร์ม (โปรไฟล์ตัวเอง/ผู้อื่น/การ์ดโพสต์) + เอฟเฟกต์คลื่นตอนกดปุ่ม =====
     (function () {
-      const st = document.createElement('style'); st.id = 'rwLuxe'; st.textContent = '\n/* RW Luxe: ดีไซน์เดียวกันทั้งแพลตฟอร์ม — มืดหรู มินิมอล เส้นขอบบาง แสงทองชมพูนุ่ม */\n:root{--lx-bg:#0b0d13;--lx-card:rgba(255,255,255,.035);--lx-line:rgba(255,255,255,.09);--lx-a:#f472b6;--lx-b:#a78bfa;--lx-g:#fbbf77}\n#memberProfileModal{background:radial-gradient(120% 60% at 50% 0%,#151826 0%,#0b0d13 60%)!important}\n#memberProfileModal>div,#tab-profile{background:var(--lx-bg)!important}\n#memberProfileModal>div>div:first-child,#tab-profile>div:first-child>div:first-child{position:relative}\n#memberProfileModal>div>div:first-child::after,#tab-profile>div:first-child>div:first-child::after{content:"";position:absolute;inset:auto 0 0 0;height:70%;background:linear-gradient(180deg,transparent,var(--lx-bg));pointer-events:none}\n#tab-profile>div:first-child{background:var(--lx-bg)!important;border-bottom:1px solid var(--lx-line)!important}\n#mpAvatarImg,#pfTimelineAvatar{border:3px solid var(--lx-bg)!important;box-shadow:0 0 0 2px rgba(244,114,182,.7),0 0 0 7px rgba(167,139,250,.14),0 16px 34px -10px rgba(0,0,0,.8)!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}\n#mpAvatarImg:active,#pfTimelineAvatar:active{transform:scale(.94)}\n#pfAvatarRingWrap{background:linear-gradient(135deg,var(--lx-a),var(--lx-b),var(--lx-g))!important;box-shadow:0 18px 40px -14px rgba(244,114,182,.45)!important}\n#mpName,#pfTimelineName{letter-spacing:-.01em;font-weight:800}\n#btnCloseMemberProfile{background:rgba(11,13,19,.55)!important;backdrop-filter:blur(14px);border:1px solid var(--lx-line);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s!important}\n#btnCloseMemberProfile:hover{transform:rotate(90deg) scale(1.06)}#btnCloseMemberProfile:active{transform:rotate(180deg) scale(.88)}\n#btnMpFollow,#btnPfEditInfo{background:linear-gradient(135deg,var(--lx-a),var(--lx-b))!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 10px 24px -10px rgba(244,114,182,.7)!important;font-weight:800!important}\n#btnMpFriend,#btnMpChat,#mpReportBtn,#mpManageBtn,#tab-profile .grid>button:not(#btnPfEditInfo){background:var(--lx-card)!important;border:1px solid var(--lx-line)!important;border-radius:999px!important;color:#e7e9f0!important;backdrop-filter:blur(10px)}\n#mpStatsRow{border:0!important;gap:8px!important}\n#mpStatsRow>*{flex:1;text-align:center;padding:9px 6px;border-radius:16px;background:var(--lx-card);border:1px solid var(--lx-line)}\n#mpAbout,#mpReqBanner{border-radius:20px!important;background:var(--lx-card)!important;border:1px solid var(--lx-line)!important}\n#mpPostsList>div:first-child,#memberProfileModal .uppercase{letter-spacing:.18em!important;color:#8b91a3!important}\n#feedPostsList article[data-pid],#pfTimelinePosts article[data-pid],#mpPostsList article[data-pid]{border-radius:22px!important;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important;border:1px solid var(--lx-line)!important;box-shadow:0 18px 36px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;animation:lxIn .45s cubic-bezier(.2,.9,.3,1) both}\n@media(hover:hover){#feedPostsList article[data-pid]:hover,#pfTimelinePosts article[data-pid]:hover,#mpPostsList article[data-pid]:hover{transform:translateY(-2px);border-color:rgba(244,114,182,.28)!important}}\n@keyframes lxIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}\narticle[data-pid] img[alt="avatar"]{box-shadow:0 0 0 2px rgba(244,114,182,.6),0 0 0 6px rgba(167,139,250,.10)!important;border:2px solid var(--lx-bg)!important}\narticle[data-pid] button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s,box-shadow .2s!important}\narticle[data-pid] button:active{transform:scale(.92)}\narticle[data-pid] input[type=text],article[data-pid] input:not([type]){background:rgba(255,255,255,.04)!important;border:1px solid var(--lx-line)!important;border-radius:999px!important;transition:border-color .2s,box-shadow .2s}\narticle[data-pid] input:focus{border-color:rgba(244,114,182,.55)!important;box-shadow:0 0 0 4px rgba(244,114,182,.12)!important;outline:0}\narticle[data-pid] .y-media1{border-radius:18px!important}\n.lx-rip{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(244,114,182,.28) 55%,transparent 70%);transform:scale(0);animation:lxRip .55s ease-out forwards}\n@keyframes lxRip{to{transform:scale(1);opacity:0}}\n@media(prefers-reduced-motion:reduce){article[data-pid]{animation:none!important}.lx-rip{display:none}}\n';
+      const st = document.createElement('style'); st.id = 'rwLuxe'; st.textContent = '\n/* RW Luxe: ดีไซน์เดียวกันทั้งแพลตฟอร์ม — มืดหรู มินิมอล เส้นขอบบาง แสงทองชมพูนุ่ม */\n:root{--lx-bg:#0b0d13;--lx-card:rgba(255,255,255,.035);--lx-line:rgba(255,255,255,.09);--lx-a:#f472b6;--lx-b:#a78bfa;--lx-g:#fbbf77}\n#memberProfileModal{background:radial-gradient(120% 60% at 50% 0%,#151826 0%,#0b0d13 60%)!important}\n#memberProfileModal>div,#tab-profile{background:var(--lx-bg)!important}\n#memberProfileModal>div>div:first-child,#tab-profile>div:first-child>div:first-child{position:relative}\n#memberProfileModal>div>div:first-child::after,#tab-profile>div:first-child>div:first-child::after{content:"";position:absolute;inset:auto 0 0 0;height:70%;background:linear-gradient(180deg,transparent,var(--lx-bg));pointer-events:none}\n#tab-profile>div:first-child{background:var(--lx-bg)!important;border-bottom:1px solid var(--lx-line)!important}\n#mpAvatarImg,#pfTimelineAvatar{border:3px solid var(--lx-bg)!important;box-shadow:0 0 0 2px rgba(244,114,182,.7),0 0 0 7px rgba(167,139,250,.14),0 16px 34px -10px rgba(0,0,0,.8)!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}\n#mpAvatarImg:active,#pfTimelineAvatar:active{transform:scale(.94)}\n#pfAvatarRingWrap{background:linear-gradient(135deg,var(--lx-a),var(--lx-b),var(--lx-g))!important;box-shadow:0 18px 40px -14px rgba(244,114,182,.45)!important}\n#mpName,#pfTimelineName{letter-spacing:-.01em;font-weight:800}\n#btnCloseMemberProfile{background:rgba(11,13,19,.55)!important;backdrop-filter:blur(14px);border:1px solid var(--lx-line);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s!important}\n#btnCloseMemberProfile:hover{transform:rotate(90deg) scale(1.06)}#btnCloseMemberProfile:active{transform:rotate(180deg) scale(.88)}\n#btnMpFollow,#btnPfEditInfo{background:linear-gradient(135deg,var(--lx-a),var(--lx-b))!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 10px 24px -10px rgba(244,114,182,.7)!important;font-weight:800!important}\n#btnMpFriend,#btnMpChat,#mpReportBtn,#mpManageBtn,#tab-profile .grid>button:not(#btnPfEditInfo){background:var(--lx-card)!important;border:1px solid var(--lx-line)!important;border-radius:999px!important;color:#e7e9f0!important;backdrop-filter:blur(10px)}\n#mpStatsRow{border:0!important;gap:8px!important}\n#mpStatsRow>*{flex:1;text-align:center;padding:9px 6px;border-radius:16px;background:var(--lx-card);border:1px solid var(--lx-line)}\n#mpAbout,#mpReqBanner{border-radius:20px!important;background:var(--lx-card)!important;border:1px solid var(--lx-line)!important}\n#mpPostsList>div:first-child,#memberProfileModal .uppercase{letter-spacing:.04em!important;color:#8b91a3!important}\n#feedPostsList article[data-pid],#pfTimelinePosts article[data-pid],#mpPostsList article[data-pid]{border-radius:22px!important;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important;border:1px solid var(--lx-line)!important;box-shadow:0 18px 36px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;animation:lxIn .45s cubic-bezier(.2,.9,.3,1) both}\n@media(hover:hover){#feedPostsList article[data-pid]:hover,#pfTimelinePosts article[data-pid]:hover,#mpPostsList article[data-pid]:hover{transform:translateY(-2px);border-color:rgba(244,114,182,.28)!important}}\n@keyframes lxIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}\narticle[data-pid] img[alt="avatar"]{box-shadow:0 0 0 2px rgba(244,114,182,.6),0 0 0 6px rgba(167,139,250,.10)!important;border:2px solid var(--lx-bg)!important}\narticle[data-pid] button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s,box-shadow .2s!important}\narticle[data-pid] button:active{transform:scale(.92)}\narticle[data-pid] input[type=text],article[data-pid] input:not([type]){background:rgba(255,255,255,.04)!important;border:1px solid var(--lx-line)!important;border-radius:999px!important;transition:border-color .2s,box-shadow .2s}\narticle[data-pid] input:focus{border-color:rgba(244,114,182,.55)!important;box-shadow:0 0 0 4px rgba(244,114,182,.12)!important;outline:0}\narticle[data-pid] .y-media1{border-radius:18px!important}\n.lx-rip{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(244,114,182,.28) 55%,transparent 70%);transform:scale(0);animation:lxRip .55s ease-out forwards}\n@keyframes lxRip{to{transform:scale(1);opacity:0}}\n@media(prefers-reduced-motion:reduce){article[data-pid]{animation:none!important}.lx-rip{display:none}}\n';
       document.head.appendChild(st);
       if (document.documentElement.classList.contains('yuko-low-spec')) return;
       document.addEventListener('pointerdown', (e) => {
@@ -21454,15 +21475,18 @@ ${viewUrl}`,
     // ===== v2.233.1 กู้อัปโหลดวิดีโอ Story ที่ค้าง (ไฟล์อยู่ใน IndexedDB) — เดิมอัปครั้งเดียวแล้วเงียบ ถ้าหลุด/ปิดแอปกลางทาง เพื่อนจะดูไม่ได้ตลอด =====
     let __stResuming = false;
     async function resumeStoryUploads(force) {
-      if (__stResuming) return; const C = window.YukoCloud; if (!(C && C.ready && C.user)) return;
-      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || cu.cloudUid !== C.user.uid) return;
+      if (__stResuming) { if (force && Date.now() - (window.__rwUpBeat || 0) > 15000) __stResuming = false; else { if (force) showToast('Story กำลังอัปโหลดอยู่ รอสักครู่นะ ⏳', 'info'); return; } }
+      const C = window.YukoCloud; if (!(C && C.ready && C.user)) { if (force) showToast('ยังไม่ได้เชื่อมต่อ Cloud — เช็กเน็ตหรือล็อกอินใหม่ แล้วแตะอีกครั้ง', 'error'); return; }
+      const cu = (state.users || []).find(x => x.id === state.currentUserId); if (!cu || cu.cloudUid !== C.user.uid) { if (force) showToast('บัญชีนี้ยังไม่ผูกกับ Cloud — ล็อกอินใหม่แล้วลองอีกครั้ง', 'error'); return; }
       __stResuming = true;
       try {
         for (const st of (state.stories || [])) {
           if (!st || st.cloud || st.authorId !== cu.id || !st.media || st.media.type !== 'video' || st.media.vurl || !st.media.idb || (st.expiresAt || 0) < Date.now()) continue;
           const fails = Number(st.media.upFails || 0); if (fails >= 6 && !force) continue;
-          const b = await yIdbGet(st.media.idb).catch(() => null); if (!b) continue;
-          if (b.size > CLD_MAX) { st.media.upFails = 99; continue; }
+          let b = await yIdbGet(st.media.idb).catch(() => null);
+          if (!b && st.media.src && /^(blob:|data:)/.test(st.media.src)) { try { b = await (await fetch(st.media.src)).blob(); } catch (e) { b = null; } }
+          if (!b) { st.media.upErr = 'ไฟล์วิดีโอหายจากเครื่อง'; try { saveState(); } catch (e) {} if (force) showToast('ไฟล์วิดีโอของ Story นี้หายจากเครื่องแล้ว — ลบแล้วลงใหม่อีกครั้งนะ 🙏', 'error'); continue; }
+          if (b.size > CLD_MAX) { st.media.upFails = 99; st.media.upErr = 'ไฟล์ใหญ่เกินไป'; try { saveState(); } catch (e) {} if (force) showToast('วิดีโอใหญ่เกินกำหนด — ลบแล้วลงใหม่แบบคลิปสั้นลง', 'error'); continue; }
           try {
             cldPill('⬆️ Story วิดีโอขึ้น Cloud 0%');
             const pid = await vidUploadOnce(b, (pc) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + pc + '%'), 'story_' + st.id);
@@ -25043,8 +25067,100 @@ ${viewUrl}`,
       return newlyResolved;
     }
 
+    // ===== v2.293 รูปในคอมเมนต์เป็นการ์ดตามสัดส่วน + ป๊อปอัปอัปเดตสำเร็จแบบเวทมนตร์ =====
+    (function () {
+      if (!document.getElementById('rwCfCss')) { const st = document.createElement('style'); st.id = 'rwCfCss'; st.textContent =
+        '.yc-fr{display:block;position:relative;margin-top:6px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 20px rgba(0,0,0,.4);width:var(--w,200px);height:var(--h,170px);max-width:100%;background:#0b1220;animation:rwCfIn .4s cubic-bezier(.3,1.5,.5,1) both}@keyframes rwCfIn{from{opacity:0;transform:scale(.88)}}'
+        + '.yc-fr .bg{position:absolute;inset:-12px;background-size:cover;background-position:center;filter:blur(14px) saturate(1.3);opacity:.55;transform:scale(1.15)}'
+        + '.yc-fr img.yc-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;object-fit:var(--fit,contain);cursor:zoom-in}';
+        document.head.appendChild(st); }
+      function frame(img) {
+        if (!img || img.dataset.rwFr || !img.parentNode || (img.parentNode.classList && img.parentNode.classList.contains('yc-fr'))) return;
+        const go = function () {
+          if (img.dataset.rwFr) return; const w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) return; img.dataset.rwFr = '1';
+          const ar = w / h; let fw, fh, fit;
+          if (ar >= 1.2) { fw = 240; fh = Math.max(110, Math.min(180, Math.round(240 / ar))); fit = fh * ar >= 240 * .9 ? 'cover' : 'contain'; }
+          else if (ar <= 0.82) { fw = 210; fh = 230; fit = 'contain'; }
+          else { fw = 190; fh = 190; fit = 'cover'; }
+          const fr = document.createElement('span'); fr.className = 'yc-fr'; fr.style.setProperty('--w', fw + 'px'); fr.style.setProperty('--h', fh + 'px'); fr.style.setProperty('--fit', fit);
+          const bg = document.createElement('i'); bg.className = 'bg'; try { bg.style.backgroundImage = 'url("' + String(img.currentSrc || img.src).replace(/"/g, '%22') + '")'; } catch (e) {}
+          img.parentNode.insertBefore(fr, img); fr.appendChild(bg); fr.appendChild(img);
+        };
+        if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+      }
+      function scan(root) { try { (root && root.querySelectorAll ? root.querySelectorAll('img.yc-img') : []).forEach(frame); if (root && root.matches && root.matches('img.yc-img')) frame(root); } catch (e) {} }
+      if (window.MutationObserver) { let q = 0; new MutationObserver(function (ml) { if (q) return; q = 1; requestAnimationFrame(function () { q = 0; scan(document.body); }); }).observe(document.body, { childList: true, subtree: true }); }
+      scan(document.body);
+
+      /* ----- ป๊อปอัปอัปเดตสำเร็จ ----- */
+      if (!document.getElementById('rwUvCss')) { const st = document.createElement('style'); st.id = 'rwUvCss'; st.textContent =
+        '#rwUv{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9460;width:min(88vw,320px);translate:-50% 0;touch-action:manipulation}'
+        + '#rwUv .au{position:absolute;inset:-10px;border-radius:30px;background:conic-gradient(from 0deg,var(--uc,#34d399),#38bdf8,#a78bfa,#f472b6,var(--uc,#34d399));filter:blur(16px);opacity:.7;animation:rwUvSp 4s linear infinite;pointer-events:none}@keyframes rwUvSp{to{rotate:360deg}}'
+        + '#rwUv .cd{position:relative;padding:14px 16px 12px;border-radius:22px;background:linear-gradient(165deg,rgba(30,41,90,.97),rgba(15,23,42,.98));border:1px solid rgba(165,243,252,.45);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.55);text-align:center}'
+        + '#rwUv .em{font-size:34px;line-height:1;display:inline-block;animation:rwUvEm 1.3s ease-in-out infinite}@keyframes rwUvEm{50%{transform:translateY(-4px) rotate(8deg) scale(1.12)}}'
+        + '#rwUv b{display:block;margin-top:4px;font-size:15.5px;font-weight:900;background:linear-gradient(90deg,#86efac,#a5f3fc,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}'
+        + '#rwUv .vv{display:inline-block;margin-top:5px;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.1);font:700 12px ui-monospace,monospace;color:#bae6fd}'
+        + '#rwUv p{margin:7px 0 0;font-size:12px;line-height:1.5;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+        + '#rwUv .bt{margin-top:9px;font-size:11.5px;font-weight:800;color:#fde68a;padding:5px 12px;border-radius:99px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.4)}'
+        + '#rwUv.i1{animation:rwUvI1 .85s both}#rwUv.i2{animation:rwUvI2 .8s both}#rwUv.i3{animation:rwUvI3 .85s both}#rwUv.i4{animation:rwUvI4 .8s both}'
+        + '@keyframes rwUvI1{0%{opacity:0;transform:translateY(120px) scale(.7)}55%{opacity:1;transform:translateY(-14px) scale(1.06)}75%{transform:translateY(5px) scale(.98)}100%{transform:none}}'
+        + '@keyframes rwUvI2{0%{opacity:0;transform:scale(0) rotate(-200deg)}60%{opacity:1;transform:scale(1.15) rotate(12deg)}80%{transform:scale(.95) rotate(-4deg)}100%{transform:none}}'
+        + '@keyframes rwUvI3{0%{opacity:0;transform:translateY(-260px) rotate(8deg)}55%{opacity:1;transform:translateY(10px)}72%{transform:translateY(-8px)}88%{transform:translateY(3px)}100%{transform:none}}'
+        + '@keyframes rwUvI4{0%{opacity:0;filter:blur(14px);transform:translateX(-120px) skewX(20deg) scale(.8)}60%{opacity:1;filter:blur(0);transform:translateX(10px) skewX(-6deg) scale(1.04)}100%{transform:none}}'
+        + '#rwUv.o1{animation:rwUvO1 .55s cubic-bezier(.6,-0.4,.7,1) both}#rwUv.o2{animation:rwUvO2 .6s ease-in both}#rwUv.o3{animation:rwUvO3 .55s ease-in both}#rwUv.o4{animation:rwUvO4 .6s ease-out both}'
+        + '@keyframes rwUvO1{40%{transform:scale(1.12) rotate(-4deg)}100%{transform:scale(0) rotate(300deg);opacity:0}}@keyframes rwUvO2{100%{transform:translateY(-220px) scale(.8);opacity:0;filter:blur(8px)}}@keyframes rwUvO3{100%{transform:translateY(160px) scale(.6) rotate(10deg);opacity:0}}@keyframes rwUvO4{100%{transform:scale(1.7);opacity:0;filter:blur(18px)}}'
+        + '.rwUvP{position:fixed;z-index:9461;pointer-events:none;font-size:15px;animation:rwUvP 1.2s ease-out forwards}@keyframes rwUvP{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--br));opacity:0}}'
+        + 'html.rw-lite #rwUv .au{display:none}@media(prefers-reduced-motion:reduce){#rwUv *,#rwUv{animation-duration:.01s!important}}';
+        document.head.appendChild(st); }
+      const rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+      window.rwUpdPop = function (v, from) {
+        try {
+          document.getElementById('rwUv')?.remove(); const ch = (typeof APP_CHANGELOG !== 'undefined' && APP_CHANGELOG[0]) || {};
+          let note = ''; try { note = String((ch.pub && ch.pub[0]) || (ch.how && ch.how[0]) || (ch.items && ch.items[0]) || '').slice(0, 120); } catch (e) {}
+          const sf = (window.rwMagic && window.rwMagic.sfx) || null; const sound = function (f) { try { f && f(); } catch (e) {} };
+          const d = document.createElement('div'); d.id = 'rwUv'; d.className = rnd(['i1', 'i2', 'i3', 'i4']); d.style.setProperty('--uc', rnd(['#34d399', '#38bdf8', '#f472b6', '#fbbf24']));
+          d.innerHTML = '<i class="au"></i><div class="cd"><div class="em">' + rnd(['🎉', '✨', '🚀', '🪄', '🌟']) + '</div><b>อัปเดตสำเร็จแล้ว!</b><div class="vv">' + (from ? 'v' + String(from).replace(/^v/, '') + ' → ' : '') + 'v' + String(v).replace(/^v/, '') + '</div>' + (note ? '<p>' + escapeHtml(note) + '</p>' : '') + '<div class="bt" data-uv="log">✨ ดูว่ามีอะไรใหม่</div></div>';
+          document.body.appendChild(d);
+          if (sf) sound(rnd([sf.up, sf.tap, function () { sf.bloop(); setTimeout(sf.up, 140); }]));
+          const lite = document.documentElement.classList.contains('rw-lite'), n = lite ? 6 : 14, cx = window.innerWidth / 2, cy = window.innerHeight - 160;
+          for (let k = 0; k < n; k++) { const e = document.createElement('span'); e.className = 'rwUvP'; e.textContent = rnd(['✨', '⭐', '💫']); const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5, r = 80 + Math.random() * 110; e.style.left = cx + 'px'; e.style.top = cy + 'px'; e.style.setProperty('--bx', Math.cos(a) * r + 'px'); e.style.setProperty('--by', Math.sin(a) * r + 'px'); e.style.setProperty('--br', (Math.random() * 360 - 180) + 'deg'); e.style.animationDelay = (250 + k * 30) + 'ms'; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1800); }
+          let gone = false, tm = 0; const bye = function () { if (gone) return; gone = true; clearTimeout(tm); d.classList.remove('i1', 'i2', 'i3', 'i4'); d.classList.add(rnd(['o1', 'o2', 'o3', 'o4'])); if (sf) sound(rnd(sf.down)); setTimeout(function () { d.remove(); }, 700); };
+          d.addEventListener('click', function (e) { if (e.target.closest('[data-uv="log"]')) { bye(); try { openChangelogModal(from || ''); } catch (x) {} } else bye(); });
+          tm = setTimeout(bye, 6500);
+        } catch (e) {}
+      };
+    })();
+    // ===== v2.294 กันจอดำของวิดีโอ/รูปในไทม์ไลน์ + โหลดเฉพาะที่ใกล้จอ (ประหยัดโควตา) =====
+    (function () {
+      if (!document.getElementById('rwVgCss')) { const st = document.createElement('style'); st.id = 'rwVgCss'; st.textContent =
+        'video[data-rwv]:not([data-rok]){min-height:170px;background:linear-gradient(110deg,#1e1b4b 30%,#312e81 50%,#1e1b4b 70%) 0 0/220% 100%;animation:rwVgSh 1.6s linear infinite}@keyframes rwVgSh{to{background-position:-220% 0}}'
+        + 'img[data-rwi]:not([data-rok]){background:linear-gradient(110deg,#0f172a 30%,#1e293b 50%,#0f172a 70%) 0 0/220% 100%;animation:rwVgSh 1.6s linear infinite;min-height:90px}'
+        + '@media(prefers-reduced-motion:reduce){video[data-rwv]:not([data-rok]),img[data-rwi]:not([data-rok]){animation:none}}';
+        document.head.appendChild(st); }
+      const AREA = '#feedPostsList,#pfTimelinePosts,#mpPostsList,#pfSavedPostsList,#pfPhotosGrid,.yc-list';
+      const io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; const v = e.target; io.unobserve(v); wake(v); }); }, { rootMargin: '450px 0px' }) : null;
+      function wake(v) {
+        const u = v.dataset.rwsrc; if (!u) return; v.dataset.rwsrc = ''; v.preload = 'metadata';
+        v.src = u + (u.indexOf('#') < 0 ? '#t=0.001' : ''); /* #t ทำให้ iOS วาดเฟรมแรกแทนจอดำ */
+      }
+      function guardVid(v) {
+        if (v.dataset.rwv) return; const src = v.getAttribute('src') || ''; if (!/^https?:/.test(src) || !v.closest(AREA)) return;
+        v.dataset.rwv = '1'; v.addEventListener('loadeddata', function () { v.dataset.rok = '1'; }, { once: true });
+        if (io && !v.autoplay) { v.dataset.rwsrc = src; v.removeAttribute('src'); try { v.load(); } catch (e) {} v.preload = 'none'; io.observe(v); }
+        else v.setAttribute('src', src + (src.indexOf('#') < 0 ? '#t=0.001' : ''));
+      }
+      function guardImg(im) {
+        if (im.dataset.rwi || !im.closest(AREA)) return; im.dataset.rwi = '1'; if (im.complete && im.naturalWidth) im.dataset.rok = '1';
+      }
+      function scan() { try { document.querySelectorAll(AREA).forEach(function (a) { a.querySelectorAll('video').forEach(guardVid); a.querySelectorAll('img').forEach(guardImg); }); } catch (e) {} }
+      if (window.MutationObserver) { let q = 0; new MutationObserver(function () { if (q) return; q = 1; requestAnimationFrame(function () { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true }); }
+      document.addEventListener('load', function (e) { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rwi) t.dataset.rok = '1'; }, true);
+      document.addEventListener('error', function (e) { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.rwi || t.dataset.rwRetry) return; const s2 = t.getAttribute('src') || ''; if (!/^https?:/.test(s2)) return; t.dataset.rwRetry = '1'; setTimeout(function () { t.src = s2 + (s2.indexOf('?') < 0 ? '?' : '&') + '_r=' + Date.now(); }, 1200); }, true);
+      scan();
+    })();
     // v2.187.2 ผู้ใช้ทั่วไป: ป๊อบอัพเล็กด้านล่างบอกเวอร์ชันใหม่ (ประวัติเต็มดูจากเมนูซ้าย)
-    function rwUpdPop(v) {
+    function rwUpdPop(v, from) {
+      if (window.rwUpdPop) { window.rwUpdPop(v, from); return; }
       try {
         document.getElementById('rwUpdPop')?.remove();
         const d = document.createElement('div'); d.id = 'rwUpdPop';
@@ -25063,8 +25179,8 @@ ${viewUrl}`,
           localStorage.setItem(LAST_SEEN_CL_KEY, APP_VERSION);
           setTimeout(() => {
             let adm = false; try { adm = (typeof isOwnerOrAdminUser === 'function') && isOwnerOrAdminUser(); } catch (e) {}
-            if (adm) openChangelogModal(lastV);
-            else if (lastV) rwUpdPop(APP_VERSION);
+            if (lastV) rwUpdPop(APP_VERSION, lastV);
+            else if (adm) openChangelogModal(lastV);
             if (autoCount > 0) showToast(`ระบบตรวจพบว่ารายการแจ้งบั๊ก/ฟีเจอร์ ${autoCount} รายการถูกแก้ไขแล้วใน v${APP_VERSION}!`, 'success');
           }, 900);
         }

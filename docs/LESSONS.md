@@ -152,3 +152,7 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **ถ่ายภาพ UI ในแซนด์บ็อกซ์ที่บล็อก cdn.tailwindcss.com:** `npm i tailwindcss@3.4.17` แล้วรัน `tailwindcss --content index.html -o tw.css` ฉีด `<link>` ตอนทดสอบ จะได้ภาพที่ตรงกับของจริง (ถ้าไม่ใส่ เลย์เอาต์พังและเข้าใจผิดว่าดีไซน์เสีย)
 
 - แคตตาล็อกตลาดน้อง (v2.290) ไม่ได้อยู่ใน index.html แล้ว: แก้ที่ `tools/worker/catalog_src.js` → `node tools/build_catalog.js` ฝังลง Worker → merge main ให้ Cloudflare deploy; ถ้า Worker ยังไม่อัปเดต ตลาดจะเปิดไม่ได้ (ยกเว้นเครื่องที่มีแคช `rw_cat_v1`). โค้ด UI (เช่น premFilter) ต้องอยู่ฝั่งแอป ไม่ใช่ใน catalog_src
+
+- **patch CSS: anchor ต้องเป็นต้นกฎ ไม่ใช่ท้าย selector list** — v2.294b แทรกกลาง `a, b, c {…}` ทำให้ `<p>` ข้อความโพสต์หาย (smoke จับได้ 3 เคส) → แทรกก่อนบรรทัดทั้งกฎเสมอ แล้วเปิด sed ดูผลก่อนรันเทสต์
+- **อย่า `git stash` พร้อมรัน smoke เบื้องหลัง** — ไฟล์ถูกสลับระหว่างรัน ให้ cp ไป /tmp แล้วรัน `node tools/smoke_test.js /tmp/x.html`
+- **auto-update ห้ามให้ช่องพิมพ์ทั่วไปบล็อกถาวร** — ใช้ SOFT/HARD ใน tryAutoUpdate
