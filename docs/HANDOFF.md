@@ -4,7 +4,7 @@
 
 ## ตอนนี้อยู่ที่ไหน
 - **branch ทำงาน:** `claude/funny-knuth-di09ci` (push เฉพาะ branch นี้ • ห้ามเปิด PR/merge จนกว่าพี่แบงค์สั่ง "รวมเข้า main")
-- **main:** v2.365 (PR #175) • **branch:** v2.366 ผ่าน lint + smoke 29/29 + rules test 161/0 — กฎวางแล้ว — **รอ**: สั่ง merge
+- **main:** v2.366 (PR #176 merge แล้ว) • branch รีเซ็ตจาก main
 - merge: `bash <scratchpad>/mg.sh "<title>" "<body>"` (สคริปต์อยู่ใน scratchpad ของ session — ถ้าหาย ให้เปิด PR ด้วย `gh api` แล้ว merge แบบ squash ตามที่พี่สั่งเท่านั้น)
 - ทุกจบรอบ: ถาม "ให้ merge … เข้า main เลยไหมครับ?" แล้วรอ
 
@@ -21,9 +21,11 @@
 | 2.363 | ของขวัญขึ้นฟีด (`gifts` + `gifts/{code}/claimed`) + ป๊อปอัปคนรับ 3 วิ + fix ช่องแคปชันไม่เคลียร์ (`rwDrafts.clear`) |
 | 2.364 | fix รับคำเชิญปาร์ตี้ (rules read สำหรับผู้ถูกเชิญ) |
 | 2.365 | fix ภารกิจประจำวัน online/outfit/buy ไม่เคยนับ |
+| 2.367 | โลกเปิด W1 (รอพี่ทดสอบบนมือถือจริง) — `tools/world_v1.js`, เมนูการ์ด #rwWdCard |
 | 2.366 | ปาร์ตี้: ตัวบอกคนพูด (`parties/{pid}/talk`), แชตส่งรูป (`img`) + รีแอคชัน (`rx`) |
 
 ## ค้าง / ต้องรอ
+0. โลก Open World: W1 เสร็จใน v2.367 (บน branch ยังไม่ merge) — ถัดไป W2 (ใช้ของในโลก/NPC) ตาม `docs/PLAN_OPENWORLD.md` • เรื่องโดเมน/Safe Browsing: พี่สนใจโดเมนฟรี (`yuko-os-601b1.web.app` ของ Firebase Hosting) — ต้องเขียนขั้นตอนให้พี่ + ตรวจ title/meta/robots (ยังไม่ได้ทำ)
 1. ✅ พี่แบงค์วางกฎ `firestore.rules` v2.366 แล้ว (2026-12-21) — ส่งไฟล์ด้วย SendUserFile ทุกครั้งที่แก้กฎ
 2. พี่แบงค์: ทดสอบจริง 2 บัญชี — ของขวัญบนฟีด/ป๊อปอัป, ปาร์ตี้ (เชิญ/รับ/แชต/รูป/รีแอค), ไมค์ PTT, โค้ดรับของ
 3. คำถามค้างตอบ: `PLAN_CLASSES.md` (สถานะไก่ชน, เลเวลเลือกสาย/ค่าเปลี่ยน, รางวัลซีซัน) • `PLAN_SHOUTOUT.md` (ประกาศทุกคนหรือเฉพาะเพื่อน ฯลฯ)
