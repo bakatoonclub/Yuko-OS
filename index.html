@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.306.0';
+    const APP_VERSION = '2.307.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.307.0', date: '2026-12-21', pub: ['น้องเลี้ยงจำชื่อที่ตั้งไว้ถาวร ไม่ต้องตั้งใหม่ แม้เปลี่ยนเครื่องหรือล็อกอินใหม่'], dev: ['pet: สำรองชื่อแยก rw_pet_name_<uid>/<cloudUid>; load() กู้ชื่อกลับถ้าสถานะน้องถูกรีเซ็ตเป็นค่าเริ่มต้น'], items: [] },
       { v: '2.306.0', date: '2026-12-21', pub: ['แตะรูปหรือวิดีโอในคอมเมนต์ → เด้งเป็นป๊อปอัปใหญ่ มีลูกเล่นและแอนิเมชันสุ่มทุกครั้ง', 'ในป๊อปอัปแตะรูป/ชื่อคนคอมเมนต์เพื่อเข้าไทม์ไลน์เขาได้เลย', 'แตะรูปโปรไฟล์/ชื่อในคอมเมนต์ของกลุ่มและเพจ เข้าโปรไฟล์ได้แล้ว'], dev: ['module rwMediaPop: capture click บน .yc-img/.yc-vid ใน .yc-list,[data-elist] → #rwMp (5 แอนิเมชันเข้า/4 ออก สุ่ม, อนุภาค, rw-lite ลดเอฟเฟกต์)', 'delegated [data-elist] [data-view-member] → openMemberProfile'], items: [] },
       { v: '2.305.0', date: '2026-12-21', pub: ['แก้ฟีดและไทม์ไลน์กะพริบถี่ๆ — การ์ดโพสต์จะไม่รีเฟรชซ้ำถ้าไม่มีอะไรเปลี่ยน', 'แก้หน้าต่าง “ทำโปรไฟล์ให้ครบ” ที่ยังถามแนะนำตัว ทั้งที่เขียนไว้แล้ว'], dev: ['_renderFeedPostsImpl: เทียบ HTML เดิม (box.__rwH) ถ้าเหมือนเดิมไม่แตะ DOM; หลังเรนเดอร์ครั้งแรก box.rw-warm ปิดแอนิเมชัน lxIn ไม่ให้เล่นซ้ำทุกรอบ', 'rwProfSetup: hasBio ใช้เงื่อนไขเดียวกับ rwProfComplete (settings.about.bio/userLikes) และเด้งไม่เกินวันละครั้ง'], items: [] },
       { v: '2.304.0', date: '2026-12-21', pub: ['น้องเลี้ยงมีบุคลิก 4 แบบ: น่ารัก ขี้เล่นกวนๆ ปากแซ่บ และก้าวร้าวขี้โมโห พูดจาตามนิสัยตัวเอง','เข้าไปดูโปรไฟล์เพื่อน น้องของเราจะวิ่งเข้าไปทักน้องของเขา ทักกันตามบุคลิก ใช้หน้าตาสกินที่แต่ละคนเลือกไว้จริง'], dev: ['persOf(skin,name) แฮชเป็นบุคลิก (ตรงกันทุกเครื่อง ไม่ต้องแก้กฎ)', 'plMeet: spawn #rwPl2 วิ่งเข้ามาทักกัน','CSS #rwPl ใช้ :is(#rwPl,#rwPl2)'], items: ['TL บทพูดต่อบุคลิก poke/hi/re'] },
@@ -22585,6 +22586,7 @@ ${viewUrl}`,
         const now = Date.now();
         if (!o || typeof o !== 'object') o = { v: 1, name: 'น้องแสง', born: now, food: 80, mood: 70, health: 100, bond: 0, sick: false, ts: now, lastAct: now, lastRation: '', ration: 8, coins: 30, inv: { food_basic: 8 }, owned: ['bed_basic', 'home_small'], wear: {}, deco: [], inbox: [], hungryAt: 0, sickAt: 0, missAt: 0, x: null, y: null, hello: '' };
         if (!o.v) o.v = 1; delete o.__csync;
+        /* v2.307 กู้ชื่อที่เคยตั้งไว้ ถ้าน้องถูกรีเซ็ตเป็นค่าเริ่มต้น */ try { if (o.name === 'น้องแสง' && !o.renames) { const cu1 = cuid(); const sv = localStorage.getItem('rw_pet_name_' + id) || (cu1 && localStorage.getItem('rw_pet_name_' + cu1)) || ''; if (sv) { o.name = sv; o.renames = Math.max(1, o.renames || 0); } } } catch (e) {}
         o.inbox = Array.isArray(o.inbox) ? o.inbox : []; o.inv = o.inv || { food_basic: 0 }; o.owned = o.owned || [];
         return o;
       }
@@ -22620,7 +22622,7 @@ ${viewUrl}`,
       function save() {
         try {
           if (!S) return; const sg = impSig(S); if (sg !== cSig) { cSig = sg; S.upd = Date.now(); }
-          const js = JSON.stringify(S); localStorage.setItem(KEY0 + uid(), js); const cu = cuid(); if (cu && !isDefaultPet(S)) localStorage.setItem('rw_pet_cu_' + cu, js);
+          const js = JSON.stringify(S); localStorage.setItem(KEY0 + uid(), js); const cu = cuid(); try { if (S.name && S.name !== 'น้องแสง') { localStorage.setItem('rw_pet_name_' + uid(), S.name); if (cu) localStorage.setItem('rw_pet_name_' + cu, S.name); } } catch (e) {} if (cu && !isDefaultPet(S)) localStorage.setItem('rw_pet_cu_' + cu, js);
           if (S.__csync && !isDefaultPet(S)) cloudPush(false);
         } catch (e) {}
       }
