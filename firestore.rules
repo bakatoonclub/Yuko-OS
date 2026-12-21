@@ -82,11 +82,11 @@ service cloud.firestore {
     match /roles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
-        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned'] && (
+        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber'] && (
           (ownerAcct() && (inc().role != 'owner' || uid == request.auth.uid)
             && (resource == null || resource.data.role != 'owner' || uid == request.auth.uid))
-          || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended', 'banned']
-            && (resource == null || resource.data.role in ['moderator', 'member', 'suspended', 'banned']))
+          || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber']
+            && (resource == null || resource.data.role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber']))
           || (myRole() == 'moderator' && uid != request.auth.uid && inc().role in ['member', 'suspended'] && !('perms' in inc())
             && (resource == null || resource.data.role in ['member', 'suspended']))
         );
@@ -286,7 +286,7 @@ service cloud.firestore {
     // v2.185 ไลฟ์สดผ่านระบบ: lives/{hostUid} + chat + sig (WebRTC signaling) — เจ้าของไลฟ์เท่านั้นเขียนห้องของตัวเอง
     // v2.280 ไลฟ์สดเปิดเฉพาะเจ้าของ/แอดมิน/ผู้ได้รับสิทธิ์ perms.canLive จนกว่าเจ้าของเปิด config/live {open:true} (ประหยัดโควตา)
     function liveOpenAll() { return exists(/databases/$(database)/documents/config/live) && get(/databases/$(database)/documents/config/live).data.get('open', false) == true; }
-    function canLive() { return ownerAcct() || myRole() == 'admin' || liveOpenAll()
+    function canLive() { return ownerAcct() || myRole() in ['admin', 'streamer', 'vtuber'] || liveOpenAll()
       || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('canLive', false) == true); }
     match /lives/{hid} {
       allow read: if signedIn();
@@ -609,6 +609,20 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && mapOk();
       allow delete: if signedIn() && (resource.data.get('uid', '') == request.auth.uid || canModerate());
+    }
+    // v2.385 ผลท้าตีสาธารณะบนฟีด: ทุกคนที่ล็อกอินอ่านได้ • เขียนได้เฉพาะของตัวเอง id = uid_บล็อก10นาที (1 รายการ/10 นาที/คน) ค่าฟิลด์จำกัดขนาด • ลบโดยเจ้าของ/ผู้ดูแล
+    match /arenaFeed/{fid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && inc().a == request.auth.uid
+        && inc().keys().hasOnly(['k', 'a', 'an', 'ap', 'ai', 'b', 'bn', 'bp', 'w', 'ts'])
+        && inc().ts is int && fid == request.auth.uid + '_' + string(inc().ts - inc().ts % 600000)
+        && inc().ts <= request.time.toMillis() + 60000 && inc().ts >= request.time.toMillis() - 600000
+        && inc().k == 'duel' && inc().w in ['a', 'b']
+        && inc().an is string && inc().an.size() <= 40 && inc().bn is string && inc().bn.size() <= 40
+        && inc().ap is string && inc().ap.size() <= 30 && inc().bp is string && inc().bp.size() <= 30
+        && inc().ai is string && inc().ai.size() <= 8 && inc().b is string && inc().b.size() <= 40;
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.get('a', '') == request.auth.uid || canModerate());
     }
     // v2.323 ท้าตีแบบทางการ: ผู้ท้าสร้าง (1 คำท้าต่อคู่) / ผู้ถูกท้าตอบรับ-ปฏิเสธได้ครั้งเดียว / ทั้งสองฝ่ายอ่าน-ลบได้
     match /duels/{did} {

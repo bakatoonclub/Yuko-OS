@@ -58,7 +58,7 @@
       if (a === 'g') { mode = 'g'; gSel = k; pal(); sfx('tap'); } else if (a === 'o') { mode = 'o'; oSel = k; pal(); sfx('tap'); }
       else if (a === 'back') { listView(); } else if (a === 'clear') { if (confirm('ล้างแมพทั้งหมด?')) { D.g.fill('0'); D.o.fill('0'); draw(); sfx('down'); } }
       else if (a === 'play') { const d = data(); close(); setTimeout(function () { window.rwWorld.open(d); }, 350); }
-      else if (a === 'save') { const d = data(); try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + slot).set(d); sfx('bloop'); try { showToast('บันทึกแมพแล้ว ✨'); } catch (er) {} } catch (er) { try { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (e2) {} } }
+      else if (a === 'save') { const d = data(); try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + slot).set(d); sfx('bloop'); try { window.rwQuest && window.rwQuest.add('mapsave'); } catch (e) {} try { showToast('บันทึกแมพแล้ว ✨'); } catch (er) {} } catch (er) { try { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (e2) {} } }
     });
     window.addEventListener('resize', size); R.rs = size; pal(); setTimeout(size, 50);
   }
