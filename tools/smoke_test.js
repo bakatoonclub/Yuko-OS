@@ -199,6 +199,8 @@ function serve() {
   // v2.279 Rank: คำนวณสิทธิ์ RW + ยศ + เปิดแผงไม่พัง
   const ly = await B.evaluate(() => { const r = { api: !!window.rwLoyalty }; try { const L = window.rwLoyalty; r.ent = L._ent({ lp: 600, refRw: 100, welcome: true }); r.rk = [L._idx(0), L._idx(500), L._idx(6000), L._idx(99999)]; } catch (e) { r.err = String(e); } return r; });
   ok('Rank: สูตรสิทธิ์ RW (lp/10 + โบนัสยศ + ชวน + ต้อนรับ) และยศถูกต้อง', ly.api && !ly.err && ly.ent === 60 + 100 + 100 + 50 && ly.rk.join() === '0,1,3,4', JSON.stringify(ly));
+  await B.waitForTimeout(2500);
+  ok('น้องเลี้ยงมีตัวให้เห็น (SVG มีรูปร่าง ไม่ใช่แค่ defs)', await B.evaluate(() => { const sv = document.querySelector('#rwPet svg'); return !!sv && sv.querySelectorAll('path').length >= 3; }));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();

@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.299.0';
+    const APP_VERSION = '2.300.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.300.0', date: '2026-12-21', how: ['แก้น้องเลี้ยงหายเหลือแต่ฐาน/โปรไฟล์น้องว่างเปล่า: ตัวน้อง (SVG) ถูกตัดขาดจากกันเพราะบรรทัดโค้ดสลับที่ — คืนรูปร่างน้องแล้ว'], items: ['ย้าย const svgU ไปหลังนิยาม SVG0 ทั้งก้อน', 'smoke test: เช็กว่า #rwPet svg มี path'] },
       { v: '2.299.0', date: '2026-12-21', how: ['ลบโหมดผู้มาเยือนออก: ต้องสมัครสมาชิก/เข้าสู่ระบบเท่านั้น หน้าต้อนรับเน้นปุ่ม "สมัครสมาชิกใหม่" เป็นหลัก', 'หลังเข้าระบบ ถ้าโปรไฟล์ยังไม่ครบ จะเด้งการ์ดให้ใส่ รูปโปรไฟล์ / รูปปก / แนะนำตัว และเช็กลิสต์ในโปรไฟล์ปิดทิ้งไม่ได้จนกว่าจะครบ'], items: ['rwProfSetup (rwMagic)', 'ลบ guestWelcomeBanner'] },
       { v: '2.298.0', date: '2026-12-21', how: ['สเป็กเครื่องผู้ใช้: เก็บ "เปิดเข้ามาจาก" (In-App LINE/Facebook/Instagram/TikTok/Messenger, แอปโฮมสกรีน PWA, เบราว์เซอร์ปกติ) + แสดงเวอร์ชันแอป', 'ปุ่ม 📋 คัดลอกรายงานให้ Claude วิเคราะห์'], items: ['devices.via (ต้องวางกฎใหม่: เพิ่ม via ใน hasOnly)'] },
       { v: '2.297.0', date: '2026-12-21', how: ['คลิปในโพสต์แสดง 👁 ยอดวิว (นับ 1 คน 1 ครั้ง ไม่นับเจ้าของ) ทุกคนเห็นเหมือนกัน', 'ลบโพสต์คลิป = ลบไฟล์บน Cloud ทิ้งด้วย (มีคิวลองใหม่) • ลงใหม่ = ยอดวิวเริ่มนับ 0'], items: ['posts/{id}/views/{gen}_{uid} + count() aggregate', 'ต้องวางกฎ Firestore ใหม่ (match /views)'] },
@@ -22690,7 +22691,6 @@ ${viewUrl}`,
         + '@keyframes rwpHop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}'
         + '@media (prefers-reduced-motion:reduce){#rwPet{transition:none}#rwPet .bd,#rwPet .au,#rwPet .rg,#rwPet .pp{animation:none!important}}';
       let svgN = 0; const SVG0 = '<svg viewBox="-4 -16 128 132"><defs><linearGradient id="rwpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient><radialGradient id="rwpH" cx=".35" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
-      const svgU = function () { const n = ++svgN; return SVG0.split('rwpG').join('rwpG' + n).split('rwpH').join('rwpH' + n); };
         + '<path d="M58 10C48 -2 60 -8 62 -16C70 -6 72 4 64 10Z" fill="url(#rwpG)" opacity=".9"/>'
         + '<path d="M60 8C90 8 104 34 104 62L104 100Q95 90 86 100Q77 110 68 100Q60 92 52 100Q43 110 34 100Q25 90 16 100L16 62C16 34 30 8 60 8Z" fill="url(#rwpG)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>'
         + '<ellipse cx="42" cy="30" rx="18" ry="12" fill="url(#rwpH)"/>'
@@ -22710,6 +22710,7 @@ ${viewUrl}`,
         + '<g class="m m-angry"><path d="M51 82Q60 73 69 82" fill="none" stroke="#7f1d1d" stroke-width="3.5" stroke-linecap="round"/></g>'
         + '<g class="m m-sick"><path d="M50 77L55 72L60 78L65 72L70 77" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
         + '<g class="m m-sleep"><circle cx="60" cy="76" r="3.5" fill="#1e1b4b" opacity=".7"/><text x="86" y="30" font-size="14" fill="#c7d2fe" font-weight="800">z</text><text x="94" y="18" font-size="10" fill="#c7d2fe" font-weight="800">z</text></g></svg>';
+      const svgU = function () { const n = ++svgN; return SVG0.split('rwpG').join('rwpG' + n).split('rwpH').join('rwpH' + n); };
       let mode = 'home', walkT = 0;
       function homeXY() { const w = window.innerWidth, h = window.innerHeight; let x = S.x, y = S.y; const desk = w >= 1024; const L = window.__rwLay || { top: 0, nav: 0 }; if (x == null || y == null) { x = w - 92 - (desk ? 28 : 12); y = h - 104 - (desk ? 28 : (L.nav ? L.nav + 10 : 96)); if (desk) { const rr = document.getElementById('rwDR'); if (rr && document.body.classList.contains('rw-deskon')) { const q = rr.getBoundingClientRect(); if (q.width && q.left > 200) x = q.left - 104; } } }
         return [Math.max(4, Math.min(w - 96, x)), Math.max((L.top || 0) + 4, Math.min(h - 108 - (desk ? 0 : L.nav || 0), y))]; }
