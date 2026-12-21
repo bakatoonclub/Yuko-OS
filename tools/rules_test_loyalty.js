@@ -136,6 +136,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('โค้ด: ยังไม่ถึงเวลา', setDoc(doc(OWN, 'codes', 'FUT1'), cd({ from: 4102444800000 })));
   await no('โค้ด: ยังไม่ถึงเวลารับไม่ได้', redeem(U1, 'U1', 'FUT1'));
   await yes('โค้ด: เจ้าของลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(OWN, 'codes', 'FUT1')));
+  await yes('เยี่ยมบ้าน: แนบตัวละครคน', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_6'), vv({ h: 6, hu: { c: 'med', l: 3, hat: 'hu_cap' } })));
+  await no('เยี่ยมบ้าน: ตัวละครคนอาชีพแปลก', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_5'), vv({ h: 5, hu: { c: 'god', l: 3 } })));
+  const pet = (o) => Object.assign({ name: 'น้อง', owner: 'a', plv: 1, lv: 0, bond: 0, m: 'ok', ts: 1 }, o || {});
+  await yes('pets: ตัวละครคน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, hat: 'hu_chef', coat: 'hu_apron' } })));
+  await no('pets: ตัวละครคนฟิลด์แปลก', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, evil: 1 } })));
+  await no('pets: ตัวละครคนเลเวลเกิน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 500 } })));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));

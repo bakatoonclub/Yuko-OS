@@ -380,7 +380,7 @@ service cloud.firestore {
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
     match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj'])
+      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj', 'hu'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.owner is string && request.resource.data.owner.size() <= 40
         && request.resource.data.plv is int && request.resource.data.plv >= 1 && request.resource.data.plv <= 1000
@@ -388,6 +388,7 @@ service cloud.firestore {
         && request.resource.data.bond is int && request.resource.data.bond >= 0 && request.resource.data.bond <= 99999
         && request.resource.data.m in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat']
         && (!('skin' in request.resource.data) || (request.resource.data.skin is string && request.resource.data.skin.size() <= 24))
+        && (!('hu' in request.resource.data) || (request.resource.data.hu is map && request.resource.data.hu.keys().hasOnly(['c', 'l', 'hat', 'coat', 'acc']) && request.resource.data.hu.c in ['med', 'chef', 'guard', 'gamb'] && request.resource.data.hu.l is int && request.resource.data.hu.l >= 1 && request.resource.data.hu.l <= 99 && (!('hat' in request.resource.data.hu) || (request.resource.data.hu.hat is string && request.resource.data.hu.hat.size() <= 24)) && (!('coat' in request.resource.data.hu) || (request.resource.data.hu.coat is string && request.resource.data.hu.coat.size() <= 24)) && (!('acc' in request.resource.data.hu) || (request.resource.data.hu.acc is string && request.resource.data.hu.acc.size() <= 24))))
         && (!('inj' in request.resource.data) || (request.resource.data.inj is int && request.resource.data.inj >= 0 && request.resource.data.inj <= 3))
         && (!('eq' in request.resource.data) || (request.resource.data.eq is map && request.resource.data.eq.keys().hasOnly(['head', 'face', 'body', 'back'])
           && (!('head' in request.resource.data.eq) || (request.resource.data.eq.head is string && request.resource.data.eq.head.size() <= 24))
@@ -536,7 +537,8 @@ service cloud.firestore {
     match /visits/{huid}/items/{vid} {
       allow read, delete: if isOwner(huid);
       allow create: if signedIn() && !blocked() && huid != request.auth.uid && inc().from == request.auth.uid
-        && inc().keys().hasOnly(['from', 'fn', 'pn', 'd', 'h', 'ts', 'sk', 'eq'])
+        && inc().keys().hasOnly(['from', 'fn', 'pn', 'd', 'h', 'ts', 'sk', 'eq', 'hu'])
+        && (!('hu' in inc().keys()) || (inc().hu is map && inc().hu.keys().hasOnly(['c', 'l', 'hat', 'coat', 'acc']) && inc().hu.c in ['med', 'chef', 'guard', 'gamb'] && inc().hu.l is int && inc().hu.l >= 1 && inc().hu.l <= 99 && (!('hat' in inc().hu) || (inc().hu.hat is string && inc().hu.hat.size() <= 24)) && (!('coat' in inc().hu) || (inc().hu.coat is string && inc().hu.coat.size() <= 24)) && (!('acc' in inc().hu) || (inc().hu.acc is string && inc().hu.acc.size() <= 24))))
         && (!('sk' in inc().keys()) || (inc().sk is string && inc().sk.size() <= 24)) && (!('eq' in inc().keys()) || (inc().eq is map && inc().eq.keys().hasOnly(['head', 'face', 'body', 'back'])))
         && inc().d is string && inc().d.size() == 10 && inc().h is int && inc().h >= 0 && inc().h <= 23
         && vid == request.auth.uid + '_' + inc().d + '_' + string(inc().h)
