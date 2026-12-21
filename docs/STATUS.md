@@ -427,6 +427,7 @@
 - v2.404 แก้ซิงก์บัญชีค้าง (autoLink ซ้ำทุก 5 วิ 3 นาที + trim อีเมล + C.syncState เหตุผล + ปุ่มซิงก์ตอนนี้/ออกแล้วเข้าใหม่ + diag แนบสถานะ)
 - v2.405 สิทธิ์ยศใช้งานจริง: rules canModerate (moderator ค่าเริ่มต้นลบได้), canLive รับ perms.live, canReports (moderator/perms.viewReports อ่าน-อัปเดต feedback) • client live default เฉพาะ owner/admin/streamer/vtuber, guard chat/media/call, isCloudStaff ตาม perms (เทสต์กฎ 246/0)
 - v2.406 เสียง+ประกาย+ปุ่มเด้งตอนแตะบน iPad/มือถือ (เดิมเฉพาะเมาส์: hfx pointerType==='mouse') + ตัวเลือก iosloud (audioSession playback)
+- v2.407 ธีมและสี: แถบเลื่อนเฉดสีเน้น/ความสว่างสีเน้น/พื้นหลังมืด↔สว่าง/โทนพื้นหลัง (yuko_theme_v2 ah/al/bl/bh)
 - v2.395 โปรไฟล์น้อง: แท็บคอลเลกชัน สลับสัตว์ฟรี + ของแยกต่อตัว (S.eqBy) + ช่องข้างตัวน้อง (หัว/หน้า/ชุด/หลัง | ตกแต่ง×3 | บัฟ×2)
 - v2.394 แก้คีย์สนามฝึกบนคอม (e.code → ใช้ได้กับคีย์บอร์ดไทย) + แผนห้องศึก
 - v2.393 แก้ปุ่มดินสอไม่ขึ้นเมื่อให้สิทธิ์รายบุคคล (rules canEditCatalog รับ perms.editCatalog ทุกยศ) + แผน PLAN_CATALOG_POWER

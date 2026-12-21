@@ -61,6 +61,7 @@
   function toHex(a) { return '#' + a.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
   function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; })); }
   function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function hsl2hex(h, s2, l) { s2 /= 100; l /= 100; var k = function (n) { return (n + h / 30) % 12; }, a = s2 * Math.min(l, 1 - l), f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); }; return toHex([f(0) * 255, f(8) * 255, f(4) * 255]); }
   function load() {
     var t = null;
     try { t = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -168,6 +169,15 @@
       '<div class="text-xs font-bold text-slate-300 mb-2">สีเน้น (ปุ่ม/ลิงก์)</div><div class="flex flex-wrap gap-2 items-center mb-3">' +
       ACCS.map(function (c) { return sw(c, 'data-tacc', t.accent); }).join('') +
       '<label class="w-9 h-9 rounded-full border-2 border-slate-600 overflow-hidden relative cursor-pointer text-center leading-8 text-sm bg-slate-800">＋<input type="color" id="thAccPick" value="' + t.accent + '" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"></label></div>' +
+      (function () { var ah = t.ah == null ? 199 : t.ah, al = t.al == null ? 60 : t.al, bl = t.bl == null ? 6 : t.bl, bh = t.bh == null ? 222 : t.bh;
+        var row = function (id, ic, lb, min, max, v, grad, unit) { return '<div class="mb-3"><div class="flex justify-between text-xs font-bold text-slate-300 mb-1"><span>' + ic + ' ' + lb + '</span><span id="' + id + 'V" class="text-slate-400">' + v + unit + '</span></div><input type="range" data-tsl="' + id + '" min="' + min + '" max="' + max + '" value="' + v + '" class="thSl" style="background:' + grad + '"></div>'; };
+        return '<style>#themeModal .thSl{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;outline:none;border:1px solid rgba(255,255,255,.15)}#themeModal .thSl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid rgba(15,23,42,.6);box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}#themeModal .thSl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid rgba(15,23,42,.6)}</style>'
+          + '<div class="rounded-2xl border border-slate-700 bg-slate-800/60 p-3 mb-3"><div class="text-xs font-bold text-slate-200 mb-2">🎚️ เลื่อนปรับสีเอง</div>'
+          + row('ah', '🌈', 'เฉดสีเน้น', 0, 360, ah, 'linear-gradient(90deg,hsl(0,85%,60%),hsl(60,85%,60%),hsl(120,85%,60%),hsl(180,85%,60%),hsl(240,85%,60%),hsl(300,85%,60%),hsl(360,85%,60%))', '°')
+          + row('al', '💡', 'ความสว่างสีเน้น', 35, 80, al, 'linear-gradient(90deg,hsl(' + ah + ',85%,35%),hsl(' + ah + ',85%,80%))', '%')
+          + row('bl', '🌓', 'พื้นหลัง มืด ↔ สว่าง', 0, 97, bl, 'linear-gradient(90deg,#000,hsl(' + bh + ',25%,50%),#fff)', '%')
+          + row('bh', '🎨', 'โทนสีพื้นหลัง', 0, 360, bh, 'linear-gradient(90deg,hsl(0,40%,30%),hsl(60,40%,30%),hsl(120,40%,30%),hsl(180,40%,30%),hsl(240,40%,30%),hsl(300,40%,30%),hsl(360,40%,30%))', '°')
+          + '</div>'; })() +
       '<div class="rounded-2xl border border-slate-700 bg-slate-800 p-3 mb-3"><div class="text-sm font-bold text-white mb-1">ตัวอย่างการ์ด</div><div class="text-xs text-slate-400 mb-2">ข้อความรอง อ่านง่ายทั้งโหมดมืดและสว่าง</div><button type="button" class="px-3 py-1.5 rounded-full text-xs font-bold text-white bg-sky-500">ปุ่มตัวอย่าง</button></div>' +
       '<div class="flex gap-2"><button type="button" id="thReset" class="flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">↺ กลับค่าเริ่มต้น</button><button type="button" id="thDone" class="flex-1 py-2.5 rounded-xl bg-sky-500 text-xs font-bold text-white">เสร็จ</button></div></div>';
     document.body.appendChild(wrap);
@@ -181,7 +191,17 @@
       if (el.dataset.tbg) { t2.mode = 'custom'; t2.bg = el.dataset.tbg; again(t2); return; }
       if (el.dataset.tacc) { if (t2.mode === 'dark' && el.dataset.tacc === DEF_ACC) t2.mode = 'dark'; t2.accent = el.dataset.tacc; again(t2); return; }
     });
+    function slv(id, d) { var e = wrap.querySelector('[data-tsl="' + id + '"]'); return e ? +e.value : d; }
+    function slT(t2) { var ah = slv('ah', 199), al = slv('al', 60), bl = slv('bl', 6), bh = slv('bh', 222); t2.ah = ah; t2.al = al; t2.bl = bl; t2.bh = bh; return t2; }
+    wrap.addEventListener('input', function (ev) {
+      var id = ev.target.getAttribute && ev.target.getAttribute('data-tsl'); if (!id) return; var t2 = slT(load());
+      if (id === 'ah' || id === 'al') { t2.accent = hsl2hex(t2.ah, 85, t2.al); var a2 = wrap.querySelector('[data-tsl="al"]'); if (a2) a2.style.background = 'linear-gradient(90deg,hsl(' + t2.ah + ',85%,35%),hsl(' + t2.ah + ',85%,80%))'; }
+      else { t2.mode = 'custom'; t2.bg = hsl2hex(t2.bh, t2.bl > 85 || t2.bl < 4 ? 12 : 25, t2.bl); var b2 = wrap.querySelector('[data-tsl="bl"]'); if (b2) b2.style.background = 'linear-gradient(90deg,#000,hsl(' + t2.bh + ',25%,50%),#fff)'; }
+      var v = wrap.querySelector('#' + id + 'V'); if (v) v.textContent = ev.target.value + (id === 'ah' || id === 'bh' ? '°' : '%');
+      wrap.__pend = t2; apply(t2, false);
+    });
     wrap.addEventListener('change', function (ev) {
+      if (ev.target.getAttribute && ev.target.getAttribute('data-tsl') && wrap.__pend) { apply(wrap.__pend, true); wrap.__pend = null; return; }
       var t2 = load();
       if (ev.target.id === 'thBgPick') { t2.mode = 'custom'; t2.bg = ev.target.value; again(t2); }
       if (ev.target.id === 'thAccPick') { t2.accent = ev.target.value; again(t2); }
@@ -4028,7 +4048,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.406.0';
+    const APP_VERSION = '2.407.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4045,6 +4065,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.407.0', date: '2026-12-21', pub: ['🎨 ธีมและสี: เพิ่มแถบเลื่อนเลือกสีอิสระ — 🌈 เฉดสีเน้น (ทุกสีรุ้ง) • 💡 ความสว่างของสีเน้น • 🌓 ความมืด↔สว่างของพื้นหลัง (เลื่อนได้ต่อเนื่อง ไม่ต้องเลือกแค่มืด/สว่าง) • 🎨 โทนสีพื้นหลัง — เห็นผลทันทีขณะเลื่อน และยังเลือกสีสำเร็จรูปได้เหมือนเดิม'], dev: ['yukoThemeJs: hsl2hex + data-tsl (ah/al สีเน้น, bl/bh พื้นหลัง → mode custom) เก็บค่าใน yuko_theme_v2 {ah,al,bl,bh}; input = apply(t,false) สด, change = บันทึก'], items: [] },
       { v: '2.406.0', date: '2026-12-21', pub: ['🔊 iPad และมือถือมีเสียง + เอฟเฟกต์ตอนแตะปุ่มแล้ว (เหมือนบนคอม): แตะปุ่ม/การ์ดมีเสียงป๊อป ประกายวงแหวน และปุ่มเด้ง — เดิมเปิดเฉพาะตอนใช้เมาส์ • เลื่อนจอไม่ดัง (ดังเฉพาะตอนแตะจริง) • ปิดได้ที่ 🎛️ ตั้งค่าลูกเล่น', '🔔 ตัวเลือกใหม่ (iPhone/iPad): “เสียงดังแม้เปิดโหมดเงียบ” ที่แผงตั้งค่าลูกเล่น — ถ้าเครื่องอยู่โหมดเงียบแล้วเสียงในแอปหาย ให้เปิดอันนี้'], dev: ['hfx: แยก on() (hover CSS = ต้องมีเมาส์) กับ tapOn() (เอฟเฟกต์กด = ทุกอุปกรณ์); touch/pen ใช้ pointerup ที่ขยับ <10px และ <600ms (กันเสียงตอนเลื่อน); .rwpopA ไม่ผูก html.rw-hfx แล้ว', 'audio shim: ถ้า rw_fx_iosloud=1 ตั้ง navigator.audioSession.type=playback ตอนแตะครั้งแรก (iOS/iPadOS 16.4+) ให้ Web Audio ไม่ถูกปิดโดยโหมดเงียบ; ROWS เพิ่ม iosloud (ค่าเริ่มต้นปิด)'], items: [] },
       { v: '2.405.0', date: '2026-12-21', pub: ['🎖️ แก้สิทธิ์ของยศให้ทำงานจริง: ผู้ดูแล (🧹) ลบโพสต์/คอมเมนต์ที่ผิดกฎได้ทันทีโดยไม่ต้องติ๊กเพิ่ม และดูรายงาน/ข้อเสนอ & บั๊กได้ • ติ๊กสิทธิ์ “ไลฟ์สด” รายคนแล้วไลฟ์ได้จริง • ยศที่ยังไม่มีสิทธิ์ไลฟ์จะไม่เห็นปุ่มที่กดแล้วพัง แต่ขึ้นบอกชัดเจนแทน', '🔒 สิทธิ์ แชต / ส่งรูป-ไฟล์ / โทร ที่ตั้งในหน้าจัดการสมาชิกมีผลจริงแล้ว (เดิมตั้งได้แต่ไม่ถูกบังคับใช้) (ต้องวางกฎ Firestore ใหม่)'], dev: ['rules: canModerate = owner/admin/moderator(perms.deleteOthersPosts != false)/role ใดก็ได้ที่ perms.deleteOthersPosts == true; canLive + perms.live == true (คีย์ฝั่งแอป); feedback read/update + canReports() (moderator ยกเว้น perms.viewReports == false หรือใครก็ได้ที่ perms.viewReports == true)', 'client: defaultCloudPerms live = owner/admin/streamer/vtuber; yukoCan(live) ผ่านเมื่อ __rwLiveOpen; GUARDS เพิ่ม #btnSendDm(chat) #btnPickDmImg(media) #btnDmVoiceCall,#btnDmVideoCall(call) + keydown Enter ใน #dmChatInput'], items: [] },
       { v: '2.404.0', date: '2026-12-21', pub: ['☁️ แก้ “บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง” ค้างบางเครื่อง (เช่น iPad): ระบบลองผูกบัญชีให้เองซ้ำอัตโนมัติ (เดิมถ้าข้อมูลในเครื่องโหลดช้ากว่าการล็อกอิน Cloud จะไม่ผูกให้) — เมื่อผูกแล้ว ยศ ของขวัญ สัตว์เลี้ยง และข้อมูลจะตรงกับเครื่องอื่นทันที', '🔍 กล่องเตือนบอกสาเหตุชัดเจน: ยังไม่ได้ล็อกอิน Cloud / ล็อกอินคนละบัญชี (บอกอีเมลแบบซ่อนบางส่วน) พร้อมปุ่ม “🔄 ซิงก์ตอนนี้” และ “ออกแล้วเข้าใหม่” • รายงานบั๊กแนบสถานะการซิงก์ให้อัตโนมัติ'], dev: ['cloudLink: autoLink เทียบอีเมลแบบ trim+lowercase, รันซ้ำทุก 5 วิ 3 นาทีแรก + visibilitychange + หลังสถานะโหลด (กัน race me()=null ตอน yukocloud:auth); C.syncState() คืน {why: ok|noauth|noemail|mismatch, local, cloud}; refreshLinkUi เขียนเหตุผลลง #cloudLinkMsg/#menuCloudWarn + ปุ่ม #btnCloudSyncNow/#btnCloudRelogin; rwDiag.block แนบ ☁️ ซิงก์'], items: [] },
