@@ -17,6 +17,7 @@
 | 🗺️ แผนอัปเดตถัดไป | `PLAN_NEXT.md` | A ความมั่นคง → B ปรับปรุง → C ฟีเจอร์ใหม่ |
 | 🌀 อีเทอเรีย (โลกสร้างเอง/MMORPG/บ้าน/ฟาร์ม) | `PLAN_AETHERIA_MASTER.md` | แผนแม่บท 5 มิติ + 11 เฟส (ไฟล์ย่อย: PLAN_OPENWORLD, PLAN_AETHERIA_UGC, PLAN_WORLDCHAT) |
 | 🖥️ เดสก์ท็อปวิดเจ็ต/ฟีด/สตอรี่/คลังเพลง (v2.400+) | `PLAN_DESKTOP_UX_V2.md` | P0–P12 รออนุมัติ (P12 = `DESIGN_BG_UPLOAD.md`) |
+| 🎁 ของขวัญรับซ้ำ/สิทธิ์ใหม่/ล็อกอินข้ามเครื่อง/สื่อห้ามหาย | `PLAN_GIFT_PERMS_SYNC.md` | A–D รออนุมัติ |
 | 🐾 น้องฉลาดขึ้น (แตะตามจุด/บับเบิลคุย/สั่งแต่งตัว) | `PLAN_PET_TALK.md` | T1–T3 รออนุมัติ |
 | 🎯 ทิศทาง | `ROADMAP.md` | iOS ก่อน แล้ว Android |
 | 🛡️ Rank / DDoS / ประสิทธิภาพ / ราคาตลาดน้อง | `PLAN_RANK_DDOS_PERF.md` | §3 pet perf, §6 ช่องเก็บของ/กล่อง, §7 referral |
