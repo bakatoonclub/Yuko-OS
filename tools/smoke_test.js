@@ -193,6 +193,9 @@ function serve() {
     return r;
   });
   ok('ธีมคริสต์มาส: หิมะ+สโนว์แมนขึ้นในฤดู ปิดหิมะแยกได้ นอกฤดูหายหมด', xm.on.on && xm.on.man && (xm.on.snow || xm.rm) && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
+  // v2.278 ปุ่มภารกิจลอย: ไม่ error, ปิดจากแผงลูกเล่นแล้วหาย
+  const qo = await B.evaluate(() => { const r = { api: !!(window.rwQuestOrb && window.rwQuest) }; try { window.rwFx.set('qorb', true); window.rwQuestOrb.sync(); r.s1 = window.rwQuestOrb.state(); window.rwFx.set('qorb', false); window.rwQuestOrb.sync(); r.s2 = window.rwQuestOrb.state(); window.rwFx.set('qorb', true); } catch (e) { r.err = String(e); } return r; });
+  ok('ปุ่มภารกิจลอย: ทำงานไม่พัง และปิดแล้วหายจากหน้าจอ', qo.api && !qo.err && qo.s2 && qo.s2.on === false && (qo.s1.on === true || qo.s1.on === false), JSON.stringify(qo));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();
