@@ -579,6 +579,17 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
 }
 </style>
 <style id="rwCalm">
+#dmGrip{display:none}
+@media (max-width:767px){
+#privateChatModal{align-items:flex-end!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+#privateChatModal > div{height:min(var(--dmh,62dvh),94dvh)!important;max-height:94dvh!important;transition:none}
+#privateChatModal #dmGrip{display:flex;justify-content:center;align-items:center;height:22px;flex:0 0 22px;touch-action:none;cursor:ns-resize;margin-top:-2px}
+#dmGrip i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(148,163,184,.55)}
+#dmGrip:active i{background:rgba(56,189,248,.9)}
+#dmMessagesList{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;min-height:0!important}
+}
+#rwDpCard{display:none!important}
+@media (min-width:768px) and (pointer:fine){#rwDpCard{display:flex!important}}
 #rwMk .mki .ic,#rwMk .mki.pr .ic{animation:none!important}
 #rwMk .mki.pr::before{animation:none!important;display:none}
 #rwPetPnl:not(.cl){animation:rwpIn .25s both!important;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1.5px rgba(167,139,250,.5),0 0 28px rgba(167,139,250,.35)!important}
@@ -3949,7 +3960,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.317.0';
+    const APP_VERSION = '2.320.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3966,6 +3977,9 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.320.0', date: '2026-12-21', pub: ['🛍️ แก้ตลาดสัตว์เลี้ยงโหลดไม่สำเร็จในบางเครื่อง: รอระบบคลาวด์พร้อมก่อน ลองโหลดซ้ำอัตโนมัติ (ไม่ค้างถ้าเน็ตช้า) และบอกสาเหตุชัดเจน เช่น ยังไม่ล็อกอิน / เน็ตมีปัญหา / ขอบ่อยเกินให้รอสักครู่'], dev: ['catLoad: รอ YukoCloud.ready+user สูงสุด 10 วิ (เดิมคืน false ทันทีถ้ายังไม่พร้อม), fetch มี AbortController 12 วิ + retry 2 ครั้ง (backoff 1.2s/2.5s), เก็บ catErr (login/net/rate/server) ให้ openMarket ใช้แสดงข้อความ, 429 ไม่ retry; ไม่ cache ความล้มเหลว'], items: [] },
+      { v: '2.319.0', date: '2026-12-21', pub: ['💬 หน้าต่างแชทส่วนตัวบนมือถือเล็กลง ไม่เต็มจอแนวตั้งแล้ว (เริ่มที่ ~62% ของจอ ชิดขอบล่าง)', 'ลากแถบจับ ▬ ด้านบนหน้าต่างเพื่อยืด/หดความสูงได้อิสระ (260px ถึง 94% ของจอ) ระบบจำขนาดที่ตั้งไว้และล็อกไว้ตามนั้น — ข้อความยาวแค่เลื่อนดูในกรอบ เลื่อนนุ่มและไม่ดึงหน้าเบื้องหลังตาม', 'ดับเบิลแตะแถบจับ = รีเซ็ตกลับขนาดเริ่มต้น'], dev: ['@media(max-width:767px): #privateChatModal items-end, panel height:min(var(--dmh,62dvh),94dvh)!important; #dmGrip (inject เป็นลูกคนแรกของ panel) pointer-drag → --dmh px บน documentElement, เก็บ rw_dmh_v1; #dmMessagesList overscroll-behavior:contain + scroll-behavior:smooth + -webkit-overflow-scrolling:touch; เดสก์ท็อปไม่เปลี่ยน'], items: [] },
+      { v: '2.318.0', date: '2026-12-21', pub: ['📱 บนมือถือซ่อนเมนู "ปรับหน้าจอคอม" แล้ว (แสดงเฉพาะบนคอม)'], dev: ['#rwDpCard display:none เป็นค่าเริ่มต้น แสดงเฉพาะ (min-width:768px)&(pointer:fine); ค่า deskpref เดิมบนมือถือไม่มีผลอยู่แล้ว'], items: [] },
       { v: '2.317.0', date: '2026-12-21', pub: ['😌 หน้าต่างสัตว์เลี้ยง/ตลาด/ป๊อปอัปต่างๆ ไม่เด้งดึ๋งไปมาและไม่กะพริบวนซ้ำแล้ว — ไอเทมในตลาดนิ่ง ขอบหน้าต่างไม่สั่นเรืองแสงวน เหลือแค่เอฟเฟกต์ตอน "เปิด" และ "ปิด" หน้าต่างเหมือนเดิม'], dev: ['style#rwCalm: ปิด animation วนซ้ำภายในหน้าต่าง (mkFl, rwPrB, rwShe ของ #rwMk, rwpAu ของ #rwPetPnl, .rwMg .au spin → เรืองแสงคงที่) โดยไม่แตะ animation เปิด/ปิด (rwpIn/rwpOut/rwMgIn*/rwMgO*) และตัวน้องเอง'], items: [] },
       { v: '2.316.0', date: '2026-12-21', pub: ['🥚 มีของลับซ่อนอยู่ที่โลโก้ "RealWorld"! เมื่อโลโก้เรืองแสงเป็นออร่า = วันนี้ยังไม่ได้รับ ลองกดสองครั้งติดดู (มือถือ: แตะสองที) ของรางวัลจะเด้งลงมาให้กดเก็บ', 'รางวัลสุ่ม: แต้ม RW หรือไอเทมในตลาดสัตว์เลี้ยง และมีโอกาสน้อยมากที่จะแจ็กพอต 🎰 • รับได้วันละครั้ง ต้องล็อกอิน'], dev: ['module rwEgg: dblclick/double-pointerup (350ms) บน #sidebarPersonaName/#mobilePersonaName; ออร่า = class rw-egg-ready (เช็คทุก 4 วิ จาก localStorage rw_egg_<uid>=toDateString); สุ่มตอนกดเก็บ: jackpot 1% (500 RW + ไอเทมหายาก) / ไอเทม 35% / RW 15–40; เรียก window.rwPetCredit + window.rwPetGift(id,n) ใหม่ (ใส่กระเป๋าโดยไม่ติดเพดานช่อง)'], items: [] },
       { v: '2.315.0', date: '2026-12-21', pub: ['🖥️ ใหม่ (เฉพาะคอม): เมนู "ปรับหน้าจอคอม" เลือกขนาดทั้งแอปได้ — อัตโนมัติ / เล็ก / กลาง / ใหญ่ / ใหญ่มาก หรือเลื่อนปรับเองละเอียด 60–160%', 'เลือกตำแหน่งเนื้อหาได้อิสระ: ชิดซ้าย / กึ่งกลาง / ชิดขวา + เลื่อนขยับซ้าย-ขวาเพิ่มได้ และเลือกความกว้างพื้นที่ (แคบ / ปกติ / กว้าง / เต็มจอ)', 'จำค่าไว้ในเครื่องนี้ มีปุ่มรีเซ็ตกลับค่าเดิม และมือถือไม่ได้รับผลกระทบ'], dev: ['module rwDeskPref: localStorage rw_deskpref_v1 {sz:auto|0.6-1.6, pos:l|c|r, dx:-30..30 (vw), w:n|s|w|f}; sz → html.style.fontSize inline (rem + --rwu scale ตาม) เฉพาะ (min-width:768px)&(pointer:fine); pos/w → data-rwpos / data-rww บน html + CSS .tab-panel:not(#_) (สเปกสูงกว่า max-width ตาม id)', 'ย้าย text-[Npx] override จาก @media(min-width:1800px) ไป (min-width:768px)&(hover:hover)&(pointer:fine) เพื่อให้สเกลตาม --rwu ทุกขนาดจอคอม', 'การ์ดเมนู #rwDpCard + เปิดจากแผงลูกเล่น window.rwDeskPrefOpen'], items: [] },
@@ -22141,6 +22155,24 @@ ${viewUrl}`,
       let lt = 0, ll = null;
       document.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') return; const l = e.target.closest && e.target.closest(SEL); if (!l) { lt = 0; return; } const n = Date.now(); if (ll === l && n - lt < 350) { lt = 0; trigger(l); } else { lt = n; ll = l; } }, true);
     })();
+
+    // ===== v2.319 แชทส่วนตัวมือถือ: หน้าต่างเล็กลง + ลากแถบจับยืด/หดความสูง จำขนาดไว้ =====
+    (function () {
+      const K = 'rw_dmh_v1', root = document.documentElement;
+      function setH(px) { root.style.setProperty('--dmh', Math.round(px) + 'px'); }
+      try { const v = parseFloat(localStorage.getItem(K)); if (v > 0) setH(v); } catch (e) {}
+      function init() {
+        const pnl = document.querySelector('#privateChatModal > div'); if (!pnl || document.getElementById('dmGrip')) return;
+        const g = document.createElement('div'); g.id = 'dmGrip'; g.innerHTML = '<i></i>'; pnl.insertBefore(g, pnl.firstChild);
+        let y0 = 0, h0 = 0, drag = false;
+        g.addEventListener('pointerdown', function (e) { drag = true; y0 = e.clientY; h0 = pnl.getBoundingClientRect().height; try { g.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+        g.addEventListener('pointermove', function (e) { if (!drag) return; const mx = window.innerHeight * .94, h = Math.max(260, Math.min(mx, h0 + (y0 - e.clientY))); setH(h); });
+        const end = function () { if (!drag) return; drag = false; try { localStorage.setItem(K, String(parseFloat(root.style.getPropertyValue('--dmh')) || 0)); } catch (x) {} };
+        g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+        g.addEventListener('dblclick', function () { root.style.removeProperty('--dmh'); try { localStorage.removeItem(K); } catch (x) {} });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
     // ===== v2.236.1 ปุ่ม ✕ โปรไฟล์สมาชิก: ตัวปิดสำรองแบบดักที่ระดับเอกสาร (ทำงานแม้ปุ่มเดิมถูกบัง/ตัวฟังหาย) =====
     (function () {
       let lastT = 0;
@@ -23211,17 +23243,29 @@ ${viewUrl}`,
       const premFilter = function (it) { return 'hue-rotate(' + (it.hue || 0) + 'deg) saturate(1.3) drop-shadow(0 0 6px ' + it.col + ')'; };
       function catApply(d) { if (!d || !d.MK || !d.v) return false; MK = d.MK; SPR = d.SPR; SPC = d.SPC; PRAR = d.PRAR; Object.keys(MK_ALL).forEach(function (k) { delete MK_ALL[k]; }); Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); }); try { rfAdd(); } catch (e) {} CATV = d.v; return true; }
       try { catApply(JSON.parse(localStorage.getItem('rw_cat_v1') || 'null')); } catch (e) {}
-      let catP = null, catAt = 0;
+      let catP = null, catAt = 0, catErr = '';
       function catLoad(force) {
         if (catP && !force) return catP;
         catP = (async function () {
           try {
-            const C = window.YukoCloud; if (!(C && C.ready && C.user)) { catP = null; return !!CATV; }
-            const tok = await C.user.getIdToken(); const r = await fetch('https://yuko-media-app.tetsuyatabasa.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'catalog', have: CATV }) });
-            const j = await r.json(); catAt = Date.now();
+            catErr = '';
+            let C = window.YukoCloud; for (let w = 0; w < 20 && !(C && C.ready && C.user); w++) { await new Promise(function (z) { setTimeout(z, 500); }); C = window.YukoCloud; }
+            if (!(C && C.ready && C.user)) { catP = null; catErr = (uid() ? 'cloud' : 'login'); return !!CATV; }
+            let j = null;
+            for (let t = 0; t < 3 && !(j && j.ok); t++) {
+              if (t) await new Promise(function (z) { setTimeout(z, t === 1 ? 1200 : 2500); });
+              try {
+                const tok = await C.user.getIdToken(t > 0); const ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 12000);
+                const r = await fetch('https://yuko-media-app.tetsuyatabasa.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'catalog', have: CATV }), signal: ac.signal }); clearTimeout(tm);
+                if (r.status === 429) { catErr = 'rate'; break; }
+                j = await r.json(); if (!(j && j.ok)) catErr = 'server';
+              } catch (e) { catErr = 'net'; }
+            }
+            catAt = Date.now();
             if (j && j.ok && j.MK) { catApply(j); try { localStorage.setItem('rw_cat_v1', JSON.stringify(j)); } catch (e) {} try { if (S) render(); if (mkEl) mkDraw(true); } catch (e) {} }
             else if (!(j && j.ok)) catP = null;
           } catch (e) { catP = null; }
+          if (!CATV) catP = null;
           return !!CATV;
         })(); return catP;
       }
@@ -23527,7 +23571,7 @@ ${viewUrl}`,
       }
       function openMarket() {
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
-        if (!CATV) { toast('กำลังโหลดตลาด...'); catLoad().then(function (ok) { if (ok) openMarket(); else toast('โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); return; }
+        if (!CATV) { toast('กำลังโหลดตลาด...'); catLoad().then(function (ok) { if (ok) openMarket(); else toast(catErr === 'login' ? 'ต้องล็อกอินก่อนถึงจะเข้าตลาดได้นะ' : catErr === 'rate' ? 'เปิดตลาดบ่อยไป รอสักครู่แล้วลองใหม่นะ' : catErr === 'net' ? 'เน็ตมีปัญหา โหลดตลาดไม่ได้ ลองใหม่อีกครั้งนะ' : 'โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); return; }
         mkInit(); mkCss(); if (mkEl) mkEl.remove(); act();
         mkEl = document.createElement('div'); mkEl.id = 'rwMk';
         mkEl.innerHTML = '<div class="mkc"><div class="mkh"><b>🛍️ ตลาดสัตว์เลี้ยง</b><span class="mkco"></span><button type="button" class="mkx" data-mk="x">✕</button></div><div class="mkt"><button type="button" data-mk="tab" data-t="shop">🛒 ร้านค้า</button><button type="button" data-mk="tab" data-t="bag">🎒 กระเป๋า</button><button type="button" data-mk="tab" data-t="chr">🧬 ตัวละคร</button></div><div class="mkst"></div><div class="mkb"></div></div>';
