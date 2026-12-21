@@ -14,3 +14,20 @@ self.addEventListener('notificationclick', (e) => {
     else await self.clients.openWindow(self.registration.scope);
   })());
 });
+/* v2.275.1 แคชรูป/โปสเตอร์ใน Cloudinary ในเครื่อง (cache-first) → ดูซ้ำไม่เสียแบนด์วิดท์/โควตา ไม่แตะไฟล์แอป ไม่แคชวิดีโอ (range) */
+const RW_MEDIA = 'rw-media-v1', RW_MAX = 400;
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET' || r.headers.has('range')) return;
+  let u; try { u = new URL(r.url); } catch (x) { return; }
+  if (u.hostname !== 'res.cloudinary.com' || !/\/image\/upload\/|\.(jpg|jpeg|png|webp|avif)(\?|$)/i.test(u.pathname)) return;
+  e.respondWith((async () => {
+    const c = await caches.open(RW_MEDIA);
+    const hit = await c.match(r); if (hit) return hit;
+    let res; try { res = await fetch(r.url, { mode: 'cors', credentials: 'omit' }); } catch (x) { return fetch(r); }
+    if (res && res.ok) {
+      try { await c.put(r, res.clone()); const ks = await c.keys(); if (ks.length > RW_MAX) { for (let i = 0; i < ks.length - RW_MAX; i++) await c.delete(ks[i]); } } catch (x) {}
+    }
+    return res;
+  })());
+});
