@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.300.0';
+    const APP_VERSION = '2.301.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.301.0', date: '2026-12-21', how: ['ตัดคำไทยให้ถูกต้อง ไม่ตัดกลางคำ (เช่น "หา|กมี") ในป๊อบอัพแนะนำตัว, โปรไฟล์, โพสต์, คอมเมนต์, แชต'], items: ['Intl.Segmenter th + ZWSP ตามขอบคำ (rwThaiWrap)', 'CSS word-break:normal + text-wrap:pretty'] },
       { v: '2.300.0', date: '2026-12-21', how: ['แก้น้องเลี้ยงหายเหลือแต่ฐาน/โปรไฟล์น้องว่างเปล่า: ตัวน้อง (SVG) ถูกตัดขาดจากกันเพราะบรรทัดโค้ดสลับที่ — คืนรูปร่างน้องแล้ว'], items: ['ย้าย const svgU ไปหลังนิยาม SVG0 ทั้งก้อน', 'smoke test: เช็กว่า #rwPet svg มี path'] },
       { v: '2.299.0', date: '2026-12-21', how: ['ลบโหมดผู้มาเยือนออก: ต้องสมัครสมาชิก/เข้าสู่ระบบเท่านั้น หน้าต้อนรับเน้นปุ่ม "สมัครสมาชิกใหม่" เป็นหลัก', 'หลังเข้าระบบ ถ้าโปรไฟล์ยังไม่ครบ จะเด้งการ์ดให้ใส่ รูปโปรไฟล์ / รูปปก / แนะนำตัว และเช็กลิสต์ในโปรไฟล์ปิดทิ้งไม่ได้จนกว่าจะครบ'], items: ['rwProfSetup (rwMagic)', 'ลบ guestWelcomeBanner'] },
       { v: '2.298.0', date: '2026-12-21', how: ['สเป็กเครื่องผู้ใช้: เก็บ "เปิดเข้ามาจาก" (In-App LINE/Facebook/Instagram/TikTok/Messenger, แอปโฮมสกรีน PWA, เบราว์เซอร์ปกติ) + แสดงเวอร์ชันแอป', 'ปุ่ม 📋 คัดลอกรายงานให้ Claude วิเคราะห์'], items: ['devices.via (ต้องวางกฎใหม่: เพิ่ม via ใน hasOnly)'] },
@@ -25202,6 +25203,17 @@ ${viewUrl}`,
         const C = YukoCloud; C.db.collection('posts').doc(p.id).collection('views').doc(gen(p) + '_' + C.user.uid).set({ ts: Date.now() }).then(function () { const k = p.id + '_' + gen(p); if (cache[k]) cache[k].n++; count(a, p); }).catch(function () { try { localStorage.removeItem(key); } catch (x) {} });
       }, true);
       setTimeout(scan, 2000);
+    })();
+    // ===== v2.301 ตัดคำไทยให้ถูก: แทรก ZWSP ตามขอบคำ (Intl.Segmenter) ในข้อความที่คนอ่าน — กันตัดกลางคำ เช่น "หา|กมี"
+    (function () {
+      let seg = null; try { seg = new Intl.Segmenter('th', { granularity: 'word' }); } catch (e) {}
+      const TH = /[\u0E00-\u0E7F]/, SEL = '#rwMg .cd,#pfTimelineBio,#mpAbout,#pfAbout,.yc-list,#feedPostsList article[data-pid] p,#pfTimelinePosts article[data-pid] p,#mpPostsList article[data-pid] p,#dmMessagesList .rw-bub,#rwPetPnl,.rwpv';
+      if (!document.getElementById('rwThCss')) { const st = document.createElement('style'); st.id = 'rwThCss'; st.textContent = '#rwMg .cd,#pfTimelineBio,#mpAbout,#feedPostsList article[data-pid] p,#pfTimelinePosts article[data-pid] p,#mpPostsList article[data-pid] p,.yc-list,#dmMessagesList .rw-bub{word-break:normal!important;overflow-wrap:break-word!important;line-break:auto;text-wrap:pretty;hyphens:manual}'; document.head.appendChild(st); }
+      function fix(t) { if (!seg || t.__th || !TH.test(t.data) || t.data.indexOf('\u200b') >= 0 || t.data.length > 4000) return; t.__th = 1; const out = []; let prevTh = false; for (const g of seg.segment(t.data)) { const isTh = TH.test(g.segment); if (prevTh && isTh && g.isWordLike) out.push('\u200b'); out.push(g.segment); prevTh = isTh && g.isWordLike; } const nv = out.join(''); if (nv !== t.data) t.data = nv; }
+      function walk(root) { try { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { const p = n.parentNode; return p && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/.test(p.nodeName) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } }); const a = []; let n; while ((n = w.nextNode())) a.push(n); a.forEach(fix); } catch (e) {} }
+      function scan() { try { document.querySelectorAll(SEL).forEach(walk); } catch (e) {} }
+      if (seg && window.MutationObserver) { let q = 0; new MutationObserver(function () { if (q) return; q = 1; setTimeout(function () { q = 0; scan(); }, 250); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+      setTimeout(scan, 1500); window.rwThaiWrap = scan;
     })();
     // v2.187.2 ผู้ใช้ทั่วไป: ป๊อบอัพเล็กด้านล่างบอกเวอร์ชันใหม่ (ประวัติเต็มดูจากเมนูซ้าย)
     function rwUpdPop(v, from) {
