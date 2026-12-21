@@ -279,12 +279,16 @@ service cloud.firestore {
       }
     }
     // v2.185 ไลฟ์สดผ่านระบบ: lives/{hostUid} + chat + sig (WebRTC signaling) — เจ้าของไลฟ์เท่านั้นเขียนห้องของตัวเอง
+    // v2.280 ไลฟ์สดเปิดเฉพาะเจ้าของ/แอดมิน/ผู้ได้รับสิทธิ์ perms.canLive จนกว่าเจ้าของเปิด config/live {open:true} (ประหยัดโควตา)
+    function liveOpenAll() { return exists(/databases/$(database)/documents/config/live) && get(/databases/$(database)/documents/config/live).data.get('open', false) == true; }
+    function canLive() { return ownerAcct() || myRole() == 'admin' || liveOpenAll()
+      || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('canLive', false) == true); }
     match /lives/{hid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && hid == request.auth.uid && inc().host == request.auth.uid
         && inc().keys().hasOnly(['host', 'name', 'title', 'status', 'startedAt', 'hb', 'viewers'])
         && inc().name is string && inc().name.size() <= 60 && inc().title is string && inc().title.size() <= 60
-        && inc().status in ['live', 'ended'];
+        && inc().status in ['live', 'ended'] && (inc().status == 'ended' || canLive());
       allow delete: if signedIn() && hid == request.auth.uid;
       match /chat/{cid} {
         allow read: if signedIn();

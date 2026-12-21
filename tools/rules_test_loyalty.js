@@ -44,5 +44,15 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('เพื่อนยังไม่ครบ 3 วัน รับไม่ได้', pay(A, 'A', 'N', 1, { refRw: 200, refMRw: 200 }));
   await yes('ผู้ถูกชวนรับต้อนรับ +50 (มี referrals)', updateDoc(doc(B, 'loyalty', 'B'), { welcome: true, ts: 4 }));
   await no('รับต้อนรับโดยไม่มี referrals ไม่ได้', upd(A, 'A', { welcome: true }));
+  // v2.280 ไลฟ์สดจำกัดสิทธิ์
+  const live = (st) => ({ host: 'U1', name: 'x', title: 't', status: st || 'live', startedAt: 1, hb: 1, viewers: 0 });
+  await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'AD'), { role: 'admin', updatedBy: 'x' }); await setDoc(doc(d, 'roles', 'PM'), { role: 'member', perms: { canLive: true }, updatedBy: 'x' }); });
+  const U1 = mkc('U1'), AD = mkc('AD'), PM = mkc('PM');
+  await no('สมาชิกทั่วไปเริ่มไลฟ์ไม่ได้ (ปิดอยู่)', setDoc(doc(U1, 'lives', 'U1'), live()));
+  await yes('สมาชิกทั่วไปจบไลฟ์ (ended) ได้', setDoc(doc(U1, 'lives', 'U1'), Object.assign(live('ended'))));
+  await yes('แอดมินเริ่มไลฟ์ได้', setDoc(doc(AD, 'lives', 'AD'), Object.assign(live(), { host: 'AD' })));
+  await yes('ผู้ได้รับสิทธิ์ canLive เริ่มไลฟ์ได้', setDoc(doc(PM, 'lives', 'PM'), Object.assign(live(), { host: 'PM' })));
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'config', 'live'), { open: true }); });
+  await yes('เมื่อเจ้าของเปิด config/live ทุกคนไลฟ์ได้', setDoc(doc(U1, 'lives', 'U1'), live()));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
