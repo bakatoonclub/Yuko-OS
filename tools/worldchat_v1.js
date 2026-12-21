@@ -82,11 +82,13 @@
     const C = CU(); if (!C || unsub) return;
     unsub = C.db.collection('worldChat').orderBy('ts', 'desc').limit(40).onSnapshot(function (sn) {
       const arr = []; sn.forEach(function (d) { const o = d.data(); o.id = d.id; arr.push(o); }); arr.sort(function (a, b) { return a.ts - b.ts; });
+      if (!C.user) { try { unsub && unsub(); } catch (e) {} unsub = null; first = true; return; } /* v2.412 ออกจากระบบแล้ว → หยุดฟัง (เดิมพัง C.user=null) */
       const me = C.user.uid, oldMax = M.length ? M[M.length - 1].ts : 0; M = arr;
       const fresh = !first && arr.some(function (m) { return m.ts > oldMax && m.from !== me; }); first = false;
       if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); }
       paintOrb();
     }, function () { unsub = null; });
+    window.addEventListener('yukocloud:auth', function () { const C2 = window.YukoCloud; if (!(C2 && C2.user) && unsub) { try { unsub(); } catch (e) {} unsub = null; first = true; M = []; } }, { once: true });
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); paintOrb(); } catch (e) {} }
   setInterval(boot, 3000); setInterval(function () { tickN++; if (win || tickN % 3 === 0) pull(); }, 6000); setTimeout(boot, 1500);
