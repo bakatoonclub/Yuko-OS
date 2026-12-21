@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.349.0';
+    const APP_VERSION = '2.350.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.350.0', date: '2026-12-21', pub: ['🐓 แก้ไก่ชน/ไอเทมแกล้ง/ยาฟื้นฟูหายไปจากตลาด: กลับมาแสดงครบทุกครั้งที่เปิดแอป (เดิมจะหายถ้าแอปโหลดตลาดจากที่จำไว้)'], dev: ['catApply(localStorage) ถูกเรียกก่อน const RF_E → TDZ ใน rfAdd (กลืนด้วย try) ทำให้ไม่มีรายการ rfAdd ทั้งหมด; ย้าย RF_E ขึ้นก่อน catApply'], items: [] },
       { v: '2.349.0', date: '2026-12-21', pub: ['👣 แจ้งเตือนผู้มาเยี่ยมดูละเอียดขึ้น: อยู่นานแค่ไหน (เข้า–ออก) และทำอะไรบ้าง เช่น ทักทาย ตีกับน้อง แกล้งด้วยไอเทมอะไร ทั้งในแจ้งเตือนและประวัติผู้มาเยี่ยม','😈 แกล้งเพื่อนตอนไปเยี่ยมบ้าน (ใหม่!): ปุ่ม “😈 แกล้ง” ใช้ไอเทมแกล้งจากกระเป๋า — 🍌เปลือกกล้วย(ลื่นล้ม) 🧦ถุงเท้าเหม็น 🪶ขนนกจั๊กจี้ 🍋มะนาวเปรี้ยว 🫧ฟองสบู่ (ซื้อที่ตลาดหมวดของใช้พิเศษ) น้องเจ้าของบ้านติดสถานะชั่วคราวและเจ้าของได้แจ้งเตือนว่าใครแกล้ง ใช้ยาหรือรอให้หายได้ แกล้งได้ไม่เกิน 3 ครั้ง/วัน/บ้าน และแกล้งน้องที่ป่วยหรือบาดเจ็บไม่ได้'], dev: ['visits item update ได้เฉพาะ end/act โดยผู้เยี่ยม (PL.act, PL.vref, plStop เขียนทับ); VL เก็บ id; nfVisit อ่านจาก VL','คอลเลกชันใหม่ pranks/{host}/items id=from_day_n(0-2) k∈slip/smelly/tickle/sour/foam — กฎ Firestore ใหม่ + test','ไอเทม pk_* เป็น g=tool มี pk; S.prk {k,until} หมดเวลาใน tick, ล้างด้วยยา; PRK table; prkListen'], items: [] },
       { v: '2.348.0', date: '2026-12-21', pub: ['🛍️ ตลาด: ซื้อของแล้วมีเอฟเฟกต์ใหม่ — ไอเทมลอยเข้ากระเป๋า เหรียญกระเด็น แสงวาบที่การ์ด และเสียงติ๊ง 3 โน้ต (ของหายาก/สัตว์เลี้ยงเสียงใหญ่กว่า)','🐾 แท็บ “ตัวละคร” เปลี่ยนชื่อเป็น “สัตว์เลี้ยง” แยกกลุ่มชัดเจน: ทั้งหมด / ที่มีแล้ว / ตัวเริ่มต้น / สายพันธุ์ต่างโลกแยกตามระดับความหายาก พร้อมนับว่าสะสมได้กี่ตัว'], dev: ['mkFx(it,ev,rar) แทน mkBurst ตอนซื้อ: คลาส .rwMkFly/.rwMkFl เคารพ rw-lite + prefers-reduced-motion; chime ผ่าน beep()','chr tab: ตัวกรอง mkChr (all/own/base/r0..r4) เก็บใน rw_mk_view'], items: [] },
       { v: '2.347.0', date: '2026-12-21', pub: ['👗 เยี่ยมบ้าน: เจ้าของบ้านเห็นหน้าตา+ชุดของน้องที่มาเยี่ยมแล้ว (ในหน้าแจ้งเตือนผู้มาเยี่ยม) ส่วนฝั่งคนไปเยี่ยมเห็นชุดของทั้งสองตัวเหมือนเดิม'], dev: ['visits item เพิ่ม sk (สกิน) + eq {head,face,body,back}; กฎ Firestore อนุญาต key เพิ่ม; ถ้ากฎยังไม่อัปเดต fallback ส่งแบบเดิม','window.rwPetMini(d) คืน HTML น้องจาก pubLook ใช้ในหน้าแจ้งเตือน nfVisit'], items: [] },
@@ -23603,6 +23604,7 @@ ${viewUrl}`,
       /* v2.290 แคตตาล็อกตลาดอยู่ที่ Worker (op catalog) ซอร์สอยู่ tools/worker/catalog_src.js — ในแอปไม่มีข้อมูลสินค้า */
       let MK = { food: [], treat: [], med: [], toy: [], cos: [], deco: [], box: [], tool: [], chr: [] }; const MK_ALL = {}; let SPR = [], SPC = [], PRAR = [null], CATV = '';
       const premFilter = function (it) { return 'hue-rotate(' + (it.hue || 0) + 'deg) saturate(1.3) drop-shadow(0 0 6px ' + it.col + ')'; };
+      /* v2.350: ต้องประกาศก่อน catApply เพราะ catApply(cache) ถูกเรียกตอนโหลด ไม่งั้น rfAdd พัง (TDZ) ไก่ชนหาย */ const RF_E = { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' };
       function catApply(d) { if (!d || !d.MK || !d.v) return false; MK = d.MK; SPR = d.SPR; SPC = d.SPC; PRAR = d.PRAR; Object.keys(MK_ALL).forEach(function (k) { delete MK_ALL[k]; }); Object.keys(MK).forEach(function (g) { MK[g].forEach(function (x) { x.g = g; MK_ALL[x.id] = x; }); }); try { rfAdd(); } catch (e) {} CATV = d.v; return true; }
       try { catApply(JSON.parse(localStorage.getItem('rw_cat_v1') || 'null')); } catch (e) {}
       let catP = null, catAt = 0, catErr = '';
@@ -23634,7 +23636,6 @@ ${viewUrl}`,
       setInterval(function () { if (CATV && Date.now() - catAt > 86400000) { catP = null; catLoad(); } }, 3600000);
       const STN = { atk: '⚔️ โจมตี', def: '🛡️ ป้องกัน', cha: '💖 เสน่ห์', luk: '🍀 โชค' };
       /* v2.313 ไก่ชน: แคตตาล็อกฝั่งแอป (ไม่ต้องแก้ Worker) */
-      const RF_E = { atk: '⚔️', def: '🛡️', cha: '💖', luk: '🍀' };
       /* v2.349 แกล้งเพื่อน */
       const PRK = { slip: { ic: '🍌', n: 'ลื่นล้ม', min: 10, mood: -10, hp: -4, say: 'โอ๊ย! ใครวางเปลือกกล้วย 😵' }, smelly: { ic: '💨', n: 'เหม็นหึ่ง', min: 30, mood: -8, hp: 0, say: 'เหม็นอะไรเนี่ย! 🤢' }, tickle: { ic: '🤪', n: 'จั๊กจี้ซน', min: 20, mood: -4, hp: 0, say: 'ฮิๆๆ จั๊กจี้ๆ 🤣', nau: 1 }, sour: { ic: '😖', n: 'หน้าเปรี้ยว', min: 20, mood: -5, hp: 0, say: 'เปรี้ยวววว 😝' }, foam: { ic: '🫧', n: 'ฟองสบู่ติดตัว', min: 15, mood: 2, hp: 0, say: 'ฟองลอยเต็มเลย~ 🫧' } };
       function prkLeft() { return S && S.prk && S.prk.until > Date.now() ? S.prk : null; }
