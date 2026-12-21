@@ -157,13 +157,18 @@ function serve() {
     for (const [id, w, h] of [['pfCoverInput', 1200, 900], ['pfAvatarInput', 600, 1000]]) {
       const inp = document.getElementById(id); const dt = new DataTransfer(); dt.items.add(await mk(w, h)); inp.files = dt.files;
       inp.dispatchEvent(new Event('change', { bubbles: true }));
-      await new Promise(r => setTimeout(r, 400));
+      async function waitUntil(predicate) {
+        const deadline = performance.now() + 5000;
+        while (!predicate() && performance.now() < deadline) await new Promise(requestAnimationFrame);
+        return predicate();
+      }
+      await waitUntil(() => document.querySelector('#imgCropModal [data-crop="ok"]:enabled'));
       const modal = document.getElementById('imgCropModal');
       res[id + '_modal'] = Boolean(modal);
       if (!modal) continue;
       document.getElementById('cropZoom').value = '2'; document.getElementById('cropZoom').dispatchEvent(new Event('input'));
       modal.querySelector('[data-crop="ok"]').click();
-      await new Promise(r => setTimeout(r, 1500));
+      await waitUntil(() => !modal.isConnected);
     }
     const dim = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth / i.naturalHeight); i.onerror = () => r(0); i.src = src || ''; });
     res.coverRatio = Math.round((await dim(state.settings.userCover)) * 10) / 10;
@@ -192,7 +197,7 @@ function serve() {
     window.rwXmas.setSeason(false); r.off = window.rwXmas.state(); window.rwXmas.setSeason(null); window.rwFx.set('snow', true);
     return r;
   });
-  ok('ธีมคริสต์มาส: หิมะ+สโนว์แมนขึ้นในฤดู ปิดหิมะแยกได้ นอกฤดูหายหมด', xm.on.on && xm.on.man && (xm.on.snow || xm.rm) && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
+  ok('ธีมคริสต์มาส: พักหิมะ สโนว์แมนยังขึ้นในฤดู', xm.on.on && xm.on.man && !xm.on.snow && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
   // v2.278 ปุ่มภารกิจลอย: ไม่ error, ปิดจากแผงลูกเล่นแล้วหาย
   const qo = await B.evaluate(() => { const r = { api: !!(window.rwQuestOrb && window.rwQuest) }; try { window.rwFx.set('qorb', true); window.rwQuestOrb.sync(); r.s1 = window.rwQuestOrb.state(); window.rwFx.set('qorb', false); window.rwQuestOrb.sync(); r.s2 = window.rwQuestOrb.state(); window.rwFx.set('qorb', true); } catch (e) { r.err = String(e); } return r; });
   ok('ปุ่มภารกิจลอย: ทำงานไม่พัง และปิดแล้วหายจากหน้าจอ', qo.api && !qo.err && qo.s2 && qo.s2.on === false && (qo.s1.on === true || qo.s1.on === false), JSON.stringify(qo));

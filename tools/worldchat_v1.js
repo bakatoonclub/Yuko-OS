@@ -50,11 +50,23 @@
   function schedDock() { clearTimeout(dockTm); dockTm = setTimeout(dockNow, 7000); }
   function unread() { const me = CU() && CU().user.uid; return ALL().filter(function (m) { return m.ts > seen && m.from !== me; }).length; }
   function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; applyDock(); }
+  function linkedText(value) {
+    const parts = String(value || '').split(/(https?:\/\/[^\s<>"']+)/gi);
+    return parts.map(function (part, index) {
+      if (index % 2 === 0) return esc(part);
+      const url = part.replace(/[),.!?\]]+$/, '');
+      try {
+        const parsed = new URL(url);
+        if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return esc(part);
+        return '<a style="text-decoration:underline" target="_blank" rel="noopener noreferrer" href="' + esc(parsed.href) + '">' + esc(url) + '</a>' + esc(part.slice(url.length));
+      } catch (e) { return esc(part); }
+    }).join('');
+  }
   function list() {
     const me = CU() && CU().user.uid;
-    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '🌍 RealWorld') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
+    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '🌍 RealWorld') + '</span></div><div class="bb"><div class="wcText">' + linkedText(m.text) + '</div></div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
   }
-  function paint() { try { const l = win && win.querySelector('.ls'); if (!l) return; const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90; l.innerHTML = list(); if (near || !l.__i) { l.scrollTop = l.scrollHeight; l.__i = 1; } } catch (e) {} }
+  function paint() { try { const l = win && win.querySelector('.ls'); if (!l) return; const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90; const html = list(); if (l.__wcHtml === html) return; l.innerHTML = html; l.__wcHtml = html; if (window.rwLinkPreview) window.rwLinkPreview.scan(); if (near || !l.__i) { l.scrollTop = l.scrollHeight; l.__i = 1; } } catch (e) {} }
   function markSeen() { const A = ALL(), t = A.length ? A[A.length - 1].ts : Date.now(); seen = Math.max(seen, t); try { localStorage.setItem(SK, String(seen)); } catch (e) {} paintOrb(); }
   function open() {
     if (win) return; if (!CU()) { try { showToast('ต้องล็อกอินก่อนถึงจะแชตโลกได้', 'warn'); } catch (e) {} return; } css(); listen();
