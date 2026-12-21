@@ -27,6 +27,7 @@
 | 2.366 | ปาร์ตี้: ตัวบอกคนพูด (`parties/{pid}/talk`), แชตส่งรูป (`img`) + รีแอคชัน (`rx`) |
 
 ## ค้าง / ต้องรอ
+0. แผนอีเทอเรีย UGC (แมพ/ตัวละคร/ไอเท็ม/ร้าน): docs/PLAN_AETHERIA_UGC.md (รอพี่อนุมัติ U1)
 0. แผนแชตโลก↔Discord: docs/PLAN_WORLDCHAT.md (รอพี่อนุมัติ)
 0. โลก Open World: W1 เสร็จใน v2.367 (merge เข้า main แล้ว) — ถัดไป W2 (ใช้ของในโลก/NPC) ตาม `docs/PLAN_OPENWORLD.md` • เรื่องโดเมน/Safe Browsing: พี่สนใจโดเมนฟรี (`yuko-os-601b1.web.app` ของ Firebase Hosting) — ต้องเขียนขั้นตอนให้พี่ + ตรวจ title/meta/robots (ยังไม่ได้ทำ)
 1. ✅ พี่แบงค์วางกฎ `firestore.rules` v2.366 แล้ว (2026-12-21) — ส่งไฟล์ด้วย SendUserFile ทุกครั้งที่แก้กฎ
