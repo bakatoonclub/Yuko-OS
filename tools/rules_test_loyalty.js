@@ -207,5 +207,16 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('เยี่ยมบ้าน: แก้ซ้ำ id เดิมไม่ได้ (กันฟาร์ม)', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), vv({ ts: 2 })));
   await yes('เยี่ยมบ้าน: เจ้าของบ้านอ่านได้', getDoc(doc(PM, 'visits/PM/items', 'U1_2026-12-21_9')));
   await no('เยี่ยมบ้าน: คนอื่นอ่านไม่ได้', getDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9')));
+  const wc = (o) => Object.assign({ src: 'app', from: 'U1', fn: 'A', text: 'hi', ts: Date.now() }, o || {});
+  await yes('แชตโลก: ส่งข้อความของตัวเอง', setDoc(doc(U1, 'worldChat', 'w1'), wc()));
+  await no('แชตโลก: ปลอม from คนอื่น', setDoc(doc(U1, 'worldChat', 'w2'), wc({ from: 'PM' })));
+  await no('แชตโลก: ปลอม src=dc', setDoc(doc(U1, 'worldChat', 'w3'), wc({ src: 'dc' })));
+  await no('แชตโลก: ข้อความยาวเกิน 300', setDoc(doc(U1, 'worldChat', 'w4'), wc({ text: 'x'.repeat(301) })));
+  await no('แชตโลก: ข้อความว่าง', setDoc(doc(U1, 'worldChat', 'w5'), wc({ text: '' })));
+  await no('แชตโลก: ฟิลด์เกิน', setDoc(doc(U1, 'worldChat', 'w6'), wc({ x: 1 })));
+  await yes('แชตโลก: คนอื่นอ่านได้', getDoc(doc(PM, 'worldChat', 'w1')));
+  await no('แชตโลก: แก้ข้อความไม่ได้', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'x' }));
+  await no('แชตโลก: ลบของคนอื่นไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(PM, 'worldChat', 'w1')));
+  await yes('แชตโลก: ลบของตัวเองได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'worldChat', 'w1')));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

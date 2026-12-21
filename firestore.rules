@@ -591,6 +591,16 @@ service cloud.firestore {
         allow update, delete: if ownerAcct();
       }
     }
+    // v2.369 แชตโลก (สายลมสื่อสาร): ทุกคนที่ล็อกอินอ่านได้ • ส่งได้เฉพาะ src=app ในชื่อตัวเอง (ข้อความจาก Discord เขียนโดยสะพานเท่านั้น) • ลบได้เฉพาะของตัวเอง/ผู้ดูแล • แก้ไม่ได้
+    match /worldChat/{mid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && inc().src == 'app' && inc().from == request.auth.uid
+        && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts'])
+        && inc().fn is string && inc().fn.size() >= 1 && inc().fn.size() <= 40
+        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 300 && inc().ts is int;
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || canModerate());
+    }
     // v2.323 ท้าตีแบบทางการ: ผู้ท้าสร้าง (1 คำท้าต่อคู่) / ผู้ถูกท้าตอบรับ-ปฏิเสธได้ครั้งเดียว / ทั้งสองฝ่ายอ่าน-ลบได้
     match /duels/{did} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);

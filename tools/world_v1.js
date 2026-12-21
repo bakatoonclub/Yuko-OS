@@ -14,7 +14,7 @@
       + '#rwWd .x{pointer-events:auto;width:38px;height:38px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:17px;flex:none}'
       + '#rwWd .act{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;font-size:30px;color:#fff;background:radial-gradient(circle at 35% 30%,#fbbf24,#b45309);box-shadow:0 4px 16px rgba(0,0,0,.5);display:none}#rwWd .act.on{display:block}'
       + '#rwWd .tip{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#d1fae5;text-shadow:0 1px 3px #000;pointer-events:none}'
-      + '#rwWd .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,185,129,.9);font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#rwWd .toast.on{opacity:1}'
+      + '#rwWd .pt{position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1e1b4b,#020617);animation:rwPtOut 1.3s ease-in .5s forwards}#rwWd .pt i{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;background:conic-gradient(from 0deg,#22d3ee,#8b5cf6,#ec4899,#22d3ee);-webkit-mask:radial-gradient(circle,transparent 28%,#000 30%,#000 62%,transparent 66%);mask:radial-gradient(circle,transparent 28%,#000 30%,#000 62%,transparent 66%);filter:blur(1px) drop-shadow(0 0 24px #a78bfa);animation:rwPtSpin 1.1s linear infinite,rwPtZoom 1.8s ease-in forwards}#rwWd .pt b{position:absolute;bottom:22%;font-size:15px;letter-spacing:.2em;color:#e9d5ff;text-shadow:0 0 12px #a78bfa}@keyframes rwPtSpin{to{rotate:360deg}}@keyframes rwPtZoom{to{scale:3.2}}@keyframes rwPtOut{to{opacity:0;visibility:hidden}}@media (prefers-reduced-motion:reduce){#rwWd .pt{animation-duration:.01s;animation-delay:.9s}#rwWd .pt i{animation:none}}#rwWd .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,185,129,.9);font-size:13px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#rwWd .toast.on{opacity:1}'
       + '@media (prefers-reduced-motion:reduce){#rwWd{transition:none}}';
     document.head.appendChild(c);
   }
@@ -23,8 +23,8 @@
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
-    el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div>';
-    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); });
+    el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
+    document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
     const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const r = rng(367), trees = [], bushes = [], flowers = [];
     for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
@@ -41,7 +41,7 @@
       if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
     }
     for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
-    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = '🌲 ป่าใกล้บ้าน'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
     hud();
     function collect(p) {
       const d = daily(); let ok = false;
@@ -58,7 +58,7 @@
     el.addEventListener('pointermove', function (e) { if (joy.on && e.pointerId === joy.id) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; joy.ox = e.clientX - dx; joy.oy = e.clientY - dy; } joy.dx = dx / R; joy.dy = dy / R; } });
     function pu(e) { if (e.pointerId === joy.id) { joy.on = 0; joy.dx = joy.dy = 0; } } el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu);
     function fit() { cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr); } fit(); window.addEventListener('resize', fit);
-    function close(now) { if (!W) return; W.stop = 1; cancelAnimationFrame(W.raf); clearInterval(sp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); const e0 = el; W = null; if (now) e0.remove(); else { e0.classList.remove('on'); setTimeout(function () { e0.remove(); }, 320); } }
+    function close(now) { if (!W) return; W.stop = 1; cancelAnimationFrame(W.raf); clearInterval(sp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); const e0 = el; W = null; try { if (!now) window.rwMagic.sfx.down(); } catch (e) {} if (now) e0.remove(); else { e0.classList.remove('on'); setTimeout(function () { e0.remove(); }, 320); } }
     let last = performance.now(), tm = 0;
     function draw(cam) {
       const w = innerWidth, h = innerHeight; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#2f6b3a'; cx.fillRect(0, 0, w, h);
@@ -92,7 +92,7 @@
   function card() {
     const ref = document.getElementById('rwArCard') || document.getElementById('rwVlCard'); if (!ref || document.getElementById('rwWdCard')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'rwWdCard'; b.className = ref.className;
-    b.innerHTML = '<span style="font-size:22px;line-height:1">🌲</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">โลกเปิด (เบต้า)</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">เดินเล่นกับน้อง • เก็บของ</span></span>';
+    b.innerHTML = '<span style="font-size:22px;line-height:1">🌀</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ประตูข้ามมิติ</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ก้าวสู่ต่างโลก “อีเทอเรีย” (เบต้า)</span></span>';
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
