@@ -543,6 +543,33 @@
 @media (orientation:landscape) and (min-width:900px){.fixed.inset-0 > div.max-w-sm{max-width:38rem}.fixed.inset-0 > div.max-w-md{max-width:48rem}}
 #privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}  .rw-logo { font-family: ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Varela Round","Arial Rounded MT Bold","Quicksand","Avenir Next","Segoe UI","Roboto",system-ui,sans-serif !important; font-weight: 900 !important; letter-spacing: -0.02em; color: #fff !important; -webkit-text-stroke: 0.04em #fff; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 2px 14px rgba(125,170,255,.5); line-height: 1.05; }
   </style>
+<style id="rwDeskScale">
+@media (min-width:1280px){
+html{font-size:clamp(16px,calc(8px + .65vw),26px);--rwu:calc(1rem / 16)}
+#tab-profile{max-width:60rem!important}
+}
+@media (min-width:1800px){
+#tab-home{max-width:min(64rem,calc(100% - 2 * (250 * var(--rwu))))!important}
+#tab-friends-chat{max-width:72rem!important}
+#tab-chat{max-width:80rem!important}
+#tab-memory,#tab-menu{max-width:min(96rem,100%)!important}
+html [class*="text-[9px]"]{font-size:calc(9 * var(--rwu))!important}
+html [class*="text-[9.5px]"]{font-size:calc(9.5 * var(--rwu))!important}
+html [class*="text-[10px]"]{font-size:calc(10 * var(--rwu))!important}
+html [class*="text-[10.5px]"]{font-size:calc(10.5 * var(--rwu))!important}
+html [class*="text-[11px]"]{font-size:calc(11 * var(--rwu))!important}
+html [class*="text-[11.5px]"]{font-size:calc(11.5 * var(--rwu))!important}
+html [class*="text-[12px]"]{font-size:calc(12 * var(--rwu))!important}
+html [class*="text-[12.5px]"]{font-size:calc(12.5 * var(--rwu))!important}
+html [class*="text-[13px]"]{font-size:calc(13 * var(--rwu))!important}
+html [class*="text-[13.5px]"]{font-size:calc(13.5 * var(--rwu))!important}
+html [class*="text-[14px]"]{font-size:calc(14 * var(--rwu))!important}
+html [class*="text-[14.5px]"]{font-size:calc(14.5 * var(--rwu))!important}
+html [class*="text-[15px]"]{font-size:calc(15 * var(--rwu))!important}
+html [class*="text-[15.5px]"]{font-size:calc(15.5 * var(--rwu))!important}
+html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
+}
+</style>
 </head>
 <body>
   <!-- Auto Update Notification Banner -->
@@ -3908,7 +3935,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.311.0';
+    const APP_VERSION = '2.312.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3952,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.312.0', date: '2026-12-21', pub: ['เดสก์ท็อปใหญ่ขึ้นเหมาะกับขนาดจอ: ตัวหนังสือ ปุ่ม เมนู ทุกหน้าขยายตามความกว้างจอ (จอ 1920 ใหญ่ขึ้นราว 25% จอ 4K ราว 55%) หน้าโปรไฟล์/แชท/เมนูกว้างขึ้น และแผงข้างซ้าย-ขวาขยายตามจอ', 'มือถือและแท็บเล็ตไม่เปลี่ยน'], dev: ['CSS #rwDeskScale @media(min-width:1280px): html font-size clamp(16px, 8px+.65vw, 26px) + --rwu; text-[Npx] 9–16 สเกลด้วย calc(N*--rwu); ขยาย max-width ของ tab-profile/friends-chat/chat/memory/menu/home'], items: [] },
       { v: '2.311.0', date: '2026-12-21', pub: ['แก้ปุ่มเควสรายวันกะพริบรัวเวลาเอาเมาส์ไปวาง (คอมและมือถือ) — ตอนนี้นิ่ง ไม่เด้งหนี', 'เอฟเฟกต์ใหม่ตอนวางเมาส์: ไอคอนโยกเบาๆ วงแสงหมุนเร็วขึ้น ประกายลอยขึ้น และขึ้นข้อความเควสวันนี้', 'แตะบนมือถือมีเอฟเฟกต์กดยุบและเด้งกลับ'], dev: ['rwQOrb: ต้นเหตุ = easing overshoot (1.35) ทำให้ element เด้งผ่านเมาส์ → pointerenter/leave วนลูป + qoWake ซ้ำ; แก้: QO.hv (hover state) ไม่ตั้งเวลา tuck ขณะ hover, ::before ขยาย hit area 16px, transition .hv ไม่ overshoot, burst จำกัด 1.5 วิ'], items: [] },
       { v: '2.310.0', date: '2026-12-21', pub: ['ชีวิตน้อง: น้องมีอายุขัยตามสายพันธุ์ (ธรรมดา 60 วัน • หายาก 90 • มหากาพย์ 120 • ตำนาน 180 • เทพนิยาย 240) ยิ่งเลี้ยงดี อาหารครบ อารมณ์ดี สุขภาพดี ยิ่งอยู่ได้นานขึ้นสูงสุด +30% ดูแลแย่ลดลงได้ −30%', 'ตอนไปเยี่ยมบ้านคนอื่น น้องอารมณ์ไม่ดีหรือเจอน้องก้าวร้าวอาจตีกัน! กดปุ่ม ✋ ห้ามน้อง ได้ (บางตัวไม่ฟัง) ถ้าออกจากหน้าต่างทันจะไม่เจ็บ ถ้าไม่ทันน้องจะบาดเจ็บ HP ลด ใช้ยา/โพชั่นในกระเป๋าฟื้นฟูได้', 'ถ้าดูแลแย่จน HP เป็น 0 นานเกิน 3 วัน หรือครบอายุขัย น้องจะจากไป — มีหน้ารำลึก ชุบชีวิตได้ภายใน 7 วัน (นักเวทย์ชุบชีวิต เริ่ม 1,500 RW ราคาขึ้นตามจำนวนครั้ง ถ้าตายเพราะอายุขัยแพงกว่าแต่ได้อายุเพิ่ม +15 วัน) หรือรับน้องใหม่ ชื่อเก่าอยู่ในความทรงจำ', '🏥 ตลาดมีหมวดใหม่ โรงหมอรักษาสัตว์อสูร: ตรวจร่างกาย / นักเวทย์รักษาเบื้องต้น / ขั้นสูง (สาหัส) / ชุบชีวิต', 'หน้ารายละเอียดตัวละครในร้านบอกอายุเฉลี่ยและปัจจัยที่ทำให้แข็งแรง/อายุยืน'], dev: ['แก้บั๊ก pfStage/…: MK.chr[0] เป็น undefined เมื่อแคตตาล็อกยังไม่โหลด (Cannot read properties of undefined reading hue, รายงาน LY622gruCRXXAlrlXe97) → fallback {}', 'โรงหมอ (CLINIC) หมวดใหม่ในตลาด: c_check/c_mage1/c_mage2/c_rev จ่าย RW; doRevive ภายใน 7 วัน ราคา 1500×(1+ครั้งที่ชุบ) (ตายเพราะอายุ ×2 และ +15 วัน)', 'pet: LIFE_D=[60,90,120,180,240] ตาม rar; S.care EMA(0.003/15นาที) → lifeDays=base*(0.7+0.6*care/100); S.zeroAt (HP=0) → ตายเมื่อ ≥72ชม.; S.dead={ts,why,age}; memorial(); newPet() เก็บ coins/inv/owned/eq/legacy; isDefaultPet/load() กันกู้ชื่อเก่าเมื่อมี legacy', 'plMeet.fightStart: ปุ่ม #rwPlStop ความสำเร็จ sweet .92/playful .75/spicy .5/feisty .3 (+bond/1000 สูงสุด .15), resolve 3.2 วิ → HP −(8..19)(+4 ถ้าคู่ต่อสู้ feisty) ขั้นต่ำเหลือ 3; plStop เคลียร์ = หนีทัน'], items: [] },
       { v: '2.309.0', date: '2026-12-21', pub: ['พิธีผูกพัน 💞 — เจอน้องครั้งแรกต้องตั้งชื่อให้น้องเพื่อทำพันธสัญญาว่าจะดูแลกัน (ทำครั้งเดียว ชื่อถูกจำถาวร)'], dev: ['pet: S.pact (ts) — ถ้าไม่มี และชื่อ=น้องแสง ไม่เคย rename → rwMagic พิธี (ปิดไม่ได้จนกว่าจะตั้งชื่อ: onClose เปิดซ้ำ); ผู้ใช้เดิมที่มีชื่อแล้วตั้ง pact เงียบๆ; รอ cloudSync สูงสุด 8 วิ กันถามคนที่มีน้องบน Cloud'], items: [] },
@@ -22432,15 +22460,15 @@ ${viewUrl}`,
     })();
     // ===== v2.239 เดสก์ท็อป: แผงข้างซ้าย/ขวา + แสงตามเมาส์ + การ์ดลอย + คีย์ลัด (เปิดเมื่อจอกว้าง + ใช้เมาส์ + toggle desk) =====
     (function () {
-      const CSS = '#rwDL,#rwDR{position:fixed;top:84px;width:var(--rwdw,260px);max-height:calc(100vh - 110px);overflow:auto;z-index:20;display:none;flex-direction:column;gap:12px;scrollbar-width:none}'
+      const CSS = '#rwDL,#rwDR{position:fixed;top:84px;width:var(--rwdw,calc(260 * var(--rwu,1px)));max-height:calc(100vh - 110px);overflow:auto;z-index:20;display:none;flex-direction:column;gap:12px;scrollbar-width:none}'
         + '#rwDL::-webkit-scrollbar,#rwDR::-webkit-scrollbar{display:none}body.rw-deskon #ldDiscordBtn,body.rw-deskon #rwDcCard{display:none!important}'
         + 'body.rw-deskon #rwDL,body.rw-deskon #rwDR{display:flex}'
         + '.rwdc{position:relative;border-radius:20px;padding:14px;background:linear-gradient(160deg,rgba(30,41,75,.72),rgba(15,23,42,.72));border:1px solid rgba(148,163,184,.2);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:rwdIn .5s both}'
         + '.rwdc:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.5);box-shadow:0 16px 40px rgba(14,165,233,.18)}'
         + '.rwdc::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(125,211,252,.16),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}'
         + '.rwdc:hover::before{opacity:1}'
-        + '.rwdc h4{font-size:11px;font-weight:700;color:#93c5fd;letter-spacing:.04em;margin-bottom:8px}'
-        + '.rwdbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);color:#e2e8f0;font-size:12.5px;font-weight:600;text-align:left;transition:background .2s,transform .2s}'
+        + '.rwdc h4{font-size:calc(11 * var(--rwu,1px));font-weight:700;color:#93c5fd;letter-spacing:.04em;margin-bottom:8px}'
+        + '.rwdbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);color:#e2e8f0;font-size:calc(12.5 * var(--rwu,1px));font-weight:600;text-align:left;transition:background .2s,transform .2s}'
         + '.rwdbtn:hover{background:rgba(56,189,248,.22);transform:translateX(3px)}'
         + '.rwdbtn+.rwdbtn{margin-top:6px}'
         + '.rwdk{display:inline-block;min-width:20px;padding:1px 6px;margin-right:6px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:10.5px;color:#fff;text-align:center}'
@@ -22509,8 +22537,8 @@ ${viewUrl}`,
         const vis = on && th && !th.classList.contains('hidden');
         if (!vis) { document.body.classList.remove('rw-deskon'); return; }
         const r = th.getBoundingClientRect(); const aside = document.querySelector('aside'); const ax = aside ? aside.getBoundingClientRect().right : 0;
-        const room = Math.min(r.left - ax, window.innerWidth - r.right) - 36; const w = Math.max(0, Math.min(300, room));
-        if (w < 210) { document.body.classList.remove('rw-deskon'); return; }
+        const kk = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const room = Math.min(r.left - ax, window.innerWidth - r.right) - 36; const w = Math.max(0, Math.min(300 * kk, room));
+        if (w < 210 * kk) { document.body.classList.remove('rw-deskon'); return; }
         document.body.classList.add('rw-deskon'); L.style.setProperty('--rwdw', w + 'px'); R.style.setProperty('--rwdw', w + 'px');
         L.style.left = Math.max(ax + 18, r.left - w - 18) + 'px'; R.style.left = (r.right + 18) + 'px';
       }

@@ -166,3 +166,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 ## v2.310 — แคตตาล็อกยังไม่โหลด
 - อย่าใช้ MK.chr[0] / MK_ALL[x] ตรงๆ ตอนอ่านค่า (เช่น .hue) ต้องมี fallback {} เพราะแคตตาล็อกมาจาก Worker อาจยังไม่มา (บั๊ก pfStage รายงาน LY622gruCRXXAlrlXe97)
 - hover บน element ที่ขยับเองได้: ห้ามใช้ easing overshoot + ขยับ element ใน pointerenter โดยไม่มี hover state/พื้นที่ hit กว้าง → เกิดลูปเข้า-ออก (ปุ่มเควสลอย v2.311)
+- ห้ามตั้ง id style ซ้ำกับโมดูลเดิม (rwDeskCss ชน → แผงข้างหาย) ตรวจ grep id ก่อนเสมอ
