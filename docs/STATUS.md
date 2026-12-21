@@ -416,6 +416,8 @@
 - v2.363 ของขวัญขึ้นฟีด: gifts + gifts/{code}/claimed (rules test 147/0), การ์ด #rwGiftBox, popup คนรับ 3 วิ สุ่มแอนิเมชัน+เสียง; fix ช่องแคปชันไม่เคลียร์ (rwDrafts.clear)
 - v2.364 fix ปาร์ตี้: ผู้ถูกเชิญอ่านปาร์ตี้ได้ก่อนกดรับ (rules read + exists invite, test 149/0)
 - v2.365 fix ภารกิจประจำวัน: online/outfit/buy ไม่เคยนับ → เพิ่ม qAdd 3 ที่ (ครบ 6 ข้อรับโบนัสได้)
+- v2.374 ไอคอนแชตโลกซ่อนเข้าขอบจอ (7 วิไม่แตะ) โผล่+เรืองแสงเมื่อมีข้อความ
+- v2.373 ป้ายที่มาแชตโลก 📱แอป→🌍 RealWorld (Worker+ไคลเอนต์)
 - v2.372 สะพานแชตโลก↔Discord (worker op wcsend/wcpull + ไคลเอนต์) — รอพี่ตั้งค่า secret ตาม docs/DISCORD_BRIDGE.md
 - v2.371 P-a การ์ดสมาชิกปาร์ตี้ใหม่: ยศ 6 ขั้น/บรรดาศักดิ์ตามอาชีพ/หลอด EXP/น้องยืนข้างทำท่า (memRow) — ใช้ข้อมูล pets/{uid} เดิม ไม่แก้กฎ
 - v2.370 อีเทอเรีย U1: ตัวสร้างแมพกริด 24×24 (tools/mapmaker_v1.js, aeMaps/{uid_slot} 5 แมพ/คน) เล่นผ่าน rwWorld.open(map) • rules test 185/0

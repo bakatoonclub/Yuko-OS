@@ -8,15 +8,16 @@
   const BR = 'https://yuko-media-app.tetsuyatabasa.workers.dev'; let DCM = [], bridgeOff = 0, tickN = 0, dcMax = 0, dcFirst = true;
   const ALL = function () { return M.concat(DCM).sort(function (a, b) { return a.ts - b.ts; }); };
   const SK = 'rw_wc_seen', PK = 'rw_wc_pos';
+  let docked = false, side = 'r', dockTm = 0;
   let M = [], unsub = null, started = false, win = null, lastSend = 0, seen = 0, first = true, ping = 0, pingTm = 0;
   try { seen = +localStorage.getItem(SK) || 0; } catch (e) {}
   function css() {
     if (document.getElementById('rwWcCss')) return; const c = document.createElement('style'); c.id = 'rwWcCss';
-    c.textContent = '#rwWcOrb{position:fixed;z-index:9300;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 35% 30%,#67e8f9,#6366f1 60%,#4c1d95);box-shadow:0 4px 14px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35)}'
+    c.textContent = '#rwWcOrb{position:fixed;z-index:9300;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 35% 30%,#67e8f9,#6366f1 60%,#4c1d95);box-shadow:0 4px 14px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);transition:translate .35s cubic-bezier(.2,1,.3,1),opacity .35s,left .3s}#rwWcOrb.drg{transition:none}#rwWcOrb.sr b{right:auto;left:-4px}'
       + '#rwWcOrb::before,#rwWcOrb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(103,232,249,.9);opacity:0;pointer-events:none}'
       + '#rwWcOrb.ping{animation:rwWcShake .5s ease-in-out infinite,rwWcGlow 1.4s ease-in-out infinite}#rwWcOrb.ping::before{animation:rwWcWave 1.6s ease-out infinite}#rwWcOrb.ping::after{animation:rwWcWave 1.6s ease-out .8s infinite}'
       + '#rwWcOrb b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;font-size:11px;line-height:20px;text-align:center;font-weight:900;display:none}#rwWcOrb.un b{display:block}'
-      + '@keyframes rwWcShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(5deg)}}'
+      + '@keyframes rwWcShake{0%,100%{rotate:0deg}20%{rotate:-9deg}40%{rotate:8deg}60%{rotate:-6deg}80%{rotate:5deg}}'
       + '@keyframes rwWcGlow{0%,100%{box-shadow:0 0 10px 2px rgba(103,232,249,.6),0 0 24px 6px rgba(129,140,248,.35)}50%{box-shadow:0 0 22px 7px rgba(103,232,249,.95),0 0 46px 16px rgba(167,139,250,.6)}}'
       + '@keyframes rwWcWave{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.5);opacity:0}}'
       + '#rwWc{position:fixed;z-index:9400;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px));height:min(70vh,520px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(170deg,rgba(30,27,75,.97),rgba(15,23,42,.98));border:1px solid rgba(165,180,252,.35);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(99,102,241,.35);transform:translateY(24px) scale(.85);opacity:0;transform-origin:bottom right;transition:transform .32s cubic-bezier(.2,1.2,.4,1),opacity .25s}'
@@ -33,16 +34,20 @@
     o = document.createElement('button'); o.type = 'button'; o.id = 'rwWcOrb'; o.setAttribute('aria-label', 'แชตโลก สายลมสื่อสาร'); o.innerHTML = '💬<b></b>';
     let p = null; try { p = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (e) {} const W = innerWidth, H = innerHeight;
     o.style.left = Math.max(4, Math.min(W - 58, p && p.x != null ? p.x : 10)) + 'px'; o.style.top = Math.max(60, Math.min(H - 110, p && p.y != null ? p.y : H - 230)) + 'px';
-    let dr = null, moved = 0; o.addEventListener('pointerdown', function (e) { dr = { x: e.clientX, y: e.clientY, l: o.offsetLeft, t: o.offsetTop }; moved = 0; try { o.setPointerCapture(e.pointerId); } catch (er) {} });
+    let dr = null, moved = 0; o.addEventListener('pointerdown', function (e) { clearTimeout(dockTm); docked = false; applyDock(); o.classList.add('drg'); dr = { x: e.clientX, y: e.clientY, l: o.offsetLeft, t: o.offsetTop }; moved = 0; try { o.setPointerCapture(e.pointerId); } catch (er) {} });
     o.addEventListener('pointermove', function (e) { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = 1; if (moved) { o.style.left = Math.max(2, Math.min(innerWidth - 56, dr.l + dx)) + 'px'; o.style.top = Math.max(50, Math.min(innerHeight - 60, dr.t + dy)) + 'px'; } });
-    o.addEventListener('pointerup', function () { if (!dr) return; dr = null; if (moved) { try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} } else toggle(); });
-    document.body.appendChild(o); return o;
+    o.addEventListener('pointerup', function () { if (!dr) return; dr = null; o.classList.remove('drg'); if (moved) { try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} const cx0 = o.offsetLeft + 27; if (cx0 < 80 || cx0 > innerWidth - 80) dockNow(); else schedDock(); } else toggle(); });
+    o.addEventListener('mouseenter', function () { if (docked) { docked = false; applyDock(); } clearTimeout(dockTm); }); o.addEventListener('mouseleave', schedDock);
+    document.body.appendChild(o); schedDock(); return o;
   }
+  function applyDock() { const o = document.getElementById('rwWcOrb'); if (!o) return; o.classList.toggle('sr', side === 'r'); if (!docked || win) { o.style.translate = ''; o.style.opacity = ''; return; } const hot = ping || unread() > 0, vis = hot ? 34 : 16; o.style.translate = (side === 'l' ? -(54 - vis) : (54 - vis)) + 'px 0'; o.style.opacity = hot ? '1' : '.55'; }
+  function dockNow() { const o = document.getElementById('rwWcOrb'); if (!o || win) return; side = (o.offsetLeft + 27 < innerWidth / 2) ? 'l' : 'r'; o.style.left = (side === 'l' ? 0 : innerWidth - 54) + 'px'; docked = true; applyDock(); try { localStorage.setItem(PK, JSON.stringify({ x: o.offsetLeft, y: o.offsetTop })); } catch (e) {} }
+  function schedDock() { clearTimeout(dockTm); dockTm = setTimeout(dockNow, 7000); }
   function unread() { const me = CU() && CU().user.uid; return ALL().filter(function (m) { return m.ts > seen && m.from !== me; }).length; }
-  function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; }
+  function paintOrb() { const o = document.getElementById('rwWcOrb'); if (!o) return; const n = unread(); o.classList.toggle('un', n > 0 && !win); o.querySelector('b').textContent = n > 9 ? '9+' : n; o.classList.toggle('ping', !!ping && !win); o.style.display = CU() ? 'flex' : 'none'; applyDock(); }
   function list() {
     const me = CU() && CU().user.uid;
-    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '📱 แอป') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
+    const A = ALL(); return A.length ? A.map(function (m) { const mine = m.src !== 'dc' && m.from === me; return '<div class="m' + (mine ? ' me' : '') + '"><div class="nm">' + esc(m.fn || 'ผู้เล่น') + '<span class="tg ' + (m.src === 'dc' ? 'dc' : 'app') + '">' + (m.src === 'dc' ? '💬 Discord' : '🌍 RealWorld') + '</span></div><div class="bb">' + esc(m.text) + '</div></div>'; }).join('') : '<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px">ยังไม่มีใครพิมพ์ — ทักทายคนแรกเลย 👋</div>';
   }
   function paint() { try { const l = win && win.querySelector('.ls'); if (!l) return; const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90; l.innerHTML = list(); if (near || !l.__i) { l.scrollTop = l.scrollHeight; l.__i = 1; } } catch (e) {} }
   function markSeen() { const A = ALL(), t = A.length ? A[A.length - 1].ts : Date.now(); seen = Math.max(seen, t); try { localStorage.setItem(SK, String(seen)); } catch (e) {} paintOrb(); }
@@ -52,7 +57,7 @@
     document.body.appendChild(w); win = w; paint(); requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('on'); }); }); sfx('up'); markSeen(); ping = 0;
     w.querySelector('.hd button').addEventListener('click', close); w.querySelector('.sd').addEventListener('click', send); w.querySelector('input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   }
-  function close() { if (!win) return; const w = win; win = null; w.classList.remove('on'); w.classList.add('out'); sfx('down'); setTimeout(function () { w.remove(); }, 300); markSeen(); }
+  function close() { if (!win) return; const w = win; win = null; w.classList.remove('on'); w.classList.add('out'); sfx('down'); setTimeout(function () { w.remove(); }, 300); markSeen(); schedDock(); applyDock(); }
   function toggle() { if (win) close(); else open(); }
   async function send() {
     const C = CU(); const inp = win && win.querySelector('input'); if (!C || !inp) return; const t = inp.value.trim(); if (!t) return;

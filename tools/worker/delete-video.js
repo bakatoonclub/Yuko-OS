@@ -136,7 +136,7 @@ async function wcOp(op, body, uid, env) {
     { const g = await hit('wcs:' + uid, 20, 60); if (!g.ok) return TOO(g.retry); }
     const text = String(body.text || '').trim().slice(0, 300); if (!text) return J({ error: 'bad' }, 400);
     const fn = (String(body.fn || 'ผู้เล่น').replace(/[@#:`*_~|>]/g, '').replace(/discord|clyde/ig, '').trim().slice(0, 30) || 'ผู้เล่น');
-    const r = await fetch(env.DC_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fn + ' • 📱แอป', content: text, allowed_mentions: { parse: [] } }) });
+    const r = await fetch(env.DC_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fn + ' • 🌍 RealWorld', content: text, allowed_mentions: { parse: [] } }) });
     return J({ ok: r.ok, status: r.ok ? 200 : r.status });
   }
   if (!env.DC_TOKEN || !env.DC_CHANNEL) return J({ error: 'nobridge' }, 501);
