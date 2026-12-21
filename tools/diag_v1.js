@@ -21,7 +21,8 @@
   function analyze(msg) { const t = String(msg || ''); for (let i = 0; i < R.length; i++) { const m = R[i][0].exec(t); if (m) return R[i][1](m); } return ['ยังสรุปสาเหตุแน่ชัดไม่ได้ — ดูตำแหน่ง/ขั้นตอนก่อนหน้าประกอบ', 'ลองทำซ้ำตามขั้นตอนก่อนหน้า แล้วดู stack']; }
   function block(msg) {
     try { const a = analyze(msg), J = window.rwJank || {}; const lv = (function () { try { return localStorage.getItem('rw_perf_lv') || 'auto'; } catch (e) { return 'auto'; } })();
-      return ('\n🧠 สาเหตุที่น่าจะเป็น: ' + a[0] + '\n🔧 แนวทาง: ' + a[1] + (loc ? '\n📍 ตำแหน่ง: ' + loc : '') + (acts.length ? '\n👣 ก่อนหน้านี้กด: ' + acts.join(' › ') : '') + '\n⚙️ ความลื่น: ' + lv + (window.rwDev && window.rwDev.tier ? ' • เครื่อง ' + window.rwDev.tier : '') + (J.fr ? ' • กระตุก ' + J.lg + '/' + J.fr + ' เฟรม' : '')).slice(0, 560);
+      let cs = ''; try { const st = window.YukoCloud && window.YukoCloud.syncState ? window.YukoCloud.syncState() : null; if (st) cs = '\n☁️ ซิงก์: ' + st.why + (st.local ? ' • แอป ' + st.local : '') + (st.cloud ? ' • Cloud ' + st.cloud : ''); } catch (e) {}
+      return cs + ('\n🧠 สาเหตุที่น่าจะเป็น: ' + a[0] + '\n🔧 แนวทาง: ' + a[1] + (loc ? '\n📍 ตำแหน่ง: ' + loc : '') + (acts.length ? '\n👣 ก่อนหน้านี้กด: ' + acts.join(' › ') : '') + '\n⚙️ ความลื่น: ' + lv + (window.rwDev && window.rwDev.tier ? ' • เครื่อง ' + window.rwDev.tier : '') + (J.fr ? ' • กระตุก ' + J.lg + '/' + J.fr + ' เฟรม' : '')).slice(0, 560);
     } catch (e) { return ''; }
   }
   window.rwDiag = { analyze: analyze, block: block };
