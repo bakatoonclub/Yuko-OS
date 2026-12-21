@@ -561,6 +561,21 @@ service cloud.firestore {
         allow delete: if ownerAcct();
       }
     }
+    // v2.363 ประกาศของขวัญบนฟีด: เจ้าของสร้าง/ลบ • ทุกคนที่ล็อกอินอ่านได้ • รายชื่อคนรับ (claimed) คนรับเขียนของตัวเองได้เมื่อมี claims จริงเท่านั้น
+    match /gifts/{code} {
+      allow read: if signedIn();
+      allow create, update: if ownerAcct() && code.matches('^[A-Z0-9_-]{3,24}$')
+        && inc().keys().hasOnly(['code', 'ev', 'title', 'rw', 'items', 'msg', 'from', 'to', 'max', 'ts', 'by'])
+        && inc().rw is int && inc().items is map && inc().items.size() <= 12;
+      allow delete: if ownerAcct();
+      match /claimed/{cuid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !blocked() && cuid == request.auth.uid
+          && inc().keys().hasOnly(['uid', 'n', 'ts']) && inc().uid == cuid && inc().n is string && inc().n.size() <= 40 && inc().ts is int
+          && exists(/databases/$(database)/documents/codes/$(code)/claims/$(request.auth.uid));
+        allow update, delete: if ownerAcct();
+      }
+    }
     // v2.323 ท้าตีแบบทางการ: ผู้ท้าสร้าง (1 คำท้าต่อคู่) / ผู้ถูกท้าตอบรับ-ปฏิเสธได้ครั้งเดียว / ทั้งสองฝ่ายอ่าน-ลบได้
     match /duels/{did} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
