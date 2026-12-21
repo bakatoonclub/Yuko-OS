@@ -474,6 +474,17 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/donations/$(id)) && get(/databases/$(database)/documents/donations/$(id)).data.status == 'approved'
         && get(/databases/$(database)/documents/donations/$(id)).data.uid == request.auth.uid;
     }
+    // v2.322 ของขวัญจากเจ้าของระบบ: เจ้าของ (อีเมลยืนยันแล้ว) สร้างได้ / ผู้รับอ่าน-ลบของตัวเอง / แก้ไม่ได้
+    match /gifts/{ruid}/items/{gid} {
+      allow read, delete: if isOwner(ruid);
+      allow create: if ownerAcct() && inc().from == request.auth.uid && inc().ts is int && inc().t in ['rw', 'rwset', 'item']
+        && inc().keys().hasOnly(['from', 't', 'amt', 'item', 'n', 'note', 'ts'])
+        && (!('amt' in inc()) || (inc().amt is int && inc().amt >= -100000000 && inc().amt <= 100000000))
+        && (!('item' in inc()) || (inc().item is string && inc().item.size() <= 40))
+        && (!('n' in inc()) || (inc().n is int && inc().n >= 1 && inc().n <= 99))
+        && (!('note' in inc()) || (inc().note is string && inc().note.size() <= 120));
+      allow update: if false;
+    }
     match /slips/{h} {
       allow create: if signedIn() && !blocked() && h.size() == 64 && inc().uid == request.auth.uid && inc().keys().hasOnly(['uid', 'ts']);
       allow read: if ownerAcct();
