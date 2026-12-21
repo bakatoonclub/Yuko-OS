@@ -7,7 +7,7 @@
 1. ~~วางกฎ Firestore~~ ✅ พี่แบงค์วางแล้ว (2026-12-20) — รอทดสอบ: ส่งสลิป/ประกาศทางการ
 2. ตั้งเลขพร้อมเพย์ในแอป (ระบบสนับสนุนนักพัฒนา)
 3. Cloudinary incoming transformation `w_1280,c_limit,vc_h264,q_auto:good`
-4. Deploy Worker `yuko-media-app` เวอร์ชันใหม่ (op ai/img + binding AI) — การ deploy ตรงผ่าน API ถูกบล็อก ต้องให้พี่อนุญาตหรือให้ Cloudflare deploy จาก main (ตรวจ Settings › Bindings ว่ามี AI)
+4. ✅ Worker `yuko-media-app` live ครบแล้ว (ตรวจ 2026-12-21 ด้วย token `RealWorld Worker Deploy 2026-12B`): op ai/img/preview/feed/sign/usage ตรงกับ tools/worker/delete-video.js + binding AI มีแล้ว (Cloudflare deploy จาก main เอง)
 5. Facebook login: สร้าง Meta App + เปิดใน Firebase + บอกให้เปิด `FB_LOGIN_ENABLED`
 6. ✅ ออกแบบยศแล้ว → docs/RANKS.md (ใช้ owner/admin/moderator ที่มีอยู่) • รอพี่ตัดสินใจ: เพิ่มยศ support/creator ไหม (ต้องวาง Rules ใหม่)
 
@@ -23,6 +23,16 @@
 4. ธีมคริสต์มาส (ปิดได้) + หิมะ + น้องสโนว์แมนเด้งดึ๋งบนแถบเมนู (สวิตช์อยู่ในแผง 🎛️ ลูกเล่น แล้ว รอตัวธีม)
 5. ปรับประสิทธิภาพ/เอฟเฟกต์เต็มสุดบนคอม (สวิตช์ 'desk' อยู่ในแผง 🎛️ แล้ว รอตัวเอฟเฟกต์)
 6. ปุ่ม Luxe ทั้งแอป
+
+## 🆕 สั่งเพิ่ม 2026-12-21 (แผนอยู่ใน `docs/PLAN_RANK_DDOS_PERF.md` — รอพี่เลือกตัวเลือกก่อนลงโค้ด)
+- ✅ v2.279.0 Rank สมาชิกตัวยง → แลกเป็นแต้มตลาดน้อง (ต้องวางกฎ Firestore ใหม่ถึงจะเปิดใช้)
+- ✅ v2.279.0 กันถล่มชั้นโค้ด (Worker rate limit + backoff) • ⏳ พี่ต้อง: ตั้ง App Check Enforce + Budget alert • 🧱 ย้ายกระเป๋า RW ไปเซิร์ฟเวอร์ (กันแก้เหรียญในเครื่อง)
+- ✅ v2.280–2.282 ไลฟ์สดจำกัดเฉพาะแอดมิน/canLive • คอมเมนต์การ์ดรูป+กล่อง 3 แถว • การ์ดแชร์โพสต์ • หน้าต่างเวทมนตร์ rwMagic • แท็บเพื่อน
+- ✅ v2.283 ใช้งานล่าสุด (โปรไฟล์+PYMK) • v2.284 แจ้งเตือนรูป+สีตามความสำคัญ (+แจ้งผู้ติดตามใหม่ ต้องวางกฎ) • v2.285 แตะน้อง 1/2/3 + หน้าต่างสถานะ • v2.286 ตลาด story/ไอเท็มใหม่/ช่องเก็บของ/กล่องขยาย • v2.287 แท็บรูปภาพ/บันทึกไว้
+- ✅ v2.278.0 ปุ่มภารกิจลอย (ออร่า/ลากได้/ซ่อนขอบจอ/เก็บมุมเมื่อครบ)
+- ✅ v2.279.0 แต้มชวนเพื่อน (referral)
+- [ ] ปรับประสิทธิภาพน้องตาม tier เครื่อง (ทะเบียนเครื่องที่จูนแล้วอยู่ในแผน หัวข้อ 3 — ข้ามที่ทำแล้ว)
+- ⚠️ v2.277.1: ต้องให้พี่วางกฎ Firestore ใหม่ (`firestore.rules` บล็อก pets เพิ่มฟิลด์ skin/eq) ถึงจะซิงก์ชุด/สกินน้องให้เพื่อนเห็น — ถ้ายังไม่วาง แอปส่งแบบเดิมไปก่อน ไม่พัง
 
 ## 🧱 โปรเจกต์ใหญ่ พับไว้ก่อน
 - Push ตอนปิดแอปทั้งหมด (Web Push + VAPID ผ่าน Worker; iOS ต้องติดตั้งลงหน้าจอโฮม)
@@ -106,6 +116,7 @@
 - ขั้นตอน: ล็อกอิน → หาแถว **RealWorld Workers Token** (…c0c8) → จุดสามจุด ⋯ → Delete → ยืนยัน
 - ห้ามลบ `yuko-os build token` (ระบบอื่นใช้) • `realworld-worker` ลบทีหลังได้ถ้าไม่ใช้
 - token ใหม่ `RealWorld Worker Deploy 2026-12` → ลบหลัง deploy Worker (link preview) เสร็จ
+- ✅ 2026-12-21: token `RealWorld Worker Deploy 2026-12B` พี่แบงค์ลบแล้ว — ห้ามเตือนอีก (เหลือแค่ `yuko-os build token` ห้ามลบ)
 
 - ✅ อัปเดต 2026-12-20: `RealWorld Workers Token` (…c0c8) พี่แบงค์ลบแล้ว (เหลือ 3 แถว: Deploy 2026-12 / realworld-worker / yuko-os build token) — ห้ามเตือนเรื่องตัวนี้อีก
 

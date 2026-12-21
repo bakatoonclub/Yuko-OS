@@ -184,6 +184,21 @@ function serve() {
     return { rings, sent: cu.friendRequestsSent.includes(t.id) };
   });
   ok('เพิ่มเพื่อนแล้วเสียงไม่ดังที่เครื่องผู้ส่ง (ดังเฉพาะแจ้งเตือนของตัวเอง)', snd.rings === 1 && snd.sent, JSON.stringify(snd));
+  // v2.277 ธีมคริสต์มาส: เปิดในฤดู, ปิดได้แยกส่วน, นอกฤดูไม่แสดง
+  const xm = await B.evaluate(() => {
+    const r = { rm: matchMedia('(prefers-reduced-motion: reduce)').matches }; window.rwXmas.setSeason(true); window.rwFx.set('xmas', true); window.rwFx.set('snow', true); window.rwFx.set('man', true);
+    r.on = window.rwXmas.state(); document.getElementById('rwMan') && document.getElementById('rwMan').click();
+    window.rwFx.set('snow', false); r.noSnow = window.rwXmas.state();
+    window.rwXmas.setSeason(false); r.off = window.rwXmas.state(); window.rwXmas.setSeason(null); window.rwFx.set('snow', true);
+    return r;
+  });
+  ok('ธีมคริสต์มาส: หิมะ+สโนว์แมนขึ้นในฤดู ปิดหิมะแยกได้ นอกฤดูหายหมด', xm.on.on && xm.on.man && (xm.on.snow || xm.rm) && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
+  // v2.278 ปุ่มภารกิจลอย: ไม่ error, ปิดจากแผงลูกเล่นแล้วหาย
+  const qo = await B.evaluate(() => { const r = { api: !!(window.rwQuestOrb && window.rwQuest) }; try { window.rwFx.set('qorb', true); window.rwQuestOrb.sync(); r.s1 = window.rwQuestOrb.state(); window.rwFx.set('qorb', false); window.rwQuestOrb.sync(); r.s2 = window.rwQuestOrb.state(); window.rwFx.set('qorb', true); } catch (e) { r.err = String(e); } return r; });
+  ok('ปุ่มภารกิจลอย: ทำงานไม่พัง และปิดแล้วหายจากหน้าจอ', qo.api && !qo.err && qo.s2 && qo.s2.on === false && (qo.s1.on === true || qo.s1.on === false), JSON.stringify(qo));
+  // v2.279 Rank: คำนวณสิทธิ์ RW + ยศ + เปิดแผงไม่พัง
+  const ly = await B.evaluate(() => { const r = { api: !!window.rwLoyalty }; try { const L = window.rwLoyalty; r.ent = L._ent({ lp: 600, refRw: 100, welcome: true }); r.rk = [L._idx(0), L._idx(500), L._idx(6000), L._idx(99999)]; } catch (e) { r.err = String(e); } return r; });
+  ok('Rank: สูตรสิทธิ์ RW (lp/10 + โบนัสยศ + ชวน + ต้อนรับ) และยศถูกต้อง', ly.api && !ly.err && ly.ent === 60 + 100 + 100 + 50 && ly.rk.join() === '0,1,3,4', JSON.stringify(ly));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();

@@ -115,6 +115,11 @@ service cloud.firestore {
         && okText(3000) && okMsrc() && okVurl() && okMitems() && (inc().get('official', false) != true || canAnnounce());
       allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       function pRead() { return get(/databases/$(database)/documents/posts/$(id)).data.privacy == 'public' || request.auth.uid in get(/databases/$(database)/documents/posts/$(id)).data.viewers || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid; }
+      // v2.297 ยอดวิวคลิป: 1 คน 1 เอกสาร (<gen>_<uid>) สร้างได้เฉพาะของตัวเอง นับด้วย count()
+      match /views/{vu} {
+        allow read: if signedIn() && pRead();
+        allow create: if signedIn() && !blocked() && vu.matches('^[0-9]+_' + request.auth.uid + '$') && pRead();
+      }
       match /likes/{lu} {
         allow read: if signedIn() && pRead();
         allow create: if isOwner(lu) && !blocked() && pRead();
@@ -237,7 +242,7 @@ service cloud.firestore {
       allow read, delete: if isOwner(ouid);
       allow create: if signedIn() && !blocked() && ouid != request.auth.uid && inc().from == request.auth.uid
         && inc().keys().hasOnly(['from', 'fn', 't', 'text', 'ts'])
-        && inc().t in ['like', 'comment', 'reply', 'react', 'mention', 'sreply']
+        && inc().t in ['like', 'comment', 'reply', 'react', 'mention', 'sreply', 'follow']
         && inc().fn is string && inc().fn.size() <= 80 && inc().text is string && inc().text.size() <= 140 && inc().ts is int;
       allow update: if false;
     }
@@ -279,12 +284,16 @@ service cloud.firestore {
       }
     }
     // v2.185 ไลฟ์สดผ่านระบบ: lives/{hostUid} + chat + sig (WebRTC signaling) — เจ้าของไลฟ์เท่านั้นเขียนห้องของตัวเอง
+    // v2.280 ไลฟ์สดเปิดเฉพาะเจ้าของ/แอดมิน/ผู้ได้รับสิทธิ์ perms.canLive จนกว่าเจ้าของเปิด config/live {open:true} (ประหยัดโควตา)
+    function liveOpenAll() { return exists(/databases/$(database)/documents/config/live) && get(/databases/$(database)/documents/config/live).data.get('open', false) == true; }
+    function canLive() { return ownerAcct() || myRole() == 'admin' || liveOpenAll()
+      || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('canLive', false) == true); }
     match /lives/{hid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && hid == request.auth.uid && inc().host == request.auth.uid
         && inc().keys().hasOnly(['host', 'name', 'title', 'status', 'startedAt', 'hb', 'viewers'])
         && inc().name is string && inc().name.size() <= 60 && inc().title is string && inc().title.size() <= 60
-        && inc().status in ['live', 'ended'];
+        && inc().status in ['live', 'ended'] && (inc().status == 'ended' || canLive());
       allow delete: if signedIn() && hid == request.auth.uid;
       match /chat/{cid} {
         allow read: if signedIn();
@@ -371,18 +380,76 @@ service cloud.firestore {
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
     match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts'])
+      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.owner is string && request.resource.data.owner.size() <= 40
         && request.resource.data.plv is int && request.resource.data.plv >= 1 && request.resource.data.plv <= 1000
         && request.resource.data.lv is int && request.resource.data.lv >= 0 && request.resource.data.lv <= 4
         && request.resource.data.bond is int && request.resource.data.bond >= 0 && request.resource.data.bond <= 99999
-        && request.resource.data.m in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat'];
+        && request.resource.data.m in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat']
+        && (!('skin' in request.resource.data) || (request.resource.data.skin is string && request.resource.data.skin.size() <= 24))
+        && (!('eq' in request.resource.data) || (request.resource.data.eq is map && request.resource.data.eq.keys().hasOnly(['head', 'face', 'body', 'back'])
+          && (!('head' in request.resource.data.eq) || (request.resource.data.eq.head is string && request.resource.data.eq.head.size() <= 24))
+          && (!('face' in request.resource.data.eq) || (request.resource.data.eq.face is string && request.resource.data.eq.face.size() <= 24))
+          && (!('body' in request.resource.data.eq) || (request.resource.data.eq.body is string && request.resource.data.eq.body.size() <= 24))
+          && (!('back' in request.resource.data.eq) || (request.resource.data.eq.back is string && request.resource.data.eq.back.size() <= 24))));
       allow delete: if isOwner(uid);
+    }
+    // ===== v2.279 Rank สมาชิกตัวยง (LP) + ชวนเพื่อน — ตัวเลขถูกคุมด้วยกฎฝั่งเซิร์ฟเวอร์: เพิ่มได้เฉพาะตามเพดานต่อวัน ลดไม่ได้ ผ่านเวลาเซิร์ฟเวอร์ =====
+    // lp = คะแนนสะสม (เข้าวันใหม่ +10, สตรีคครบ 7 วัน +50, ทุก 30 วันของอายุบัญชี +30, ปฏิสัมพันธ์ ≤60/วัน) • taken = RW ที่รับไปแล้ว (≤ lp/10 + โบนัสขึ้นยศ + ชวนเพื่อน + ต้อนรับ 50)
+    function lyDay() { return math.floor(request.time.toMillis() / 86400000); }
+    function lyBonus(lp) { return (lp >= 500 ? 100 : 0) + (lp >= 2000 ? 300 : 0) + (lp >= 6000 ? 700 : 0) + (lp >= 15000 ? 1500 : 0); }
+    function lyRate(n) { return n < 5 ? 500 : 250; } // v2.289 ชวนเพื่อนรับทันที: 1–5 ของวัน 500, 6–20 = 250, สูงสุด 20/วัน
+    function lyN(o) { return ('refD' in o && o.refD == lyDay()) ? o.refDN : 0; }
+    match /loyalty/{uid} {
+      function nd() { return request.resource.data; }
+      function od() { return resource.data; }
+      function chg() { return nd().diff(od()).affectedKeys(); }
+      allow read: if signedIn();
+      allow create: if isOwner(uid) && !blocked() && nd().keys().hasOnly(['lp', 'days', 'streak', 'last', 'act', 'acts', 'age', 'joined', 'taken', 'welcome', 'refN', 'refRw', 'refM', 'refMRw', 'refD', 'refDN', 'refLast', 'nm', 'ts'])
+        && (!('refD' in nd()) || (nd().refD == 0 && nd().refDN == 0))
+        && nd().days == 1 && nd().streak == 1 && nd().last == lyDay() && nd().act is int && nd().act >= 0 && nd().act <= 60 && nd().acts == nd().act
+        && nd().lp == 10 + nd().act && nd().age == 0 && nd().joined == request.time && nd().taken == 0 && nd().welcome == false
+        && nd().refN == 0 && nd().refRw == 0 && nd().refM == 0 && nd().refMRw == 0 && nd().refLast == '' && (!('nm' in nd()) || (nd().nm is string && nd().nm.size() <= 30));
+      allow update: if isOwner(uid) && !blocked() && nd().lp >= od().lp && nd().days >= od().days && (
+        // P1 ปฏิสัมพันธ์ในวันเดียวกัน (เพดาน 60 LP/วัน)
+        (od().last == lyDay() && chg().hasOnly(['lp', 'act', 'acts', 'nm', 'ts']) && nd().act >= od().act && nd().act <= 60
+          && nd().lp - od().lp == nd().act - od().act && nd().acts - od().acts == nd().act - od().act)
+        // P2 เข้าวันใหม่ (นับ 1 ครั้ง/วัน) + สตรีค + อายุบัญชี
+        || (od().last < lyDay() && nd().last == lyDay() && chg().hasOnly(['lp', 'act', 'acts', 'last', 'days', 'streak', 'age', 'nm', 'ts'])
+          && nd().days == od().days + 1 && nd().streak == (od().last == lyDay() - 1 ? od().streak + 1 : 1)
+          && nd().age >= od().age && nd().age <= math.floor((lyDay() - math.floor(od().joined.toMillis() / 86400000)) / 30)
+          && nd().act >= 0 && nd().act <= 60 && nd().acts - od().acts == nd().act
+          && nd().lp - od().lp <= 10 + (nd().streak % 7 == 0 ? 50 : 0) + 30 * (nd().age - od().age) + nd().act)
+        // P3 รับ RW (ไม่เกินสิทธิ์สะสม)
+        || (chg().hasOnly(['taken', 'ts']) && nd().taken >= od().taken
+          && nd().taken <= math.floor(od().lp / 10) + lyBonus(od().lp) + od().refRw + (od().welcome ? 50 : 0))
+        // P4 โบนัสต้อนรับ (ต้องมาจากลิงก์ชวนจริง)
+        || (chg().hasOnly(['welcome', 'ts']) && od().welcome == false && nd().welcome == true && exists(/databases/$(database)/documents/referrals/$(uid)))
+        // P5 รับแต้มชวนเพื่อน 1 คน (ทันที • 500/250 • สูงสุด 20 คน/วัน) ต้องเขียนคู่กับ refPaid ใน batch เดียว
+        || (chg().hasOnly(['refN', 'refRw', 'refD', 'refDN', 'refLast', 'ts']) && nd().refN == od().refN + 1 && nd().refLast is string && nd().refLast != ''
+          && nd().refD == lyDay() && nd().refDN == lyN(od()) + 1 && nd().refDN <= 20
+          && nd().refRw == od().refRw + lyRate(lyN(od()))
+          && existsAfter(/databases/$(database)/documents/refPaid/$(nd().refLast)))
+      );
+      allow delete: if false;
+    }
+    match /referrals/{inv} { // เพื่อนที่สมัครจากลิงก์ชวน: สร้างได้ครั้งเดียวโดยผู้ถูกชวน (บัญชีใหม่เท่านั้น) ห้ามแก้/ลบ
+      allow read: if signedIn() && (request.auth.uid == inv || resource.data.by == request.auth.uid);
+      allow create: if isOwner(inv) && !blocked() && request.resource.data.keys().hasOnly(['by', 'ts']) && request.resource.data.by is string && request.resource.data.by != inv
+        && (!exists(/databases/$(database)/documents/loyalty/$(inv)) || get(/databases/$(database)/documents/loyalty/$(inv)).data.days <= 1);
+      allow update, delete: if false;
+    }
+    match /refPaid/{inv} { // จ่ายแต้มชวนครั้งเดียวต่อเพื่อน 1 คน (create-only) — v2.289 จ่ายทันทีเมื่อเพื่อนสมัคร (ไม่ต้องรอใช้งาน) จำกัด 20 คน/วัน คุมที่ loyalty
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && request.resource.data.keys().hasOnly(['by', 'ts']) && request.resource.data.by == request.auth.uid
+        && get(/databases/$(database)/documents/referrals/$(inv)).data.by == request.auth.uid
+        && getAfter(/databases/$(database)/documents/loyalty/$(request.auth.uid)).data.refLast == inv;
+      allow update, delete: if false;
     }
     match /devices/{uid} {
       allow read: if isOwner(uid) || ownerAcct();
-      allow create, update: if isOwner(uid) && request.resource.size() < 4 && request.resource.data.keys().hasOnly(['os', 'osv', 'model', 'browser', 'cores', 'mem', 'w', 'h', 'dpr', 'gpu', 'fps', 'net', 'tier', 'ver', 'consentVer', 'live', 'at'])
+      allow create, update: if isOwner(uid) && request.resource.size() < 4 && request.resource.data.keys().hasOnly(['os', 'osv', 'model', 'browser', 'cores', 'mem', 'w', 'h', 'dpr', 'gpu', 'fps', 'net', 'tier', 'ver', 'consentVer', 'live', 'at', 'via'])
         && request.resource.data.tier in ['low', 'mid', 'high'];
       allow delete: if isOwner(uid);
     }

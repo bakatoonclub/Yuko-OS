@@ -1,0 +1,26 @@
+# สารบัญ — อ่านไฟล์นี้ก่อนเริ่มงานทุกครั้ง (Yuko OS / RealWorld)
+
+ใช้เป็นแผนที่: เจอเรื่องไหน → เปิดไฟล์นั้น ไม่ต้องอ่านทุกไฟล์
+
+| อยากรู้ | เปิดไฟล์ | สรุป |
+|---|---|---|
+| ✅ ทำไปแล้ว / ห้ามแตะ / ไม่ต้องปรับ | `STATUS.md` | ตารางสถานะทุกเวอร์ชัน (ล่าสุดอยู่ใกล้แถว "ผู้ช่วย AI") |
+| ❌ พลาดมาแล้ว / ห้ามทำซ้ำ | `LESSONS.md` | บทเรียน + ข้อจำกัดสถาปัตยกรรม (เช่น anchor patch, stash ตอนเทสต์, auto-update) |
+| 🙅 ชอบ/ไม่ชอบของพี่แบงค์ | `DO_DONT.md` | UI มินิมอล, ขอ token ต้องส่งลิงก์+ขั้นตอนก่อน, งานใหญ่วางแผนก่อน |
+| ⏳ งานค้าง / พับไว้ | `BACKLOG.md` | เตือนพี่แบงค์ทุกครั้ง + อัปเดตเมื่อสถานะเปลี่ยน |
+| 🎯 ทิศทาง | `ROADMAP.md` | iOS ก่อน แล้ว Android |
+| 🛡️ Rank / DDoS / ประสิทธิภาพ / ราคาตลาดน้อง | `PLAN_RANK_DDOS_PERF.md` | §3 pet perf, §6 ช่องเก็บของ/กล่อง, §7 referral |
+| 🐾 น้องเลี้ยง | `PET.md`, `PET_ENDGAME.md`, `PET_SOCIAL.md` | |
+| 🔧 วิธีแก้โค้ด | `.claude/skills/yuko-os/SKILL.md` | patch script + lint + smoke |
+
+## กฎด่วน (จำให้ขึ้นใจ)
+1. ห้ามอ่าน `index.html` ทั้งไฟล์ — `grep -n` แล้ว `sed -n a,bp`
+2. แก้ด้วย `tools/patch_v2_XXX.py` ที่ assert anchor เจอ 1 ครั้ง; **CSS ให้แทรกก่อนทั้งกฎ**
+3. ก่อน commit: `python3 tools/lint.py index.html` + `node tools/smoke_test.js` (28/28)
+4. ทุกครั้ง: เพิ่ม `APP_VERSION` + แถวบน `APP_CHANGELOG` + แถว `STATUS.md` + `BACKLOG.md`
+5. push เฉพาะ branch ที่กำหนด; ไม่เปิด PR ถ้าไม่สั่ง; ห้ามแปะ secret
+6. ตรรกะสำคัญย้ายไป Worker (`tools/worker/`); Worker deploy จาก `main` เท่านั้น
+7. ตอบพี่แบงค์เป็นภาษาไทย สั้น ตรงประเด็น
+
+## ของที่เจ้าของต้องทำเอง (เตือนทุกครั้ง)
+merge เข้า `main` • App Check Enforce + Budget alert • เบอร์ PromptPay • Cloudinary transformation • Facebook login • เปิดไลฟ์สดให้ทุกคน (🎛️)
