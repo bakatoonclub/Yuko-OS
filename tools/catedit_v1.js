@@ -8,7 +8,21 @@
   const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner' || C.myRole === 'admin' || C.myRole === 'manager' || !!(C.myPerms && C.myPerms.editCatalog === true); } catch (e) { return false; } };
   const tf = function (u) { return String(u || '').replace('/image/upload/', '/image/upload/c_limit,w_240,q_auto,f_auto/'); };
   const GL = { food: '🍽️ อาหาร', treat: '🍬 ขนม', toy: '🧸 ของเล่น', deco: '🛋️ ของตกแต่ง', cos: '👗 เสื้อผ้า/เครื่องแต่งตัว' };
-  function listen() { const C = CU(); if (!C) return; try { if (!un1) un1 = C.db.collection('catalogOverrides').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OV = o; apply(); }, function () { un1 = null; }); if (!un2) un2 = C.db.collection('catalogCustom').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OC = o; apply(); }, function () { un2 = null; }); } catch (e) {} }
+  function listen() { const C = CU(); if (!C) return; try { if (!un1) un1 = C.db.collection('catalogOverrides').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OV = o; apply(); redraw(); }, function () { un1 = null; }); if (!un2) un2 = C.db.collection('catalogCustom').onSnapshot(function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OC = o; apply(); redraw(); }, function () { un2 = null; }); } catch (e) {} }
+  const redraw = function () { try { window.rwPetRedraw && window.rwPetRedraw(); } catch (e) {} };
+  /* บันทึกแบบ optimistic: เห็นผลทันทีในตลาด แล้วค่อยยืนยันกับ Firestore (ล้มเหลว → ย้อนกลับ + บอกสาเหตุ) */
+  async function commit(coll, id, doc, close, okMsg) {
+    const C = CU(); if (!C) return; const isC = coll === 'catalogCustom', store = isC ? OC : OV, prev = store[id];
+    store[id] = doc; apply(); redraw(); sfx('bloop'); try { close && close(); } catch (e) {} try { showToast('กำลังบันทึก…'); } catch (e) {}
+    try { await C.db.collection(coll).doc(id).set(doc); try { showToast(okMsg); } catch (e) {} setTimeout(function () { apply(); redraw(); }, 400); }
+    catch (e) { if (prev) store[id] = prev; else delete store[id]; if (isC && !prev && window.rwPetUninject) window.rwPetUninject(id); apply(); redraw(); const why = e && e.code === 'permission-denied' ? 'ไม่มีสิทธิ์ (ต้องวางกฎ Firestore ล่าสุด / ต้องมีสิทธิ์ editCatalog)' : ((e && (e.code || e.message)) || 'error'); try { showToast('บันทึกไม่สำเร็จ: ' + why, 'warn'); } catch (er) {} }
+  }
+  async function remove(coll, id, close, okMsg) {
+    const C = CU(); if (!C) return; const isC = coll === 'catalogCustom', store = isC ? OC : OV, prev = store[id];
+    delete store[id]; if (isC && window.rwPetUninject) window.rwPetUninject(id); apply(); redraw(); sfx('down'); try { close && close(); } catch (e) {}
+    try { await C.db.collection(coll).doc(id).delete(); try { showToast(okMsg); } catch (e) {} }
+    catch (e) { if (prev) store[id] = prev; apply(); redraw(); try { showToast('ไม่สำเร็จ: ' + ((e && e.code === 'permission-denied') ? 'ไม่มีสิทธิ์ (ต้องวางกฎ Firestore ล่าสุด)' : ((e && e.code) || 'error')), 'warn'); } catch (er) {} }
+  }
   function autoD(x) { const a = []; if (x.f > 0) a.push('อิ่ม +' + x.f); if (x.m > 0) a.push('อารมณ์ +' + x.m); if (x.h > 0) a.push('สุขภาพ +' + x.h); if (x.b > 0) a.push('สนิท +' + x.b); return a.join(' • '); }
   function apply() {
     if (!window.rwPetItem) return;
@@ -39,13 +53,13 @@
         if (a === 'pick') { document.getElementById('edFile').click(); return; } if (a === 'clr') { img = ''; const p = document.getElementById('edP2'); if (p) p.style.visibility = 'hidden'; return; }
         if (!C || !can()) { try { showToast('ไม่มีสิทธิ์แก้การ์ด', 'warn'); } catch (e) {} return; }
         const g = function (x) { const e = document.getElementById(x); return e ? String(e.value || '').trim() : ''; };
-        if (a === 'reset') { try { await C.db.collection(cust ? 'catalogCustom' : 'catalogOverrides').doc(id).delete(); sfx('down'); showToast(cust ? 'ลบการ์ดแล้ว' : 'คืนค่าเดิมแล้ว'); close(); } catch (e) { showToast('ไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ / ไม่มีสิทธิ์)', 'warn'); } return; }
+        if (a === 'reset') { await remove(cust ? 'catalogCustom' : 'catalogOverrides', id, close, cust ? 'ลบการ์ดแล้ว' : 'คืนค่าเดิมแล้ว'); return; }
         if (a === 'save') {
           const base = { by: C.user.uid, ts: Date.now() };
           if (tpl) { const gr = g('edG'), n = g('edN'); if (!n) { showToast('ใส่ชื่อก่อนนะ', 'warn'); return; } const doc = Object.assign({ n: n.slice(0, 40), d: g('edD').slice(0, 160), ic: (g('edI') || '🎁').slice(0, 8), g: gr, p: num(g('edP'), 5, 500) || 50 }, base); if (img) doc.img = img; if (gr === 'cos') doc.s = g('edS') || 'head'; if (gr === 'food' || gr === 'treat' || gr === 'toy') { const f = num(g('edF'), 0, 60), m = num(g('edM'), 0, 25), h = num(g('edH'), 0, 15), bb = num(g('edB'), 0, 2); if (f) doc.f = f; if (m) doc.m = m; if (h) doc.h = h; if (bb) doc.b = bb; }
-            const nid = id || ('x_' + Math.random().toString(36).slice(2, 10)); try { await C.db.collection('catalogCustom').doc(nid).set(doc); sfx('bloop'); showToast(isNew ? 'สร้างการ์ดแล้ว ขึ้นตลาดให้ทุกคนเห็น ✨' : 'บันทึกการ์ดแล้ว ✨'); close(); } catch (e) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ / ไม่มีสิทธิ์)', 'warn'); } return; }
+            const nid = id || ('x_' + Math.random().toString(36).slice(2, 10)); await commit('catalogCustom', nid, doc, close, isNew ? 'สร้างการ์ดแล้ว ขึ้นตลาดให้ทุกคนเห็น ✨' : 'บันทึกการ์ดแล้ว ✨'); return; }
           const doc = Object.assign({}, base); const n = g('edN'), d = g('edD'), ic = g('edI'); if (n && n !== (o0.n || '')) doc.n = n.slice(0, 40); if (d && d !== (o0.d || '')) doc.d = d.slice(0, 160); if (ic && ic !== (o0.ic || '')) doc.ic = ic.slice(0, 8); if (img) doc.img = img;
-          try { await C.db.collection('catalogOverrides').doc(id).set(doc); sfx('bloop'); showToast('บันทึกการ์ดแล้ว ✨'); close(); } catch (e) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ / ไม่มีสิทธิ์)', 'warn'); }
+          await commit('catalogOverrides', id, doc, close, 'บันทึกการ์ดแล้ว ✨');
         }
       } });
     setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image' }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
