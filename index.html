@@ -3899,7 +3899,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.287.0';
+    const APP_VERSION = '2.288.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3916,6 +3916,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.288.0', date: '2026-12-21', how: ['น้องสัตว์เลี้ยงปรับตามเครื่อง: เครื่องสเปกต่ำ/โหมดลื่น ปิดอนุภาคและวงแสงที่หนัก ลดความถี่แอนิเมชัน • ซ่อนแท็บ/พับจอ หยุดแอนิเมชันน้องและหน้าต่างเวทมนตร์ทั้งหมดเพื่อประหยัดแบต'], pub: ['น้องลื่นขึ้นบนเครื่องสเปกต่ำ และประหยัดแบตตอนซ่อนแอป'], items: ['ปรับประสิทธิภาพน้องตามระดับเครื่อง'] },
       { v: '2.287.0', date: '2026-12-21', how: ['แท็บรูปภาพ: แถบสรุป (รูป/อัลบั้ม) การ์ดรูปมุมโค้งเด้งเข้า แตะรูปเปิดหน้าต่างเวทมนตร์ ดูรูปใหญ่ เลื่อนก่อนหน้า/ถัดไป พร้อมคำบรรยาย', 'แท็บบันทึกไว้: แยกหมวด ทั้งหมด/รูป/วิดีโอ/ข้อความ เป็นการ์ดมีรูปย่อ แตะเปิดหน้าต่างเวทมนตร์ดูโพสต์เต็ม มีปุ่มเลิกบันทึก/ไปที่ฟีด'], pub: ['แท็บรูปภาพและบันทึกไว้ในโปรไฟล์ออกแบบใหม่ แยกหมวด การ์ด และหน้าต่างเวทมนตร์'], items: ['แท็บรูปภาพ/บันทึกไว้ในโปรไฟล์ออกแบบใหม่'] },
       { v: '2.286.0', date: '2026-12-21', how: ['ตลาดน้อง: ของทุกชิ้นมีเรื่องเล่า (📖 story) ในหน้าดูรายละเอียด', 'ไอเท็มใหม่ 17 ชิ้น (อาหาร ขนม ยา ของเล่น ของตกแต่ง)', 'ช่องเก็บของ: เริ่มต้น 12 ช่อง (1 ช่อง = ของชนิดเดียวกัน 9 ชิ้น) เต็มแล้วซื้อ 📦 กล่องขยายช่องเก็บของได้ไม่จำกัดหน้า ราคาขยับตามจำนวนหน้า (หน้าแรก 60 RW → 115 → 200 → 315 …) แพ็กใหญ่ลดสูงสุด 25%'], pub: ['ตลาดน้องมีเรื่องเล่าของแต่ละชิ้น ไอเท็มใหม่ ช่องเก็บของ และกล่องขยายช่องเก็บของ'], items: ['ตลาดน้อง: story ไอเท็มใหม่ ช่องเก็บของและกล่องขยาย'] },
       { v: '2.285.0', date: '2026-12-21', how: ['แตะน้อง 1 ที = จิ้มตามปกติ • 2 ที = เปิดแชต • 3 ที = เปิดหน้าต่างสถานะของน้อง (เลเวล ความสนิท อายุ ของโปรด ค่าสถานะจากชุด ฯลฯ) และให้อาหาร/ยา/ของเล่นจากช่องเก็บของได้ทันที', 'แผงน้องมีแสงออร่ารอบหน้าต่างและมีแอนิเมชันตอนปิด'], pub: ['แตะน้อง 2 ทีแชต 3 ทีเมนูสถานะ + ให้อาหารจากกระเป๋าได้ทันที + ออร่ารอบแผง'], items: ['แตะน้อง 3 ทีเปิดสถานะ ให้อาหารจากกระเป๋าได้'] },
@@ -23421,6 +23422,11 @@ ${viewUrl}`,
       function build() {
         if (built) return; built = true;
         ensureCss();
+        /* v2.288 จูนตามเครื่อง: low/lite = ปิดอนุภาค/วงแสง • ซ่อนแท็บ = หยุดแอนิเมชัน */
+        if (!document.getElementById('rwPetPerf')) { const pc = document.createElement('style'); pc.id = 'rwPetPerf'; pc.textContent = 'html.rw-petlow #rwPet .pp,html.rw-petlow #rwPet .rg,html.rw-petlow #rwPet .rwaura,html.rw-petlow #rwPet .rwapt,html.rw-petlow .rwpv .rg{display:none!important}html.rw-petlow #rwPet .bd{animation-duration:7s}html.rw-petlow #rwPetPnl,html.rw-petlow .rwMg .au{animation:none}html.rw-petlow .rwMg .au{filter:blur(10px);opacity:.55}html.rw-hid #rwPet,html.rw-hid #rwPet *,html.rw-hid .rwMg *,html.rw-hid #rwPetPnl,html.rw-hid #rwQOrb,html.rw-hid #rwQOrb *{animation-play-state:paused!important}'; document.head.appendChild(pc); }
+        const perfPet = function () { try { const low = !!(window.rwDev && window.rwDev.tier === 'low') || document.documentElement.classList.contains('rw-lite'); document.documentElement.classList.toggle('rw-petlow', low); } catch (e) {} };
+        perfPet(); setInterval(perfPet, 30000);
+        document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('rw-hid', document.visibilityState === 'hidden'); });
         el = document.createElement('div'); el.id = 'rwPet'; el.setAttribute('data-m', 'happy');
         el.innerHTML = '<div class="au"></div><div class="rg"></div><div class="bed"></div><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="pp"></span><div class="bd">' + svgU() + '</div><div class="dot"></div>';
         document.body.appendChild(el); const b = document.createElement('div'); b.id = 'rwPetBub'; document.body.appendChild(b);
