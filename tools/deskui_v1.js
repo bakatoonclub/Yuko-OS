@@ -85,5 +85,5 @@
     b.addEventListener('click', panel); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   groups(); setInterval(function () { try { groups(); card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2500);
-  window.rwPerfPanel = panel;
+  window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
 })();

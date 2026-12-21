@@ -4015,7 +4015,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.378.0';
+    const APP_VERSION = '2.379.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4032,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.379.0', date: '2026-12-21', pub: ['🧠 รายงานบั๊กละเอียดและฉลาดขึ้น: เวลาแอปเจอข้อผิดพลาด การ์ดแจ้งทีมงานจะแนบ “สาเหตุที่น่าจะเป็น” + แนวทางแก้ + ตำแหน่งโค้ด + ปุ่มที่กดก่อนหน้า + ระดับความลื่นของเครื่อง ให้พี่แบงค์อ่านแล้วคัดลอกไปแก้ใน Claude Code ได้ทันที (ไม่เก็บข้อความที่พิมพ์ ไม่เก็บชื่อ/อีเมล)', '🐢 ตรวจอาการกระตุกตอนเลื่อนอัตโนมัติ: ถ้าเลื่อนฟีดแล้วเฟรมช้าต่อเนื่อง จะเด้งการ์ดให้กด “⚡ ลดเอฟเฟกต์” (ปรับเป็นโหมดประหยัดทันที) หรือส่งรายงาน'], dev: ['tools/diag_v1.js: window.rwDiag {analyze, block}; กฎ regex 9 ข้อ (null/undefined, TDZ, not defined, not a function, permission-denied, quota, storage, network, jank); เก็บ loc จาก window error + acts จากการคลิกปุ่ม/ลิงก์เท่านั้น (ไม่เก็บ input)', 'แพตช์ปุ่มส่งรายงาน + rwAutoSend: แทรก block หลัง msg (จำกัดรวม 1500 ตัวตามกฎ feedback ไม่ต้องวางกฎใหม่)', 'deskui: expose window.rwJank/rwApplyPerf; jank detector เทียบเดลต้าทุก 6 วิ (≥90 เฟรม, ช้า>30%, 2 รอบติด, การ์ดละ ≤1 ชม.) → rwErrCard + ปุ่ม #rwErrLite', 'ยังไม่เรียก AI (Worker op ai) อัตโนมัติเพื่อกันโควตา — ต่อยอดเป็นปุ่ม “ให้ AI วิเคราะห์” ฝั่งแอดมินได้'], items: [] },
       { v: '2.378.0', date: '2026-12-21', pub: ['📜 แก้หน้าต่างภารกิจประจำวันเลื่อนไม่ได้/เด้งกลับขึ้นบนสุด: ตอนนี้เลื่อนดูได้อิสระ ไม่กระโดดกลับตอนมีการอัปเดตหรือกดรับรางวัล • หน้าต่างและแผงเลื่อนทั้งแอปไม่ดึงหน้าเบื้องหลังเลื่อนตามอีกแล้ว'], dev: ['qDraw(): เก็บ/คืน scrollTop ของ .qb ก่อน/หลังเขียน innerHTML ใหม่ (สาเหตุ: qDraw ถูกเรียกซ้ำจาก qClaim/ตัวซิงก์ แล้วรีเซ็ตเลื่อน)', '.qb overscroll-behavior:contain + touch-action:pan-y; CSS ทั่วแอป overscroll-behavior:contain กับ [style*=overflow-y:auto],[style*=overflow:auto],.overflow-y-auto,.overflow-auto (rwDeskCss)'], items: [] },
       { v: '2.377.0', date: '2026-12-21', pub: ['👻 โลโก้เดสก์ท็อปเปลี่ยนเป็นผีน้อยเทียนไขตัวแรก กดโลโก้หรือคำว่า RealWorld = เอฟเฟกต์เดิม + รีเฟรชฟีดข่าว', '🗂️ เมนูซ้ายเดสก์ท็อปจัดเป็นหมวด (หลัก / สังคม & ผู้ช่วย / ผู้ดูแลระบบ / ระบบ & ตั้งค่า) กะทัดรัดขึ้น และมีแถบสีบอกหน้าที่เปิดอยู่', '⚡ เมนูใหม่ “ความลื่น & สเปกเครื่อง”: เลือกระดับ อัตโนมัติ/ประหยัด/สมดุล/เต็ม • ขนาดตัวอักษร (มือถือ) • ปุ่มปิด/เปิดเอฟเฟกต์ทั้งหมด • ปุ่ม “คัดลอกสเปกเครื่อง” (เห็นข้อมูลก่อนคัดลอก ไม่มีชื่อ/อีเมล ไม่ส่งออกเอง)', '🎛️ แผง “ลูกเล่น & ธีม” เพิ่มสวิตช์ปิดเอฟเฟกต์อิสระทั้งมือถือและคอม: แอนิเมชันตกแต่ง, ออร่า/เงา, เบลอพื้นหลัง, เสียงเอฟเฟกต์, การสั่น, ไอคอนแชตโลก, ปุ่มแชตถึงเพื่อน (รวมของเดิม หิมะ/ไฟเทศกาล)'], dev: ['tools/deskui_v1.js: window.rwPerfPanel; localStorage rw_perf_lv (auto|low|mid|full), rw_ui_scale (เฉพาะมือถือ); html.rw-p-low/mid, rw-no-anim/glow/blur/wc/fc ผ่าน rwFx (rw_fx_*) + event rwfx', 'ตัววัดกระตุกตอนเลื่อน (scroll capture + rAF 400ms) รวมในข้อความสเปก', 'ROWS ของ rwFx เพิ่ม 7 แถว (anim,glow,blur,sfx,vib,wcOrb,fcBtn); vibrate ถูกห่อด้วย __rwNoVib; __rwMute ถูกบังคับเฉพาะเมื่อสวิตช์ sfx ปิด', 'โลโก้ sidebar: img icons/ghost.svg class rw-logo rwGhost (ไม่ชน selector Yuko Avatar เดิม)'], items: [] },
       { v: '2.376.0', date: '2026-12-21', pub: ['🌀 ไอคอนแชตโลกเป็นประตูมิติ: วงแหวนสีรุ้งหมุน แกนกลางหมุนวน มีออร่าเรืองแสงหายใจ และป้ายอักษร “แชตโลก” ไล่สี • กดแล้วมีเสียง คลื่นกระจาย และประตูหมุนเร็ว • ซ่อนชิดขอบขวาโดยปกติ', '💌 ปุ่มใหม่ “แชตถึงเพื่อน” (พาสเทลน้ำเงิน-ชมพู) อยู่ชิดขอบขวา โผล่ครึ่งเดียว ดึงออกมาได้ ปล่อยแล้วเด้งกลับแบบสปริง ดึงสุดหรือแตะ = เปิดแชตเพื่อน มีตัวเลขข้อความใหม่และเรืองแสงเมื่อมีคนทัก ลากขึ้น-ลงเพื่อย้ายตำแหน่งได้'], dev: ['worldchat_v1.js: ไอคอนใหม่ .rg/.ct/.ic/em + zap() (sfx tap + burst), ขนาด 58px, ค่าเริ่มต้นชิดขวา', 'tools/friendbtn_v1.js: window.rwFriendBtn, สปริง k=240 c=15 (rAF, dt cap), rubber-band, drag แนวตั้งเก็บ rw_fc_y, อ่าน state.dmUnread, เปิดด้วย switchTab(friends-chat)'], items: [] },
@@ -13803,7 +13804,7 @@ ${viewUrl}`,
         const stack = String((err && err.stack) || '').split('\n').slice(0, 4).join(' | ').slice(0, 400);
         const tab = (document.querySelector('[id^="tab-"]:not(.hidden)') || {}).id || '';
         const d = document.createElement('div'); d.id = 'rwErrCard'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:9470;width:min(92vw,360px);background:rgba(30,20,28,.96);border:1px solid rgba(251,113,133,.55);border-radius:18px;padding:12px 14px;color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.5)';
-        d.innerHTML = '<div style="font-weight:800;font-size:13px">😵 ' + escapeHtml(title || 'เกิดข้อผิดพลาดบางอย่าง') + '</div><div style="font-size:11px;color:#fecdd3;margin-top:3px;word-break:break-word">' + escapeHtml(msg.slice(0, 120)) + '</div><div style="display:flex;gap:8px;margin-top:9px"><button type="button" id="rwErrSend" style="flex:1;height:38px;border-radius:12px;background:linear-gradient(90deg,#f43f5e,#ec4899);font-weight:800;font-size:12px">📨 ส่งรายงานถึงทีมงาน</button><button type="button" id="rwErrX" style="width:44px;height:38px;border-radius:12px;background:rgba(255,255,255,.12)">✕</button></div>';
+        d.innerHTML = '<div style="font-weight:800;font-size:13px">😵 ' + escapeHtml(title || 'เกิดข้อผิดพลาดบางอย่าง') + '</div><div style="font-size:11px;color:#fecdd3;margin-top:3px;word-break:break-word">' + escapeHtml(msg.slice(0, 120)) + '</div><div style="display:flex;gap:8px;margin-top:9px"><button type="button" id="rwErrSend" style="flex:1;height:38px;border-radius:12px;background:linear-gradient(90deg,#f43f5e,#ec4899);font-weight:800;font-size:12px">📨 ส่งรายงานถึงทีมงาน</button>' + (/กระตุก/.test(String(title || '')) ? '<button type="button" id="rwErrLite" style="height:38px;padding:0 12px;border-radius:12px;background:rgba(56,189,248,.25);border:1px solid rgba(56,189,248,.5);font-weight:800;font-size:12px">⚡ ลดเอฟเฟกต์</button>' : '') + '<button type="button" id="rwErrX" style="width:44px;height:38px;border-radius:12px;background:rgba(255,255,255,.12)">✕</button></div>';
         document.body.appendChild(d); cur = { msg, stack, tab };
         setTimeout(() => { if (document.getElementById('rwErrCard') === d) d.remove(); }, 20000);
       }
@@ -13815,7 +13816,7 @@ ${viewUrl}`,
         const C = window.YukoCloud; const cu = (state.users || []).find(x => x.id === state.currentUserId);
         const ua = navigator.userAgent || ''; const dev = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'อื่นๆ';
         let ex = ''; try { const lu = window.__rwLastUp; if (lu) ex += '\nไฟล์ล่าสุด: ' + lu.type + ' ' + Math.round((lu.size || 0) / 1024) + 'KB ' + lu.name; const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]').slice(-3); if (L.length) ex += '\nlog: ' + JSON.stringify(L).slice(0, 400); const cn = navigator.connection; if (cn) ex += '\nnet: ' + (cn.effectiveType || '') + ' ' + (cn.downlink || ''); ex += '\nUA: ' + ua.slice(0, 120); } catch (e) {}
-        const text = ('[รายงานอัตโนมัติ] ' + cur.msg + '\nหน้า: ' + cur.tab + ' ' + (location.hash || '') + '\nstack: ' + cur.stack + ex).slice(0, 1500);
+        const text = ('[รายงานอัตโนมัติ] ' + cur.msg + (window.rwDiag ? window.rwDiag.block(cur.msg) : '') + '\nหน้า: ' + cur.tab + ' ' + (location.hash || '') + '\nstack: ' + cur.stack + ex).slice(0, 1500);
         if (C && C.ready && C.user && C.db && cu && cu.cloudUid === C.user.uid) {
           try { await C.db.collection('feedback').add({ uid: C.user.uid, type: 'bug', text, ver: APP_VERSION, device: dev + ' ' + screen.width + 'x' + screen.height, at: Date.now(), status: 'new', note: '' }); document.getElementById('rwErrCard')?.remove(); showToast('ส่งรายงานถึงทีมงานแล้วค่ะ ขอบคุณมาก 💙', 'success'); }
           catch (e) { showToast('ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'warn'); }
@@ -21780,7 +21781,7 @@ ${viewUrl}`,
           lastAt = now; e.sent = now; try { localStorage.setItem(SK, JSON.stringify(S)); } catch (er) {}
           const ua = navigator.userAgent || '', dev = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'อื่นๆ';
           const tab = (document.querySelector('[id^="tab-"]:not(.hidden)') || {}).id || '';
-          const text = ('[ตรวจพบอัตโนมัติ] ' + String(msg || '').slice(0, 300) + '\nหน้า: ' + tab + '\nstack: ' + String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 500)).slice(0, 1500);
+          const text = ('[ตรวจพบอัตโนมัติ] ' + String(msg || '').slice(0, 300) + (window.rwDiag ? window.rwDiag.block(msg) : '') + '\nหน้า: ' + tab + '\nstack: ' + String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 500)).slice(0, 1500);
           C.db.collection('feedback').add({ uid: C.user.uid, type: 'bug', text, ver: APP_VERSION, device: dev + ' ' + screen.width + 'x' + screen.height, at: now, status: 'new', note: '', auto: true, sig, cnt: e.n }).catch(() => {});
           return true;
         } catch (er) { return false; }
@@ -28371,7 +28372,45 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     b.addEventListener('click', panel); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   groups(); setInterval(function () { try { groups(); card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2500);
-  window.rwPerfPanel = panel;
+  window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
+})();
+</script>
+<script>
+/* v2.379 วินิจฉัยบั๊ก/อาการกระตุกเบื้องต้น (ไม่ใช้โควตา AI): จับตำแหน่ง error + การกระทำล่าสุด (เฉพาะปุ่ม/ลิงก์ ไม่เก็บข้อความที่พิมพ์) → สรุป "สาเหตุที่น่าจะเป็น" ภาษาไทยแนบไปกับรายงาน feedback • ตรวจกระตุกตอนเลื่อนแล้วเด้งการ์ดให้ลดเอฟเฟกต์/ส่งรายงาน */
+(function () {
+  const acts = []; let loc = '';
+  document.addEventListener('click', function (e) {
+    try { const t = e.target && e.target.closest && e.target.closest('button,a,[role=button],[data-tab],[data-menu-go]'); if (!t || /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+      const d = t.getAttribute('data-menu-go') || t.getAttribute('data-tab') || t.id || t.getAttribute('aria-label') || (t.textContent || '').trim().slice(0, 16) || t.tagName.toLowerCase();
+      acts.push(String(d).replace(/\s+/g, ' ').slice(0, 24)); if (acts.length > 6) acts.shift(); } catch (x) {}
+  }, true);
+  window.addEventListener('error', function (e) { try { if (e && e.filename) loc = String(e.filename).split('/').pop().slice(0, 30) + ':' + e.lineno + ':' + e.colno; } catch (x) {} }, true);
+  const R = [
+    [/Cannot read[ ](?:property|properties) of (null|undefined)(?: \(reading '([^']+)'\))?/i, function (m) { return ['โค้ดอ่านค่า' + (m[2] ? " '" + m[2] + "'" : '') + ' จากข้อมูลที่ยังไม่มี (' + m[1] + ') — มักเพราะ element/ข้อมูลยังไม่ถูกสร้างหรือถูกลบก่อน', 'เช็ก null ก่อนใช้ หรือรอให้ข้อมูลโหลดเสร็จ']; }],
+    [/Cannot access '?(\w+)'? before initialization/i, function (m) { return ['ใช้ตัวแปร ' + m[1] + ' ก่อนประกาศ (TDZ)', 'ย้ายการประกาศ const/let ขึ้นก่อนจุดที่เรียกใช้ตอนโหลด (ดู LESSONS: TDZ)']; }],
+    [/(\w+) is not defined/i, function (m) { return ['ไม่พบตัวแปร/ฟังก์ชัน ' + m[1] + ' — ไม่ได้ประกาศ ชื่อผิด หรืออยู่คนละสโคป/สคริปต์', 'ตรวจชื่อ ลำดับการโหลดสคริปต์ หรือเปิดผ่าน window.' + m[1]]; }],
+    [/(\S+) is not a function/i, function (m) { return ['เรียก ' + m[1] + ' ซึ่งไม่ใช่ฟังก์ชัน — ยังไม่ถูกติดตั้ง/ถูกทับ/ชื่อผิด', 'เช็กว่าฟังก์ชันถูกกำหนดก่อนเรียก (ถ้าเป็น window.xxx ต้องมีตัวป้องกัน typeof)']; }],
+    [/permission-denied|insufficient permissions/i, function () { return ['กฎ Firestore ปฏิเสธการเขียน/อ่าน — กฎบนเซิร์ฟเวอร์น่าจะยังไม่ใช่ล่าสุด', 'วาง firestore.rules ล่าสุดใน Firebase Console แล้ว Publish']; }],
+    [/resource-exhausted|quota/i, function () { return ['โควตา Firestore/Worker/พื้นที่เก็บข้อมูลเต็ม', 'ลดจำนวนอ่าน-เขียน หรือรอรีเซ็ตโควตารายวัน']; }],
+    [/QuotaExceeded|localStorage|storage/i, function () { return ['พื้นที่เก็บข้อมูลในเครื่องเต็ม', 'ล้างแคช/ข้อมูลเก่า หรือลดขนาดข้อมูลที่เก็บ']; }],
+    [/unavailable|network|offline|timeout|fetch/i, function () { return ['เครือข่ายหรือเซิร์ฟเวอร์ไม่ตอบชั่วคราว', 'มักหายเอง ถ้าเกิดซ้ำให้ตรวจ Worker/บริการปลายทาง']; }],
+    [/jank/i, function () { return ['เลื่อนแล้วเฟรมช้า (>34ms) เกินเกณฑ์ — น่าจะเกิดจากเบลอ/เงา/แอนิเมชัน/รูป-วิดีโอจำนวนมากบนเครื่องที่ไม่แรง', 'ลดระดับความลื่น (ประหยัด) หรือปิดเบลอ/แอนิเมชัน แล้วดูสเปกเครื่อง']; }]
+  ];
+  function analyze(msg) { const t = String(msg || ''); for (let i = 0; i < R.length; i++) { const m = R[i][0].exec(t); if (m) return R[i][1](m); } return ['ยังสรุปสาเหตุแน่ชัดไม่ได้ — ดูตำแหน่ง/ขั้นตอนก่อนหน้าประกอบ', 'ลองทำซ้ำตามขั้นตอนก่อนหน้า แล้วดู stack']; }
+  function block(msg) {
+    try { const a = analyze(msg), J = window.rwJank || {}; const lv = (function () { try { return localStorage.getItem('rw_perf_lv') || 'auto'; } catch (e) { return 'auto'; } })();
+      return ('\n🧠 สาเหตุที่น่าจะเป็น: ' + a[0] + '\n🔧 แนวทาง: ' + a[1] + (loc ? '\n📍 ตำแหน่ง: ' + loc : '') + (acts.length ? '\n👣 ก่อนหน้านี้กด: ' + acts.join(' › ') : '') + '\n⚙️ ความลื่น: ' + lv + (window.rwDev && window.rwDev.tier ? ' • เครื่อง ' + window.rwDev.tier : '') + (J.fr ? ' • กระตุก ' + J.lg + '/' + J.fr + ' เฟรม' : '')).slice(0, 560);
+    } catch (e) { return ''; }
+  }
+  window.rwDiag = { analyze: analyze, block: block };
+  document.addEventListener('click', function (e) { const b = e.target && e.target.closest && e.target.closest('#rwErrLite'); if (!b) return; try { localStorage.setItem('rw_perf_lv', 'low'); window.rwApplyPerf && window.rwApplyPerf(); document.getElementById('rwErrCard') && document.getElementById('rwErrCard').remove(); showToast('⚡ ปรับเป็นโหมดประหยัดแล้ว ลองเลื่อนดูอีกครั้ง'); } catch (x) {} });
+  /* ตรวจกระตุกตอนเลื่อน: ทุก 6 วิ ถ้าเฟรมที่วัดได้ ≥90 และช้าเกิน 30% ติดต่อกัน 2 รอบ → เด้งการ์ด (ไม่เกิน 1 ครั้ง/ชั่วโมง) */
+  let bad = 0, lastCard = 0, pf = 0, pl = 0;
+  setInterval(function () {
+    try { const J = window.rwJank; if (!J) return; const lv = localStorage.getItem('rw_perf_lv') || 'auto'; const df = J.fr - pf, dl = J.lg - pl; pf = J.fr; pl = J.lg; const ratio = df ? dl / df : 0;
+      if (df >= 90 && ratio > 0.3 && lv !== 'low') bad++; else if (df >= 90) bad = 0;
+      if (bad >= 2 && Date.now() - lastCard > 3600000 && typeof window.rwErrCard === 'function') { lastCard = Date.now(); bad = 0; window.rwErrCard('ตรวจพบอาการกระตุกตอนเลื่อน', new Error('jank: เฟรมช้า ' + dl + '/' + df + ' (' + Math.round(ratio * 100) + '%) ช้าสุด ' + Math.round(J.worst) + 'ms')); } } catch (e) {}
+  }, 6000);
 })();
 </script>
 <script>
