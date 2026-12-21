@@ -3935,7 +3935,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.313.0';
+    const APP_VERSION = '2.314.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3952,6 +3952,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.314.0', date: '2026-12-21', pub: ['💻 บนคอมพิวเตอร์ พิมพ์คอมเมนต์แล้วกด Enter เพื่อส่งได้เลย (แชทเพื่อน/แชทสด/แชท AI ส่งด้วย Enter อยู่แล้ว) • Shift+Enter ไม่ส่ง • บนมือถือ Enter ยังขึ้นบรรทัดใหม่ตามเดิม'], dev: ['capture keydown: #cmt_in_* + Enter (ไม่ shift/ctrl/alt, ไม่ isComposing/keyCode 229) + (hover:hover)&(pointer:fine) → คลิก [data-add-cmt] ของโพสต์นั้น; ผ่าน guard need() เดิมของระบบล็อกอิน'], items: [] },
       { v: '2.313.0', date: '2026-12-21', pub: ['🐓 สัตว์เลี้ยงสายใหม่ "ไก่ชน" 7 สายพันธุ์ในตลาด: ไก่โลก, ไก่ดาวอังคาร, ไก่ดาวนาเมก, ไก่ดาวพฤหัส, ไก่ดาวเสาร์, ไก่อวกาศ, ไก่ดาวพลูโต — หงอน จะงอยปาก หางสีเฉพาะตัว สเตตัสไม่เหมือนกัน', 'ตลาดมีหมวดใหม่ 🥊 สนามไก่ชน: ฝึกสกิล 4 แบบ (จิกแรง ปีกเหล็ก ฝีเท้าไว ใจสู้) เลเวลละ +1 สเตตัส สูงสุด Lv.5 และประลองกับคู่ต่อสู้ 4 ระดับ ชนะได้ RW', 'ของใช้ไก่ชนใหม่: เกราะอก เดือยเหล็ก ผ้าพันเดือย ฯลฯ, ยาแก้ช้ำว่านหางจระเข้ ชุดทำแผล ยาฟื้นพลังหลังศึก และอาหารเสริมบัฟ (ไข่ต้มโปรตีน ข้าวโพดสมุนไพร น้ำผึ้งขมิ้น ชาโสม) ได้บัฟสเตตัสชั่วคราว 45 นาที', 'สเตตัสไก่ชนช่วยลดความเสียหายและเพิ่มโอกาสห้ามน้องตอนตีกัน'], dev: ['client-side catalog: rfAdd() ถูกเรียกใน catApply เพิ่ม MK.chr(7)/cos(8)/med(3)/treat(4 มี bf)/food(1) ไม่ต้องแก้ Worker; decoFor วาด SVG หงอน/ปาก/หาง (sk.rf)', 'S.sk{pw,gd,sp,hr} ระดับ 0–5 (+1 atk/def/luk/cha), S.buffs[{k,v,until}] → totalStats ผ่าน rfBonus; arena: อัตราชนะ logistic((my-opp)/6)+luk, จำกัด 6 ครั้ง/วัน, HP -; mkUse: it.bf → applyBuff', 'plMeet.fightStart: dmg ลดตาม def, โอกาสห้าม + cha'], items: [] },
       { v: '2.312.0', date: '2026-12-21', pub: ['เดสก์ท็อปใหญ่ขึ้นเหมาะกับขนาดจอ: ตัวหนังสือ ปุ่ม เมนู ทุกหน้าขยายตามความกว้างจอ (จอ 1920 ใหญ่ขึ้นราว 25% จอ 4K ราว 55%) หน้าโปรไฟล์/แชท/เมนูกว้างขึ้น และแผงข้างซ้าย-ขวาขยายตามจอ', 'มือถือและแท็บเล็ตไม่เปลี่ยน'], dev: ['CSS #rwDeskScale @media(min-width:1280px): html font-size clamp(16px, 8px+.65vw, 26px) + --rwu; text-[Npx] 9–16 สเกลด้วย calc(N*--rwu); ขยาย max-width ของ tab-profile/friends-chat/chat/memory/menu/home'], items: [] },
       { v: '2.311.0', date: '2026-12-21', pub: ['แก้ปุ่มเควสรายวันกะพริบรัวเวลาเอาเมาส์ไปวาง (คอมและมือถือ) — ตอนนี้นิ่ง ไม่เด้งหนี', 'เอฟเฟกต์ใหม่ตอนวางเมาส์: ไอคอนโยกเบาๆ วงแสงหมุนเร็วขึ้น ประกายลอยขึ้น และขึ้นข้อความเควสวันนี้', 'แตะบนมือถือมีเอฟเฟกต์กดยุบและเด้งกลับ'], dev: ['rwQOrb: ต้นเหตุ = easing overshoot (1.35) ทำให้ element เด้งผ่านเมาส์ → pointerenter/leave วนลูป + qoWake ซ้ำ; แก้: QO.hv (hover state) ไม่ตั้งเวลา tuck ขณะ hover, ::before ขยาย hit area 16px, transition .hv ไม่ overshoot, burst จำกัด 1.5 วิ'], items: [] },
@@ -13986,6 +13987,8 @@ ${viewUrl}`,
       }
       window.rwNeedTerms = need;
       document.addEventListener('click', (e) => { const t = e.target && e.target.closest && e.target.closest(LOCK); if (t && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
+      /* v2.314 Enter ส่งคอมเมนต์ (เดสก์ท็อป) */
+      document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.keyCode === 229) return; const id = (e.target && e.target.id) || ''; if (!/^cmt_in_/.test(id)) return; if (!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches)) return; const b = document.querySelector('[data-add-cmt="' + id.slice(7) + '"]'); if (b) { e.preventDefault(); b.click(); } });
       document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const id = (e.target && e.target.id) || ''; if ((/^cmt_in_/.test(id) || id === 'dmChatInput' || id === 'liveChatInput') && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
       document.addEventListener('submit', (e) => { const f = e.target; if (f && f.querySelector && f.querySelector('#dmChatInput,#liveChatInput') && need()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
       setTimeout(() => { try { if (loggedIn() && !window.rwTermsAccepted() && !sessionStorage.getItem('rw_terms_asked')) { sessionStorage.setItem('rw_terms_asked', '1'); openTermsModal(); const m = document.getElementById('termsModal'); if (m) m.style.zIndex = '9400'; } } catch (er) {} }, 6000);
