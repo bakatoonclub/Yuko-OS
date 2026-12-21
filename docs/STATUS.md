@@ -415,3 +415,4 @@
 - v2.361–2.362 เมนูลัด ✦ เสียง/ออร่า + fix element หาย; fix คอมเมนต์ในโปรไฟล์คนอื่นไม่โผล่ (__redraw วาด #mpPostsList ซ้ำ)
 - v2.363 ของขวัญขึ้นฟีด: gifts + gifts/{code}/claimed (rules test 147/0), การ์ด #rwGiftBox, popup คนรับ 3 วิ สุ่มแอนิเมชัน+เสียง; fix ช่องแคปชันไม่เคลียร์ (rwDrafts.clear)
 - v2.364 fix ปาร์ตี้: ผู้ถูกเชิญอ่านปาร์ตี้ได้ก่อนกดรับ (rules read + exists invite, test 149/0)
+- v2.365 fix ภารกิจประจำวัน: online/outfit/buy ไม่เคยนับ → เพิ่ม qAdd 3 ที่ (ครบ 6 ข้อรับโบนัสได้)
