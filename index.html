@@ -582,6 +582,7 @@
 #privateChatModal > div{height:min(92dvh,900px)} body:not(.is-staff) .admin-only{display:none!important}  .rw-logo { font-family: ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Varela Round","Arial Rounded MT Bold","Quicksand","Avenir Next","Segoe UI","Roboto",system-ui,sans-serif !important; font-weight: 900 !important; letter-spacing: -0.02em; color: #fff !important; -webkit-text-stroke: 0.04em #fff; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 2px 14px rgba(125,170,255,.5); line-height: 1.05; }
   </style>
 <style id="rwDeskScale">
+#tab-profile{flex-shrink:0}
 @media (min-width:1280px){
 html{font-size:clamp(16px,calc(8px + .65vw),26px);--rwu:calc(1rem / 16)}
 #tab-profile{max-width:60rem!important}
@@ -4015,7 +4016,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.397.0';
+    const APP_VERSION = '2.399.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4032,6 +4033,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.399.0', date: '2026-12-21', pub: ['🤝 เป็นเพื่อนกันแล้ว = ติดตามกันอัตโนมัติทันที ไม่ต้องไปกดติดตามอีก (ทั้งคนรับและคนส่งคำขอ รวมเพื่อนเดิมที่เคยเป็นอยู่แล้วด้วย) • ถ้าอยากเลิกติดตามคนไหน กดเลิกได้ตามปกติ ระบบจะไม่ติดตามกลับมาเอง'], dev: ['rwFollow.auto(): วนเพื่อน cu.friends ที่มี cloudUid และยังไม่อยู่ใน rw_autofol_<uid> (localStorage) → push(follow) แล้วเพิ่ม cu.following/target.followers; มาร์คว่าจัดการแล้วเพื่อเคารพการเลิกติดตามด้วยมือ; เรียกทุก 8 วิ + หลังกดรับเพื่อน + หลังโหลด; ไม่แก้ rules (follows/{me_t} เขียนได้เฉพาะฝั่งตัวเอง)'], items: [] },
+      { v: '2.398.0', date: '2026-12-21', pub: ['🖥️ แก้หน้าโปรไฟล์ของตัวเองบนคอมเลื่อนลงไม่ได้ — เนื้อหาด้านล่าง (โพสต์/รูป/อัลบั้ม) ถูกตัดทิ้ง ตอนนี้เลื่อนดูได้ครบเหมือนมือถือ'], dev: ['#tab-profile มี overflow-hidden → เป็น flex item ใน main (desktop: height 100dvh, flex-col) จึงหดเหลือความสูง main แล้วตัดเนื้อหา; เพิ่ม #tab-profile{flex-shrink:0} ใน rwDeskScale'], items: [] },
       { v: '2.397.0', date: '2026-12-21', pub: ['🖼️ แก้อัปโหลดรูปแล้วขึ้น “แนบสื่อไม่สำเร็จ: Load failed” (พบบน iPhone): สาเหตุคือแอปพยายามอ่านรูปที่บีบอัดแล้วผ่านลิงก์ภายในที่ระบบความปลอดภัยของเบราว์เซอร์ไม่อนุญาต ตอนนี้ส่งไฟล์ที่บีบอัดแล้วไปอัปโหลดตรงๆ ไม่ผ่านขั้นตอนนั้น • รูปการ์ดไอเท็ม/สัตว์บีบให้เล็กเหลือไม่เกิน 640px เร็วและเบาขึ้น • แก้เรื่องเดียวกันในส่วนรูปที่ AI สร้างด้วย'], dev: ['สาเหตุ: CSP connect-src ไม่มี data:/blob: แต่ upImage ทำ fetch(c.dataUrl) (และตัวสร้างรูป AI ทำ fetch(data:…)) → Safari โยน TypeError Load failed', 'แก้: window.rwDataToBlob(dataUrl) (atob→Blob) + upImage ใช้ c.blob ตรงๆ; upImage(file, uid, opt{max,limit}) และ rwCmtUploadMedia รับ pm.max; catedit ส่ง max:640'], items: [] },
       { v: '2.396.0', date: '2026-12-21', pub: ['⚡ แก้การ์ดไอเท็ม/สัตว์ให้บันทึกแล้วเห็นทันที: เปลี่ยนชื่อ/รายละเอียด/ไอคอน/รูป หรือสร้างการ์ดใหม่ หน้าตลาดจะอัปเดตทันทีโดยไม่ต้องเปิดใหม่ (เดิมต้องรอและไม่มีอะไรเกิดขึ้น) • ถ้าบันทึกกับเซิร์ฟเวอร์ไม่สำเร็จ จะย้อนกลับและบอกสาเหตุชัดๆ (เช่น ยังไม่ได้วางกฎ Firestore ล่าสุด / ไม่มีสิทธิ์)'], dev: ['catedit: commit()/remove() optimistic (อัปเดต OV/OC → apply → rwPetRedraw → ปิดหน้าต่าง แล้ว set/delete; ล้มเหลว → revert + toast พร้อม e.code); snapshot ก็ redraw', 'pet IIFE: window.rwPetRedraw() (mkDraw+pfDraw+render), window.rwPetUninject(id)'], items: [] },
       { v: '2.395.0', date: '2026-12-21', pub: ['🐾 โปรไฟล์น้อง: แท็บใหม่ “คอลเลกชัน” รวมสัตว์เลี้ยงทุกตัวที่ซื้อมา แตะตัวไหนก็เปลี่ยนมาโชว์ตัวนั้นทันที (เปลี่ยนฟรีไม่จำกัด) • แต่ละตัวมีของของตัวเอง: เสื้อผ้า/หน้า-ผม/หลัง + ของตกแต่ง 3 ช่อง + ช่องไอเท็มพก (บัฟ) 2 ช่อง — สลับตัวแล้วชุดและของตกแต่งของตัวนั้นกลับมาเอง', '🧩 ช่องข้างตัวน้อง: ซ้ายคือช่องสวมใส่ (หัว/หน้า/ชุด/หลัง) ขวาคือของตกแต่ง 3 ช่อง และช่องไอเท็มพก 2 ช่อง (ยาที่ใส่ไว้จะถูกจัดไว้ลำดับแรกในสนามฝึกซ้อม) แตะช่องเพื่อเลือกของ'], dev: ['pet IIFE: switchPet(id) เก็บ/คืนบันเดิลต่อสัตว์ใน S.eqBy[skin] = {eq, props, bf, scene}; ตลาด action skin เรียก switchPet (เลิกค่าเปลี่ยน 200 RW); pfSide() ช่องข้างเวที; tab pets; S.bf[2] ช่องพก; rwPetArena.info เรียงยา bf ก่อน', 'ยังไม่ครอบคลุม: ชื่อ/อายุ/ความสนิทยังใช้ร่วมกันทุกตัว; ช่อง “บัฟ” เป็นยา (group med) ก่อน — บัฟตามแผน PLAN_CATALOG_POWER มาทีหลัง'], items: [] },
@@ -10816,6 +10819,7 @@ ${msg}`;
       try {
         if (window.YukoCloud && window.YukoCloud.mirrorFriendAction) {
           const __p = window.YukoCloud.mirrorFriendAction(action, target); // v2.86.0
+          if (action === 'accept') setTimeout(function () { try { window.rwFollow && window.rwFollow.auto(); } catch (e) {} }, 1500);
           if (action === 'add' && __p && __p.then && window.YukoCloud.isLinked && window.YukoCloud.isLinked()) {
             __p.then(okc => { if (!okc && !target.cloudUid) showToast('คำขอยังอยู่แค่ในเครื่องนี้ — เพื่อนคนนี้ยังไม่ได้เชื่อมบัญชี Cloud ให้เพื่อนเข้าระบบในแอปเวอร์ชันล่าสุด หรือสแกน QR กันค่ะ', 'warn'); });
           }
@@ -26236,7 +26240,28 @@ ${viewUrl}`,
         if (hit) { try { localStorage.setItem(mk, String(hit)); } catch (e) {} if (last || c.fr <= hit * 2) celebrate(hit); }
         mount(true);
       }
-      window.rwFollow = { push: push, burst: function () { burst(lastPt.x, lastPt.y, '⭐'); }, counts: counts, openList: openList, sync: sync, mount: mount };
+      let autoBusy = false;
+      async function auto() {
+        if (autoBusy) return; const me = myU(); const cu = cuL(); if (!me || !cu || cu.cloudUid !== me || !Array.isArray(cu.friends) || !cu.friends.length) return;
+        autoBusy = true;
+        try {
+          const key = 'rw_autofol_' + me; let done = []; try { done = JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (e) { done = []; }
+          if (!Array.isArray(cu.following)) cu.following = []; let n = 0, ch = false;
+          for (const fid of cu.friends.slice()) {
+            if (n >= 20) break; if (done.indexOf(fid) >= 0) continue;
+            const t = (state.users || []).find(function (x) { return x.id === fid; }); if (!t || !t.cloudUid || t.cloudUid === me) continue;
+            if (cu.following.indexOf(fid) < 0) {
+              n++; await push(fid, true);
+              cu.following.push(fid); if (!Array.isArray(t.followers)) t.followers = []; if (t.followers.indexOf(cu.id) < 0) t.followers.push(cu.id); ch = true;
+            }
+            done.push(fid);
+          }
+          try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+          if (ch) { state.followingIds = cu.following.slice(); try { saveState(); } catch (e) {} }
+        } catch (e) {} finally { autoBusy = false; }
+      }
+      setTimeout(auto, 4000); setInterval(function () { if (!document.hidden) auto(); }, 8000);
+      window.rwFollow = { auto: auto, push: push, burst: function () { burst(lastPt.x, lastPt.y, '⭐'); }, counts: counts, openList: openList, sync: sync, mount: mount };
       document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('.rwFl [data-fl]'); if (b) { e.stopPropagation(); openList(b.getAttribute('data-u'), b.getAttribute('data-fl')); } }, true);
       window.addEventListener('yukocloud:auth', function () { setTimeout(sync, 5000); });
       setTimeout(sync, 9000); setInterval(function () { sync(); }, 120000); setInterval(function () { mount(false); }, 1500);
