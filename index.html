@@ -3960,7 +3960,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.320.0';
+    const APP_VERSION = '2.321.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3977,6 +3977,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.321.0', date: '2026-12-21', pub: ['📅 "เช็คอินรายวัน" อยู่ในภารกิจทุกวันแล้ว (เดิมสุ่มไม่เจอบางวัน) และนับให้อัตโนมัติเมื่อเข้าแอปในวันนั้น', '🎁 ทำภารกิจเสร็จได้รางวัลเข้าทันที ไม่ต้องกดรับเอง (เดิมต้องเปิดหน้าภารกิจแล้วกดรับ ถ้าไม่กดก็เหมือนไม่ได้ของ) รวมโบนัสครบทุกข้อด้วย และของที่ค้างไว้จะได้ย้อนหลังทันทีที่เปิดแอป'], dev: ['qPick: บังคับ ck1 เป็นภารกิจระดับง่ายข้อแรกทุกวัน; qDay: Q.p.checkin=1 อัตโนมัติ; qAuto() ใน qBadge (guard qAuto.b) เคลม RW ภารกิจที่ครบแต่ยังไม่รับ + เรียก qBonus เมื่อ cl>=6 + toast; ปุ่มรับเดิมยังอยู่ (กรณี S ไม่พร้อมตอนนั้น)'], items: [] },
       { v: '2.320.0', date: '2026-12-21', pub: ['🛍️ แก้ตลาดสัตว์เลี้ยงโหลดไม่สำเร็จในบางเครื่อง: รอระบบคลาวด์พร้อมก่อน ลองโหลดซ้ำอัตโนมัติ (ไม่ค้างถ้าเน็ตช้า) และบอกสาเหตุชัดเจน เช่น ยังไม่ล็อกอิน / เน็ตมีปัญหา / ขอบ่อยเกินให้รอสักครู่'], dev: ['catLoad: รอ YukoCloud.ready+user สูงสุด 10 วิ (เดิมคืน false ทันทีถ้ายังไม่พร้อม), fetch มี AbortController 12 วิ + retry 2 ครั้ง (backoff 1.2s/2.5s), เก็บ catErr (login/net/rate/server) ให้ openMarket ใช้แสดงข้อความ, 429 ไม่ retry; ไม่ cache ความล้มเหลว'], items: [] },
       { v: '2.319.0', date: '2026-12-21', pub: ['💬 หน้าต่างแชทส่วนตัวบนมือถือเล็กลง ไม่เต็มจอแนวตั้งแล้ว (เริ่มที่ ~62% ของจอ ชิดขอบล่าง)', 'ลากแถบจับ ▬ ด้านบนหน้าต่างเพื่อยืด/หดความสูงได้อิสระ (260px ถึง 94% ของจอ) ระบบจำขนาดที่ตั้งไว้และล็อกไว้ตามนั้น — ข้อความยาวแค่เลื่อนดูในกรอบ เลื่อนนุ่มและไม่ดึงหน้าเบื้องหลังตาม', 'ดับเบิลแตะแถบจับ = รีเซ็ตกลับขนาดเริ่มต้น'], dev: ['@media(max-width:767px): #privateChatModal items-end, panel height:min(var(--dmh,62dvh),94dvh)!important; #dmGrip (inject เป็นลูกคนแรกของ panel) pointer-drag → --dmh px บน documentElement, เก็บ rw_dmh_v1; #dmMessagesList overscroll-behavior:contain + scroll-behavior:smooth + -webkit-overflow-scrolling:touch; เดสก์ท็อปไม่เปลี่ยน'], items: [] },
       { v: '2.318.0', date: '2026-12-21', pub: ['📱 บนมือถือซ่อนเมนู "ปรับหน้าจอคอม" แล้ว (แสดงเฉพาะบนคอม)'], dev: ['#rwDpCard display:none เป็นค่าเริ่มต้น แสดงเฉพาะ (min-width:768px)&(pointer:fine); ค่า deskpref เดิมบนมือถือไม่มีผลอยู่แล้ว'], items: [] },
@@ -23977,11 +23978,11 @@ ${viewUrl}`,
         { id: 'feed6', ic: '🍖', t: 'ให้อาหารน้อง 6 ครั้ง', k: 'feed', n: 6, r: 7, l: 3 }, { id: 'play6', ic: '🏃', t: 'เล่นกับน้อง 6 ครั้ง', k: 'play', n: 6, r: 7, l: 3 }
       ];
       const QBONUS = 10;
-      function qDay() { const d = new Date().toDateString(); if (!S) return null; if (!S.q || S.q.d !== d) { const prev = S.q; const ydy = new Date(Date.now() - 864e5).toDateString(); const keep = prev && prev.d === ydy && prev.done ? (S.qStreak || 0) : 0; S.qStreak = keep; S.q = { d: d, p: {}, ids: {}, cl: [], bn: 0, done: 0, ps: null, ids2: qPick(d) }; } return S.q; }
+      function qDay() { const d = new Date().toDateString(); if (!S) return null; if (!S.q || S.q.d !== d) { const prev = S.q; const ydy = new Date(Date.now() - 864e5).toDateString(); const keep = prev && prev.d === ydy && prev.done ? (S.qStreak || 0) : 0; S.qStreak = keep; S.q = { d: d, p: {}, ids: {}, cl: [], bn: 0, done: 0, ps: null, ids2: qPick(d) }; } if (!S.q.p.checkin) S.q.p.checkin = 1; return S.q; }
       function qPick(d) {
         let h = 0; const sd = d + '|' + (uid() || ''); for (let i = 0; i < sd.length; i++) h = (h * 31 + sd.charCodeAt(i)) >>> 0; const rnd = function () { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
         const out = [], used = {}; const take = function (lv, n) { const pool = QP.filter(function (q) { return q.l === lv && !used[q.k]; }); for (let i = 0; i < n && pool.length; i++) { const x = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; if (used[x.k]) { i--; continue; } used[x.k] = 1; out.push(x.id); for (let j = pool.length - 1; j >= 0; j--) if (pool[j].k === x.k) pool.splice(j, 1); } };
-        take(1, 2); take(2, 3); take(3, 1); return out;
+        out.push('ck1'); used.checkin = 1; take(1, 1); take(2, 3); take(3, 1); return out;
       }
       function qAdd(k, key, n) {
         try {
@@ -23992,7 +23993,11 @@ ${viewUrl}`,
       }
       function qList() { const Q = qDay(); return Q ? Q.ids2.map(function (id) { return QP.filter(function (q) { return q.id === id; })[0]; }).filter(Boolean) : []; }
       function qReady() { const Q = qDay(); if (!Q) return 0; return qList().filter(function (q) { return (Q.p[q.k] || 0) >= q.n && Q.cl.indexOf(q.id) < 0; }).length + (!Q.bn && Q.cl.length >= 6 ? 1 : 0); }
-      function qBadge() { try { qOrbSync(); } catch (e) {} const b = document.getElementById('rwQsBd'); if (!b) return; const n = qReady(); b.textContent = n; b.style.display = n ? 'inline-block' : 'none'; }
+      function qAuto() {
+        if (qAuto.b || !S || S.dead) return; qAuto.b = 1;
+        try { const Q = qDay(); if (!Q) return; let g = 0; qList().forEach(function (q) { if ((Q.p[q.k] || 0) >= q.n && Q.cl.indexOf(q.id) < 0) { Q.cl.push(q.id); S.coins = (S.coins || 0) + q.r; g += q.r; } }); if (g) { save(); try { toast('📜 ภารกิจสำเร็จ! +' + g + ' RW เข้ากระเป๋าแล้ว'); beep(660, 880); } catch (e) {} } if (!Q.bn && Q.cl.length >= 6) qBonus(); } catch (e) {} finally { qAuto.b = 0; }
+      }
+      function qBadge() { try { qAuto(); } catch (e) {} try { qOrbSync(); } catch (e) {} const b = document.getElementById('rwQsBd'); if (!b) return; const n = qReady(); b.textContent = n; b.style.display = n ? 'inline-block' : 'none'; }
       function qClaim(id) {
         const Q = qDay(); if (!Q) return; const q = QP.filter(function (x) { return x.id === id; })[0]; if (!q || Q.ids2.indexOf(id) < 0 || Q.cl.indexOf(id) >= 0 || (Q.p[q.k] || 0) < q.n) return;
         Q.cl.push(id); S.coins = (S.coins || 0) + q.r; save(); try { beep(660, 880); } catch (e) {} qDraw(); if (!(Q.bn) && Q.cl.length >= 6) { qBonus(); }
