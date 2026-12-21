@@ -3908,7 +3908,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.301.0';
+    const APP_VERSION = '2.302.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3925,6 +3925,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.302.0', date: '2026-12-21', how: ['เอฟเฟกต์เทศกาลอิงปฏิทิน: คริสต์มาสเปิด 1–25 ธ.ค. พอเที่ยงคืนวันที่ 26 ปิดทันที (หิมะ ไฟประดับ สโนว์แมน ธีม) แม้เปิดแอปค้างอยู่ก็ปิดเอง'], items: ['window.rwSeasons / rwSeasonOn(id) เพิ่มเทศกาลใหม่ได้ที่ตารางเดียว', 'apply() เช็กซ้ำทุก 30 วิ + ตอนกลับเข้าแอป'] },
       { v: '2.301.0', date: '2026-12-21', how: ['ตัดคำไทยให้ถูกต้อง ไม่ตัดกลางคำ (เช่น "หา|กมี") ในป๊อบอัพแนะนำตัว, โปรไฟล์, โพสต์, คอมเมนต์, แชต'], items: ['Intl.Segmenter th + ZWSP ตามขอบคำ (rwThaiWrap)', 'CSS word-break:normal + text-wrap:pretty'] },
       { v: '2.300.0', date: '2026-12-21', how: ['แก้น้องเลี้ยงหายเหลือแต่ฐาน/โปรไฟล์น้องว่างเปล่า: ตัวน้อง (SVG) ถูกตัดขาดจากกันเพราะบรรทัดโค้ดสลับที่ — คืนรูปร่างน้องแล้ว'], items: ['ย้าย const svgU ไปหลังนิยาม SVG0 ทั้งก้อน', 'smoke test: เช็กว่า #rwPet svg มี path'] },
       { v: '2.299.0', date: '2026-12-21', how: ['ลบโหมดผู้มาเยือนออก: ต้องสมัครสมาชิก/เข้าสู่ระบบเท่านั้น หน้าต้อนรับเน้นปุ่ม "สมัครสมาชิกใหม่" เป็นหลัก', 'หลังเข้าระบบ ถ้าโปรไฟล์ยังไม่ครบ จะเด้งการ์ดให้ใส่ รูปโปรไฟล์ / รูปปก / แนะนำตัว และเช็กลิสต์ในโปรไฟล์ปิดทิ้งไม่ได้จนกว่าจะครบ'], items: ['rwProfSetup (rwMagic)', 'ลบ guestWelcomeBanner'] },
@@ -21974,7 +21975,10 @@ ${viewUrl}`,
     // ===== v2.277 ธีมคริสต์มาส: ไฟประดับ + หิมะตก (canvas เบาๆ) + น้องสโนว์แมนเด้งดึ๋ง • ทำงานเฉพาะ 1 ธ.ค.–7 ม.ค. =====
     (function () {
       const X = { force: null };
-      function season() { if (X.force != null) return X.force; const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 7); }
+      /* v2.302 ปฏิทินเทศกาล: เอฟเฟกต์เปิดเฉพาะช่วงเทศกาล — หมดวันสุดท้าย (เที่ยงคืน) ปิดทันทีแม้เปิดแอปค้างไว้ (เช็กทุก 30 วิ + ตอนกลับเข้าแอป) */
+      window.rwSeasons = window.rwSeasons || { xmas: { from: [11, 1], to: [11, 25], name: 'คริสต์มาส' } };
+      window.rwSeasonOn = function (id, now) { const s0 = window.rwSeasons[id]; if (!s0) return false; const d = now || new Date(), v = d.getMonth() * 100 + d.getDate(); return v >= s0.from[0] * 100 + s0.from[1] && v <= s0.to[0] * 100 + s0.to[1]; };
+      function season() { if (X.force != null) return X.force; return window.rwSeasonOn('xmas'); }
       function fx(k) { return !!(window.rwFx && window.rwFx.on(k, true)); }
       function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
       function lite() { return document.documentElement.classList.contains('rw-lite'); }
@@ -22047,6 +22051,7 @@ ${viewUrl}`,
         if (on && fx('man')) manOn(); else manOff();
       }
       window.addEventListener('rwfx', apply); window.addEventListener('rwperf', apply);
+      setInterval(function () { try { apply(); } catch (e) {} }, 30000); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { try { apply(); } catch (e) {} } });
       window.rwXmas = { apply: apply, setSeason: function (v) { X.force = v; apply(); }, state: function () { return { on: document.documentElement.classList.contains('rw-xmas'), snow: !!cv, man: !!man }; } };
       if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
     })();
