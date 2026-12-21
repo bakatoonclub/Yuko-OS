@@ -510,6 +510,15 @@ service cloud.firestore {
         && request.auth.uid in inc().mem && inc().mem.hasAll(resource.data.mem);
       allow delete: if signedIn() && resource.data.lead == request.auth.uid && resource.data.mem.size() == 1;
     }
+    match /parties/{pid}/messages/{mid} {
+      allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem;
+      allow create: if signedIn() && !blocked() && inc().from == request.auth.uid
+        && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem
+        && inc().keys().hasOnly(['from', 'fn', 'text', 'ts']) && inc().fn is string && inc().fn.size() <= 40
+        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500 && inc().ts is int;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
     match /partyInvites/{iid} {
       allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
       allow create: if signedIn() && !blocked() && inc().from == request.auth.uid && inc().to is string && inc().to != request.auth.uid
