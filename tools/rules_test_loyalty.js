@@ -167,6 +167,8 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('คำเชิญ: หัวตี้ชวนได้', setDoc(doc(U1, 'partyInvites', 'PM_P1'), { pid: 'P1', pname: 'ทีมดาว', pic: '🌟', from: 'U1', fn: 'x', to: 'PM', ts: 1 }));
   await yes('คำเชิญ: ผู้ถูกเชิญอ่านได้', getDoc(doc(PM, 'partyInvites', 'PM_P1')));
   await no('คำเชิญ: คนอื่นอ่านไม่ได้', getDoc(doc(AD, 'partyInvites', 'PM_P1')));
+  await yes('ปาร์ตี้: ผู้ถูกเชิญอ่านปาร์ตี้ได้ (ก่อนกดรับ)', getDoc(doc(PM, 'parties', 'P1')));
+  await no('ปาร์ตี้: คนไม่ได้รับเชิญยังอ่านไม่ได้', getDoc(doc(AD, 'parties', 'P1')));
   await no('ปาร์ตี้: เข้าแบบเพิ่ม 2 คนไม่ได้', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1', 'PM', 'AD'] }));
   await yes('ปาร์ตี้: เข้าด้วยคำเชิญ', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1', 'PM'] }));
   await yes('ปาร์ตี้: สมาชิกอ่านได้', getDoc(doc(PM, 'parties', 'P1')));

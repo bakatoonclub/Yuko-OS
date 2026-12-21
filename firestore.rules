@@ -489,7 +489,8 @@ service cloud.firestore {
     }
     // v2.356 ปาร์ตี้ (สูงสุด 5 คน): สมาชิกอ่าน • หัวตี้สร้าง/แก้ชื่อ/เตะ/โอนตำแหน่ง/ยุบ • สมาชิกออกเองได้ • เข้าได้ด้วยคำเชิญที่ถูกต้องเท่านั้น
     match /parties/{pid} {
-      allow read: if signedIn() && request.auth.uid in resource.data.mem;
+      allow read: if signedIn() && (request.auth.uid in resource.data.mem
+        || exists(/databases/$(database)/documents/partyInvites/$(request.auth.uid + '_' + pid)));
       allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['name', 'ic', 'lead', 'mem', 'ts'])
         && inc().lead == request.auth.uid && inc().mem == [request.auth.uid]
         && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 20 && inc().ic is string && inc().ic.size() <= 8 && inc().ts is int;
