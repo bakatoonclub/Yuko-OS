@@ -3209,7 +3209,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
           <img id="dmPeerAvatar" src="" alt="peer" class="w-8 h-8 rounded-full object-cover border border-sky-400/40 shrink-0" />
           <div class="min-w-0">
             <div id="dmPeerName" class="text-sm font-bold text-white truncate">แชทส่วนตัว</div>
-            <div class="text-[10px] text-emerald-300">● ออนไลน์</div>
+            <div id="dmPeerStatus" class="text-[10px] text-slate-400">…</div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.338.0';
+    const APP_VERSION = '2.340.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.340.0', date: '2026-12-21', pub: ['🫧 ฟองแชตเพื่อนไม่หายแล้ว: ถ้ายังไม่ได้กดปิด (✕) ฟองแชตจะค้างอยู่มุมขวาจอแม้รีเฟรช/อัปเดต/ปัดแอปทิ้งแล้วเข้าใหม่ เรียงซ้อนเป็นชั้นๆ สวยงาม (แตะหรือเอาเมาส์ชี้เพื่อคลี่ออก) มีแอนิเมชันและเสียงตอนเด้งขึ้นและตอนปิด'], dev: ['rwFl: drawBubbles ไม่ตัด list ทิ้งตอน users ยังไม่โหลด (เดิมทำให้ฟองหายหลังรีเฟรช) + วาดซ้ำ 0.8/2.5/6 วิ หลังเปิดแอป','CSS ซ้อนชั้น margin-top:-26px + z-index ลดหลั่น คลี่ตอน hover/focus-within; ghost clone แอนิเมชันปิด rwflOut; rwSnd open/close/pop'], items: [] },
+      { v: '2.339.0', date: '2026-12-21', pub: ['💬 กล่องแชตส่วนตัวสวยขึ้น: เปิด/ปิดมีแอนิเมชันพร้อมเสียงเอฟเฟกต์ (เสียงเปิดกับเสียงปิดไม่เหมือนกัน) มีออร่าเรืองแสงอ่อนๆ ให้เด่นจากพื้นหลัง', '😍 กดค้างที่ข้อความ → เลือกอีโมจิรีแอคชันได้เยอะขึ้น (ตารางอีโมจิ ไม่ต้องพิมพ์เอง) มีเสียงตอนเปิดเมนู/รีแอค/ส่ง', '🟢🟡🔴 สถานะเพื่อนบนหัวแชตเป็นของจริง: เขียว = ออนไลน์ • เหลือง = เพิ่งออกจากแอปไม่นาน (ยังไม่หายไปไหนไกล) • แดง = ออฟไลน์ แสดง “ใช้งานล่าสุด …” และนับเวลาเดินต่อไปเรื่อยๆ'], dev: ['dmStatusDraw(): ใช้ u.lastSeen (users.ls) — <4นาที เขียว, 4–30นาที เหลือง, เกินนั้น แดง; setInterval 20s + rwSeenPull([peer]) ตอนเปิด; id #dmPeerStatus', 'rwSnd(kind) WebAudio: open/close/pop/react/send; capture listener บน #btnCloseDmModal เล่นอนิเมชันปิด 260ms ก่อนเรียก handler เดิม', 'CSS #privateChatModal>.glass-accent: rwDmIn/rwDmOut + aura box-shadow พัลส์ช้า (ปิดเมื่อ reduced-motion/low-spec)', 'rwDmSheet: ปุ่ม ＋ เปลี่ยนเป็นตารางอีโมจิ 48 ตัว แทน window.prompt'], items: [] },
       { v: '2.338.0', date: '2026-12-21', pub: ['👤 แตะชื่อหรือรูปโปรไฟล์บนหัวกล่องแชต (ทั้งแชตส่วนตัว แชตมุมจอคอม และป๊อปอัปข้อความเข้า) → เด้งไปหน้าโปรไฟล์คนนั้นทันที'], dev: ['drawPop(): #rwflAv/#rwflNm data-view-member + cursor', 'triggerIncomingAlert: incAlertAvatar/Name data-view-member=peerId', 'ตัวจับกลาง data-view-member: ถ้าอยู่ใน #incomingAlertModal ปิด alert, ถ้าอยู่ใน #privateChatModal ซ่อนแชตก่อนเปิดโปรไฟล์ (กันโปรไฟล์โดนบัง)'], items: [] },
       { v: '2.337.0', date: '2026-12-21', pub: ['💬 น้องเข้าใจภาษามากขึ้น: พิมพ์ผิด/คำวัยรุ่น/ภาษาพูด/ไทยคำอังกฤษ น้องก็เดาความหมายและคุยต่อได้ และตอบเป็นภาษาไทยเท่านั้น (ไม่เด้งภาษาจีน/ต่างด้าวแล้ว)', '🎭 เลือกนิสัยน้องได้: ร่าเริง ซึนเดเระ ยันเดเระ คุเดเระ ดันเดเระ(เขินง่าย) Introvert อ้อน วัยรุ่น เกรียนนิดๆ น้องจะพูดตามนิสัยที่เลือก', '📜 ประวัติแชตกับน้องเก็บได้ 80 ข้อความ แต่แสดงแค่ล่าสุด 20 ที่เหลือซ่อนไว้ กด ดูข้อความก่อนหน้า เพื่อเปิดย้อนหลัง เลื่อนลื่นขึ้น'], dev: ['aiReply sys: กติกาภาษา(ไทยล้วน/ทนพิมพ์ผิด/คำวัยรุ่น) + S.persona PERSONAS; post-filter ตัด CJK/ฮันกึล + retry 1 ครั้งถ้าเหลือน้อย; temperature ไม่ปรับ (worker)','hist 12 ข้อความ','chatLog cap 80, render slice(-20) + ปุ่ม data-pa=more (chatMore), #rwPetLog contain/smooth'], items: [] },
       { v: '2.336.0', date: '2026-12-21', pub: ['🍙 แก้ให้อาหารน้องไม่ได้: ตอนน้องซนก็ยังให้อาหารได้ (น้องจะกินแบบงอนๆ) และถ้าปันส่วนหมดจะหยิบอาหารที่ซื้อไว้ในกระเป๋ามาให้อัตโนมัติ', '⌛ ของกินมีวันหมดอายุ: อาหาร/ขนม/ยาเก็บได้จำกัดวัน หมดอายุแล้วจะหายไปจากกระเป๋า ดูวันหมดอายุได้ในกระเป๋าและหน้าข้อมูลของ', '📜 ประวัติของใช้ในหน้าสถานะน้อง: ซื้ออะไร ใช้กับอะไร หมดอายุหายไปเมื่อไหร่', '🎒 แตะของในกระเป๋าแล้วจะเห็นสรรพคุณ + ปุ่มใช้ (ไม่มีปุ่มซื้อแล้ว)', '🖼️ รูปในแชตแตะแล้วเปิดเป็นหน้าต่างป๊อปอัป ลากย้าย/ปรับขนาดได้ มีแอนิเมชันและเสียงเปิด-ปิด'], dev: ['feed(): naughty ไม่บล็อก (gain ครึ่ง), have=0 → feedAuto() mkUse อาหารที่อิ่มสุด; mkUse food ตอนซนไม่ return', 'S.lots{id:[ts]} FIFO + lotSweep(now) ใน tick (pad/trim ตาม inv, หมดอายุตาม shelfOf: food_basic 7, food 4, treat 7, med 30 วัน หรือ it.sh) + note แจ้ง', 'S.hist (60 รายการ) logH(buy/use/feed/exp) แสดงใน statusHtml <details>', 'mkPreview(id,bag): bag แสดงปุ่ม ใช้ แทน ซื้อ; mkInfo มีแถว เก็บได้/ชิ้นใกล้หมดอายุ; bag cell แสดงเวลาหมดอายุ', 'rwChatImg: capture click img ใน #dmMessagesList/#rwflBody → popup ลากหัว/มุมปรับขนาด/ดับเบิลแตะขยาย, WebAudio เสียงเปิด/ปิด/ขยายต่างกัน'], items: [] },
@@ -12188,6 +12190,41 @@ ${viewUrl}`,
         m.text = t.slice(0, 2000); m.edited = true; saveState(); renderPrivateChat();
       } catch (e) { try { rwErrCard('แก้ไขข้อความไม่สำเร็จ', e); } catch (x) {} }
     }
+    /* v2.339 เสียงเอฟเฟกต์แชต (สไตล์เดียวกัน คนละเสียง) + สถานะออนไลน์เขียว/เหลือง/แดง */
+    let rwSndAc = null;
+    function rwSnd(kind) {
+      try {
+        if (window.__rwMute) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; rwSndAc = rwSndAc || new AC(); if (rwSndAc.state === 'suspended') rwSndAc.resume(); const t = rwSndAc.currentTime;
+        const P = { open: [[523, 0], [784, .07], [1047, .14]], close: [[880, 0], [587, .08], [392, .16]], pop: [[880, 0], [1175, .05]], react: [[660, 0], [990, .06], [1320, .12], [1760, .18]], send: [[698, 0], [1047, .06]] }[kind] || [[600, 0]];
+        P.forEach(function (n) { const o = rwSndAc.createOscillator(), g = rwSndAc.createGain(); o.type = kind === 'close' ? 'sine' : 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.06, t + n[1] + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + .24); o.connect(g); g.connect(rwSndAc.destination); o.start(t + n[1]); o.stop(t + n[1] + .26); });
+      } catch (e) {}
+    }
+    let dmStT = 0;
+    function dmStatusDraw() {
+      const el = document.getElementById('dmPeerStatus'); const m = document.getElementById('privateChatModal'); if (!el || !m || m.classList.contains('hidden')) { clearInterval(dmStT); dmStT = 0; return; }
+      const peer = (state.users || []).find(x => x.id === activeDmPeerId); if (!peer) return;
+      const ls = Number(peer.lastSeen || 0); let col = '#f87171', txt = 'ออฟไลน์', cls = 'text-rose-300';
+      if (peer.hideSeen) { col = '#94a3b8'; txt = 'ซ่อนสถานะ'; cls = 'text-slate-400'; }
+      else if (ls > 0) {
+        const ms = Date.now() - ls, mi = Math.floor(ms / 60000);
+        if (ms < PRESENCE_FRESH_MS) { col = '#34d399'; txt = 'ออนไลน์'; cls = 'text-emerald-300'; }
+        else if (ms < 30 * 60000) { col = '#fbbf24'; txt = 'เพิ่งออกจากแอป • ' + mi + ' นาทีที่แล้ว'; cls = 'text-amber-300'; }
+        else { const h = Math.floor(mi / 60); txt = 'ใช้งานล่าสุด ' + (mi < 60 ? mi + ' นาทีที่แล้ว' : h < 24 ? h + ' ชั่วโมงที่แล้ว' : Math.floor(h / 24) + ' วันที่แล้ว'); }
+      }
+      el.className = 'text-[10px] ' + cls; el.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:' + col + ';box-shadow:0 0 7px ' + col + '"></span>' + txt;
+    }
+    function dmStatusStart(peer) { dmStatusDraw(); clearInterval(dmStT); dmStT = setInterval(dmStatusDraw, 20000); try { if (typeof rwSeenPull === 'function') rwSeenPull([peer]).then(dmStatusDraw).catch(function () {}); } catch (e) {} }
+    (function () {
+      if (document.getElementById('rwDmFx')) return; const c = document.createElement('style'); c.id = 'rwDmFx';
+      c.textContent = '#privateChatModal:not(.hidden)>.glass-accent{animation:rwDmIn .42s cubic-bezier(.2,1.25,.3,1) both,rwDmAura 4.5s ease-in-out .5s infinite}#privateChatModal.rwOut>.glass-accent{animation:rwDmOut .26s ease-in both}'
+        + '@keyframes rwDmIn{from{opacity:0;transform:translateY(40px) scale(.85);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes rwDmOut{to{opacity:0;transform:translateY(30px) scale(.88);filter:blur(5px)}}'
+        + '@keyframes rwDmAura{0%,100%{box-shadow:0 0 0 1px rgba(125,211,252,.25),0 0 22px rgba(56,189,248,.28),0 0 60px rgba(139,92,246,.18),0 25px 50px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 1px rgba(196,181,253,.35),0 0 30px rgba(168,85,247,.34),0 0 76px rgba(56,189,248,.22),0 25px 50px rgba(0,0,0,.5)}}'
+        + 'html.yuko-low-spec #privateChatModal>.glass-accent{animation:none!important}@media(prefers-reduced-motion:reduce){#privateChatModal>.glass-accent{animation:none!important}}';
+      document.head.appendChild(c);
+      const mo = document.getElementById('privateChatModal'); if (mo) new MutationObserver(function () { if (!mo.classList.contains('hidden') && !mo.__o) { mo.__o = 1; rwSnd('open'); } if (mo.classList.contains('hidden')) mo.__o = 0; }).observe(mo, { attributes: true, attributeFilter: ['class'] });
+      const cb = document.getElementById('btnCloseDmModal'); if (cb) cb.addEventListener('click', function (e) { if (cb.__go) { cb.__go = 0; return; } e.stopImmediatePropagation(); e.preventDefault(); const m2 = document.getElementById('privateChatModal'); if (!m2 || m2.classList.contains('rwOut')) return; rwSnd('close'); m2.classList.add('rwOut'); setTimeout(function () { m2.classList.remove('rwOut'); cb.__go = 1; cb.click(); }, 270); }, true);
+      const sb = document.getElementById('btnSendDm'); if (sb) sb.addEventListener('click', function () { const i = document.getElementById('dmChatInput'); if (i && i.value.trim()) rwSnd('send'); }, true);
+    })();
     function rwDmSheet(i) {
       const r = rwDmMsgAt(i); if (!r || !r.m) return; const m = r.m, mine = m.from === r.cu.id;
       document.getElementById('rwDmSheet')?.remove(); const d = document.createElement('div'); d.id = 'rwDmSheet';
@@ -12195,10 +12232,10 @@ ${viewUrl}`,
         + (m.text ? '<button type="button" class="rw-act" data-a="copy">📋 คัดลอกข้อความ</button>' : '')
         + (mine && !m.sticker && m.text ? '<button type="button" class="rw-act" data-a="edit">✏️ แก้ไข</button>' : '')
         + (mine ? '<button type="button" class="rw-act" data-a="del" style="color:#fda4af">🗑 ลบข้อความ</button>' : '') + '</div>';
-      document.body.appendChild(d);
+      document.body.appendChild(d); try { rwSnd('pop'); } catch (x) {}
       d.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) { if (e.target === d) d.remove(); return; }
-        if (b.dataset.e) { let em = b.dataset.e; if (em === '+') { em = (window.prompt('พิมพ์อีโมจิที่ต้องการ', '😍') || '').trim().slice(0, 4); if (!em) return; } d.remove(); rwDmReact(i, em); return; }
+        if (b.dataset.e) { let em = b.dataset.e; if (em === '+') { const EM = '😍 🥰 😘 😎 🤩 😭 😅 🤣 😆 😉 🥹 😴 🤔 🙄 😡 🤯 😱 🥳 🤗 😇 👏 🙏 💪 👌 ✌️ 🤝 👀 💀 🫶 💖 💔 💯 ✨ 🎉 🌈 🍀 🌸 🐱 🐶 🍕 🍜 ☕ 🎂 🚀 ⭐ 🌙 💤'.split(' '); const bx = d.firstElementChild; bx.innerHTML = '<div class="rw-em" style="flex-wrap:wrap;max-width:300px;justify-content:center">' + EM.map(x => '<button type="button" data-e="' + x + '">' + x + '</button>').join('') + '</div>'; try { rwSnd('pop'); } catch (x) {} return; } d.remove(); try { rwSnd('react'); } catch (x) {} rwDmReact(i, em); return; }
         d.remove(); const a = b.dataset.a;
         if (a === 'copy') { try { navigator.clipboard.writeText(m.text || ''); showToast('คัดลอกแล้ว', 'success'); } catch (x) {} }
         else if (a === 'edit') rwDmEdit(i); else if (a === 'del') dmDeleteMsg(m.cid || '', m.ts);
@@ -12312,7 +12349,7 @@ ${viewUrl}`,
         b.title = isFriendNow ? (id === 'btnDmVoiceCall' ? 'โทรเสียง' : 'วิดีโอคอล') : 'ต้องเป็นเพื่อนกันก่อนจึงจะโทรได้';
       });
       document.getElementById('privateChatModal')?.classList.remove('hidden');
-      renderPrivateChat();
+      renderPrivateChat(); try { dmStatusStart(peer); } catch (e) {}
     }
 
     let pendingDmMedia = null;
@@ -21487,9 +21524,9 @@ ${viewUrl}`,
       function drawBubbles() {
         const c = me(); const um = (state.dmUnread && typeof state.dmUnread === 'object') ? state.dmUnread : {};
         const show = c && !(document.getElementById('privateChatModal') && !document.getElementById('privateChatModal').classList.contains('hidden'));
-        wrap.style.display = show && list.length ? 'flex' : 'none'; if (!show) return;
-        list = list.filter(id => peerOf(id));
-        wrap.innerHTML = list.map(id => { const u = peerOf(id), n = Number(um[id]) || 0, pv = previews[id]; return '<div class="rwfl-b" data-flb="' + esc(id) + '" title="' + esc(u.displayName || u.username) + '"><img src="' + esc(avOf(u)) + '" alt="">' + (n ? '<span class="rwfl-n">' + (n > 99 ? '99+' : n) + '</span>' : '') + (pv && !openId ? '<span class="rwfl-p">' + esc(pv) + '</span>' : '') + '</div>'; }).join('');
+        wrap.style.display = show && list.some(id => peerOf(id)) ? 'flex' : 'none'; if (!show) return;
+        const vis = list.filter(id => peerOf(id));
+        wrap.innerHTML = vis.map((id, ix) => { const u = peerOf(id), n = Number(um[id]) || 0, pv = previews[id]; return '<div class="rwfl-b" style="z-index:' + (20 - ix) + '" data-flb="' + esc(id) + '" title="' + esc(u.displayName || u.username) + '"><img src="' + esc(avOf(u)) + '" alt="">' + (n ? '<span class="rwfl-n">' + (n > 99 ? '99+' : n) + '</span>' : '') + (pv && !openId ? '<span class="rwfl-p">' + esc(pv) + '</span>' : '') + '</div>'; }).join('');
       }
       function msgs(id) { const c = me(); if (!c) return []; const arr = (state.directChats || {})[dmRoomKey(c.id, id)]; return Array.isArray(arr) ? arr.slice(-40) : []; }
       function drawPop() {
@@ -21501,9 +21538,10 @@ ${viewUrl}`,
         if (near) $body.scrollTop = $body.scrollHeight;
       }
       function markRead(id) { if (state.dmUnread && state.dmUnread[id]) { delete state.dmUnread[id]; try { saveState(); } catch (e) {} lastUnread = Object.assign({}, state.dmUnread); try { updateDmUnreadBadge(); } catch (e) {} } }
-      function addBubble(id) { if (!id || !peerOf(id)) return; list = [id].concat(list.filter(x => x !== id)).slice(0, 4); save(); }
+      function addBubble(id) { if (!id || !peerOf(id)) return; const isNew = list.indexOf(id) < 0; list = [id].concat(list.filter(x => x !== id)).slice(0, 4); save(); if (isNew) { try { rwSnd('pop'); } catch (e) {} } }
       function openPop(id) { addBubble(id); openId = id; previews = {}; markRead(id); layout(); drawBubbles(); drawPop(); setTimeout(() => { try { $in.focus({ preventScroll: true }); } catch (e) {} }, 220); }
       function closePop() { openId = null; layout(); drawBubbles(); }
+      function ghostOut(id) { try { const el = wrap.querySelector('[data-flb="' + id + '"]'); if (!el) return; const r = el.getBoundingClientRect(), g = el.cloneNode(true); g.className = 'rwfl-b out'; g.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;z-index:9200;pointer-events:none;animation:rwflOut .45s cubic-bezier(.5,0,.8,.3) forwards'; document.body.appendChild(g); setTimeout(() => g.remove(), 480); rwSnd('close'); } catch (e) {} }
       async function send() {
         const t = $in.value.trim(); if (!t || !openId) return; const id = openId; $in.value = '';
         const prevPeer = activeDmPeerId, inp = document.getElementById('dmChatInput'), old = inp ? inp.value : '', pm = pendingDmMedia;
@@ -21517,7 +21555,7 @@ ${viewUrl}`,
         if (b.id === 'rwflSend') return send();
         const a = b.dataset.fl, id = openId; if (!a || !id) return;
         if (a === 'min') return closePop();
-        if (a === 'close') { list = list.filter(x => x !== id); save(); return closePop(); }
+        if (a === 'close') { ghostOut(id); list = list.filter(x => x !== id); save(); return closePop(); }
         if (a === 'full') { list = list.filter(x => x !== id); save(); closePop(); try { openPrivateChat(id); } catch (er) {} }
       });
       /* ลากฟอง: แตะ = เปิดแชท, ลาก = ย้าย แล้วดูดติดขอบซ้าย/ขวา */
@@ -21541,6 +21579,9 @@ ${viewUrl}`,
       if (cb && !document.getElementById('btnDmFloat')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'btnDmFloat'; b.title = 'ย่อเป็นฟองลอย'; b.className = 'p-2 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-xs'; b.textContent = '🫧'; b.addEventListener('click', () => { const id = activeDmPeerId; if (!id) return; addBubble(id); cb.click(); setTimeout(() => { layout(); drawBubbles(); showToast('ย่อเป็นฟองลอยแล้วค่ะ แตะฟองเพื่อเปิดแชทเล็ก', 'success'); }, 120); }); cb.parentNode.insertBefore(b, cb); }
       new MutationObserver(drawBubbles).observe(document.getElementById('privateChatModal') || document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('resize', layout);
+      /* v2.340 ซ้อนชั้น + คลี่ + แอนิเมชันปิด + คืนฟองหลังรีเฟรช */
+      (function () { const c = document.createElement('style'); c.id = 'rwFlStack'; c.textContent = '#rwFlWrap .rwfl-b+.rwfl-b{margin-top:-26px}#rwFlWrap:hover .rwfl-b+.rwfl-b,#rwFlWrap:focus-within .rwfl-b+.rwfl-b,#rwFlWrap.open .rwfl-b+.rwfl-b{margin-top:0}#rwFlWrap .rwfl-b{transition:margin .35s cubic-bezier(.34,1.56,.64,1),transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;box-shadow:0 0 0 2px rgba(244,114,182,.75),0 0 18px rgba(236,72,153,.45),0 10px 24px -6px rgba(0,0,0,.7)}#rwFlWrap .rwfl-b:hover{transform:scale(1.1) translateX(-3px)}@keyframes rwflOut{0%{opacity:1;transform:scale(1)}35%{transform:scale(1.2) rotate(-6deg)}100%{opacity:0;transform:scale(.1) translateY(-40px) rotate(20deg);filter:blur(5px)}}@media(hover:none){#rwFlWrap .rwfl-b+.rwfl-b{margin-top:-20px}}'; document.head.appendChild(c); })();
+      [800, 2500, 6000].forEach(t => setTimeout(() => { try { layout(); drawBubbles(); } catch (e) {} }, t));
       window.rwFloatChat = { open: openPop, add: addBubble };
       lastUnread = Object.assign({}, (state.dmUnread && typeof state.dmUnread === 'object') ? state.dmUnread : {}); layout(); drawBubbles();
     })();
