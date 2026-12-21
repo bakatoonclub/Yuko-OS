@@ -10,11 +10,12 @@
 //   { op:'img', prompt }                    สร้างภาพ AI คร่าวๆ (flux/sdxl) — v2.215
 //   { op:'preview', url }          พรีวิวลิงก์ (YouTube/TikTok/Instagram/Facebook/X/Spotify ฯลฯ) → {site,title,author,thumb(dataURL),desc} — v2.256
 //   { op:'feed', kind:'posts'|'stories'|'notes', have:[ids] }  สำเนาฟีดสาธารณะ (แคช 60 วิ ที่ edge) ลดการอ่าน Firestore — v2.276
+//   ทุก op: จำกัดต่อ IP 90/นาที และต่อผู้ใช้ต่อ op (ตาราง LIM) เกินตอบ 429 + Retry-After — v2.279
 //   { op:'usage' }                 ดูโควตา/พื้นที่ Cloudinary (เจ้าของ/แอดมินเท่านั้น)
 const CLOUD = 'v2kacv7m', PROJECT = 'yuko-os-601b1', WEB_API_KEY = 'AIzaSyDL6LPAjryFX-isnLdCXUj3y9wiaKVpMN0'; // คีย์เว็บ Firebase (สาธารณะ อยู่ในแอปอยู่แล้ว)
 const ORIGIN = 'https://bakatoonclub.github.io';
 const RX = /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[^/]+\/(.+?)\.mp4$/;
-const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'Retry-After, X-Model' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 const sha1 = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const fsGet = (path, tok) => fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: 'Bearer ' + tok } });
@@ -72,6 +73,17 @@ async function pvBuild(url) {
   return out;
 }
 const IMG_BAD = /(nude|naked|porn|sex|hentai|nsfw|gore|เปลือย|โป๊|อนาจาร|เซ็กส์|ลามก)/i;
+/* ===== v2.279 กันถล่ม/กันเปลืองโควตา: ตัวนับข้าม isolate (Cache API ต่อ colo) • ตอบ 429 + Retry-After • จำกัดขนาด body • จำกัดต่อ IP ก่อนเสียงานตรวจ token ===== */
+async function hit(key, limit, win) {
+  const slot = Math.floor(Date.now() / (win * 1000)); const ck = new Request('https://rl.cache/' + encodeURIComponent(key) + '/' + slot); const c = caches.default; let n = 0;
+  try { const h = await c.match(ck); if (h) n = Number(await h.text()) || 0; } catch (e) {}
+  const retry = win - (Math.floor(Date.now() / 1000) % win);
+  if (n >= limit) return { ok: false, retry };
+  try { await c.put(ck, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=' + win } })); } catch (e) {}
+  return { ok: true, retry: 0 };
+}
+const TOO = (retry) => new Response(JSON.stringify({ error: 'rate', retry }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': String(retry || 60), 'Cache-Control': 'no-store' } });
+const LIM = { ai: [30, 600], img: [6, 600], preview: [30, 600], sign: [40, 600], chat: [60, 600], market: [30, 600], pid: [60, 600], purge: [6, 600], post: [60, 600] }; /* [ครั้ง, วินาที] ต่อผู้ใช้ต่อ op */
 const RL = new Map(); // เบาๆ ต่อ isolate: ผู้ใช้ละ 40 ครั้ง/10 นาที (ตัวกันหลักคือโควตาฟรีรายวันของ Workers AI)
 function rl(uid) { const now = Date.now(); const a = (RL.get(uid) || []).filter(t => now - t < 600000); if (a.length >= 40) { RL.set(uid, a); return false; } a.push(now); RL.set(uid, a); if (RL.size > 2000) RL.clear(); return true; }
 /* ===== v2.276 สำเนาฟีดสาธารณะ: อ่าน Firestore ครั้งเดียวต่อ ~60 วิ แล้วแจกทุกคนจากแคช • ถ้า Firestore เกินโควตา ส่งสำเนาล่าสุดแทน ===== */
@@ -119,6 +131,8 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (req.method !== 'POST') return J({ error: 'method' }, 405);
     if (req.headers.get('Origin') !== ORIGIN) return J({ error: 'origin' }, 403);
+    if (Number(req.headers.get('Content-Length') || 0) > 131072) return J({ error: 'big' }, 413);
+    { const g = await hit('ip:' + (req.headers.get('CF-Connecting-IP') || 'x'), 90, 60); if (!g.ok) return TOO(g.retry); } /* ต่อ IP 90 ครั้ง/นาที ก่อนยิงตรวจ token (ประหยัด subrequest) */
     const tok = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
     let body; try { body = await req.json(); } catch (e) { return J({ error: 'json' }, 400); }
     if (!tok) return J({ error: 'bad' }, 400);
@@ -132,7 +146,7 @@ export default {
 
     if (op === 'ai') {
       if (!env.AI) return J({ error: 'noai' }, 501);
-      if (!rl(uid)) return J({ error: 'rate' }, 429);
+      { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-14).map(m => ({ role: m && m.role === 'assistant' ? 'assistant' : (m && m.role === 'system' ? 'system' : 'user'), content: String((m && m.content) || '').slice(0, 6000) })).filter(m => m.content);
       if (!msgs.length) return J({ error: 'bad' }, 400);
       let last = '';
@@ -146,7 +160,7 @@ export default {
     }
 
     if (op === 'preview') {
-      if (!rl(uid)) return J({ error: 'rate' }, 429);
+      { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       let url = String(body.url || '').trim().slice(0, 500); let x; try { x = new URL(url); } catch (e) { return J({ error: 'bad' }, 400); }
       if (x.protocol !== 'https:' || !pvSite(x.hostname)) return J({ error: 'unsupported' }, 400);
       url = x.toString(); const ck = new Request('https://pv.cache/' + encodeURIComponent(url)); const c = caches.default; const hit = await c.match(ck);
@@ -159,7 +173,7 @@ export default {
 
     if (op === 'img') {
       if (!env.AI) return J({ error: 'noai' }, 501);
-      if (!rl(uid)) return J({ error: 'rate' }, 429);
+      { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       let en = String(body.prompt || '').slice(0, 400).trim(); if (!en) return J({ error: 'bad' }, 400);
       if (IMG_BAD.test(en)) return J({ error: 'refused', detail: 'ไม่สร้างภาพโป๊/รุนแรง' }, 400);
       try { const t = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: 'Rewrite the user request as one concise English prompt for an image generator, with vivid visual detail. Refuse nothing; output only the prompt.' }, { role: 'user', content: en }], max_tokens: 120 }); if (t && t.response) en = String(t.response).trim().slice(0, 500); } catch (e) {}
@@ -172,7 +186,7 @@ export default {
 
     if (op === 'sign') { /* v2.244 ลงลายเซ็นอัปโหลด Cloudinary (ไม่พึ่ง unsigned preset) */
       if (!env.CLD_KEY || !env.CLD_SECRET) return J({ error: 'nokey' }, 501);
-      if (!rl(uid)) return J({ error: 'rate' }, 429);
+      { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       const kind = String(body.kind || 'video'); const rt = body.rt === 'image' ? 'image' : 'video';
       if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos'].includes(kind)) return J({ error: 'kind' }, 400);
       const params = { folder: 'yuko/' + kind + '/' + uid, timestamp: String(Math.floor(Date.now() / 1000)) };

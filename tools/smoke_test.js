@@ -196,6 +196,9 @@ function serve() {
   // v2.278 ปุ่มภารกิจลอย: ไม่ error, ปิดจากแผงลูกเล่นแล้วหาย
   const qo = await B.evaluate(() => { const r = { api: !!(window.rwQuestOrb && window.rwQuest) }; try { window.rwFx.set('qorb', true); window.rwQuestOrb.sync(); r.s1 = window.rwQuestOrb.state(); window.rwFx.set('qorb', false); window.rwQuestOrb.sync(); r.s2 = window.rwQuestOrb.state(); window.rwFx.set('qorb', true); } catch (e) { r.err = String(e); } return r; });
   ok('ปุ่มภารกิจลอย: ทำงานไม่พัง และปิดแล้วหายจากหน้าจอ', qo.api && !qo.err && qo.s2 && qo.s2.on === false && (qo.s1.on === true || qo.s1.on === false), JSON.stringify(qo));
+  // v2.279 Rank: คำนวณสิทธิ์ RW + ยศ + เปิดแผงไม่พัง
+  const ly = await B.evaluate(() => { const r = { api: !!window.rwLoyalty }; try { const L = window.rwLoyalty; r.ent = L._ent({ lp: 600, refRw: 100, welcome: true }); r.rk = [L._idx(0), L._idx(500), L._idx(6000), L._idx(99999)]; } catch (e) { r.err = String(e); } return r; });
+  ok('Rank: สูตรสิทธิ์ RW (lp/10 + โบนัสยศ + ชวน + ต้อนรับ) และยศถูกต้อง', ly.api && !ly.err && ly.ent === 60 + 100 + 100 + 50 && ly.rk.join() === '0,1,3,4', JSON.stringify(ly));
   ok('ไม่มี JavaScript error ระหว่างทดสอบ', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
 
   await browser.close(); srv.close();
