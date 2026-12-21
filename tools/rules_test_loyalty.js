@@ -296,5 +296,17 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊ก editCatalog แก้การ์ดได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
   await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊กสร้างการ์ดใหม่ได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
   await no('สิทธิ์รายบุคคล: สมาชิกที่ไม่ได้ติ๊กแก้ไม่ได้', setDoc(doc(PNc, 'catalogOverrides', 'f_ice'), ov({ by: 'PN' })));
+  // v2.405 สิทธิ์ยศใช้งานจริง
+  await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PL'), { role: 'member', updatedBy: 'x', perms: { live: true } }); await setDoc(doc(d, 'roles', 'MX'), { role: 'moderator', updatedBy: 'x', perms: { deleteOthersPosts: false, viewReports: false } }); await setDoc(doc(d, 'roles', 'RV'), { role: 'member', updatedBy: 'x', perms: { viewReports: true } }); await setDoc(doc(d, 'worldChat', 'wd1'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'worldChat', 'wd2'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'feedback', 'fb1'), { uid: 'U1', type: 'bug', text: 'hello world', status: 'new' }); });
+  const PLc = mkc('PL'), MXc = mkc('MX'), RVc = mkc('RV'); const del = require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc;
+  await yes('สิทธิ์: ติ๊ก “ไลฟ์สด” (perms.live) รายคนแล้วไลฟ์ได้', setDoc(doc(PLc, 'lives', 'PL'), Object.assign(live(), { host: 'PL' })));
+  await yes('สิทธิ์: ผู้ดูแล (ไม่ได้ติ๊กเพิ่ม) ลบข้อความคนอื่นได้', del(doc(MNc, 'worldChat', 'wd1')));
+  await no('สิทธิ์: ผู้ดูแลที่ถูกปิด deleteOthersPosts ลบไม่ได้', del(doc(MXc, 'worldChat', 'wd2')));
+  await no('สิทธิ์: สมาชิกลบข้อความคนอื่นไม่ได้', del(doc(PLc, 'worldChat', 'wd2')));
+  await yes('สิทธิ์: ผู้ดูแลอ่านรายงาน/feedback ได้', getDoc(doc(MNc, 'feedback', 'fb1')));
+  await no('สิทธิ์: ผู้ดูแลที่ถูกปิด viewReports อ่านไม่ได้', getDoc(doc(MXc, 'feedback', 'fb1')));
+  await yes('สิทธิ์: สมาชิกที่ได้ viewReports อ่านได้', getDoc(doc(RVc, 'feedback', 'fb1')));
+  await no('สิทธิ์: สมาชิกทั่วไปอ่าน feedback คนอื่นไม่ได้', getDoc(doc(PLc, 'feedback', 'fb1')));
+  await yes('สิทธิ์: ผู้ดูแลเปลี่ยนสถานะรายงานได้', require('/tmp/yfb/node_modules/firebase/firestore').updateDoc(doc(MNc, 'feedback', 'fb1'), { status: 'reviewing' }));
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -425,6 +425,7 @@
 - v2.402 แต่งตัวน้อง: ถอด/จัดตำแหน่ง-ขนาด-หมุนรายชิ้น (S.adj) + ช่องรองเท้า + สเตตัสของตกแต่ง + ไอเท็มใหม่ 100 ชิ้น (catalog v=cdcb8092d86b) • rules pets eq.feet/adj (237/0)
 - v2.403 (P2) แผงตั้งค่ารวม #rwSd (tools/setdock_v1.js แทน rwFxOpen/rwPerfPanel) + 🆕 ประวัติอัปเดตในเมนูลัด ✦/เมนูลอย + เมนูลอยขยายเต็ม/คืนค่า/เอฟเฟกต์ย้าย
 - v2.404 แก้ซิงก์บัญชีค้าง (autoLink ซ้ำทุก 5 วิ 3 นาที + trim อีเมล + C.syncState เหตุผล + ปุ่มซิงก์ตอนนี้/ออกแล้วเข้าใหม่ + diag แนบสถานะ)
+- v2.405 สิทธิ์ยศใช้งานจริง: rules canModerate (moderator ค่าเริ่มต้นลบได้), canLive รับ perms.live, canReports (moderator/perms.viewReports อ่าน-อัปเดต feedback) • client live default เฉพาะ owner/admin/streamer/vtuber, guard chat/media/call, isCloudStaff ตาม perms (เทสต์กฎ 246/0)
 - v2.395 โปรไฟล์น้อง: แท็บคอลเลกชัน สลับสัตว์ฟรี + ของแยกต่อตัว (S.eqBy) + ช่องข้างตัวน้อง (หัว/หน้า/ชุด/หลัง | ตกแต่ง×3 | บัฟ×2)
 - v2.394 แก้คีย์สนามฝึกบนคอม (e.code → ใช้ได้กับคีย์บอร์ดไทย) + แผนห้องศึก
 - v2.393 แก้ปุ่มดินสอไม่ขึ้นเมื่อให้สิทธิ์รายบุคคล (rules canEditCatalog รับ perms.editCatalog ทุกยศ) + แผน PLAN_CATALOG_POWER

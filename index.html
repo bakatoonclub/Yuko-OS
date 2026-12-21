@@ -4028,7 +4028,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.404.0';
+    const APP_VERSION = '2.405.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4045,6 +4045,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.405.0', date: '2026-12-21', pub: ['🎖️ แก้สิทธิ์ของยศให้ทำงานจริง: ผู้ดูแล (🧹) ลบโพสต์/คอมเมนต์ที่ผิดกฎได้ทันทีโดยไม่ต้องติ๊กเพิ่ม และดูรายงาน/ข้อเสนอ & บั๊กได้ • ติ๊กสิทธิ์ “ไลฟ์สด” รายคนแล้วไลฟ์ได้จริง • ยศที่ยังไม่มีสิทธิ์ไลฟ์จะไม่เห็นปุ่มที่กดแล้วพัง แต่ขึ้นบอกชัดเจนแทน', '🔒 สิทธิ์ แชต / ส่งรูป-ไฟล์ / โทร ที่ตั้งในหน้าจัดการสมาชิกมีผลจริงแล้ว (เดิมตั้งได้แต่ไม่ถูกบังคับใช้) (ต้องวางกฎ Firestore ใหม่)'], dev: ['rules: canModerate = owner/admin/moderator(perms.deleteOthersPosts != false)/role ใดก็ได้ที่ perms.deleteOthersPosts == true; canLive + perms.live == true (คีย์ฝั่งแอป); feedback read/update + canReports() (moderator ยกเว้น perms.viewReports == false หรือใครก็ได้ที่ perms.viewReports == true)', 'client: defaultCloudPerms live = owner/admin/streamer/vtuber; yukoCan(live) ผ่านเมื่อ __rwLiveOpen; GUARDS เพิ่ม #btnSendDm(chat) #btnPickDmImg(media) #btnDmVoiceCall,#btnDmVideoCall(call) + keydown Enter ใน #dmChatInput'], items: [] },
       { v: '2.404.0', date: '2026-12-21', pub: ['☁️ แก้ “บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง” ค้างบางเครื่อง (เช่น iPad): ระบบลองผูกบัญชีให้เองซ้ำอัตโนมัติ (เดิมถ้าข้อมูลในเครื่องโหลดช้ากว่าการล็อกอิน Cloud จะไม่ผูกให้) — เมื่อผูกแล้ว ยศ ของขวัญ สัตว์เลี้ยง และข้อมูลจะตรงกับเครื่องอื่นทันที', '🔍 กล่องเตือนบอกสาเหตุชัดเจน: ยังไม่ได้ล็อกอิน Cloud / ล็อกอินคนละบัญชี (บอกอีเมลแบบซ่อนบางส่วน) พร้อมปุ่ม “🔄 ซิงก์ตอนนี้” และ “ออกแล้วเข้าใหม่” • รายงานบั๊กแนบสถานะการซิงก์ให้อัตโนมัติ'], dev: ['cloudLink: autoLink เทียบอีเมลแบบ trim+lowercase, รันซ้ำทุก 5 วิ 3 นาทีแรก + visibilitychange + หลังสถานะโหลด (กัน race me()=null ตอน yukocloud:auth); C.syncState() คืน {why: ok|noauth|noemail|mismatch, local, cloud}; refreshLinkUi เขียนเหตุผลลง #cloudLinkMsg/#menuCloudWarn + ปุ่ม #btnCloudSyncNow/#btnCloudRelogin; rwDiag.block แนบ ☁️ ซิงก์'], items: [] },
       { v: '2.403.0', date: '2026-12-21', pub: ['🎛️ แผงตั้งค่ารวมใหม่: ลูกเล่น/เอฟเฟกต์ และ ความลื่น/สเปกเครื่อง อยู่ด้วยกันในแผงเดียว เลื่อนออกมาจากด้านขวา (คอม 2 คอลัมน์ • มือถือเป็นแผ่นด้านล่าง) สวิตช์เปิด-ปิดแบบใหม่ มีปุ่มคัดลอกสเปก ประวัติอัปเดต และคืนตำแหน่งวิดเจ็ตในที่เดียว', '🆕 “ประวัติอัปเดต” อยู่ในเมนูลัด ✦ และหน้าต่างเมนูลอย (กด M) แล้ว', '🪟 หน้าต่างเมนูลอย: ปุ่ม ⬜ หรือดับเบิลคลิกหัวหน้าต่าง = ขยายเต็มจอ/คืนขนาด • ลากมุมยืดหดได้ • มีปุ่ม “↺ คืนขนาด/ตำแหน่งเดิม” ด้านล่างเมื่อมีการปรับ • ลากย้ายแล้วมีเอฟเฟกต์+เสียงสุ่ม'], dev: ['tools/setdock_v1.js: #rwSd/#rwSdBg แทน window.rwFxOpen/rwPerfPanel (แผงเดิมเก็บที่ rwFxOpenOld และ rwPerfApi.oldPanel); ใช้ window.rwFxRows (ROWS เดิม) + window.rwPerfApi (deskui: LV/get/set/applyPerf/applyFx/FXALL/specText/fps/copy/isDesk)', 'menuwin: ปุ่ม max + dblclick หัว, .rs คืนค่า (ลบ rw_mw_v1), rsSync เทียบค่าเริ่มต้น, ลากจบเรียก rwDW.fx; SC เพิ่ม 🆕/🎛️; FAN (เมนูลัด ✦) เพิ่ม 🆕 ประวัติอัปเดต'], items: [] },
       { v: '2.402.0', date: '2026-12-21', pub: ['🎩 แต่งตัวน้องได้อิสระ: แตะช่องของที่สวมอยู่ → ❌ ถอดออก ได้ทันที หรือ ✋ จัดตำแหน่ง/ขนาด แล้วลากหมวก แว่น ชุด รองเท้า ปีก ไปวางตรงไหนก็ได้ • บีบ 2 นิ้ว (หรือล้อเมาส์) ย่อ/ขยาย • ปุ่ม ⟲ ⟳ หมุน • ปุ่ม “ค่าเดิม” คืนตำแหน่ง — จำแยกตามน้องแต่ละตัว และเพื่อนเห็นตามที่จัด', '👟 ช่องใหม่ “รองเท้า” (ได้สเตตัสโชค+โจมตี) และของตกแต่งในฉากให้สเตตัสเสน่ห์+โชคด้วย (วางได้ 3 ชิ้น)', '🛍️ ของใหม่เข้าตลาด 100 ชิ้น! หมวก 20 • หน้า/แว่น 15 • ชุด 20 • รองเท้า 15 • ของติดหลัง 10 • ของตกแต่ง 20 — ชื่อสายวัยรุ่นกวนๆ เช่น “หมวกเซฟตี้กันดราม่า” “สูทประชุมที่ควรเป็นอีเมล” “รองเท้าจรวดหนีงาน” (ต้องวางกฎ Firestore ใหม่ เพื่อให้เพื่อนเห็นรองเท้า/ตำแหน่งที่จัด)'], dev: ['pet: dPos()/dOrd() รวมตำแหน่ง 5 ช่อง (เพิ่ม feet) แทน pos ซ้ำ 4 จุด; S.adj[skin][slot]={x,y,r,s} ผ่าน adjClean (clamp ตัวเลข กัน style injection) → dAdj() ใส่ transform; โหมดจัด pfAdj (.st.adjm, .adjT) จับ pointer ใน capture ก่อนท่าทางหมุนเวที รองรับลาก/บีบ 2 นิ้ว/ล้อเมาส์/Shift+ล้อ=หมุน', 'statOf feet={luk:v,atk:v/2}; decoStat (deco ในฉาก ≤3) {cha:p0/60,luk:/2}; pets pub: eq.feet + adj (เฉพาะช่องที่สวม); rules pets: eq keys +feet, adj map keys ⊂ 5 ช่อง (เทสต์กฎ 237/0)', 'catalog_src: +80 cos (nh/nf/nb/nt/nk01..) +20 deco (nd01..) → build_catalog v=cdcb8092d86b (ต้อง merge ให้ Worker deploy)'], items: [] },
@@ -7753,7 +7754,7 @@ ${memLines}
     }
 
     // v2.103.0 สิทธิ์ลบโพสต์: ของตัวเอง หรือทีมงานที่ Cloud ยืนยันบทบาทและมีสิทธิ์ deleteOthersPosts เท่านั้น
-    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && ['owner', 'admin', 'moderator'].includes(C.myRole) && C.myPerms && C.myPerms.deleteOthersPosts === true); } catch (e) { return false; } }
+    function isCloudStaff() { try { const C = window.YukoCloud; return Boolean(C && C.ready && C.user && !['suspended', 'banned'].includes(C.myRole) && (['owner', 'admin'].includes(C.myRole) || (C.myPerms && C.myPerms.deleteOthersPosts === true))); } catch (e) { return false; } }
     // v2.149: บันทึกการกระทำของทีมงาน (แอดมินทุกคนเห็นในแผงแอดมิน Cloud)
     window.yukoAdminLog = function (action, detail, targetUid, targetName) {
       try {
@@ -19817,6 +19818,7 @@ ${viewUrl}`,
         all.announce = (role === 'owner'); // สิทธิ์ประกาศ: เจ้าของเท่านั้นเป็นค่าเริ่มต้น ที่เหลือต้องติ๊กให้ (ตามยศ/สิทธิ์)
         if (role === 'owner' || role === 'admin') return all;
         const base = { ...all, manageUsers: false, deleteOthersPosts: false, viewReports: false, editCatalog: false };
+        base.live = ['streamer', 'vtuber'].includes(role);
         if (role === 'manager') return { ...base, editCatalog: true };
         if (role === 'moderator') return { ...base, manageUsers: true, deleteOthersPosts: true, viewReports: true };
         if (role === 'suspended' || role === 'banned') { BLOCKED_WHEN_SUSPENDED.forEach(k => { base[k] = false; }); }
@@ -20048,6 +20050,7 @@ ${viewUrl}`,
       // ใช้ทั่วแอป: yukoCan('post') — ไม่ได้ล็อกอิน Cloud = ใช้งานในเครื่องได้ตามเดิม
       window.yukoCan = function (perm) {
         if (!C.ready || !C.user || !myUid()) return true;
+        if (perm === 'live' && window.__rwLiveOpen === true) return true;
         return C.myPerms[perm] !== false;
       };
       const GUARDS = [
@@ -20055,6 +20058,9 @@ ${viewUrl}`,
         ['[data-add-cmt],[data-send-sticker]', 'comment', 'คอมเมนต์'],
         ['#btnOpenLiveStream,#btnOpenVdoPush', 'live', 'ไลฟ์สด'],
         ['#gcSave', 'createGroup', 'สร้างกลุ่ม'],
+        ['#btnSendDm', 'chat', 'ส่งข้อความแชต'],
+        ['#btnPickDmImg', 'media', 'ส่งรูป/ไฟล์'],
+        ['#btnDmVoiceCall,#btnDmVideoCall', 'call', 'โทร'],
         ['#pcSave', 'createPage', 'สร้างเพจ']
       ];
       function denyToast(label) {
@@ -20067,6 +20073,7 @@ ${viewUrl}`,
           if (t.closest(sel) && !window.yukoCan(perm)) { ev.preventDefault(); ev.stopImmediatePropagation(); denyToast(label); return; }
         }
       }, true);
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.id === 'dmChatInput' && !window.yukoCan('chat')) { ev.preventDefault(); ev.stopImmediatePropagation(); denyToast('ส่งข้อความแชต'); } }, true);
       document.addEventListener('submit', (ev) => {
         if (ev.target && ev.target.id === 'chatForm' && !window.yukoCan('ai')) { ev.preventDefault(); ev.stopImmediatePropagation(); denyToast('ใช้ยูโกะ AI'); }
       }, true);

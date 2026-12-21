@@ -64,12 +64,17 @@ service cloud.firestore {
     // v2.103.0 ผู้ดูแลที่ลบโพสต์คนอื่นได้: เจ้าของ / แอดมิน / ผู้ดูแลที่ถูกติ๊กสิทธิ์ deleteOthersPosts (ผู้ใช้ทั่วไป = ไม่ได้เด็ดขาด)
     function canModerate() {
       return ownerAcct() || myRole() == 'admin'
-        || (myRole() == 'moderator' && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        || (myRole() == 'moderator' && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', true) != false)
+        || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && !(myRole() in ['suspended', 'banned'])
             && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('deleteOthersPosts', false) == true);
     }
     // v2.160 เจ้าของคือบัญชีที่ไม่มีใครลบคอนเทนต์ได้ (roles/{uid}.role == 'owner' แอปเขียนให้ตอนเจ้าของล็อกอิน)
     // v2.214 โพสต์ประกาศทางการ: เจ้าของ หรือผู้ที่ได้สิทธิ์ announce ในเอกสาร roles
     function canAnnounce() { return ownerAcct() || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('announce', false) == true); }
+    // v2.405 ดูรายงาน/feedback: เจ้าของ แอดมิน ผู้ดูแล (ยกเว้นถูกปิด viewReports) หรือใครก็ได้ที่ได้ perms.viewReports
+    function canReports() { return ownerAcct() || myRole() == 'admin'
+      || (myRole() == 'moderator' && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', true) != false)
+      || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && !(myRole() in ['suspended', 'banned']) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', false) == true); }
     function canModOver(targetUid) { return canModerate() && roleOf(targetUid) != 'owner'; }
     // v2.110.0 บัญชีที่ถูกระงับ(ยังไม่หมดอายุ)/ถูกแบน เขียนข้อมูลไม่ได้ — บังคับที่หลังบ้าน ปลอมจากแอปไม่ได้
     function blocked() {
@@ -261,10 +266,10 @@ service cloud.firestore {
     }
     // v2.109.0 ข้อเสนอ/แจ้งบั๊ก: ผู้ใช้ส่งได้ (อ่านได้เฉพาะของตัวเอง) / เจ้าของระบบและแอดมินอ่านและเปลี่ยนสถานะได้
     match /feedback/{fid} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || myRole() in ['owner', 'admin']);
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || canReports());
       allow create: if signedIn() && !blocked() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other', 'report']
         && inc().text is string && inc().text.size() >= 5 && inc().text.size() <= 1500 && inc().status == 'new';
-      allow update: if signedIn() && myRole() in ['owner', 'admin']
+      allow update: if signedIn() && canReports()
         && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy', 'reviewedAt'])
         && inc().status in ['new', 'reviewing', 'planned', 'done', 'rejected'];
       allow delete: if ownerAcct();
@@ -287,7 +292,7 @@ service cloud.firestore {
     // v2.280 ไลฟ์สดเปิดเฉพาะเจ้าของ/แอดมิน/ผู้ได้รับสิทธิ์ perms.canLive จนกว่าเจ้าของเปิด config/live {open:true} (ประหยัดโควตา)
     function liveOpenAll() { return exists(/databases/$(database)/documents/config/live) && get(/databases/$(database)/documents/config/live).data.get('open', false) == true; }
     function canLive() { return ownerAcct() || myRole() in ['admin', 'streamer', 'vtuber'] || liveOpenAll()
-      || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('canLive', false) == true); }
+      || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && (get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('canLive', false) == true || get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('live', false) == true)); }
     match /lives/{hid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && hid == request.auth.uid && inc().host == request.auth.uid
