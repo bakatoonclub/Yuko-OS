@@ -3960,7 +3960,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.326.0';
+    const APP_VERSION = '2.327.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3977,6 +3977,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.327.0', date: '2026-12-21', pub: ['🛍️ ตลาด/ช่องเก็บของเปิดไม่ติดบางครั้ง: เพิ่มระบบกันพลาด — ถ้าตลาดวาดไม่สำเร็จ ระบบล้างแคชแค็ตตาล็อกในเครื่องแล้วโหลดใหม่ให้เอง และกดปุ่มซ้ำรัวๆ ระหว่างเปิดไม่ทำให้หน้าต่างค้าง'], dev: ['openMarket ห่อ try/catch: error → ลบ rw_cat_v1 + CATV=0 + catLoad(true) แล้วเปิดใหม่ 1 ครั้ง (กัน cache เสีย/เวอร์ชันเก่าทำ mkInit/mkDraw ล้ม); กัน reentrancy ด้วย flag mkOpening (800ms); บันทึก rw_err_log'], items: [] },
       { v: '2.326.0', date: '2026-12-21', pub: ['📤 อัปโหลดคลิป/Story เสถียรขึ้น: แก้ขึ้น "Invalid Signature" ตอนอัปโหลดคลิปใหญ่ (ขอลายเซ็นใหม่ทุกครั้ง + ลองซ้ำอัตโนมัติ)', '👥 Story/คลิปที่อัปโหลดเสร็จจะถูกส่งให้เพื่อนครบทุกคน แม้ตอนนั้นระบบกำลังทำงานอื่นอยู่ (เดิมอาจพลาดและเพื่อนไม่เห็น) และตรวจซ้ำให้อัตโนมัติทุก 90 วินาที', '🔒 ขณะอัปโหลด Story/คลิปขึ้นข้อความ "อย่าเพิ่งปิดหน้าจอ" พร้อมหลอด % และกันจอดับระหว่างอัปโหลด'], dev: ['cldSign cache TTL 40 นาที→90 วิ; vidUploadOnce ห่อ retry 1 ครั้งเมื่อ error /signature|stale|timestamp/ (ล้าง __cldSig + __cldSignOff); C.mirrorStories: ถ้าเรียกซ้อนตอน busy ตั้ง __mirrAgain แล้วรันซ้ำหลังจบ + setInterval 90s (sig ข้ามที่เขียนแล้ว); cldPill: navigator.wakeLock screen เมื่อมี pill / ปล่อยเมื่อ pill หาย; label Story เพิ่ม (อย่าเพิ่งปิดหน้าจอ)'], items: [] },
       { v: '2.325.0', date: '2026-12-21', pub: ['🐾 น้องจำเจ้าของได้แล้ว: คุยกับน้องจะรู้ชื่อและข้อมูลโปรไฟล์ของเรา (ชื่อ งาน ที่อยู่ สิ่งที่ชอบ ฯลฯ) ไม่ถามว่าเราเป็นใคร ส่วนความสนิท/ความอ้อนยังขึ้นกับการเอาใจใส่ (ให้อาหาร เล่น คุย) เหมือนเดิม', '💬 แก้แชทส่งแล้วข้อความยังค้างในช่องพิมพ์ (บางส่วน/ทั้งหมด) และข้อความเบิ้ลส่งซ้ำ: ช่องแชททุกแบบไม่ถูกระบบกู้ข้อความค้างดึงข้อความเก่ากลับมาอีก, กด Enter ระหว่างพิมพ์ไทยด้วยตัวเลือกคำ (IME) จะไม่ส่งก่อนพิมพ์เสร็จ, กดส่งรัวๆ ระหว่างอัปโหลดไฟล์ไม่ส่งซ้ำ'], dev: ['aiReply sys: เพิ่ม ownerCard() (displayName/@username/about.bio,work,location,birthday,gender/likes) + กติกา "คนที่คุยคือเจ้าของเสมอ รู้จักชื่อดี ไม่ต้องถามชื่อ"', 'rwDrafts: ข้าม id แชท (dmChatInput, liveChatInput, cmt_in_*, mpc_*, rwPetIn, chatInput, aiInput, rwLiveIn, svReplyInput, rwNrIn) ทั้ง snap/restore + ลบ draft เดิมของ id เหล่านี้ — สาเหตุ: focusin บนช่องว่างหลังส่ง → restore() ดึงข้อความที่ snap ไว้ ≤4 วิก่อนส่งกลับมา', 'capture keydown: Enter ขณะ isComposing/keyCode 229 ในช่องแชท → stopImmediatePropagation (ไม่ preventDefault ให้ IME commit ปกติ); sendPrivateMessage ห่อ lock กันซ้อนระหว่าง await อัปโหลด'], items: [] },
       { v: '2.324.0', date: '2026-12-21', pub: ['📬 ระบบรายงาน: เรื่องที่แก้เสร็จแล้วจะย้ายไปอยู่ในกลุ่ม "✅ เสร็จแล้ว" อัตโนมัติ (ไม่ค้างในรายการที่ยังเปิด) และผู้แจ้งจะได้รับแจ้งเตือนว่า "แก้ไขสำเร็จแล้ว ขอบคุณที่แจ้งปัญหาเข้ามา"'], dev: ['FIXED{id:[ver,msg]} เพิ่ม LY622gruCRXXAlrlXe97 (2.310.0); loadAdmin: เจ้าของ/แอดมินเปิดหน้ารายงาน → เอกสารที่อยู่ใน FIXED และ APP_VERSION>=ver แต่ยังไม่ done/rejected จะถูก update เป็น status=done + note (ตามกฎเดิม แอดมินแก้ status/note ได้) แล้ว watchReplies ฝั่งผู้แจ้งจะเด้งแจ้งเตือน; ข้อความ done = note + "แก้ไขสำเร็จแล้ว ขอบคุณที่แจ้งปัญหาเข้ามา"; ทุกครั้งที่แก้บั๊กที่มี id รายงาน ให้เพิ่มเข้า FIXED'], items: [] },
@@ -23703,7 +23704,17 @@ ${viewUrl}`,
         else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.naughty && fav === 1) { bubble('ไม่เล่นนน ซนอยู่~ 😾', 2400); return; } S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); if (fav === 2) S.naughty = false; transient = 'joy'; transientT = Date.now() + 3000; }
         S.inv[id]--; act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(wasN && !S.naughty ? 'ดีใจจัง! หายซนแล้ว 🥰' : (fav === 2 ? 'ของโปรดเลย!! รักที่สุด 💖' : pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨'])), 2600); save(); mkDraw(true); render();
       }
+      let mkOpening = 0, mkRetried = 0;
       function openMarket() {
+        if (mkOpening && Date.now() - mkOpening < 800) return; mkOpening = Date.now();
+        try { openMarket0(); mkRetried = 0; }
+        catch (e) {
+          try { const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]'); L.push({ m: 'market: ' + String(e && e.message || e).slice(0, 140), t: Date.now() }); localStorage.setItem('rw_err_log', JSON.stringify(L.slice(-30))); } catch (x) {}
+          if (!mkRetried) { mkRetried = 1; try { localStorage.removeItem('rw_cat_v1'); } catch (x) {} CATV = 0; catP = null; mkOpening = 0; toast('กำลังรีเฟรชตลาด…'); catLoad(true).then(function (ok) { if (ok) openMarket(); else toast('โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); }
+          else toast('ตลาดมีปัญหา ลองปิดแล้วเปิดแอปใหม่นะ');
+        }
+      }
+      function openMarket0() {
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
         if (!CATV) { toast('กำลังโหลดตลาด...'); catLoad().then(function (ok) { if (ok) openMarket(); else toast(catErr === 'login' ? 'ต้องล็อกอินก่อนถึงจะเข้าตลาดได้นะ' : catErr === 'rate' ? 'เปิดตลาดบ่อยไป รอสักครู่แล้วลองใหม่นะ' : catErr === 'net' ? 'เน็ตมีปัญหา โหลดตลาดไม่ได้ ลองใหม่อีกครั้งนะ' : 'โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); return; }
         mkInit(); mkCss(); if (mkEl) mkEl.remove(); act();
