@@ -145,6 +145,26 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('ท้าตี: แนบตัวละครคนผู้ท้า', setDoc(doc(U1, 'duels', 'U1_PM'), { from: 'U1', fn: 'a', fname: 'n', fp: 10, to: 'PM', tn: 'm', st: 'pending', ts: 1, fh: { c: 'guard', l: 2, acc: 'hu_shield' } }));
   await yes('ท้าตี: ผู้รับตอบพร้อมตัวละครคน', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', tp: 5, tname: 'x', win: 'to', ts2: 2, th: { c: 'med', l: 1 } }));
   await no('ท้าตี: ตัวละครคนแปลกไม่ได้', setDoc(doc(U1, 'duels', 'U1_AD'), { from: 'U1', fn: 'a', fname: 'n', fp: 10, to: 'AD', tn: 'm', st: 'pending', ts: 1, fh: { c: 'x', l: 2 } }));
+  // v2.356 ปาร์ตี้
+  const arU = require('/tmp/yfb/node_modules/firebase/firestore');
+  await yes('ปาร์ตี้: สร้าง', setDoc(doc(U1, 'parties', 'P1'), { name: 'ทีมดาว', ic: '🌟', lead: 'U1', mem: ['U1'], ts: 1 }));
+  await no('ปาร์ตี้: สร้างโดยตั้งคนอื่นเป็นหัวตี้', setDoc(doc(PM, 'parties', 'P2'), { name: 'ทีมดาว', ic: '🌟', lead: 'U1', mem: ['U1'], ts: 1 }));
+  await no('ปาร์ตี้: คนนอกอ่านไม่ได้', getDoc(doc(PM, 'parties', 'P1')));
+  await no('ปาร์ตี้: เข้าเองโดยไม่มีคำเชิญ', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1', 'PM'] }));
+  await no('คำเชิญ: คนที่ไม่ใช่หัวตี้ชวนไม่ได้', setDoc(doc(PM, 'partyInvites', 'AD_P1'), { pid: 'P1', pname: 'ทีมดาว', pic: '🌟', from: 'PM', fn: 'x', to: 'AD', ts: 1 }));
+  await yes('คำเชิญ: หัวตี้ชวนได้', setDoc(doc(U1, 'partyInvites', 'PM_P1'), { pid: 'P1', pname: 'ทีมดาว', pic: '🌟', from: 'U1', fn: 'x', to: 'PM', ts: 1 }));
+  await yes('คำเชิญ: ผู้ถูกเชิญอ่านได้', getDoc(doc(PM, 'partyInvites', 'PM_P1')));
+  await no('คำเชิญ: คนอื่นอ่านไม่ได้', getDoc(doc(AD, 'partyInvites', 'PM_P1')));
+  await no('ปาร์ตี้: เข้าแบบเพิ่ม 2 คนไม่ได้', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1', 'PM', 'AD'] }));
+  await yes('ปาร์ตี้: เข้าด้วยคำเชิญ', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1', 'PM'] }));
+  await yes('ปาร์ตี้: สมาชิกอ่านได้', getDoc(doc(PM, 'parties', 'P1')));
+  await no('ปาร์ตี้: สมาชิกเตะหัวตี้ไม่ได้', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['PM'] }));
+  await no('ปาร์ตี้: สมาชิกเปลี่ยนชื่อไม่ได้', updateDoc(doc(PM, 'parties', 'P1'), { name: 'hack' }));
+  await yes('ปาร์ตี้: หัวตี้เปลี่ยนชื่อ', updateDoc(doc(U1, 'parties', 'P1'), { name: 'ทีมใหม่' }));
+  await no('ปาร์ตี้: หัวตี้เพิ่มคนเองไม่ได้', updateDoc(doc(U1, 'parties', 'P1'), { mem: ['U1', 'PM', 'AD'] }));
+  await yes('ปาร์ตี้: สมาชิกออกเอง', updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1'] }));
+  await no('ปาร์ตี้: ยุบเมื่อยังมีคนอื่นไม่ได้', (async () => { await updateDoc(doc(PM, 'parties', 'P1'), { mem: ['U1'] }).catch(() => {}); await env.withSecurityRulesDisabled(async (c) => { await updateDoc(doc(c.firestore(), 'parties', 'P1'), { mem: ['U1', 'AD'] }); }); return arU.deleteDoc(doc(U1, 'parties', 'P1')); })());
+  await yes('ปาร์ตี้: หัวตี้โอนตำแหน่งตอนออก', updateDoc(doc(U1, 'parties', 'P1'), { mem: ['AD'], lead: 'AD' }));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));

@@ -487,6 +487,39 @@ service cloud.firestore {
         && (!('note' in inc()) || (inc().note is string && inc().note.size() <= 120));
       allow update: if false;
     }
+    // v2.356 ปาร์ตี้ (สูงสุด 5 คน): สมาชิกอ่าน • หัวตี้สร้าง/แก้ชื่อ/เตะ/โอนตำแหน่ง/ยุบ • สมาชิกออกเองได้ • เข้าได้ด้วยคำเชิญที่ถูกต้องเท่านั้น
+    match /parties/{pid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.mem;
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['name', 'ic', 'lead', 'mem', 'ts'])
+        && inc().lead == request.auth.uid && inc().mem == [request.auth.uid]
+        && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 20 && inc().ic is string && inc().ic.size() <= 8 && inc().ts is int;
+      allow update: if signedIn() && !blocked() && request.auth.uid in resource.data.mem && (
+        // หัวตี้: แก้ชื่อ/สัญลักษณ์ เตะคน ออก/โอนตำแหน่ง (mem ห้ามเพิ่ม)
+        (resource.data.lead == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'ic', 'mem', 'lead'])
+          && inc().mem.size() >= 1 && inc().mem.size() <= resource.data.mem.size() && inc().mem.hasAll([inc().lead])
+          && resource.data.mem.hasAll(inc().mem)
+          && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 20 && inc().ic.size() <= 8)
+        // สมาชิกทั่วไป: ออกเอง
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
+          && inc().mem.size() == resource.data.mem.size() - 1 && !(request.auth.uid in inc().mem) && resource.data.mem.hasAll(inc().mem)));
+      allow update: if signedIn() && !blocked() && !(request.auth.uid in resource.data.mem)
+        && exists(/databases/$(database)/documents/partyInvites/$(request.auth.uid + '_' + pid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
+        && inc().mem.size() == resource.data.mem.size() + 1 && inc().mem.size() <= 5
+        && request.auth.uid in inc().mem && inc().mem.hasAll(resource.data.mem);
+      allow delete: if signedIn() && resource.data.lead == request.auth.uid && resource.data.mem.size() == 1;
+    }
+    match /partyInvites/{iid} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signedIn() && !blocked() && inc().from == request.auth.uid && inc().to is string && inc().to != request.auth.uid
+        && iid == inc().to + '_' + inc().pid && inc().keys().hasOnly(['pid', 'pname', 'pic', 'from', 'fn', 'to', 'ts'])
+        && inc().pname is string && inc().pname.size() <= 20 && inc().pic is string && inc().pic.size() <= 8 && inc().fn is string && inc().fn.size() <= 40 && inc().ts is int
+        && get(/databases/$(database)/documents/parties/$(inc().pid)).data.lead == request.auth.uid
+        && get(/databases/$(database)/documents/parties/$(inc().pid)).data.mem.size() < 5;
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
     // v2.353 โค้ดรับของ: เจ้าของสร้าง/แก้/ลบ • ผู้ใช้ get ได้ทีละโค้ด (เดาชื่อ) ห้าม list • รับ 1 ครั้ง/คน (claims/{uid}) + ตัวนับ used +1 ใน batch เดียวกัน
     match /codes/{code} {
       allow get: if signedIn() && !blocked();
