@@ -4002,7 +4002,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.369.0';
+    const APP_VERSION = '2.370.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4019,6 +4019,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.370.0', date: '2026-12-21', pub: ['🛠️ สร้างแมพของฉัน (U1 อีเทอเรีย): เมนูใหม่ “สร้างแมพของฉัน” ออกแบบแมพกริด 24×24 เลือกพื้น (หญ้า/ทราย/หิมะ/น้ำ/หิน) และวางของตกแต่ง (ต้นไม้ บ้าน น้ำพุ กองไฟ ฯลฯ) ลากนิ้วระบายได้ ตั้งชื่อ บันทึกได้ 5 แมพ แล้วกด ▶ เล่น เดินในแมพที่สร้างเองกับน้อง (ต้องวางกฎ Firestore ใหม่)'], dev: ['tools/mapmaker_v1.js → window.rwMapMaker {open,close}; aeMaps/{uid_slot} {uid,fn,name,g(576 อักษร 0-4),o(576 อักษร 0,a-j),ts}; slot 0-4 = เพดาน 5 แมพ/คน ผ่าน doc id', 'world_v1.js: open(map) รับแมพ (วาดพื้น/ของ/ชน/สุ่มของเกิดเฉพาะจุดเดินได้); window.rwWorld.T = ตารางพื้น/ของ (แคตตาล็อกของเราเท่านั้น ไม่มี HTML จากผู้ใช้)', 'rules aeMaps: regex ^[0-4]{576}$ / ^[0a-j]{576}$, ลบเฉพาะเจ้าของ/ผู้ดูแล; เคสทดสอบเพิ่มใน rules_test_loyalty.js'], items: [] },
       { v: '2.369.0', date: '2026-12-21', pub: ['🌐 แชตโลก “สายลมสื่อสาร” (เบต้า): มีไอคอน 💬 ลอยบนจอ (ลากย้ายได้) เมื่อมีคนพิมพ์ ไอคอนจะเรืองแสง สั่น และมีออร่าเป็นคลื่น (เงียบ ไม่มีเสียง) กดเปิดเป็นหน้าต่างแชตลอยพร้อมเสียงเข้า/ออก เห็นชื่อผู้พิมพ์และที่มา (📱 แอป) • 🌀 เมนูใหม่ “ประตูข้ามมิติ” พาก้าวเข้าสู่ต่างโลก “อีเทอเรีย” (โลกเปิด) พร้อมอนิเมชันประตูหมุนและเสียงเข้า/ออก — ขั้นต่อไปจะเชื่อม Discord ให้คุยข้ามกันได้ (ต้องวางกฎ Firestore ใหม่)'], dev: ['tools/worldchat_v1.js → <script> ท้ายไฟล์: window.rwWorldChat {open,close}; คอลเลกชัน worldChat/{id} {src app|dc, from, fn, text≤300, ts}; listener orderBy ts desc limit 40; อ่าน/ส่งต้องล็อกอิน', 'rules: worldChat read signedIn / create เฉพาะ src=app from=uid / ลบเฉพาะของตัวเองหรือผู้ดูแล; src=dc เขียนได้เฉพาะสะพาน (C3) — เพิ่มเคสใน rules_test_loyalty.js', 'ยังไม่มี rate limit ฝั่งกฎ (จำกัด 2 วิ/ข้อความฝั่งไคลเอนต์) — ต้องเพิ่มที่ Worker เมื่อต่อ Discord'], items: [] },
       { v: '2.368.0', date: '2026-12-21', pub: ['🎲 ปรับชื่อคำบางคำให้เหมาะสมกับทุกวัย: อาชีพตัวละคร “นักพนัน” เปลี่ยนเป็น “นักเสี่ยงโชค” (ความสามารถเหมือนเดิมทุกอย่าง)'], dev: ['เปลี่ยนข้อความแสดงผล นักพนัน→นักเสี่ยงโชค (id อาชีพ gamb ไม่เปลี่ยน ข้อมูลเดิมใช้ได้), jackpot→โชคใหญ่ ใน changelog — ลดโอกาสตัวสแกนลิงก์เข้าใจผิดว่าเป็นเว็บพนัน (คำเฝ้าระวัง)'], items: [] },
       { v: '2.367.0', date: '2026-12-21', pub: ['🌲 โลกเปิด (เบต้า W1): เมนูใหม่ “โลกเปิด” — เดินเล่นในป่าพร้อมน้องที่เดินตาม ลากนิ้วเพื่อเดิน (คอม WASD) เดินชนของเพื่อเก็บเข้ากระเป๋า มีอาหาร/ขนมและเหรียญ RW สุ่มเกิด (จำกัดวันละ 20 ชิ้น / 30 RW) และมีร้านตลาดสัตว์เลี้ยงในโลกให้เดินเข้าไปกดได้'], dev: ['tools/world_v1.js → <script> หลังสนามฝึก: window.rwWorld {open,close}; canvas 2D, dpr≤1.5, ไม่แตะระบบเดิม', 'ใช้ rwPetArena.info() (ชื่อ/ไอคอน/อาชีพคน), rwPetGrant (ของ/RW), rwPetMarket; pet IIFE เพิ่ม window.rwPetPool() คืน food+treat', 'เพดานต่อวันเก็บใน localStorage rw_world_d (ฝั่งไคลเอนต์ ยังไม่ตรวจที่ Worker)'], items: [] },
@@ -28084,6 +28085,82 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
 })();
 </script>
 <script>
+/* v2.370 ตัวสร้างแมพ (U1) อีเทอเรีย — กริด 24×24 เลือกพื้น+ของตกแต่งจากแคตตาล็อกของเรา เซฟ aeMaps/{uid_slot} (สูงสุด 5 แมพ/คน) แล้วเล่นผ่าน rwWorld.open(map) */
+(function () {
+  const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
+  const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
+  const N = 24, SLOTS = 5; let R = null;
+  const meName = function () { try { const cu = getCurrentUser() || {}; return String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40); } catch (e) { return 'ผู้เล่น'; } };
+  const T = function () { return (window.rwWorld && window.rwWorld.T) || { G: [['0', 'หญ้า', '#3a8a45']], O: [] }; };
+  function css() {
+    if (document.getElementById('rwMmCss')) return; const c = document.createElement('style'); c.id = 'rwMmCss';
+    c.textContent = '#rwMm{position:fixed;inset:0;z-index:9900;background:linear-gradient(170deg,#1e1b4b,#0f172a);color:#fff;display:flex;flex-direction:column;opacity:0;transform:scale(.97);transition:opacity .3s,transform .3s;padding-top:env(safe-area-inset-top)}#rwMm.on{opacity:1;transform:none}'
+      + '#rwMm .tp{display:flex;gap:8px;align-items:center;padding:10px 12px}#rwMm .tp b{font-size:15px}#rwMm button{color:#fff;border-radius:12px;background:rgba(255,255,255,.12);padding:8px 12px;font-size:13px;font-weight:700}#rwMm button.pri{background:linear-gradient(135deg,#6366f1,#8b5cf6)}#rwMm button.on{outline:2px solid #fbbf24;background:rgba(251,191,36,.25)}'
+      + '#rwMm .cvw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px}#rwMm canvas{touch-action:none;border-radius:10px;box-shadow:0 0 24px rgba(99,102,241,.5);max-width:100%;max-height:100%}'
+      + '#rwMm .pl{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25)}#rwMm .row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}#rwMm .row button{flex:none;min-width:44px;height:44px;padding:0 8px}#rwMm input{height:36px;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.15);outline:0;font-size:14px;min-width:0;flex:1}'
+      + '#rwMm .ls{position:absolute;inset:0;background:rgba(2,6,23,.92);padding:calc(14px + env(safe-area-inset-top)) 14px;overflow:auto}#rwMm .it{display:flex;gap:8px;align-items:center;padding:10px;margin-top:8px;border-radius:14px;background:rgba(255,255,255,.08)}#rwMm .it span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      + '@media (prefers-reduced-motion:reduce){#rwMm{transition:none}}';
+    document.head.appendChild(c);
+  }
+  function blank() { const g = Array(N * N).fill('0'), o = Array(N * N).fill('0'); return { g: g, o: o, name: 'แมพของฉัน', slot: 0 }; }
+  function load(m) { return { g: m.g.split(''), o: m.o.split(''), name: m.name || 'แมพของฉัน', slot: m.slot || 0 }; }
+  async function myMaps() {
+    const C = CU(); if (!C) return []; const out = [];
+    try { const sn = await C.db.collection('aeMaps').where('uid', '==', C.user.uid).limit(SLOTS).get(); sn.forEach(function (d) { const o = d.data(); o.id = d.id; o.slot = +String(d.id).split('_').pop() || 0; out.push(o); }); } catch (e) {}
+    return out.sort(function (a, b) { return a.slot - b.slot; });
+  }
+  function listView() {
+    const C = CU(); if (!C) { try { showToast('ต้องล็อกอินก่อนถึงจะสร้างแมพได้', 'warn'); } catch (e) {} return; } css(); close(true);
+    const el = document.createElement('div'); el.id = 'rwMm'; el.innerHTML = '<div class="ls"><div class="tp"><b>🛠️ แมพของฉัน</b><button type="button" data-a="x" style="margin-left:auto">✕</button></div><div id="rwMmL" style="color:#94a3b8;margin-top:10px">กำลังโหลด…</div></div>';
+    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); R = { el: el, st: 'list' };
+    el.addEventListener('click', function (e) { const b = e.target.closest('button'); if (b && b.getAttribute('data-a') === 'x') close(); });
+    myMaps().then(function (ms) {
+      if (!R || R.el !== el) return; const by = {}; ms.forEach(function (m) { by[m.slot] = m; });
+      const L = el.querySelector('#rwMmL'); L.style.color = ''; L.innerHTML = '<div style="color:#a5b4fc;font-size:12px">มีได้สูงสุด ' + SLOTS + ' แมพ</div>' + Array.from({ length: SLOTS }).map(function (_, i) { const m = by[i]; return '<div class="it"><span>' + (m ? '🗺️ ' + esc(m.name) : '➕ ช่อง ' + (i + 1) + ' (ว่าง)') + '</span>' + (m ? '<button type="button" data-a="play" data-i="' + i + '">▶ เล่น</button><button type="button" data-a="edit" data-i="' + i + '">แก้</button><button type="button" data-a="del" data-i="' + i + '">🗑</button>' : '<button type="button" class="pri" data-a="new" data-i="' + i + '">สร้าง</button>') + '</div>'; }).join('');
+      L.addEventListener('click', async function (e) {
+        const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'), i = +b.getAttribute('data-i'), m = by[i]; sfx('tap');
+        if (a === 'new') editor(blank(), i); else if (a === 'edit' && m) editor(load(m), i); else if (a === 'play' && m) { close(); setTimeout(function () { window.rwWorld.open(m); }, 350); }
+        else if (a === 'del' && m) { if (!confirm('ลบแมพ “' + m.name + '” ?')) return; try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + i).delete(); } catch (er) { try { showToast('ลบไม่สำเร็จ', 'warn'); } catch (e2) {} } listView(); }
+      });
+    });
+  }
+  function editor(D, slot) {
+    css(); close(true); const C = CU(); if (!C) return; D.slot = slot; const t = T(); let gSel = '0', oSel = null, mode = 'g';
+    const el = document.createElement('div'); el.id = 'rwMm';
+    el.innerHTML = '<div class="tp"><button type="button" data-a="back">‹</button><input maxlength="30" aria-label="ชื่อแมพ" value="' + esc(D.name) + '"><button type="button" class="pri" data-a="save">💾 บันทึก</button></div><div class="cvw"><canvas></canvas></div><div class="pl"><div class="row" id="rwMmG"></div><div class="row" id="rwMmO"></div><div class="row"><button type="button" data-a="clear">🧹 ล้างทั้งหมด</button><button type="button" data-a="play">▶ ลองเล่น</button></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); R = { el: el, st: 'edit' };
+    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const gc = {}; t.G.forEach(function (g) { gc[g[0]] = g[2]; }); const oe = {}; t.O.forEach(function (o) { oe[o[0]] = o[1]; });
+    function size() { const wrap = el.querySelector('.cvw'); const s = Math.max(200, Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8)); cv.style.width = cv.style.height = s + 'px'; cv.width = cv.height = 24 * 24; draw(); }
+    function draw() { const c = 24; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; cx.fillStyle = gc[D.g[i]] || '#3a8a45'; cx.fillRect(x * c, y * c, c, c); cx.strokeStyle = 'rgba(0,0,0,.12)'; cx.strokeRect(x * c + .5, y * c + .5, c, c); if (D.o[i] !== '0' && oe[D.o[i]]) { cx.font = '18px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(oe[D.o[i]], x * c + c / 2, y * c + c / 2 + 1); } } cx.strokeStyle = '#fbbf24'; cx.lineWidth = 2; cx.strokeRect(12 * c + 1, 12 * c + 1, c - 2, c - 2); cx.lineWidth = 1; }
+    function pal() {
+      el.querySelector('#rwMmG').innerHTML = t.G.map(function (g) { return '<button type="button" data-a="g" data-k="' + g[0] + '" class="' + (mode === 'g' && gSel === g[0] ? 'on' : '') + '" style="border-bottom:4px solid ' + g[2] + '">' + esc(g[1]) + '</button>'; }).join('');
+      el.querySelector('#rwMmO').innerHTML = '<button type="button" data-a="o" data-k="0" class="' + (mode === 'o' && oSel === '0' ? 'on' : '') + '">⌫ ลบของ</button>' + t.O.map(function (o) { return '<button type="button" data-a="o" data-k="' + o[0] + '" class="' + (mode === 'o' && oSel === o[0] ? 'on' : '') + '" title="' + esc(o[2]) + '">' + o[1] + '</button>'; }).join('');
+    }
+    function paint(e) { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); if (x < 0 || y < 0 || x >= N || y >= N) return; const i = y * N + x; if (x === 12 && y === 12) { if (mode === 'g' && gSel !== '3') D.g[i] = gSel; D.o[i] = '0'; draw(); return; } if (mode === 'g') D.g[i] = gSel; else if (oSel != null) D.o[i] = oSel; draw(); }
+    let down = 0; cv.addEventListener('pointerdown', function (e) { down = 1; try { cv.setPointerCapture(e.pointerId); } catch (er) {} paint(e); }); cv.addEventListener('pointermove', function (e) { if (down) paint(e); }); cv.addEventListener('pointerup', function () { down = 0; }); cv.addEventListener('pointercancel', function () { down = 0; });
+    function data() { return { uid: C.user.uid, fn: meName(), name: (el.querySelector('input').value || 'แมพของฉัน').trim().slice(0, 30) || 'แมพของฉัน', g: D.g.join(''), o: D.o.join(''), ts: Date.now() }; }
+    el.addEventListener('click', async function (e) {
+      const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'), k = b.getAttribute('data-k');
+      if (a === 'g') { mode = 'g'; gSel = k; pal(); sfx('tap'); } else if (a === 'o') { mode = 'o'; oSel = k; pal(); sfx('tap'); }
+      else if (a === 'back') { listView(); } else if (a === 'clear') { if (confirm('ล้างแมพทั้งหมด?')) { D.g.fill('0'); D.o.fill('0'); draw(); sfx('down'); } }
+      else if (a === 'play') { const d = data(); close(); setTimeout(function () { window.rwWorld.open(d); }, 350); }
+      else if (a === 'save') { const d = data(); try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + slot).set(d); sfx('bloop'); try { showToast('บันทึกแมพแล้ว ✨'); } catch (er) {} } catch (er) { try { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (e2) {} } }
+    });
+    window.addEventListener('resize', size); R.rs = size; pal(); setTimeout(size, 50);
+  }
+  function close(now) { if (!R) return; const e = R.el; if (R.rs) window.removeEventListener('resize', R.rs); R = null; if (now) { e.remove(); return; } e.classList.remove('on'); sfx('down'); setTimeout(function () { e.remove(); }, 320); }
+  function card() {
+    const ref = document.getElementById('rwWdCard'); if (!ref || document.getElementById('rwMmCard')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'rwMmCard'; b.className = ref.className;
+    b.innerHTML = '<span style="font-size:22px;line-height:1">🛠️</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">สร้างแมพของฉัน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ออกแบบโลกเอง • เล่นในอีเทอเรีย</span></span>';
+    b.addEventListener('click', listView); ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
+  setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2000);
+  window.rwMapMaker = { open: listView, close: close };
+})();
+</script>
+<script>
 /* v2.367 โลกเปิด W1: ฉาก 2D เดินเล่นกับน้อง เก็บของเข้ากระเป๋า (ใช้ API เดิม rwPetGrant/rwPetArena.info/rwPetPool) */
 (function () {
   let W = null;
@@ -28104,7 +28181,10 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       + '@media (prefers-reduced-motion:reduce){#rwWd{transition:none}}';
     document.head.appendChild(c);
   }
-  function open() {
+  const GRD = [['0', 'หญ้า', '#3a8a45'], ['1', 'ทราย', '#d9c58a'], ['2', 'หิมะ', '#e8f1f8'], ['3', 'น้ำ (เดินไม่ได้)', '#2b6cb0'], ['4', 'หิน', '#7b8794']];
+  const OBJ = [['a', '🌳', 'ต้นไม้', 1], ['b', '🌲', 'สน', 1], ['c', '🏠', 'บ้าน', 1], ['d', '🪨', 'ก้อนหิน', 1], ['e', '🌸', 'ดอกไม้', 0], ['f', '🪧', 'ป้าย', 0], ['g', '⛲', 'น้ำพุ', 1], ['h', '🔥', 'กองไฟ', 0], ['i', '🌾', 'ข้าวสาลี', 0], ['j', '🏕️', 'เต็นท์', 0]];
+  function open(opts) {
+    const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
     if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
@@ -28115,7 +28195,12 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     const r = rng(367), trees = [], bushes = [], flowers = [];
     for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
     for (let i = 0; i < 60; i++) bushes.push({ x: r() * SZ, y: r() * SZ }); for (let i = 0; i < 160; i++) flowers.push({ x: r() * SZ, y: r() * SZ, c: ['#fda4af', '#fde68a', '#bae6fd', '#ddd6fe'][i % 4] });
-    const SIGN = { x: SZ / 2 + 190, y: SZ / 2 - 40 };
+    if (MAP) { trees.length = 0; bushes.length = 0; flowers.length = 0; }
+    const SIGN = MAP ? { x: -999, y: -999 } : { x: SZ / 2 + 190, y: SZ / 2 - 40 };
+    const TS = SZ / 24, GC = {}, OE = {}, OB = {}; GRD.forEach(function (g) { GC[g[0]] = g[2]; }); OBJ.forEach(function (o) { OE[o[0]] = o[1]; OB[o[0]] = o[3]; });
+    function tb(x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx > 23 || ty > 23) return true; const i = ty * 24 + tx; return MAP.g[i] === '3' || !!OB[MAP.o[i]]; }
+    function drawMap(cam, w, h) { const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(23, Math.floor((cam.x + w) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(23, Math.floor((cam.y + h) / TS)); for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { cx.fillStyle = GC[MAP.g[ty * 24 + tx]] || '#3a8a45'; cx.fillRect(tx * TS, ty * TS, TS + 1, TS + 1); } }
+    function pushObjs(ents) { for (let ty = 0; ty < 24; ty++) for (let tx = 0; tx < 24; tx++) { const c = MAP.o[ty * 24 + tx]; if (c === '0' || !OE[c]) continue; (function (c, px, py) { ents.push({ y: py + 18, f: function () { cx.font = '54px serif'; cx.fillText(OE[c], px, py); } }); })(c, tx * TS + TS / 2, ty * TS + TS / 2); } }
     let pool = []; try { pool = (window.rwPetPool && window.rwPetPool()) || []; } catch (e) {}
     let avImg = null; try { const cu = (typeof getCurrentUser === 'function') ? getCurrentUser() : null; if (cu && cu.avatar) { avImg = new Image(); avImg.src = cu.avatar; } } catch (e) {}
     const D = daily(); const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
@@ -28123,11 +28208,11 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     function toast(t) { const q = el.querySelector('.toast'); q.textContent = t; q.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { q.classList.remove('on'); }, 1600); }
     function spawn() {
       if (picks.length >= 8) return; const D2 = daily(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
-      const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return;
+      const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return; if (MAP && tb(x, y)) return;
       if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
     }
     for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
-    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
     hud();
     function collect(p) {
       const d = daily(); let ok = false;
@@ -28135,7 +28220,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       else if (p.k === 'it' && d.it < CAP_IT) { ok = window.rwPetGrant && window.rwPetGrant({ t: 'item', item: p.id, n: 1 }); if (ok) { d.it++; toast(p.ic + ' ' + p.n + ' เข้ากระเป๋า'); } }
       if (ok) { saveDaily(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
     }
-    function solid(x, y) { for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
+    function solid(x, y) { if (MAP && tb(x, y)) return true; for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
     const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
     actB.addEventListener('click', goMarket); el.querySelector('.x').addEventListener('click', function () { close(); });
     function kd(e) { const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
@@ -28152,9 +28237,10 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       cx.fillStyle = '#35793f'; for (let gx = Math.floor(cam.x / 120) * 120; gx < cam.x + w; gx += 120) for (let gy = Math.floor(cam.y / 120) * 120; gy < cam.y + h; gy += 120) if (((gx / 120 + gy / 120) & 1) === 0) cx.fillRect(gx, gy, 120, 120);
       cx.fillStyle = '#0f2a17'; cx.fillRect(-40, -40, SZ + 80, 40); cx.fillRect(-40, SZ, SZ + 80, 40); cx.fillRect(-40, 0, 40, SZ); cx.fillRect(SZ, 0, 40, SZ);
       cx.fillStyle = '#c4a574'; cx.beginPath(); cx.ellipse(SZ / 2, SZ / 2, 150, 110, 0, 0, 6.3); cx.fill();
+      if (MAP) drawMap(cam, w, h);
       flowers.forEach(function (f) { if (f.x > cam.x - 10 && f.x < cam.x + w + 10 && f.y > cam.y - 10 && f.y < cam.y + h + 10) { cx.fillStyle = f.c; cx.beginPath(); cx.arc(f.x, f.y, 3, 0, 6.3); cx.fill(); } });
       cx.font = '26px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; bushes.forEach(function (b) { if (b.x > cam.x - 30 && b.x < cam.x + w + 30 && b.y > cam.y - 30 && b.y < cam.y + h + 30) cx.fillText('🌿', b.x, b.y); });
-      const ents = []; trees.forEach(function (t) { ents.push({ y: t.y, f: function () { cx.font = Math.round(54 * t.s) + 'px serif'; cx.fillText('🌳', t.x, t.y); } }); });
+      const ents = []; if (MAP) pushObjs(ents); trees.forEach(function (t) { ents.push({ y: t.y, f: function () { cx.font = Math.round(54 * t.s) + 'px serif'; cx.fillText('🌳', t.x, t.y); } }); });
       ents.push({ y: SIGN.y, f: function () { cx.font = '40px serif'; cx.fillText('🏪', SIGN.x, SIGN.y); cx.font = 'bold 11px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('ตลาดสัตว์เลี้ยง', SIGN.x, SIGN.y + 28); } });
       picks.forEach(function (p) { ents.push({ y: p.y, f: function () { const bob = Math.sin(tm * 3 + p.x) * 3; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(p.x, p.y + 12, 11, 4, 0, 0, 6.3); cx.fill(); cx.font = '24px serif'; cx.fillText(p.ic, p.x, p.y + bob); } }); });
       ents.push({ y: pet.y, f: function () { cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(pet.x, pet.y + 14, 14, 5, 0, 0, 6.3); cx.fill(); cx.font = '34px serif'; cx.fillText(info.icon || '🐾', pet.x, pet.y + Math.abs(Math.sin(pet.ph)) * -5); cx.font = 'bold 10px sans-serif'; cx.fillStyle = '#fff'; cx.fillText(String(info.name || ""), pet.x, pet.y - 26); } });
@@ -28182,7 +28268,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, close: function () { W && W.close && W.close(); } };
+  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); } };
 })();
 </script>
 <script>

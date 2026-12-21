@@ -601,6 +601,15 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || canModerate());
     }
+    // v2.370 แมพที่ผู้เล่นสร้าง (อีเทอเรีย U1): id = uid_0..4 (เพดาน 5 แมพ/คน) • ข้อมูลเป็นรหัสตัวอักษรจากแคตตาล็อกเท่านั้น (ไม่มี HTML) • เจ้าของแก้/ลบ • ผู้ดูแลลบได้
+    match /aeMaps/{mid} {
+      function mapOk() { return inc().keys().hasOnly(['uid', 'fn', 'name', 'g', 'o', 'ts']) && inc().uid == request.auth.uid && mid.matches('^' + request.auth.uid + '_[0-4]$')
+        && inc().fn is string && inc().fn.size() <= 40 && inc().name is string && inc().name.size() >= 1 && inc().name.size() <= 30
+        && inc().g is string && inc().g.matches('^[0-4]{576}$') && inc().o is string && inc().o.matches('^[0a-j]{576}$') && inc().ts is int; }
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && mapOk();
+      allow delete: if signedIn() && (resource.data.get('uid', '') == request.auth.uid || canModerate());
+    }
     // v2.323 ท้าตีแบบทางการ: ผู้ท้าสร้าง (1 คำท้าต่อคู่) / ผู้ถูกท้าตอบรับ-ปฏิเสธได้ครั้งเดียว / ทั้งสองฝ่ายอ่าน-ลบได้
     match /duels/{did} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
