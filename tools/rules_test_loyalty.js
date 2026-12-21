@@ -97,6 +97,8 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   // v2.330 visits
   const vv = (o) => Object.assign({ from: 'U1', fn: 'a', pn: 'p', d: '2026-12-21', h: 9, ts: 1 }, o || {});
   await yes('เยี่ยมบ้าน: ผู้เยี่ยมบันทึกได้', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9'), vv()));
+  await yes('เยี่ยมบ้าน: แนบสกิน+ชุด', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_8'), vv({ h: 8, sk: 'rooster1', eq: { head: 'a', face: '', body: '', back: '' } })));
+  await no('เยี่ยมบ้าน: eq มี key แปลก', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_7'), vv({ h: 7, eq: { hack: 'x' } })));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));
