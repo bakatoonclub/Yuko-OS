@@ -20,7 +20,7 @@ function serve() {
 (async () => {
   const srv = await serve();
   const base = `http://localhost:${srv.address().port}/index.html`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
   const pageErrors = [];
 
   async function device(name) {
@@ -112,10 +112,10 @@ function serve() {
 
   // v2.88.0 หน้าเมนูรวม
   await B.evaluate(() => document.querySelector('nav [data-tab="menu"]').click());
-  const menu = await B.evaluate(() => ({ visible: !document.getElementById('tab-menu').classList.contains('hidden'), name: document.getElementById('menuProfileName').textContent, cards: document.querySelectorAll('#menuCardGrid .menu-card:not(.hidden)').length }));
-  ok('แถบล่างกด ☰ แล้วเปิดหน้าเมนู พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards >= 11, JSON.stringify(menu));
+  const menu = await B.evaluate(() => ({ visible: !document.getElementById('tab-menu').classList.contains('hidden'), name: document.getElementById('menuProfileName').textContent, cards: document.querySelectorAll('#menuHighlightsGrid .menu-card:not(.hidden)').length, directoryClosed: !document.getElementById('menuDirectory').open, activityGrouped: !!document.querySelector('#menuActivityGrid #rwCdCard') && !!document.querySelector('#menuActivityGrid #rwQsCard') }));
+  ok('แถบล่างกด ☰ แล้วเปิดหน้าเมนู พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards === 6 && menu.directoryClosed && menu.activityGrouped, JSON.stringify(menu));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = 'ไลฟ์'; i.dispatchEvent(new Event('input')); });
-  ok('ค้นหาเมนู "ไลฟ์" เหลือการ์ดไลฟ์', await B.evaluate(() => { const v = [...document.querySelectorAll('#menuCardGrid .menu-card')].filter(e => !e.classList.contains('hidden')).map(e => e.dataset.menuGo); return v.length === 1 && v[0] === 'live'; }));
+  ok('ค้นหาเมนู "ไลฟ์" เหลือการ์ดไลฟ์', await B.evaluate(() => { const v = [...document.querySelectorAll('#tab-menu .menu-card')].filter(e => !e.classList.contains('hidden') && !e.hasAttribute('data-menu-filtered')).map(e => e.dataset.menuGo); return document.getElementById('menuDirectory').open && v.length === 1 && v[0] === 'live'; }));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = ''; i.dispatchEvent(new Event('input')); document.querySelector('[data-menu-go="memory"]').click(); });
   ok('การ์ด "ความจำ" พาไปหน้าความจำ', await B.evaluate(() => !document.getElementById('tab-memory').classList.contains('hidden')));
   await B.evaluate(() => { switchTab('menu'); document.querySelector('[data-menu-go="qr"]').click(); });
@@ -189,15 +189,13 @@ function serve() {
     return { rings, sent: cu.friendRequestsSent.includes(t.id) };
   });
   ok('เพิ่มเพื่อนแล้วเสียงไม่ดังที่เครื่องผู้ส่ง (ดังเฉพาะแจ้งเตือนของตัวเอง)', snd.rings === 1 && snd.sent, JSON.stringify(snd));
-  // v2.277 ธีมคริสต์มาส: เปิดในฤดู, ปิดได้แยกส่วน, นอกฤดูไม่แสดง
-  const xm = await B.evaluate(() => {
-    const r = { rm: matchMedia('(prefers-reduced-motion: reduce)').matches }; window.rwXmas.setSeason(true); window.rwFx.set('xmas', true); window.rwFx.set('snow', true); window.rwFx.set('man', true);
-    r.on = window.rwXmas.state(); document.getElementById('rwMan') && document.getElementById('rwMan').click();
-    window.rwFx.set('snow', false); r.noSnow = window.rwXmas.state();
-    window.rwXmas.setSeason(false); r.off = window.rwXmas.state(); window.rwXmas.setSeason(null); window.rwFx.set('snow', true);
-    return r;
+  const christmasPaused = await B.evaluate(() => {
+    for (const key of ['xmas', 'snow', 'man']) window.rwFx.set(key, true);
+    const active = document.documentElement.classList.contains('rw-xmas') || document.querySelector('#rwMan, #rwXmasCss');
+    const visibleOptions = window.rwFxRows.some(([key]) => ['xmas', 'snow', 'man'].includes(key));
+    return !active && !visibleOptions && !window.rwXmas;
   });
-  ok('ธีมคริสต์มาส: พักหิมะ สโนว์แมนยังขึ้นในฤดู', xm.on.on && xm.on.man && !xm.on.snow && !xm.noSnow.snow && xm.noSnow.man && !xm.off.on && !xm.off.man && !xm.off.snow, JSON.stringify(xm));
+  ok('พักธีมคริสต์มาสแม้การตั้งค่าเดิมเปิดไว้', christmasPaused);
   // v2.278 ปุ่มภารกิจลอย: ไม่ error, ปิดจากแผงลูกเล่นแล้วหาย
   const qo = await B.evaluate(() => { const r = { api: !!(window.rwQuestOrb && window.rwQuest) }; try { window.rwFx.set('qorb', true); window.rwQuestOrb.sync(); r.s1 = window.rwQuestOrb.state(); window.rwFx.set('qorb', false); window.rwQuestOrb.sync(); r.s2 = window.rwQuestOrb.state(); window.rwFx.set('qorb', true); } catch (e) { r.err = String(e); } return r; });
   ok('ปุ่มภารกิจลอย: ทำงานไม่พัง และปิดแล้วหายจากหน้าจอ', qo.api && !qo.err && qo.s2 && qo.s2.on === false && (qo.s1.on === true || qo.s1.on === false), JSON.stringify(qo));
