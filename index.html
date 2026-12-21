@@ -3900,7 +3900,7 @@
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.290.0';
+    const APP_VERSION = '2.291.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3917,6 +3917,7 @@
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.291.0', date: '2026-12-21', how: ['โพสต์/Story วิดีโอที่ยังอัปโหลดไม่เสร็จ จะไม่แสดงให้คนอื่นเห็นเลย (เห็นเฉพาะเจ้าของพร้อมแถบสถานะ) พออัปโหลดเสร็จค่อยขึ้นพร้อมกัน — ไม่มีโพสต์วิดีโอว่าง/Story ว่างให้เพื่อนงงอีก', 'พับจอ/สลับแอป/ปัดแอปทิ้งแล้วกลับมา: อัปโหลดต่อให้อัตโนมัติทันที (ต่อจากชิ้นที่ค้าง ไม่เริ่มใหม่) • ถ้าเครือข่ายค้างเงียบจะสะดุดแล้วลองใหม่เอง • ทำคิวต่อทีละคลิปจนครบ'], pub: ['วิดีโอที่ยังอัปโหลดไม่เสร็จไม่โชว์ให้คนอื่น และอัปโหลดต่ออัตโนมัติเมื่อกลับเข้าแอป'], items: ['ซ่อนโพสต์/Story ที่ยังอัปโหลดไม่เสร็จ + อัปโหลดต่อหลังพับจอ/ปัดทิ้ง'] },
       { v: '2.290.0', date: '2026-12-21', how: ['ย้ายแคตตาล็อกตลาดน้อง (สินค้า ราคา สเตตัส เรื่องเล่า สายพันธุ์) ไปไว้ที่ Cloudflare Worker (op catalog) — ในไฟล์แอปไม่มีข้อมูลสินค้าอีก คนก๊อปไฟล์ไปจะไม่ได้ตลาด • โหลดครั้งเดียวแล้วแคชในเครื่อง (ตรวจเวอร์ชันทุกวัน)'], pub: ['ตลาดน้องโหลดจากเซิร์ฟเวอร์ ปลอดภัยขึ้น'], items: ['ย้ายแคตตาล็อกตลาดไป Worker'] },
       { v: '2.289.0', date: '2026-12-21', how: ['ชวนเพื่อนได้แต้มทันที: เพื่อนสมัครสำเร็จจากลิงก์ของคุณ → ได้ RW อัตโนมัติ (คนที่ 1–5 ของวัน = 500 RW, คนที่ 6–20 = 250 RW) สูงสุด 20 คน/วัน (เกินรับพรุ่งนี้อัตโนมัติ)', 'หน้าต่างแชร์แอป: ลิงก์สมัคร/หน้าแรกแนบรหัสชวนของคุณให้เอง + ป้ายบอกรางวัล'], pub: ['ชวนเพื่อนสมัครผ่านลิงก์ รับสูงสุด 500 RW ทันที จำกัด 20 คน/วัน'], items: ['ชวนเพื่อนรับ RW ทันที (สูงสุด 500/คน, 20 คน/วัน)'] },
       { v: '2.288.0', date: '2026-12-21', how: ['น้องสัตว์เลี้ยงปรับตามเครื่อง: เครื่องสเปกต่ำ/โหมดลื่น ปิดอนุภาคและวงแสงที่หนัก ลดความถี่แอนิเมชัน • ซ่อนแท็บ/พับจอ หยุดแอนิเมชันน้องและหน้าต่างเวทมนตร์ทั้งหมดเพื่อประหยัดแบต'], pub: ['น้องลื่นขึ้นบนเครื่องสเปกต่ำ และประหยัดแบตตอนซ่อนแอป'], items: ['ปรับประสิทธิภาพน้องตามระดับเครื่อง'] },
@@ -13523,7 +13524,7 @@ ${viewUrl}`,
               x.setRequestHeader('X-Unique-Upload-Id', id); x.setRequestHeader('Content-Range', `bytes ${pos}-${end - 1}/${total}`);
               x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.min(99, Math.round((pos + e.loaded / e.total * (end - pos)) / total * 100))); };
               x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300) res(j); else { const er = new Error((j.error && j.error.message) || ('HTTP ' + x.status)); er.fatal = x.status >= 400 && x.status < 500; rej(er); } } catch (e) { rej(e); } };
-              x.onerror = () => rej(new Error('เครือข่ายขัดข้อง')); x.ontimeout = () => rej(new Error('อัปโหลดนานเกินไป')); x.send(fd);
+              x.onerror = () => rej(new Error('เครือข่ายขัดข้อง')); x.onabort = () => rej(new Error('เครือข่ายขัดข้อง')); x.ontimeout = () => rej(new Error('อัปโหลดนานเกินไป')); window.__rwUpX = x; x.send(fd);
             });
             ok = true;
           } catch (e) { err = e; if (e && e.fatal) break; await new Promise(r => setTimeout(r, 1500 * (a + 1))); }
@@ -13550,7 +13551,7 @@ ${viewUrl}`,
         const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/video/upload`); x.timeout = 10 * 60 * 1000;
         x.upload.onprogress = (e) => { if (e.lengthComputable) onp(Math.round(e.loaded / e.total * 100)); };
         x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j.public_id); else { const er = new Error((j.error && j.error.message) || ('HTTP ' + x.status)); er.fatal = x.status >= 400 && x.status < 500; reject(er); } } catch (e) { reject(e); } };
-        x.onerror = () => reject(new Error('เครือข่ายขัดข้อง')); x.ontimeout = () => reject(new Error('อัปโหลดนานเกินไป')); x.send(fd);
+        x.onerror = () => reject(new Error('เครือข่ายขัดข้อง')); x.onabort = () => reject(new Error('เครือข่ายขัดข้อง')); x.ontimeout = () => reject(new Error('อัปโหลดนานเกินไป')); window.__rwUpX = x; x.send(fd);
       });
     }
     async function cldPublishVideo(postId, blob) {
@@ -13574,7 +13575,7 @@ ${viewUrl}`,
         else { rwProcAdd('p', postId, url); if (p && p.media) { p.media.upMsg = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); } }
         cldPill(''); if (ok) rwUpDone(); else showToast('Cloud กำลังแปลงไฟล์วิดีโอ เพื่อนจะเห็นเมื่อเสร็จค่ะ (ไม่ต้องทำอะไร)', 'info');
       } catch (e) { cldPill(''); try { rwErrCard('อัปโหลดคลิปไม่สำเร็จ', e); } catch (x) {} vidSetStatus(postId, 'fail', (e && e.message) || ''); showToast('คลิปยังไม่ขึ้น Cloud (' + ((e && e.message) || '') + ') — ระบบจะลองใหม่ให้เอง หรือกด ลองอัปโหลดใหม่ ใต้โพสต์ค่ะ', 'warn'); }
-      finally { __vidUp.delete(postId); }
+      finally { __vidUp.delete(postId); setTimeout(() => { try { resumeVideoUploads(); } catch (e) {} }, 1500); }
     }
     // v2.164 กู้การอัปโหลดคลิปที่ค้าง (ไฟล์อยู่ใน IndexedDB)
     let __resuming = false;
@@ -13593,6 +13594,20 @@ ${viewUrl}`,
       } finally { __resuming = false; }
     }
     window.resumeVideoUploads = resumeVideoUploads;
+    /* v2.291 กลับเข้าแอป/พับจอแล้วเปิดใหม่: เช็กงานอัปโหลดค้างทันที • ถ้าเครือข่ายเงียบเกิน 40 วิ ให้ตัดแล้วลองใหม่ (ต่อจากชิ้นที่ค้าง) */
+    function rwUpWake() {
+      try {
+        if (document.visibilityState !== 'visible') return;
+        const stalled = (__vidUp.size || window.__rwUpBusy) && Date.now() - (window.__rwUpBeat || 0) > 40000;
+        if (stalled && window.__rwUpX) { try { window.__rwUpX.abort(); } catch (e) {} }
+        setTimeout(() => { try { resumeVideoUploads(); } catch (e) {} try { resumeStoryUploads(); } catch (e) {} }, 800);
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', rwUpWake); window.addEventListener('pageshow', rwUpWake); window.addEventListener('focus', rwUpWake);
+    setTimeout(() => { try { resumeVideoUploads(); resumeStoryUploads(); } catch (e) {} }, 3500);
+    /* ล้างโพสต์วิดีโอค้างสถานะ "รออัปโหลด" ของคนอื่นที่เคยรับมาก่อน (เวอร์ชันเก่า) */
+    function rwPurgePendingVideos() { try { const n = (state.feedPosts || []).length; state.feedPosts = (state.feedPosts || []).filter(x => !(x && x.cloud && x.media && x.media.pendingVideo && !x.media.vurl)); if (state.feedPosts.length !== n) { saveState(); try { renderFeedPosts(); } catch (e) {} } } catch (e) {} }
+    setTimeout(rwPurgePendingVideos, 4000); window.addEventListener('yukocloud:auth', () => setTimeout(rwPurgePendingVideos, 3000));
     setTimeout(() => resumeVideoUploads(), 9000); setInterval(() => resumeVideoUploads(), 90000);
     window.addEventListener('online', () => setTimeout(() => resumeVideoUploads(), 1500));
     window.addEventListener('yukocloud:auth', () => setTimeout(() => resumeVideoUploads(), 2500));
@@ -18779,6 +18794,7 @@ ${viewUrl}`,
         if (!Array.isArray(state.stories)) state.stories = [];
         const ex = state.stories.find(x => x.id === d.id);
         if (ex) { if (safeSrc(m.msrc) && !(ex.media && ex.media.src)) { ex.media = { type: 'image', src: safeSrc(m.msrc) }; return true; } return false; }
+        if (m.mtype === 'video' && !/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl || '')) return false; /* v2.291 Story วิดีโอยังไม่เสร็จ: ไม่แสดง */
         let ov = []; try { ov = JSON.parse(m.ov || '[]'); } catch (e) {}
         state.stories.push({ id: d.id, cloud: true, v: m.v === 2 ? 2 : undefined, authorId: u.id, authorName: u.displayName || u.username, authorAvatar: u.avatar || '', text: m.text || '', media: (m.mtype === 'video' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(m.vurl || '')) ? { type: 'video', src: m.vurl, trim: (() => { try { return JSON.parse(m.mtrim || '{}'); } catch (e) { return undefined; } })() } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null), ov, bg: m.bg || 0, durationHours: m.durationHours || 24, createdAt: m.createdAt || Date.now(), expiresAt: m.expiresAt });
         return true;
@@ -18880,6 +18896,7 @@ ${viewUrl}`,
           let wrote = 0;
           for (const p of mine) {
             const docId = uid + '_' + p.id;
+            if (p.media && p.media.type === 'video' && !p.mediaPruned && !/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(String(p.media.vurl || ''))) continue; /* v2.291 วิดีโอยังอัปไม่เสร็จ: ยังไม่ส่งให้คนอื่น */
             want.push(docId);
             if (p.mediaPruned && !p.media) { try { const sn = await C.db.collection('posts').doc(docId).get(); const dd = sn.exists ? sn.data() : null; if (dd) { const mi = Array.isArray(dd.mitems) ? dd.mitems.filter(x => typeof x === 'string') : []; if (dd.vurl) p.media = { type: 'video', src: dd.vurl, vurl: dd.vurl }; else if (mi.length > 1) p.media = { type: 'album', items: mi.map(src => ({ type: 'image', src, compressed: true })), count: mi.length, layout: 'grid' }; else if (dd.msrc) p.media = { type: 'image', src: dd.msrc }; if (p.media) { delete p.mediaPruned; p._cs = null; try { saveState(); renderFeedPosts(); } catch (e) {} } } } catch (e) {} if (!p.media) continue; }
             const priv = p.privacy || 'public';
@@ -18911,6 +18928,7 @@ ${viewUrl}`,
         if (!Array.isArray(state.feedPosts)) state.feedPosts = [];
         let p = state.feedPosts.find(x => x.id === d.id);
         const __vu = (typeof m.vurl === 'string' && /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(m.vurl)) ? m.vurl : '';
+        if (m.mtype === 'video' && !__vu) { state.feedPosts = state.feedPosts.filter(x => !(x.id === d.id && x.cloud)); return false; } /* v2.291 ยังอัปโหลดไม่เสร็จ: ไม่แสดง */
         const __mi = Array.isArray(m.mitems) ? m.mitems.slice(0, 4).map(x => safeSrc(x)).filter(Boolean) : [];
         const media = __vu ? { type: 'video', src: __vu, vurl: __vu } : (m.mtype === 'video' ? { type: 'video', src: '', pendingVideo: true } : __mi.length > 1 ? { type: 'album', items: __mi.map(src => ({ type: 'image', src, compressed: true })), count: __mi.length, layout: 'grid' } : (safeSrc(m.msrc) ? { type: 'image', src: safeSrc(m.msrc) } : null));
         if (!p) {
