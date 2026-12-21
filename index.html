@@ -3961,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.345.0';
+    const APP_VERSION = '2.346.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3978,6 +3978,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.346.0', date: '2026-12-21', pub: ['🛍️ ตลาดสวยและใช้ง่ายขึ้น: เรียงของได้ตามต้องการ — จัดตามหมวดหมู่ / ราคาน้อย→มาก / ราคามาก→น้อย / ชื่อ ก-ฮ', '🔎 ช่องค้นหาชื่อของ + ปุ่ม “💰 ซื้อได้เลย” โชว์เฉพาะของที่ RW พอซื้อ (จำค่าที่เลือกไว้ให้)', '✨ การ์ดสินค้าสวยขึ้น: ป้ายราคา เรืองแสงเมื่อแตะ/ชี้ ขอบไล่สีตามความหายาก ปุ่มซื้อเรืองแสง และในกระเป๋าเรียงตามจำนวน/ชื่อ/ใกล้หมดอายุได้'], dev: ['mkSort/mkQ/mkAff (localStorage rw_mk_view); mkBody → ครอบ mkBody0 แล้วฉีด toolbar + โหมดแบน (flat) เมื่อเรียง/ค้นหา; handler data-mk=sort/aff + input .mkq debounce','CSS rwMkCss2 ปรับการ์ด .mki, ป้ายราคา .pt, แถบ .mkv'], items: [] },
       { v: '2.345.0', date: '2026-12-21', pub: ['🥊 สนามฝึกซ้อม (ใหม่!): เข้าจากเมนู หรือ 🐾 สถานะน้อง → 🥊 ฝึกซ้อม เลือกระดับบอท ง่าย/ปกติ/ยาก แล้วบังคับน้องเองทั้งหมด ไม่มีออโต้', '🎮 ปุ่มควบคุม: จอยสติ๊ก (ลากนิ้วซ้าย) • ⚔️ ตีรัวเป็นคอมโบ 3 จังหวะ • 💨 หลบ (หลบตอนบอทกำลังจะตี = หลบสมบูรณ์แบบ สโลว์+ตีสวนแรง) • 🔥 ระเบิดพลัง ⚡ พุ่งชน 💚 ฟื้นพลัง ใช้มานาตามที่มี ไม่ต้องเต็มหลอด ปุ่มบอกว่าขาดอีกเท่าไหร่ • 🌟 เกจบัฟ 3 ขั้น (บัฟเล็ก/บัฟใหญ่/ไม้ตาย) • ยาในกระเป๋าใช้ได้ 3 ครั้ง/รอบ • คอม: WASD J Space K L ; U 1-3', '❤️🔷🟢 หลอด HP/มานา/สเตมิน่า มีตัวเลขบอกตลอด • จบรอบมีสรุป ตีโดน/ดาเมจ/หลบ/สกิล + EXP นักสู้ (เลเวลนักสู้แยกจากความสนิท ได้ EXP วันละ 5 รอบ)'], dev: ['tools/arena_v2_345.js → <script> ท้ายไฟล์: window.rwArenaTrain()/rwArenaStart(diff) canvas+DOM HUD, rAF dt cap .05, dpr cap (low-spec=1), particles ลดใน low-spec', 'pet IIFE: window.rwPetArena {info, useItem, finish} ค่าพลังจาก totalStats/plvOf; S.bx {exp,lv}, S.trD {d,n} (EXP วันละ 5 รอบ)', 'statusHtml footer ปุ่ม data-st=arena + เมนูการ์ด #rwArCard'], items: [] },
       { v: '2.344.0', date: '2026-12-21', pub: ['🩹 ท้าตีน้องที่ป่วย/บาดเจ็บ: ระบบบอกว่า “ยังไม่พร้อม อยู่ในระหว่างการรักษา” แล้วให้ส่งคำขอทิ้งไว้ก่อนได้', '⚔️ ฝั่งที่ถูกท้า: ถ้าน้องยังไม่พร้อม คำท้าจะไม่ถูกปฏิเสธอัตโนมัติแล้ว แต่เก็บไว้ในเมนู “⚔️ คำท้าที่รอ” (นาน 3 วัน) พอรักษาหายกด “พร้อมแล้ว! ยอมรับ” แล้วเลือกน้องที่จะออกสู้ได้'], dev: ['pushPub d2.inj=injLv() (กฎ pets เพิ่ม inj int 0–3; ถ้ากฎยังไม่อัปเดต fallback เดิม)','duelBtn: ถ้า PL.d.m==sick หรือ PL.d.inj>0 → ถามส่งคำขอทิ้งไว้','duelListen: not ready → popup เก็บไว้ก่อน (ไม่ decline); duelAccept(ref,g,id,close) แยกฟังก์ชัน + petPick (ช่อง 5 ตัว, ตอนนี้มี 1 ตัว อีก 4 ล็อกรอระบบหลายตัว)','window.rwDuelInbox + เมนู #rwDiCard; listener ยอมรับคำท้าอายุ ≤3 วัน'], items: [] },
       { v: '2.343.0', date: '2026-12-21', pub: ['👣 แจ้งเตือนมีคนมาเยี่ยมบ้าน: ขึ้นรูปโปรไฟล์และชื่อคนที่มาเยี่ยม แตะดูรายละเอียด/โปรไฟล์ของเขา/ประวัติผู้มาเยี่ยมได้', '⚔️ แจ้งเตือนท้าตี: ขึ้นรูปโปรไฟล์เจ้าของ+น้อง สองฝั่ง VS กัน บอกสั้นๆ ว่าใครชนะ/แพ้ แตะเพื่อดูการ์ด VS และกด “ดูรายละเอียดการต่อสู้” เพื่อดูวัน-เวลา พลังสู้ โอกาสชนะ รางวัล HP ที่เสีย บาดเจ็บ (มีตารางคะแนนสมาชิกปาร์ตี้เมื่อระบบปาร์ตี้มา)', '📜 ประวัติการต่อสู้ทั้งหมด 30 ครั้งล่าสุด เปิดจากหน้ารายละเอียดได้'], dev: ['pushSystemNotification รับ kind/x; renderNf: kind=duel → nfVsAv(x) รูปคู่ VS','nfDetail → nfDuel/nfVisit; window.rwDuelLog/rwVisitLog','duelResult(...,oppUid) บันทึก S.duelLog (30) + แจ้งเตือน kind=duel x={me,op,win,mp,op,ch,rw,dmg,inj,party?}','visitListen: fromId/fromAvatar จาก user ที่ cloudUid ตรง + kind=visit'], items: [] },
@@ -23700,6 +23701,8 @@ ${viewUrl}`,
       window.rwPetStats = function () { return totalStats(); };
       const DAY_CAP = 15;
       let mkTab = 'shop', mkEl = null, mkCat = 'all';
+      let mkSort = 'cat', mkQ = '', mkAff = false, mkBagSort = 'qty'; try { const v = JSON.parse(localStorage.getItem('rw_mk_view') || '{}'); if (['cat', 'asc', 'desc', 'name'].indexOf(v.s) >= 0) mkSort = v.s; mkAff = !!v.a; if (['qty', 'name', 'exp'].indexOf(v.b) >= 0) mkBagSort = v.b; } catch (e) {}
+      function mkSaveView() { try { localStorage.setItem('rw_mk_view', JSON.stringify({ s: mkSort, a: mkAff, b: mkBagSort })); } catch (e) {} }
       function mkInit() { boxRefresh(); if (!S.fav && MK.food.length) { const fl = MK.food.concat(MK.treat), tl = MK.toy; S.fav = { f: fl[Math.floor(Math.random() * fl.length)].id, t: tl[Math.floor(Math.random() * tl.length)].id }; } S.eq = S.eq || {}; S.owned = S.owned || []; S.inv = S.inv || {}; if (!S.skin) S.skin = 'k_ghost'; if (S.owned.indexOf('k_ghost') < 0) { MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); }); } const d = new Date().toDateString(); if (!S.dayBuy || S.dayBuy.d !== d) S.dayBuy = { d: d, n: 0 }; }
       let premSig = null;
       function bestPrem() { let b = null; ['head', 'face', 'body', 'back'].forEach(function (k) { const it = MK_ALL[S && S.eq && S.eq[k]]; if (it && it.pr && (!b || it.p > b.p)) b = it; }); return b; }
@@ -23782,7 +23785,7 @@ ${viewUrl}`,
         return '<div class="mki pr" style="--i:' + Math.min(i, 14) + ';--rc:' + r[2] + ';--pf:' + premFilter(it) + '"><span class="rb">' + r[0] + ' ' + r[1] + '</span><span class="ic" data-mk="pv" data-id="' + it.id + '" title="แตะเพื่อหมุนดู 360°">' + it.ic + '</span><div class="nm">' + it.n + '</div><div class="ds">' + statTxt(statOf(it)) + '</div>'
           + (own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>') + '</div>';
       }
-      function mkBody() {
+      function mkBody0() {
         mkInit(); let h = '', i = 0; MK.chr.forEach(function (c) { if (!c.p && S.owned.indexOf(c.id) < 0) S.owned.push(c.id); });
         const premSec = function () {
           if (mkCat !== 'prem' && mkCat !== 'all') return; premCss(); const all = MK.cos.filter(function (it) { return it.pr; });
@@ -23816,6 +23819,43 @@ ${viewUrl}`,
         }
         return h;
       }
+      /* v2.346 เรียง/ค้นหา/ตัวกรองราคา */
+      function mkBody() {
+        let h = mkBody0(); mkInit();
+        const e = function (t) { return escapeHtml(String(t == null ? '' : t)); };
+        const chip = function (k, l, on, extra) { return '<button type="button" data-mk="' + k + '"' + (extra || '') + ' class="' + (on ? 'a' : '') + '">' + l + '</button>'; };
+        if (mkTab === 'bag') {
+          const bar = '<div class="mkv">' + [['qty', '🔢 จำนวน'], ['name', '🔤 ชื่อ'], ['exp', '⌛ ใกล้หมดอายุ']].map(function (c) { return chip('bsort', c[1], mkBagSort === c[0], ' data-v="' + c[0] + '"'); }).join('') + '</div>';
+          const ks = Object.keys(S.inv).filter(function (k) { return MK_ALL[k] && S.inv[k] > 0; }); if (!ks.length) return bar + h;
+          ks.sort(function (a, b) { if (mkBagSort === 'name') return String(MK_ALL[a].n).localeCompare(String(MK_ALL[b].n), 'th'); if (mkBagSort === 'exp') { const la = (S.lots && S.lots[a] && S.lots[a][0]) || 9e15, lb = (S.lots && S.lots[b] && S.lots[b][0]) || 9e15; return la - lb; } return S.inv[b] - S.inv[a]; });
+          let i = 0; const cells = ks.map(function (k) { const it = MK_ALL[k], el = expLeft(k); return '<div class="mki" style="--i:' + (i++) + '"><span class="ic" data-mk="pv" data-id="' + k + '">' + it.ic + '</span><div class="nm">' + e(it.n) + '</div><div class="ds">' + (el ? '⏳ หมดอายุ' + e(el.replace('อีก', 'ใน')) : e(it.d || '')) + '</div><button type="button" class="o" data-mk="use" data-id="' + k + '">ใช้ (x' + S.inv[k] + ')</button></div>'; }).join('');
+          return bar + h.slice(0, h.indexOf('<div class="mkg"') >= 0 ? h.indexOf('<div class="mkg"') : 0) + '<div class="mkg" style="margin-top:10px">' + cells + '</div>';
+        }
+        if (mkTab !== 'shop') return h;
+        const cn = S.coins || 0;
+        const bar = '<div class="mkv"><div class="mkq-w"><span>🔎</span><input class="mkq" type="search" placeholder="ค้นหาชื่อของ…" value="' + e(mkQ) + '" autocomplete="off" enterkeyhint="search"></div><div class="mkv-r">' + [['cat', '🗂️ หมวดหมู่'], ['asc', '⬆️ ราคาน้อย→มาก'], ['desc', '⬇️ ราคามาก→น้อย'], ['name', '🔤 ชื่อ ก-ฮ']].map(function (c) { return chip('sort', c[1], mkSort === c[0], ' data-v="' + c[0] + '"'); }).join('') + chip('aff', '💰 ซื้อได้เลย', mkAff) + '</div></div>';
+        const ci = h.indexOf('<div class="mkcat">'); let head = h, rest = '';
+        if (ci >= 0) { const ce = h.indexOf('</div>', ci) + 6; head = h.slice(0, ce); rest = h.slice(ce); }
+        const flat = mkSort !== 'cat' || mkQ.trim() || mkAff;
+        if (!flat || mkCat === 'dojo' || mkCat === 'clinic') return head + bar + rest;
+        const G = { food: MK.food, treat: MK.treat, med: MK.med, toy: MK.toy, deco: MK.deco, box: MK.box, tool: MK.tool }; let pool = [];
+        if (mkCat === 'all') pool = [].concat(MK.food, MK.treat, MK.med, MK.toy, MK.cos, MK.deco, MK.box, MK.tool); else if (mkCat === 'prem') pool = MK.cos.filter(function (x) { return x.pr; }); else if (G[mkCat]) pool = G[mkCat]; else pool = MK.cos.filter(function (x) { return x.s === mkCat; });
+        const q = mkQ.trim().toLowerCase(); pool = pool.filter(function (x) { return x && x.p >= 0 && (!q || String(x.n).toLowerCase().indexOf(q) >= 0) && (!mkAff || x.p <= cn); });
+        pool.sort(function (a, b) { return mkSort === 'desc' ? b.p - a.p : mkSort === 'name' ? String(a.n).localeCompare(String(b.n), 'th') : a.p - b.p || String(a.n).localeCompare(String(b.n), 'th'); });
+        let i = 0; const buy = function (it) { return '<button type="button" data-mk="buy" data-id="' + it.id + '"><span class="rwc">RW</span> ' + it.p + '</button>'; };
+        const cells = pool.slice(0, 160).map(function (it) {
+          let btn; if (it.s) { const own = S.owned.indexOf(it.id) >= 0; btn = own ? '<button type="button" class="g" data-mk="eq" data-id="' + it.id + '">' + (S.eq[it.s] === it.id ? 'ถอด' : 'ใส่เลย') + '</button>' : buy(it); } else if (it.g === 'deco') { btn = S.owned.indexOf(it.id) >= 0 ? '<button type="button" class="g" disabled>มีแล้ว ✓</button>' : buy(it); } else btn = buy(it);
+          const rc = it.rar && SPC && SPC[it.rar] ? SPC[it.rar] : ''; const lack = it.p > cn;
+          return '<div class="mki" style="--i:' + (i++) + ';' + (rc ? 'border-color:' + rc + '55;' : '') + '"><span class="pt' + (lack ? ' lk' : '') + '">' + it.p + '</span><span class="ic" data-mk="pv" data-id="' + it.id + '">' + it.ic + '</span><div class="nm">' + e(it.n) + '</div><div class="ds">' + e(it.d || (it.s ? statTxt(statOf(it)) : '')) + '</div>' + btn + '</div>';
+        }).join('');
+        const sl = { asc: 'ราคาน้อย→มาก', desc: 'ราคามาก→น้อย', name: 'ชื่อ ก-ฮ', cat: 'หมวดหมู่' }[mkSort];
+        return head + bar + '<div class="mks">เรียง: ' + sl + (q ? ' • ค้นหา “' + e(mkQ.trim()) + '”' : '') + (mkAff ? ' • ซื้อได้เลย' : '') + ' (' + pool.length + ' รายการ)</div>' + (cells ? '<div class="mkg">' + cells + '</div>' : '<div class="mkn" style="margin:36px 0">😿 ไม่พบของที่ตรงเงื่อนไข ลองเปลี่ยนคำค้นหรือหมวดดูนะ</div>');
+      }
+      (function () { if (document.getElementById('rwMkCss2')) return; const c = document.createElement('style'); c.id = 'rwMkCss2';
+        c.textContent = '#rwMk .mkv{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px}#rwMk .mkq-w{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}#rwMk .mkq{flex:1;min-width:0;padding:9px 0;background:transparent;color:#fff;font-size:16px;outline:none;border:0}#rwMk .mkq-w:focus-within{border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(129,140,248,.25)}'
+          + '#rwMk .mkv-r,#rwMk .mkv{scrollbar-width:none}#rwMk .mkv-r{display:flex;gap:6px;overflow-x:auto;padding:2px 0}#rwMk .mkv button{flex:none;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:700;color:#cbd5e1;border:1px solid transparent;transition:background .25s,scale .2s}#rwMk .mkv button.a{background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;box-shadow:0 4px 14px rgba(236,72,153,.35)}#rwMk .mkv button:active{scale:.93}'
+          + '#rwMk .mki{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:0 6px 18px -10px rgba(0,0,0,.6)}#rwMk .mki:hover,#rwMk .mki:focus-within{translate:0 -2px;box-shadow:0 10px 26px -10px rgba(236,72,153,.55);border-color:rgba(244,114,182,.55)}#rwMk .mki .pt{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.45);color:#fde68a}#rwMk .mki .pt.lk{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.45);color:#fda4af}#rwMk .mki button:not(.g):not(.o):not(.no){box-shadow:0 4px 14px -4px rgba(245,158,11,.6)}#rwMk .mki .ic{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}@media(min-width:520px){#rwMk .mkg{grid-template-columns:repeat(3,1fr)}}'
+          + '@media(prefers-reduced-motion:reduce){#rwMk .mki .ic{animation:none}}'; document.head.appendChild(c); })();
       function mkDraw(keep) {
         if (!mkEl) return; const b = mkEl.querySelector('.mkb'); const st = b ? b.scrollTop : 0;
         const sv = totalStats(); const sb = mkEl.querySelector('.mkst'); if (sb) sb.innerHTML = Object.keys(STN).map(function (a) { return '<span>' + STN[a] + ' <b>' + sv[a] + '</b></span>'; }).join('');
@@ -23961,9 +24001,11 @@ ${viewUrl}`,
         mkEl.innerHTML = '<div class="mkc"><div class="mkh"><b>🛍️ ตลาดสัตว์เลี้ยง</b><span class="mkco"></span><button type="button" class="mkx" data-mk="x">✕</button></div><div class="mkt"><button type="button" data-mk="tab" data-t="shop">🛒 ร้านค้า</button><button type="button" data-mk="tab" data-t="bag">🎒 กระเป๋า</button><button type="button" data-mk="tab" data-t="chr">🧬 ตัวละคร</button></div><div class="mkst"></div><div class="mkb"></div></div>';
         document.body.appendChild(mkEl); mkTab = 'shop'; mkDraw(false);
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (mkEl) mkEl.classList.add('on'); }); });
+        let mkQT = 0; mkEl.addEventListener('input', function (e) { if (!e.target.classList || !e.target.classList.contains('mkq')) return; const v = e.target.value; clearTimeout(mkQT); mkQT = setTimeout(function () { mkQ = v; mkDraw(false); const q = mkEl && mkEl.querySelector('.mkq'); if (q) { q.focus(); try { q.setSelectionRange(v.length, v.length); } catch (x) {} } }, 280); });
         mkEl.addEventListener('click', function (e) {
           if (e.target === mkEl) { closeMarket(); return; }
           let b = e.target.closest('[data-mk]'); if (!b) { const cd = e.target.closest('.mki'); const ic = cd && cd.querySelector('[data-mk="pv"]'); if (ic) { mkPreview(ic.getAttribute('data-id'), mkTab === 'bag'); } return; } const k = b.getAttribute('data-mk'), id = b.getAttribute('data-id');
+          if (k === 'sort') { mkSort = b.getAttribute('data-v'); mkSaveView(); mkDraw(false); beep(520, 640); return; } if (k === 'aff') { mkAff = !mkAff; mkSaveView(); mkDraw(false); beep(520, 640); return; } if (k === 'bsort') { mkBagSort = b.getAttribute('data-v'); mkSaveView(); mkDraw(false); beep(520, 640); return; }
           if (k === 'boxgo') { mkTab = 'shop'; mkCat = 'box'; mkDraw(false); beep(480, 560); return; } if (k === 'pv') { mkPreview(id, mkTab === 'bag'); return; } if (k === 'cat') { mkCat = b.getAttribute('data-c'); mkDraw(false); beep(480, 560); return; } if (k === 'ps') { mkPs = b.getAttribute('data-c'); mkDraw(true); beep(480, 560); return; }
           if (k === 'x') closeMarket(); else if (k === 'tab') { mkTab = b.getAttribute('data-t'); mkDraw(false); beep(500, 600); }
           else if (k === 'dojo') dojoSvc(id); else if (k === 'svc') clinicSvc(id); else if (k === 'buy') mkAsk(id, e); else if (k === 'use') mkUse(id);
