@@ -592,6 +592,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
 @media (min-width:768px) and (pointer:fine){#rwDpCard{display:flex!important}}
 #rwMk .mki .ic,#rwMk .mki.pr .ic{animation:none!important}
 #rwMk .mki.pr::before{animation:none!important;display:none}
+#rwPetPnl:not(.cf)>div:first-child{cursor:grab;touch-action:none}
 #rwPetPnl:not(.cl){animation:rwpIn .25s both!important;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1.5px rgba(167,139,250,.5),0 0 28px rgba(167,139,250,.35)!important}
 .rwMg .au{animation:none!important}
 </style>
@@ -3960,7 +3961,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.325.0';
+    const APP_VERSION = '2.329.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3977,6 +3978,10 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.329.0', date: '2026-12-21', pub: ['🐾 ย้ายหน้าต่างสัตว์เลี้ยงได้อิสระ: ลากที่แถบชื่อน้อง (ด้านบนของหน้าต่าง) ไปวางตรงไหนก็ได้ ระบบจำตำแหน่งไว้ ดับเบิลคลิก/แตะสองทีที่แถบชื่อ = กลับตำแหน่งเดิม (หน้าต่างแชทเต็มจอไม่ย้าย)'], dev: ['pnlApplyDrag(p): pointer drag บน p.firstElementChild (ไม่แตะ button/input/[data-pa]) → left/top + เก็บ rw_petpnl_xy (clamp ในจอ); panel() เรียกทุกครั้งที่วาดใหม่เพื่อคงตำแหน่ง; dblclick = ล้างค่า; CSS cursor:grab/touch-action:none ใน #rwCalm'], items: [] },
+      { v: '2.328.0', date: '2026-12-21', pub: ['👻 แจ้งเตือนจากระบบ (ของขวัญ แก้บั๊กแล้ว ประกาศ ฯลฯ) ใช้รูปน้องผีมาสคอต RealWorld เป็นรูปโปรไฟล์แล้ว แทนตัวอักษร R'], dev: ['pushSystemNotification: type=system ที่ไม่มี fromId/fromAvatar → fromAvatar = icons/icon-192.png; renderer: n.type===system && !fromUser → ใช้ไอคอนมาสคอตกับรายการเก่าด้วย'], items: [] },
+      { v: '2.327.0', date: '2026-12-21', pub: ['🛍️ ตลาด/ช่องเก็บของเปิดไม่ติดบางครั้ง: เพิ่มระบบกันพลาด — ถ้าตลาดวาดไม่สำเร็จ ระบบล้างแคชแค็ตตาล็อกในเครื่องแล้วโหลดใหม่ให้เอง และกดปุ่มซ้ำรัวๆ ระหว่างเปิดไม่ทำให้หน้าต่างค้าง'], dev: ['openMarket ห่อ try/catch: error → ลบ rw_cat_v1 + CATV=0 + catLoad(true) แล้วเปิดใหม่ 1 ครั้ง (กัน cache เสีย/เวอร์ชันเก่าทำ mkInit/mkDraw ล้ม); กัน reentrancy ด้วย flag mkOpening (800ms); บันทึก rw_err_log'], items: [] },
+      { v: '2.326.0', date: '2026-12-21', pub: ['📤 อัปโหลดคลิป/Story เสถียรขึ้น: แก้ขึ้น "Invalid Signature" ตอนอัปโหลดคลิปใหญ่ (ขอลายเซ็นใหม่ทุกครั้ง + ลองซ้ำอัตโนมัติ)', '👥 Story/คลิปที่อัปโหลดเสร็จจะถูกส่งให้เพื่อนครบทุกคน แม้ตอนนั้นระบบกำลังทำงานอื่นอยู่ (เดิมอาจพลาดและเพื่อนไม่เห็น) และตรวจซ้ำให้อัตโนมัติทุก 90 วินาที', '🔒 ขณะอัปโหลด Story/คลิปขึ้นข้อความ "อย่าเพิ่งปิดหน้าจอ" พร้อมหลอด % และกันจอดับระหว่างอัปโหลด'], dev: ['cldSign cache TTL 40 นาที→90 วิ; vidUploadOnce ห่อ retry 1 ครั้งเมื่อ error /signature|stale|timestamp/ (ล้าง __cldSig + __cldSignOff); C.mirrorStories: ถ้าเรียกซ้อนตอน busy ตั้ง __mirrAgain แล้วรันซ้ำหลังจบ + setInterval 90s (sig ข้ามที่เขียนแล้ว); cldPill: navigator.wakeLock screen เมื่อมี pill / ปล่อยเมื่อ pill หาย; label Story เพิ่ม (อย่าเพิ่งปิดหน้าจอ)'], items: [] },
       { v: '2.325.0', date: '2026-12-21', pub: ['🐾 น้องจำเจ้าของได้แล้ว: คุยกับน้องจะรู้ชื่อและข้อมูลโปรไฟล์ของเรา (ชื่อ งาน ที่อยู่ สิ่งที่ชอบ ฯลฯ) ไม่ถามว่าเราเป็นใคร ส่วนความสนิท/ความอ้อนยังขึ้นกับการเอาใจใส่ (ให้อาหาร เล่น คุย) เหมือนเดิม', '💬 แก้แชทส่งแล้วข้อความยังค้างในช่องพิมพ์ (บางส่วน/ทั้งหมด) และข้อความเบิ้ลส่งซ้ำ: ช่องแชททุกแบบไม่ถูกระบบกู้ข้อความค้างดึงข้อความเก่ากลับมาอีก, กด Enter ระหว่างพิมพ์ไทยด้วยตัวเลือกคำ (IME) จะไม่ส่งก่อนพิมพ์เสร็จ, กดส่งรัวๆ ระหว่างอัปโหลดไฟล์ไม่ส่งซ้ำ'], dev: ['aiReply sys: เพิ่ม ownerCard() (displayName/@username/about.bio,work,location,birthday,gender/likes) + กติกา "คนที่คุยคือเจ้าของเสมอ รู้จักชื่อดี ไม่ต้องถามชื่อ"', 'rwDrafts: ข้าม id แชท (dmChatInput, liveChatInput, cmt_in_*, mpc_*, rwPetIn, chatInput, aiInput, rwLiveIn, svReplyInput, rwNrIn) ทั้ง snap/restore + ลบ draft เดิมของ id เหล่านี้ — สาเหตุ: focusin บนช่องว่างหลังส่ง → restore() ดึงข้อความที่ snap ไว้ ≤4 วิก่อนส่งกลับมา', 'capture keydown: Enter ขณะ isComposing/keyCode 229 ในช่องแชท → stopImmediatePropagation (ไม่ preventDefault ให้ IME commit ปกติ); sendPrivateMessage ห่อ lock กันซ้อนระหว่าง await อัปโหลด'], items: [] },
       { v: '2.324.0', date: '2026-12-21', pub: ['📬 ระบบรายงาน: เรื่องที่แก้เสร็จแล้วจะย้ายไปอยู่ในกลุ่ม "✅ เสร็จแล้ว" อัตโนมัติ (ไม่ค้างในรายการที่ยังเปิด) และผู้แจ้งจะได้รับแจ้งเตือนว่า "แก้ไขสำเร็จแล้ว ขอบคุณที่แจ้งปัญหาเข้ามา"'], dev: ['FIXED{id:[ver,msg]} เพิ่ม LY622gruCRXXAlrlXe97 (2.310.0); loadAdmin: เจ้าของ/แอดมินเปิดหน้ารายงาน → เอกสารที่อยู่ใน FIXED และ APP_VERSION>=ver แต่ยังไม่ done/rejected จะถูก update เป็น status=done + note (ตามกฎเดิม แอดมินแก้ status/note ได้) แล้ว watchReplies ฝั่งผู้แจ้งจะเด้งแจ้งเตือน; ข้อความ done = note + "แก้ไขสำเร็จแล้ว ขอบคุณที่แจ้งปัญหาเข้ามา"; ทุกครั้งที่แก้บั๊กที่มี id รายงาน ให้เพิ่มเข้า FIXED'], items: [] },
       { v: '2.323.0', date: '2026-12-21', pub: ['⚔️ ท้าตีแบบทางการ! ตอนไปเยี่ยมบ้านเพื่อน จะมีปุ่ม "⚔️ ท้าตี" ส่งคำท้าให้เจ้าของน้องอีกฝั่ง เขาจะเห็นป๊อปอัปให้ กดยอมรับ หรือ ปฏิเสธ ถ้ายอมรับ ระบบตัดสินจากพลังสู้ของน้องทั้งคู่ + โชค ทั้งสองฝ่ายเห็นผลทันที', 'ผู้ชนะได้ RW เล็กน้อย (วันละไม่เกิน 3 ครั้ง) + ความผูกพัน ผู้แพ้เสีย HP นิดหน่อย • ส่วนที่น้องเราไปตีน้องเขาเองตามอารมณ์ยังตีได้เลยไม่ต้องขออนุญาตเหมือนเดิม'], dev: ['คอลเลกชันใหม่ duels/{from_to}: create โดยผู้ท้า (st=pending), ผู้ถูกท้าอัปเดตเป็น declined|done (tp,tname,win,ts2) ครั้งเดียว, ทั้งสองฝ่ายอ่าน/ลบ; onSnapshot 2 ตัว (to==me&&pending → popup ตอบรับ, from==me → ผลลัพธ์) ; ผลคำนวณฝั่งผู้ถูกท้า logistic((fp-tp)/6); ใช้ซ้ำไม่ได้ผ่าน rw_duel_done; รางวัลจำกัด S.duelD{d,n}<=3; ต้องวางกฎ firestore.rules ใหม่'], items: [] },
@@ -13482,7 +13487,7 @@ ${viewUrl}`,
     /* v2.244 อัปโหลดแบบลงลายเซ็นผ่าน Worker (ไม่พึ่ง unsigned preset) + รอ Cloud แปลงไฟล์เสร็จก่อนโชว์ */
     const __cldSig = {};
     async function cldSign(kind, rt) {
-      const k = kind + ':' + rt; const c = __cldSig[k]; if (c && Date.now() - c.at < 40 * 60000) return c.f;
+      const k = kind + ':' + rt; const c = __cldSig[k]; if (c && Date.now() - c.at < 90000) return c.f;
       if (window.__cldSignOff && Date.now() < window.__cldSignOff) return null;
       try { const r = await cldWorker({ op: 'sign', kind: kind, rt: rt }); if (r.ok && r.j && r.j.fields) { __cldSig[k] = { at: Date.now(), f: r.j.fields }; return r.j.fields; } window.__cldSignOff = Date.now() + 120000; } catch (e) { window.__cldSignOff = Date.now() + 120000; }
       return null;
@@ -13566,7 +13571,9 @@ ${viewUrl}`,
         + 'html.rw-lite #vidUpPill .au,html.rw-lite #rwUpOk .au{display:none}@media(prefers-reduced-motion:reduce){#vidUpPill .au,#vidUpPill .ic,#rwUpOk .au,#rwUpOk .em,#vidUpPill .fl{animation:none}}';
       document.head.appendChild(st);
     }
+    let __wl = null;
     function cldPill(txt) {
+      try { if (txt) { if (!__wl && navigator.wakeLock && navigator.wakeLock.request) { navigator.wakeLock.request('screen').then(function (l) { __wl = l; l.addEventListener('release', function () { __wl = null; }); }).catch(function () {}); } } else if (__wl) { __wl.release().catch(function () {}); __wl = null; } } catch (e) {}
       let el = document.getElementById('vidUpPill');
       if (!txt) { el && el.remove(); return; }
       rwUpCss(); rwUp2Css();
@@ -13700,6 +13707,10 @@ ${viewUrl}`,
       onp(100); return last.public_id;
     }
     async function vidUploadOnce(blob, onp, key) {
+      try { return await vidUploadOnce0(blob, onp, key); }
+      catch (e) { if (/signature|stale|timestamp/i.test(String(e && e.message))) { try { Object.keys(__cldSig).forEach(function (k) { delete __cldSig[k]; }); window.__cldSignOff = 0; } catch (x) {} return vidUploadOnce0(blob, onp, key); } throw e; }
+    }
+    async function vidUploadOnce0(blob, onp, key) {
       const __o = onp; onp = (pc) => { window.__rwUpBeat = Date.now(); __o(pc); };
       try { window.__rwLastUp = { name: 'video', type: blob.type || '', size: blob.size }; } catch (e) {}
       if (blob.size <= 10 * 1024 * 1024) return vidUploadSingle(blob, onp);
@@ -15435,7 +15446,7 @@ ${viewUrl}`,
         state.stories.unshift({ id, v: 2, authorId: cu ? cu.id : 'guest', authorName: cu ? (cu.displayName || cu.username) : 'ผู้มาเยือน', authorAvatar: cu ? (cu.avatar || (state.settings && state.settings.userAvatar) || '') : '', text: SE.ov.filter(o => o.t === 'text').map(o => o.v).join(' '), media, ov: SE.ov.map(o => ({ ...o })), bg: SE.bg, durationHours: hrs, createdAt: Date.now(), expiresAt: Date.now() + hrs * 3600000 });
         closeStoryEditor(); saveState(); renderStoriesAndNotes();
         try { if (media && media.type !== 'video') rwFakeProg('⭕ กำลังลงสตอรี่', 900); } catch (e) {}
-        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud ' + p + '%')).then(async pid => { cldPill('⚙️ Cloud กำลังแปลงไฟล์…'); const __u = cldUrl(pid); if (await cldReady(__u, 30, 3000)) { cldPill(''); if (_st && _st.media) { _st.media.vurl = __u; saveState(); try { _C.mirrorStories(); } catch (e) {} } } else { cldPill(''); if (_st) { rwProcAdd('s', _st.id, __u); if (_st.media) { _st.media.upErr = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); } } } }).catch(() => { cldPill(''); setTimeout(() => { try { resumeStoryUploads(true); } catch (e) {} }, 2000); }); } } catch (e) {}
+        try { const _C = window.YukoCloud; if (_C && _C.mirrorStories) _C.mirrorStories(); if (media && media.type === 'video' && _C && _C.ready && _C.user && SE.file) { const _st = state.stories.find(x => x.id === id); const _f = SE.file; cldUploadRaw(_f, 'video', 'yuko/story/' + _C.user.uid, 'story,u_' + _C.user.uid, (p) => cldPill('⬆️ Story วิดีโอขึ้น Cloud (อย่าเพิ่งปิดหน้าจอ) ' + p + '%')).then(async pid => { cldPill('⚙️ Cloud กำลังแปลงไฟล์…'); const __u = cldUrl(pid); if (await cldReady(__u, 30, 3000)) { cldPill(''); if (_st && _st.media) { _st.media.vurl = __u; saveState(); try { _C.mirrorStories(); } catch (e) {} } } else { cldPill(''); if (_st) { rwProcAdd('s', _st.id, __u); if (_st.media) { _st.media.upErr = 'Cloud กำลังแปลงไฟล์ — เพื่อนจะเห็นเมื่อเสร็จ'; saveState(); } } } }).catch(() => { cldPill(''); setTimeout(() => { try { resumeStoryUploads(true); } catch (e) {} }, 2000); }); } } catch (e) {}
         showToast(media && media.type === 'video' ? 'โพสต์ Story แล้วค่ะ (วิดีโอเห็นเฉพาะในเครื่องนี้ก่อน)' : 'โพสต์ Story แล้วค่ะ! 🎉', 'success');
       });
     })();
@@ -18924,7 +18935,7 @@ ${viewUrl}`,
       // ===== v2.94.0 Story บน Cloud: stories/{uid_storyId} (viewers = เพื่อน) — รูป/ข้อความเท่านั้น วิดีโอรอ Storage =====
       let storySubs = [];
       C.mirrorStories = async function () {
-        const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db || C.__mirrStories) return;
+        const uid = myUid(); const cu = me(); if (!uid || !cu || !C.db) return; if (C.__mirrStories) { C.__mirrAgain = true; return; }
         C.__mirrStories = true;
         try {
           const friendUids = (cu.friends || []).map(id => { const u = (state.users || []).find(x => x.id === id); return u && u.cloudUid; }).filter(Boolean).slice(0, 400);
@@ -18942,8 +18953,9 @@ ${viewUrl}`,
           }
           for (const id of prev) if (!want.includes(id)) { try { await C.db.collection('stories').doc(id).delete(); wrote++; } catch (e) {} }
           if (wrote || prev.length !== want.length) { state.cloudStoryIds = want; try { saveState(); } catch (e) {} }
-        } finally { C.__mirrStories = false; }
+        } finally { C.__mirrStories = false; if (C.__mirrAgain) { C.__mirrAgain = false; setTimeout(function () { try { C.mirrorStories(); } catch (e) {} }, 800); } }
       };
+      setInterval(function () { try { if (document.visibilityState === 'visible') C.mirrorStories(); } catch (e) {} }, 90000);
       async function importStoryDoc(d) {
         const m = d.data() || {}; const uid = myUid();
         if (!uid || !m.authorUid || m.authorUid === uid || Number(m.expiresAt || 0) <= Date.now()) return false;
@@ -23361,6 +23373,7 @@ ${viewUrl}`,
         if (tab === 'chat') { p.style.left = ''; p.style.top = ''; const lg0 = document.getElementById('rwPetLog'); if (lg0) lg0.scrollTop = lg0.scrollHeight; return; }
         const r = el.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 20); let x = r.left + r.width / 2 - w / 2; x = Math.max(10, Math.min(window.innerWidth - w - 10, x)); p.style.left = x + 'px';
         const ph = p.offsetHeight; let y = r.top - ph - 12; if (y < 10) y = Math.min(window.innerHeight - ph - 10, r.bottom + 12); p.style.top = Math.max(10, y) + 'px';
+        try { pnlApplyDrag(p); } catch (e) {}
         const lg = document.getElementById('rwPetLog'); if (lg) lg.scrollTop = lg.scrollHeight;
       }
       /* ===== ตลาดสัตว์เลี้ยง v2.251: ซื้อด้วยRW ฟรีเท่านั้น ผลของไอเท็มคงที่ ไม่มี pay-to-win; ของตกแต่งสวยงามล้วน ===== */
@@ -23695,7 +23708,17 @@ ${viewUrl}`,
         else if (it.g === 'toy') { if (S.sick) { toast('น้องไม่สบาย พักก่อนนะ'); return; } if (S.naughty && fav === 1) { bubble('ไม่เล่นนน ซนอยู่~ 😾', 2400); return; } S.mood = clamp(S.mood + it.m * fav); addBond(it.b * fav); if (fav === 2) S.naughty = false; transient = 'joy'; transientT = Date.now() + 3000; }
         S.inv[id]--; act(); fx(it.ic, 4); boing(); beep(500, 900); bubble(wasN && !S.naughty ? 'ดีใจจัง! หายซนแล้ว 🥰' : (fav === 2 ? 'ของโปรดเลย!! รักที่สุด 💖' : pick(['ขอบคุณน้า~ 💖', 'ดีใจจัง!', 'สุดยอดเลย ✨'])), 2600); save(); mkDraw(true); render();
       }
+      let mkOpening = 0, mkRetried = 0;
       function openMarket() {
+        if (mkOpening && Date.now() - mkOpening < 800) return; mkOpening = Date.now();
+        try { openMarket0(); mkRetried = 0; }
+        catch (e) {
+          try { const L = JSON.parse(localStorage.getItem('rw_err_log') || '[]'); L.push({ m: 'market: ' + String(e && e.message || e).slice(0, 140), t: Date.now() }); localStorage.setItem('rw_err_log', JSON.stringify(L.slice(-30))); } catch (x) {}
+          if (!mkRetried) { mkRetried = 1; try { localStorage.removeItem('rw_cat_v1'); } catch (x) {} CATV = 0; catP = null; mkOpening = 0; toast('กำลังรีเฟรชตลาด…'); catLoad(true).then(function (ok) { if (ok) openMarket(); else toast('โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); }
+          else toast('ตลาดมีปัญหา ลองปิดแล้วเปิดแอปใหม่นะ');
+        }
+      }
+      function openMarket0() {
         if (!S) { try { tick(); } catch (e) {} } if (!S) { toast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)'); return; }
         if (!CATV) { toast('กำลังโหลดตลาด...'); catLoad().then(function (ok) { if (ok) openMarket(); else toast(catErr === 'login' ? 'ต้องล็อกอินก่อนถึงจะเข้าตลาดได้นะ' : catErr === 'rate' ? 'เปิดตลาดบ่อยไป รอสักครู่แล้วลองใหม่นะ' : catErr === 'net' ? 'เน็ตมีปัญหา โหลดตลาดไม่ได้ ลองใหม่อีกครั้งนะ' : 'โหลดตลาดไม่สำเร็จ ลองใหม่อีกครั้งนะ'); }); return; }
         mkInit(); mkCss(); if (mkEl) mkEl.remove(); act();
@@ -23912,6 +23935,21 @@ ${viewUrl}`,
       function closeProfile(now) { clearInterval(pfT); if (!pfEl) return; const m = pfEl; pfEl = null; if (now) { m.remove(); return; } m.classList.remove('on'); setTimeout(function () { m.remove(); }, 450); }
       window.rwPetProfile = openProfile;
       function openPanel() { const wasAway = mode !== 'home'; act(); if (wasAway) { setTimeout(openPanel, 1600); return; } if (tab === 'inbox') S.inbox.forEach(function (x) { x.r = 1; }); panel(); render(); }
+      let pnlXY = null; try { pnlXY = JSON.parse(localStorage.getItem('rw_petpnl_xy') || 'null'); } catch (e) {}
+      function pnlApplyDrag(p) {
+        if (!p.__dg) {
+          p.__dg = 1;
+          p.addEventListener('pointerdown', function (e) {
+            if (p.classList.contains('cf')) return; const h = p.firstElementChild; if (!h || !h.contains(e.target) || (e.target.closest && e.target.closest('button,input,a,[data-pa]'))) return;
+            const r = p.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; try { p.setPointerCapture(e.pointerId); } catch (x) {}
+            const mv = function (ev) { const nx = Math.max(4, Math.min(innerWidth - r.width - 4, ev.clientX - dx)), ny = Math.max(4, Math.min(innerHeight - 60, ev.clientY - dy)); p.style.left = nx + 'px'; p.style.top = ny + 'px'; pnlXY = { x: nx, y: ny }; };
+            const up = function () { p.removeEventListener('pointermove', mv); p.removeEventListener('pointerup', up); p.removeEventListener('pointercancel', up); try { if (pnlXY) localStorage.setItem('rw_petpnl_xy', JSON.stringify(pnlXY)); } catch (x) {} };
+            p.addEventListener('pointermove', mv); p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up); e.preventDefault();
+          });
+          p.addEventListener('dblclick', function (e) { const h = p.firstElementChild; if (h && h.contains(e.target) && !(e.target.closest && e.target.closest('button,input,a,[data-pa]'))) { pnlXY = null; try { localStorage.removeItem('rw_petpnl_xy'); } catch (x) {} panel(); } });
+        }
+        if (pnlXY && !p.classList.contains('cf')) { const w = p.offsetWidth || 340; p.style.left = Math.max(4, Math.min(innerWidth - w - 4, pnlXY.x)) + 'px'; p.style.top = Math.max(4, Math.min(innerHeight - 60, pnlXY.y)) + 'px'; }
+      }
       function closePanel() { const p = document.getElementById('rwPetPnl'); if (!p || p.classList.contains('cl')) return; p.classList.add('cl'); setTimeout(function () { if (p.parentNode) p.remove(); }, 230); }
       /* v2.285 แตะ 1 = จิ้ม • 2 = แชต • 3 = สถานะ */
       let tapC = 0, tapT = 0;
@@ -26035,7 +26073,7 @@ ${viewUrl}`,
         toUserId: opts.toUserId || '',
         fromId: opts.fromId || '',
         fromName: opts.fromName || 'RealWorld',
-        fromAvatar: opts.fromAvatar || '',
+        fromAvatar: opts.fromAvatar || (((opts.type || 'system') === 'system' && !opts.fromId) ? 'icons/icon-192.png' : ''),
         title: opts.title || 'แจ้งเตือนใหม่',
         body: opts.body || '',
         targetPostId: opts.targetPostId || '',
@@ -26132,7 +26170,7 @@ ${viewUrl}`,
         const isTag = n.type === 'tag' || /แท็ก|กล่าวถึง|mention/i.test(String(n.title || '') + ' ' + String(n.body || ''));
         const pri = nfPri(n); const typeBar = PRI[pri][0] + ' ' + (isNew ? 'nf-pri' + pri : ''); const __unusedBar = ({ friend: 'border-l-4 border-sky-400', comment: 'border-l-4 border-emerald-400', like: 'border-l-4 border-rose-400', love: 'border-l-4 border-rose-400', system: 'border-l-4 border-violet-400', role: 'border-l-4 border-amber-400 bg-amber-500/10', live: 'border-l-4 border-red-500', chat: 'border-l-4 border-sky-300', call: 'border-l-4 border-emerald-500' }[n.type] || 'border-l-4 border-slate-500');
         const __fu = n.fromId ? (state.users || []).find(x => x.id === n.fromId) : null;
-        const av = (__fu && __fu.avatar) || n.fromAvatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(n.fromName || 'Y') : '');
+        const av = (__fu && __fu.avatar) || (n.type === 'system' && !__fu ? 'icons/icon-192.png' : '') || n.fromAvatar || (typeof makeInitialsAvatar === 'function' ? makeInitialsAvatar(n.fromName || 'Y') : '');
         const bd = badgeMap[n.reaction] || badgeMap[n.type] || ['🔔', 'bg-slate-500'];
         const tStr = typeof nfRelTime === 'function' ? nfRelTime(n.ts) : '';
         const nm = String(n.fromName || '').trim();
