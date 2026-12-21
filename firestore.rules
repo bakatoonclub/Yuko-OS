@@ -504,7 +504,8 @@ service cloud.firestore {
     match /visits/{huid}/items/{vid} {
       allow read, delete: if isOwner(huid);
       allow create: if signedIn() && !blocked() && huid != request.auth.uid && inc().from == request.auth.uid
-        && inc().keys().hasOnly(['from', 'fn', 'pn', 'd', 'h', 'ts'])
+        && inc().keys().hasOnly(['from', 'fn', 'pn', 'd', 'h', 'ts', 'sk', 'eq'])
+        && (!('sk' in inc().keys()) || (inc().sk is string && inc().sk.size() <= 24)) && (!('eq' in inc().keys()) || (inc().eq is map && inc().eq.keys().hasOnly(['head', 'face', 'body', 'back'])))
         && inc().d is string && inc().d.size() == 10 && inc().h is int && inc().h >= 0 && inc().h <= 23
         && vid == request.auth.uid + '_' + inc().d + '_' + string(inc().h)
         && inc().fn is string && inc().fn.size() <= 40 && inc().pn is string && inc().pn.size() <= 30 && inc().ts is int;
