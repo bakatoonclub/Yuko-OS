@@ -37,7 +37,7 @@
   applyPerf(); setTimeout(applyPerf, 3000); setInterval(applyPerf, 20000);
   /* ---------- C2) สวิตช์เอฟเฟกต์รายตัว (แผง 🎛️ ลูกเล่น & ธีม เพิ่มแถวให้) — ทำงานทั้งมือถือและคอม ---------- */
   const FXK = [['anim', 'rw-no-anim'], ['glow', 'rw-no-glow'], ['blur', 'rw-no-blur'], ['wcOrb', 'rw-no-wc'], ['fcBtn', 'rw-no-fc']];
-  const FXALL = ['anim', 'glow', 'blur', 'sfx', 'vib', 'wcOrb', 'fcBtn', 'xmas', 'snow', 'man', 'hfx', 'hsnd', 'petsnd', 'desk'];
+  const FXALL = ['anim', 'glow', 'blur', 'sfx', 'vib', 'wcOrb', 'fcBtn', 'xmas', 'snow', 'man', 'hfx', 'hsnd', 'petsnd', 'desk', 'fcards'];
   const v0 = navigator.vibrate ? navigator.vibrate.bind(navigator) : null; if (v0) { try { navigator.vibrate = function () { return window.__rwNoVib ? false : v0.apply(null, arguments); }; } catch (e) {} }
   function fxOn(k) { try { return window.rwFx ? window.rwFx.on(k, true) : true; } catch (e) { return true; } }
   function applyFx() { const h = document.documentElement; FXK.forEach(function (x) { h.classList.toggle(x[1], !fxOn(x[0])); }); if (!fxOn('sfx')) { window.__rwMute = true; window.__rwSfxForced = 1; } else if (window.__rwSfxForced) { window.__rwMute = false; window.__rwSfxForced = 0; } window.__rwNoVib = !fxOn('vib'); }
