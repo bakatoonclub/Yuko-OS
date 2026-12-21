@@ -142,6 +142,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('pets: ตัวละครคน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, hat: 'hu_chef', coat: 'hu_apron' } })));
   await no('pets: ตัวละครคนฟิลด์แปลก', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, evil: 1 } })));
   await no('pets: ตัวละครคนเลเวลเกิน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 500 } })));
+  await yes('ท้าตี: แนบตัวละครคนผู้ท้า', setDoc(doc(U1, 'duels', 'U1_PM'), { from: 'U1', fn: 'a', fname: 'n', fp: 10, to: 'PM', tn: 'm', st: 'pending', ts: 1, fh: { c: 'guard', l: 2, acc: 'hu_shield' } }));
+  await yes('ท้าตี: ผู้รับตอบพร้อมตัวละครคน', updateDoc(doc(PM, 'duels', 'U1_PM'), { st: 'done', tp: 5, tname: 'x', win: 'to', ts2: 2, th: { c: 'med', l: 1 } }));
+  await no('ท้าตี: ตัวละครคนแปลกไม่ได้', setDoc(doc(U1, 'duels', 'U1_AD'), { from: 'U1', fn: 'a', fname: 'n', fp: 10, to: 'AD', tn: 'm', st: 'pending', ts: 1, fh: { c: 'x', l: 2 } }));
   await no('เยี่ยมบ้าน: เยี่ยมตัวเองไม่ได้', setDoc(doc(U1, 'visits/U1/items', 'U1_2026-12-21_9'), vv()));
   await no('เยี่ยมบ้าน: ปลอมชื่อผู้เยี่ยม', setDoc(doc(U1, 'visits/PM/items', 'X_2026-12-21_9'), vv({ from: 'X' })));
   await no('เยี่ยมบ้าน: id ไม่ตรงชั่วโมง', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_10'), vv()));
