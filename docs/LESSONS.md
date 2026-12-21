@@ -180,3 +180,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **AudioContext (v2.400)**: ห้าม new AudioContext() เองต่อเสียง ใช้ `rwAudio()` (shim คืนตัวกลาง) — context ที่สร้างนอกการคลิกบนคอมค้าง suspended = เงียบ
 - **race ผูกบัญชี (v2.404)**: event yukocloud:auth อาจมาก่อน state.users โหลด → me()=null แล้วไม่ผูกอีกเลย ต้องมีการลองซ้ำ (interval/visibilitychange)
 - **คีย์สิทธิ์แอป≠กฎ (v2.405)**: แอปเก็บ perms.live แต่กฎตรวจ perms.canLive / moderator ค่าเริ่มต้นแอป=true แต่กฎต้องการค่าที่บันทึกไว้ → ต้องให้ค่าเริ่มต้นตรงกันทั้งสองฝั่ง และเพิ่มเทสต์กฎทุกครั้ง
+- **เอฟเฟกต์ผูกเมาส์ (v2.406)**: อย่าผูกเสียง/เอฟเฟกต์ "ตอนกด" กับ pointerType mouse หรือ (hover:hover) — ใช้แค่กับ hover; การกดต้องทำงานทุกอุปกรณ์ (touch ใช้ pointerup ที่ไม่ขยับ)

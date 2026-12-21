@@ -46,7 +46,7 @@
   function get() { if (!shared || shared.state === 'closed') { shared = new A(); try { shared.close = function () { return Promise.resolve(); }; } catch (e) {} } return shared; }
   function S(o) { if (o && typeof o === 'object' && Object.keys(o).length) return new A(o); return get(); }
   S.prototype = A.prototype; S.__rw = 1; window.AudioContext = S; if (window.webkitAudioContext) window.webkitAudioContext = S; window.rwAudio = get;
-  function wake() { try { if (shared && shared.state !== 'running' && shared.state !== 'closed') shared.resume().catch(function () {}); } catch (e) {} }
+  function wake() { try { if (navigator.audioSession) { const L = localStorage.getItem('rw_fx_iosloud') === '1'; if (L && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; else if (!L && navigator.audioSession.type === 'playback') navigator.audioSession.type = 'auto'; } } catch (e) {} try { if (shared && shared.state !== 'running' && shared.state !== 'closed') shared.resume().catch(function () {}); } catch (e) {} }
   ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, wake, { capture: true, passive: true }); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
 } catch (e) {} })();
@@ -4028,7 +4028,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.405.0';
+    const APP_VERSION = '2.406.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4045,6 +4045,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.406.0', date: '2026-12-21', pub: ['🔊 iPad และมือถือมีเสียง + เอฟเฟกต์ตอนแตะปุ่มแล้ว (เหมือนบนคอม): แตะปุ่ม/การ์ดมีเสียงป๊อป ประกายวงแหวน และปุ่มเด้ง — เดิมเปิดเฉพาะตอนใช้เมาส์ • เลื่อนจอไม่ดัง (ดังเฉพาะตอนแตะจริง) • ปิดได้ที่ 🎛️ ตั้งค่าลูกเล่น', '🔔 ตัวเลือกใหม่ (iPhone/iPad): “เสียงดังแม้เปิดโหมดเงียบ” ที่แผงตั้งค่าลูกเล่น — ถ้าเครื่องอยู่โหมดเงียบแล้วเสียงในแอปหาย ให้เปิดอันนี้'], dev: ['hfx: แยก on() (hover CSS = ต้องมีเมาส์) กับ tapOn() (เอฟเฟกต์กด = ทุกอุปกรณ์); touch/pen ใช้ pointerup ที่ขยับ <10px และ <600ms (กันเสียงตอนเลื่อน); .rwpopA ไม่ผูก html.rw-hfx แล้ว', 'audio shim: ถ้า rw_fx_iosloud=1 ตั้ง navigator.audioSession.type=playback ตอนแตะครั้งแรก (iOS/iPadOS 16.4+) ให้ Web Audio ไม่ถูกปิดโดยโหมดเงียบ; ROWS เพิ่ม iosloud (ค่าเริ่มต้นปิด)'], items: [] },
       { v: '2.405.0', date: '2026-12-21', pub: ['🎖️ แก้สิทธิ์ของยศให้ทำงานจริง: ผู้ดูแล (🧹) ลบโพสต์/คอมเมนต์ที่ผิดกฎได้ทันทีโดยไม่ต้องติ๊กเพิ่ม และดูรายงาน/ข้อเสนอ & บั๊กได้ • ติ๊กสิทธิ์ “ไลฟ์สด” รายคนแล้วไลฟ์ได้จริง • ยศที่ยังไม่มีสิทธิ์ไลฟ์จะไม่เห็นปุ่มที่กดแล้วพัง แต่ขึ้นบอกชัดเจนแทน', '🔒 สิทธิ์ แชต / ส่งรูป-ไฟล์ / โทร ที่ตั้งในหน้าจัดการสมาชิกมีผลจริงแล้ว (เดิมตั้งได้แต่ไม่ถูกบังคับใช้) (ต้องวางกฎ Firestore ใหม่)'], dev: ['rules: canModerate = owner/admin/moderator(perms.deleteOthersPosts != false)/role ใดก็ได้ที่ perms.deleteOthersPosts == true; canLive + perms.live == true (คีย์ฝั่งแอป); feedback read/update + canReports() (moderator ยกเว้น perms.viewReports == false หรือใครก็ได้ที่ perms.viewReports == true)', 'client: defaultCloudPerms live = owner/admin/streamer/vtuber; yukoCan(live) ผ่านเมื่อ __rwLiveOpen; GUARDS เพิ่ม #btnSendDm(chat) #btnPickDmImg(media) #btnDmVoiceCall,#btnDmVideoCall(call) + keydown Enter ใน #dmChatInput'], items: [] },
       { v: '2.404.0', date: '2026-12-21', pub: ['☁️ แก้ “บัญชีนี้ยังไม่ซิงก์ข้ามเครื่อง” ค้างบางเครื่อง (เช่น iPad): ระบบลองผูกบัญชีให้เองซ้ำอัตโนมัติ (เดิมถ้าข้อมูลในเครื่องโหลดช้ากว่าการล็อกอิน Cloud จะไม่ผูกให้) — เมื่อผูกแล้ว ยศ ของขวัญ สัตว์เลี้ยง และข้อมูลจะตรงกับเครื่องอื่นทันที', '🔍 กล่องเตือนบอกสาเหตุชัดเจน: ยังไม่ได้ล็อกอิน Cloud / ล็อกอินคนละบัญชี (บอกอีเมลแบบซ่อนบางส่วน) พร้อมปุ่ม “🔄 ซิงก์ตอนนี้” และ “ออกแล้วเข้าใหม่” • รายงานบั๊กแนบสถานะการซิงก์ให้อัตโนมัติ'], dev: ['cloudLink: autoLink เทียบอีเมลแบบ trim+lowercase, รันซ้ำทุก 5 วิ 3 นาทีแรก + visibilitychange + หลังสถานะโหลด (กัน race me()=null ตอน yukocloud:auth); C.syncState() คืน {why: ok|noauth|noemail|mismatch, local, cloud}; refreshLinkUi เขียนเหตุผลลง #cloudLinkMsg/#menuCloudWarn + ปุ่ม #btnCloudSyncNow/#btnCloudRelogin; rwDiag.block แนบ ☁️ ซิงก์'], items: [] },
       { v: '2.403.0', date: '2026-12-21', pub: ['🎛️ แผงตั้งค่ารวมใหม่: ลูกเล่น/เอฟเฟกต์ และ ความลื่น/สเปกเครื่อง อยู่ด้วยกันในแผงเดียว เลื่อนออกมาจากด้านขวา (คอม 2 คอลัมน์ • มือถือเป็นแผ่นด้านล่าง) สวิตช์เปิด-ปิดแบบใหม่ มีปุ่มคัดลอกสเปก ประวัติอัปเดต และคืนตำแหน่งวิดเจ็ตในที่เดียว', '🆕 “ประวัติอัปเดต” อยู่ในเมนูลัด ✦ และหน้าต่างเมนูลอย (กด M) แล้ว', '🪟 หน้าต่างเมนูลอย: ปุ่ม ⬜ หรือดับเบิลคลิกหัวหน้าต่าง = ขยายเต็มจอ/คืนขนาด • ลากมุมยืดหดได้ • มีปุ่ม “↺ คืนขนาด/ตำแหน่งเดิม” ด้านล่างเมื่อมีการปรับ • ลากย้ายแล้วมีเอฟเฟกต์+เสียงสุ่ม'], dev: ['tools/setdock_v1.js: #rwSd/#rwSdBg แทน window.rwFxOpen/rwPerfPanel (แผงเดิมเก็บที่ rwFxOpenOld และ rwPerfApi.oldPanel); ใช้ window.rwFxRows (ROWS เดิม) + window.rwPerfApi (deskui: LV/get/set/applyPerf/applyFx/FXALL/specText/fps/copy/isDesk)', 'menuwin: ปุ่ม max + dblclick หัว, .rs คืนค่า (ลบ rw_mw_v1), rsSync เทียบค่าเริ่มต้น, ลากจบเรียก rwDW.fx; SC เพิ่ม 🆕/🎛️; FAN (เมนูลัด ✦) เพิ่ม 🆕 ประวัติอัปเดต'], items: [] },
@@ -22268,6 +22269,7 @@ ${viewUrl}`,
         ['anim', '✨ แอนิเมชันตกแต่ง', 'การเคลื่อนไหว/ออร่าหายใจ/เด้งของทั้งแอป (ปิดแล้วลื่นขึ้น)', true],
         ['glow', '🌟 ออร่า & เงาเรืองแสง', 'เงา/แสงเรืองรอบการ์ดและปุ่ม', true],
         ['blur', '🫧 เบลอพื้นหลัง', 'กระจกฝ้าหลังหน้าต่าง/แถบ (ปิดแล้วเครื่องเบาขึ้นมาก)', true],
+        ['iosloud', '🔔 เสียงดังแม้เปิดโหมดเงียบ (iPhone/iPad)', 'ถ้าเครื่องอยู่โหมดเงียบแล้วเสียงในแอปหาย ให้เปิด (อาจหยุดเพลงจากแอปอื่นชั่วคราวตอนมีเสียง)', false],
         ['sfx', '🔊 เสียงเอฟเฟกต์ทั้งแอป', 'ปิดเสียงป๊อป/ฟรุ้งฟริ้ง/ประตูมิติ ทุกอย่างพร้อมกัน', true],
         ['vib', '📳 สั่นเมื่อกด', 'การสั่นของเครื่อง (มือถือ)', true],
         ['wcOrb', '🌀 ไอคอนแชตโลกลอย', 'ประตูมิติแชตโลกที่ลอยชิดขอบ', true],
@@ -25796,7 +25798,7 @@ ${viewUrl}`,
         + 'html.rw-hfx .nav-btn{transition:scale .2s,filter .2s,background .2s}'
         + 'html.rw-hfx img.rounded-full:hover,html.rw-hfx [id*=vatar]:hover,html.rw-hfx [id*=Cover]:hover,html.rw-hfx [id*=cover]:hover{box-shadow:0 0 0 3px rgba(125,211,252,.65),0 0 26px rgba(168,85,247,.6)!important}'
         + 'html.rw-hfx [id*=Cover]:hover,html.rw-hfx [id*=cover]:hover{filter:brightness(1.1) saturate(1.15)}'
-        + 'html.rw-hfx .rwpopA{animation:rwPopA .42s cubic-bezier(.3,1.6,.5,1)}'
+        + '.rwpopA{animation:rwPopA .42s cubic-bezier(.3,1.6,.5,1)}'
         + '@keyframes rwPopA{0%{scale:1}28%{scale:.9}62%{scale:1.08}100%{scale:1}}'
         + '.rwrp{position:fixed;z-index:99999;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(125,211,252,.9);background:radial-gradient(circle,rgba(168,85,247,.35),transparent 70%);box-shadow:0 0 14px rgba(125,211,252,.8);animation:rwRp .55s ease-out forwards}'
         + '@keyframes rwRp{to{transform:scale(6);opacity:0}}'
@@ -25826,6 +25828,11 @@ ${viewUrl}`,
         const s0 = snd(); b.classList.toggle('off', !s0); b.innerHTML = '<span style="font-size:17px">' + (s0 ? '🔊' : '🔇') + '</span><span>เสียงเอฟเฟกต์ ' + (s0 ? 'เปิด' : 'ปิด') + '</span>';
       }
       const st = document.createElement('style'); st.id = 'rwHfxCss'; st.textContent = CSS0 + CSS; document.head.appendChild(st);
+      function tapOn() { return !!(window.rwFx && window.rwFx.on('hfx', true)); }
+      let tp = null;
+      document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') tp = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, el: e.target }; }, true);
+      document.addEventListener('pointerup', function (e) { const d = tp; tp = null; if (!d || e.pointerType === 'mouse' || e.pointerId !== d.id || !tapOn()) return; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || Date.now() - d.t > 600) return; tapFx(d.el, e.clientX, e.clientY); }, true);
+      function tapFx(el, x, y) { const t = el && el.closest ? el.closest(INT) : null; if (!t || t.closest('.rw-nofx') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; burst(x, y); pop(t.tagName === 'IMG' ? 330 : 420 + Math.random() * 60); const rc = t.getBoundingClientRect(); if (rc.width * rc.height < 70000) { t.classList.remove('rwpopA'); void t.offsetWidth; t.classList.add('rwpopA'); setTimeout(function () { t.classList.remove('rwpopA'); }, 450); } }
       document.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'mouse' || e.button !== 0 || !on()) return;
         const t = e.target && e.target.closest ? e.target.closest(INT) : null; if (!t || t.closest('.rw-nofx') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
