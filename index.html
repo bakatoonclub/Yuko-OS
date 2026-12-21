@@ -579,6 +579,8 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
 }
 </style>
 <style id="rwCalm">
+#rwDpCard{display:none!important}
+@media (min-width:768px) and (pointer:fine){#rwDpCard{display:flex!important}}
 #rwMk .mki .ic,#rwMk .mki.pr .ic{animation:none!important}
 #rwMk .mki.pr::before{animation:none!important;display:none}
 #rwPetPnl:not(.cl){animation:rwpIn .25s both!important;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1.5px rgba(167,139,250,.5),0 0 28px rgba(167,139,250,.35)!important}
@@ -3949,7 +3951,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.317.0';
+    const APP_VERSION = '2.318.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -3966,6 +3968,7 @@ html [class*="text-[16px]"]{font-size:calc(16 * var(--rwu))!important}
     })();
     const OWNER_EMAIL = 'tetsuyatabasa@gmail.com';
     const APP_CHANGELOG = [
+      { v: '2.318.0', date: '2026-12-21', pub: ['📱 บนมือถือซ่อนเมนู "ปรับหน้าจอคอม" แล้ว (แสดงเฉพาะบนคอม)'], dev: ['#rwDpCard display:none เป็นค่าเริ่มต้น แสดงเฉพาะ (min-width:768px)&(pointer:fine); ค่า deskpref เดิมบนมือถือไม่มีผลอยู่แล้ว'], items: [] },
       { v: '2.317.0', date: '2026-12-21', pub: ['😌 หน้าต่างสัตว์เลี้ยง/ตลาด/ป๊อปอัปต่างๆ ไม่เด้งดึ๋งไปมาและไม่กะพริบวนซ้ำแล้ว — ไอเทมในตลาดนิ่ง ขอบหน้าต่างไม่สั่นเรืองแสงวน เหลือแค่เอฟเฟกต์ตอน "เปิด" และ "ปิด" หน้าต่างเหมือนเดิม'], dev: ['style#rwCalm: ปิด animation วนซ้ำภายในหน้าต่าง (mkFl, rwPrB, rwShe ของ #rwMk, rwpAu ของ #rwPetPnl, .rwMg .au spin → เรืองแสงคงที่) โดยไม่แตะ animation เปิด/ปิด (rwpIn/rwpOut/rwMgIn*/rwMgO*) และตัวน้องเอง'], items: [] },
       { v: '2.316.0', date: '2026-12-21', pub: ['🥚 มีของลับซ่อนอยู่ที่โลโก้ "RealWorld"! เมื่อโลโก้เรืองแสงเป็นออร่า = วันนี้ยังไม่ได้รับ ลองกดสองครั้งติดดู (มือถือ: แตะสองที) ของรางวัลจะเด้งลงมาให้กดเก็บ', 'รางวัลสุ่ม: แต้ม RW หรือไอเทมในตลาดสัตว์เลี้ยง และมีโอกาสน้อยมากที่จะแจ็กพอต 🎰 • รับได้วันละครั้ง ต้องล็อกอิน'], dev: ['module rwEgg: dblclick/double-pointerup (350ms) บน #sidebarPersonaName/#mobilePersonaName; ออร่า = class rw-egg-ready (เช็คทุก 4 วิ จาก localStorage rw_egg_<uid>=toDateString); สุ่มตอนกดเก็บ: jackpot 1% (500 RW + ไอเทมหายาก) / ไอเทม 35% / RW 15–40; เรียก window.rwPetCredit + window.rwPetGift(id,n) ใหม่ (ใส่กระเป๋าโดยไม่ติดเพดานช่อง)'], items: [] },
       { v: '2.315.0', date: '2026-12-21', pub: ['🖥️ ใหม่ (เฉพาะคอม): เมนู "ปรับหน้าจอคอม" เลือกขนาดทั้งแอปได้ — อัตโนมัติ / เล็ก / กลาง / ใหญ่ / ใหญ่มาก หรือเลื่อนปรับเองละเอียด 60–160%', 'เลือกตำแหน่งเนื้อหาได้อิสระ: ชิดซ้าย / กึ่งกลาง / ชิดขวา + เลื่อนขยับซ้าย-ขวาเพิ่มได้ และเลือกความกว้างพื้นที่ (แคบ / ปกติ / กว้าง / เต็มจอ)', 'จำค่าไว้ในเครื่องนี้ มีปุ่มรีเซ็ตกลับค่าเดิม และมือถือไม่ได้รับผลกระทบ'], dev: ['module rwDeskPref: localStorage rw_deskpref_v1 {sz:auto|0.6-1.6, pos:l|c|r, dx:-30..30 (vw), w:n|s|w|f}; sz → html.style.fontSize inline (rem + --rwu scale ตาม) เฉพาะ (min-width:768px)&(pointer:fine); pos/w → data-rwpos / data-rww บน html + CSS .tab-panel:not(#_) (สเปกสูงกว่า max-width ตาม id)', 'ย้าย text-[Npx] override จาก @media(min-width:1800px) ไป (min-width:768px)&(hover:hover)&(pointer:fine) เพื่อให้สเกลตาม --rwu ทุกขนาดจอคอม', 'การ์ดเมนู #rwDpCard + เปิดจากแผงลูกเล่น window.rwDeskPrefOpen'], items: [] },
