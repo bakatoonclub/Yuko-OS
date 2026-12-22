@@ -721,6 +721,15 @@ service cloud.firestore {
       allow create: if seenOk();
       allow update: if seenOk() && request.time > resource.data.at + duration.value(5, 's');
     }
+    // v2.554 ใครแชร์โพสต์: คนละ 1 ต่อช่องทาง • แชร์ทางแชตไม่บันทึกปลายทาง • เจ้าของโพสต์ (o) ต้องตรงกับโพสต์จริง
+    match /postShares/{sid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && inc().keys().hasOnly(['p', 'o', 'u', 'k', 'to', 'ts']) && inc().u == request.auth.uid && inc().k in ['feed', 'dm', 'ext']
+        && inc().p is string && inc().p.size() <= 120 && sid == inc().p + '_' + request.auth.uid + '_' + inc().k && inc().ts is int && inc().ts < request.time.toMillis() + 60000
+        && inc().to is string && inc().to.size() <= 160 && (inc().k == 'feed' ? (inc().to == '' || inc().to.matches('[a-zA-Z0-9_-]+')) : inc().to == '')
+        && exists(/databases/$(database)/documents/posts/$(inc().p)) && get(/databases/$(database)/documents/posts/$(inc().p)).data.authorUid == inc().o;
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
+    }
     // v2.549 คลังประโยคให้นักพากย์
     match /voiceLines/{id} {
       allow read: if signedIn();
