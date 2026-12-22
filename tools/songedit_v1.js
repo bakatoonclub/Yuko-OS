@@ -25,13 +25,13 @@
   setInterval(function () {
     var C = CU(); if (!C || grantFor === C.user.uid) return; grantFor = C.user.uid; window.rwMusicEditor = false;
     if (C.myRole === 'owner') return;
-    if (C.myRole !== 'admin') { grantFor = ''; return; }
+    if (C.myRole !== 'admin' && C.myRole !== 'moderator') { grantFor = ''; return; }
     C.db.collection('musicEditors').doc(C.user.uid).get().then(function (d) { window.rwMusicEditor = !!d.exists; }).catch(function () {});
   }, 4000);
   window.rwMusicGrants = async function () {
     var C = CU(); if (!C || C.myRole !== 'owner') return;
     var old = $('rwSongEd'); if (old) old.remove();
-    var el = document.createElement('div'); el.id = 'rwSongEd'; el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎼 สิทธิ์ส่งเพลงของแอดมิน</b><button type="button" class="bt" data-g="x">✕</button></div><p style="font-size:11.5px;color:#94a3b8;margin-top:6px">แอดมินที่เปิดสิทธิ์ส่งเพลงได้ แต่เพลงจะเข้าคลังเมื่อคุณอนุมัติเท่านั้น</p><div data-rows style="font-size:13px">กำลังโหลด…</div></div>';
+    var el = document.createElement('div'); el.id = 'rwSongEd'; el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎼 สิทธิ์ลงเพลง OFFICIAL</b><button type="button" class="bt" data-g="x">✕</button></div><p style="font-size:11.5px;color:#94a3b8;margin-top:6px">แอดมินที่เปิดสิทธิ์ส่งเพลงได้ แต่เพลงจะเข้าคลังเมื่อคุณอนุมัติเท่านั้น</p><div data-rows style="font-size:13px">กำลังโหลด…</div></div>';
     document.body.appendChild(el); var box = el.querySelector('[data-rows]'), rows = [];
     var draw = function () { box.innerHTML = rows.length ? rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0"><span style="flex:1;min-width:0">' + E(r.name) + '</span><button type="button" class="bt' + (r.on ? ' pri' : '') + '" data-g="' + E(r.uid) + '">' + (r.on ? '✓ เปิดอยู่' : 'ให้สิทธิ์') + '</button></div>'; }).join('') : 'ยังไม่มีแอดมินในระบบ'; };
     el.addEventListener('click', async function (e) {
@@ -42,9 +42,9 @@
       draw();
     });
     try {
-      var q = await Promise.all([C.db.collection('roles').where('role', '==', 'admin').limit(50).get(), C.db.collection('musicEditors').limit(50).get()]);
+      var q = await Promise.all([C.db.collection('roles').where('role', 'in', ['admin', 'moderator']).limit(50).get(), C.db.collection('musicEditors').limit(50).get()]);
       var on = {}; q[1].docs.forEach(function (d) { on[d.id] = 1; });
-      rows = q[0].docs.map(function (d) { var v = d.data(); return { uid: d.id, name: v.displayName || v.username || 'แอดมิน', on: !!on[d.id] }; }); draw();
+      rows = q[0].docs.map(function (d) { var v = d.data(); return { uid: d.id, name: (v.displayName || v.username || ((state.users || []).find(function (u) { return u.cloudUid === d.id; }) || {}).displayName || 'ทีมงาน') + (v.role === 'moderator' ? ' • 🧹 ผู้ดูแล' : ' • 🛡️ แอดมิน'), on: !!on[d.id] }; }); draw();
     } catch (er) { box.textContent = 'โหลดไม่สำเร็จ ตรวจว่าวางกฎ Firestore ใหม่แล้ว'; }
   };
   window.rwSongEditor = function (song, onDone) {
