@@ -250,3 +250,7 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **เสียงหายทั้งแอป**: AudioContext ตัวเดียวทั้งแอปอาจตายทั้งที่ state ยังเป็น running (สายเข้า สลับแอป ถอดหูฟัง) resume ไม่ช่วย → `rwAudio()` เป็น Proxy เปลี่ยนตัวจริงด้านหลังได้ ส่วนที่ใช้ createMediaElementSource ต้องฟัง event `rwaudioreset` แล้วสร้าง Audio ใหม่
 - **ขอบเหลี่ยม/แสงโดนตัด**: แถวเลื่อน (overflow-x) ตัด box-shadow เป็นกรอบ ต้องมี padding พอ • ห้าม `border-left` หนาบนกล่องโค้ง (เป็นเสี้ยว) • ตรวจด้วย `tools/shape_check.js`
 - ปุ่มเปลี่ยนเนื้อหาในหน้าต่าง: เปลี่ยนเนื้อหาในตัวเดิม ห้ามลบแล้วสร้างใหม่ และตัวเลือกต้องอยู่นอกส่วนที่เลื่อน
+
+## v2.562
+- **โพสต์เดียวกันอยู่ในหน้าได้หลายสำเนา** (ฟีด/ไทม์ไลน์/โปรไฟล์เพื่อน) และ id ช่องพิมพ์ซ้ำกัน ห้ามใช้ `document.querySelector('article[data-pid]')` หรือ `getElementById('cmt_in_…')` → เริ่มจาก `e.target.closest('article')` หรือ `window.rwPostBox(pid, จุดที่กด)`
+- โพสต์ที่ขึ้น Cloud แล้ว คอมเมนต์อยู่ที่ `posts/{pid}/comments` ไม่ใช่ `post.comments`
