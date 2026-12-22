@@ -27,3 +27,6 @@
 - เหตุการณ์ใหม่แบบแชร์/ส่งต่อ: เพิ่ม 1 บรรทัดใน `RW_EVENTS` แล้วเรียก `rwNotifyUser(userId, kind, postId, text)`
 ## แชต/รายการข้อความใหม่
 - ใส่ id ของกล่องใน `SEL` ของ `tools/chatstick_v1.js` แล้วจะเปิดมาเจอข้อความล่าสุดเอง
+
+## เอฟเฟกต์และแอนิเมชันใหม่ (v2.568)
+ใช้ `rwGfx` ตัวเดียว: `rwGfx.level()` 0–4, `rwGfx.n(จำนวนอนุภาค)`, `rwGfx.crash()`, เรียก `rwGfx.watch(700)` ตอนเริ่มเอฟเฟกต์ใหญ่ • ห้ามสลับคลาส `rw-lite`/`rw-p-*` เอง • ขยับด้วย transform/translate ไม่ใช้ top/margin ทุกเฟรม
