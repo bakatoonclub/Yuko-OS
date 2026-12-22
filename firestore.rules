@@ -714,6 +714,20 @@ service cloud.firestore {
         && inc().note is string && inc().note.size() <= 200 && wcClean(inc().note) && inc().until is int && inc().ts is int;
       allow delete: if signedIn() && !blocked() && myRole() in ['owner', 'admin'];
     }
+    // v2.549 อ่านแชตโลกถึงไหน: เขียนของตัวเอง ห่างกันอย่างน้อย 5 วินาที
+    match /wcSeen/{uid} {
+      function seenOk() { return signedIn() && !blocked() && uid == request.auth.uid && inc().keys().hasOnly(['t', 'at']) && inc().t is int && inc().t < request.time.toMillis() + 60000 && inc().at == request.time; }
+      allow read: if signedIn();
+      allow create: if seenOk();
+      allow update: if seenOk() && request.time > resource.data.at + duration.value(5, 's');
+    }
+    // v2.549 คลังประโยคให้นักพากย์
+    match /voiceLines/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && canVoice() && inc().keys().hasOnly(['text', 'mood', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().text is string && inc().text.size() >= 2 && inc().text.size() <= 80 && wcClean(inc().text) && inc().mood in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat'];
+      allow delete: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
+    }
     match /wcRate/{uid} {
       function rateOk() { return signedIn() && uid == request.auth.uid && inc().keys().hasOnly(['t', 'm']) && inc().t == request.time && inc().m is string && inc().m.size() <= 40; }
       allow read: if signedIn() && uid == request.auth.uid;
@@ -926,14 +940,15 @@ service cloud.firestore {
     }
     // v2.531 คลังมีมกลาง: แอดมิน/ผู้ดูแลเพิ่มพร้อมคำสำคัญ ทุกคนใช้ได้
     match /memes/{mid} {
+      function memeFx() { return inc().get('fx', '') in ['', 'laugh', 'love', 'cry', 'rage', 'shock', 'party', 'sleepy', 'yum', 'think', 'bounce', 'spin', 'float']; } // v2.549 ท่าขยับ
       // v2.539 ของที่ทีมงานอัปต้องให้เจ้าของอนุมัติก่อน (status: pending → live) • ของเก่าที่ไม่มี status ถือว่า live
       allow read: if signedIn() && (ownerAcct() || resource.data.get('status', 'live') == 'live' || resource.data.by == request.auth.uid);
-      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status', 'snd']) && inc().by == request.auth.uid
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status', 'snd', 'fx']) && inc().by == request.auth.uid && memeFx()
         && (!('snd' in inc()) || (inc().snd is string && inc().snd.size() <= 300 && inc().snd.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')))
         && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+')
         && inc().keys is list && inc().keys.size() >= 1 && inc().keys.size() <= 12 && inc().ts is int
         && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
-      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys', 'snd']) && inc().status in ['pending', 'live']
+      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys', 'snd', 'fx']) && inc().status in ['pending', 'live'] && memeFx()
         && (!('snd' in inc()) || (inc().snd is string && inc().snd.size() <= 300 && inc().snd.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')));
       allow delete: if signedIn() && !blocked() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
     }
