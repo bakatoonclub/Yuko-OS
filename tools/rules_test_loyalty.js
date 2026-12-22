@@ -435,7 +435,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('พากย์: นักพากย์อนุมัติเองไม่ได้', updateDoc(doc(VA, 'petVoice', 'p2'), { status: 'live' }));
     await yes('พากย์: เจ้าของอนุมัติ', updateDoc(doc(OW, 'petVoice', 'p2'), { status: 'live' }));
     await yes('พากย์: ทุกคนฟังอันที่ live', getDoc(doc(U2, 'petVoice', 'p2')));
-    await yes('มีม: ผู้ดูแลเพิ่มได้', setDoc(doc(MD, 'memes', 'm1'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1 }));
+    await no('มีม: ผู้ดูแลเผยแพร่เองไม่ได้', setDoc(doc(MD, 'memes', 'm0'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1, status: 'live' }));
+    await yes('มีม: ผู้ดูแลส่งรออนุมัติ', setDoc(doc(MD, 'memes', 'm1'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1, status: 'pending' }));
+    await no('มีม: สมาชิกอ่าน pending ไม่ได้', getDoc(doc(U2, 'memes', 'm1')));
+    await no('มีม: ผู้ดูแลอนุมัติเองไม่ได้', updateDoc(doc(MD, 'memes', 'm1'), { status: 'live' }));
+    await yes('มีม: เจ้าของอนุมัติ', updateDoc(doc(OW, 'memes', 'm1'), { status: 'live' }));
+    await yes('ป้าย: สมาชิกอ่านรายชื่อนักพากย์ได้', getDoc(doc(U2, 'voiceActors', 'VA1')));
     await no('มีม: สมาชิกเพิ่มไม่ได้', setDoc(doc(U2, 'memes', 'm2'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1 }));
     await yes('มีม: ทุกคนอ่านได้', getDoc(doc(U2, 'memes', 'm1')));
     await no('มีม: สมาชิกลบไม่ได้', deleteDoc(doc(U2, 'memes', 'm1')));
