@@ -75,7 +75,7 @@
         if (feedBtn) feedBtn.click(); else if (v.muted && tap) tap.click(); else v.muted = !v.muted;
         setTimeout(paint, 80); return;
       }
-      if (a === 'sp') { si = (si + 1) % SPD.length; v.playbackRate = SPD[si]; b.textContent = SPD[si] + '×'; return; }
+      if (a === 'sp') { if (window.rwPerk && window.rwPerk('video_speed') && SPD.length === 5) SPD.push(3, 0.25); si = (si + 1) % SPD.length; v.playbackRate = SPD[si]; b.textContent = SPD[si] + '×'; return; }
       if (a === 'fs') { try { if (document.fullscreenElement) document.exitFullscreen(); else if (host.requestFullscreen) host.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); } catch (er) {} }
     });
     var at = function (e) {
