@@ -64,8 +64,12 @@
     var step = d.length / peaks.length, mx = 0.001;
     for (i = 0; i < peaks.length; i++) { var s0 = Math.floor(i * step), e0 = Math.floor((i + 1) * step), sum = 0, c = 0; for (f = s0; f < e0; f += 8) { sum += d[f] * d[f]; c++; } peaks[i] = Math.sqrt(sum / (c || 1)); mx = Math.max(mx, peaks[i]); }
     for (i = 0; i < peaks.length; i++) peaks[i] = Math.pow(peaks[i] / mx, 0.8);
+    /* รูปคลื่นละเอียด 20 ช่องต่อวินาที สำหรับหน้าตัดท่อน */
+    var fs = Math.floor(rate / 20), fine = new Float32Array(Math.ceil(d.length / fs)), fm = 0.001;
+    for (i = 0; i < fine.length; i++) { var q = 0, n2 = 0; for (f = i * fs; f < Math.min(d.length, (i + 1) * fs); f += 4) { q += d[f] * d[f]; n2++; } fine[i] = Math.sqrt(q / (n2 || 1)); fm = Math.max(fm, fine[i]); }
+    for (i = 0; i < fine.length; i++) fine[i] = Math.pow(fine[i] / fm, 0.9);
     var keys = Object.keys(cache); if (keys.length > 4) delete cache[keys[0]];
-    return (cache[t.url] = { frames: out, n: frames, peaks: peaks, dur: buf.duration });
+    return (cache[t.url] = { frames: out, n: frames, peaks: peaks, fine: fine, dur: buf.duration });
   }
   function prep(t) {
     anUrl = t.url; an2 = cache[t.url] || null; if (an2) return;
