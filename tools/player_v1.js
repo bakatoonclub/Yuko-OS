@@ -15,7 +15,7 @@
   function srcFor(t, q) {
     var m = /^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/)(?:[^\/]*\/)*?(yuko\/.+?)(\.[a-z0-9]+)?$/.exec(t.url);
     if (!m) return t.url;
-    var cut = /\/(so_\d+,du_\d+)\//.exec(t.url), head = m[1] + (cut ? cut[1] + '/' : '');
+    var cut = /\/(so_[\d.]+,du_[\d.]+)\//.exec(t.url), head = m[1] + (cut ? cut[1] + '/' : '');
     return q === 'orig' ? (cut ? t.url : m[1] + m[2]) : head + 'br_' + q + 'k/' + m[2] + '.mp3';
   }
   function el() {
@@ -53,7 +53,7 @@
     var ctx = new Off(1, 1, 22050);
     var buf = await new Promise(function (ok, no) { var p = ctx.decodeAudioData(bytes, ok, no); if (p && p.then) p.then(ok, no); });
     var d = buf.getChannelData(0), rate = buf.sampleRate, N = 1024, hop = Math.floor(rate / FPS), frames = Math.max(1, Math.floor(d.length / hop));
-    var out = new Uint8Array(frames * BANDS), peaks = new Float32Array(160), re = new Float32Array(N), im = new Float32Array(N), edge = [], i, f, b;
+    var out = new Uint8Array(frames * BANDS), peaks = new Float32Array(480), re = new Float32Array(N), im = new Float32Array(N), edge = [], i, f, b;
     for (b = 0; b <= BANDS; b++) edge[b] = Math.max(1, Math.round(2 * Math.pow((N / 2 - 1) / 2, b / BANDS)));
     for (f = 0; f < frames; f++) {
       var at = f * hop; for (i = 0; i < N; i++) { re[i] = (d[at + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N)); im[i] = 0; }
@@ -152,7 +152,7 @@
     q.clearRect(0, 0, WW, HH);
     var g2 = q.createLinearGradient(0, 0, WW, 0); g2.addColorStop(0, '#22d3ee'); g2.addColorStop(1, '#f472b6');
     for (i = 0; i < n; i++) {
-      var pk = an2 ? an2.peaks[i * 2] : .28 + .2 * Math.abs(Math.sin(i * .7)), hh = Math.max(sw * .6, pk * HH * .92);
+      var pk = an2 ? an2.peaks[Math.floor(i / n * an2.peaks.length)] : .28 + .2 * Math.abs(Math.sin(i * .7)), hh = Math.max(sw * .6, pk * HH * .92);
       q.fillStyle = 'rgba(255,255,255,.2)'; bar(q, i * sw + sw * .2, (HH - hh) / 2, sw * .6, hh);
       var fill = Math.max(0, Math.min(1, pos * n - i)); if (fill) { q.save(); q.beginPath(); q.rect(i * sw, 0, sw * .2 + sw * .6 * fill, HH); q.clip(); q.fillStyle = g2; bar(q, i * sw + sw * .2, (HH - hh) / 2, sw * .6, hh); q.restore(); }
     }
@@ -177,7 +177,7 @@
     if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
     s.querySelector('.ls').innerHTML = err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
-      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
+      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id && (x.hidden || !x.license) ? '<button type="button" class="pub" data-a="pub">🚀 เผยแพร่</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
     }).join('') : '<p class="em">ยังไม่มีเพลงในคลัง</p>';
     sync(); time();
   }
@@ -186,6 +186,27 @@
     if (!C) { err = 'เข้าสู่ระบบ Cloud เพื่อฟังคลังเพลงค่ะ'; return; }
     try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return OK.test(x.url || ''); }); }
     catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ลองใหม่อีกครั้งค่ะ'; }
+  }
+  /* เผยแพร่: ให้ผู้ใช้เห็นและใช้ได้ (ต้องระบุสิทธิ์ก่อน) */
+  function publish(x) {
+    var C = CU(); if (!C || !owner()) return;
+    var save = async function (patch, full) {
+      try {
+        var ref = C.db.collection('musicLib').doc(x.id);
+        if (full) { var d = Object.assign({}, x, patch, { by: C.user.uid, ts: Number(x.ts) || Date.now() }); delete d.id; await ref.set(d); } else await ref.update(patch);
+        showToast('🚀 เผยแพร่แล้ว ทุกคนเห็นและใช้เพลงนี้ได้', 'success'); await load(); draw();
+      } catch (e) { showToast('เผยแพร่ไม่สำเร็จ ตรวจว่าวางกฎ Firestore ชุดล่าสุดแล้ว', 'warn'); }
+    };
+    if (x.license && (x.license === 'own' || x.copyright || x.link)) return save({ hidden: false }, false);
+    var el = document.createElement('div'); el.id = 'rwPub';
+    el.innerHTML = '<div class="sh"><b>🚀 เผยแพร่ “' + E(x.title) + '”</b><small>เลือกสิทธิ์ของเพลงก่อน</small><label><input type="radio" name="l" value="own" checked> เพลงของเราเอง</label><label><input type="radio" name="l" value="permission"> ได้รับอนุญาตจากเจ้าของ</label><label><input type="radio" name="l" value="free"> ปลอดค่าลิขสิทธิ์</label><input type="url" maxlength="300" placeholder="ลิงก์หลักฐาน/ที่มา (ถ้าไม่ใช่เพลงของเรา)" value="' + E(x.link) + '"><p></p><div><button type="button" data-p="x">ยกเลิก</button><button type="button" data-p="ok" class="pri">ฉันมีสิทธิ์ • เผยแพร่</button></div></div>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-p]'); if (e.target !== el && !b) return; if (!b || b.dataset.p === 'x') return el.remove();
+      var lic = el.querySelector('input[name=l]:checked').value, link = el.querySelector('input[type=url]').value.trim();
+      if (lic !== 'own' && !/^https:\/\//.test(link)) { el.querySelector('p').textContent = 'ใส่ลิงก์หลักฐานที่ขึ้นต้นด้วย https:// ก่อนค่ะ'; return; }
+      el.remove(); save({ hidden: false, license: lic, link: link, artist: x.artist || '' }, true);
+    });
+    document.body.appendChild(el);
   }
   function close() { clearTimeout(swapT); scrub = null; if (au && !au.paused) { fade(0, .4); setTimeout(function () { if (!$('rwMplay')) { au.pause(); quiet(false); } }, 430); } else quiet(false); cancelAnimationFrame(raf); raf = 0; var s = $('rwMplay'); if (s) s.remove(); }
   function open(url, title) {
@@ -218,6 +239,7 @@
         else if (a === 'prev') step(-1); else if (a === 'next') step(1);
         else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} s.querySelectorAll('.ql button').forEach(function (y) { y.classList.toggle('on', y === b); }); if (cur) { var at = au.currentTime, was = !au.paused; play(cur, at); if (!was) au.pause(); } }
         else if (a === 'use' && x && window.rwSetPostMusic) { if (au) au.pause(); window.rwPickSegment(x).then(function (v) { if (!v) return; close(); window.rwSetPostMusic(v); showToast('ใส่เพลงในโพสต์แล้ว', 'success'); }); }
+        else if (a === 'pub' && x) publish(x);
         else if (a === 'up' || (a === 'ed' && x)) { if (au) au.pause(); window.rwSongEditor(a === 'up' ? null : x, function () { load().then(draw); }); }
       });
       document.body.appendChild(s);
@@ -228,7 +250,7 @@
   }
   function same(a, b) { var f = function (v) { return String(v || '').trim().toLowerCase(); }; return !!f(a) && f(a) === f(b); }
   function openArtist(name) { artist = name; open(); draw(); }
-  window.rwPlayer = { open: function (u, t) { artist = ''; open(u, t); }, close: close, artist: openArtist };
+  window.rwPlayer = { open: function (u, t) { artist = ''; open(u, t); }, close: close, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); } };
 
   /* เพลงที่ถูกใช้: แผ่นดิสก์ + ศิลปิน + เครดิตที่มา ตามข้อมูลที่ลงไว้ในคลัง */
   var loadedAt = 0;
@@ -287,5 +309,6 @@
     '#rwMplay canvas.spec{display:block;width:100%;height:96px;margin-top:10px;touch-action:none;cursor:pointer}#rwMplay .wave{position:relative;height:46px;margin-top:2px;touch-action:none;cursor:pointer}#rwMplay .wave canvas{display:block;width:100%;height:100%;margin:0}#rwMplay .bubble{position:absolute;bottom:calc(100% + 4px);translate:-50% 0;padding:3px 9px;border-radius:99px;background:#fff;color:#1b1530;font-size:12px;font-weight:900;z-index:2;pointer-events:none}#rwMplay .tm{font-size:11.5px;font-variant-numeric:tabular-nums;margin-top:3px}' +
     '#rwMplay .ctl{margin-top:4px;gap:28px}#rwMplay .ctl button{display:flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;transition:scale .15s}#rwMplay .ctl button:active{scale:.88}#rwMplay .ctl svg{width:26px;height:26px;fill:#fff}#rwMplay .ctl .pp{width:64px;height:64px;border-radius:99px;background:#fff!important;box-shadow:0 8px 26px rgba(255,255,255,.28)}#rwMplay .ctl .pp svg{width:30px;height:30px;fill:#1b1530}#rwMplay .go svg{width:16px;height:16px;fill:#fff;vertical-align:middle}';
   css.textContent += '#rwMplay .tr .go{display:flex;align-items:center;justify-content:center;padding:0;min-width:34px}';
+  css.textContent += '#rwMplay .pub{flex:none;padding:0 11px;min-height:34px;border-radius:99px;font-size:11px;font-weight:900;background:linear-gradient(135deg,#10b981,#06b6d4)}#rwPub{position:fixed;inset:0;z-index:9745;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:16px;color:#fff}#rwPub .sh{width:100%;max-width:360px;padding:16px;border-radius:22px;background:#17122b;border:1px solid rgba(52,211,153,.5)}#rwPub small{display:block;font-size:12px;color:#94a3b8;margin:4px 0 8px}#rwPub label{display:flex;gap:9px;align-items:center;padding:7px 0;font-size:13px}#rwPub input[type=radio]{width:18px;height:18px}#rwPub input[type=url]{width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;background:#0f0c1d;border:1px solid rgba(255,255,255,.15);color:#fff}#rwPub p{font-size:12px;color:#fda4af;margin-top:6px}#rwPub .sh>div{display:flex;gap:8px;margin-top:8px}#rwPub button{flex:1;min-height:42px;border-radius:99px;font-weight:900;font-size:12.5px;background:rgba(255,255,255,.1)}#rwPub .pri{background:linear-gradient(135deg,#10b981,#06b6d4)}';
   document.head.appendChild(css);
 })();
