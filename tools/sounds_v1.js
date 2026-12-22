@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
-  var canEdit = function () { var C = CU(); return !!(C && (C.myRole === 'owner' || C.myRole === 'admin')); };
+  var canEdit = function () { var C = CU(); return !!(C && C.myRole === 'owner'); };
   var OKURL = /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/;
 
   /* [ชื่อ, ชนิดคลื่น, [ความถี่,...], ระยะห่าง, ความยาวโน้ต] */
@@ -95,6 +95,7 @@
     } catch (e) { st('ไม่สำเร็จ: ' + (e && (e.code === 'permission-denied' ? 'ต้องวางกฎ Firestore ชุดใหม่ก่อน' : e.message) || 'ลองใหม่')); }
   }
   async function useInPost(x) {
+    if (window.rwSetPostMusic) { close(); window.rwSetPostMusic(x); return showToast('ใส่เพลงในโพสต์แล้ว พิมพ์หรือแนบรูปแล้วกดโพสต์ได้เลย', 'success'); }
     showToast('กำลังแนบเพลง…', 'info');
     try {
       var blob = await (await fetch(x.url)).blob(), dt = new DataTransfer(); dt.items.add(new File([blob], x.title + '.mp3', { type: 'audio/mpeg' }));
