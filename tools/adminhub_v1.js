@@ -44,7 +44,7 @@
     var get = async function (q) { try { return String((await q.get()).docs.length); } catch (e) { return '–'; } };
     var v = await Promise.all([get(c.db.collection('approvals').where('status', '==', 'pending').limit(50)), get(c.db.collection('musicLib').limit(100)), get(c.db.collection('perks').limit(50))]);
     if (!box.isConnected) return;
-    box.innerHTML = [['คำขอรออนุมัติ', v[0]], ['เพลงในคลัง', v[1]], ['สิทธิ์ผู้สนับสนุน', v[2]]].map(function (x) { return '<div><b>' + E(x[1]) + '</b><small>' + x[0] + '</small></div>'; }).join('');
+    box.innerHTML = [['คำขอรออนุมัติ', v[0]], ['เพลงในคลัง', v[1]], ['สิทธิ์ผู้สนับสนุน', v[2]], ['โควตาอ่านวันนี้', (function () { var m = window.rwQuota && window.rwQuota.total(); return window.rwQuota && window.rwQuota.full() ? 'เต็ม' : m ? '~' + Math.min(100, Math.round(m.n / m.lim * 100)) + '%' : '–'; })()]].map(function (x) { return '<div><b>' + E(x[1]) + '</b><small>' + x[0] + '</small></div>'; }).join('');
   }
   function open() {
     if (!staff()) return showToast('เฉพาะทีมงานค่ะ', 'warn');
