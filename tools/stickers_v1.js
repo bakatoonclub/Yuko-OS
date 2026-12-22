@@ -7,6 +7,7 @@
   var css = document.createElement('style'); css.id = 'rwStkCss';
   css.textContent = '#rwStk{position:fixed;inset:0;z-index:9700;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.55)}#rwStk .sh{width:100%;max-width:470px;max-height:min(60dvh,520px);display:flex;flex-direction:column;padding:12px 12px max(env(safe-area-inset-bottom),12px);border-radius:26px 26px 0 0;background:#15122b;border:1px solid rgba(196,181,253,.4);color:#fff;animation:rwStkUp .3s cubic-bezier(.2,1.2,.4,1)}@keyframes rwStkUp{from{transform:translateY(40px);opacity:0}}@media(min-width:768px){#rwStk{align-items:center}#rwStk .sh{border-radius:26px}}'
     + '#rwStk .hd{display:flex;align-items:center;gap:8px;flex:none}#rwStk .hd b{flex:1;font-size:14px}#rwStk .hd button{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}#rwStk .gr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:10px;align-content:start}'
+    + '#rwStk .it.pk{outline:3px solid #a78bfa}#rwStk .pn{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#8b5cf6;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}#rwStk .pgo{position:sticky;bottom:0;width:100%;min-height:48px;margin-top:10px;border-radius:16px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6366f1,#ec4899)}'
     + '#rwStk .it{position:relative;height:80px;border-radius:16px;background:rgba(255,255,255,.06);padding:4px;transition:scale .15s;animation:rwStkPop .3s cubic-bezier(.2,1.6,.4,1) backwards}#rwStk .it:active{scale:.9}@keyframes rwStkPop{from{scale:.6;opacity:0}}#rwStk .it img{width:100%;height:100%;object-fit:contain}#rwStk .it u{position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;background:#ef4444;text-decoration:none;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}#rwStk .add{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;border:2px dashed rgba(196,181,253,.5)}#rwStk .add small{font-size:10px;font-weight:800}#rwStk .em{grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:8px}'
     + 'img[src*="#stk"]{max-width:120px!important;max-height:120px!important;border:0!important;background:none!important;object-fit:contain}'
     + '#rwStk .tb{display:flex;gap:6px;margin-top:8px;flex:none}#rwStk .tb button{flex:1;padding:7px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}#rwStk .tb button.a{background:linear-gradient(135deg,#8b5cf6,#ec4899)}#rwStk .ok{position:absolute;left:3px;right:3px;top:3px;font-size:10px;font-weight:900;border-radius:99px;background:#10b981;text-align:center}#rwStk .kw{position:absolute;left:2px;right:2px;bottom:1px;font-size:9px;background:rgba(0,0,0,.6);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rwMemeSug{position:fixed;z-index:9690;display:flex;gap:6px;max-width:min(292px,calc(100vw - 16px));overflow-x:auto;padding:6px;border-radius:18px;background:#1b1533;border:1px solid rgba(196,181,253,.5);box-shadow:0 10px 30px rgba(0,0,0,.5)}#rwMemeSug button{flex:none;width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.06)}#rwMemeSug img{width:100%;height:100%;object-fit:contain;max-width:none!important;max-height:none!important}'
@@ -53,14 +54,14 @@
     if (!el) return; var sys = tab === 'sys', L = lib().filter(function (u) { return OK.test(u); });
     var items = sys ? (memes || []).map(function (x) { return { u: x.u, id: x.id, k: x.k, p: x.p }; }) : L.map(function (u) { return { u: u }; });
     el.querySelector('.tb').innerHTML = '<button type="button" data-s="tab" data-t="mine" class="' + (sys ? '' : 'a') + '">ของฉัน</button><button type="button" data-s="tab" data-t="sys" class="' + (sys ? 'a' : '') + '">คลังมีมของระบบ</button>';
-    var canAdd = !sys || staff();
+    var canAdd = !sys || !!(window.YukoCloud && window.YukoCloud.user); /* v2.544 ทุกคนส่งมีมเข้าคลังกลางได้ เจ้าของอนุมัติก่อน */
     el.querySelector('.gr').innerHTML = (canAdd ? '<button type="button" class="it add" data-s="add">' + (busy ? '⏳<small>กำลังอัป…</small>' : '＋<small>' + (sys ? 'เพิ่มมีมระบบ' : 'เพิ่มรูปมีม') + '</small>') + '</button>' : '')
       + items.map(function (x, i) { return '<button type="button" class="it" data-s="use" data-u="' + escapeHtml(x.u) + '" data-id="' + escapeHtml(x.id || '') + '" style="animation-delay:' + Math.min(i, 14) * 20 + 'ms"><img src="' + escapeHtml(x.u) + '" alt="สติกเกอร์" loading="lazy">' + (x.k ? '<span class="kw">' + (x.p ? '🟡 รออนุมัติ' : escapeHtml(x.k.join(', '))) + '</span>' : '') + (x.p && window.YukoCloud && window.YukoCloud.myRole === 'owner' ? '<span class="ok" data-ok="' + escapeHtml(x.id) + '">✓ อนุมัติ</span>' : '') + (edit && (!sys || staff()) ? '<u>✕</u>' : '') + '</button>'; }).join('')
       + (items.length ? '' : '<div class="em">' + (sys ? 'ยังไม่มีมีมในคลังระบบ' : 'ยังไม่มีสติกเกอร์ กด ＋ เพื่อเพิ่มรูปมีมของคุณ<br>หรือแตะสติกเกอร์ของเพื่อนค้างไว้เพื่อเก็บ') + '</div>');
-    var ed = el.querySelector('[data-s="edit"]'); ed.textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ'; ed.hidden = !canAdd;
+    var ed = el.querySelector('[data-s="edit"]'); ed.textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ'; ed.hidden = sys ? !staff() : !canAdd; mark();
   }
   function open(t, startTab) {
-    target = t; if (startTab) { tab = startTab; if (startTab === 'sys') loadMemes(true); } edit = false; close(); el = document.createElement('div'); el.id = 'rwStk';
+    target = t; picks = []; if (startTab) { tab = startTab; if (startTab === 'sys') loadMemes(true); } edit = false; close(); el = document.createElement('div'); el.id = 'rwStk';
     el.innerHTML = '<div class="sh"><div class="hd"><b>🖼️ สติกเกอร์ของฉัน</b><button type="button" data-s="edit"></button><button type="button" data-s="x">✕</button></div><div class="tb"></div><div class="gr"></div><input type="file" accept="image/*" multiple hidden></div>';
     document.body.appendChild(el); draw();
     el.querySelector('input').addEventListener('change', async function (e) {
@@ -82,7 +83,9 @@
       if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id; window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); return; }
       if (k === 'x') close(); else if (k === 'edit') { edit = !edit; draw(); } else if (k === 'add') { if (!busy) el.querySelector('input').click(); }
       else if (edit) { var L = lib(), i = L.indexOf(b.dataset.u); if (i >= 0) L.splice(i, 1); save(); draw(); }
-      else { var url = b.dataset.u; close(); use(url); }
+      else if (k === 'sendpk') { var us = picks.map(function (p) { return p.u; }); picks = []; close(); use(us); }
+      else if (target && target.dm) { var url = b.dataset.u; close(); use(url); }
+      else if (target) pick(b);
     });
   }
   /* GIF/PNG/WebP ส่งไฟล์เดิม (ภาพขยับ + พื้นใสไม่หาย) • อื่น ๆ บีบก่อน */
@@ -95,9 +98,24 @@
       return 'https://res.cloudinary.com/v2kacv7m/image/upload/w_320,c_limit,q_auto,f_auto,fl_animated/' + j.public_id;
     } catch (e) { showToast('เพิ่มสติกเกอร์ไม่สำเร็จ: ' + ((e && e.message) || 'ลองใหม่'), 'warn'); return ''; }
   }
+  /* v2.544 คอมเมนต์: แนวตั้งได้ 3 รูปเรียงแถว • แนวนอนรูปเดียว */
+  var picks = [];
+  function mark() {
+    if (!el) return; el.querySelectorAll('.it[data-u]').forEach(function (b) { var i = picks.findIndex(function (p) { return p.u === b.dataset.u; }), n = b.querySelector('.pn'); b.classList.toggle('pk', i >= 0); if (n) n.remove(); if (i >= 0) b.insertAdjacentHTML('beforeend', '<span class="pn">' + (i + 1) + '</span>'); });
+    var g = el.querySelector('.pgo'); if (!picks.length) { if (g) g.remove(); return; } if (!g) { g = document.createElement('button'); g.type = 'button'; g.className = 'pgo'; g.setAttribute('data-s', 'sendpk'); el.querySelector('.sh').appendChild(g); }
+    g.textContent = '➤ ส่ง ' + picks.length + ' รูป' + (picks[0].w ? ' (แนวนอนส่งได้รูปเดียว)' : ' • เลือกได้สูงสุด 3');
+  }
+  function pick(b) {
+    var u = b.dataset.u, i = picks.findIndex(function (p) { return p.u === u; }), im = b.querySelector('img'), wide = !!im && im.naturalWidth > im.naturalHeight * 1.1;
+    if (i >= 0) picks.splice(i, 1); else if (wide || (picks[0] && picks[0].w)) picks = [{ u: u, w: wide }]; else if (picks.length >= 3) return showToast('เลือกได้สูงสุด 3 รูปค่ะ', 'info'); else picks.push({ u: u, w: false });
+    mark();
+  }
   function use(url) {
-    if (!target) return;
+    if (!target) return; url = [].concat(url).join('#stk ');
+    var had = target.ein ? target.ein.value : ((document.querySelector('article[data-pid="' + CSS.escape(target.pid || '') + '"] input[id^="cmt_in_"]') || {}).value || '');
+    if (!target.dm && had.trim().length + url.length + 12 > 500) return showToast('ข้อความยาวเกินไป ลดข้อความหรือจำนวนรูปนะคะ', 'warn');
     if (target.dm) return sendDm(url + '#stk');
+    if (target.ein) { var ei = target.ein, eb = ei.isConnected && ei.parentNode.querySelector('[data-eng="csend"]'); if (!eb) return; ei.value = (ei.value.trim() ? ei.value.trim() + ' ' : '') + url + '#stk'; eb.click(); return; }
     var art = document.querySelector('article[data-pid="' + CSS.escape(target.pid) + '"]'); if (!art) return;
     var inp = art.querySelector('input[id^="cmt_in_"]'), go = art.querySelector('[data-add-cmt]'); if (!inp || !go) return;
     inp.value = (inp.value.trim() ? inp.value.trim() + ' ' : '') + url + '#stk'; go.click();
@@ -110,6 +128,7 @@
     state.directChats[key].push(msg); save(); try { renderPrivateChat(); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
+    var eb = e.target.closest && e.target.closest('[data-stk-ein]'); if (eb) { e.preventDefault(); e.stopPropagation(); return open({ ein: eb.parentNode.querySelector('[data-ein]') }); }
     var b = e.target.closest && e.target.closest('[data-stk-lib],#btnDmStk'); if (!b) return; e.preventDefault(); e.stopPropagation();
     open(b.id === 'btnDmStk' ? { dm: true } : { pid: b.getAttribute('data-stk-lib') });
   }, true);

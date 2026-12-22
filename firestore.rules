@@ -895,12 +895,12 @@ service cloud.firestore {
     match /memes/{mid} {
       // v2.539 ของที่ทีมงานอัปต้องให้เจ้าของอนุมัติก่อน (status: pending → live) • ของเก่าที่ไม่มี status ถือว่า live
       allow read: if signedIn() && (ownerAcct() || resource.data.get('status', 'live') == 'live' || resource.data.by == request.auth.uid);
-      allow create: if signedIn() && !blocked() && canModerate() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status']) && inc().by == request.auth.uid
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status']) && inc().by == request.auth.uid
         && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+')
         && inc().keys is list && inc().keys.size() >= 1 && inc().keys.size() <= 12 && inc().ts is int
         && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
       allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys']) && inc().status in ['pending', 'live'];
-      allow delete: if signedIn() && !blocked() && (ownerAcct() || (canModerate() && resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
+      allow delete: if signedIn() && !blocked() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
     }
     // v2.543 ยอดวิว (สตอรี่/วิดีโอนอกฟีด): 1 คน 1 เอกสารต่อชิ้น นับด้วย count()
     match /views/{key}/by/{uid} {
