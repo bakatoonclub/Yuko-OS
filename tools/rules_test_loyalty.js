@@ -355,6 +355,14 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('ปฏิทินกลุ่ม: สมาชิกเพิ่มได้', setDoc(doc(B, 'groupChats', 'g1', 'events', 'e1'), { title: 'กินข้าว', date: '2027-01-01', time: '18:00', note: '', by: 'G2', byName: 'b', ts: 1, going: {} }));
     await yes('ปฏิทินกลุ่ม: ตอบรับของตัวเองได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G1': true }));
     await no('ปฏิทินกลุ่ม: ตอบแทนคนอื่นไม่ได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G2': true }));
+    await setDoc(doc(A, 'groupChats', 'g1', 'messages', 'r1'), { from: 'G1', fn: 'a', text: 'hi', ts: 2, st: true, ref: { n: 'b', t: 'x' } });
+    await yes('กลุ่ม: แก้ข้อความตัวเองได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'messages', 'r1'), { text: 'แก้', edited: true }));
+    await no('กลุ่ม: แก้ข้อความคนอื่นไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { text: 'x', edited: true }));
+    await yes('กลุ่ม: รีแอคของตัวเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { 'rx.G2': '❤️' }));
+    await no('กลุ่ม: รีแอคแทนคนอื่นไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { 'rx.G1': '❤️' }));
+    await yes('กลุ่ม: บันทึกอ่านแล้วของตัวเอง', fl.updateDoc(doc(B, 'groupChats', 'g1'), { 'read.G2': 5 }));
+    await no('กลุ่ม: สมาชิกเปลี่ยนชื่อกลุ่มไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { name: 'ใหม่', ic: '🔥' }));
+    await yes('กลุ่ม: หัวกลุ่มเปลี่ยนชื่อได้', fl.updateDoc(doc(A, 'groupChats', 'g1'), { name: 'ชื่อใหม่', ic: '🔥' }));
     await yes('กลุ่ม: สมาชิกออกเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { mem: fl.arrayRemove('G2') }));
   }
   { // v2.459 สิทธิ์ผู้สนับสนุน
