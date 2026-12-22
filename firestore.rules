@@ -843,25 +843,27 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.get('a', '') == request.auth.uid || canModerate());
     }
     // v2.389 ตัวทับการ์ดไอเท็ม/สัตว์ (ชื่อ/รายละเอียด/ไอคอน/รูป): ทุกคนที่ล็อกอินอ่านได้ • เขียน/ลบ: เจ้าของ แอดมิน หรือผู้ดูแลที่ถูกติ๊กสิทธิ์ editCatalog • รูปต้องเป็น Cloudinary ของเรา
-    function canEditCatalog() { return ownerAcct(); }
+    function canEditCatalog() { return ownerAcct() || (signedIn() && !blocked() && (myRole() in ['admin', 'manager'] || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('editCatalog', false) == true))); }
     match /catalogOverrides/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^[A-Za-z0-9_]{1,40}$')
-        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'audio', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
         && (!('n' in inc().keys()) || (inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 40))
         && (!('d' in inc().keys()) || (inc().d is string && inc().d.size() <= 160))
         && (!('ic' in inc().keys()) || (inc().ic is string && inc().ic.size() >= 1 && inc().ic.size() <= 8))
-        && (!('img' in inc().keys()) || (inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*')));
+        && (!('img' in inc().keys()) || (inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*')))
+        && (!('audio' in inc().keys()) || (inc().audio is string && inc().audio.size() <= 400 && (inc().audio == '' || inc().audio.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/f_mp3(,br_192k)?/yuko/audio/[A-Za-z0-9_/-]+\\.mp3'))));
       allow delete: if signedIn() && canEditCatalog();
     }
     // v2.390 การ์ดไอเท็มที่ผู้จัดการสร้างใหม่ (แสดงในตลาดทุกคน): ผู้มีสิทธิ์ editCatalog สร้าง/แก้/ลบ • เพดานราคา 5–500 และค่าเอฟเฟกต์ (กันของโกง) • รูปต้องเป็น Cloudinary ของเรา • id ขึ้นต้น x_
     match /catalogCustom/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^x_[a-z0-9]{3,24}$')
-        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'g', 's', 'p', 'f', 'm', 'h', 'b', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'audio', 'g', 's', 'p', 'f', 'm', 'h', 'b', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
         && inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 40 && inc().d is string && inc().d.size() <= 160
         && inc().ic is string && inc().ic.size() >= 1 && inc().ic.size() <= 8
         && (!('img' in inc().keys()) || (inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*')))
+        && (!('audio' in inc().keys()) || (inc().audio is string && inc().audio.size() <= 400 && (inc().audio == '' || inc().audio.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/f_mp3(,br_192k)?/yuko/audio/[A-Za-z0-9_/-]+\\.mp3'))))
         && inc().g in ['food', 'treat', 'toy', 'deco', 'cos'] && inc().p is int && inc().p >= 5 && inc().p <= 500
         && (inc().g != 'cos' || ('s' in inc().keys() && inc().s in ['head', 'face', 'body', 'back', 'feet']))
         && (inc().g == 'cos' || !('s' in inc().keys()))

@@ -36,9 +36,9 @@
       };
       let palNow = null, palLast = '';
       const palFill = function (t) { return String(t).replace(/\{a\}/g, S.name).replace(/\{b\}/g, String((PL.d && PL.d.name) || 'น้อง').slice(0, 14)).replace(/\{me\}/g, String(uname() || 'เจ้าของ').split(' ')[0].slice(0, 14)).replace(/\{you\}/g, String((PL.d && PL.d.owner) || 'เจ้าของบ้าน').split(' ')[0].slice(0, 14)); };
-      function palBub(el, t, an) {
+      function palBub(el, t, an, voiceMood, level) {
         if (!el) return; const o = el.querySelector('.bb'); if (o) o.remove();
-        const b = document.createElement('div'); b.className = 'bb' + (an ? ' an' : ''); b.textContent = palFill(t); el.appendChild(b);
+        const b = document.createElement('div'); b.className = 'bb' + (an ? ' an' : ''); b.textContent = palFill(t); el.appendChild(b); if(voiceMood && window.rwPetVoiceLine) window.rwPetVoiceLine(b.textContent,voiceMood,el===PL.el2?S.sex:PL.d.sex,el===PL.el2?S.skin:PL.d.skin,level);
         const q = b.getBoundingClientRect(); if (q.left < 6) b.style.marginLeft = (6 - q.left) + 'px'; else if (q.right > innerWidth - 6) b.style.marginLeft = (innerWidth - 6 - q.right) + 'px';
         setTimeout(function () { b.remove(); }, 2700);
       }
@@ -67,7 +67,7 @@
         const next = function () {
           if (!PL.el || palNow !== lines) return;
           if (i >= lines.length) { palNow = null; if (done) done(); return; }
-          const l = lines[i++], who = l[0] === 0 ? PL.el2 : PL.el; palBub(who, l[1]); palAct(who, 'hop', 420); beep(l[0] === 0 ? 620 : 470, l[0] === 0 ? 900 : 700); plT(next, 2300);
+          const l = lines[i++], who = l[0] === 0 ? PL.el2 : PL.el; palBub(who, l[1], 0, l[2], l[3]); palAct(who, 'hop', 420); beep(l[0] === 0 ? 620 : 470, l[0] === 0 ? 900 : 700); plT(next, 2300);
         };
         next();
       }
@@ -88,11 +88,12 @@
           plT(function () { palPlay(palPool('makeup'), function () { palAdd(6); palFx(PL.el, ['💗', '✨', '🤝'], 5); }); }, 900);
         };
         stopBtn.onclick = function () { const p = 0.45 + Math.min(0.35, palRel().xp / 600) + Math.min(0.1, (S.bond || 0) / 1000); if (Math.random() < p) { toast('ห้ามได้สำเร็จ ✋'); palBub(PL.el2, 'โอเคๆ หยุดก็ได้'); palBub(PL.el, 'ฮึ! ไว้หน้าเจ้าของนะ'); end(true); } else { palBub(PL.el2, 'ไม่ฟังหรอก!', 1); toast('น้องไม่ฟัง!'); } };
-        palPlay(palPool('fight'), function () {
+        const argument=window.rwPetBattle.build({food:S.food,mood:S.mood,hostMood:PL.d.m}); let turn=0;
+        palPlay(argument.slice(0,3).map(function(x){return [x.who,x.text,x.mood,x.level];}), function () {
           let n = 0; PL.fightI = setInterval(function () {
             if (!PL.el || !PL.el2) return clearInterval(PL.fightI);
             const who = n % 2 ? PL.el : PL.el2, other = n % 2 ? PL.el2 : PL.el; who.style.setProperty('--lx', who.__x > other.__x ? '-20px' : '20px'); palAct(who, 'lunge', 170); palAct(other, 'hop', 300);
-            palBub(who, Math.random() < 0.6 ? pick(PAL_SC.blow) : pick(PAL_SC.angry), 1); palFx(other, ['💢', '💥', '😵', '⭐'], 4); beep(130, 60); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+            const line=argument[3+turn++]; palBub(who, line?line.text:pick(PAL_SC.blow), 1, line?line.mood:'angry',line?line.level:2); palFx(other, ['💢', '💥', '😵', '⭐'], 4); beep(130, 60); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
             if (++n >= 7) { clearInterval(PL.fightI); PL.fightT = setTimeout(function () { end(false); }, 700); }
           }, 850);
         });
