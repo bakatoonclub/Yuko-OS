@@ -2,7 +2,7 @@
    ใช้ margin-top แยกจาก top/transform ของแต่ละตัว ตำแหน่งที่ผู้ใช้ตั้งไว้จึงไม่หาย • วิดเจ็ตใหม่: ใส่ data-rw-float */
 (function () {
   if (window.__rwDodge) return; window.__rwDodge = 1;
-  var IDS = ['rwPet', 'rwFlWrap', 'rwPsDisc', 'rwWcOrb', 'rwQOrb', 'rwFcBtn', 'rwEvBub'], EXTRA = { rwWcOrb: 24, rwQOrb: 4 }, held = null, heldAt = 0, last = null, calm = {}, busy = new WeakMap();
+  var IDS = ['rwPet', 'rwFlWrap', 'rwPsDisc', 'rwWcOrb', 'rwQOrb', 'rwFcBtn', 'rwEvBub', 'rwFanD', 'rwShFab', 'yukoOrb'], WALL = { rwPet: 1, rwFanD: 1, rwShFab: 1, yukoOrb: 1 }, EXTRA = { rwWcOrb: 24, rwQOrb: 4 }, held = null, heldAt = 0, last = null, calm = {}, busy = new WeakMap();
   var lite = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches || /\brw-(lite|p-low)\b/.test(document.documentElement.className); };
   function rect(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom + (EXTRA[el.id] || 0), h: r.height + (EXTRA[el.id] || 0) }; }
   function seen(el) { if (!el || el === null) return false; var r = el.getBoundingClientRect(); if (r.width < 8 || r.right < 4 || r.left > innerWidth - 4 || r.bottom < 0 || r.top > innerHeight) return false; var s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .05; }
@@ -10,7 +10,7 @@
     var a = IDS.map(function (i) { return document.getElementById(i); }).concat(Array.from(document.querySelectorAll('[data-rw-float]'))).filter(seen);
     if (document.body.classList.contains('rwPsHome')) a = a.filter(function (e) { return e.id !== 'rwPsDisc'; });
     var up = function (x) { var i = a.indexOf(x); if (i > 0) { a.splice(i, 1); a.unshift(x); } };
-    if (!held && Date.now() - heldAt < 4000) up(last); up(document.getElementById('rwPet')); up(held); return a; /* ลำดับ: ตัวที่ถืออยู่ → น้อง → ตัวที่เพิ่งวาง → ที่เหลือ */
+    if (!held && Date.now() - heldAt < 4000) up(last); up(document.getElementById('rwPet')); ['rwFanD', 'rwShFab', 'yukoOrb'].forEach(function (i) { up(document.getElementById(i)); }); up(held); return a; /* ลำดับ: ตัวที่ถืออยู่ → น้อง → ตัวที่เพิ่งวาง → ที่เหลือ */
   }
   var hit = function (a, b, p) { return a.l < b.r + p && a.r > b.l - p && a.t < b.b + p && a.b > b.t - p; };
   var mt = function (el) { return el.__rwM || 0; };
@@ -30,10 +30,11 @@
     el.animate([{ marginTop: from + 'px', scale: '1 1' }, { marginTop: from + 'px', scale: '1.18 .78', offset: .16 }, { marginTop: from + d * .7 + 'px', scale: '.86 1.2', offset: .5 }, { marginTop: to + Math.sign(d) * 9 + 'px', scale: '1.08 .92', offset: .8 }, { marginTop: to + 'px', scale: '1 1' }], { duration: 460, easing: 'ease-out' });
     trail(el); setTimeout(function () { aura(x, r.top + r.height / 2); }, 380); boing(!home);
   }
+  var mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
   function run() {
     if (document.hidden) return; var a = list(), placed = [];
     a.forEach(function (el, i) {
-      var r = rect(el), fixed = el.id === 'rwPet' || el === held;
+      var r = rect(el), fixed = WALL[el.id] || el === held || (mouse && Date.now() - heldAt > 2500 && el.matches(':hover')); /* ชี้อยู่ = ห้ามกระโดดหนีเมาส์ */
       if (fixed || (busy.get(el) || 0) > Date.now()) { placed.push(r); return; }
       var over = placed.some(function (w) { return hit(r, w, 0); });
       if (over) { calm[el.id] = 0; var walls = placed.concat(a.slice(i + 1).map(rect)), y = free(r, walls); if (y == null) y = free(r, placed); if (y != null) { jump(el, mt(el) + y - r.t); r = { l: r.l, r: r.r, t: y, b: y + r.h, h: r.h }; } }

@@ -85,6 +85,7 @@
     try {
       var uid = C.user.uid, rt = kind === 'image' ? 'image' : 'video';
       showToast('กำลังส่ง…', 'info');
+      if (kind === 'audio' && window.rwShrink) blob = await window.rwShrink(blob, 'audio');
       var pid = await cldUploadRaw(blob, rt, 'yuko/chat/' + uid, 'chat,u_' + uid);
       var base = 'https://res.cloudinary.com/' + CLD_CLOUD + '/' + rt + '/upload/';
       await post(kind, kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : base + 'f_mp3/' + pid + '.mp3', dur, peaks);
@@ -100,7 +101,7 @@
   }
   async function pick(f) {
     if (!f) return;
-    if (/^image\//.test(f.type)) { try { var c = await compressImageToMedia(f, 1280, 0.8); sendBlob('image', await (await fetch(c.dataUrl)).blob()); } catch (e) { showToast('อ่านรูปไม่สำเร็จค่ะ', 'warn'); } return; }
+    if (/^image\//.test(f.type)) { try { var c = await compressImageToMedia(f, 1080, 0.72, 230000); sendBlob('image', await (await fetch(c.dataUrl)).blob()); } catch (e) { showToast('อ่านรูปไม่สำเร็จค่ะ', 'warn'); } return; }
     if (/^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|aac|flac|opus)$/i.test(f.name)) { if (f.size > 20 * 1024 * 1024) return showToast('ไฟล์เสียงไม่เกิน 20MB ค่ะ', 'warn'); var a = await analyse(f); sendBlob('audio', f, a.peaks, a.dur); return; }
     showToast('ส่งได้เฉพาะรูปหรือไฟล์เสียงค่ะ', 'warn');
   }
@@ -115,7 +116,7 @@
     if (R) return; if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เครื่องนี้อัดเสียงในเบราว์เซอร์ไม่ได้ค่ะ', 'warn');
     var stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return showToast('อนุญาตให้ใช้ไมโครโฟนก่อนนะคะ', 'warn'); }
     var A = window.AudioContext || window.webkitAudioContext, ac = new A(), an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an);
-    var mr = new MediaRecorder(stream), chunks = [], levels = [], t0 = Date.now();
+    var mr; try { mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); } catch (e) { mr = new MediaRecorder(stream); } var chunks = [], levels = [], t0 = Date.now();
     var bar = document.createElement('div'); bar.id = 'wcRec'; bar.innerHTML = '<button type="button" data-rec="x" aria-label="ยกเลิก">✕</button><span class="dot"></span><b>0:00</b><canvas width="300" height="72"></canvas><button type="button" class="go" data-rec="ok" aria-label="ส่ง">➤</button>';
     foot.style.display = 'none'; foot.parentNode.appendChild(bar);
     var me = R = { mr: mr, foot: foot, bar: bar, raf: 0, send: false };

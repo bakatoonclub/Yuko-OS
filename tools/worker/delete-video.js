@@ -139,6 +139,26 @@ async function feedOp(body, tok, J) {
 }
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 /* v2.372 สะพานแชตโลก ↔ Discord: แอป→Discord ผ่าน Webhook (secret DC_WEBHOOK) • Discord→แอป อ่านห้องด้วยบอท (secret DC_TOKEN + ตัวแปร DC_CHANNEL) แคช 8 วิ ไม่ต้องใช้ Firebase Service Account */
+/* v2.548 ตรวจลิงก์: ไล่ปลายทางลิงก์ย่อ (ไม่เกิน 5 ทอด) + ถาม DNS 1.1.1.2 ของ Cloudflare ซึ่งตอบ 0.0.0.0 ให้โดเมนมัลแวร์/ฟิชชิง • ไม่ดาวน์โหลดเนื้อหาเว็บ */
+async function badHost(h) {
+  try {
+    const r = await fetch('https://security.cloudflare-dns.com/dns-query?type=A&name=' + encodeURIComponent(h), { headers: { Accept: 'application/dns-json' }, cf: { cacheTtl: 1800 } }); if (!r.ok) return null; const j = await r.json();
+    return (j.Answer || []).some(a => a.type === 1 && a.data === '0.0.0.0') || /censored|filtered|blocked/i.test(JSON.stringify(j.Comment || ''));
+  } catch (e) { return null; }
+}
+async function safeOp(body, J) {
+  let u = String(body.url || '').trim().slice(0, 500); if (!pvPublic(u)) return J({ ok: true, level: 2, why: 'ที่อยู่เว็บผิดรูปแบบหรือไม่เข้ารหัส' });
+  const ck = new Request('https://safe.cache/v1/' + encodeURIComponent(u)), c = caches.default, old = await c.match(ck); if (old) return J(await old.json());
+  const from = new URL(u).hostname; let level = 0, why = '', known = false, hop = 0;
+  for (; hop < 5; hop++) {
+    const h = new URL(u).hostname, b = await badHost(h); if (b !== null) known = true; if (b) { level = 2; why = h + ' อยู่ในรายชื่อเว็บมัลแวร์/หลอกลวง'; break; }
+    if (/\.(apk|exe|scr|bat|cmd|msi|jar|vbs|ps1)$/i.test(new URL(u).pathname)) { level = 2; why = 'ปลายทางเป็นไฟล์โปรแกรม'; break; }
+    let loc = ''; try { const r = await fetch(u, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': PV_UA }, signal: AbortSignal.timeout(2500) }); if (r.status >= 300 && r.status < 400) loc = r.headers.get('location') || ''; } catch (e) {}
+    if (!loc) break; let n; try { n = new URL(loc, u).toString(); } catch (e) { break; } if (!pvPublic(n)) { level = 2; why = 'ลิงก์พาไปที่อยู่ที่ไม่ปลอดภัย'; break; } u = n;
+  }
+  const to = new URL(u).hostname; if (!level && hop >= 5) { level = 1; why = 'ลิงก์พาเด้งต่อหลายทอดผิดปกติ'; } else if (!level && to.replace(/^www\./, '') !== from.replace(/^www\./, '')) { level = 1; why = 'ลิงก์นี้พาไปที่ ' + to; }
+  const o = { ok: known || level > 0, level, why, to }; if (o.ok) await c.put(ck, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=3600' } })); return J(o);
+}
 let wcMem = { at: 0, data: null };
 async function wcOp(op, body, uid, env) {
   const DC = 'https://discord.com/api/v10';
@@ -183,6 +203,7 @@ export default {
       return J(Object.assign({ ok: true }, CATALOG));
     }
     if (op === 'wcsend' || op === 'wcpull') return wcOp(op, body, uid, env); /* v2.372 สะพานแชตโลก ↔ Discord */
+    if (op === 'safe') { const g = await hit('safe:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); return safeOp(body, J); } /* v2.548 ตรวจลิงก์อันตราย */
     if (op === 'feed') return feedOp(body, tok, J); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 
     if (op === 'ai') {

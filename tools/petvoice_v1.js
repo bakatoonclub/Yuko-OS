@@ -57,7 +57,7 @@
   var actor = false, actorFor = '';
   setInterval(function () {
     var C = CU(); if (!C || actorFor === C.user.uid) return; actorFor = C.user.uid; actor = false;
-    C.db.collection('voiceActors').doc(C.user.uid).get().then(function (d) { actor = !!d.exists; window.rwVoiceActor = actor; }).catch(function () { actorFor = ''; });
+    C.db.collection('voiceActors').doc(C.user.uid).get().then(function (d) { actor = !!d.exists; if (window.rwCreatorSet) window.rwCreatorSet('voice', actor); }).catch(function () { actorFor = ''; });
   }, 8000);
   var css = document.createElement('style'); css.id = 'rwVoCss';
   css.textContent = '#rwVo{position:fixed;inset:0;z-index:9760;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}#rwVo .sh{width:100%;max-width:520px;height:min(94dvh,900px);display:flex;flex-direction:column;border-radius:30px 30px 0 0;overflow:hidden;background:radial-gradient(420px 220px at 10% 0,rgba(236,72,153,.3),transparent 70%),radial-gradient(420px 240px at 100% 0,rgba(56,189,248,.22),transparent 70%),#110e22;border:1px solid rgba(196,181,253,.35);animation:rwVoUp .36s cubic-bezier(.2,1.2,.4,1)}@keyframes rwVoUp{from{transform:translateY(46px);opacity:0}}'
@@ -110,10 +110,12 @@
     } catch (e) { return { blob: src, peaks: [], dur: 0 }; }
   }
   var liveRows = function () { return live.rows || []; };
+  /* ประโยคที่น้องพูดบ่อย ให้นักพากย์ที่ยังไม่มีน้องเลือกได้เลย */
+  var SEED = {}; ["คิดถึงจัง มาเล่นกันหน่อย", "เหงาจัง ไม่มีใครมาเล่นด้วยเลย", "หิวแล้วน้า ขออาหารหน่อย", "ไม่สบายอยู่ ขอยาหน่อยนะ", "เหงาจัง คุยกันหน่อย", "เหงาจัง เล่นด้วยหน่อย", "นับดาวเล่นไปก่อนก็ได้", "หิวนิดๆ แต่ไม่เป็นไร รอได้", "แอบอยู่หลังโลโก้ ไม่มีใครเห็นหรอก", "ฝันถึงขนมอร่อยๆ จัง", "ถ้าแตะที่น้องนะ น้องจะดีใจมากเลย", "หายซนแล้วน้า ขอโทษ", "ฮึ่ม! วันนี้ไม่ฟังใครทั้งนั้น", "ซนนิดนึงน้า แกล้งเธอเล่นๆ", "ไม่อยากกินข้าว อยากกินขนม!", "ไม่ค่อยสบายเลย มาดูแลหน่อยน้า", "หิวแล้วอ่ะ แตะเราแล้วให้ข้าวหน่อย", "ว้าย มาแล้ว! คิดถึงจัง", "วันนี้เป็นไงบ้าง"].forEach(function (t) { SEED[t] = 0; });
   function lines(q) {
-    var said = ls('rw_pv_said', {}), have = {}; liveRows().forEach(function (x) { have[x.n] = (have[x.n] || 0) + 1; });
+    var said = Object.assign({}, SEED, ls('rw_pv_said', {})), have = {}; liveRows().forEach(function (x) { have[x.n] = (have[x.n] || 0) + 1; });
     var all = Object.keys(said).map(function (t) { return { t: t, n: said[t], h: have[norm(t)] || 0 }; }).filter(function (x) { return norm(x.t) && (!q || x.t.toLowerCase().indexOf(q.toLowerCase()) >= 0); });
-    all.sort(function (a, b) { return (a.h ? 1 : 0) - (b.h ? 1 : 0) || b.n - a.n; }); return all.slice(0, 30);
+    all.sort(function (a, b) { return (a.h ? 1 : 0) - (b.h ? 1 : 0) || b.n - a.n; }); return all.slice(0, 40);
   }
   function lineList(q) {
     var L = lines(q);
@@ -173,7 +175,7 @@
       if (!el) return st.getTracks().forEach(function (t) { t.stop(); });
       var ch = [], an = null, lv = [];
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); an = AC.createAnalyser(); an.fftSize = 512; AC.createMediaStreamSource(st).connect(an); } catch (e) {}
-      mr = new MediaRecorder(st); mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+      try { mr = new MediaRecorder(st, { audioBitsPerSecond: 96000 }); } catch (e) { mr = new MediaRecorder(st); } mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
       mr.onstop = async function () {
         clearTimeout(stopT); cancelAnimationFrame(raf); st.getTracks().forEach(function (t) { t.stop(); }); if (!el) return;
         var res = await polish(new Blob(ch, { type: mr.mimeType || 'audio/mp4' })); if (!el) return;
@@ -205,7 +207,7 @@
   }
   async function open(startTab, target) {
     var C = CU(); if (!C) return showToast('เข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn');
-    if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; window.rwVoiceActor = actor; } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
+    if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; if (actor && window.rwCreatorSet) window.rwCreatorSet('voice', true); } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
     if (el) await close(true); tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
     el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*" hidden></div>';
     document.body.appendChild(el); draw(); if (tab !== 'new') load(); document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') head(); });

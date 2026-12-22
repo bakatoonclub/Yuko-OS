@@ -41,7 +41,7 @@
       ['arena', '🥊', 'ฝึกซ้อม', 'ลองพลังน้อง', 'rgba(248,113,113,.45)'],
       ['guide', '📖', 'คู่มือเลี้ยง', 'วิธีดูแลให้น้องรัก', 'rgba(148,163,184,.4)'],
       ['inbox', '🔔', 'ข่าวจาก' + S.name, un ? 'มีเรื่องใหม่ ' + un + ' เรื่อง' : 'ยังไม่มีอะไรใหม่', 'rgba(244,114,182,.42)']
-    ].concat(window.rwVoiceActor || window.rwOwnerNow ? [['voice', '✨', 'สตูดิโอ RealWorld', 'เสียงพากย์และตัวละคร', 'rgba(251,113,133,.45)']] : []).concat([
+    ].concat(window.rwVoiceActor || window.rwMusicEditor || window.rwOwnerNow ? [['voice', '✨', 'สตูดิโอ RealWorld', 'เสียงพากย์และตัวละคร', 'rgba(251,113,133,.45)']] : []).concat([
     ]);
     return T.map(function (t, i) { return '<button type="button" class="t" data-h="' + t[0] + '" style="--c1:' + t[4] + ';animation-delay:' + (90 + i * 35) + 'ms"><i>' + t[1] + '</i><span><b>' + E(t[2]) + '</b><small>' + E(t[3]) + '</small></span>' + (t[0] === 'inbox' && un ? '<em>' + (un > 9 ? '9+' : un) + '</em>' : '') + '</button>'; }).join('');
   }

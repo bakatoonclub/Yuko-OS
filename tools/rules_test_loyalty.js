@@ -224,7 +224,22 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   { await new Promise(z => setTimeout(z, 1200)); const b = writeBatch(U1); b.set(doc(U1, 'wcRate', wc().from), { t: serverTimestamp(), m: 'w9' }); b.set(doc(U1, 'worldChat', 'w9'), wc()); b.set(doc(U1, 'worldChat', 'w10'), wc()); await no('แชตโลก: ยัดหลายข้อความในชุดเดียวไม่ได้', b.commit()); }
   await no('แชตโลก: เขียนตัวจับเวลาของคนอื่นไม่ได้', setDoc(doc(U1, 'wcRate', 'PM'), { t: serverTimestamp(), m: 'x' }));
   await yes('แชตโลก: คนอื่นอ่านได้', getDoc(doc(PM, 'worldChat', 'w1')));
-  await no('แชตโลก: แก้ข้อความไม่ได้', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'x' }));
+  await no('แชตโลก: แก้โดยไม่ติดป้ายแก้ไขไม่ได้', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'x' }));
+  await yes('แชตโลก: แก้ข้อความตัวเอง', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'แก้แล้ว', ed: Date.now() }));
+  await no('แชตโลก: แก้ถี่เกินไป', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'y', ed: Date.now() + 500 }));
+  await no('แชตโลก: แก้ของคนอื่น', updateDoc(doc(PM, 'worldChat', 'w1'), { text: 'x', ed: Date.now() + 9000 }));
+  await no('แชตโลก: แก้ให้เป็นลิงก์อันตราย', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'http://a.co', ed: Date.now() + 9000 }));
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'worldChat', 'wOld'), wc({ ts: Date.now() - 20 * 60000 })); await setDoc(doc(c.firestore(), 'roles', 'PADM'), { role: 'admin', updatedBy: 'x' }); await setDoc(doc(c.firestore(), 'roles', 'PMOD'), { role: 'moderator', updatedBy: 'x' }); });
+  await no('แชตโลก: แก้หลัง 15 นาทีไม่ได้', updateDoc(doc(U1, 'worldChat', 'wOld'), { text: 'x', ed: Date.now() }));
+  let bi = 0; for (const t of ['http://a.co', 'https://x@evil.com', 'https://1.2.3.4/a', 'ดู https://a.co/x.apk', 'https://xn--e1a.com', 'JavaScript:alert(1)', 'https://a.co https://b.co https://c.co']) await no('แชตโลก: ห้ามส่ง ' + t, wcPut(U1, 'wb' + bi++, wc({ text: t })));
+  await yes('แชตโลก: ลิงก์ปกติส่งได้', wcPut(U1, 'wg', wc({ text: 'ดูนี่ https://youtu.be/abc?x=1 นะ' })));
+  const rx = (o) => Object.assign({ m: 'w1', u: 'PM', e: '❤️', ts: Date.now() }, o || {});
+  await yes('รีแอค: กดได้', setDoc(doc(PM, 'wcRx', 'w1_PM'), rx())); await yes('รีแอค: เปลี่ยนได้', setDoc(doc(PM, 'wcRx', 'w1_PM'), rx({ e: '🔥' })));
+  await no('รีแอค: แทนคนอื่นไม่ได้', setDoc(doc(PM, 'wcRx', 'w1_U1'), rx({ u: 'U1' }))); await no('รีแอค: อิโมจินอกชุด', setDoc(doc(PM, 'wcRx', 'w1_PM'), rx({ e: 'xx' }))); await no('รีแอค: ข้อความไม่มีจริง', setDoc(doc(PM, 'wcRx', 'zz_PM'), rx({ m: 'zz' })));
+  await yes('รีแอค: คนอื่นเห็น', getDoc(doc(U1, 'wcRx', 'w1_PM'))); await no('รีแอค: ลบของคนอื่นไม่ได้', deleteDoc(doc(U1, 'wcRx', 'w1_PM'))); await yes('รีแอค: เอาออกได้', deleteDoc(doc(PM, 'wcRx', 'w1_PM')));
+  { const mk = (u) => env.authenticatedContext(u, { email: u + '@x.co', email_verified: true }).firestore(), AD = mk('PADM'), MO = mk('PMOD'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore(), pn = (by, o) => Object.assign({ text: 'hi', fn: 'A', note: 'อ่านด้วย', until: 0, ts: 1, by }, o || {});
+    await yes('หมุด: แอดมินปักได้', setDoc(doc(AD, 'worldPins', 'w1'), pn('PADM'))); await yes('หมุด: เจ้าของแก้ได้', setDoc(doc(OW, 'worldPins', 'w1'), pn('OWN', { until: Date.now() + 9e5 }))); await yes('หมุด: ทุกคนเห็น', getDoc(doc(U1, 'worldPins', 'w1')));
+    await no('หมุด: สมาชิกปักไม่ได้', setDoc(doc(U1, 'worldPins', 'w2'), pn('U1'))); await no('หมุด: ผู้ดูแลปักไม่ได้', setDoc(doc(MO, 'worldPins', 'w2'), pn('PMOD'))); await no('หมุด: สมาชิกลบไม่ได้', deleteDoc(doc(U1, 'worldPins', 'w1'))); await no('หมุด: โน้ตลิงก์อันตราย', setDoc(doc(AD, 'worldPins', 'w3'), pn('PADM', { note: 'http://x.co' }))); await yes('หมุด: แอดมินเอาออกได้', deleteDoc(doc(AD, 'worldPins', 'w1'))); }
   await no('แชตโลก: ลบของคนอื่นไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(PM, 'worldChat', 'w1')));
   await yes('แชตโลก: ลบของตัวเองได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'worldChat', 'w1')));
   const mp = (o) => Object.assign({ uid: 'U1', fn: 'A', name: 'map', g: '0'.repeat(576), o: '0'.repeat(576), ts: Date.now() }, o || {});
@@ -444,6 +459,13 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('พากย์: นักพากย์อนุมัติเองไม่ได้', updateDoc(doc(VA, 'petVoice', 'p2'), { status: 'live' }));
     await yes('พากย์: เจ้าของอนุมัติ', updateDoc(doc(OW, 'petVoice', 'p2'), { status: 'live' }));
     await yes('พากย์: ทุกคนฟังอันที่ live', getDoc(doc(U2, 'petVoice', 'p2')));
+    { // v2.548 ยศ creator / voice + สมาชิกธรรมดาที่ได้สิทธิ์เพลง
+      for (const [u, r] of [['CR1', 'creator'], ['VO1', 'voice']]) await yes('ยศ: เจ้าของให้ ' + r, setDoc(doc(OW, 'roles', u), { role: r, updatedBy: 'OWN' }));
+      const CR = mkc('CR1'), VO = mkc('VO1'), MB = mkc('MB1'), sq = (by) => ({ type: 'song', data: { title: 'x' }, reason: '', by, byName: 'a', ts: 1, status: 'pending' });
+      await no('ยศ: ตั้งให้ตัวเองไม่ได้', setDoc(doc(MB, 'roles', 'MB1'), { role: 'creator', updatedBy: 'MB1' }));
+      await yes('ยศ Creator: ส่งเสียงพากย์', setDoc(doc(CR, 'petVoice', 'c1'), v('CR1', 'pending'))); await yes('ยศ Creator: ส่งเพลง', setDoc(doc(CR, 'approvals', 'cs1'), sq('CR1'))); await no('ยศ Creator: เผยแพร่เสียงเองไม่ได้', setDoc(doc(CR, 'petVoice', 'c2'), v('CR1', 'live')));
+      await yes('ยศนักพากย์: ส่งเสียงพากย์', setDoc(doc(VO, 'petVoice', 'o1'), v('VO1', 'pending'))); await no('ยศนักพากย์: ส่งเพลงไม่ได้', setDoc(doc(VO, 'approvals', 'os1'), sq('VO1'))); await no('ยศ Creator: ส่งคำขอลบโพสต์ไม่ได้', setDoc(doc(CR, 'approvals', 'cs2'), Object.assign(sq('CR1'), { type: 'delpost' })));
+      await no('เพลง: สมาชิกไม่มีสิทธิ์', setDoc(doc(MB, 'approvals', 'ms1'), sq('MB1'))); await yes('เพลง: ให้สิทธิ์สมาชิก', setDoc(doc(OW, 'musicEditors', 'MB1'), { by: 'OWN', ts: 1 })); await yes('เพลง: สมาชิกที่ได้สิทธิ์ส่งได้', setDoc(doc(MB, 'approvals', 'ms1'), sq('MB1'))); }
     await no('มีม: ผู้ดูแลเผยแพร่เองไม่ได้', setDoc(doc(MD, 'memes', 'm0'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1, status: 'live' }));
     await yes('มีม: ผู้ดูแลส่งรออนุมัติ', setDoc(doc(MD, 'memes', 'm1'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1, status: 'pending' }));
     await no('มีม: สมาชิกอ่าน pending ไม่ได้', getDoc(doc(U2, 'memes', 'm1')));

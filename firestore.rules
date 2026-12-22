@@ -119,10 +119,15 @@ service cloud.firestore {
             && (get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('suspendedUntil', 0) == 0
                 || get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('suspendedUntil', 0) > request.time.toMillis())));
     }
+    // v2.548 ห้ามลิงก์อันตรายแม้ดัดแปลงแอป: ไม่เข้ารหัส • ซ่อนชื่อผู้ใช้ • เลข IP • ไฟล์โปรแกรม • โดเมนเลียนแบบ • เกิน 2 ลิงก์
+    function wcClean(t) { return !t.matches('(?is).*(http://|javascript:|data:text|https://[^ /]*@|https://[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+|https://[^ /]*xn--|https://[^ ]*[.](apk|exe|scr|bat|cmd|msi|jar|vbs|ps1)([?# ]|$)|https://.*https://.*https://).*'); }
+    // v2.548 สิทธิ์ครีเอเตอร์: เจ้าของให้รายคน หรือได้มากับยศ
+    function canVoice() { return ownerAcct() || myRole() in ['creator', 'voice'] || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)); }
+    function canSong() { return ownerAcct() || myRole() == 'creator' || exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)); }
     match /roles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
-        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager'] && (
+        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager', 'creator', 'voice'] && (
           (ownerAcct() && (uid == request.auth.uid ? inc().role == 'owner' : inc().role != 'owner'))
         );
       allow delete: if ownerAcct() && resource.data.role != 'owner';
@@ -694,6 +699,21 @@ service cloud.firestore {
       }
     }
     // v2.369 แชตโลก (สายลมสื่อสาร): ทุกคนที่ล็อกอินอ่านได้ • ส่งได้เฉพาะ src=app ในชื่อตัวเอง (ข้อความจาก Discord เขียนโดยสะพานเท่านั้น) • ลบได้เฉพาะของตัวเอง/ผู้ดูแล • แก้ไม่ได้
+    // v2.548 รีแอคในแชตโลก: คนละ 1 ต่อข้อความ เห็นได้ว่าใครกด
+    match /wcRx/{rid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && inc().keys().hasOnly(['m', 'u', 'e', 'ts']) && inc().u == request.auth.uid && inc().m is string && inc().m.size() <= 40 && rid == inc().m + '_' + request.auth.uid
+        && inc().e in ['❤️', '😂', '👍', '😮', '😢', '🔥'] && inc().ts is int && inc().ts < request.time.toMillis() + 60000 && exists(/databases/$(database)/documents/worldChat/$(inc().m));
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
+    }
+    // v2.548 ปักหมุดแชตโลก: เจ้าของ/แอดมิน • ทุกคนเห็น • until 0 = ถาวร
+    match /worldPins/{mid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && myRole() in ['owner', 'admin'] && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'fn', 'note', 'until', 'ts', 'by'])
+        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 300 && wcClean(inc().text) && inc().fn is string && inc().fn.size() <= 40
+        && inc().note is string && inc().note.size() <= 200 && wcClean(inc().note) && inc().until is int && inc().ts is int;
+      allow delete: if signedIn() && !blocked() && myRole() in ['owner', 'admin'];
+    }
     match /wcRate/{uid} {
       function rateOk() { return signedIn() && uid == request.auth.uid && inc().keys().hasOnly(['t', 'm']) && inc().t == request.time && inc().m is string && inc().m.size() <= 40; }
       allow read: if signedIn() && uid == request.auth.uid;
@@ -709,11 +729,15 @@ service cloud.firestore {
         && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts', 'mtype', 'url', 'dur', 'peaks'])
         && inc().fn is string && inc().fn.size() >= 1 && inc().fn.size() <= 40
         && inc().text is string && inc().text.size() <= 300 && inc().ts is int && (inc().text.size() >= 1 || 'url' in inc())
+        && wcClean(inc().text)
         // v2.451 สื่อ: ลิงก์ต้องเป็น Cloudinary ของเรา
         && (!('url' in inc()) || (inc().url is string && inc().url.size() <= 400 && inc().get('mtype', '') in ['image', 'audio']
           && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/(image|video)/upload/.+')))
         && inc().get('dur', 0) is int && inc().get('peaks', '') is string && inc().get('peaks', '').size() <= 120;
-      allow update: if false;
+      // v2.548 แก้ข้อความของตัวเองได้ใน 15 นาที เว้นอย่างน้อย 2 วินาที
+      allow update: if signedIn() && !blocked() && resource.data.from == request.auth.uid && resource.data.src == 'app' && !('url' in resource.data)
+        && inc().diff(resource.data).affectedKeys().hasOnly(['text', 'ed']) && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 300 && wcClean(inc().text)
+        && inc().ed is int && inc().ed > resource.data.get('ed', 0) + 2000 && inc().ed < request.time.toMillis() + 60000 && request.time.toMillis() - resource.data.ts < 16 * 60000;
       allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || ownerAcct());
     }
     // v2.370 แมพที่ผู้เล่นสร้าง (อีเทอเรีย U1): id = uid_0..4 (เพดาน 5 แมพ/คน) • ข้อมูลเป็นรหัสตัวอักษรจากแคตตาล็อกเท่านั้น (ไม่มี HTML) • เจ้าของแก้/ลบ • ผู้ดูแลลบได้
@@ -762,9 +786,9 @@ service cloud.firestore {
     // v2.450 คำขออนุมัติของทีมงาน: ส่งได้/ดูของตัวเอง • ตัดสินได้เฉพาะเจ้าของ
     match /approvals/{aid} {
       allow read: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
-      allow create: if signedIn() && !blocked() && (myRole() in ['admin', 'moderator', 'manager'] || canModerate())
+      allow create: if signedIn() && !blocked() && (inc().type == 'song' ? canSong() : (myRole() in ['admin', 'moderator', 'manager'] || canModerate()))
         && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status'])
-        && (inc().type in ['about', 'delpost', 'other'] || (inc().type == 'song' && myRole() in ['admin', 'moderator'] && exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)))) && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
+        && inc().type in ['about', 'delpost', 'other', 'song'] && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
         && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
       allow update, delete: if ownerAcct();
     }
@@ -890,7 +914,7 @@ service cloud.firestore {
     }
     match /petVoice/{vid} {
       allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
-      allow create: if signedIn() && !blocked() && (ownerAcct() || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)))
+      allow create: if signedIn() && !blocked() && canVoice()
         && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg']) && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
         && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 120 && inc().norm is string && inc().norm.size() <= 120
         && inc().moods is list && inc().moods.size() <= 9 && inc().persona is string && inc().persona.size() <= 12

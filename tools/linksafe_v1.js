@@ -26,12 +26,18 @@
     }
     return { host: h, level: lv, why: why, trusted: trusted(h) };
   }
+  /* v2.548 ตรวจกับฐานข้อมูลเว็บอันตรายจริงผ่าน Worker (DNS กันมัลแวร์/ฟิชชิง + ไล่ปลายทางลิงก์ย่อ) */
+  var live = {}, wait = {};
+  function remote(u) {
+    var k = strip(u), c = cache[k]; if (c && c.r && Date.now() - c.r < 6 * 3600000) return Promise.resolve(c); if (wait[k]) return wait[k];
+    return wait[k] = (async function () { try { var C = window.YukoCloud; if (!C || !C.user) return null; var tok = await C.user.getIdToken(), ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 3500), r = await fetch('https://yuko-media-app.tetsuyatabasa.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'safe', url: u }), signal: ac.signal }); clearTimeout(t); var j = r.ok ? await r.json() : null; if (!j || !j.ok) return null; var o = cache[k] || { level: 0, why: '' }; if (j.level >= o.level) { o.level = j.level; if (j.why) o.why = j.why; } o.r = Date.now(); o.to = j.to || ''; cache[k] = o; save(); return o; } catch (e) { return null; } finally { delete wait[k]; } })();
+  }
   var KEY = 'rw_linksafe_v1', cache = {}; try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   var strip = function (u) { try { var x = new URL(u); return x.origin + x.pathname; } catch (e) { return u; } };
   var save = function () { try { var k = Object.keys(cache); if (k.length > 150) k.slice(0, k.length - 150).forEach(function (i) { delete cache[i]; }); localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {} };
   function verdict(u) {
     var r = rules(u); if (!r) return null; var a = cache[strip(u)];
-    if (a && a.level > r.level) { r.level = a.level; r.why = r.why.concat('AI: ' + a.why); }
+    if (a && a.level > r.level) { r.level = a.level; r.why = r.why.concat((a.r ? '' : 'AI: ') + a.why); }
     return r;
   }
   /* AI ดูเฉพาะโดเมนที่ไม่รู้จัก (ส่งแค่ที่อยู่ไม่รวมพารามิเตอร์ + หัวข้อ) จำกัดต่อวัน */
@@ -60,20 +66,33 @@
   }
   setInterval(function () { if (!document.hidden) document.querySelectorAll('a.rwLpv').forEach(badge); }, 1200);
   function warn(u, r) {
-    var old = $('rwLsDlg'); if (old) old.remove();
+    var old = $('rwLsDlg'); if (old) old.remove(); var bad = r.level > 1; siren(bad);
     var el = document.createElement('div'); el.id = 'rwLsDlg';
-    el.innerHTML = '<div class="sh"><div style="font-size:40px">' + (r.level > 1 ? '⛔' : '⚠️') + '</div><b style="font-size:17px">' + (r.level > 1 ? 'ลิงก์นี้ไม่ปลอดภัย' : 'ลิงก์นี้ควรระวัง') + '</b><div class="u">' + E(r.host) + '</div><ul>' + r.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul><small>อย่ากรอกรหัสผ่าน OTP หรือข้อมูลธนาคารในเว็บที่ไม่แน่ใจ</small><button type="button" data-s="back" class="pri">ไม่เปิด กลับไป</button><button type="button" data-s="go">ฉันเข้าใจความเสี่ยง เปิดต่อ</button></div>';
+    el.className = bad ? 'bad' : ''; el.setAttribute('role', 'alertdialog');
+    el.innerHTML = '<div class="sh"><div class="ic"><i></i><i></i><span>' + (bad ? '⛔' : '⚠️') + '</span></div><b style="font-size:19px">' + (bad ? 'ปิดกั้นลิงก์อันตรายแล้ว' : 'ลิงก์นี้มีความเสี่ยง') + '</b><p>' + (bad ? (r.send ? 'ส่งลิงก์นี้ไม่ได้ เพื่อความปลอดภัยของทุกคน' : 'เปิดลิงก์นี้ไม่ได้ เพื่อความปลอดภัยของคุณ') : 'คุณต้องการเข้าสู่เว็บนี้หรือไม่') + '</p><div class="u">' + E(r.host) + '</div><ul>' + r.why.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul><small>อย่ากรอกรหัสผ่าน OTP หรือข้อมูลธนาคารในเว็บที่ไม่แน่ใจ</small><button type="button" data-s="back" class="pri">' + (bad ? 'เข้าใจแล้ว' : 'ไม่เข้า กลับไป') + '</button>' + (bad ? '' : '<button type="button" data-s="go">ยอมรับความเสี่ยง เข้าเว็บ</button>') + '</div>';
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (e.target !== el && !b) return; el.remove(); if (b && b.dataset.s === 'go') window.open(u, '_blank', 'noopener,noreferrer'); });
     document.body.appendChild(el);
   }
   window.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href^="http"]'); if (!a || e.target.closest('.rwYtDeck')) return;
-    var r = verdict(a.href); if (!r || !r.level) return;
-    e.preventDefault(); e.stopImmediatePropagation(); warn(a.href, r);
+    var r = verdict(a.href); if (!r || (r.trusted && !r.level)) return; var href = a.href, k = strip(href), wc = !!a.closest('#rwWc');
+    if (r.level > 1) { e.preventDefault(); e.stopImmediatePropagation(); return warn(href, r); }
+    if (!r.level && !wc && cache[k] && cache[k].r) return; /* ตรวจแล้วไม่พบอันตราย */
+    e.preventDefault(); e.stopImmediatePropagation(); if (live[k]) return; live[k] = 1; showToast('🛡️ กำลังตรวจลิงก์…', 'info');
+    remote(href).then(function () { delete live[k]; var r2 = verdict(href) || r; if (!r2.level) { r2.level = 1; r2.why = ['ยังไม่รู้จักเว็บนี้' + (cache[k] && cache[k].r ? ' แต่ไม่พบในรายชื่อเว็บอันตราย' : ' และตรวจกับฐานข้อมูลไม่สำเร็จ')]; } warn(href, r2); });
   }, true);
-  window.rwLinkSafe = { check: verdict };
+  function siren(bad) { try { if (window.__rwMute) return; var A = window.rwAudio && window.rwAudio(); if (!A || A.state !== 'running') return; (bad ? [[880, 440], [880, 440], [330, 160]] : [[660, 880], [660, 880]]).forEach(function (f, i) { var t = A.currentTime + i * .2, o = A.createOscillator(), g = A.createGain(); o.type = bad ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + .17); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(bad ? .05 : .09, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .19); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + .2); }); navigator.vibrate && navigator.vibrate(bad ? [60, 40, 60, 40, 120] : [40, 40, 40]); } catch (e) {} }
+  var urlsOf = function (t) { return (String(t).match(/https?:\/\/[^\s<>"']+/gi) || []).map(function (u) { return u.replace(/[),.!?\]]+$/, ''); }); };
+  /* ก่อนส่งในแชตโลก: ลิงก์อันตรายส่งไม่ได้ (true = ส่งได้) */
+  async function gate(text) {
+    var L = urlsOf(text); if (L.length > 2) { showToast('ส่งได้ครั้งละ 2 ลิงก์ค่ะ', 'warn'); return false; }
+    for (var i = 0; i < L.length; i++) { var r = verdict(L[i]); if (!r) continue; if (!/^https:/i.test(L[i])) { r.level = 2; r.why = ['ลิงก์ไม่มีการเข้ารหัส (http)']; } if (r.level < 2 && !r.trusted) { await remote(L[i]); r = verdict(L[i]) || r; } if (r.level > 1) { r.send = true; warn(L[i], r); return false; } } return true;
+  }
+  /* ลิงก์ที่รู้ว่าอันตราย: ถอดที่อยู่ออก กดไม่ได้ทุกหน้า */
+  setInterval(function () { if (document.hidden) return; document.querySelectorAll('a[href^="http"]:not([data-lsk])').forEach(function (a) { var r = verdict(a.href); if (r && !r.trusted && !r.level && !cache[strip(a.href)]) return; if (r && r.level > 1) { a.dataset.lsk = 'x'; a.removeAttribute('href'); a.removeAttribute('target'); a.classList.add('rwDead'); a.setAttribute('aria-disabled', 'true'); if (!a.classList.contains('rwLpv')) a.textContent = '⛔ ปิดกั้นลิงก์อันตราย'; } else a.dataset.lsk = '1'; }); }, 1500);
+  window.rwLinkSafe = { check: verdict, gate: gate, remote: remote };
   var css = document.createElement('style'); css.id = 'rwLsCss';
-  css.textContent = '.rwRisk{display:block;padding:6px 12px;font-size:11.5px;font-weight:900;background:#b45309;color:#fff}.rwRisk.bad{background:#b91c1c}' +
+  css.textContent = '.rwDead{pointer-events:none;text-decoration:none!important;color:#fca5a5!important;opacity:.85}#rwLsDlg .sh{animation:rwLsIn .38s cubic-bezier(.2,1.4,.4,1)}#rwLsDlg.bad .sh{animation:rwLsIn .38s cubic-bezier(.2,1.4,.4,1),rwLsSh .4s .34s}@keyframes rwLsIn{from{transform:scale(.6) translateY(40px);opacity:0}}@keyframes rwLsSh{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-6px 0}80%{translate:4px 0}}#rwLsDlg p{margin-top:6px;font-size:14.5px;line-height:1.5;color:#f1f5f9}#rwLsDlg .ic{position:relative;width:92px;height:92px;margin:4px auto 10px;display:flex;align-items:center;justify-content:center;font-size:46px}#rwLsDlg .ic span{animation:rwLsPo 1.2s ease-in-out infinite}#rwLsDlg .ic i{position:absolute;inset:0;border-radius:50%;border:3px solid #fbbf24;animation:rwLsRi 1.8s ease-out infinite}#rwLsDlg .ic i+i{animation-delay:.9s}#rwLsDlg.bad .ic i{border-color:#ef4444}@keyframes rwLsRi{from{transform:scale(.5);opacity:1}to{transform:scale(1.7);opacity:0}}@keyframes rwLsPo{50%{transform:scale(1.13)}}@media(prefers-reduced-motion:reduce){#rwLsDlg *{animation:none!important}}.rwRisk{display:block;padding:6px 12px;font-size:11.5px;font-weight:900;background:#b45309;color:#fff}.rwRisk.bad{background:#b91c1c}' +
     '#rwLsDlg{position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,.84);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff}#rwLsDlg .sh{width:100%;max-width:360px;text-align:center;border-radius:22px;padding:18px;background:#1c1420;border:1px solid rgba(248,113,113,.5)}#rwLsDlg .u{font-size:13px;color:#fca5a5;word-break:break-all;margin-top:4px}#rwLsDlg ul{text-align:left;font-size:12.5px;color:#e2e8f0;margin:10px 0;padding-left:18px;list-style:disc}#rwLsDlg small{display:block;font-size:11px;color:#94a3b8}#rwLsDlg button{width:100%;min-height:42px;margin-top:8px;border-radius:99px;font-weight:800;font-size:13px;background:rgba(255,255,255,.08)}#rwLsDlg button.pri{background:#2563eb}' +
     '#dmMessagesList .rwLpv,.gfull .gm .rwLpv{max-width:260px;margin-top:6px}';
   document.head.appendChild(css);
