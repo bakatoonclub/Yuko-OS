@@ -103,7 +103,7 @@
       var out = el.querySelector('[data-res2]'), u = val('src');
       if (!/^https:\/\//.test(u)) { out.textContent = 'วางลิงก์ที่ขึ้นต้นด้วย https:// ก่อนค่ะ'; return; }
       out.textContent = '🔗 กำลังอ่านลิงก์…';
-      var j; try { var r = await cldWorker({ op: 'preview', url: u }); if (!r.ok || !(r.j && r.j.title)) throw 0; j = r.j; } catch (e) { out.textContent = 'อ่านข้อมูลจากลิงก์นี้ไม่ได้ กรอกเองได้ค่ะ'; return; }
+      var j, code = ''; try { var r = await cldWorker({ op: 'preview', url: u }); if (!r.ok || !(r.j && r.j.title)) { code = r.ok ? String((r.j && r.j.why) || 'ไม่มีหัวข้อ') : String((r.j && r.j.error) || r.status); throw 0; } j = r.j; } catch (e) { out.textContent = 'อ่านข้อมูลจากลิงก์นี้ไม่ได้' + (code ? ' (รหัส: ' + code.slice(0, 80) + ')' : '') + ' — พิมพ์ชื่อคลิปในช่อง "ชื่อเพลง" แล้วกดปุ่มนี้อีกครั้ง AI จะแยกให้'; var typed = val('title'); if (!typed) return; j = { title: typed, author: val('artist'), desc: '' }; }
       var t = String(j.title || ''), a = String(j.author || ''), got = null;
       if (window.rwAi && window.rwAi.avail()) {
         out.textContent = '✨ AI กำลังแยกชื่อเพลงและศิลปิน…';
