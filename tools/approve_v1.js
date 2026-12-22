@@ -48,6 +48,7 @@
   async function apply(x) {
     var C = CU();
     if (x.type === 'about') await C.db.collection('config').doc('about').set({ logo: safeImg(x.data.logo), tagline: String(x.data.tagline || '').slice(0, 160), by: x.by, ts: Date.now() });
+    else if (x.type === 'song') await C.db.collection('musicLib').doc().set(Object.assign({}, x.data, { by: C.user.uid, ts: Date.now() }));
     else if (x.type === 'delpost') { await C.db.collection('posts').doc(String(x.data.id)).delete(); state.feedPosts = (state.feedPosts || []).filter(function (p) { return p.id !== x.data.id; }); saveState(); try { renderFeedPosts(); } catch (e) {} }
   }
 
@@ -70,10 +71,10 @@
     });
   }
 
-  var TYPE = { about: '🎨 แก้โลโก้/คำโปรย', delpost: '🗑️ ขอลบโพสต์', other: '📝 คำขออื่น' };
+  var TYPE = { about: '🎨 แก้โลโก้/คำโปรย', delpost: '🗑️ ขอลบโพสต์', other: '📝 คำขออื่น', song: '🎵 ส่งเพลงเข้าคลัง' };
   function row(x) {
     var d = x.data || {};
-    var body = x.type === 'about' ? (safeImg(d.logo) ? '<img src="' + d.logo + '" style="width:54px;height:54px;border-radius:14px;margin-top:6px">' : '') + '<div>' + E(d.tagline) + '</div>' : x.type === 'delpost' ? '<div style="color:#cbd5e1">โพสต์ของ ' + E(d.author) + ': “' + E(d.preview) + '”</div>' : '';
+    var body = x.type === 'about' ? (safeImg(d.logo) ? '<img src="' + d.logo + '" style="width:54px;height:54px;border-radius:14px;margin-top:6px">' : '') + '<div>' + E(d.tagline) + '</div>' : x.type === 'delpost' ? '<div style="color:#cbd5e1">โพสต์ของ ' + E(d.author) + ': “' + E(d.preview) + '”</div>' : x.type === 'song' ? '<div><b>' + E(d.title) + '</b> — ' + E(d.artist) + '<br><small>สิทธิ์: ' + E(d.license) + (d.link ? ' • ' + E(d.link) : '') + (d.copyright ? ' • ' + E(d.copyright) : '') + '</small></div>' + (/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(d.url || '') ? '<audio controls preload="none" src="' + E(d.url) + '" style="width:100%;margin-top:6px"></audio>' : '') + (d.lyrics ? '<details><summary>เนื้อเพลง</summary><div style="white-space:pre-wrap">' + E(d.lyrics) + '</div></details>' : '') : '';
     var when = new Date(x.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
     return '<div class="it"><b>' + (TYPE[x.type] || x.type) + '</b> <span style="color:#94a3b8">• ' + E(x.byName) + ' • ' + when + '</span>' + body + (x.reason ? '<div style="margin-top:4px">เหตุผล: ' + E(x.reason) + '</div>' : '') +
       (isOwner() ? '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="bt pri" data-ap="yes" data-id="' + E(x.id) + '">อนุมัติ</button><button type="button" class="bt bad" data-ap="no" data-id="' + E(x.id) + '">ไม่อนุมัติ</button></div>' : '<div style="margin-top:4px;font-weight:800;color:' + (x.status === 'approved' ? '#86efac' : x.status === 'rejected' ? '#fca5a5' : '#fde68a') + '">' + (x.status === 'approved' ? '✅ อนุมัติแล้ว' : x.status === 'rejected' ? '✖ ไม่อนุมัติ' : '⏳ รออนุมัติ') + '</div>') + '</div>';

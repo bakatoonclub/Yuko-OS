@@ -97,7 +97,7 @@
   function open(url, title) {
     if (!$('rwPl')) {
       var s = document.createElement('div'); s.id = 'rwPl';
-      s.innerHTML = '<div class="sh"><div class="hd"><b>🎧 RealWorld Music</b><span style="flex:1"></span>' + (owner() ? '<button type="button" class="pill pri" data-a="up">➕ ลงเพลง</button>' : '') + '<button type="button" class="pill" data-a="x" aria-label="ปิด">✕</button></div>' +
+      s.innerHTML = '<div class="sh"><div class="hd"><b>🎧 RealWorld Music</b><span style="flex:1"></span>' + (owner() || window.rwMusicEditor ? '<button type="button" class="pill pri" data-a="up">➕ ลงเพลง</button>' : '') + '<button type="button" class="pill" data-a="x" aria-label="ปิด">✕</button></div>' +
         '<div class="card"><div class="top"><div class="disc">🎵</div><div class="meta"><b data-title></b><small data-artist></small></div></div><canvas width="600" height="90"></canvas>' +
         '<input type="range" data-seek min="0" max="1000" value="0" aria-label="กรอเพลง"><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">⏮</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">▶</button><button type="button" data-a="next" aria-label="เพลงถัดไป">⏭</button></div>' +

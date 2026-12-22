@@ -398,5 +398,15 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('วันเกิด: หมดวันแล้วล้างเพลงได้', fl.updateDoc(doc(U, 'users', 'BD1'), { 'bd.url': '', 'bd.title': '' }));
     await no('วันเกิด: เปลี่ยนวันก่อนครบรอบปีไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: bd() }));
   }
+  { // v2.471 สิทธิ์ส่งเพลง
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'ME1'), { role: 'admin', updatedBy: 'x' }); });
+    const AD = mkc('ME1'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const req = { type: 'song', data: { title: 'x' }, reason: '', by: 'ME1', byName: 'a', ts: 1, status: 'pending' };
+    await no('ส่งเพลง: แอดมินที่ยังไม่ได้สิทธิ์ส่งไม่ได้', setDoc(doc(AD, 'approvals', 's1'), req));
+    await no('ส่งเพลง: แอดมินให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(AD, 'musicEditors', 'ME1'), { by: 'ME1', ts: 1 }));
+    await yes('ส่งเพลง: เจ้าของให้สิทธิ์ได้', setDoc(doc(OW, 'musicEditors', 'ME1'), { by: 'OWN', ts: 1 }));
+    await yes('ส่งเพลง: ได้สิทธิ์แล้วส่งคำขอได้', setDoc(doc(AD, 'approvals', 's2'), req));
+    await no('ส่งเพลง: แอดมินเขียนคลังตรงไม่ได้', setDoc(doc(AD, 'musicLib', 's3'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME1', ts: 1 }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

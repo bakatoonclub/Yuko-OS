@@ -486,6 +486,11 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
     // ค่าปรับประสิทธิภาพที่เจ้าของระบบตั้ง (ทุกคนอ่านได้)
+    // v2.471 แอดมินที่เจ้าของให้สิทธิ์ส่งเพลง (เพลงเข้าคลังเมื่อเจ้าของอนุมัติ)
+    match /musicEditors/{uid} {
+      allow read: if signedIn() && (ownerAcct() || request.auth.uid == uid);
+      allow write: if ownerAcct();
+    }
     match /config/{doc} {
       allow read: if signedIn();
       allow write: if ownerAcct();
@@ -726,7 +731,7 @@ service cloud.firestore {
       allow read: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
       allow create: if signedIn() && !blocked() && (myRole() in ['admin', 'moderator', 'manager'] || canModerate())
         && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status'])
-        && inc().type in ['about', 'delpost', 'other'] && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
+        && (inc().type in ['about', 'delpost', 'other'] || (inc().type == 'song' && myRole() == 'admin' && exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)))) && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
         && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
       allow update, delete: if ownerAcct();
     }
