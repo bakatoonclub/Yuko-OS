@@ -64,9 +64,10 @@
       var box = p.parentNode; if (box.getAttribute('data-wcl')) return; box.setAttribute('data-wcl', '1');
       var m = (p.textContent || '').match(/https:\/\/[^\s<>"']+/); if (!m) return; var u = m[0].replace(/[),.!?\]]+$/, ''), url; try { url = new URL(u); } catch (e) { return; }
       if (window.rwLinkPreview && window.rwLinkPreview.site(u) && !p.classList.contains('whitespace-pre-wrap')) return;
-      var h = /\.(png|jpe?g|webp|gif)$/i.test(url.pathname) ? '<img class="wcm-img" src="' + E(url.href) + '" loading="lazy" referrerpolicy="no-referrer" alt="" data-wcimg="' + E(url.href) + '">' :
-        /\.(mp4|webm|mov)$/i.test(url.pathname) ? '<video class="wcm-vid" src="' + E(url.href) + '" controls playsinline preload="metadata"></video>' :
-        /\.(mp3|m4a|wav|ogg|aac)$/i.test(url.pathname) ? '<div class="wcm-a" data-au="' + E(url.href) + '" data-d="0"><button type="button" class="pl">▶</button><div class="wcm-w">' + bars('') + '</div><span class="wcm-t">0:00</span><button type="button" class="x">✕</button></div>' :
+      var ours = url.hostname === 'res.cloudinary.com'; /* v2.463 CSP โหลดสื่อจากเว็บอื่นไม่ได้ → ใช้การ์ดลิงก์ */
+      var h = ours && /\.(png|jpe?g|webp|gif)$/i.test(url.pathname) ? '<img class="wcm-img" src="' + E(url.href) + '" loading="lazy" referrerpolicy="no-referrer" alt="" data-wcimg="' + E(url.href) + '">' :
+        ours && /\.(mp4|webm|mov)$/i.test(url.pathname) ? '<video class="wcm-vid" src="' + E(url.href) + '" controls playsinline preload="metadata"></video>' :
+        ours && /\.(mp3|m4a|wav|ogg|aac)$/i.test(url.pathname) ? '<div class="wcm-a" data-au="' + E(url.href) + '" data-d="0"><button type="button" class="pl">▶</button><div class="wcm-w">' + bars('') + '</div><span class="wcm-t">0:00</span><button type="button" class="x">✕</button></div>' :
         '<a class="wcm-link" href="' + E(url.href) + '" target="_blank" rel="noopener noreferrer"><b>🔗 ' + E(url.hostname.replace(/^www\./, '')) + '</b><small>' + E(url.href) + '</small></a>';
       box.insertAdjacentHTML('beforeend', h);
     });
