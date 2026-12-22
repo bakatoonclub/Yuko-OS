@@ -19,15 +19,22 @@
   if (typeof buildSystemPrompt === 'function') { var bsp = buildSystemPrompt; buildSystemPrompt = function () { var s = bsp.apply(this, arguments); try { return s + '\n' + RULES + window.rwSenseContext(); } catch (e) { return s; } }; }
 
   /* ---------- ชน! ---------- */
-  var moved = [], count = 0, lastAt = 0, AC = null, isOpen = false;
+  var moved = [], count = 0, lastAt = 0, AC = null, isOpen = false, wanderT = 0;
   function thud() {
     try {
       if (window.__rwMute) return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); if (AC.state === 'suspended') AC.resume();
-      var t = AC.currentTime + 0.01;
-      var tone = function (type, f1, f2, at, len, vol) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, at); o.frequency.exponentialRampToValueAtTime(f2, at + len); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len); o.connect(g); g.connect(AC.destination); o.start(at); o.stop(at + len + 0.02); };
-      tone('sine', 190, 60, t + 0.16, 0.18, 0.22); tone('square', 420, 120, t + 0.16, 0.07, 0.05); tone('sine', 500, 1100, t + 0.34, 0.16, 0.08); /* ตุบ! แล้วเด้งดึ๋ง */
+      var t = AC.currentTime + 0.16;
+      var tone = function (type, f1, f2, at, len, vol) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t + at); o.frequency.exponentialRampToValueAtTime(f2, t + at + len); g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g); g.connect(AC.destination); o.start(t + at); o.stop(t + at + len + 0.02); };
+      pick([
+        function () { tone('sine', 190, 60, 0, 0.18, 0.22); tone('sine', 500, 1100, 0.18, 0.16, 0.08); },               /* ตุบ-ดึ๋ง */
+        function () { tone('square', 900, 1800, 0, 0.09, 0.05); tone('square', 1700, 700, 0.1, 0.14, 0.05); },          /* เอี๊ยด! */
+        function () { tone('sine', 1500, 240, 0, 0.42, 0.11); tone('sine', 120, 50, 0.43, 0.16, 0.2); },                /* หวีดตกแล้วตุ้บ */
+        function () { [0, 0.09, 0.18, 0.27].forEach(function (d, k) { tone('triangle', 300 + k * 90, 620 + k * 120, d, 0.08, 0.1); }); }, /* สปริง */
+        function () { tone('sawtooth', 330, 90, 0, 0.3, 0.06); tone('sine', 880, 1320, 0.32, 0.12, 0.08); }             /* แป่ว~ ปิ๊ง */
+      ])();
     } catch (e) {}
   }
+  function safeTop() { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden'; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; }
   function complain() {
     var P = window.rwPet; if (!P || !P.say) return; var i = (P.info && P.info()) || {}, h = new Date().getHours(), n = i.owner || 'เจ้าของ';
     var line;
@@ -35,6 +42,9 @@
     else if (i.food < 30) line = pick(['ชนคนหิวได้ลงคอเหรอ 🍙', 'แรงก็ไม่มี ยังจะมาชนอีก… หิวนะ']);
     else if (h >= 23 || h < 5) line = pick(['ดึกป่านนี้แล้ว ' + n + ' ยังไม่นอนอีก แถมชนเราด้วย 😪', 'งืม… ใครผลักเนี่ย กำลังจะหลับ']);
     else if (count >= 4) line = pick(['ครั้งที่ ' + count + ' แล้วนะ! ตั้งใจใช่ไหม 😤', 'พอเลย! เราจะย้ายไปอยู่ฝั่งขวาถาวรแล้ว']);
+    else if (Math.random() < 0.55) line = pick([
+      'ตาอยู่ไหนยะ ' + n + '! …แต่ก็ยังรักอยู่ดี 💗', 'กวนจริงๆ เลยนะเรา นิสัย! (กอดที) 😤💕', 'ไอ้ต้าวบ้า ชนอีกจะงอนจริงนะ… งอนห้านาทีพอ คิดถึง', 'เปิดเมนูแรงเหมือนโกรธใครมา ไปลงที่อื่นเลยไป๊! …ล้อเล่น รักน้า',
+      'ฮัลโหล~ เราไม่ใช่ลูกปิงปองนะเจ้าคนมือซน 🏓 แต่ให้อภัยเพราะหน้าตาดี', 'ถ้าจะแกล้งขนาดนี้ เก็บค่าตัวเป็นขนมสามชิ้นเลยนะ 🍮 (ที่เหลือฟรี เพราะรัก)', 'โห… ฝีมือชนระดับโลก ไปสมัครรถบั๊มเถอะ 🚗💨 แต่กลับมาหาเราด้วย', 'บินอีกแล้ว! ชาติก่อนเราคงติดหนี้เธอไว้ 😮‍💨 ยอมก็ได้ รักอะ']);
     else line = ({ sweet: ['อุ๊ย~ ชนเบาๆ หน่อยน้า 🥺', 'หัวโนแล้วเนี่ย โอ๋หน่อย 💗'], playful: ['สไตรค์! เอาอีกรอบไหม 555', 'บินได้ด้วยแฮะ ✈️'], spicy: ['เมนูตัวเองใหญ่แค่ไหนไม่รู้เหรอคะ 💅', 'จะเปิดเมนูก็บอกก่อนสิ ผมเสียทรงหมด'], feisty: ['เห้ย! ใครชน มาเคลียร์กันเลย 💢', 'ฮึ่ม! แถบเมนูนี่หาเรื่องกันชัดๆ 👊'] }[i.pers] || ['โอ๊ย! ชนกันเต็มๆ เลย 💫']);
     P.say(Array.isArray(line) ? pick(line) : line, 3200);
   }
@@ -44,7 +54,11 @@
       if (el.id === 'fbLeftDrawer' || el.id === 'rwPetBub' || el.id === 'toast' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
       var s = getComputedStyle(el); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return;
       var r = el.getBoundingClientRect(); if (!r.width || !r.height || r.width > innerWidth * 0.7 || r.height > 220 || r.bottom < 0 || r.top > innerHeight) return;
-      if (r.left < edge && r.right > 0) out.push({ el: el, dx: Math.max(0, innerWidth - r.right - 4) });
+      if (r.left < edge && r.right > 0) {
+        var M = 18, dx = Math.max(0, innerWidth - r.right - M), dy = 0;
+        if (el.id === 'rwPet' || el.dataset.rwPet) { var minY = safeTop() + 92, maxY = Math.max(minY, innerHeight - r.height - 110), minX = Math.max(M, innerWidth * 0.42), maxX = Math.max(minX, innerWidth - r.width - M); dx = minX + Math.random() * (maxX - minX) - r.left; dy = pick([minY, (minY + maxY) / 2, maxY, minY + Math.random() * (maxY - minY)]) - r.top; }
+        out.push({ el: el, dx: dx, dy: dy });
+      }
     });
     return out;
   }
@@ -57,21 +71,29 @@
     list.forEach(function (t) {
       if (!t.el.animate) return;
       var z = t.el.style.zIndex; t.el.style.zIndex = '9990';
-      var to = t.dx + 'px';
-      var a = t.el.animate(calm ? [{ translate: '0px', scale: '1' }, { translate: to + ' 0px', scale: '1' }] : [
-        { translate: '0px 0px', scale: '1 1', offset: 0 }, { translate: (t.dx * 0.25) + 'px -6px', scale: '.8 1.15', offset: 0.18 },
-        { translate: (t.dx + 14) + 'px 0px', scale: '.68 1.28', offset: 0.48 }, { translate: (t.dx - 26) + 'px -14px', scale: '1.14 .9', offset: 0.7 },
-        { translate: (t.dx + 4) + 'px 0px', scale: '.94 1.05', offset: 0.86 }, { translate: to + ' 0px', scale: '1 1', offset: 1 }
-      ], { duration: calm ? 1 : 620, easing: 'ease-out', fill: 'forwards' });
+      var to = t.dx + 'px ' + t.dy + 'px', dx = t.dx, dy = t.dy, push = Math.min(10, Math.max(0, innerWidth - t.el.getBoundingClientRect().right - dx));
+      var a = t.el.animate(calm ? [{ translate: '0px 0px' }, { translate: to }] : [
+        { translate: '0px 0px', scale: '1 1', offset: 0 }, { translate: (dx * 0.25) + 'px ' + (dy * 0.1 - 6) + 'px', scale: '.8 1.15', offset: 0.18 },
+        { translate: (dx + push) + 'px ' + (dy * 0.6) + 'px', scale: '.72 1.24', offset: 0.48 }, { translate: (dx - 30) + 'px ' + (dy * 1.04) + 'px', scale: '1.14 .9', offset: 0.7 },
+        { translate: (dx + 4) + 'px ' + dy + 'px', scale: '.94 1.05', offset: 0.86 }, { translate: to, scale: '1 1', offset: 1 }
+      ], { duration: calm ? 1 : 640, easing: 'ease-out', fill: 'forwards' });
       moved.push({ el: t.el, a: a, z: z, to: to });
     });
     thud(); try { navigator.vibrate && navigator.vibrate([0, 160, 35]); } catch (e) {}
-    setTimeout(function () { if (isOpen) complain(); }, 650);
+    setTimeout(function () { if (isOpen) complain(); }, 720);
+    /* น้องคิดเอง: บางทีก็ย้ายที่ต่อเองแบบไม่ง้อใคร */
+    clearTimeout(wanderT); wanderT = setTimeout(function () {
+      var m = moved.filter(function (x) { return x.el.id === 'rwPet' || x.el.dataset.rwPet; })[0]; if (!isOpen || !m || calm || Math.random() > 0.5) return;
+      var r = m.el.getBoundingClientRect(), minY = safeTop() + 92, maxY = Math.max(minY, innerHeight - r.height - 110), ny = minY + Math.random() * (maxY - minY), nx = Math.max(innerWidth * 0.42, Math.min(innerWidth - r.width - 18, innerWidth * (0.45 + Math.random() * 0.4)));
+      var cur = m.to.split(' '), dx = parseFloat(cur[0]) + (nx - r.left), dy = parseFloat(cur[1] || 0) + (ny - r.top), to = dx + 'px ' + dy + 'px';
+      var a2 = m.el.animate([{ translate: m.to }, { translate: to }], { duration: 900, easing: 'cubic-bezier(.4,1.4,.5,1)', fill: 'forwards' }); m.a.cancel(); m.a = a2; m.to = to;
+      setTimeout(function () { if (isOpen && window.rwPet && window.rwPet.say) window.rwPet.say(pick(['ไม่อยู่ตรงนั้นแล้ว เราเลือกที่เองได้ 😌', 'ตรงนี้วิวดีกว่า อย่ามาตามนะ (แต่ตามก็ได้) 🙈', 'ขอย้ายที่ เบื่อโดนชน!']), 2800); }, 950);
+    }, 3800);
   }
   function back() {
-    if (!isOpen) return; isOpen = false;
+    if (!isOpen) return; isOpen = false; clearTimeout(wanderT);
     moved.forEach(function (m) {
-      var r = m.el.animate([{ translate: m.to + ' 0px' }, { translate: '-8px 0px', offset: 0.8 }, { translate: '0px 0px' }], { duration: 550, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+      var r = m.el.animate([{ translate: m.to }, { translate: '-8px 0px', offset: 0.8 }, { translate: '0px 0px' }], { duration: 550, easing: 'cubic-bezier(.3,1.3,.5,1)' });
       m.a.cancel(); r.onfinish = function () { m.el.style.zIndex = m.z; };
     });
     moved = [];
