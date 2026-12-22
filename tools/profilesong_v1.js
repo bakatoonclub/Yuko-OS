@@ -37,13 +37,13 @@
     var a = node(); want = true; clearTimeout(offT); if (AC && AC.state !== 'running') AC.resume().catch(function () {});
     if (cur !== url) { cur = url; a.src = url; if (gn) gn.gain.value = 0; }
     var go = a.play(); if (go && go.catch) go.catch(function () { paintDisc(); });
-    ramp(prefs().vol / 100, 1.6); paintDisc();
+    ramp(prefs().vol / 100, /du[_]/.test(url) ? 0.12 : 1.2); paintDisc();
   }
   function stop() { want = false; if (!au || au.paused) return; ramp(0, 0.9); clearTimeout(offT); offT = setTimeout(function () { au.pause(); paintDisc(); }, prefs().fade ? 950 : 40); }
   /* iPhone ไม่ให้เว็บเริ่มเสียงเองจนกว่าจะแตะ: การแตะครั้งแรกจะปลดล็อกและเล่นเพลงที่รออยู่ */
   ['pointerup', 'touchend'].forEach(function (k) {
     document.addEventListener(k, function () {
-      if (!au && !song) return; var a = node(); if (AC && AC.state !== 'running') AC.resume().catch(function () {});
+      if (!au && !song) return; var a = node(); if (AC && AC.state !== 'running') { if (want && cur) { try { a.currentTime = 0; } catch (e) {} } AC.resume().catch(function () {}); } /* ช่วงที่เดินแบบไร้เสียง ให้เริ่มใหม่ตั้งแต่ต้น */
       if (want && a.paused && cur) { var go = a.play(); if (go && go.catch) go.catch(function () {}); }
     }, true);
   });
@@ -152,7 +152,7 @@
     var key = (visit ? 'v:' : 'me:') + u.cloudUid; if (forUid === key) return;
     hide(); forUid = key; busy = true; var s = await songOf(u.cloudUid); var x = s ? await lookup(s.url) : null; busy = false;
     if (forUid !== key || !s) return;
-    song = s; info = x; owner = u; disc(); if (prefs().auto && !appMuted()) start(s.url); paintDisc();
+    song = s; info = x; owner = u; disc(); if (au && cur === s.url) { try { au.currentTime = 0; } catch (e) {} } if (prefs().auto && !appMuted()) start(s.url); paintDisc();
   }
   setInterval(tick, 700);
   document.addEventListener('visibilitychange', function () { if (document.hidden && au) au.pause(); });

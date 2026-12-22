@@ -63,5 +63,17 @@
     var v = document.querySelector('#svBody video'); if (v && !v.muted) v.muted = true;
     if (paused && !au.paused) au.pause(); else if (!paused && au.paused && au.readyState > 2) au.play().catch(function () {});
   };
+  /* v2.511 Story ต้องอยู่นานเท่าท่อนเพลงที่เลือก (ทั้งเพลง: ตามความยาวจริง ไม่เกิน 60 วิ) */
+  window.rwStoryLim = function (story) {
+    var m = story && story.music; if (!m) return 0;
+    var c = /du[_]([\d.]+)/.exec(m.url || ''); if (c) return Math.max(3, Number(c[1])) * 1000;
+    return curId === story.id && isFinite(au.duration) && au.duration > 0 ? Math.min(60, au.duration) * 1000 : 15000;
+  };
+  var born = 0, bornId = '';
+  window.rwStoryMusicLoading = function (story) {
+    if (!story || !story.music || muted) return false; if (bornId !== story.id) { bornId = story.id; born = Date.now(); }
+    return (curId !== story.id || (au.currentTime === 0 && au.readyState < 3)) && Date.now() - born < 5000;
+  };
+  window.rwStorySeek = function (sec) { if (curId) { try { au.currentTime = sec; } catch (e) {} } };
   function paintTag() { var t = $('svMusic'); if (t) t.textContent = (muted ? '🔇 ' : '🎵 ') + (t.dataset.t || 'เพลง'); }
 })();
