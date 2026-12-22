@@ -96,6 +96,7 @@
       try { var to = ownerUid(p); if (to && to !== CU().user.uid && window.yukoInboxSend) window.yukoInboxSend(to, 'comment', text.replace(/https:\/\/\S+/g, '🖼️').trim(), id); } catch (e) {}
       try { notifyMentions(text, p.id, [], 'c' + Date.now()); } catch (e) {}
       await load(art, true);
+      try { var rows = (cache[id] && cache[id].rows) || []; if (window.rwNotifyThread) window.rwNotifyThread(id, rows.map(function (r) { return r.authorUid; }), text, [ownerUid(p)]); } catch (e) {}
     } catch (e) { showToast('ส่งคอมเมนต์ไม่สำเร็จ ข้อความยังอยู่ กดส่งอีกครั้งได้ค่ะ' + (e && e.code === 'permission-denied' ? ' (โพสต์นี้ไม่เปิดให้คอมเมนต์)' : ''), 'warn'); }
     finally { busy['s' + id] = 0; }
   }

@@ -26,24 +26,30 @@
   var voiceOn = function () { try { return localStorage.getItem('rw_pv_off') !== '1'; } catch (e) { return true; } };
   var isOn = function (k) { return k === 'voice' ? voiceOn() : fx(k); };
   function tiles() {
-    var o = owner(), T = [['🎙️ เสียงพากย์', [
-      ['🎙️', 'พากย์เสียง', 'อัดเสียงให้น้องพูด', 'rgba(236,72,153,.45)', function () { window.rwVoiceStudio('new'); }, o || window.rwVoiceActor],
-      ['📂', 'เสียงของฉัน', 'ดูสถานะและลบที่ยังรออนุมัติ', 'rgba(139,92,246,.45)', function () { window.rwVoiceStudio('mine'); }, o || window.rwVoiceActor],
-      ['✅', 'อนุมัติเสียง', 'ฟังแล้วอนุมัติก่อนเผยแพร่', 'rgba(16,185,129,.45)', function () { window.rwVoiceStudio('review'); }, o, counts.voice],
-      ['👥', 'ทีมนักพากย์', 'ให้สิทธิ์และป้าย Creator', 'rgba(14,165,233,.45)', function () { window.rwVoiceStudio('actors'); }, o]]],
-    ['🐾 ตัวละครสัตว์เลี้ยง', [
-      ['🎭', 'โรงปั้นตัวละคร', 'เร็ว ๆ นี้ (แผนเฟส C3)', 'rgba(251,191,36,.4)', null, true],
-      ['🛍️', 'ตลาดสัตว์เลี้ยง', 'ดูตัวละครและไอเท็มที่ขายอยู่', 'rgba(244,114,182,.4)', function () { window.rwPetCore && window.rwPetCore.market(); }, true],
-      ['🐾', 'น้องของฉัน', 'ลองฟังเสียงกับน้องจริง', 'rgba(56,189,248,.4)', function () { window.rwPetHub && window.rwPetHub(); }, true]]],
-    ['🎨 เนื้อหาของทีม', [
-      ['😂', 'คลังมีม', 'เพิ่มมีมพร้อมคำสำคัญ', 'rgba(251,146,60,.4)', function () { window.rwStickers.open(null, 'sys'); }, true, counts.meme],
-      ['🎼', 'ลงเพลง', 'ส่งเพลง OFFICIAL', 'rgba(99,102,241,.45)', function () { window.rwSongEditor(null); }, o || window.rwMusicEditor],
-      ['🗂️', 'จัดการคลังเพลง', 'ฟัง ซ่อน ลบ', 'rgba(148,163,184,.35)', function () { window.rwMusicManage(); }, o],
-      ['📨', 'คำขออนุมัติ', 'เพลงและคำขอจากทีม', 'rgba(248,113,113,.45)', function () { window.rwApprovals(); }, o, counts.appr]]]];
+    var o = owner(), C = CU(), staff = !!(C && /^(admin|moderator)$/.test(C.myRole || '')), vo = o || !!window.rwVoiceActor, mu = o || !!window.rwMusicEditor;
+    /* [หมวดตามสิทธิ์, รายการ] รายการ: [ไอคอน, ชื่อ, คำอธิบาย, สี, มีสิทธิ์ไหม, ตัวเลขค้าง, คีย์] */
+    var T = [
+      ['👑 เฉพาะเจ้าของ (อนุมัติและให้สิทธิ์)', [
+        ['✅', 'อนุมัติเสียง', 'ฟังแล้วอนุมัติก่อนเผยแพร่', 'rgba(16,185,129,.45)', o, counts.voice, 'review'],
+        ['📨', 'คำขออนุมัติ', 'เพลงและคำขอจากทีม', 'rgba(248,113,113,.45)', o, counts.appr, 'appr'],
+        ['👥', 'ทีมนักพากย์', 'ให้สิทธิ์และป้าย Creator', 'rgba(14,165,233,.45)', o, 0, 'actors'],
+        ['🔑', 'สิทธิ์ลงเพลง', 'เลือกแอดมิน/ผู้ดูแล', 'rgba(250,204,21,.4)', o, 0, 'grant'],
+        ['🗂️', 'จัดการคลังเพลง', 'ฟัง ซ่อน ลบ', 'rgba(148,163,184,.35)', o, 0, 'musman']]],
+      ['🎙️ Creator นักพากย์ (ได้รับอนุญาตเท่านั้น)', [
+        ['🎙️', 'พากย์เสียง', 'อัดเสียงให้น้องพูด', 'rgba(236,72,153,.45)', vo, 0, 'new'],
+        ['📂', 'เสียงของฉัน', 'สถานะและลบที่รออนุมัติ', 'rgba(139,92,246,.45)', vo, 0, 'mine']]],
+      ['🎼 ทีมเพลง (ได้รับอนุญาตเท่านั้น)', [
+        ['🎼', 'ลงเพลง', 'ส่งเพลง OFFICIAL รออนุมัติ', 'rgba(99,102,241,.45)', mu, 0, 'song']]],
+      ['🛡️ เจ้าของ แอดมิน ผู้ดูแล', [
+        ['😂', 'คลังมีม', o ? 'เพิ่มและอนุมัติมีม' : 'ส่งมีมรออนุมัติ', 'rgba(251,146,60,.4)', o || staff, counts.meme, 'meme']]],
+      ['🐾 ทุกคนในสตูดิโอ', [
+        ['🛍️', 'ตลาดสัตว์เลี้ยง', 'ดูตัวละครและไอเท็ม', 'rgba(244,114,182,.4)', true, 0, 'market'],
+        ['🐾', 'น้องของฉัน', 'ลองฟังเสียงกับน้อง', 'rgba(56,189,248,.4)', true, 0, 'pet'],
+        ['🎭', 'โรงปั้นตัวละคร', 'เร็ว ๆ นี้', 'rgba(251,191,36,.4)', true, 0, 'soon']]]];
     var n = 0;
     return T.map(function (g) {
-      var list = g[1].filter(function (t) { return t[5]; }); if (!list.length) return '';
-      return '<h4>' + g[0] + '</h4><div class="g">' + list.map(function (t) { var id = g[1].indexOf(t); return '<button type="button" class="t' + (t[4] ? '' : ' soon') + '" data-s="go" data-g="' + T.indexOf(g) + '" data-i="' + id + '" style="--c:' + t[3] + ';animation-delay:' + (n++ * 35) + 'ms"><i>' + t[0] + '</i><b>' + t[1] + '</b><small>' + E(t[2]) + '</small>' + (t[6] ? '<em>' + (t[6] > 99 ? '99+' : t[6]) + '</em>' : '') + '</button>'; }).join('') + '</div>';
+      var list = g[1].filter(function (t) { return t[4]; }); if (!list.length) return '';
+      return '<h4>' + g[0] + '</h4><div class="g">' + list.map(function (t) { return '<button type="button" class="t' + (t[6] === 'soon' ? ' soon' : '') + '" data-s="go" data-k="' + t[6] + '" style="--c:' + t[3] + ';animation-delay:' + (n++ * 35) + 'ms"><i>' + t[0] + '</i><b>' + t[1] + '</b><small>' + E(t[2]) + '</small>' + (t[5] ? '<em>' + (t[5] > 99 ? '99+' : t[5]) + '</em>' : '') + '</button>'; }).join('') + '</div>';
     }).join('') + '<h4>🔊 เสียง</h4><div class="g"><button type="button" class="t" data-s="sound" style="--c:rgba(34,211,238,.45)"><i>🔊</i><b>ตรวจเสียงทั้งแอป</b><small>ฟังทดสอบและเปิด/ปิด</small></button></div>';
   }
   var TILES = null;
@@ -73,10 +79,10 @@
       else if (k === 'play') { try { SOUNDS[b.dataset.i][3](); } catch (er) { showToast('เล่นเสียงนี้ไม่ได้ในเครื่องนี้', 'warn'); } }
       else if (k === 'tg') { var s = SOUNDS[b.dataset.i]; if (s[2] === 'voice') { try { localStorage.setItem('rw_pv_off', voiceOn() ? '1' : '0'); } catch (er) {} } else setFx(s[2], !fx(s[2])); setTimeout(draw, 80); }
       else if (k === 'go') {
-        var groups = [[function () { window.rwVoiceStudio('new'); }, function () { window.rwVoiceStudio('mine'); }, function () { window.rwVoiceStudio('review'); }, function () { window.rwVoiceStudio('actors'); }],
-          [null, function () { window.rwPetCore && window.rwPetCore.market(); }, function () { window.rwPetHub && window.rwPetHub(); }],
-          [function () { window.rwStickers.open(null, 'sys'); }, function () { window.rwSongEditor(null); }, function () { window.rwMusicManage(); }, function () { window.rwApprovals(); }]];
-        var f = groups[b.dataset.g][b.dataset.i]; if (!f) return showToast('กำลังวางแผนอยู่ เร็ว ๆ นี้ค่ะ', 'info'); close(); setTimeout(f, 60);
+        var GO = { review: function () { window.rwVoiceStudio('review'); }, actors: function () { window.rwVoiceStudio('actors'); }, new: function () { window.rwVoiceStudio('new'); }, mine: function () { window.rwVoiceStudio('mine'); },
+          appr: function () { window.rwApprovals(); }, grant: function () { window.rwMusicGrants(); }, musman: function () { window.rwMusicManage(); }, song: function () { window.rwSongEditor(null); },
+          meme: function () { window.rwStickers.open(null, 'sys'); }, market: function () { window.rwPetCore && window.rwPetCore.market(); }, pet: function () { window.rwPetHub && window.rwPetHub(); } };
+        var f = GO[b.dataset.k]; if (!f) return showToast('กำลังวางแผนอยู่ เร็ว ๆ นี้ค่ะ', 'info'); close(); setTimeout(f, 60);
       }
     });
   }
