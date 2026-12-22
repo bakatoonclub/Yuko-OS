@@ -15,20 +15,29 @@
 
   var css = document.createElement('style'); css.id = 'rwSupCss'; css.textContent =
     '#rwSupBadge{flex:none;position:relative;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:900;overflow:hidden;box-shadow:0 0 14px rgba(251,191,36,.55)}#rwSupBadge::after{content:"";position:absolute;top:0;left:-50%;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:rwSupShine 3s ease-in-out infinite}@keyframes rwSupShine{60%,100%{left:130%}}' +
-    '@media(max-width:439px){#rwSupBadge span{display:none}#rwSupBadge{width:30px;height:30px;padding:0;justify-content:center;font-size:15px}body.rw-sup #btnHeaderSuggestFeature{font-size:0!important;width:36px;height:34px;justify-content:center;padding:0!important}body.rw-sup #btnHeaderSuggestFeature::before{content:"💡";font-size:15px}body.rw-sup #btnHeaderSuggestFeature>*{display:none}}' +
+    '#btnHeaderSuggestFeature{display:none!important}body.rw-logged #btnMobileAuth{display:none!important}#rwHdrRank{flex:none;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:900;white-space:nowrap}' +
     '.rwSupSh{position:fixed;inset:0;z-index:9665;background:rgba(2,6,23,.76);display:flex;align-items:flex-end;justify-content:center}@media(min-width:640px){.rwSupSh{align-items:center}}.rwSupSh .sh{width:100%;max-width:500px;max-height:88dvh;overflow-y:auto;background:radial-gradient(400px 180px at 50% -40px,rgba(251,191,36,.25),transparent 70%),#181421;color:#fff;border-radius:24px 24px 0 0;padding:16px 14px max(env(safe-area-inset-bottom),18px)}@media(min-width:640px){.rwSupSh .sh{border-radius:24px}}' +
     '.rwSupSh .it{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}.rwSupSh .it .ic{font-size:22px}.rwSupSh .it b{display:block;font-size:13px}.rwSupSh .it small{display:block;font-size:11.5px;color:#cbd5e1;white-space:pre-wrap}.rwSupSh .bt{min-height:36px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1);color:#fff}.rwSupSh .bt.pri{background:#0866FF}.rwSupSh .bt.bad{background:#7f1d1d}.rwSupSh input,.rwSupSh textarea,.rwSupSh select{width:100%;background:#0f0d18;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:16px;color:#fff;margin-top:8px}#rwaPerk{display:inline-flex;align-items:center;height:30px;padding:0 12px;margin-left:6px;border-radius:99px;font-size:11.5px;font-weight:800;color:#e2e8f0;background:rgba(255,255,255,.1)}';
   document.head.appendChild(css);
 
   function style() { var k = (state.settings && state.settings.supStyle) || 'gold'; return STYLES[k] || STYLES.gold; }
+  /* v2.507 มุมขวาของแถบบน = ยศและสิทธิพิเศษของผู้ใช้ (เมนูแอดมิน/เสนอฟีเจอร์อยู่ในเมนูข้าง) */
   function paint() {
-    var logo = $('mobilePersonaName'), b = $('rwSupBadge'), on = isSup();
+    var sbtn = $('btnHeaderSuggestFeature'), box = sbtn && sbtn.parentNode, on = isSup();
+    document.body.classList.toggle('rw-logged', !!(state.currentUserId && !state.loggedOut));
     document.body.classList.toggle('rw-sup', on);
+    var b = $('rwSupBadge'), C = CU(), key = C && window.rwRankOf ? window.rwRankOf(C.user.uid) : '', d = key && window.RW_RANK_UI && window.RW_RANK_UI[key], r = $('rwHdrRank');
+    if (!box) return;
+    if (d) {
+      if (!r) { r = document.createElement('button'); r.type = 'button'; r.id = 'rwHdrRank'; r.addEventListener('click', function () { open(); }); box.appendChild(r); }
+      if (r.dataset.k !== key) { r.dataset.k = key; r.textContent = d[0]; r.style.background = d[1]; r.style.color = d[2]; r.title = 'ยศและสิทธิพิเศษของคุณ'; }
+    } else if (r) r.remove();
     if (!on) { if (b) b.remove(); }
-    else if (logo) {
-      if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'rwSupBadge'; b.setAttribute('aria-label', 'สถานะผู้สนับสนุน'); b.innerHTML = '💎<span> Supporter</span>'; b.addEventListener('click', function () { open(); }); logo.parentNode.insertBefore(b, logo.nextSibling); }
+    else {
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'rwSupBadge'; b.setAttribute('aria-label', 'สถานะผู้สนับสนุน'); b.innerHTML = '💎<span> Supporter</span>'; b.addEventListener('click', function () { open(); }); box.appendChild(b); }
       var s = style(); b.style.background = 'linear-gradient(135deg,' + s[1] + ')'; b.style.color = s[2];
     }
+    if (d && b) { b.querySelector('span').hidden = window.innerWidth < 400; } else if (b) b.querySelector('span').hidden = false;
     var ez = document.querySelector('#rwAbout .rwa-ez'); if (ez && !$('rwaPerk')) { var p = document.createElement('button'); p.type = 'button'; p.id = 'rwaPerk'; p.textContent = '✨ สิทธิ์ผู้สนับสนุน'; p.addEventListener('click', function () { try { closeLeftDrawer(); } catch (e) {} open(); }); ez.appendChild(p); }
   }
   async function load(force) {
