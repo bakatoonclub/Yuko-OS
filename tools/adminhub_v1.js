@@ -15,7 +15,7 @@
       ['🗳️', 'คำขออนุมัติ', 'ทีมงานขอลบ/แก้ เจ้าของตัดสิน', 0, function () { window.rwApprovals(); }, 'apr']]],
     ['🎵 เพลง', [
       ['➕', 'ลงเพลง OFFICIAL', 'MP3 WAV FLAC', 1, function () { window.rwSongEditor(null); }, 'song'],
-      ['🎙️', 'สตูดิโอพากย์น้อง', 'อัดเสียง อนุมัติ เลือกนักพากย์', 1, function () { window.rwVoiceStudio(); }, 'voice'],
+      ['✨', 'สตูดิโอ RealWorld', 'เสียงพากย์ ตัวละคร งานของทีม', 1, function () { window.rwStudio(); }, 'voice'],
       ['🔑', 'สิทธิ์ส่งเพลง', 'เลือกแอดมินที่ส่งเพลงได้', 1, function () { window.rwMusicGrants(); }, 'grant'],
       ['🗂️', 'จัดการ/ลบเพลง', 'กรองตามสิทธิ์ ลบทีเดียว', 1, function () { window.rwMusicManage(); }, 'musman'],
       ['🎧', 'คลังเพลง', 'ฟัง แก้ไข ซ่อน ลบ', 0, function () { window.rwPlayer.open(); }, 'lib']]],

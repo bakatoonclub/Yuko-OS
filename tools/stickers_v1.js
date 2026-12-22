@@ -59,8 +59,8 @@
       + (items.length ? '' : '<div class="em">' + (sys ? 'ยังไม่มีมีมในคลังระบบ' : 'ยังไม่มีสติกเกอร์ กด ＋ เพื่อเพิ่มรูปมีมของคุณ<br>หรือแตะสติกเกอร์ของเพื่อนค้างไว้เพื่อเก็บ') + '</div>');
     var ed = el.querySelector('[data-s="edit"]'); ed.textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ'; ed.hidden = !canAdd;
   }
-  function open(t) {
-    target = t; edit = false; close(); el = document.createElement('div'); el.id = 'rwStk';
+  function open(t, startTab) {
+    target = t; if (startTab) { tab = startTab; if (startTab === 'sys') loadMemes(true); } edit = false; close(); el = document.createElement('div'); el.id = 'rwStk';
     el.innerHTML = '<div class="sh"><div class="hd"><b>🖼️ สติกเกอร์ของฉัน</b><button type="button" data-s="edit"></button><button type="button" data-s="x">✕</button></div><div class="tb"></div><div class="gr"></div><input type="file" accept="image/*" multiple hidden></div>';
     document.body.appendChild(el); draw();
     el.querySelector('input').addEventListener('change', async function (e) {
