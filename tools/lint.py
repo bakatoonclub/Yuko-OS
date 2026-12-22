@@ -100,6 +100,11 @@ def main(path):
         if r.returncode:
             syntax_ok = False
             print(f'SYNTAX_ERROR script#{i}:', r.stderr.strip()[:400])
+    # v2.574 version.json ต้องตรงกับ APP_VERSION เสมอ (แอปใช้เช็กอัปเดต) → เขียนให้อัตโนมัติ อย่าลืม commit ไฟล์นี้
+    vm = re.search(r"const APP_VERSION = '([0-9.]+)'", html)
+    if vm and os.path.basename(sys.argv[1] if len(sys.argv) > 1 else 'index.html') == 'index.html':
+        vf = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'index.html')), 'version.json'); want = '{"v":"%s"}\n' % vm.group(1)
+        if not os.path.exists(vf) or open(vf).read() != want: open(vf, 'w').write(want); print('VERSION_JSON: updated', vm.group(1))
     # เวลาใน changelog ต้องเป็นเวลาจริง ห้ามล้ำอนาคต (ใช้ `TZ=Asia/Bangkok date` ก่อนกรอก)
     at = re.search(r"at: '(20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\+07:00)'", html)
     if at and __import__('datetime').datetime.fromisoformat(at.group(1)).timestamp() > __import__('time').time() + 300:
