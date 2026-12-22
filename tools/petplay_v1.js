@@ -9,7 +9,7 @@
   var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
 
   var css = document.createElement('style'); css.id = 'rwPlayCss';
-  css.textContent = '#rwPlay{position:fixed;inset:0;z-index:9660;background:rgba(2,6,23,.82);display:flex;align-items:flex-end;justify-content:center;color:#fff}@media(min-width:640px){#rwPlay{align-items:center}}'
+  css.textContent = '#rwPlay{position:fixed;inset:0;z-index:9800;background:rgba(2,6,23,.82);display:flex;align-items:flex-end;justify-content:center;color:#fff}@media(min-width:640px){#rwPlay{align-items:center}}'
     + '#rwPlay .sh{width:100%;max-width:470px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 12px max(env(safe-area-inset-bottom),14px);border-radius:30px 30px 0 0;background:linear-gradient(#171334,#0d0b1c);border:1px solid rgba(196,181,253,.4);animation:rwPlUp .36s cubic-bezier(.2,1.2,.4,1)}@media(min-width:640px){#rwPlay .sh{border-radius:30px}}@keyframes rwPlUp{from{transform:translateY(40px);opacity:0}}'
     + '#rwPlay .hd{display:flex;align-items:center;gap:8px}#rwPlay .hd b{flex:1;min-width:0;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rwPlay .hd button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12)}'
     + '#rwPlay .team{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}#rwPlay .sl{position:relative;height:74px;border-radius:18px;background:rgba(255,255,255,.06);border:2px dashed rgba(196,181,253,.35);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;font-size:10px;font-weight:800}#rwPlay .sl .mi{position:absolute;left:50%;top:-20px;translate:-50% 0;scale:.5;pointer-events:none}#rwPlay .sl span{position:relative;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px 4px}#rwPlay .sl.has{border-style:solid}#rwPlay .sl.main{border-color:#fbbf24;box-shadow:0 0 14px -2px #fbbf24}#rwPlay .sl.add{justify-content:center;font-size:22px;color:#a5b4fc}'
@@ -17,6 +17,8 @@
     + '#rwPlay .fl{position:absolute;pointer-events:none;font-size:22px;animation:rwPlFl 1.1s ease-out forwards}@keyframes rwPlFl{to{transform:translateY(-80px) scale(1.4);opacity:0}}#rwPlay .tap{position:absolute;width:46px;height:46px;border-radius:50%;font-size:28px;animation:rwPlPop .25s cubic-bezier(.2,1.8,.4,1)}@keyframes rwPlPop{from{scale:0}}'
     + '#rwPlay .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}#rwPlay .acts button,#rwPlay .row button{padding:9px 4px;border-radius:18px;font-size:12px;font-weight:800;background:linear-gradient(160deg,rgba(139,92,246,.32),rgba(255,255,255,.05));border:1px solid rgba(196,181,253,.3)}#rwPlay .acts i{display:block;font-style:normal;font-size:24px}#rwPlay .acts small{display:block;font-size:10px;color:#a7f3d0;font-weight:700}#rwPlay .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#rwPlay .row button{flex:1;min-width:30%}#rwPlay button[disabled]{opacity:.4}'
     + '#rwPlay .box{margin-top:9px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.06);font-size:12px;line-height:1.55}#rwPlay .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}#rwPlay .bar u{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fbbf24);transition:width .5s}'
+    + '#rwPlay .pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}#rwPlay .pc{position:relative;height:112px;border-radius:20px;background:linear-gradient(160deg,rgba(139,92,246,.3),rgba(255,255,255,.04));border:1px solid rgba(196,181,253,.3);overflow:hidden;animation:rwPlPk .4s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes rwPlPk{from{transform:scale(.5) rotate(-6deg);opacity:0}}#rwPlay .pc .mi{position:absolute;left:50%;top:-12px;translate:-50% 0;scale:.62;pointer-events:none}#rwPlay .pc b{position:absolute;left:4px;right:4px;bottom:16px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rwPlay .pc small{position:absolute;left:0;right:0;bottom:3px;font-size:9.5px;color:#fde68a}#rwPlay .pc.top{border-color:#fbbf24;box-shadow:0 0 14px -3px #fbbf24}#rwPlay .pc.top::after{content:"⭐ ใช้บ่อย";position:absolute;left:6px;top:5px;font-size:9px;font-weight:900;padding:1px 6px;border-radius:99px;background:#f59e0b;color:#1c1203}'
+    + '#rwPlay .ops{display:flex;gap:6px;margin-top:8px}#rwPlay .ops button{flex:1;padding:10px;border-radius:16px;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.1)}#rwPlay .ops .go{background:linear-gradient(135deg,#f59e0b,#ec4899)}#rwPlay .star{position:absolute;top:-30px;font-size:30px;width:44px;height:44px;animation:rwPlSt linear forwards}@keyframes rwPlSt{to{transform:translateY(260px) rotate(200deg)}}'
     + '.rwRx{position:fixed;z-index:2147483000;pointer-events:none;font-size:22px;animation:rwPlFl 1s ease-out forwards}@keyframes rwPlFl2{to{opacity:0}}';
   document.head.appendChild(css);
 
@@ -44,11 +46,12 @@
   var TRICKS = [['sit', '🐾', 'นั่ง', 0, 3], ['jump', '⤴️', 'กระโดด', 0, 0], ['spin', '🌀', 'หมุนตัว', 1, 1], ['dance', '💃', 'เต้น', 2, 4], ['roll', '🛞', 'กลิ้ง', 3, 1]];
   var TRIPS = [['s', '🌿', 'สวนหลังบ้าน', 30, 2], ['m', '⛰️', 'เนินเมฆ', 120, 6], ['l', '🌌', 'ถ้ำดาว', 480, 15]];
   var FINDS = ['ใบไม้รูปหัวใจ 🍃', 'ก้อนหินสีรุ้ง 🪨', 'ขนนกนุ่ม ๆ 🪶', 'เปลือกหอยเล็ก 🐚', 'ดอกไม้เรืองแสง 🌸', 'เศษดาว ✨', 'ลูกแก้วใส 🔮'];
-  var CARE = ['pat', 'bath', 'ball', 'trick', 'nap'], el = null, timer = 0;
+  var CARE = ['pat', 'bath', 'ball', 'trick', 'nap', 'star', 'sing'], el = null, timer = 0;
   function day() { var S = core().S(), d = new Date().toDateString(); S.play = S.play || {}; if (S.play.d !== d) { S.play.d = d; S.play.done = {}; S.play.got = 0; S.play.expRw = 0; } S.play.diary = S.play.diary || []; return S.play; }
   function diary(t) { var P = day(); P.diary.unshift({ ts: Date.now(), t: t }); P.diary.length = Math.min(P.diary.length, 20); }
   function did(k, text) {
     var C = core(), P = day(); var first = !P.done[k]; P.done[k] = 1;
+    var S0 = C.S(); S0.petUse = S0.petUse || {}; S0.petUse[S0.skin] = (S0.petUse[S0.skin] || 0) + 1;
     C.care(k === 'nap' ? 2 : 3, first ? 2 : 0); if (first) diary(text); C.save(); paintMission();
   }
   function say(t) { var s = el && el.querySelector('.say'); if (s) s.textContent = t; }
@@ -68,8 +71,12 @@
     box.innerHTML = h;
     var p = el.querySelector('.pickbox');
     if (!picking) { p.innerHTML = ''; return; }
-    var rest = C.pets().filter(function (x) { return t.indexOf(x) < 0; });
-    p.innerHTML = '<div class="box">' + (rest.length ? 'เลือกน้องเข้าช่องสำรอง<div class="row">' + rest.map(function (x) { return '<button type="button" data-p="join" data-id="' + E(x) + '">' + E(C.name(x)) + '</button>'; }).join('') + '</div>' : 'ยังไม่มีน้องตัวอื่น<div class="row"><button type="button" data-p="market">🛍️ ไปตลาดรับน้องใหม่</button></div>') + '</div>';
+    if (typeof picking === 'string') { /* แตะน้องสำรอง → ตั้งเป็นหลัก หรือเอาออก */
+      p.innerHTML = '<div class="box">' + E(C.name(picking)) + '<div class="ops"><button type="button" class="go" data-p="main" data-id="' + E(picking) + '">👑 ตั้งเป็นน้องหลัก</button><button type="button" data-p="drop" data-id="' + E(picking) + '">↩️ เอาออกจากช่อง</button></div></div>'; return;
+    }
+    var use = S.petUse || {}, all = C.pets().filter(function (x) { return t.indexOf(x) < 0; }).sort(function (a, b) { return (use[b] || 0) - (use[a] || 0); });
+    p.innerHTML = '<div class="box">🐾 น้องทั้งหมดของคุณ (' + all.length + ') • ตัวที่ใช้บ่อยอยู่หน้าสุด' + (all.length ? '<div class="pk">' + all.map(function (x, i) { return '<button type="button" class="pc' + (i === 0 && use[x] ? ' top' : '') + '" data-p="join" data-id="' + E(x) + '" style="animation-delay:' + Math.min(i, 12) * 45 + 'ms"><div class="mi">' + mini(x) + '</div><b>' + E(C.name(x)) + '</b><small>' + (use[x] ? 'เล่นด้วยแล้ว ' + use[x] + ' ครั้ง' : 'ยังไม่ได้เล่นด้วย') + '</small></button>'; }).join('') + '</div>' : '<div class="ops"><button type="button" class="go" data-p="market">🛍️ ยังไม่มีน้องตัวอื่น ไปตลาดรับน้องใหม่</button></div>') + '</div>';
+    try { p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
   function paintStage() { el.querySelector('.me').innerHTML = '<div class="in">' + mini(core().S().skin) + '</div>'; el.querySelector('.hd b').textContent = '🎮 เล่นกับ' + core().S().name; }
   function paintMission() {
@@ -95,12 +102,25 @@
     }
     say(icon === '🎾' ? 'แตะลูกบอลให้น้องวิ่งตาม ' + n + ' ครั้ง' : 'แตะฟองสบู่ให้ครบ ' + n + ' ฟอง'); spawn();
   }
+  function starGame() { /* ดาวตก แตะให้ได้ 6 ดวงใน 12 วินาที */
+    var st = el.querySelector('.stage'), got = 0, end = Date.now() + 12000, t = 0;
+    st.querySelectorAll('.star,.tap').forEach(function (n) { n.remove(); }); say('แตะดาวที่ตกลงมาให้ได้ 6 ดวง!');
+    function drop() {
+      if (!el || Date.now() > end) { clearInterval(t); if (el && got < 6) say('ได้ ' + got + ' ดวง ลองใหม่ได้นะ ✨'); return; }
+      var s = document.createElement('button'); s.type = 'button'; s.className = 'star'; s.textContent = pick(['⭐', '🌟', '✨']); s.style.left = (5 + Math.random() * 80) + '%'; s.style.animationDuration = (2.2 + Math.random() * 1.2) + 's';
+      s.addEventListener('click', function (e) { e.stopPropagation(); s.remove(); got++; react(me(), e.clientX, e.clientY, ['⭐']); core().beep(700 + got * 60, 1200 + got * 60); say('ได้แล้ว ' + got + '/6'); if (got >= 6) { clearInterval(t); st.querySelectorAll('.star').forEach(function (n) { n.remove(); }); say('เก่งมาก! จับดาวครบ 🌟'); did('star', 'ช่วยเจ้าของจับดาวตกได้ครบ'); } });
+      s.addEventListener('animationend', function () { s.remove(); }); st.appendChild(s);
+    }
+    t = setInterval(drop, 650); drop();
+  }
   function act(k) {
     var C = core(), S = C.S(), nm = S.name;
     if (k === 'pat') { react(me()); C.beep(660, 1100); say(pick(['ฮิๆ จั๊กจี้!', 'ลูบอีกนะ~', 'ชอบจัง 💖'])); did('pat', 'โดนลูบหัวจนยิ้มแก้มปริ'); }
     else if (k === 'bath') game(6, '🫧', function () { say('ตัวหอมฟุ้งเลย ✨'); did('bath', 'อาบน้ำฟองฟอด ตัวหอมฟุ้ง'); });
     else if (k === 'ball') game(5, '🎾', function () { say('สนุกมาก! เอาอีกไหม'); did('ball', 'วิ่งไล่ลูกบอลจนหอบ'); });
     else if (k === 'nap') { say('งืม… Zzz'); react(me(), null, null, ['💤', '🌙']); did('nap', 'งีบพักสายตาอย่างสบายใจ'); }
+    else if (k === 'star') starGame();
+    else if (k === 'sing') { say(pick(['ลา~ ล้า~ ลั้น~ 🎶', 'ฮัมเพลงโปรดให้ฟังนะ 🎵', 'ร้องคู่กันไหม~ 🎤'])); react(me(), null, null, ['🎵', '🎶', '🎤']); C.beep(523, 784); setTimeout(function () { C.beep(659, 988); }, 180); did('sing', 'ร้องเพลงให้เจ้าของฟังจนเพลิน'); }
     else if (k === 'trick') {
       var lv = C.level();
       el.querySelector('.tricks').innerHTML = '<div class="box">ฝึกท่า (สนิทขึ้นแล้วปลดท่าใหม่)<div class="row">' + TRICKS.map(function (t) { var n = (S.tricks || {})[t[0]] || 0; return '<button type="button" data-p="do" data-id="' + t[0] + '"' + (lv < t[3] ? ' disabled' : '') + '>' + t[1] + ' ' + t[2] + '<br><small>' + (lv < t[3] ? 'สนิทระดับ ' + t[3] : '⭐'.repeat(Math.min(3, Math.floor(n / 5))) || 'ฝึกแล้ว ' + n) + '</small></button>'; }).join('') + '</div></div>';
@@ -111,7 +131,7 @@
     var C = core(); if (!C || !C.S()) { showToast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); return; }
     C.ready(); close(); el = document.createElement('div'); el.id = 'rwPlay';
     el.innerHTML = '<div class="sh"><div class="hd"><b></b><button type="button" data-p="x" aria-label="ปิด">✕</button></div><div class="team"></div><div class="pickbox"></div><div class="stage"><div class="say"></div><div class="me"></div></div>'
-      + '<div class="acts">' + [['pat', '🤚', 'ลูบหัว'], ['bath', '🛁', 'อาบน้ำ'], ['ball', '🎾', 'เล่นบอล'], ['trick', '🎓', 'ฝึกท่า'], ['nap', '😴', 'งีบพัก']].map(function (a) { return '<button type="button" data-p="act" data-k="' + a[0] + '"><i>' + a[1] + '</i>' + a[2] + '<small></small></button>'; }).join('') + '<button type="button" data-p="bag"><i>🎒</i>กระเป๋า<small></small></button></div>'
+      + '<div class="acts">' + [['pat', '🤚', 'ลูบหัว'], ['bath', '🛁', 'อาบน้ำ'], ['ball', '🎾', 'เล่นบอล'], ['star', '🌟', 'จับดาว'], ['sing', '🎤', 'ร้องเพลง'], ['trick', '🎓', 'ฝึกท่า'], ['nap', '😴', 'งีบพัก']].map(function (a) { return '<button type="button" data-p="act" data-k="' + a[0] + '"><i>' + a[1] + '</i>' + a[2] + '<small></small></button>'; }).join('') + '<button type="button" data-p="bag"><i>🎒</i>กระเป๋า<small></small></button></div>'
       + '<div class="tricks"></div><div class="box mis"></div><div class="box trip"></div><div class="box dia"></div></div>';
     document.body.appendChild(el); paintTeam(); paintStage(); paintMission(); paintTrip(); timer = setInterval(function () { if (el && day().exp) paintTrip(); }, 20000);
     el.addEventListener('click', function (e) {
@@ -121,8 +141,10 @@
       if (k === 'x') close();
       else if (k === 'act') act(b.dataset.k);
       else if (k === 'add') paintTeam(true);
-      else if (k === 'join') { S.team = teamIds().slice(1).concat([id]).slice(0, 4); C.save(); paintTeam(); react(me(), null, null, ['🤝', '✨']); }
-      else if (k === 'slot') { if (id === S.skin) return act('pat'); var keep = teamIds().filter(function (x) { return x !== id; }); if (C.setMain(id)) { S.team = keep.slice(0, 4); C.save(); paintTeam(); paintStage(); say('👑 ' + S.name + ' ร่างนี้เป็นน้องหลักแล้ว'); react(me()); } }
+      else if (k === 'join') { if (teamIds().length >= 5) { say('ช่องเต็มแล้ว (5 ตัว) เอาตัวไหนออกก่อนนะ'); return paintTeam(); } S.team = teamIds().slice(1).concat([id]).slice(0, 4); C.save(); paintTeam(); react(me(), null, null, ['🤝', '✨']); }
+      else if (k === 'slot') { if (id === S.skin) return act('pat'); paintTeam(id); }
+      else if (k === 'drop') { S.team = teamIds().slice(1).filter(function (x) { return x !== id; }); C.save(); paintTeam(); say('พักไว้ก่อนนะ 👋'); }
+      else if (k === 'main') { var keep = teamIds().filter(function (x) { return x !== id; }); if (C.setMain(id)) { S.team = keep.slice(0, 4); S.petUse = S.petUse || {}; S.petUse[id] = (S.petUse[id] || 0) + 1; C.save(); paintTeam(); paintStage(); say('👑 ตัวนี้เป็นน้องหลักแล้ว'); react(me(), null, null, ['👑', '✨', '💫']); } }
       else if (k === 'market') { close(); C.market(); }
       else if (k === 'bag') { close(); window.rwPetBag && window.rwPetBag(); }
       else if (k === 'claim') { if (!P.got) { P.got = 1; C.save(); window.rwPetCredit(5); react(me(), null, null, ['🎁', '🪙']); C.beep(700, 1400); paintMission(); } }
