@@ -47,6 +47,7 @@
   }
   /* v2.543 หน้าน้องตรงกับอารมณ์จริง • ถ้าสบายดี ใช้สีหน้าตามนิสัยที่เลือก */
   function face() { var tk = window.rwPetTalk && window.rwPetTalk.mood(); if (tk && C().label(tk)) return tk; var c = C(), m = c.mood(); return ['ok', 'happy', 'joy'].indexOf(m) >= 0 && c.S().persona ? EXP[c.S().persona] || m : m; }
+  var pk = [];
   function live() { if (!el || !C() || !C().S()) return; var m = face(), v = el.querySelector('.pv .rwpv'), t = el.querySelector('.chip.mo'), l = C().label(m); if (v && v.getAttribute('data-m') !== m) v.setAttribute('data-m', m); if (t && t.textContent !== l) t.textContent = l; }
   setInterval(live, 500);
   function voice() { var S = C().S(); return !!(window.rwVoiceOf && window.rwVoiceOf(S.skin, C().persona()[0], face())); }
@@ -75,7 +76,7 @@
       if (e.target === el) return close();
       var b = e.target.closest('[data-h]'); if (!b) return; var k = b.dataset.h, S = c.S();
       if (k === 'x') close();
-      else if (k === 'poke') { window.rwPetReact && window.rwPetReact(b.querySelector('.mi'), e.clientX, e.clientY); if (!voice()) c.beep(600 + Math.random() * 300, 1000); c.pat(); setTimeout(draw, 700); }
+      else if (k === 'poke') { var nw = Date.now(); pk = pk.filter(function (t) { return nw - t < 2600; }); pk.push(nw); if (pk.length >= 4 && window.rwPetFrolic) { pk = []; c.pat(); window.rwPetFrolic(b.querySelector('.mi'), function () { return el && el.querySelector('.pv .mi'); }); return; } window.rwPetReact && window.rwPetReact(b.querySelector('.mi'), e.clientX, e.clientY); if (!voice()) c.beep(600 + Math.random() * 300, 1000); c.pat(); setTimeout(draw, 700); }
       else if (k === 'feed') { c.feed(); draw(); } else if (k === 'toy') { c.play(); window.rwPetReact && window.rwPetReact(el.querySelector('.pv .mi'), null, null, ['🎾', '✨']); draw(); } else if (k === 'med') { c.med(); draw(); }
       else if (k === 'per') { showPer = !showPer; draw(); }
       else if (k === 'setper') { c.setPersona(b.dataset.id); c.express(EXP[b.dataset.id] || 'happy', 3200); showPer = false; draw(); setTimeout(voice, 350); window.rwPetReact && window.rwPetReact(el.querySelector('.pv .mi'), null, null, ['🎭', '✨', '💫']); }

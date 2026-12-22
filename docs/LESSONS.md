@@ -235,3 +235,6 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - iPhone: หลัง prompt()/confirm()/await แล้วสั่ง input.click() หน้าเลือกไฟล์จะไม่เปิดและไม่มี event กลับมา โค้ดค้าง → ใช้ฟอร์มในแอปที่ผู้ใช้กดปุ่มเลือกไฟล์เอง
 - สิทธิ์หนึ่งอย่างต้องมีผู้ตั้งค่าที่เดียว (v2.471–2.547 ตัวเช็กใน songedit ปิดสิทธิ์เพลงของคนที่ไม่ใช่แอดมินทุก 4 วิ แม้เพิ่งได้รับ)
 - ของลอยห้ามมีตัวจัดตำแหน่งสองระบบ (edgeTidy + dodge ทำให้โลโก้กระตุก) • hover ห้ามขยับองค์ประกอบหนีเมาส์ • ชิดขวาให้ใช้ clientWidth ไม่ใช่ innerWidth (แถบเลื่อนบัง)
+
+- CSS `scale:` คูณกับ translate3d ใน transform: ปุ่มที่วางตำแหน่งด้วย transform (left/top 0) จะกระโดดตอน hover → ใส่คลาส rw-nofx
+- cloneNode ที่มี SVG ไล่สี ห้ามลบ id
