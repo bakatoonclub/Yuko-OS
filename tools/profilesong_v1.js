@@ -12,7 +12,7 @@
   function weak() { return !!((window.rwDev && window.rwDev.tier === 'low') || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)); }
   var forced = false;
   function applyLite() {
-    var p = prefs(), on = p.lite || (p.autolite && weak()), h = document.documentElement;
+    if (window.rwGfx) return; /* v2.568 ระดับกราฟิกกลางคุมแทน */ var p = prefs(), on = p.lite || (p.autolite && weak()), h = document.documentElement;
     if (on) { h.classList.add('rw-lite', 'rw-lite-user'); forced = true; }
     else if (forced) { h.classList.remove('rw-lite', 'rw-lite-user'); forced = false; }
   }
@@ -215,10 +215,10 @@
     el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎚️ เสียงและเอฟเฟกต์</b><button type="button" data-x>✕</button></div>' +
       row('auto', 'เล่นเพลงเมื่อเข้าโปรไฟล์', 'เพลงของเจ้าของโปรไฟล์ดังเอง') + row('fade', 'เฟดเสียงนุ่มๆ', 'ค่อยๆ ดังขึ้นและเบาลง') +
       '<label><span><b>ความดังเพลงโปรไฟล์</b></span><input type="range" min="0" max="100" value="' + p.vol + '" data-k="vol"></label>' +
-      row('lite', 'ลดเอฟเฟกต์', 'ปิดแสงวิบวับและแอนิเมชันหนักๆ เครื่องลื่นขึ้น ประหยัดแบต') + row('autolite', 'ลดเองเมื่อเครื่องไม่ไหว', weak() ? 'เครื่องนี้: ระบบกำลังลดเอฟเฟกต์ให้' : 'เครื่องนี้สเปกพอ ยังไม่ต้องลด') +
+      '<button type="button" class="more" data-gfx>⚡ กราฟิกและความลื่น ›</button>' +
       (window.rwSounds ? '<button type="button" class="more" data-snd>🔔 เสียงเรียกเข้าและแจ้งเตือน ›</button>' : '') + '</div>';
     el.addEventListener('input', function (e) { var k = e.target.dataset.k; if (!k) return; setPref(k, e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value)); if (k === 'vol' && au && !au.paused) ramp(prefs().vol / 100, 0.1); });
-    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-x]')) return el.remove(); if (e.target.closest('[data-snd]')) { el.remove(); window.rwSounds.open(); } });
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-x]')) return el.remove(); if (e.target.closest('[data-gfx]')) { el.remove(); return window.rwGfx && window.rwGfx.open(); } if (e.target.closest('[data-snd]')) { el.remove(); window.rwSounds.open(); } });
     document.body.appendChild(el);
   }
   window.rwAvSettings = settings;

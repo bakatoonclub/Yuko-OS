@@ -121,6 +121,109 @@
   try { navigator.mediaDevices.addEventListener('devicechange', function () { wake(); setTimeout(function () { if (navigator.userActivation && navigator.userActivation.hasBeenActive) probe(true); }, 800); }); } catch (e) {}
 } catch (e) {} })();
   </script>
+  <script id="rwGfxJs">
+/* v2.568 ระดับกราฟิกกลาง: ตัวเดียวคุมเอฟเฟกต์ทั้งแอป (แทนตัวปรับความลื่นเดิมที่แยกกัน 5 ชุดและทับกันเอง)
+   0 ปิดหมด • 1 ประหยัด • 2 สมดุล • 3 สูง • 4 สูงสุด • auto = เลือกจากรุ่นเครื่อง + ค่าที่เจ้าของตั้งต่อรุ่น (config/perf.models) + ความกระตุกที่วัดได้จริง
+   ผู้ใช้เลือกเองแล้ว = ใช้ตามนั้นเสมอ ระบบไม่แอบลด • ฟีเจอร์ใหม่: rwGfx.level(), rwGfx.n(จำนวนอนุภาค), rwGfx.watch(ms) ตอนเริ่มเอฟเฟกต์ใหญ่ • ตรวจ: tools/gfx_check.js */
+(function () {
+  if (window.rwGfx) return;
+  var H = document.documentElement, IDS = ['off', 'low', 'mid', 'high', 'max'], NAME = ['ปิดเอฟเฟกต์ทั้งหมด', 'ประหยัด', 'สมดุล', 'สูง', 'สูงสุด'], ICON = ['🚫', '🔋', '⚖️', '✨', '🚀'], SUB = ['นิ่งสนิท ไม่มีแอนิเมชัน แสง หรือเบลอ ลื่นและประหยัดแบตที่สุด', 'เหลือแค่การเคลื่อนไหวที่จำเป็น เหมาะกับเครื่องสเปกต่ำ', 'มีเอฟเฟกต์พอดี ปิดเบลอที่กินเครื่อง', 'เอฟเฟกต์ครบ อนุภาคเบากว่าสูงสุด', 'เปิดทุกอย่างเต็มที่ เหมาะกับเครื่องแรง'];
+  var get = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, put = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }, json = function (k) { try { return JSON.parse(get(k, 'null')); } catch (e) { return null; } };
+  var KEY = 'rw_perf_lv', L = -1, cfg = json('rw_gfx_cfg') || {}, bad = 0, good = 0, quietT = 0, stilled = new Set();
+  /* ย้ายค่าที่ผู้ใช้เคยตั้งไว้ในตัวเก่า (ครั้งเดียว) */
+  if (get('rw_gfx_mig', '') !== '1') { var av = json('rw_av') || {}, v0 = get(KEY, 'auto'); if (v0 === 'full') put(KEY, 'max'); else if (v0 === 'auto' && av.lite === true) put(KEY, 'low'); if (get('rw_auto_lite', '0') === '1') { put('rw_gfx_pen', 1); put('rw_gfx_pen_ts', Date.now()); } put('rw_gfx_mig', '1'); }
+  var pick = function () { var v = get(KEY, 'auto'); return v === 'full' ? 'max' : IDS.indexOf(v) >= 0 ? v : 'auto'; };
+  var dev = function () { return window.rwDev || json('rw_dev_v1') || {}; };
+  var modelKey = function (m) { return String(m || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60); };
+  function base() {
+    var d = dev(), m = cfg.models && cfg.models[modelKey(d.model)]; if (typeof m === 'number' && m >= 0 && m <= 4) return m;
+    var c = navigator.hardwareConcurrency || 0, r = navigator.deviceMemory || 0, ios = /iPhone|iPad|iPod/.test(navigator.userAgent), h = Math.max(screen.width, screen.height);
+    if (d.tier === 'low' || (r && r <= 2) || (c && c <= 2)) return 1; if (ios && h <= 736) return 2; /* iPhone รุ่นปุ่มโฮม */ if (d.tier === 'high') return 3; if (d.tier === 'mid' || (r && r <= 4) || (!ios && c && c <= 4)) return 2; return 3;
+  }
+  var pen = function () { return Math.min(2, Math.max(0, +get('rw_gfx_pen', 0) || 0)); }; function tune() { return get('rw_fx_auto', '1') !== '0'; }
+  function auto() { var b = base(), n = tune() ? pen() : 0; b = b > 1 ? Math.max(1, b - n) : b; try { if (matchMedia('(prefers-reduced-motion:reduce)').matches) b = Math.min(b, 1); } catch (e) {} return b; }
+  function level() { var p = pick(); return p === 'auto' ? auto() : IDS.indexOf(p); }
+  var fx = function (k) { return get('rw_fx_' + k, '1') !== '0'; };
+  function apply() {
+    var n = level(), T = function (c, on) { if (H.classList.contains(c) !== !!on) H.classList.toggle(c, !!on); };
+    T('rw-lite', n < 2); T('rw-p-low', n < 2); T('rw-petlow', n < 2); T('rw-p-mid', n === 2); T('rw-lite-user', false); T('rw-no-anim', !n || !fx('anim')); T('rw-no-glow', !n || !fx('glow')); T('rw-no-blur', !n || !fx('blur'));
+    for (var i = 0; i < 5; i++) T('rw-g' + i, i === n);
+    if (n === L) return; var up = n > L; L = n; if (n < 2) { clearInterval(quietT); quietT = setInterval(quiet, 4000); setTimeout(quiet, 60); } else { clearInterval(quietT); quietT = 0; if (up) wake(); }
+    try { window.dispatchEvent(new CustomEvent('rwperf', { detail: { lite: n < 2 } })); window.dispatchEvent(new CustomEvent('rwgfx', { detail: { level: n } })); } catch (e) {}
+  }
+  /* ประหยัด: หยุดแอนิเมชันวนไม่รู้จบที่เป็นของตกแต่ง (เหลือวงโหลด) คืนให้เมื่อเพิ่มระดับ */
+  function quiet() { if (document.hidden || !document.getAnimations || L > 1) return; document.getAnimations().forEach(function (a) { try { var e = a.effect, t = e && e.target; if (!a.animationName || !t || e.getComputedTiming().iterations !== Infinity || t.closest('.animate-spin,[data-rw-spin],[aria-busy=true]') || /spin|load/i.test(a.animationName)) return; a.cancel(); stilled.add(a); } catch (er) {} }); }
+  function wake() { stilled.forEach(function (a) { try { if (a.effect && a.effect.target && a.effect.target.isConnected) a.play(); } catch (e) {} }); stilled.clear(); }
+  /* แอนิเมชันจากสคริปต์ทุกตัว: ปิดหมด = จบทันที (onfinish ยังทำงาน) • ประหยัด = ไม่วนซ้ำ */
+  var an = Element.prototype.animate; if (an) Element.prototype.animate = function (k, o) { if (L > 1 && fx('anim')) return an.call(this, k, o); var q = typeof o === 'number' ? { duration: o } : Object.assign({}, o); if (!L || !fx('anim')) { q.duration = 1; q.delay = 0; q.endDelay = 0; q.iterations = 1; } else if (q.iterations === Infinity) q.iterations = 1; return an.call(this, k, q); };
+  /* วัดจริง: ratio = สัดส่วนเฟรมที่ช้ากว่า 50ms */
+  function note(ratio, lms) {
+    if (pick() !== 'auto' || !tune()) return; if (ratio > .25 || (lms > 900 && ratio > .12)) { bad++; good = 0; } else if (ratio < .06) { good++; bad = Math.max(0, bad - .5); }
+    if (bad >= 3 && pen() < 2 && level() > 1) { bad = 0; put('rw_gfx_pen', pen() + 1); put('rw_gfx_pen_ts', Date.now()); put('rw_gfx_good', 0); apply(); try { showToast('ปรับกราฟิกเป็น “' + NAME[level()] + '” ให้ลื่นขึ้นแล้ว • เลือกเองได้ที่ เมนู › ⚡ กราฟิก', 'info'); } catch (e) {} }
+    else if (good >= 4) { good = 0; var g = +get('rw_gfx_good', 0) + 1; put('rw_gfx_good', g); if (g >= 4 && pen() && Date.now() - get('rw_gfx_pen_ts', 0) > 3 * 864e5) { put('rw_gfx_pen', pen() - 1); put('rw_gfx_pen_ts', Date.now()); put('rw_gfx_good', 0); apply(); } }
+  }
+  function frames(ms) { return new Promise(function (ok) { var t0 = performance.now(), p = t0, n = 0, slow = 0, w = 0; (function f() { requestAnimationFrame(function () { var t = performance.now(), d = t - p; p = t; n++; if (d > 50) slow++; w = Math.max(w, d); if (t - t0 < ms) f(); else ok({ fps: Math.round(n * 1000 / (t - t0)), slow: slow / Math.max(1, n), worst: Math.round(w), hidden: document.hidden }); }); })(); }); }
+  var watching = 0; function watch(ms) { if (watching || L < 2 || pick() !== 'auto' || document.hidden) return; watching = 1; frames(ms || 700).then(function (r) { watching = 0; if (!r.hidden) note(r.slow, 0); }); }
+  function set(id) { if (id !== 'auto' && IDS.indexOf(id) < 0) return; put(KEY, id); if (id === 'auto') { put('rw_gfx_pen', 0); bad = 0; } apply(); }
+  window.rwGfx = { ids: IDS, names: NAME, level: function () { return L < 0 ? level() : L; }, pick: pick, set: set, apply: apply, auto: auto, note: note, watch: watch, bench: frames, modelKey: modelKey,
+    n: function (k) { return fx('part') ? Math.round(k * [0, 0, .45, .75, 1][Math.max(0, L)]) : 0; }, crash: function () { return L > 0 && fx('crash'); },
+    cfg: function (c) { cfg = { models: (c && c.models) || {} }; put('rw_gfx_cfg', JSON.stringify(cfg)); apply(); }, open: open, admin: admin };
+  apply(); window.addEventListener('rwfx', function () { setTimeout(apply, 0); }); setInterval(apply, 5000); try { matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', apply); } catch (e) {}
+
+  /* ---------- หน้าปรับกราฟิก ---------- */
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }, snd = function (k) { try { if (window.rwPolish) window.rwPolish.snd(k); } catch (e) {} };
+  var TG = [['anim', '🎬 การเคลื่อนไหว'], ['part', '🎆 ประกายและอนุภาค'], ['crash', '💥 วิดเจ็ตพุ่งชน'], ['glow', '🌟 แสงและเงา'], ['blur', '🌫️ พื้นหลังเบลอ'], ['sfx', '🔊 เสียงเอฟเฟกต์'], ['vib', '📳 สั่น']];
+  function open() {
+    var o = document.getElementById('rwGfxP'); if (o) return; o = document.createElement('div'); o.id = 'rwGfxP'; o.dataset.rwResume = 'rwGfx.open'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'กราฟิก');
+    o.innerHTML = '<div class="sh"><div class="hd"><b>⚡ กราฟิกและความลื่น</b><button type="button" data-g="x" aria-label="ปิด">✕</button></div><div class="bd"><div class="st"><i class="a">🐾</i><i class="b">🌏</i><span class="fp">– FPS</span></div><div class="lv"></div><button type="button" class="bn" data-g="bench">🧪 ทดสอบเครื่องนี้แล้วแนะนำระดับ</button><p class="rs" hidden></p><h5>ปรับเองทีละอย่าง</h5><div class="tg"></div><button type="button" class="more" data-g="more">ขนาดตัวอักษร สเปกเครื่อง และตัวเลือกอื่น ›</button></div></div>';
+    document.body.appendChild(o); draw(o); snd('open'); demo(o); fpsLoop(o);
+    o.addEventListener('click', function (e) {
+      if (e.target === o) return o.remove(); var b = e.target.closest('[data-g]'); if (!b) return; var a = b.dataset.g;
+      if (a === 'x') { snd('close'); return o.remove(); } if (a === 'more') { o.remove(); if (window.rwPerfPanel) window.rwPerfPanel(); return; } if (a === 'st') return demo(o);
+      if (a === 'lv') { set(b.dataset.v); snd('tap'); draw(o); return demo(o); }
+      if (a === 'tg') { var k = b.dataset.k, on = !fx(k); if (window.rwFx) window.rwFx.set(k, on); else put('rw_fx_' + k, on ? 1 : 0); apply(); draw(o); return demo(o); }
+      if (a === 'bench') bench(o, b);
+    }); o.querySelector('.st').dataset.g = 'st';
+  }
+  function draw(o) {
+    var p = pick(), r = level(); o.querySelector('.lv').innerHTML = '<button type="button" class="w' + (p === 'auto' ? ' on' : '') + '" data-g="lv" data-v="auto"><i>🤖</i><span><b>อัตโนมัติ</b><small>' + (p === 'auto' ? 'ตอนนี้ใช้: ' + NAME[r] + ' • ปรับเองเมื่อเครื่องเริ่มช้า' : 'เลือกให้ตามเครื่องนี้ (แนะนำ: ' + NAME[auto()] + ')') + '</small></span></button>'
+      + [4, 3, 2, 1, 0].map(function (i) { return '<button type="button" class="' + (p === IDS[i] ? 'on' : '') + '" data-g="lv" data-v="' + IDS[i] + '"><i>' + ICON[i] + '</i><span><b>' + NAME[i] + '</b><small>' + SUB[i] + '</small></span><em>' + '▮'.repeat(i) + '<u>' + '▮'.repeat(4 - i) + '</u></em></button>'; }).join('');
+    o.querySelector('.tg').innerHTML = TG.map(function (t) { var dead = (r === 0 && ['anim', 'part', 'crash', 'glow', 'blur'].indexOf(t[0]) >= 0) || (r === 1 && ['part', 'blur'].indexOf(t[0]) >= 0) || (r === 2 && t[0] === 'blur' && false); return '<button type="button" role="switch" aria-checked="' + (fx(t[0]) && !dead) + '" data-g="tg" data-k="' + t[0] + '"' + (dead ? ' disabled' : '') + '><span>' + t[1] + (dead ? '<small>ปิดตามระดับที่เลือก</small>' : '') + '</span><s></s></button>'; }).join('');
+  }
+  function demo(o) {
+    var s = o.querySelector('.st'), a = s.querySelector('.a'), b = s.querySelector('.b'), W = s.clientWidth / 2 - 34; if (!a.animate) return; a.getAnimations().concat(b.getAnimations()).forEach(function (x) { x.cancel(); }); if (L < 1 || !fx('anim')) return;
+    var E = { duration: 900, easing: 'cubic-bezier(.5,0,.6,1)' }; a.animate([{ transform: 'translateX(' + -W + 'px)' }, { transform: 'translateX(-22px) scale(.8,1.2)', offset: .45 }, { transform: 'translateX(-70px)', offset: .75 }, { transform: 'none' }], E); b.animate([{ transform: 'translateX(' + W + 'px)' }, { transform: 'translateX(22px) scale(.8,1.2)', offset: .45 }, { transform: 'translateX(70px)', offset: .75 }, { transform: 'none' }], E);
+    setTimeout(function () { if (o.isConnected && window.rwGfx.crash()) sparks(s, window.rwGfx.n(22)); }, 400);
+  }
+  function sparks(s, n) { for (var i = 0; i < n; i++) (function (i) { var d = document.createElement('u'), a = i / n * 6.28, r = 40 + i % 4 * 18; d.style.setProperty('--h', i * 37); s.appendChild(d); d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * r * 1.6 + 'px,' + Math.sin(a) * r + 'px) scale(.2)', opacity: 0 }], { duration: 560, easing: 'ease-out' }).onfinish = function () { d.remove(); }; })(i); }
+  function fpsLoop(o) { frames(1000).then(function (r) { if (!o.isConnected) return; if (!o.__bn) o.querySelector('.fp').textContent = r.fps + ' FPS'; fpsLoop(o); }); }
+  async function bench(o, b) {
+    if (o.__bn) return; o.__bn = 1; b.disabled = true; b.textContent = 'กำลังทดสอบ 3 วินาที…'; var s = o.querySelector('.st'), p0 = L, box = document.createElement('div'); box.className = 'bx'; box.innerHTML = '<b></b>'.repeat(26); s.appendChild(box);
+    [].forEach.call(box.children, function (x, i) { if (an) an.call(x, [{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + (i % 2 ? '' : '-') + (60 + i * 5) + 'px,' + (i % 3 - 1) * 40 + 'px) rotate(360deg)' }], { duration: 700 + i * 20, iterations: Infinity, direction: 'alternate' }); });
+    var r = await frames(2800); box.remove(); o.__bn = 0; if (!o.isConnected) return; b.disabled = false; b.textContent = '🧪 ทดสอบอีกครั้ง';
+    var rec = r.fps >= 55 && r.slow < .02 ? 4 : r.fps >= 48 && r.slow < .06 ? 3 : r.fps >= 28 && r.slow < .15 ? 2 : 1, q = o.querySelector('.rs'); if (/iPhone|iPad/.test(navigator.userAgent) && r.fps >= 28 && r.fps <= 31 && r.slow < .03) rec = 2; q.hidden = false; q.innerHTML = 'ได้ <b>' + r.fps + ' FPS</b> • เฟรมช้าสุด ' + r.worst + ' ms<br>แนะนำระดับ <b>' + NAME[rec] + '</b> <button type="button" data-g="lv" data-v="' + IDS[rec] + '">ใช้ระดับนี้</button>'; o.querySelector('.fp').textContent = r.fps + ' FPS'; return p0;
+  }
+  /* ---------- เจ้าของ: ตั้งระดับต่อรุ่นเครื่องจากข้อมูลที่เก็บไว้ ---------- */
+  function admin(host, rows, cur, save) {
+    var M = {}, md = Object.assign({}, cur || {}); rows.forEach(function (r) { var k = modelKey(r.model); if (!k) return; var m = M[k] = M[k] || { k: k, n: 0, name: r.model, f: [], t: {}, j: [] }; m.n++; if (+r.fps > 0) m.f.push(+r.fps); m.t[r.tier] = (m.t[r.tier] || 0) + 1; var pj = r.live && r.live.perf; if (pj && pj.scrollSamples >= 3) m.j.push(+pj.scrollJankPct || 0); });
+    var med = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+    var L2 = Object.keys(M).map(function (k) { var m = M[k]; m.fps = med(m.f); m.jank = med(m.j); m.low = (m.t.low || 0) >= m.n / 2; m.mid = (m.t.mid || 0) >= m.n / 2; m.rec = m.low || (m.fps && m.fps < 28) || m.jank > 25 ? 1 : m.mid || (m.fps && m.fps < 50) || m.jank > 12 ? 2 : 3; return m; }).sort(function (a, b) { return (a.k in md) - (b.k in md) || a.rec - b.rec || b.n - a.n; });
+    var d = document.createElement('div'); d.id = 'rwGfxAd'; function paint() { var todo = L2.filter(function (m) { return !(m.k in md) && m.rec < 3; }); d.innerHTML = '<b>⚡ กราฟิกตามรุ่นเครื่อง</b><p>ยังไม่เคยปรับ ' + L2.filter(function (m) { return !(m.k in md); }).length + ' รุ่น • ควรลดเอฟเฟกต์ ' + todo.length + ' รุ่น (มีผลกับคนที่ใช้โหมดอัตโนมัติ)</p>' + (todo.length ? '<button type="button" class="go" data-ad="all">✨ ปรับรุ่นที่ช้าทั้งหมดตามที่แนะนำ</button>' : '') + L2.slice(0, 40).map(function (m) { return '<div class="r"><span><b>' + esc(m.name) + '</b><small>' + m.n + ' เครื่อง • ' + (m.fps || '–') + ' FPS' + (m.j.length ? ' • กระตุก ' + m.jank + '%' : '') + ' • ' + (m.k in md ? 'ปรับแล้ว' : 'แนะนำ ' + NAME[m.rec]) + '</small></span><select data-ad="' + m.k + '" aria-label="ระดับของ ' + esc(m.name) + '"><option value="">อัตโนมัติ</option>' + NAME.map(function (n, i) { return i ? '<option value="' + i + '"' + (md[m.k] === i ? ' selected' : '') + '>' + n + '</option>' : ''; }).join('') + '</select></div>'; }).join(''); }
+    async function push() { try { await save(md); paint(); showToast('บันทึกแล้ว เครื่องรุ่นนั้นจะได้ระดับใหม่ตอนเปิดแอปครั้งถัดไป', 'success'); } catch (e) { showToast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); } }
+    d.addEventListener('change', function (e) { var k = e.target.dataset.ad; if (!k) return; if (e.target.value === '') delete md[k]; else md[k] = +e.target.value; push(); }); d.addEventListener('click', function (e) { if (!e.target.closest('[data-ad=all]')) return; L2.forEach(function (m) { if (!(m.k in md) && m.rec < 3) md[m.k] = m.rec; }); push(); });
+    paint(); host.appendChild(d);
+  }
+  var c = document.createElement('style'); c.id = 'rwGfxCss';
+  c.textContent = '#rwGfxP{position:fixed;inset:0;z-index:9720;display:flex;align-items:flex-end;justify-content:center;color:#fff;background:rgba(4,5,14,.72)}@media(min-width:768px){#rwGfxP{align-items:center}}#rwGfxP .sh{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:92dvh;overflow:hidden;border-radius:30px;background:#15132a;animation:rwGfI .32s cubic-bezier(.2,1.15,.4,1)}@keyframes rwGfI{from{opacity:0;transform:translateY(60px)}}#rwGfxP .hd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px 18px}#rwGfxP .hd b{font-size:18px}#rwGfxP .hd button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1)}#rwGfxP .bd{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 14px 16px}'
+    + '#rwGfxP .st{position:relative;height:104px;display:flex;align-items:center;justify-content:center;gap:14px;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 50% 120%,#4c1d95,#1a1638 70%);cursor:pointer}#rwGfxP .st i{font-style:normal;font-size:34px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.12)}#rwGfxP .st u{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 95% 68%)}#rwGfxP .fp{position:absolute;right:12px;top:10px;font-size:12.5px;font-weight:800;color:#a7f3d0;font-variant-numeric:tabular-nums}#rwGfxP .bx{position:absolute;left:50%;top:50%}#rwGfxP .bx b{position:absolute;width:14px;height:14px;border-radius:50%;background:#f0abfc;box-shadow:0 0 18px 4px #a855f7}'
+    + '#rwGfxP .lv{display:flex;flex-direction:column;gap:7px;margin-top:12px}#rwGfxP .lv button{display:flex;align-items:center;gap:12px;min-height:62px;padding:9px 14px;border-radius:22px;text-align:left;color:#fff;background:rgba(255,255,255,.06);border:2px solid transparent}#rwGfxP .lv .on{border-color:#a78bfa;background:rgba(139,92,246,.28)}#rwGfxP .lv i{font-style:normal;font-size:25px}#rwGfxP .lv span{flex:1;min-width:0}#rwGfxP .lv b{display:block;font-size:15.5px}#rwGfxP .lv small{display:block;font-size:12.5px;line-height:1.4;color:#b8b3d6}#rwGfxP .lv em{flex:none;font-style:normal;font-size:12px;letter-spacing:1px;color:#a78bfa}#rwGfxP .lv em u{text-decoration:none;opacity:.22}'
+    + '#rwGfxP :is(.bn,.more){width:100%;min-height:50px;margin-top:12px;border-radius:99px;font-size:14.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777)}#rwGfxP .more{background:rgba(255,255,255,.08);font-size:13.5px}#rwGfxP .bn:disabled{opacity:.6}#rwGfxP .rs{margin-top:10px;padding:12px 14px;border-radius:20px;font-size:14px;line-height:1.9;background:rgba(52,211,153,.13)}#rwGfxP .rs[hidden]{display:none}#rwGfxP .rs button{min-height:38px;margin-left:6px;padding:0 15px;border-radius:99px;font-weight:800;color:#052e1f;background:#34d399}#rwGfxP h5{margin:18px 4px 8px;font-size:14px;font-weight:800;color:#c4b5fd}#rwGfxP .tg{display:grid;gap:6px}#rwGfxP .tg button{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:6px 14px;border-radius:18px;font-size:14.5px;font-weight:700;text-align:left;color:#fff;background:rgba(255,255,255,.05)}#rwGfxP .tg small{display:block;font-size:12px;font-weight:500;color:#9a95bb}#rwGfxP .tg button:disabled{opacity:.5}#rwGfxP .tg s{position:relative;flex:none;width:46px;height:27px;border-radius:99px;background:rgba(255,255,255,.2)}#rwGfxP .tg s::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .18s}#rwGfxP .tg [aria-checked=true] s{background:#8b5cf6}#rwGfxP .tg [aria-checked=true] s::after{transform:translateX(19px)}'
+    + '#rwGfxAd{margin:0 0 14px;padding:14px;border-radius:22px;color:#fff;background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.4)}#rwGfxAd>b{font-size:15.5px}#rwGfxAd p{margin:4px 0 8px;font-size:12.5px;color:#cfc9ee}#rwGfxAd .go{width:100%;min-height:46px;margin-bottom:8px;border-radius:99px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}#rwGfxAd .r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}#rwGfxAd .r span{flex:1;min-width:0}#rwGfxAd .r b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rwGfxAd .r small{font-size:12px;color:#b8b3d6}#rwGfxAd select{flex:none;height:40px;padding:0 8px;border-radius:14px;font-size:13px;color:#fff;background:#1c1836;border:1px solid rgba(255,255,255,.16)}';
+  c.textContent += 'html.rw-g0 :is(#rwPet .au,#rwPet .rg,#rwPet .pp,.rwaura,.rwapt,.rwc-aura,.rwc-sp,.rwDgA,.rwDgT,.rwDgK,.rwPoR,.rwPoS){display:none!important}html.rw-g0 #rwPet::before{display:none!important}';
+  c.textContent += 'html.rw-no-glow:not(#_):not(#_) :is(*,*::before,*::after){box-shadow:none!important;text-shadow:none!important}html.rw-no-glow:not(#_):not(#_) *::before,html.rw-no-glow:not(#_):not(#_) *::after{box-shadow:none!important;text-shadow:none!important}html:is(.rw-no-blur,.rw-g1):not(#_):not(#_) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
+  document.head.appendChild(c);
+})();
+</script>
   <script id="rwPackJs">
 /* v2.565 ข้อมูลสาธารณะชุดใหญ่ (ยศทีมงาน สถิติ มีม เสียงพากย์ เพลง แคตตาล็อก แชตโลก) อ่านจากสำเนาของ Worker แทน Firestore: ทั้งแอปอ่านครั้งเดียวแล้วแจกทุกคน
    Firestore เต็ม/ล่ม = ใช้สำเนาล่าสุด • Worker ล่ม = กลับไปอ่านตรง • เจ้าของอ่านตรงเสมอสำหรับชุดที่แก้เอง
@@ -4285,7 +4388,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.567.0';
+    const APP_VERSION = '2.568.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4304,6 +4407,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.568.0', date: '2026-12-23', at: '2026-12-23T02:28:03+07:00', pub: ['⚡ เมนู › กราฟิกและความลื่น: เลือกได้ 6 แบบ อัตโนมัติ สูงสุด สูง สมดุล ประหยัด และปิดเอฟเฟกต์ทั้งหมด', '🎛️ เปิดปิดทีละอย่างได้: การเคลื่อนไหว อนุภาค วิดเจ็ตพุ่งชน แสง เบลอ เสียง สั่น', '🧪 กดทดสอบเครื่องแล้วแนะนำระดับที่เหมาะให้', '📱 เครื่องสเปกต่ำลื่นขึ้น โดยเฉพาะตอนวิดเจ็ตชนกันและตอนเลื่อนหน้า', '✅ เลือกระดับเองแล้วแอปจะใช้ตามนั้นเสมอ'], dev: ['gfx_v1: rwGfx.{level,pick,set,auto,n,crash,watch,bench,cfg,open,admin} รวมตัวปรับเดิม 5 ชุด (rwDev applyLite, rwPerf, applyPerf, rwPsong lite, petlow)', 'สเปกเครื่องผู้ใช้: ตั้งระดับต่อรุ่น → config/perf.models (ไม่ต้องแก้กฎ)', 'dodge_v1: หลบด้วย translate แทน margin ทุกเฟรม, ลดจุดตรวจ elementsFromPoint, จำกัดอนุภาคตามระดับ', 'tools/gfx_check.js (มีโหมด bench CPU ช้า 6 เท่า)'] },
       { v: '2.567.0', date: '2026-12-23', at: '2026-12-23T02:20:09+07:00', pub: ['🖼️ แตะรูปโปรไฟล์หรือรูปปกในไทม์ไลน์ เปิดหน้าต่างรูปใหญ่พร้อมคุยใต้รูป: ถูกใจ คอมเมนต์ ตอบกลับ รีแอค สติกเกอร์ แนบรูป และแท็กเพื่อน', '⚡ แตะอีโมจิด้านล่างส่งความรู้สึกได้ทันที', '🔔 เจ้าของรูปได้รับแจ้งเตือน แตะแล้วเปิดรูปนั้นเลย', '🕰️ เปลี่ยนรูปใหม่เริ่มบทสนทนาใหม่ ของเดิมไม่หาย'], dev: ['phototalk_v1: rwPhotoTalk.{open,byId,close,now} ใช้ yukoEngage ชนิด a → photoTalk/ph_<uid>_<av|cv>_<รุ่น>', 'กฎใหม่ photoTalk (likes, comments, creacts) + ทดสอบ 14 ข้อ ต้องวางกฎก่อนใช้', 'tools/phototalk_check.js'] },
       { v: '2.566.0', date: '2026-12-23', at: '2026-12-23T02:14:42+07:00', pub: ['🎤 เพลงที่แท็กนักร้อง แตะชื่อแล้วไปโปรไฟล์จริงได้ แม้เจ้าของชื่อเปลี่ยนชื่อภายหลัง', '🔎 แก้ปุ่ม ✕ ของช่องค้นหาลอยค้างทับช่องอื่น'], dev: ['credits_v1: เก็บ “ชื่อ @username” ใน credits เดิม (ไม่ต้องแก้กฎ) • rwCredNames ตัดแท็กออก • rwCredWho(name,songs) • รายชื่อใต้ช่องศิลปิน+เครดิต เรียงตามเลือกบ่อย • searchPeople(q, light)', 'songedit: ย่อตาม visualViewport ตอนแป้นพิมพ์ขึ้น', 'rwHub: polish_v1 จำกัด max-height ของหน้าเต็มจอ ทำให้รายการขาดบน iPhone → ยกเว้น #rwHub', 'tools/song_check.js'] },
       { v: '2.565.0', date: '2026-12-23', at: '2026-12-23T02:04:53+07:00', pub: ['⚡ เปิดแอปเร็วขึ้นและใช้เน็ตน้อยลง ข้อมูลที่ทุกคนเห็นเหมือนกันโหลดจากสำเนากลาง', '💬 แชตเพื่อนโหลดเฉพาะข้อความใหม่ เปิดห้องแล้วเห็นประวัติครบเหมือนเดิม', '🛟 เน็ตหรือระบบมีปัญหา ยศ มีม เพลง ตลาด และแชตโลกยังแสดงข้อมูลล่าสุดได้'], dev: ['Worker op pack: PACKQ 13 ชุด, แคช 30วิ-4ชม. เก็บสำเนา 7 วัน, meter()', 'pack_v1: rwPack.{get,on} • quota_v1: take/meter/total, rwSave', 'dmFull/dmQuery', 'ไม่มีกฎ Firestore ใหม่'] },
@@ -7958,6 +8062,7 @@ ${memLines}
     /* v2.481 ผู้ใช้ทั่วไป: ใช้ข้อความ pub ของเวอร์ชันใหม่ด้วย (เดิมหยุดที่ 2.433 เพราะต้องกรอกแยกใน USER_RELEASE_NOTES) */
     /* ข้อความสำหรับผู้ใช้ทั่วไป: ภาษาง่าย ไม่พูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล • [] = ไม่แสดง */
     const USER_NOTES_PLAIN = {
+      '2.568.0': ['ปรับกราฟิกได้เองตั้งแต่สูงสุดถึงปิดเอฟเฟกต์ทั้งหมด'],
       '2.567.0': ['คุยใต้รูปโปรไฟล์และรูปปกได้แล้ว'],
       '2.566.0': ['แท็กนักร้องในฟอร์มเพลงได้จากรายชื่อ และหน้ารวมเครื่องมือเลื่อนได้เต็มจอ'],
       '2.565.0': ['แอปเปิดเร็วขึ้นและโหลดข้อมูลน้อยลงมาก'],
@@ -22066,7 +22171,7 @@ ${viewUrl}`,
         if (o.os === 'iOS' && tier === 'low') tier = 'mid';
         o.tier = tier; o.ts = Date.now(); return o;
       }
-      function applyLite() { try { document.documentElement.classList.toggle('rw-lite', !!(window.rwPerfCfg && window.rwPerfCfg.autoTune === true && window.rwDev && window.rwDev.tier === 'low' && !window.rwDev.declined)); } catch (e) {} }
+      function applyLite() { if (window.rwGfx) return window.rwGfx.apply(); try { document.documentElement.classList.toggle('rw-lite', !!(window.rwPerfCfg && window.rwPerfCfg.autoTune === true && window.rwDev && window.rwDev.tier === 'low' && !window.rwDev.declined)); } catch (e) {} }
       (function () { const st = document.createElement('style'); st.textContent = '.rw-lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.rw-lite .animate-pulse,.rw-lite .animate-spin{animation-duration:2.4s!important}.rw-lite .glass{box-shadow:none!important}'; document.head.appendChild(st); })();
       function profile() { try { return JSON.parse(get('rw_dev_v1') || 'null'); } catch (e) { return null; } }
       function consented() { return get('rw_dev_ack') === '1' && get('rw_dev_ver') === VER; }
@@ -22164,13 +22269,14 @@ ${viewUrl}`,
           });
           tierSummary.innerHTML = '<b>FPS แยกตามระดับเครื่อง (วัด RAF ขณะว่าง)</b>' + tierStats + '<hr><b>กลุ่ม OS / ระดับ / ช่องทางเปิด</b><div>' + cohortLines.map(escapeHtml).join('<br>') + '</div><p>ข้อมูลแต่ละกลุ่มอาจมีน้อย และอุปกรณ์หนึ่งบัญชีอาจแทนที่ข้อมูลเดิม</p>';
           document.getElementById('rwDsB')?.prepend(tierSummary);
+          if (C.myRole === 'owner' && window.rwGfx) { const gh = document.createElement('div'); $('rwDsB').prepend(gh); window.rwGfx.admin(gh, rows, cf.models, async m => { const r0 = C.db.collection('config').doc('perf'), now = await r0.get(); if (now.exists) await r0.update({ models: m, updatedAt: Date.now() }); else await r0.set({ models: m, updatedAt: Date.now() }); }); }
           const cp = $('rwDsCp'); if (cp) cp.onclick = async () => { const top = (f, k) => cnt(f).slice(0, k || 6).map(([a, b]) => a + ' = ' + b).join(', '); const txt = ['# รายงานสเป็กเครื่องผู้ใช้ RealWorld (' + new Date().toLocaleString('th-TH') + ', v' + APP_VERSION + ')', 'ผู้ยินยอม ' + rows.length + ' เครื่อง • CPU เฉลี่ย ' + avg(r => r.cores) + ' แกน • RAM ' + avg(r => r.mem) + ' GB • FPS ' + avg(r => r.fps), 'ระบบ: ' + top(r => r.os), 'ระดับ: ' + top(r => r.tier), 'รุ่น: ' + top(r => r.model, 12), 'เบราว์เซอร์: ' + top(r => r.browser), 'เปิดจาก: ' + top(r => r.via || 'ไม่ทราบ'), 'เวอร์ชัน: ' + top(r => r.ver), 'เครือข่าย: ' + top(r => r.net), 'จอ: ' + top(r => r.w + 'x' + r.h, 8), 'GPU: ' + top(r => r.gpu, 6), 'กลุ่มประสิทธิภาพ:', ...cohortLines, 'หมายเหตุ: FPS เป็นการวัด RAF ขณะว่าง ไม่ใช่ FPS ขณะเลื่อนหรือเล่นวิดีโอ', '', 'ช่วยวิเคราะห์คอขวดประสิทธิภาพตามกลุ่มเครื่อง/In-App browser แล้วแก้โค้ด + ปรับ bitrate ตามระดับ'].join('\n'); try { await navigator.clipboard.writeText(txt); showToast('คัดลอกรายงานแล้ว วางให้ Claude ได้เลย ✅', 'success'); } catch (e) { window.prompt('คัดลอกรายงานนี้', txt); } };
-          const sb = $('rwDsS'); if (sb) sb.onclick = async () => { const g = (k) => Math.max(200, Math.min(8000, +d.querySelector('[data-pc="' + k + '"]').value || 0)) * 1000; try { await C.db.collection('config').doc('perf').set({ autoTune: !!$('rwDsAuto').checked, low: { br: g('low') }, mid: { br: g('mid') }, high: { br: g('high') }, updatedAt: Date.now() }); showToast('บันทึกแล้ว ผู้ใช้จะได้ค่าใหม่ในครั้งถัดไปที่เปิดแอป', 'success'); } catch (e) { showToast('บันทึกไม่ได้ (ต้องวาง Rules ใหม่)', 'warn'); } };
+          const sb = $('rwDsS'); if (sb) sb.onclick = async () => { const g = (k) => Math.max(200, Math.min(8000, +d.querySelector('[data-pc="' + k + '"]').value || 0)) * 1000; try { await C.db.collection('config').doc('perf').set({ autoTune: !!$('rwDsAuto').checked, low: { br: g('low') }, mid: { br: g('mid') }, high: { br: g('high') }, updatedAt: Date.now() }, { merge: true }); showToast('บันทึกแล้ว ผู้ใช้จะได้ค่าใหม่ในครั้งถัดไปที่เปิดแอป', 'success'); } catch (e) { showToast('บันทึกไม่ได้ (ต้องวาง Rules ใหม่)', 'warn'); } };
         } catch (e) { $('rwDsB').textContent = 'โหลดไม่ได้ — ต้องวาง Firestore Rules ใหม่ก่อนค่ะ'; try { rwErrCard('โหลดสถิติเครื่องไม่สำเร็จ', e); } catch (x) {} }
       }
       window.rwDevStats = stats;
       // ---- ค่าตั้งจากแอดมิน (config/perf) → ใช้กับ lvTier
-      async function loadCfg() { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.db || window.__rwCfgAt) return; window.__rwCfgAt = 1; const d = await C.db.collection('config').doc('perf').get(); if (d.exists) window.rwPerfCfg = d.data(); applyLite(); } catch (e) {} }
+      async function loadCfg() { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.db || window.__rwCfgAt) return; window.__rwCfgAt = 1; const d = await C.db.collection('config').doc('perf').get(); if (d.exists) window.rwPerfCfg = d.data(); if (window.rwGfx) window.rwGfx.cfg(window.rwPerfCfg); applyLite(); } catch (e) {} }
       // ---- เริ่มต้น
       const p0 = get('rw_dev_ack') === '1' && get('rw_dev_ver') === VER ? profile() : null; if (p0) window.rwDev = p0; applyLite();
       setInterval(() => { try { const C = window.YukoCloud; if (C && C.ready && C.user) { loadCfg(); if (consented()) sync(false); } } catch (e) {} }, 15000);
@@ -24618,6 +24724,7 @@ ${viewUrl}`,
       window.rwPerf = P;
       function enabled() { return window.rwFx ? window.rwFx.on('auto', true) : true; }
       function apply() {
+        if (window.rwGfx) return window.rwGfx.apply();
         const on = P.lite && enabled();
         try { document.documentElement.classList.toggle('rw-lite', on || document.documentElement.classList.contains('rw-lite-dev')); } catch (e) {}
         try { window.dispatchEvent(new CustomEvent('rwperf', { detail: { lite: on } })); } catch (e) {}
@@ -24639,7 +24746,7 @@ ${viewUrl}`,
       function finish(dur, frames, slow, lms) {
         sampling = false; if (frames < 20) return;
         const ratio = slow / frames; P.win++; P.samples++; LSs('rw_perf_n', P.samples);
-        P.jank = P.jank * 0.6 + ratio * 0.4; P.long = lms;
+        P.jank = P.jank * 0.6 + ratio * 0.4; P.long = lms; if (window.rwGfx) { window.rwGfx.note(ratio, lms); P.lite = window.rwGfx.level() < 2; return; }
         const bad = ratio > 0.25 || (lms > 900 && ratio > 0.12);
         const good = ratio < 0.06 && lms < 250;
         let streak = Number(LSg('rw_perf_bad') || 0), gstreak = Number(LSg('rw_perf_good') || 0);
@@ -26850,7 +26957,7 @@ ${viewUrl}`,
         ensureCss();
         /* v2.288 จูนตามเครื่อง: low/lite = ปิดอนุภาค/วงแสง • ซ่อนแท็บ = หยุดแอนิเมชัน */
         if (!document.getElementById('rwPetPerf')) { const pc = document.createElement('style'); pc.id = 'rwPetPerf'; pc.textContent = 'html.rw-petlow #rwPet .pp,html.rw-petlow #rwPet .rg,html.rw-petlow #rwPet .rwaura,html.rw-petlow #rwPet .rwapt,html.rw-petlow .rwpv .rg{display:none!important}html.rw-petlow #rwPet .bd{animation-duration:7s}html.rw-petlow #rwPetPnl,html.rw-petlow .rwMg .au{animation:none}html.rw-petlow .rwMg .au{filter:blur(10px);opacity:.55}html.rw-hid #rwPet,html.rw-hid #rwPet *,html.rw-hid .rwMg *,html.rw-hid #rwPetPnl,html.rw-hid #rwQOrb,html.rw-hid #rwQOrb *{animation-play-state:paused!important}'; document.head.appendChild(pc); }
-        const perfPet = function () { try { const low = !!(window.rwDev && window.rwDev.tier === 'low') || document.documentElement.classList.contains('rw-lite'); document.documentElement.classList.toggle('rw-petlow', low); } catch (e) {} };
+        const perfPet = function () { try { if (window.rwGfx) return; const low = !!(window.rwDev && window.rwDev.tier === 'low') || document.documentElement.classList.contains('rw-lite'); document.documentElement.classList.toggle('rw-petlow', low); } catch (e) {} };
         perfPet(); setInterval(perfPet, 30000);
         document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('rw-hid', document.visibilityState === 'hidden'); });
         el = document.createElement('div'); el.id = 'rwPet'; el.setAttribute('data-m', 'happy');
@@ -30990,16 +31097,16 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   document.addEventListener('click', function (e) { const t = e.target && e.target.closest && e.target.closest('#sidebarPersonaName,.rwGhost'); if (t && t.closest('aside')) refreshFeed(); });
   /* ---------- C) ระดับความลื่น + ขนาด UI ---------- */
   function tier() { try { return window.rwDev && window.rwDev.tier || ''; } catch (e) { return ''; } }
-  function levelNow() { const v = get('rw_perf_lv', 'auto'); if (v !== 'auto') return v; const t = tier(); return t === 'low' ? 'low' : (t === 'mid' ? 'mid' : 'full'); }
-  function applyPerf() { const h = document.documentElement, l = levelNow(); h.classList.toggle('rw-p-low', l === 'low'); h.classList.toggle('rw-p-mid', l === 'mid'); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; if (!isDesk()) h.style.fontSize = s === 100 ? '' : s + '%'; }
+  function levelNow() { if (window.rwGfx) return window.rwGfx.ids[window.rwGfx.level()]; const v = get('rw_perf_lv', 'auto'); if (v !== 'auto') return v; const t = tier(); return t === 'low' ? 'low' : (t === 'mid' ? 'mid' : 'full'); }
+  function applyPerf() { const h = document.documentElement; if (window.rwGfx) window.rwGfx.apply(); const s = parseInt(get('rw_ui_scale', '100'), 10) || 100; if (!isDesk()) h.style.fontSize = s === 100 ? '' : s + '%'; }
   function isDesk() { try { return matchMedia('(min-width:768px) and (pointer:fine)').matches; } catch (e) { return false; } }
   applyPerf(); setTimeout(applyPerf, 3000); setInterval(applyPerf, 20000);
   /* ---------- C2) สวิตช์เอฟเฟกต์รายตัว (แผง 🎛️ ลูกเล่น & ธีม เพิ่มแถวให้) — ทำงานทั้งมือถือและคอม ---------- */
   const FXK = [['anim', 'rw-no-anim'], ['glow', 'rw-no-glow'], ['blur', 'rw-no-blur'], ['wcOrb', 'rw-no-wc'], ['fcBtn', 'rw-no-fc']];
-  const FXALL = ['anim', 'glow', 'blur', 'sfx', 'vib', 'wcOrb', 'fcBtn', 'hfx', 'hsnd', 'petsnd', 'desk', 'fcards'];
+  const FXALL = ['anim', 'glow', 'blur', 'part', 'crash', 'sfx', 'vib', 'wcOrb', 'fcBtn', 'hfx', 'hsnd', 'petsnd', 'desk', 'fcards'];
   const v0 = navigator.vibrate ? navigator.vibrate.bind(navigator) : null; if (v0) { try { navigator.vibrate = function () { return window.__rwNoVib ? false : v0.apply(null, arguments); }; } catch (e) {} }
   function fxOn(k) { try { return window.rwFx ? window.rwFx.on(k, true) : true; } catch (e) { return true; } }
-  function applyFx() { const h = document.documentElement; FXK.forEach(function (x) { h.classList.toggle(x[1], !fxOn(x[0])); }); if (!fxOn('sfx')) { window.__rwMute = true; window.__rwSfxForced = 1; } else if (window.__rwSfxForced) { window.__rwMute = false; window.__rwSfxForced = 0; } window.__rwNoVib = !fxOn('vib'); }
+  function applyFx() { const h = document.documentElement; FXK.forEach(function (x) { h.classList.toggle(x[1], !fxOn(x[0]) || (!!window.rwGfx && window.rwGfx.level() === 0 && /anim|glow|blur/.test(x[0]))); }); if (!fxOn('sfx')) { window.__rwMute = true; window.__rwSfxForced = 1; } else if (window.__rwSfxForced) { window.__rwMute = false; window.__rwSfxForced = 0; } window.__rwNoVib = !fxOn('vib'); }
   const st2 = document.createElement('style'); st2.id = 'rwFxOffCss';
   st2.textContent = 'html.rw-no-anim *,html.rw-no-anim *::before,html.rw-no-anim *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}'
     + 'html.rw-no-glow *,html.rw-no-glow *::before,html.rw-no-glow *::after{box-shadow:none!important;text-shadow:none!important}'
@@ -31019,7 +31126,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   function copy(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fb(t); }); } catch (e) {} return Promise.resolve(fb(t)); }
   function fb(t) { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } }
-  const LV = [['auto', '🤖 อัตโนมัติ', 'ให้แอปเลือกตามสเปกเครื่อง (แนะนำ)'], ['low', '🔋 ประหยัด', 'ปิดเบลอ/เงา/แอนิเมชันตกแต่ง ลื่นสุดบนเครื่องไม่แรง'], ['mid', '⚖️ สมดุล', 'ปิดเบลอบนโพสต์ ยังสวยอยู่'], ['full', '✨ เต็มรูปแบบ', 'เอฟเฟกต์ครบ เหมาะเครื่องแรง']];
+  const LV = [['auto', '🤖 อัตโนมัติ', 'เลือกตามเครื่องนี้ (แนะนำ)'], ['max', '🚀 สูงสุด', 'เปิดทุกอย่างเต็มที่'], ['high', '✨ สูง', 'เอฟเฟกต์ครบ อนุภาคเบาลง'], ['mid', '⚖️ สมดุล', 'ปิดเบลอที่กินเครื่อง'], ['low', '🔋 ประหยัด', 'สำหรับเครื่องสเปกต่ำ'], ['off', '🚫 ปิดเอฟเฟกต์ทั้งหมด', 'นิ่งสนิท ลื่นสุด']];
   function panel() {
     const cur = get('rw_perf_lv', 'auto'), sc = parseInt(get('rw_ui_scale', '100'), 10) || 100;
     const html = '<div id="rwPfx"><div style="font-weight:800;font-size:13px">ระดับความลื่น</div>' + LV.map(function (l) { return '<button type="button" class="b' + (cur === l[0] ? ' on' : '') + '" data-pf="lv" data-v="' + l[0] + '">' + l[1] + '<small>' + l[2] + '</small></button>'; }).join('')
@@ -31042,8 +31149,8 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function card() {
     const ref = document.getElementById('rwWdCard') || document.querySelector('button[data-menu-go="invite"]'); if (!ref || document.getElementById('rwPfxCard')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'rwPfxCard'; b.className = ref.className;
-    b.innerHTML = '<span style="font-size:22px;line-height:1">⚡</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ความลื่น & สเปกเครื่อง</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ปรับระดับ • ขนาด UI • คัดลอกสเปก</span></span>';
-    b.addEventListener('click', panel); ref.parentNode.insertBefore(b, ref.nextSibling);
+    b.innerHTML = '<span style="font-size:22px;line-height:1">⚡</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">กราฟิกและความลื่น</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ปรับตั้งแต่สูงสุดถึงปิดหมด • ทดสอบเครื่อง</span></span>';
+    b.addEventListener('click', function () { if (window.rwGfx) window.rwGfx.open(); else panel(); }); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   groups(); setInterval(function () { try { groups(); card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2500);
   window.rwRefreshFeed = refreshFeed; window.rwPerfPanel = panel; window.rwApplyPerf = applyPerf; window.rwJank = J;
@@ -31541,6 +31648,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     if (k === 'old') { close(); setTimeout(function () { window.rwFxOpenOld && window.rwFxOpenOld(); }, 420); return; }
     if (!A) return;
     if (k === 'lv') { A.set('rw_perf_lv', b.getAttribute('data-v')); A.applyPerf(); sfx('tap'); draw(); return; }
+    if (k === 'gfx') { close(); setTimeout(function () { window.rwGfx && window.rwGfx.open(); }, 300); return; }
     if (k === 'sb') { try { window.rwSbMode && window.rwSbMode(b.getAttribute('data-v')); } catch (er) {} sfx('tap'); draw(); return; }
     if (k === 'all') { const v = b.getAttribute('data-v') === '1'; A.FXALL.forEach(function (x) { try { window.rwFx.set(x, v); } catch (er) {} }); A.applyFx(); sfx('tap'); draw(); try { showToast(v ? '✨ เปิดเอฟเฟกต์ทั้งหมดแล้ว' : '🚫 ปิดเอฟเฟกต์ทั้งหมดแล้ว'); } catch (er) {} return; }
     if (k === 'copy') { A.fps(900).then(function (f) { const t = A.specText(f); const tx = document.getElementById('rwSdTx'); if (tx) tx.value = t; return A.copy(t); }).then(function (ok) { try { showToast(ok ? '📋 คัดลอกสเปกเครื่องแล้ว' : 'คัดลอกไม่สำเร็จ ลองเลือกข้อความในกล่องแล้วคัดลอกเอง', ok ? 'success' : 'warn'); } catch (er) {} }); return; }
@@ -35733,7 +35841,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto!important;app
   function weak() { return !!((window.rwDev && window.rwDev.tier === 'low') || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)); }
   var forced = false;
   function applyLite() {
-    var p = prefs(), on = p.lite || (p.autolite && weak()), h = document.documentElement;
+    if (window.rwGfx) return; /* v2.568 ระดับกราฟิกกลางคุมแทน */ var p = prefs(), on = p.lite || (p.autolite && weak()), h = document.documentElement;
     if (on) { h.classList.add('rw-lite', 'rw-lite-user'); forced = true; }
     else if (forced) { h.classList.remove('rw-lite', 'rw-lite-user'); forced = false; }
   }
@@ -35936,10 +36044,10 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto!important;app
     el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎚️ เสียงและเอฟเฟกต์</b><button type="button" data-x>✕</button></div>' +
       row('auto', 'เล่นเพลงเมื่อเข้าโปรไฟล์', 'เพลงของเจ้าของโปรไฟล์ดังเอง') + row('fade', 'เฟดเสียงนุ่มๆ', 'ค่อยๆ ดังขึ้นและเบาลง') +
       '<label><span><b>ความดังเพลงโปรไฟล์</b></span><input type="range" min="0" max="100" value="' + p.vol + '" data-k="vol"></label>' +
-      row('lite', 'ลดเอฟเฟกต์', 'ปิดแสงวิบวับและแอนิเมชันหนักๆ เครื่องลื่นขึ้น ประหยัดแบต') + row('autolite', 'ลดเองเมื่อเครื่องไม่ไหว', weak() ? 'เครื่องนี้: ระบบกำลังลดเอฟเฟกต์ให้' : 'เครื่องนี้สเปกพอ ยังไม่ต้องลด') +
+      '<button type="button" class="more" data-gfx>⚡ กราฟิกและความลื่น ›</button>' +
       (window.rwSounds ? '<button type="button" class="more" data-snd>🔔 เสียงเรียกเข้าและแจ้งเตือน ›</button>' : '') + '</div>';
     el.addEventListener('input', function (e) { var k = e.target.dataset.k; if (!k) return; setPref(k, e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value)); if (k === 'vol' && au && !au.paused) ramp(prefs().vol / 100, 0.1); });
-    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-x]')) return el.remove(); if (e.target.closest('[data-snd]')) { el.remove(); window.rwSounds.open(); } });
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-x]')) return el.remove(); if (e.target.closest('[data-gfx]')) { el.remove(); return window.rwGfx && window.rwGfx.open(); } if (e.target.closest('[data-snd]')) { el.remove(); window.rwSounds.open(); } });
     document.body.appendChild(el);
   }
   window.rwAvSettings = settings;
@@ -38865,18 +38973,19 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   function jump(el, to, home) {
     var from = mt(el); if (Math.abs(to - from) < 2) return; el.__rwM = to; el.style.marginTop = to ? to + 'px' : ''; busy.set(el, Date.now() + 520); if (!el.animate) return;
     if (lite()) { el.animate([{ marginTop: from + 'px' }, { marginTop: to + 'px' }], { duration: 160 }); return; }
-    var d = to - from, r = el.getBoundingClientRect(), x = Math.max(20, Math.min(innerWidth - 20, r.left + r.width / 2)); aura(x, r.top - d + r.height / 2);
-    el.animate([{ marginTop: from + 'px', scale: '1 1' }, { marginTop: from + 'px', scale: '1.18 .78', offset: .16 }, { marginTop: from + d * .7 + 'px', scale: '.86 1.2', offset: .5 }, { marginTop: to + Math.sign(d) * 9 + 'px', scale: '1.08 .92', offset: .8 }, { marginTop: to + 'px', scale: '1 1' }], { duration: 460, easing: 'ease-out' });
-    trail(el); setTimeout(function () { aura(x, r.top + r.height / 2); }, 380); boing(!home);
+    var d = to - from, r = el.getBoundingClientRect(), x = Math.max(20, Math.min(innerWidth - 20, r.left + r.width / 2)), G = window.rwGfx, own = getComputedStyle(el).translate, tr = !own || own === 'none'; if (G) G.watch(700); if (G ? G.n(4) > 1 : true) aura(x, r.top - d + r.height / 2);
+    if (tr) el.animate([{ translate: '0 ' + -d + 'px', scale: '1 1' }, { translate: '0 ' + -d + 'px', scale: '1.18 .78', offset: .16 }, { translate: '0 ' + -d * .3 + 'px', scale: '.86 1.2', offset: .5 }, { translate: '0 ' + Math.sign(d) * 9 + 'px', scale: '1.08 .92', offset: .8 }, { translate: '0 0', scale: '1 1' }], { duration: 460, easing: 'ease-out' });
+    else el.animate([{ marginTop: from + 'px', scale: '1 1' }, { marginTop: from + 'px', scale: '1.18 .78', offset: .16 }, { marginTop: from + d * .7 + 'px', scale: '.86 1.2', offset: .5 }, { marginTop: to + Math.sign(d) * 9 + 'px', scale: '1.08 .92', offset: .8 }, { marginTop: to + 'px', scale: '1 1' }], { duration: 460, easing: 'ease-out' });
+    if (!G || G.level() > 2) { trail(el); setTimeout(function () { aura(x, r.top + r.height / 2); }, 380); } boing(!home);
   }
   /* v2.562 เสียงพุ่งชน + ประกายตรงจุดปะทะ */
-  var cAt = 0; function crash(x, y) { if (Date.now() - cAt < 260) return; cAt = Date.now(); if (!lite()) for (var i = 0; i < 9; i++) (function (i) { var s = document.createElement('i'), a = i / 9 * 6.28, d = 26 + i % 3 * 12; s.className = 'rwDgK'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--h', 30 + i * 36); document.body.appendChild(s); s.animate([{ transform: 'rotate(' + a + 'rad) translateX(4px) scaleX(.4)', opacity: 1 }, { transform: 'rotate(' + a + 'rad) translateX(' + d + 'px) scaleX(1.3)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = function () { s.remove(); }; })(i);
+  var cAt = 0; function crash(x, y) { if (Date.now() - cAt < 260) return; cAt = Date.now(); var N = window.rwGfx ? (window.rwGfx.crash() ? window.rwGfx.n(9) : 0) : 9; if (!lite()) for (var i = 0; i < N; i++) (function (i) { var s = document.createElement('i'), a = i / 9 * 6.28, d = 26 + i % 3 * 12; s.className = 'rwDgK'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--h', 30 + i * 36); document.body.appendChild(s); s.animate([{ transform: 'rotate(' + a + 'rad) translateX(4px) scaleX(.4)', opacity: 1 }, { transform: 'rotate(' + a + 'rad) translateX(' + d + 'px) scaleX(1.3)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = function () { s.remove(); }; })(i);
     try { if (window.__rwMute || (window.rwFx && !window.rwFx.on('sfx', true))) return; var A = window.rwAudio && window.rwAudio(); if (!A || A.state !== 'running') return; var t = A.currentTime, n = A.createBuffer(1, Math.round(A.sampleRate * .16), A.sampleRate), d0 = n.getChannelData(0), b = A.createBufferSource(), g = A.createGain(), o = A.createOscillator(), g2 = A.createGain(); for (var j = 0; j < d0.length; j++) d0[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d0.length, 3); b.buffer = n; g.gain.value = .13; b.connect(g); g.connect(A.destination); b.start(t); o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .16); g2.gain.setValueAtTime(.2, t); g2.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g2); g2.connect(A.destination); o.start(t); o.stop(t + .24); } catch (e) {} }
   /* ปุ่มลอยหลบปุ่มในหน้าเอง: พอหยุดเลื่อน สุ่มจุดตามแนวตั้งของปุ่มลอยว่าใต้มันมีปุ่ม/ช่องพิมพ์ไหม แล้วค่อย ๆ เลื่อนไปช่องว่าง • ใช้ได้กับทุกหน้าโดยไม่ต้องลงทะเบียน */
   var SOFT = { rwWcOrb: 1, rwQOrb: 1, rwFcBtn: 1, rwEvBub: 1 }, lane = {}, laneAt = 0, FLOAT = IDS.map(function (i) { return '#' + i; }).join(',') + ',[data-rw-float],.rwDgA,.rwDgT,#rwPetBub,#rwNavFade';
-  function scan(l, r) { var out = [], cur = null, B = bounds(); for (var y = B[0]; y < B[1]; y += 9) { var hitB = null; [l + 4, (l + r) / 2, r - 4].some(function (x) { var L = document.elementsFromPoint(Math.min(innerWidth - 2, x), y), i = 0; while (i < L.length && L[i].closest(FLOAT)) i++; var b = L[i] && L[i].closest('button,a[href],input,textarea,select,[role=button],[data-tab]'); if (b && b.getBoundingClientRect().height < 130) hitB = b; return !!hitB; }); if (hitB) { if (cur && cur.e === hitB) cur.b = y; else out.push(cur = { e: hitB, l: l, r: r, t: y, b: y }); } else cur = null; } return out.map(function (c) { return { l: c.l, r: c.r, t: c.t - 8, b: c.b + 8, soft: 1 }; }); }
+  function scan(l, r) { var out = [], cur = null, B = bounds(); var weak = window.rwGfx && window.rwGfx.level() < 2, st = weak ? 30 : 20, xs = weak ? [(l + r) / 2] : [l + 6, r - 6]; for (var y = B[0]; y < B[1]; y += st) { var hitB = null; xs.some(function (x) { var L = document.elementsFromPoint(Math.min(innerWidth - 2, x), y), i = 0; while (i < L.length && L[i].closest(FLOAT)) i++; var b = L[i] && L[i].closest('button,a[href],input,textarea,select,[role=button],[data-tab]'); if (b && b.getBoundingClientRect().height < 130) hitB = b; return !!hitB; }); if (hitB) { if (cur && cur.e === hitB) cur.b = y; else out.push(cur = { e: hitB, l: l, r: r, t: y, b: y }); } else cur = null; } return out.map(function (c) { var q = c.e.getBoundingClientRect(); return { l: c.l, r: c.r, t: q.top - 4, b: q.bottom + 4, soft: 1 }; }); }
   function content(el, r) { if (!SOFT[el.id] || document.hidden || Date.now() - scrollAt < 260) return null; var k = el.id, c = lane[k]; if (c && c.at === laneAt && Math.abs(c.l - r.l) < 3) return c.w; c = lane[k] = { at: laneAt, l: r.l, w: scan(r.l, r.r) }; return c.w; }
-  var scrollAt = 0; document.addEventListener('scroll', function () { scrollAt = Date.now(); laneAt++; clearTimeout(content.t); content.t = setTimeout(run, 320); }, { capture: true, passive: true }); setInterval(function () { laneAt++; }, 2000);
+  var scrollAt = 0; document.addEventListener('scroll', function () { scrollAt = Date.now(); laneAt++; clearTimeout(content.t); content.t = setTimeout(run, 320); }, { capture: true, passive: true }); setInterval(function () { if (!document.hidden && (!window.rwGfx || window.rwGfx.level() > 1 || ++slowN % 4 === 0)) laneAt++; }, 2500); var slowN = 0;
   function glide(el, to) { var from = mt(el); if (Math.abs(to - from) < 3) return; el.__rwM = to; el.style.marginTop = to ? to + 'px' : ''; busy.set(el, Date.now() + 340); if (el.animate) el.animate([{ marginTop: from + 'px' }, { marginTop: to + (to - from) * .06 + 'px', offset: .75 }, { marginTop: to + 'px' }], { duration: lite() ? 140 : 320, easing: 'cubic-bezier(.3,.8,.3,1)' }); }
   var mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
   function run() {
@@ -38901,7 +39010,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   }, true);
   var th = 0; document.addEventListener('pointermove', function () { if (!held || Date.now() - th < 90) return; th = Date.now(); run(); }, { capture: true, passive: true });
   ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () { if (!held) return; held = null; heldAt = Date.now(); setTimeout(run, 60); }, true); });
-  setInterval(run, 500);
+  var beat = 0; setInterval(function () { if (window.rwGfx && window.rwGfx.level() < 2 && ++beat % 2) return; run(); }, 500);
   var css = document.createElement('style'); css.id = 'rwDgCss';
   css.textContent = '.rwDgK{position:fixed;z-index:9281;width:16px;height:4px;margin:-2px 0 0;border-radius:9px;transform-origin:0 50%;pointer-events:none;background:hsl(var(--h) 95% 65%);box-shadow:0 0 10px hsl(var(--h) 95% 60%)}.rwDgA{position:fixed;z-index:9280;width:0;height:0;pointer-events:none}.rwDgA i{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;background:conic-gradient(#22d3ee,#a78bfa,#f472b6,#fde047,#22d3ee);-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%,#000 64%,transparent 70%);mask:radial-gradient(circle,transparent 52%,#000 56%,#000 64%,transparent 70%);animation:rwDgR .7s cubic-bezier(.2,.8,.3,1) both}.rwDgA i+i{background:radial-gradient(circle,rgba(196,181,253,.75),transparent 65%);-webkit-mask:none;mask:none;animation-duration:.5s}@keyframes rwDgR{from{transform:scale(.3) rotate(0);opacity:1}to{transform:scale(1.7) rotate(160deg);opacity:0}}'
     + '.rwDgT{position:fixed;z-index:9279;width:11px;height:11px;margin:-5px;border-radius:50%;pointer-events:none;background:hsl(var(--h),95%,75%);box-shadow:0 0 14px hsl(var(--h),95%,65%);animation:rwDgF .55s ease-out both}@keyframes rwDgF{to{transform:translateY(12px) scale(.1);opacity:0}}';
@@ -39844,7 +39953,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
 (function () {
   if (window.rwPetFling) return;
   var T = [], fly = 0, n = 0, lastAt = 0, last = '', el = function () { return document.getElementById('rwPet'); }, core = function () { return window.rwPetCore; }, S = function () { try { return core().S(); } catch (e) { return null; } };
-  var calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches; }, pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches || (!!window.rwGfx && window.rwGfx.level() === 0); }, pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   var SAY = {
     joy: ['วู้ววว! ขออีกรอบ 🎢', 'บินได้แล้วโว้ย! ✈️', 'เด้งดึ๋งงง 555 เอาอีก!', 'สไตรค์! นับแต้มให้ด้วย 🎳', 'ลมตีหน้าเย็นดีจัง 🪽'],
     happy: ['อุ๊ย เด้งซะไกลเลย 😆', 'เบา ๆ ก็ได้ ตัวแค่นี้เอง 🤭', 'ขอบจอทักทายเราแล้วนะ 👋', 'มึนนิด ๆ แต่สนุกดี 😵‍💫'],

@@ -3,7 +3,7 @@
 (function () {
   if (window.rwPetFling) return;
   var T = [], fly = 0, n = 0, lastAt = 0, last = '', el = function () { return document.getElementById('rwPet'); }, core = function () { return window.rwPetCore; }, S = function () { try { return core().S(); } catch (e) { return null; } };
-  var calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches; }, pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches || (!!window.rwGfx && window.rwGfx.level() === 0); }, pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   var SAY = {
     joy: ['วู้ววว! ขออีกรอบ 🎢', 'บินได้แล้วโว้ย! ✈️', 'เด้งดึ๋งงง 555 เอาอีก!', 'สไตรค์! นับแต้มให้ด้วย 🎳', 'ลมตีหน้าเย็นดีจัง 🪽'],
     happy: ['อุ๊ย เด้งซะไกลเลย 😆', 'เบา ๆ ก็ได้ ตัวแค่นี้เอง 🤭', 'ขอบจอทักทายเราแล้วนะ 👋', 'มึนนิด ๆ แต่สนุกดี 😵‍💫'],

@@ -59,6 +59,7 @@
     if (k === 'old') { close(); setTimeout(function () { window.rwFxOpenOld && window.rwFxOpenOld(); }, 420); return; }
     if (!A) return;
     if (k === 'lv') { A.set('rw_perf_lv', b.getAttribute('data-v')); A.applyPerf(); sfx('tap'); draw(); return; }
+    if (k === 'gfx') { close(); setTimeout(function () { window.rwGfx && window.rwGfx.open(); }, 300); return; }
     if (k === 'sb') { try { window.rwSbMode && window.rwSbMode(b.getAttribute('data-v')); } catch (er) {} sfx('tap'); draw(); return; }
     if (k === 'all') { const v = b.getAttribute('data-v') === '1'; A.FXALL.forEach(function (x) { try { window.rwFx.set(x, v); } catch (er) {} }); A.applyFx(); sfx('tap'); draw(); try { showToast(v ? '✨ เปิดเอฟเฟกต์ทั้งหมดแล้ว' : '🚫 ปิดเอฟเฟกต์ทั้งหมดแล้ว'); } catch (er) {} return; }
     if (k === 'copy') { A.fps(900).then(function (f) { const t = A.specText(f); const tx = document.getElementById('rwSdTx'); if (tx) tx.value = t; return A.copy(t); }).then(function (ok) { try { showToast(ok ? '📋 คัดลอกสเปกเครื่องแล้ว' : 'คัดลอกไม่สำเร็จ ลองเลือกข้อความในกล่องแล้วคัดลอกเอง', ok ? 'success' : 'warn'); } catch (er) {} }); return; }
