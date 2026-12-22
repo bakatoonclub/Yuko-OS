@@ -217,8 +217,38 @@ async function wcLoad(env) {
   wcMem = { at: now, data: { ok: true, msgs: msgs }, ids: ids };
   return wcMem;
 }
+/* ===== v2.572 ห้องสด (Durable Object แบบ WebSocket หลับได้ ใช้แผนฟรี): บอกว่าอีกฝ่ายกำลังพิมพ์ในแชตส่วนตัว ไม่ผ่าน Firestore จึงไม่กินโควตา
+   ห้อง = uidเล็ก_uidใหญ่ เข้าได้เฉพาะสองคนนั้น (ตรวจ token กับ Firebase ก่อน) • ส่งได้แค่ '1' (มีข้อความในช่อง) / '0' (ว่าง) ไม่ส่งและไม่เก็บเนื้อหาข้อความ */
+export class Room {
+  constructor(ctx) { this.ctx = ctx; try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q')); } catch (e) {} }
+  async fetch(req) {
+    const uid = req.headers.get('x-uid') || ''; if (!uid) return new Response('auth', { status: 401 });
+    const all = this.ctx.getWebSockets(), mine = this.ctx.getWebSockets(uid); if (all.length >= 12) { try { (mine[0] || all[0]).close(4000, 'busy'); } catch (e) {} }
+    const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ u: uid, t: 0, n: 0, w: 0 });
+    if (all.some(w => { const a = w.deserializeAttachment() || {}; return a.u !== uid && a.t; })) pr[1].send('1');
+    return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+  }
+  tell(uid, skip) { const on = this.ctx.getWebSockets(uid).some(w => w !== skip && (w.deserializeAttachment() || {}).t) ? '1' : '0'; for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment() || {}; if (a.u !== uid) try { w.send(on); } catch (e) {} } }
+  webSocketMessage(ws, m) {
+    if (m !== '1' && m !== '0') return; const a = ws.deserializeAttachment() || {}, now = Date.now(); if (now - a.w > 10000) { a.w = now; a.n = 0; } if (++a.n > 60) { try { ws.close(4008, 'rate'); } catch (e) {} return; }
+    const t = m === '1' ? 1 : 0, ch = a.t !== t; a.t = t; ws.serializeAttachment(a); if (ch) this.tell(a.u);
+  }
+  webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.t) this.tell(a.u, ws); try { ws.close(); } catch (e) {} }
+  webSocketError(ws) { this.webSocketClose(ws); }
+}
+async function rtOpen(req, env) {
+  if (req.headers.get('Origin') !== ORIGIN) return J({ error: 'origin' }, 403); if (!env.ROOM) return J({ error: 'off' }, 503);
+  { const g = await hit('rt:' + (req.headers.get('CF-Connecting-IP') || 'x'), 40, 60); if (!g.ok) return TOO(g.retry); }
+  const room = new URL(req.url).searchParams.get('room') || '', m = /^([A-Za-z0-9]{2,128})_([A-Za-z0-9]{2,128})$/.exec(room); if (!m || !(m[1] < m[2])) return J({ error: 'room' }, 400);
+  /* token อยู่ใน Sec-WebSocket-Protocol ไม่อยู่ใน URL จะได้ไม่ติดไปใน log */
+  const tok = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(x => x.trim()).filter(x => x && x !== 'rw1')[0] || ''; if (!tok) return J({ error: 'auth' }, 401);
+  const lk = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.WEB_API_KEY || WEB_API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: ORIGIN + '/' }, body: JSON.stringify({ idToken: tok }) });
+  const u = lk.ok && ((await lk.json()).users || [])[0]; if (!u) return J({ error: 'auth' }, 401); if (u.localId !== m[1] && u.localId !== m[2]) return J({ error: 'room' }, 403);
+  return env.ROOM.get(env.ROOM.idFromName(room)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId } }));
+}
 export default {
   async fetch(req, env) {
+    if ((req.headers.get('Upgrade') || '').toLowerCase() === 'websocket') return rtOpen(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (req.method !== 'POST') return J({ error: 'method' }, 405);
     if (req.headers.get('Origin') !== ORIGIN) return J({ error: 'origin' }, 403);
