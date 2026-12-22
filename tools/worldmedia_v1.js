@@ -60,10 +60,10 @@
 
   /* ---------- การ์ดลิงก์ที่ตัวพรีวิวเดิมไม่รองรับ ---------- */
   function links(list) {
-    list.querySelectorAll('.wcText').forEach(function (p) {
+    list.querySelectorAll('.wcText, .rw-bub .whitespace-pre-wrap').forEach(function (p) {
       var box = p.parentNode; if (box.getAttribute('data-wcl')) return; box.setAttribute('data-wcl', '1');
       var m = (p.textContent || '').match(/https:\/\/[^\s<>"']+/); if (!m) return; var u = m[0].replace(/[),.!?\]]+$/, ''), url; try { url = new URL(u); } catch (e) { return; }
-      if (window.rwLinkPreview && window.rwLinkPreview.site(u)) return;
+      if (window.rwLinkPreview && window.rwLinkPreview.site(u) && !p.classList.contains('whitespace-pre-wrap')) return;
       var h = /\.(png|jpe?g|webp|gif)$/i.test(url.pathname) ? '<img class="wcm-img" src="' + E(url.href) + '" loading="lazy" referrerpolicy="no-referrer" alt="" data-wcimg="' + E(url.href) + '">' :
         /\.(mp4|webm|mov)$/i.test(url.pathname) ? '<video class="wcm-vid" src="' + E(url.href) + '" controls playsinline preload="metadata"></video>' :
         /\.(mp3|m4a|wav|ogg|aac)$/i.test(url.pathname) ? '<div class="wcm-a" data-au="' + E(url.href) + '" data-d="0"><button type="button" class="pl">▶</button><div class="wcm-w">' + bars('') + '</div><span class="wcm-t">0:00</span><button type="button" class="x">✕</button></div>' :
@@ -110,12 +110,12 @@
     if (!R) return; var r = R; R = null; cancelAnimationFrame(r.raf); r.bar.remove(); r.foot.style.display = '';
     r.send = send; try { r.mr.stop(); } catch (e) {}
   }
-  async function startRec(win) {
+  async function startRec(foot, done) {
     if (R) return; if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เครื่องนี้อัดเสียงในเบราว์เซอร์ไม่ได้ค่ะ', 'warn');
     var stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return showToast('อนุญาตให้ใช้ไมโครโฟนก่อนนะคะ', 'warn'); }
     var A = window.AudioContext || window.webkitAudioContext, ac = new A(), an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an);
     var mr = new MediaRecorder(stream), chunks = [], levels = [], t0 = Date.now();
-    var foot = win.querySelector('.ft'), bar = document.createElement('div'); bar.id = 'wcRec'; bar.innerHTML = '<button type="button" data-rec="x" aria-label="ยกเลิก">✕</button><span class="dot"></span><b>0:00</b><canvas width="300" height="72"></canvas><button type="button" class="go" data-rec="ok" aria-label="ส่ง">➤</button>';
+    var bar = document.createElement('div'); bar.id = 'wcRec'; bar.innerHTML = '<button type="button" data-rec="x" aria-label="ยกเลิก">✕</button><span class="dot"></span><b>0:00</b><canvas width="300" height="72"></canvas><button type="button" class="go" data-rec="ok" aria-label="ส่ง">➤</button>';
     foot.style.display = 'none'; foot.parentNode.appendChild(bar);
     var me = R = { mr: mr, foot: foot, bar: bar, raf: 0, send: false };
     mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
@@ -123,12 +123,12 @@
       stream.getTracks().forEach(function (t) { t.stop(); }); try { ac.close(); } catch (e) {}
       var dur = Math.min(MAXS, (Date.now() - t0) / 1000); if (!me.send || dur < 0.6 || !chunks.length) return;
       var top = Math.max.apply(null, levels.concat(1)), v = []; for (var i = 0; i < N; i++) v.push(Math.min(9, Math.round((levels[Math.floor(i * levels.length / N)] || 0) / top * 9)));
-      sendBlob('audio', new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }), v.join(''), dur);
+      done(new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }), v.join(''), dur, mr.mimeType || 'audio/mp4');
     };
     bar.addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (b) endRec(b.dataset.rec === 'ok'); });
     var cv = bar.querySelector('canvas'), g = cv.getContext('2d'), data = new Uint8Array(an.frequencyBinCount), last = 0;
     (function draw() {
-      if (R !== me) return; if (!bar.isConnected) return endRec(false);
+      if (R !== me) return; if (!bar.isConnected || !bar.offsetParent) return endRec(false);
       an.getByteFrequencyData(data); var s = (Date.now() - t0) / 1000, sum = 0, n = 32; g.clearRect(0, 0, 300, 72);
       for (var i = 0; i < n; i++) { var val = data[i * 2] / 255; sum += val; var h = Math.max(4, val * 70); g.fillStyle = 'hsl(' + (190 + i * 5) + ',90%,70%)'; g.fillRect(i * (300 / n) + 2, (72 - h) / 2, 300 / n - 4, h); }
       if (Date.now() - last > 100) { last = Date.now(); levels.push(sum / n); }
@@ -136,6 +136,26 @@
       me.raf = requestAnimationFrame(draw);
     })();
     mr.start(250);
+  }
+
+  /* ---------- แชตกับเพื่อน ---------- */
+  window.rwAudio = {
+    bubble: function (url, dur, peaks) { return window.rwWcBubble({ url: url, mtype: 'audio', dur: dur, peaks: peaks }); },
+    record: startRec, analyse: analyse
+  };
+  var dm = document.getElementById('privateChatModal'), dml = document.getElementById('dmMessagesList'), pickBtn = document.getElementById('btnPickDmImg');
+  if (dm && dml && pickBtn) {
+    pickBtn.insertAdjacentHTML('afterend', '<button type="button" id="btnDmMic" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="อัดเสียง" aria-label="อัดเสียง">🎤</button>');
+    document.getElementById('btnDmMic').addEventListener('click', function () {
+      var peer = activeDmPeerId;
+      startRec(pickBtn.parentNode, function (blob, peaks, dur, mime) {
+        if (activeDmPeerId !== peer) return showToast('เปลี่ยนห้องแชตแล้ว ข้อความเสียงไม่ได้ถูกส่งค่ะ', 'info');
+        pendingDmMedia = { kind: 'audio', blob: blob, mime: mime, name: 'voice', dataUrl: '', dur: Math.round(dur), peaks: peaks };
+        showToast('กำลังส่งเสียง…', 'info'); sendPrivateMessage();
+      });
+    });
+    new MutationObserver(function () { links(dml); sync(); }).observe(dml, { childList: true });
+    new MutationObserver(function () { if (dm.classList.contains('hidden')) { stop(); endRec(false); } }).observe(dm, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ---------- ต่อเข้ากับหน้าต่างแชตโลก ---------- */
@@ -147,7 +167,7 @@
     var ft = w.querySelector('.ft'); if (!ft) return;
     ft.insertAdjacentHTML('afterbegin', '<button type="button" class="wcb" data-wcb="file" aria-label="ส่งรูปหรือไฟล์เสียง">＋</button><button type="button" class="wcb" data-wcb="mic" aria-label="อัดเสียง">🎤</button><input type="file" data-wcf accept="image/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac" style="display:none">');
     var f = ft.querySelector('[data-wcf]'); f.addEventListener('change', function () { pick(f.files && f.files[0]); f.value = ''; });
-    ft.addEventListener('click', function (e) { var b = e.target.closest('[data-wcb]'); if (!b) return; if (b.dataset.wcb === 'file') f.click(); else startRec(w); });
+    ft.addEventListener('click', function (e) { var b = e.target.closest('[data-wcb]'); if (!b) return; if (b.dataset.wcb === 'file') f.click(); else startRec(ft, function (blob, peaks, dur) { sendBlob('audio', blob, peaks, dur); }); });
     var list = w.querySelector('.ls'); var run = function () { links(list); sync(); }; new MutationObserver(run).observe(list, { childList: true }); run();
   }
   new MutationObserver(wire).observe(document.body, { childList: true });
