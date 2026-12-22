@@ -1,3 +1,7 @@
+# ล่าสุดใน branch งาน — v2.426.0
+
+ฟีดมือถือและ Desktop, สตอรี่แนวตั้ง, Reels และแถบล่าง 6 ปุ่ม พร้อม media policy ตามระดับเครื่อง ดู `docs/REALWORLD_V2_426.md` ผล lint missing IDs เท่ากับ main เดิม ไม่ได้เผยแพร่หรือรีเซ็ตยศจริงในรอบนี้
+
 # Yuko OS — สถานะโปรเจกต์ (อัปเดตทุกครั้งที่แก้)
 
 > เวอร์ชันล่าสุด: **v2.424.0** (อยู่ใน workspace) • ประวัติเต็มทุกเวอร์ชัน: `APP_CHANGELOG` ใน `index.html` (`grep -n "APP_CHANGELOG" index.html`)

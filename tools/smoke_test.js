@@ -111,9 +111,11 @@ function serve() {
   ok('Google ของคนอื่นไม่ผูกเข้าบัญชีที่ล็อกอินค้าง', g.mode === 'created' && g.me === 'เพื่อนใหม่' && !g.artLinked, JSON.stringify(g));
 
   // v2.88.0 หน้าเมนูรวม
-  await B.evaluate(() => document.querySelector('nav [data-tab="menu"]').click());
+  await B.evaluate(() => document.getElementById('yukoOrb').click());
+  await B.evaluate(() => [...document.querySelectorAll('#rwFanM button')].find(b => b.textContent.includes('ทางลัดทั้งหมด')).click());
+  await B.waitForTimeout(400);
   const menu = await B.evaluate(() => ({ visible: !document.getElementById('tab-menu').classList.contains('hidden'), name: document.getElementById('menuProfileName').textContent, cards: document.querySelectorAll('#menuHighlightsGrid .menu-card:not(.hidden)').length, directoryClosed: !document.getElementById('menuDirectory').open, activityGrouped: !!document.querySelector('#menuActivityGrid #rwCdCard') && !!document.querySelector('#menuActivityGrid #rwQsCard') }));
-  ok('แถบล่างกด ☰ แล้วเปิดหน้าเมนู พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards === 6 && menu.directoryClosed && menu.activityGrouped, JSON.stringify(menu));
+  ok('ผู้ช่วยบนแถบล่างเปิดทางลัดทั้งหมด พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards === 6 && menu.directoryClosed && menu.activityGrouped, JSON.stringify(menu));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = 'ไลฟ์'; i.dispatchEvent(new Event('input')); });
   ok('ค้นหาเมนู "ไลฟ์" เหลือการ์ดไลฟ์', await B.evaluate(() => { const v = [...document.querySelectorAll('#tab-menu .menu-card')].filter(e => !e.classList.contains('hidden') && !e.hasAttribute('data-menu-filtered')).map(e => e.dataset.menuGo); return document.getElementById('menuDirectory').open && v.length === 1 && v[0] === 'live'; }));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = ''; i.dispatchEvent(new Event('input')); document.querySelector('[data-menu-go="memory"]').click(); });
