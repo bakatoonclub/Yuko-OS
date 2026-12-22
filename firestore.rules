@@ -82,7 +82,8 @@ service cloud.firestore {
     function canReports() { return ownerAcct() || myRole() == 'admin'
       || (myRole() == 'moderator' && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', true) != false)
       || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && !(myRole() in ['suspended', 'banned']) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', false) == true); }
-    function canModOver(targetUid) { return canModerate() && roleOf(targetUid) != 'owner'; }
+    // v2.450 เจ้าของคนเดียว: ลบของผู้ใช้/เปลี่ยนยศ/แก้ระบบ — ทีมงานส่งคำขอที่ approvals
+    function canModOver(targetUid) { return ownerAcct(); }
     // v2.110.0 บัญชีที่ถูกระงับ(ยังไม่หมดอายุ)/ถูกแบน เขียนข้อมูลไม่ได้ — บังคับที่หลังบ้าน ปลอมจากแอปไม่ได้
     function blocked() {
       return !ownerAcct() && exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && (
@@ -96,10 +97,6 @@ service cloud.firestore {
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
         && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager'] && (
           (ownerAcct() && (uid == request.auth.uid ? inc().role == 'owner' : inc().role != 'owner'))
-          || (myRole() == 'admin' && uid != request.auth.uid && inc().role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager']
-            && (resource == null || resource.data.role in ['moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager']))
-          || (myRole() == 'moderator' && uid != request.auth.uid && inc().role in ['member', 'suspended'] && !('perms' in inc())
-            && (resource == null || resource.data.role in ['member', 'suspended']))
         );
       allow delete: if ownerAcct() && resource.data.role != 'owner';
     }
@@ -608,11 +605,15 @@ service cloud.firestore {
     match /worldChat/{mid} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && inc().src == 'app' && inc().from == request.auth.uid
-        && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts'])
+        && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts', 'mtype', 'url', 'dur', 'peaks'])
         && inc().fn is string && inc().fn.size() >= 1 && inc().fn.size() <= 40
-        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 300 && inc().ts is int;
+        && inc().text is string && inc().text.size() <= 300 && inc().ts is int && (inc().text.size() >= 1 || 'url' in inc())
+        // v2.451 สื่อ: ลิงก์ต้องเป็น Cloudinary ของเรา
+        && (!('url' in inc()) || (inc().url is string && inc().url.size() <= 400 && inc().get('mtype', '') in ['image', 'audio']
+          && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/(image|video)/upload/.+')))
+        && inc().get('dur', 0) is int && inc().get('peaks', '') is string && inc().get('peaks', '').size() <= 120;
       allow update: if false;
-      allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || canModerate());
+      allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || ownerAcct());
     }
     // v2.370 แมพที่ผู้เล่นสร้าง (อีเทอเรีย U1): id = uid_0..4 (เพดาน 5 แมพ/คน) • ข้อมูลเป็นรหัสตัวอักษรจากแคตตาล็อกเท่านั้น (ไม่มี HTML) • เจ้าของแก้/ลบ • ผู้ดูแลลบได้
     match /aeMaps/{mid} {
@@ -627,12 +628,21 @@ service cloud.firestore {
     // v2.444 คลังเพลง OFFICIAL: ทุกคนที่ล็อกอินฟังได้ / เจ้าของ+แอดมินเพิ่ม-ลบ
     match /musicLib/{id} {
       allow read: if signedIn();
-      allow create: if signedIn() && (myRole() in ['owner', 'admin']) && inc().by == request.auth.uid
+      allow create: if ownerAcct() && inc().by == request.auth.uid
         && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts'])
         && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
         && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
         && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+');
-      allow delete: if signedIn() && (myRole() in ['owner', 'admin']);
+      allow delete: if ownerAcct();
+    }
+    // v2.450 คำขออนุมัติของทีมงาน: ส่งได้/ดูของตัวเอง • ตัดสินได้เฉพาะเจ้าของ
+    match /approvals/{aid} {
+      allow read: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
+      allow create: if signedIn() && !blocked() && (myRole() in ['admin', 'moderator', 'manager'] || canModerate())
+        && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status'])
+        && inc().type in ['about', 'delpost', 'other'] && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
+        && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
+      allow update, delete: if ownerAcct();
     }
     match /arenaFeed/{fid} {
       allow read: if signedIn();
@@ -648,7 +658,7 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.get('a', '') == request.auth.uid || canModerate());
     }
     // v2.389 ตัวทับการ์ดไอเท็ม/สัตว์ (ชื่อ/รายละเอียด/ไอคอน/รูป): ทุกคนที่ล็อกอินอ่านได้ • เขียน/ลบ: เจ้าของ แอดมิน หรือผู้ดูแลที่ถูกติ๊กสิทธิ์ editCatalog • รูปต้องเป็น Cloudinary ของเรา
-    function canEditCatalog() { return ownerAcct() || myRole() in ['admin', 'manager'] || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('editCatalog', false) == true); }
+    function canEditCatalog() { return ownerAcct(); }
     match /catalogOverrides/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^[A-Za-z0-9_]{1,40}$')
