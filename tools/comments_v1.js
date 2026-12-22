@@ -16,6 +16,7 @@
     '.rwCp img,.rwCp video{display:block;margin-top:5px;max-width:min(100%,220px);max-height:180px;border-radius:12px;object-fit:cover}article:has(:not(.hidden)>[data-elist]) .rwCp{display:none}' +
     '[data-elist] button[data-eng="creact"][data-cid]:not([data-pick]),[data-elist] button[data-eng="cpick"],[data-elist] button[data-eng="creply"],[data-elist] button[data-eng="cdel"]{min-height:0!important;height:auto!important;min-width:0!important;padding:3px 2px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:11.5px!important}' +
     '[data-elist] button[data-eng="cdel"]{margin-left:8px;color:#94a3b8!important}' +
+    '.rwCp>div.cr{display:flex;gap:7px;align-items:flex-start;padding:0;background:none;animation:rwCrIn .25s ease-out both}.rwCp .av{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}.rwCp .av img{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:50%;object-fit:cover}.rwCp .bb{min-width:0;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8)}.rwCp .bb img.stk{max-width:110px;max-height:110px;background:none}.rwCp .bb audio{display:block;margin-top:5px;width:min(220px,100%);height:34px}.rwCp .big{display:block;font-size:30px;line-height:1.25}@keyframes rwCrIn{from{opacity:0;transform:translateY(6px)}}' +
     '.rwCp{margin-top:6px;display:flex;flex-direction:column;gap:5px}.rwCp>div{font-size:12.5px;line-height:1.45;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8);color:#e2e8f0;word-break:break-word;white-space:pre-wrap}.rwCp b{color:#7dd3fc;margin-right:6px}.rwCp button{align-self:flex-start;font-size:11.5px;font-weight:700;color:#93c5fd;padding:4px 2px}';
   document.head.appendChild(css);
 
@@ -31,6 +32,32 @@
     try { for (var i = 0; i < left.length; i++) { await add(id, left[i].text || left[i].sticker, left[i].ts); left[i].cl = 1; saveState(); } } catch (e) {}
     busy[id] = 0;
   }
+  /* v2.523 พรีวิวคอมเมนต์: รูปโปรไฟล์ + รูป/คลิป/เสียง/ลิงก์ที่แนบ สูงสุด 5 รายการ */
+  var avCache = {};
+  function knownAvatar(uid) {
+    var C = CU(), mine = C && uid === C.user.uid;
+    var u = mine ? me() : (state.users || []).find(function (x) { return x.cloudUid === uid; });
+    return (u && u.avatar) || (mine && state.settings && state.settings.userAvatar) || '';
+  }
+  function setAv(el, url) { if (!url || !/^(https:|data:image\/)/.test(url)) return; var i = new Image(); i.alt = ''; i.onload = function () { el.textContent = ''; el.appendChild(i); }; i.src = url; }
+  function avatar(el) {
+    var uid = el.dataset.uid, url = knownAvatar(uid); if (url) return setAv(el, url);
+    if (!uid || !CU()) return;
+    if (!avCache[uid]) avCache[uid] = CU().db.collection('users').doc(uid).get().then(function (d) { return (d.exists && d.data().avatar) || ''; }).catch(function () { return ''; });
+    avCache[uid].then(function (a) { setAv(el, a); });
+  }
+  var MEDIA = /https:\/\/res\.cloudinary\.com\/v2kacv7m\/(image|video)\/upload\/[A-Za-z0-9_,:.\/-]+(#stk)?/g;
+  function row(c) {
+    var media = [], txt = String(c.text || '').replace(MEDIA, function (u, k, stk) { media.push([k, u.replace('#stk', ''), !!stk]); return ''; }).trim();
+    var only = !media.length && /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,8}$/u.test(txt);
+    var name = String(c.authorName || 'สมาชิก');
+    return '<div class="cr" data-cp-all><span class="av" data-uid="' + E(c.authorUid || '') + '">' + E(Array.from(name.replace(/^[เแโใไ]/, ''))[0] || '?') + '</span><div class="bb"><b>' + E(name) + '</b>' + (only ? '<span class="big">' + E(txt) + '</span>' : E(txt)) +
+      media.map(function (m) {
+        if (m[0] === 'image') return '<img' + (m[2] ? ' class="stk"' : '') + ' src="' + E(m[1]) + '" alt="' + (m[2] ? 'สติกเกอร์' : 'รูปแนบ') + '" loading="lazy">';
+        if (/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(m[1])) return '<audio src="' + E(m[1]) + '" controls preload="none"></audio>';
+        return '<video src="' + E(m[1]) + '" controls playsinline preload="metadata"></video>';
+      }).join('') + '</div></div>';
+  }
   function paint(art, id, rows) {
     var p = post(art.dataset.pid); var old = art.querySelector('.rwCp'); if (old) old.remove();
     var local = art.querySelector('.yc-list');
@@ -38,11 +65,8 @@
     var n = art.querySelector('[data-ecc]'); if (n) n.textContent = rows.length ? rows.length + ' ' : '';
     if (!rows.length) return;
     var box = document.createElement('div'); box.className = 'rwCp';
-    box.innerHTML = (rows.length > 3 ? '<button type="button" data-cp-all>ดูคอมเมนต์ทั้งหมด ' + rows.length + ' รายการ</button>' : '') +
-      rows.slice(-3).map(function (c) {
-        var media = [], txt = String(c.text || '').replace(/https:\/\/res\.cloudinary\.com\/v2kacv7m\/(image|video)\/upload\/[A-Za-z0-9_,:.\/-]+/g, function (u, k) { media.push([k, u]); return ''; }).trim();
-        return '<div data-cp-all><b>' + E(c.authorName || 'สมาชิก') + '</b>' + E(txt) + media.map(function (m) { return m[0] === 'image' ? '<img src="' + E(m[1]) + '" alt="รูปแนบ" loading="lazy">' : '<video src="' + E(m[1]) + '" controls playsinline preload="metadata"></video>'; }).join('') + '</div>';
-      }).join('');
+    box.innerHTML = rows.slice(-5).map(row).join('') + (rows.length > 5 ? '<button type="button" data-cp-all>ดูคอมเมนต์ทั้งหมด ' + rows.length + ' รายการ ›</button>' : '');
+    box.querySelectorAll('.av[data-uid]').forEach(avatar);
     var comp = art.querySelector('.rw-comp'); if (comp) art.insertBefore(box, comp); else art.appendChild(box);
   }
   async function load(art, force) {
