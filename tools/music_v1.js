@@ -51,6 +51,20 @@
       aiBusy = ''; redraw();
     }, 900);
   }
+  /* v2.513 รายละเอียดครบ: ศิลปิน • มาจากเรื่อง/อัลบั้ม • ปี • สไตล์ — ยาวเกินให้เลื่อนวน */
+  window.rwSongInfo = function (x) { return [x.artist || 'OFFICIAL', x.album && '🎬 ' + x.album, x.year, x.mood && '🎧 ' + x.mood].filter(Boolean).join(' • '); };
+  var MQ = '#rwMusPick .tx b,#rwMusPick .tx small,#rwMplay .n b,#rwMplay .n small,.rwBox .mt b,#rwPsSheet .t';
+  var mqCss = document.createElement('style'); mqCss.id = 'rwMqCss';
+  mqCss.textContent = MQ + '{display:block;max-width:100%;overflow:hidden;white-space:nowrap}.mqOn{text-overflow:clip!important}.mqOn>.mqi{display:inline-block;animation:rwMq var(--t) ease-in-out infinite alternate}@keyframes rwMq{0%,14%{transform:translateX(0)}86%,100%{transform:translateX(var(--d))}}@media(prefers-reduced-motion:reduce){.mqOn{overflow-x:auto}.mqOn>.mqi{animation:none}}';
+  document.head.appendChild(mqCss);
+  setInterval(function () {
+    if (document.hidden) return;
+    document.querySelectorAll(MQ).forEach(function (el) {
+      if (el.querySelector(':scope>.mqi') || !el.clientWidth || el.scrollWidth <= el.clientWidth + 2) return;
+      var over = el.scrollWidth - el.clientWidth, s = document.createElement('span'); s.className = 'mqi'; while (el.firstChild) s.appendChild(el.firstChild); el.appendChild(s);
+      el.classList.add('mqOn'); el.style.setProperty('--d', -(over + 4) + 'px'); el.style.setProperty('--t', Math.max(4, over / 22) + 's');
+    });
+  }, 700);
   window.rwMuRows = function (list, raw, redraw) {
     var q = norm(raw), u = uses(), words = String(raw || '').toLowerCase().split(/\s+/).filter(Boolean).map(norm);
     var used = function (x) { var r = u[x.id] || {}; return (r.p || 0) * 3 + (r.c || 0) * 2 + (r.s || 0) * 2; };
@@ -124,7 +138,7 @@
       if (owner) el.querySelector('.sh > div:last-child').insertAdjacentHTML('beforeend', '<button type="button" class="bt pri" data-a="up">➕ อัปโหลดเพลง</button>');
       var draw = function () {
         var found = window.rwMuRows((lib || []).filter(function (x) { return owner || (!x.hidden && x.license); }), q.value.trim(), draw), rows = found.rows;
-        list.innerHTML = (found.note ? '<p style="text-align:center;color:#c4b5fd;font-size:12px;padding:6px 0">' + E(found.note) + '</p>' : '') + (err ? '<p style="text-align:center;color:#fca5a5;font-size:12px;padding:30px 0">' + E(err) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="r' + (current && current.url === x.url ? ' on' : '') + '"><button type="button" class="dv" data-a="pv" data-u="' + E(x.url) + '"' + (window.rwSongCover && window.rwSongCover(x) ? ' style="background-image:url(' + E(x.cover) + ');background-size:cover"' : '') + '>▶</button><span class="tx"><b>' + (x.hidden ? '🙈 ' : '') + E(x.title) + '</b><small>' + E(x.artist || 'OFFICIAL') + (x.mood ? ' • ' + E(x.mood) : '') + '</small></span>' + (owner ? '<button type="button" class="bt" data-a="ed" data-u="' + E(x.url) + '" aria-label="แก้ไข">✏️</button>' : '') + '<button type="button" class="bt pri" data-a="use" data-u="' + E(x.url) + '">ใช้</button></div>'; }).join('') : '<p style="text-align:center;color:#94a3b8;font-size:12px;padding:30px 0">' + (k ? 'ไม่พบเพลง' : 'ยังไม่มีเพลงในคลัง OFFICIAL') + '</p>');
+        list.innerHTML = (found.note ? '<p style="text-align:center;color:#c4b5fd;font-size:12px;padding:6px 0">' + E(found.note) + '</p>' : '') + (err ? '<p style="text-align:center;color:#fca5a5;font-size:12px;padding:30px 0">' + E(err) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="r' + (current && current.url === x.url ? ' on' : '') + '"><button type="button" class="dv" data-a="pv" data-u="' + E(x.url) + '"' + (window.rwSongCover && window.rwSongCover(x) ? ' style="background-image:url(' + E(x.cover) + ');background-size:cover"' : '') + '>▶</button><span class="tx"><b>' + (x.hidden ? '🙈 ' : '') + E(x.title) + '</b><small>' + E(window.rwSongInfo(x)) + '</small></span>' + (owner ? '<button type="button" class="bt" data-a="ed" data-u="' + E(x.url) + '" aria-label="แก้ไข">✏️</button>' : '') + '<button type="button" class="bt pri" data-a="use" data-u="' + E(x.url) + '">ใช้</button></div>'; }).join('') : '<p style="text-align:center;color:#94a3b8;font-size:12px;padding:30px 0">' + (k ? 'ไม่พบเพลง' : 'ยังไม่มีเพลงในคลัง OFFICIAL') + '</p>');
         sync();
       };
       q.addEventListener('input', draw);
