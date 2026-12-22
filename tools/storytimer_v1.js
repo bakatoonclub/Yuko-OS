@@ -42,7 +42,7 @@
   function next() { var id = T.id; cancelAnimationFrame(T.raf); T.raf = 0; if (viewingStoryId === id) stepStoryViewer(1); if (modal().classList.contains('hidden')) stop(); }
   function frame(now) {
     var m = modal(); if (!m || m.classList.contains('hidden') || viewingStoryId !== T.id) return stop();
-    var dt = T.last ? Math.min(250, now - T.last) : 0; T.last = now;
+    var dt = T.last ? Math.min(1500, now - T.last) : 0; /* ใช้เวลาจริง แม้เครื่องช้า */ T.last = now;
     var p = paused(), v = video();
     if (v && !v.error) {
       if (p && !T.scrub) { if (!v.paused) { v.pause(); v.dataset.rwP = '1'; } }
