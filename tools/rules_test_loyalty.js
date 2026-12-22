@@ -341,5 +341,21 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('แชตโลก: ลิงก์สื่อนอกระบบไม่ได้', setDoc(doc(S, 'worldChat', 'm3'), w({ mtype: 'image', url: 'https://evil.example/a.png' })));
     await no('แชตโลก: ข้อความว่างไม่มีสื่อไม่ได้', setDoc(doc(S, 'worldChat', 'm4'), w({})));
   }
+  { // v2.454 แชตกลุ่ม + ปฏิทิน
+    const fl = require('/tmp/yfb/node_modules/firebase/firestore');
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'friendships', 'G1_G2'), { users: ['G1', 'G2'], status: 'accepted' }); });
+    const A = mkc('G1'), B = mkc('G2'), X = mkc('G9');
+    await yes('กลุ่ม: สร้างเองได้', setDoc(doc(A, 'groupChats', 'g1'), { name: 'ทีม', ic: '💜', owner: 'G1', mem: ['G1'], ts: 1 }));
+    await no('กลุ่ม: สร้างพร้อมยัดคนอื่นไม่ได้', setDoc(doc(A, 'groupChats', 'g2'), { name: 'ทีม', ic: '💜', owner: 'G1', mem: ['G1', 'G9'], ts: 1 }));
+    await no('กลุ่ม: เชิญคนไม่ใช่เพื่อนไม่ได้', fl.updateDoc(doc(A, 'groupChats', 'g1'), { mem: fl.arrayUnion('G9') }));
+    await yes('กลุ่ม: เชิญเพื่อนได้', fl.updateDoc(doc(A, 'groupChats', 'g1'), { mem: fl.arrayUnion('G2') }));
+    await yes('กลุ่ม: สมาชิกส่งข้อความได้', setDoc(doc(B, 'groupChats', 'g1', 'messages', 'm1'), { from: 'G2', fn: 'b', text: 'hi', ts: 1 }));
+    await no('กลุ่ม: คนนอกอ่านไม่ได้', getDoc(doc(X, 'groupChats', 'g1', 'messages', 'm1')));
+    await no('กลุ่ม: คนนอกส่งไม่ได้', setDoc(doc(X, 'groupChats', 'g1', 'messages', 'm2'), { from: 'G9', fn: 'x', text: 'hi', ts: 1 }));
+    await yes('ปฏิทินกลุ่ม: สมาชิกเพิ่มได้', setDoc(doc(B, 'groupChats', 'g1', 'events', 'e1'), { title: 'กินข้าว', date: '2027-01-01', time: '18:00', note: '', by: 'G2', byName: 'b', ts: 1, going: {} }));
+    await yes('ปฏิทินกลุ่ม: ตอบรับของตัวเองได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G1': true }));
+    await no('ปฏิทินกลุ่ม: ตอบแทนคนอื่นไม่ได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G2': true }));
+    await yes('กลุ่ม: สมาชิกออกเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { mem: fl.arrayRemove('G2') }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
