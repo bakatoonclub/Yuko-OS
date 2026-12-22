@@ -37,7 +37,7 @@
       if (e.target === el) return close(); const b = e.target.closest('[data-v]'); if (!b) return; const a = b.getAttribute('data-v');
       if (a === 'x') return close(); if (a === 'pp') return toggle(); if (a === 'b10') return skip(-10); if (a === 'f10') return skip(10);
       if (a === 'mu') { v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; sfx('tap'); return; }
-      if (a === 'sp') { si = (si + 1) % SPD.length; v.playbackRate = SPD[si]; b.textContent = SPD[si] + '×'; sfx('tap'); return; }
+      if (a === 'sp') { if (window.rwPerk && window.rwPerk('video_speed') && SPD.length === 6) SPD.push(3, .25); si = (si + 1) % SPD.length; v.playbackRate = SPD[si]; b.textContent = SPD[si] + '×'; sfx('tap'); return; }
       if (a === 'lp') { v.loop = !v.loop; b.style.background = v.loop ? TH.c : ''; sfx('tap'); return; }
       if (a === 'pip') { try { if (document.pictureInPictureElement) document.exitPictureInPicture(); else v.requestPictureInPicture && v.requestPictureInPicture(); } catch (er) {} return; }
       if (a === 'fs') return toggleFs(); if (a === 'st') { el.querySelector('.set').classList.toggle('on'); sfx('tap'); return; }
