@@ -224,15 +224,52 @@
   document.head.appendChild(c);
 })();
 </script>
-  <script id="rwPackJs">
+  <script>
+/* v2.585 แจ้ง Worker ว่าเอกสารสาธารณะเปลี่ยน (op bump) แทนการให้ทุกเครื่องอ่านซ้ำเป็นรอบ • ดักที่ Firestore SDK จุดเดียว: ทุกฟีเจอร์ที่เขียนคอลเลกชันใน COL ได้ผลเองโดยไม่ต้องแก้โค้ด
+   + ออนไลน์/เห็นล่าสุดผ่าน op pres (ไม่ใช้โควตา Firestore) • เพิ่มคอลเลกชันสาธารณะใหม่: เติม PACKQ/FEEDQ ใน Worker แล้วเติม COL ที่นี่ */
+(function () {
+  if (window.rwBump) return;
+  var COL = { posts: [], stories: [], notes: [], worldChat: ['wc'], roles: ['staff', 'banned'], verified: ['verified'], supporters: ['supporters'], perks: ['perks'], memes: ['memes'], petVoice: ['voice', 'voice13', 'voice18'], voiceLines: ['vlines'], catalogOverrides: ['catO'], catalogCustom: ['catC'], musicLib: ['music'] };
+  var q = {}, tm = 0, run = null, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev', dirty = {}, down = 0;
+  var CU = function () { var C = window.YukoCloud; return C && C.user && C.user.getIdToken ? C : null; };
+  async function post(b, keep) { var C = CU(); if (!C) throw new Error('auth'); var t = await C.user.getIdToken(), r = await fetch(URL0, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(b) }); if (!r.ok) throw new Error('w' + r.status); return r.json(); }
+  function mark(path) { var m = /^(\w+)\/([^\/]+)$/.exec(path || ''); if (!m || !COL[m[1]]) return; q[m[0]] = { c: m[1], id: m[2] }; COL[m[1]].forEach(function (k) { dirty[k] = Date.now(); }); clearTimeout(tm); tm = setTimeout(flush, 350); }
+  function flush() {
+    clearTimeout(tm); var L = Object.keys(q).map(function (k) { return q[k]; }); if (!L.length) return run || Promise.resolve(); q = {}; var ks = {}; L.forEach(function (x) { COL[x.c].forEach(function (k) { ks[k] = 1; }); }); ks = Object.keys(ks);
+    var go = async function () { try { for (var i = 0; i < L.length; i += 12) { var j = await post({ op: 'bump', L: L.slice(i, i + 12) }, true); if (!j.ok) throw 0; } down = 0; } catch (e) { down = Date.now(); } ks.forEach(function (k) { dirty[k] = 0; }); window.dispatchEvent(new CustomEvent('rwbump', { detail: ks })); };
+    var p = (run || Promise.resolve()).then(go); run = p; p.then(function () { if (run === p) run = null; }); return p;
+  }
+  function patch() {
+    var F = window.firebase && window.firebase.firestore; if (!F || !F.DocumentReference || !F.DocumentReference.prototype.set) return false; if (F.DocumentReference.prototype.set.__b) return true;
+    var D = F.DocumentReference.prototype; ['set', 'update', 'delete'].forEach(function (n) { var o = D[n], w = function () { var p = this.path, r = o.apply(this, arguments); if (r && r.then) r.then(function () { mark(p); }, function () {}); return r; }; w.__b = 1; D[n] = w; });
+    var A = F.CollectionReference.prototype, add = A.add; A.add = function () { var r = add.apply(this, arguments); if (r && r.then) r.then(function (d) { mark(d && d.path); }, function () {}); return r; };
+    var B = F.WriteBatch && F.WriteBatch.prototype; if (B) { ['set', 'update', 'delete'].forEach(function (n) { var o = B[n]; B[n] = function (ref) { (this.__p = this.__p || []).push(ref && ref.path); return o.apply(this, arguments); }; }); var cm = B.commit; B.commit = function () { var P = this.__p || [], r = cm.apply(this, arguments); if (r && r.then) r.then(function () { P.forEach(mark); }, function () {}); return r; }; }
+    return true;
+  }
+  var n = 0, pt = setInterval(function () { if (patch() || ++n > 200) clearInterval(pt); }, 60);
+  window.rwBump = { mark: mark, flush: flush, patch: patch, dirty: function (k) { return !!dirty[k]; }, idle: function () { return flush(); }, down: function () { return !!down && Date.now() - down < 60000; } };
+
+  /* ---------- ออนไลน์/เห็นล่าสุด ---------- */
+  var wait = null, bad = 0, OLD = {}; try { OLD = JSON.parse(localStorage.getItem('rw_pres_old') || '{}') || {}; } catch (e) {}
+  /* รวมคำขอที่มาพร้อมกันเป็นครั้งเดียว • คืน { uid: เวลา หรือ -1 (ซ่อน) } • ผิดพลาด = โยน error ให้ตัวเรียกใช้ทางสำรอง */
+  function ask(ids, me) {
+    if (Date.now() - bad < 300000) return Promise.reject(new Error('pres-down')); if (!wait) { var w = wait = { a: {}, me: 0, p: null }; w.p = new Promise(function (r) { setTimeout(r, 120); }).then(async function () { wait = null; var A = Object.keys(w.a), s = {}; for (var i = 0; i === 0 || i < A.length; i += 90) { var j = await post({ op: 'pres', me: i ? 0 : w.me, ask: A.slice(i, i + 90) }); Object.assign(s, j.s); if (j.on != null) window.rwOnlineN = Math.max(1, j.on); } return s; }).catch(function (e) { bad = Date.now(); throw e; }); }
+    (ids || []).forEach(function (x) { wait.a[x] = 1; }); if (me) wait.me = me; return wait.p;
+  }
+  /* คนที่ยังไม่เคยส่งสถานะผ่านทางใหม่: อ่านจากเอกสารเดิมได้คนละครั้งต่อ 12 ชม. */
+  function old(ids) { var now = Date.now(), r = ids.filter(function (x) { return !(now - (OLD[x] || 0) < 432e5); }).slice(0, 30); if (r.length) { r.forEach(function (x) { OLD[x] = now; }); var K = Object.keys(OLD); if (K.length > 500) K.slice(0, 200).forEach(function (k) { delete OLD[k]; }); try { localStorage.setItem('rw_pres_old', JSON.stringify(OLD)); } catch (e) {} } return r; }
+  window.rwPresence = { ask: ask, old: old };
+})();
+</script>
+<script id="rwPackJs">
 /* v2.565 ข้อมูลสาธารณะชุดใหญ่ (ยศทีมงาน สถิติ มีม เสียงพากย์ เพลง แคตตาล็อก แชตโลก) อ่านจากสำเนาของ Worker แทน Firestore: ทั้งแอปอ่านครั้งเดียวแล้วแจกทุกคน
-   Firestore เต็ม/ล่ม = ใช้สำเนาล่าสุด • Worker ล่ม = กลับไปอ่านตรง • เจ้าของอ่านตรงเสมอสำหรับชุดที่แก้เอง
+   Firestore เต็ม/ล่ม = ใช้สำเนาล่าสุด • Worker ล่ม = กลับไปอ่านตรง • เขียนแล้วสำเนาถูกแก้ทันที (bump_v1)
    ใช้: rwPack.get(ชื่อ, () => query) → snapshot • rwPack.on(ชื่อ, () => query, cb, err) → เลิกฟัง • เพิ่มชุดใหม่: เติมที่ PACKQ ใน tools/worker/delete-video.js และ T ที่นี่ */
 (function () {
   if (window.rwPack) return;
-  var T = { staff: 300, banned: 900, verified: 1800, supporters: 3600, perks: 3600, stats: 14400, memes: 1800, voice: 1800, vlines: 21600, catO: 600, catC: 600, music: 900, wc: 45 }, SELF = { verified: 1, catO: 1, catC: 1, perks: 1, music: 1, memes: 1, voice: 1, staff: 1 }, COL = { staff: 'roles', banned: 'roles', voice: 'petVoice', vlines: 'voiceLines', catO: 'catalogOverrides', catC: 'catalogCustom', music: 'musicLib', wc: 'worldChat' };
+  var T = { staff: 300, banned: 900, verified: 1800, supporters: 3600, perks: 3600, stats: 14400, memes: 1800, voice: 1800, vlines: 21600, voice13: 1800, voice18: 1800, catO: 600, catC: 600, music: 900, wc: 45 }, COL = { staff: 'roles', banned: 'roles', voice: 'petVoice', voice13: 'petVoice', voice18: 'petVoice', vlines: 'voiceLines', catO: 'catalogOverrides', catC: 'catalogCustom', music: 'musicLib', wc: 'worldChat' };
   var mem = {}, wait = null, box = null, down = 0, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev';
-  var CU = function () { var C = window.YukoCloud; return C && C.user && C.db ? C : null; }, own = function () { var C = CU(); return !!C && C.myRole === 'owner'; };
+  var CU = function () { var C = window.YukoCloud; return C && C.user && C.db ? C : null; };
   var store = function () { return box || (box = 'caches' in window ? caches.open('rw-pack').catch(function () { return null; }) : Promise.resolve(null)); };
   async function disk(k) { if (mem[k]) return mem[k]; try { var c = await store(), r = c && await c.match('https://pack.local/' + k); if (r) mem[k] = await r.json(); } catch (e) {} return mem[k] || null; }
   async function keep(k, p) { mem[k] = p; if (k === 'wc') return; try { var c = await store(); if (c) await c.put('https://pack.local/' + k, new Response(JSON.stringify(p))); } catch (e) {} }
@@ -241,20 +278,21 @@
   function pull(k) { if (!wait) { wait = { k: {}, p: null }; var w = wait; w.p = new Promise(function (r) { setTimeout(r, 90); }).then(function () { wait = null; return send(Object.keys(w.k)); }); } wait.k[k] = 1; return wait.p.then(function (o) { if (!o[k]) throw new Error('pack'); return o[k]; }); }
   async function send(L) {
     if (Date.now() - down < 60000) throw new Error('pack-down'); var C = CU(), H = {}; if (!C || !C.user.getIdToken) throw new Error('pack-auth'); await Promise.all(L.map(disk)); L.forEach(function (k) { H[k] = mem[k] ? mem[k].at : 0; });
-    var r; try { r = await fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await C.user.getIdToken() }, body: JSON.stringify({ op: 'pack', have: H, rd: window.rwQuota ? window.rwQuota.take() : 0 }) }); } catch (e) { down = Date.now(); throw e; } var j = r.ok ? await r.json() : null; if (!j || !j.ok || !j.p) { down = Date.now(); throw new Error('pack'); }
+    var r; try { r = await fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await C.user.getIdToken() }, body: JSON.stringify({ op: 'pack', have: H, rc: window.rwQuota ? window.rwQuota.take() : {} }) }); } catch (e) { down = Date.now(); throw e; } var j = r.ok ? await r.json() : null; if (!j || !j.ok || !j.p) { down = Date.now(); throw new Error('pack'); }
     if (j.m && window.rwQuota) window.rwQuota.meter(j.m);
     var out = {}; await Promise.all(L.map(async function (k) { var x = j.p[k]; if (!x) return; if (x.same && mem[k]) { mem[k].got = Date.now(); out[k] = mem[k]; } else if (x.docs) { var p = { at: x.at, got: Date.now(), docs: x.docs, stale: !!x.stale }; await keep(k, p); out[k] = p; } if (x.stale && window.rwQuota) window.rwQuota.probe(); })); return out;
   }
   async function get(k, q, force) {
-    if (own() && SELF[k] && q && !(window.rwQuota && window.rwQuota.full())) return q().get(); var p = await disk(k); if (p && !force && Date.now() - p.got < T[k] * 1000 * (window.rwSave ? 3 : 1)) return snap(k, p);
+    /* v2.585 เจ้าของก็ใช้สำเนา (เดิมอ่านตรงทั้งคลังทุกครั้งที่อัปเสียง/แก้ของ) • เพิ่งเขียนไป: รอ Worker แก้สำเนาให้เสร็จก่อนแล้วดึงใหม่ ได้ของล่าสุดเสมอ */
+    var B = window.rwBump; if (B && B.dirty(k)) { await B.idle(); force = true; if (B.down() && q && !(window.rwQuota && window.rwQuota.full())) return q().get(); } var p = await disk(k); if (p && !force && Date.now() - p.got < T[k] * 1000 * (window.rwSave ? 3 : 1)) return snap(k, p);
     try { return snap(k, await pull(k)); } catch (e) { if (p) return snap(k, p); if (q && !(window.rwQuota && window.rwQuota.full())) return q().get(); throw e; }
   }
   function on(k, q, cb, err) {
     var off = false, un = null, last = 0, sig = '', tm = 0; function direct() { if (off || un) return; un = q().onSnapshot(cb, function (e) { un = null; if (err) err(e); }); }
     var give = function (p) { last = p.at; var z = JSON.stringify(p.docs); if (z === sig) return; sig = z; cb(snap(k, p)); }; /* เนื้อหาเท่าเดิม ไม่ปลุกหน้าจอ */
-    var tick = async function () { if (off || un) return; if (own() && SELF[k] && !(window.rwQuota && window.rwQuota.full())) return direct(); if (last && window.rwLive && !window.rwLive(300000)) return; try { var p = await pull(k); if (off || un) return; if (p.at !== last) give(p); } catch (e) { if (!last && !(window.rwQuota && window.rwQuota.full()) && e && e.message !== 'pack-auth') direct(); } };
-    disk(k).then(function (p) { if (off) return; if (p && !last) give(p); tick(); }); tm = setInterval(tick, T[k] * 1000); var role = function () { if (own() && SELF[k]) tick(); }; window.addEventListener('yukocloud:role', role); window.addEventListener('rwquota', tick);
-    return function () { off = true; clearInterval(tm); window.removeEventListener('yukocloud:role', role); window.removeEventListener('rwquota', tick); if (un) try { un(); } catch (e) {} };
+    var tick = async function () { if (off || un) return; if (last && window.rwLive && !window.rwLive(300000)) return; try { var p = await pull(k); if (off || un) return; if (p.at !== last) give(p); } catch (e) { if (!last && !(window.rwQuota && window.rwQuota.full()) && e && e.message !== 'pack-auth') direct(); } };
+    disk(k).then(function (p) { if (off) return; if (p && !last) give(p); tick(); }); tm = setInterval(tick, T[k] * 1000); var role = function (e) { if (e.detail && e.detail.indexOf(k) >= 0) { if (window.rwBump.down() && !(window.rwQuota && window.rwQuota.full())) direct(); else tick(); } }; window.addEventListener('rwbump', role); window.addEventListener('rwquota', tick);
+    return function () { off = true; clearInterval(tm); window.removeEventListener('rwbump', role); window.removeEventListener('rwquota', tick); if (un) try { un(); } catch (e) {} };
   }
   window.rwPack = { get: get, on: on };
 })();
@@ -4391,7 +4429,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.584.0';
+    const APP_VERSION = '2.585.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4410,6 +4448,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.585.0', date: '2026-12-23', at: '2026-12-23T06:11:11+07:00', pub: ['⚡ แอปดึงข้อมูลน้อยลงมาก ฟีด แชตโลก และสถานะออนไลน์ยังอัปเดตไวเท่าเดิม ลดโอกาสที่โพสต์หรือแชตไม่ขึ้นเพราะระบบเต็ม', '❤️ แก้กดหัวใจแล้วหน้าจอกระโดดไปโพสต์อื่น', '🟢 สถานะออนไลน์ของเพื่อนอัปเดตเบาและไวขึ้น'], dev: ['Worker: shared()/bumpOp/feedsOp/presOp + Durable Object ห้อง copy, meter, pres • จำลอง 3 คน 1 ชม. อ่าน 428 ครั้ง (เดิม ~7,000)', 'แอป: tools/bump_v1.js ดัก Firestore SDK จุดเดียว • rwPack เลิกให้เจ้าของอ่านตรง • likes ใช้ count และจำในเครื่อง 30 นาที • visits/pranks ฟังเฉพาะของใหม่ • rwBrake (88% หรือเครื่องละ 5,000/วัน)', 'rwHoldPost คืนตำแหน่งโพสต์หลังวาดฟีดใหม่ • ตรวจ: tools/quota_check.js, tools/worker/copy_test.mjs'] },
       { v: '2.584.0', date: '2026-12-23', at: '2026-12-23T06:00:38+07:00', pub: ['🐞 แก้คลิปเล่นแล้วหยุดเอง และแก้แถบของเครื่องโผล่มาแทนแถบของแอป', '🎬 หลอดเวลาคลิปใหม่เป็นแก้วโค้งมน วิ่งลื่น รูดแล้วเห็นภาพตัวอย่างเล็กๆ ใช้เหมือนกันทั้งฟีด Reels โปรไฟล์ Story แชตส่วนตัว และแชตโลก', '🔥 คลิปมีกราฟบอกช่วงที่คนดูมากที่สุด', '📱 Reels ปล่อยนิ้วแล้วคลิปเลื่อนเข้ากลางจอเอง จบแล้วไปคลิปถัดไป พร้อมเอฟเฟกต์ตอนเลื่อน • หน้าโปรไฟล์และเครื่องเล่นเต็มจอก็ต่อคลิปถัดไปให้', '🖼️ รูปแนวตั้งในฟีด: การ์ดด้านขวากดได้แล้ว ส่งความรู้สึก คอมเมนต์เร็ว และปัดดูโพสต์อื่นของคนเดียวกัน', '💬 คลิป เพลง และเสียงที่ส่งจาก Discord แสดงในแชตโลกแบบเดียวกัน', '✨ ไอคอนเล่น หยุด เสียง และตั้งค่าของคลิปเป็นแบบใหม่ทั้งชุด'], dev: ['ต้นเหตุคลิปหยุดเอง: rwStopMedia นับการย้าย node (cldQuality ห่อ .relative) เป็นการลบ → เช็ค isConnected • reels userPaused นับเฉพาะตอนเพิ่งแตะ', 'videocard_v1 ใช้กับทุก video[controls] https (ยกเว้น Story/ตัวแก้ไข/คอมเมนต์) • vheat_v1 + Worker op heat (Durable Object Room ไม่ใช้โควตา Firestore ไม่เก็บว่าใครดู)', 'Worker wcpull ส่ง att (คลิป/รูป/เสียง+waveform) • CSP เพิ่ม cdn/media discord • ตรวจด้วย tools/video_check.js [a|b]'] },
       { v: '2.583.0', date: '2026-12-23', at: '2026-12-23T05:35:03+07:00', pub: ['🎧 หน้าต่างเพลงพอดีจอ การ์ดเพลงเตี้ยลง เลื่อนดูคลังเพลงได้ลื่นทั้งแผ่น', '💊 เพลงยอดนิยมเป็นหลอดแคปซูลพร้อมรูปปก แตะเพื่อเล่น แตะซ้ำเพื่อหยุด แผ่นปกหมุนตอนเพลงเล่น', '📌 เลื่อนลงแล้วชื่อเพลง ปุ่มหยุด และช่องค้นหายังอยู่ด้านบน', '👀 ตัวหนังสือบนการ์ดเพลงอ่านออกแม้ปกเพลงสีสว่าง'], dev: ['player_v1: .sh เป็นตัวเลื่อนตัวเดียว (.ls ไม่เลื่อนแล้ว) • IntersectionObserver หยุดวาด canvas เมื่อการ์ดพ้นจอ • draw() ไม่เขียน .ls ซ้ำและเก็บ .rwHot ไว้ • stats_v1 .rwHot.mu • ตรวจด้วย tools/musicwin_check.js'] },
       { v: '2.582.0', date: '2026-12-23', at: '2026-12-23T05:25:58+07:00', pub: ['🎨 ทีมนักวาดส่งชุดและไอเท็มที่วาดเองให้น้องได้ ชุดในตลาดบอกชื่อผู้วาด', '👗 รูปชุดคมชัดขึ้น', '📐 แก้หน้าจัดวางชุดล้นจอบนมือถือ'], dev: ['artstudio_v1: drawers/{uid}, artItems/{id} pending→live/rejected, catalogCustom/Overrides เพิ่ม art, au', 'แม่แบบ 2208x2496 rwArt.tpl อ่านตำแหน่งจากสัดส่วนภาพ • รูปชุดเก็บถึง 1000px', 'rwPetWear(it) น้องใส่ของชิ้นเดียว • สิทธิ์ window.rwArtist ผ่าน grantpop'] },
@@ -8084,6 +8123,7 @@ ${memLines}
     /* v2.481 ผู้ใช้ทั่วไป: ใช้ข้อความ pub ของเวอร์ชันใหม่ด้วย (เดิมหยุดที่ 2.433 เพราะต้องกรอกแยกใน USER_RELEASE_NOTES) */
     /* ข้อความสำหรับผู้ใช้ทั่วไป: ภาษาง่าย ไม่พูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล • [] = ไม่แสดง */
     const USER_NOTES_PLAIN = {
+      '2.585.0': ['ลดการใช้โควตาฐานข้อมูลครั้งใหญ่ และแก้กดหัวใจแล้วหน้าจอกระโดด'],
       '2.584.0': ['คลิปไม่หยุดเอง หลอดแก้วรูดเห็นภาพ Reels ล็อกตำแหน่ง กราฟช่วงที่คนดูมากสุด'],
       '2.583.0': ['หน้าต่างเพลงไม่ล้นจอ เลื่อนลื่น เพลงยอดนิยมเป็นแคปซูล'],
       '2.582.0': ['นักวาดส่งชุดของน้องได้แล้ว'],
@@ -12007,6 +12047,12 @@ ${msg}`;
         </section>`;
     }
 
+    /* v2.585 จำตำแหน่งโพสต์ที่กำลังดู แล้วคืนตำแหน่งหลังวาดใหม่ (รูปโหลดช้าก็ตามให้ถึง 1.2 วิ) */
+    function rwHoldPost(pid) {
+      const q = () => Array.from(document.querySelectorAll('article[data-pid="' + CSS.escape(pid) + '"]')).find(a => { const r = a.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; }) || null;
+      const a = q(); if (!a) return () => {}; const box = a.parentElement && a.parentElement.id, y = a.getBoundingClientRect().top; let sc = a.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc === document.body) sc = null;
+      return () => { let stop = false; const end = () => { stop = true; }; ['touchmove', 'wheel'].forEach(k => window.addEventListener(k, end, { once: true, passive: true })); const t0 = Date.now(); const f = () => { if (stop) return; const b = document.querySelector((box ? '#' + CSS.escape(box) + ' ' : '') + 'article[data-pid="' + CSS.escape(pid) + '"]'); if (b) { const d = b.getBoundingClientRect().top - y; if (Math.abs(d) > 1) { if (sc) sc.scrollTop += d; else window.scrollBy({ top: d, behavior: 'instant' }); } } if (Date.now() - t0 < 1200) requestAnimationFrame(f); }; f(); };
+    }
     function _renderFeedPostsImpl(opt) {
       opt = opt || {};
       ensureFeedPosts();
@@ -12265,8 +12311,10 @@ ${msg}`;
             } catch (e) {}
           }
           saveState();
+          const __hold = rwHoldPost(pid);
           __redraw();
     renderProfileTimeline();
+          __hold();
     updateDmUnreadBadge();
         }
       };
@@ -16028,7 +16076,8 @@ ${viewUrl}`,
         const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db)) return;
         const now = Date.now(), need = [];
         (users || []).forEach(function (u) { if (u && u.cloudUid && u.id !== state.currentUserId && !(rwSeenAt[u.cloudUid] > now - 120000) && !need.includes(u)) need.push(u); });
-        const part = need.slice(0, 60);
+        let part = need.slice(0, 60);
+        try { const s = await window.rwPresence.ask(part.map(u => u.cloudUid)); part.forEach(function (u) { rwSeenAt[u.cloudUid] = now; if (!(u.cloudUid in s)) return; const l0 = Number(s[u.cloudUid]) || 0; u.lastSeen = l0 < 0 ? 0 : l0; u.hideSeen = l0 < 0; u._seenOk = true; }); const o = window.rwPresence.old(part.filter(u => !(u.cloudUid in s)).map(u => u.cloudUid)); part = part.filter(u => o.includes(u.cloudUid)); } catch (e) { part = part.slice(0, 10); }
         for (let i = 0; i < part.length; i += 10) {
           const chunk = part.slice(i, i + 10); chunk.forEach(function (u) { rwSeenAt[u.cloudUid] = now; });
           let snap = null;
@@ -20575,22 +20624,24 @@ ${viewUrl}`,
         return true;
       }
       /* v2.276 อ่านฟีดสาธารณะผ่านสำเนาของ Worker (แคช 60 วิ) • ล้มเหลว 2 ครั้งติด → ใช้ listener ตรงเดิมเป็นตัวสำรอง */
+      let fmW = null; function feedMany(kind, ver) {
+        if (!fmW) { const w = fmW = { q: {}, p: null }; w.p = new Promise(r => setTimeout(r, 200)).then(async () => { fmW = null; const tok = await C.user.getIdToken(), r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'feeds', q: w.q }) }); const j = r.ok ? await r.json() : null; return j && j.ok ? j.r : {}; }); }
+        fmW.q[kind] = ver; const p = fmW.p; return p.then(o => o[kind] || null);
+      }
       C.feedPull = function (kind, handler, haveFn, fallback) {
-        let stopped = false, fails = 0, okOnce = false, fbUn = null, timer = null, at = 0; const seen = new Set();
+        let stopped = false, fails = 0, okOnce = false, fbUn = null, timer = null, at = 0, ver = 0; const seen = new Set();
         async function pull() {
           if (stopped || fbUn || !C.user) return; at = Date.now();
           try {
-            const tok = await C.user.getIdToken();
-            const have = (haveFn() || []).concat(Array.from(seen)).slice(0, 2500);
-            const r = await fetch(CLD_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ op: 'feed', kind: kind, have: have }) });
-            const j = r.ok ? await r.json() : null; if (!j || !j.ok) throw new Error('feed');
-            fails = 0; okOnce = true; const ch = (j.docs || []).map(x => { if (!(kind === 'stories' && x.d && x.d.mtype === 'video' && !x.d.vurl)) seen.add(x.id); /* v2.543 คลิปยังอัปไม่เสร็จ ต้องดึงซ้ำ */ return { type: 'added', doc: { id: x.id, exists: true, data: () => x.d } }; });
+            const j = await feedMany(kind, ver); if (!j) throw new Error('feed'); /* v2.585 รวมโพสต์+สตอรี่+โน้ตเป็นคำขอเดียว ไม่เปลี่ยน = ไม่ส่งข้อมูล */
+            fails = 0; okOnce = true; if (j.same) return; ver = j.at; const have = new Set((haveFn() || []).concat(Array.from(seen)));
+            const ch = (j.docs || []).filter(x => !have.has(x.id)).map(x => { if (!(kind === 'stories' && x.d && x.d.mtype === 'video' && !x.d.vurl)) seen.add(x.id); /* v2.543 คลิปยังอัปไม่เสร็จ ต้องดึงซ้ำ */ return { type: 'added', doc: { id: x.id, exists: true, data: () => x.d } }; });
             if (ch.length) handler({ docChanges: () => ch });
           } catch (e) { if ((++fails >= 2 || !okOnce) && !stopped) { try { fbUn = fallback(); } catch (e2) {} } }
         }
         const vis = () => { if (document.visibilityState === 'visible' && Date.now() - at > 45000) pull(); };
         document.addEventListener('visibilitychange', vis);
-        pull(); timer = setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 60000);
+        pull(); timer = setInterval(() => { if (document.visibilityState !== 'visible') return; const idle = window.rwIdle ? window.rwIdle() : 0; if (idle > 180000 && Date.now() - at < (idle > 900000 ? 900000 : 240000)) return; pull(); }, 60000); /* วางมือถือทิ้งไว้: ห่างเป็น 4 แล้ว 15 นาที แตะจอเมื่อไหร่กลับมาปกติ */
         return function () { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (fbUn) { try { fbUn(); } catch (e) {} } };
       };
       C.pullStories = async function () { /* v2.543 ดึง Story ใหม่ทันที (ไม่ผ่านสำเนาแคช 60 วิ) */
@@ -21066,7 +21117,8 @@ ${viewUrl}`,
         try {
           if (!(C.ready && C.user && C.db)) return;
           const u = meU(); if (!u || u.cloudUid !== C.user.uid) return;
-          await C.db.collection('users').doc(C.user.uid).set({ ls: state.myOnline === false ? -1 : Date.now() }, { merge: true });
+          const on = state.myOnline === false ? -1 : 1, k = C.user.uid + on; let viaW = true; try { await window.rwPresence.ask([], on); } catch (e) { viaW = false; }
+          if (C.__lsK !== k || Date.now() - (C.__lsAt || 0) > (viaW ? 1800000 : 150000)) { C.__lsK = k; C.__lsAt = Date.now(); await C.db.collection('users').doc(C.user.uid).set({ ls: on === -1 ? -1 : Date.now() }, { merge: true }); } /* v2.585 เอกสารสมาชิกเขียนทุก 30 นาทีพอ (สำรอง) */
         } catch (e) {}
       }
       async function pull() {
@@ -21075,7 +21127,9 @@ ${viewUrl}`,
           const cu = meU(); if (!cu) return;
           const ids = [];
           (cu.friends || []).forEach(fid => { const f = (state.users || []).find(x => x.id === fid); if (f && f.cloudUid && !ids.includes(f.cloudUid)) ids.push(f.cloudUid); });
-          const ids2 = ids.slice(0, 80); let changed = false; lastPull = Date.now();
+          let ids2 = ids.slice(0, 80), changed = false; lastPull = Date.now();
+          const setLs = (uid, ls0) => { const f = (state.users || []).find(x => x.cloudUid === uid); if (!f) return; const hide = ls0 < 0, ls = hide ? 0 : ls0; if (f.lastSeen !== ls || f.hideSeen !== hide) { f.lastSeen = ls; f.hideSeen = hide; f._seenOk = true; changed = true; } };
+          try { const s = await window.rwPresence.ask(ids2); ids2.forEach(x => { if (x in s) setLs(x, Number(s[x]) || 0); }); ids2 = window.rwPresence.old(ids2.filter(x => !(x in s))); } catch (e) { if (Date.now() - (C.__psAt || 0) < 900000) ids2 = []; else C.__psAt = Date.now(); } /* v2.585 ไม่อ่าน Firestore ซ้ำเป็นรอบ */
           for (let i = 0; i < ids2.length; i += 10) {
             const chunk = ids2.slice(i, i + 10);
             let snap = null;
@@ -27895,7 +27949,7 @@ ${viewUrl}`,
       let prkU = '';
       function prkListen() {
         const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S)) return; if (prkU === C.user.uid) return; prkU = C.user.uid; const me = C.user.uid, sk = 'rw_prk_seen_' + me; let seen = 0; try { seen = parseInt(localStorage.getItem(sk) || '0', 10) || 0; } catch (e) {}
-        C.db.collection('pranks').doc(me).collection('items').orderBy('ts', 'desc').limit(20).onSnapshot(function (sn) {
+        C.db.collection('pranks').doc(me).collection('items').where('ts', '>', Math.max(seen, Date.now() - 6 * 3600000)).orderBy('ts', 'desc').limit(20).onSnapshot(function (sn) {
           const fresh = sn.docs.map(function (x) { return x.data(); }).filter(function (x) { return x.ts > seen && PRK[x.k]; }).sort(function (a, b) { return a.ts - b.ts; }); if (!fresh.length) return;
           fresh.forEach(function (x) { seen = Math.max(seen, x.ts); if (Date.now() - x.ts > 6 * 3600000) return; const p = PRK[x.k]; prkApply(x.k, x.fn); try { const vu = (state.users || []).find(function (u) { return u && u.cloudUid === x.from; }); pushSystemNotification({ type: 'system', kind: 'prank', fromId: vu ? vu.id : '', fromName: x.fn, fromAvatar: (vu && vu.avatar) || '', title: '😈 ' + x.fn + ' แกล้งน้องของคุณ', body: p.ic + ' น้องติดสถานะ “' + p.n + '” นาน ' + p.min + ' นาที — ใช้ยาในกระเป๋าเพื่อหายเร็วขึ้นได้' }); } catch (e) {} });
           try { localStorage.setItem(sk, String(seen)); } catch (e) {}
@@ -28065,8 +28119,9 @@ ${viewUrl}`,
       let vUid = '', VL = [];
       function visitListen() {
         const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S)) return; if (vUid === C.user.uid) return; vUid = C.user.uid; const me = C.user.uid, sk = 'rw_vis_seen_' + me; let seen = 0; try { seen = parseInt(localStorage.getItem(sk) || '0', 10) || 0; } catch (e) {}
-        C.db.collection('visits').doc(me).collection('items').orderBy('ts', 'desc').limit(30).onSnapshot(function (sn) {
-          VL = sn.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); }); const fresh = VL.filter(function (x) { return x.ts > seen; }).sort(function (a, b) { return a.ts - b.ts; });
+        const vk = 'rw_vis_l_' + me; let OLDV = []; try { OLDV = JSON.parse(localStorage.getItem(vk) || '[]') || []; } catch (e) {} VL = OLDV; const vq = C.db.collection('visits').doc(me).collection('items'), vt = OLDV.length ? OLDV[0].ts : 0; /* v2.585 จำรายการเดิมไว้ ฟังเฉพาะของใหม่ */
+        (vt ? vq.where('ts', '>', vt).orderBy('ts', 'desc').limit(30) : vq.orderBy('ts', 'desc').limit(30)).onSnapshot(function (sn) {
+          if (!sn.docs.length && vt) return; const hv = {}; VL = sn.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); }).concat(OLDV).filter(function (x) { if (hv[x.id]) return false; hv[x.id] = 1; return true; }).slice(0, 30); try { localStorage.setItem(vk, JSON.stringify(VL)); } catch (e) {} const fresh = VL.filter(function (x) { return x.ts > seen; }).sort(function (a, b) { return a.ts - b.ts; });
           if (!fresh.length) return; const dk = dayKey(); let today = VL.filter(function (x) { return x.d === dk; }).length - fresh.filter(function (x) { return x.d === dk; }).length;
           fresh.forEach(function (x) {
             if (x.d === dk) today++; const t = new Date(x.ts), hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
@@ -28779,14 +28834,16 @@ ${viewUrl}`,
       }
       /* v2.563 โพสต์ที่ยังไม่เลื่อนถึง ยังไม่ต้องอ่านยอดไลก์ */
       let nio = null; function near(b, root) { if (typeof IntersectionObserver === 'undefined') return; if (!nio) nio = new IntersectionObserver(es => { const r = new Set(); es.forEach(e => { if (e.isIntersecting) { nio.unobserve(e.target); r.add(e.target.parentNode); } }); r.forEach(x => hydrate(x)); }, { rootMargin: '600px' }); nio.observe(b); }
+      /* v2.585 จำยอดถูกใจไว้ในเครื่อง 30 นาที เปิดแอปใหม่ไม่ต้องอ่านซ้ำ */
+      let LC = null, lcT = 0; function likeC(k, v) { if (!LC) { try { LC = JSON.parse(localStorage.getItem('rw_likec') || '{}') || {}; } catch (e) { LC = {}; } } const id = uid() + k; if (v) { LC[id] = v; clearTimeout(lcT); lcT = setTimeout(() => { try { const K = Object.keys(LC); if (K.length > 300) K.sort((a, b) => LC[a].t - LC[b].t).slice(0, K.length - 300).forEach(x => delete LC[x]); localStorage.setItem('rw_likec', JSON.stringify(LC)); } catch (e) {} }, 900); } return LC[id] || null; }
       async function hydrate(root) {
         if (!uid() || !root) return;
         const bars = [...root.querySelectorAll('[data-ebar]')].slice(0, 20);
         for (const b of bars) {
           const l = b.querySelector('[data-eng="like"]'); if (!l) continue; const key = l.dataset.ek + l.dataset.ep + l.dataset.eid;
-          let c = cache[key]; if (!c || (Date.now() - c.t > 600000 && (!window.rwLive || window.rwLive()))) {
+          let c = cache[key] || likeC(key); if (!c || (Date.now() - c.t > 1800000 && (!window.rwLive || window.rwLive()))) {
             const vr = b.getBoundingClientRect(); if (vr.top > innerHeight * 2.5 || vr.bottom < -innerHeight) { near(b, root); continue; }
-            try { const sn = await pref(l.dataset.ek, l.dataset.ep, l.dataset.eid).collection('likes').limit(200).get(); c = cache[key] = { t: Date.now(), n: sn.size, me: sn.docs.some(d => d.id === uid()) }; } catch (e) { continue; }
+            try { const col = pref(l.dataset.ek, l.dataset.ep, l.dataset.eid).collection('likes'), sn = await col.limit(3).get(); if (sn.size < 3 || !col.count) c = { t: Date.now(), n: sn.size, me: sn.docs.some(d => d.id === uid()) }; else { const r = await Promise.all([col.count().get(), col.doc(uid()).get()]); c = { t: Date.now(), n: r[0].data().count, me: r[1].exists }; } cache[key] = c; likeC(key, c); } catch (e) { continue; }
           }
           paint(l, c);
         }
@@ -28834,7 +28891,7 @@ ${viewUrl}`,
         try {
           if (act === 'like' && t.closest('[data-ecnt]') && Number(t.closest('[data-ecnt]').textContent) > 0) { const sn = await pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').limit(200).get(); window.rwWho.list('คนที่กดหัวใจ', sn.docs.map(d => ({ c: d.id, e: '❤️', ts: (d.data() || {}).at }))); }
           else if (act === 'like') { const key = b.dataset.ek + b.dataset.ep + b.dataset.eid; const c = cache[key] || { n: 0, me: false, t: Date.now() }; const r = pref(b.dataset.ek, b.dataset.ep, b.dataset.eid).collection('likes').doc(uid());
-            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; sendInbox(b.dataset.eu, 'like', '', 'fa'.includes(b.dataset.ek) ? b.dataset.eid : ''); } c.t = Date.now(); cache[key] = c; paint(b, c); }
+            if (c.me) { await r.delete(); c.me = false; c.n = Math.max(0, c.n - 1); } else { await r.set({ at: Date.now() }); c.me = true; c.n++; sendInbox(b.dataset.eu, 'like', '', 'fa'.includes(b.dataset.ek) ? b.dataset.eid : ''); } c.t = Date.now(); cache[key] = c; likeC(key, c); paint(b, c); }
           else if (act === 'cwho') window.rwWho.list('คนที่รีแอคคอมเมนต์นี้', ((bar0 && bar0.__rx && bar0.__rx[b.dataset.cid]) || {}).who || []);
           else if (act === 'cmt') toggleCmt(b);
           else if (act === 'cpickm') { const ff = bar0 && bar0.querySelector('[data-efile]'); if (ff) ff.click(); }
@@ -31912,8 +31969,9 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       }); return d;
     } catch (e) { return null; }
   }
+  const AR = {}; /* v2.585 จำสัดส่วนรูปไว้: วาดฟีดใหม่จัดการ์ดได้ทันที หน้าจอไม่กระโดด */
   function classify(img) {
-    const m = img.closest('.y-media1'); if (!m || m.__rwDone || !img.naturalWidth) return; m.__rwDone = 1; const r = img.naturalWidth / img.naturalHeight; img.style.setProperty('--ar', img.naturalWidth + '/' + img.naturalHeight);
+    const src = img.getAttribute('src') || '', k = AR[src] || (img.naturalWidth && [img.naturalWidth, img.naturalHeight]); const m = img.closest('.y-media1'); if (!m || m.__rwDone || !k) return; m.__rwDone = 1; AR[src] = k; const r = k[0] / k[1]; img.style.setProperty('--ar', k[0] + '/' + k[1]);
     if (r >= 1.6) m.classList.add('rwWide'); else if (r < 0.8) { const art = img.closest('article[data-pid]'); const d = art && sideFor(art); if (d) { m.classList.add('rwPortrait'); m.appendChild(d); } }
   }
   /* ---------- 2) การ์ดแทรก ---------- */
@@ -31941,7 +31999,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     want.forEach(function (a, i) { let c = null, tries = 0; while (!c && tries < ORDER.length) { c = make(ORDER[(off + i + tries) % ORDER.length]); tries++; } if (!c) return; const el = document.createElement('div'); el.className = 'rwFc'; el.innerHTML = '<span class="ic">' + c[0] + '</span><div class="tx"><small>' + esc(c[1]) + '</small><b>' + esc(c[2]) + '</b><span>' + esc(c[3]) + '</span></div><button type="button" class="go">' + esc(c[4]) + '</button><button type="button" class="x" aria-label="ซ่อนการ์ดวันนี้">✕</button>'; el.querySelector('.go').addEventListener('click', function () { sfx('tap'); try { c[5](); } catch (e) {} }); el.querySelector('.x').addEventListener('click', function () { try { localStorage.setItem('rw_fcards_off', day()); } catch (e) {} el.parentNode && cards(box); sfx('down'); }); a.after(el); });
   }
   function run(box) {
-    box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
+    box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (AR[im.getAttribute('src')] || im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
     try { cards(box); } catch (e) {}
   }
   function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; loadAF(); setInterval(loadAF, 60000); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
@@ -37995,7 +38053,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 30 * 60000)) return; loading = true;
     try {
       var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
-      (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return (x === 'live' ? window.rwPack.get('voice', q0) : q0().get()).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
+      (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return window.rwPack.get('voice' + x.slice(4), q0).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
       live = { t: Date.now(), all: out }; vis(); put('rw_pv_live', { t: live.t, all: out });
     }
     catch (e) { live.t = Date.now() - 27 * 60000; }
@@ -38123,10 +38181,12 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   /* v2.555 สองรายการ: ยังไม่มีเสียง / พากย์แล้ว • แตะสองครั้งเพื่ออัด อัปโหลด หรือแก้คำ */
   var lf = 'todo', vdocs = [], tapped = { k: '', t: 0 };
   var LIVES = ['live', 'live13', 'live18'];
-  function getLive(col, n) { return Promise.all(LIVES.map(function (x) { return col.where('status', '==', x).limit(n).get().catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); })).then(function (a) { return { docs: [].concat.apply([], a.map(function (s) { return s.docs; })) }; }); }
+  function getLive(col, n) { return Promise.all(LIVES.map(function (x) { return window.rwPack.get('voice' + x.slice(4), function () { return col.where('status', '==', x).limit(n); }).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); })).then(function (a) { return { docs: [].concat.apply([], a.map(function (s) { return s.docs; })) }; }); }
+  /* v2.585 เสียงของฉัน: จำไว้ 10 นาที ส่งเสียงใหม่แล้วเติมเอง ไม่อ่านซ้ำทั้งกอง */
+  var mineC = null; async function mineGet(col, u) { if (mineC && mineC.u === u && Date.now() - mineC.at < 600000) return mineC; var s = await col.where('by', '==', u).limit(200).get(); mineC = { u: u, at: Date.now(), docs: s.docs.slice() }; return mineC; }
   async function loadDocs() {
     var C = CU(); if (!C) return; var col = C.db.collection('petVoice'), seen = {}, out = [];
-    try { (await Promise.all([getLive(col, 500), col.where('by', '==', C.user.uid).limit(200).get()])).forEach(function (s) { s.docs.forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(Object.assign({ id: d.id }, d.data())); } }); }); } catch (e) { return; }
+    try { (await Promise.all([getLive(col, 500), mineGet(col, C.user.uid)])).forEach(function (s) { s.docs.forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(Object.assign({ id: d.id }, d.data())); } }); }); } catch (e) { return; }
     vdocs = out.sort(function (a, b) { return b.ts - a.ts; }); redrawLines();
   }
   var spoken = function () { var o = {}; vdocs.forEach(function (x) { o[norm(x.text)] = 1; }); liveRows().forEach(function (x) { o[x.n] = 1; }); return o; };
@@ -38297,7 +38357,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     var C = CU(), rate = o.rate || window.rwVoiceRate(o.text), rude = o.rude != null ? o.rude : rate !== 'all', fd = new FormData(); if (!C) throw new Error('ยังไม่ได้เข้าสู่ระบบ'); fd.append('file', o.blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
     var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }), j = await r.json(); if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ'); if (j.duration && j.duration > 15.5) throw new Error('เสียงยาวเกิน 15 วินาที');
     var me = (state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {};
-    await C.db.collection('petVoice').add({ text: o.text.slice(0, 120), norm: norm(o.text), moods: o.moods || [], persona: o.persona || '', ...(o.sex ? { sex: o.sex } : {}), ...(o.lv ? { lv: o.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(o.tg ? { tg: o.tg } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_256k/' + j.public_id + '.mp3', ...(o.rep ? { rep: o.rep } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() });
+    var nd = { text: o.text.slice(0, 120), norm: norm(o.text), moods: o.moods || [], persona: o.persona || '', ...(o.sex ? { sex: o.sex } : {}), ...(o.lv ? { lv: o.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(o.tg ? { tg: o.tg } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_256k/' + j.public_id + '.mp3', ...(o.rep ? { rep: o.rep } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() }; var rf = await C.db.collection('petVoice').add(nd); if (mineC) mineC.docs.unshift({ id: rf && rf.id, data: function () { return nd; } });
   }
   function loadFile(f) { if (f.size > 60 * 1048576) return showToast('ไฟล์ใหญ่เกิน 60MB', 'warn'); return polish(f).then(function (res) { if (!el) return; if (res.quiet) return showToast('ไฟล์นี้ไม่มีเสียง', 'warn'); if (res.dur > 15) return showToast('เสียงยาวเกิน 15 วินาที ตัดให้สั้นลงก่อน', 'warn'); setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); }
   window.rwVoiceApi = { polish: polish, push: pushVoice, load: loadFile, quick: function (t) { quickSheet(t, null); }, norm: norm, moods: MOODS, rate: function (t) { return window.rwVoiceRate(t); }, texts: function () { var o = {}; lines('').forEach(function (x) { o[x.t] = 1; }); vdocs.forEach(function (x) { if (x.text) o[x.text] = 1; }); ((window.rwPetBattle && window.rwPetBattle.lines()) || []).forEach(function (x) { o[x.t] = 1; }); return Object.keys(o); }, moodOf: function (t) { var l = lineOf(t); return l && l.m || ''; }, refresh: function () { refresh(true); if (el && tab === 'new') loadDocs(); else if (el) load(); } };
@@ -38306,7 +38366,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     sending = true; ready(); qsReady();
     try {
       await pushVoice({ blob: blob, text: text, moods: Object.keys(sel.moods).filter(function (k) { return sel.moods[k]; }), persona: sel.persona, sex: sel.sex, lv: sel.lv, rate: rate, rude: rude, tg: tgSel, rep: redo && !isOwner() && isLive(redo.status) ? redo.id : '' });
-      if (redo && (isOwner() || !isLive(redo.status))) { try { await C.db.collection('petVoice').doc(redo.id).delete(); } catch (er) {} }
+      if (redo && (isOwner() || !isLive(redo.status))) { try { await C.db.collection('petVoice').doc(redo.id).delete(); mineC = null; } catch (er) {} }
       redo = null; setBlob(null); textVal = ''; sending = false; if (qs) { qs = null; sel.moods = {}; var qd = el && el.querySelector('[data-qs]'); if (qd) qd.remove(); } showToast(isOwner() ? 'บันทึกเสียงแล้ว ✨ เลือกประโยคต่อไปได้เลย' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await refresh(true); draw(); loadDocs();
     } catch (e) { showToast('ส่งไม่สำเร็จ: ' + ((e && (e.code === 'permission-denied' ? 'ยังไม่มีสิทธิ์ หรือยังไม่ได้วางกฎใหม่' : e.message)) || ''), 'warn'); sending = false; draw(); }
   }
@@ -38331,8 +38391,8 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
       else if (k === 'rec') record(); else if (k === 'file') file.click(); else if (k === 'send') send();
       else if (k === 'play') { var r = rows[id]; if (r && URL_OK.test(r.url)) { if (!player) player = new Audio(); player.src = r.url; player.play().catch(function () {}); } }
       else if (k === 'rerate') { var rz = rows[id], mn = window.rwVoiceRate(rz.text), seq = ['all', '13', '18'].filter(function (x) { return x !== 'all' || (mn === 'all' && !rz.rude); }).filter(function (x) { return !(mn === '18' && x === '13'); }), nr = seq[(seq.indexOf(rz.rate || 'all') + 1) % seq.length]; try { await C.db.collection('petVoice').doc(rz.id).update({ rate: nr, status: isLive(rz.status) ? stOf(nr) : 'pending' }); rz.rate = nr; if (isLive(rz.status)) { rz.status = stOf(nr); refresh(true); } b.textContent = nr === '18' ? '🔴 18+' : nr === '13' ? '🟡 13+' : '🟢 ทุกวัย'; } catch (er) { showToast('เปลี่ยนเรทไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
-      else if (k === 'ok') { try { await C.db.collection('petVoice').doc(rows[id].id).update({ status: stOf(rows[id].rate) }); if (rows[id].rep) { try { await C.db.collection('petVoice').doc(rows[id].rep).delete(); } catch (er) {} } if (window.rwTellTeam) window.rwTellTeam(rows[id].by, '🎉 เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ผ่านแล้ว น้องใช้เสียงนี้ได้เลย'); refresh(true); load(); } catch (er) { showToast('บันทึกไม่สำเร็จ', 'warn'); } }
-      else if (k === 'del') { var target = rows[id]; if (!target || !(isOwner() || (target.by === meUid() && target.status === 'pending'))) return; if (!(await yukoConfirm('ลบเสียงพากย์ “' + target.text.slice(0, 40) + '” ใช่ไหม? เสียงนี้จะหยุดใช้งานทันที และกู้คืนจากสตูดิโอไม่ได้', 'ลบเสียงพากย์', true))) return; try { await C.db.collection('petVoice').doc(rows[id].id).delete(); if (!isLive(rows[id].status) && window.rwTellTeam) window.rwTellTeam(rows[id].by, 'เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ยังไม่ผ่าน ลองอัดส่งใหม่ได้ค่ะ'); await refresh(true); await load(); showToast('ลบเสียงพากย์แล้ว', 'success'); } catch (er) { showToast('ลบไม่สำเร็จ', 'warn'); } }
+      else if (k === 'ok') { try { await C.db.collection('petVoice').doc(rows[id].id).update({ status: stOf(rows[id].rate) }); mineC = null; if (rows[id].rep) { try { await C.db.collection('petVoice').doc(rows[id].rep).delete(); } catch (er) {} } if (window.rwTellTeam) window.rwTellTeam(rows[id].by, '🎉 เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ผ่านแล้ว น้องใช้เสียงนี้ได้เลย'); refresh(true); load(); } catch (er) { showToast('บันทึกไม่สำเร็จ', 'warn'); } }
+      else if (k === 'del') { var target = rows[id]; if (!target || !(isOwner() || (target.by === meUid() && target.status === 'pending'))) return; if (!(await yukoConfirm('ลบเสียงพากย์ “' + target.text.slice(0, 40) + '” ใช่ไหม? เสียงนี้จะหยุดใช้งานทันที และกู้คืนจากสตูดิโอไม่ได้', 'ลบเสียงพากย์', true))) return; try { await C.db.collection('petVoice').doc(rows[id].id).delete(); mineC = null; if (!isLive(rows[id].status) && window.rwTellTeam) window.rwTellTeam(rows[id].by, 'เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ยังไม่ผ่าน ลองอัดส่งใหม่ได้ค่ะ'); await refresh(true); await load(); showToast('ลบเสียงพากย์แล้ว', 'success'); } catch (er) { showToast('ลบไม่สำเร็จ', 'warn'); } }
       else if (k === 'actor') { try { var ref = C.db.collection('voiceActors').doc(id); if (actorSet[id]) { await ref.delete(); delete actorSet[id]; } else { await ref.set({ by: C.user.uid, ts: Date.now() }); actorSet[id] = 1; showToast('ให้สิทธิ์แล้ว คนนั้นจะเห็นป๊อปอัปแจ้ง', 'success'); } drawActors((el.querySelector('[data-q]') || {}).value || ''); } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
     });
   }
@@ -39838,12 +39898,12 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   };
   if (window.rwWho) window.rwWho.sh = window.rwShareWho;
   /* ยอดแชร์ของโพสต์เรา: อ่านทุก 15 นาที */
-  var ownAt = 0; async function own() { var C = CU(); if (!C || document.hidden || Date.now() - ownAt < 900000) return; ownAt = Date.now(); try { var q = await C.db.collection('postShares').where('o', '==', C.user.uid).limit(300).get(), n = {}; q.docs.forEach(function (d) { var p = d.data().p; n[p] = (n[p] || 0) + 1; }); (state.feedPosts || []).forEach(function (p) { var k = pidOf(p); if (n[k]) window.rwShareN[p.id] = n[k]; }); putN(); } catch (e) {} } setInterval(own, 30000); setTimeout(own, 9000);
+  var ownAt = 0; async function own() { var C = CU(); if (!C || document.hidden || Date.now() - (ownAt || (ownAt = +localStorage.getItem('rw_sho') || 0)) < 3600000) return; ownAt = Date.now(); try { localStorage.setItem('rw_sho', String(ownAt)); } catch (e) {} try { var q = await C.db.collection('postShares').where('o', '==', C.user.uid).limit(300).get(), n = {}; q.docs.forEach(function (d) { var p = d.data().p; n[p] = (n[p] || 0) + 1; }); (state.feedPosts || []).forEach(function (p) { var k = pidOf(p); if (n[k]) window.rwShareN[p.id] = n[k]; }); putN(); } catch (e) {} } setInterval(own, 30000); setTimeout(own, 9000);
   var c2 = document.createElement('style'); c2.id = 'rwShCss'; c2.textContent = '#rwShW{position:fixed;inset:0;z-index:9620;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.7);color:#fff}#rwShW .sh{width:100%;max-width:480px;max-height:80dvh;display:flex;flex-direction:column;padding:16px 16px max(env(safe-area-inset-bottom),16px);border-radius:30px 30px 0 0;background:radial-gradient(320px 160px at 0 0,rgba(56,189,248,.35),transparent 70%),#14112a;border:1px solid rgba(125,211,252,.4);animation:rwRkL .3s}@media(min-width:768px){#rwShW{align-items:center}#rwShW .sh{border-radius:30px}}#rwShW .hd{display:flex;align-items:center;justify-content:space-between;font-size:18px}#rwShW .hd button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14)}#rwShW .ls{overflow-y:auto;overscroll-behavior:contain;margin-top:8px;font-size:15px}#rwShW .r{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px;border-radius:20px;background:rgba(255,255,255,.07)}#rwShW .r>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}#rwShW img{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover}#rwShW span{min-width:0}#rwShW .r b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rwShW small{display:block;font-size:13px;color:#bae6fd}#rwShW .go{flex:none;min-height:42px;padding:0 15px;border-radius:99px;font-size:13.5px;font-weight:800;background:#0866ff}'; document.head.appendChild(c2);
 
   /* ---------- คนออนไลน์ทั้งระบบ: นับที่เซิร์ฟเวอร์ครั้งเดียวต่อ 90 วิ เฉพาะตอนเปิดแชตโลก (ไม่ดึงรายชื่อ) ---------- */
   var onAt = 0; window.rwOnlineN = 0;
-  async function online() { var C = CU(); if (!C || document.hidden || !document.getElementById('rwWc') || Date.now() - onAt < 90000) return; onAt = Date.now(); try { var q = C.db.collection('users').where('ls', '>', Date.now() - 240000); if (!q.count) return; window.rwOnlineN = Math.max(1, (await q.count().get()).data().count); if (window.rwWorldChat && window.rwWorldChat.head) window.rwWorldChat.head(); } catch (e) {} } setInterval(online, 2000);
+  async function online() { var C = CU(); if (!C || document.hidden || !document.getElementById('rwWc') || Date.now() - onAt < 90000) return; onAt = Date.now(); try { await window.rwPresence.ask([]); /* ตั้ง rwOnlineN ให้ในตัว */ if (window.rwWorldChat && window.rwWorldChat.head) window.rwWorldChat.head(); } catch (e) {} } setInterval(online, 2000);
 })();
 </script>
 <script>
@@ -40356,13 +40416,16 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
    ฟีเจอร์ใหม่ที่ดึงข้อมูลเป็นรอบ: เช็ก window.rwLive() ก่อนดึงเสมอ (เปิดจออยู่ + ผู้ใช้ยังใช้งาน + โควตาไม่เต็ม) */
 (function () {
   if (window.rwQuota) return;
-  var used = Date.now(), full = 0, unsent = 0, M = null,  tm = 0, D = { d: '', c: {} }, dirty = 0; ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'].forEach(function (n) { document.addEventListener(n, function () { used = Date.now(); }, { capture: true, passive: true }); });
-  window.rwLive = function (ms) { return !document.hidden && !full && Date.now() - used < (ms || 180000) / (window.rwSave ? 3 : 1); };
+  var used = Date.now(), full = 0, unsent = {}, M = null,  tm = 0, D = { d: '', c: {} }, dirty = 0; ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'].forEach(function (n) { document.addEventListener(n, function () { used = Date.now(); }, { capture: true, passive: true }); });
+  /* v2.585 เบรกอัตโนมัติ: เครื่องเดียวอ่านเกินเพดานของวัน หรือทั้งแอปเกิน 88% = หยุดการดึงเป็นรอบทั้งหมด เหลือเฉพาะที่ผู้ใช้กดเอง + แชต โควตาจึงไม่ถูกเผาจนหมดเพราะเครื่องเดียวหรือบั๊กเดียว */
+  var CAP = 5000; function mine() { var t = 0; if (D.d === day()) for (var k in D.c) t += D.c[k]; return t; } var brk = 0, brkAt = 0; window.rwBrake = function () { if (Date.now() - brkAt > 5000) { brkAt = Date.now(); brk = mine() > CAP ? 1 : M && M.n > M.lim * .88 ? 2 : 0; } return brk; };
+  window.rwIdle = function () { return Date.now() - used; };
+  window.rwLive = function (ms) { return !document.hidden && !full && !window.rwBrake() && Date.now() - used < (ms || 180000) / (window.rwSave ? 3 : 1); };
   /* มิเตอร์รวมทั้งแอป: ทุกเครื่องส่งยอดอ่านไปกับคำขอสำเนา Worker รวมให้ • ใช้เกิน 70% ของวัน = โหมดประหยัดทุกเครื่อง (window.rwSave) ก่อนที่จะเต็ม */
-  function take() { var n = Math.min(5000, unsent); unsent -= n; return n; }
-  function meter(m) { M = m; window.rwSave = !!m.save; }
+  function take() { var c = unsent; unsent = {}; return c; }
+  function meter(m) { M = m; brkAt = 0; window.rwSave = !!m.save || window.rwBrake() > 0; }
   var day = function () { return new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); }; try { D = JSON.parse(localStorage.getItem('rw_reads') || 'null') || D; } catch (e) {}
-  function count(p, n) { var k = String(p || '?').replace(/^.*\/(\w+)$/, '$1').slice(0, 24); if (D.d !== day()) D = { d: day(), c: {} }; D.c[k] = (D.c[k] || 0) + Math.max(1, n || 0); unsent += Math.max(1, n || 0); dirty = 1; }
+  function count(p, n) { var k = String(p || '?').replace(/^.*\/(\w+)$/, '$1').slice(0, 24); if (D.d !== day()) D = { d: day(), c: {} }; D.c[k] = (D.c[k] || 0) + Math.max(1, n || 0); unsent[k] = (unsent[k] || 0) + Math.max(1, n || 0); dirty = 1; }
   setInterval(function () { if (!dirty) return; dirty = 0; try { localStorage.setItem('rw_reads', JSON.stringify(D)); } catch (e) {} }, 8000);
   function patch() {
     var F = window.firebase && window.firebase.firestore; if (!F || !F.Query || !F.Query.prototype.get) return false; if (F.Query.prototype.get.__q) return true;
@@ -40779,10 +40842,11 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     var R = (Q().reads && Q().reads()) || {}, c = R.d === day() ? R.c || {} : {}, K = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }), sum = K.reduce(function (a, x) { return a + c[x]; }, 0), top = K.slice(0, 6), mx = top.length ? c[top[0]] : 1, full = i.s === 'f';
     var row = function (ic, t) { return '<div class="rw"><i>' + ic + '</i><span>' + t + '</span></div>'; }, box = function (t, h, on) { return '<details' + (on ? ' open' : '') + '><summary>' + t + '</summary><div>' + h + '</div></details>'; };
     return box(full ? 'ตอนนี้อะไรใช้ได้ อะไรหยุดพัก' : 'ถ้าเต็มจะเกิดอะไรขึ้น', row('✅', 'รูป คลิป เพลง และเสียงยังเปิดได้ เพราะเก็บอยู่คนละที่') + row('✅', 'ข้อมูลที่เคยโหลดไว้ในเครื่องยังดูได้') + row('⏸️', 'โพสต์ แชต และสตอรี่ใหม่ยังไม่ขึ้นจนกว่าจะเริ่มรอบใหม่') + row('🛡️', 'ข้อมูลไม่หาย แค่อ่านไม่ได้ชั่วคราว'), full)
+      + (function () { var T = (Q().total() || {}).c || {}, A = Object.keys(T).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 10), mx = A.length ? T[A[0]] : 1; return A.length ? box('ทั้งแอปใช้ไปกับอะไร', A.map(function (x) { var s = x[0] === '~', k = x.replace('~', ''), nm = x === 'old' ? 'เครื่องที่ยังไม่อัปเดต' : k === 'bump' ? 'อัปเดตสำเนาทีละชิ้น' : k === 'gate' ? 'ตรวจอายุผู้ฟังเสียง' : CN[k] || k; return '<div class="cb"><span>' + escapeHtml(nm + (s ? ' (เซิร์ฟเวอร์)' : '')) + '</span><b>' + N(T[x]) + '</b><i style="width:' + Math.max(3, Math.round(T[x] / mx * 100)) + '%"></i></div>'; }).join(''), true) : ''; })()
       + box('เครื่องนี้อ่านไป ' + N(sum) + ' ครั้งวันนี้', top.length ? top.map(function (x) { return '<div class="cb"><span>' + escapeHtml(CN[x] || x) + '</span><b>' + N(c[x]) + '</b><i style="width:' + Math.max(3, Math.round(c[x] / mx * 100)) + '%"></i></div>'; }).join('') : row('🌙', 'ยังไม่มีการอ่านจากเครื่องนี้ในรอบนี้'))
       + box('โควตาคืออะไร', '<p>ทุกครั้งที่แอปดึงข้อมูล 1 ชิ้นจากคลาวด์ (เช่น โพสต์ 1 โพสต์ หรือข้อความ 1 ข้อความ) นับเป็น 1 ครั้ง ถ้ามีคน 20 คนเปิดฟีดที่มี 50 โพสต์ จะเท่ากับ 1,000 ครั้ง</p><p>แพ็กเกจฟรีของ Firebase ให้ต่อวัน:</p><dl><dt>อ่าน</dt><dd>50,000 ครั้ง</dd><dt>เขียน</dt><dd>20,000 ครั้ง</dd><dt>ลบ</dt><dd>20,000 ครั้ง</dd><dt>พื้นที่เก็บ</dt><dd>1 GB (รวมทั้งหมด)</dd></dl><p>เริ่มนับใหม่ตอนเที่ยงคืนเวลาแปซิฟิกของสหรัฐฯ ตรงกับบ่าย 3 ของไทยในหน้าหนาว และบ่าย 2 ในหน้าร้อน</p>')
       + box('สีของปุ่มบอกอะไร', row('🟢', 'ใช้ไม่ถึง 60% สบายๆ') + row('🟡', 'ใช้ 60–84% เริ่มเยอะ พอเกิน 70% ทุกเครื่องจะเข้าโหมดประหยัดเอง') + row('🔴', 'ใช้ 85% ขึ้นไป หรือเต็มแล้ว'))
-      + box('แอปช่วยประหยัดอย่างไร', row('📦', 'ข้อมูลที่ทุกคนใช้เหมือนกันอ่านครั้งเดียวแล้วแจกทุกเครื่อง') + row('💤', 'ปิดจอหรือไม่ได้แตะนานๆ แอปหยุดดึงข้อมูล') + row('🔋', 'ใกล้เต็มแล้วทุกเครื่องดึงข้อมูลห่างขึ้น') + row('⌨️', 'สถานะ “กำลังพิมพ์” ไม่ใช้โควตาเลย'))
+      + box('แอปช่วยประหยัดอย่างไร', row('📦', 'ข้อมูลที่ทุกคนใช้เหมือนกันอ่านครั้งเดียวแล้วแจกทุกเครื่อง') + row('💤', 'ปิดจอหรือไม่ได้แตะนานๆ แอปหยุดดึงข้อมูล') + row('🔋', 'ใช้เกิน 70% ทุกเครื่องดึงข้อมูลห่างขึ้น') + row('🛑', 'เกิน 88% หรือเครื่องเดียวอ่านเกิน 5,000 ครั้ง ระบบเบรกการดึงเบื้องหลังเอง') + row('✏️', 'มีคนโพสต์ ระบบอ่านแค่ชิ้นที่เปลี่ยน ไม่อ่านใหม่ทั้งชุด') + row('⌨️', 'สถานะ “กำลังพิมพ์” ไม่ใช้โควตาเลย'))
       + box('อยากให้ไม่เต็มอีก', row('1️⃣', 'ให้สมาชิกเปิดแอปใหม่เพื่ออัปเดต เวอร์ชันเก่ากินโควตามากกว่า') + row('2️⃣', 'เปิดแพ็กเกจ Blaze ใน Firebase: โควตาฟรีเท่าเดิม ส่วนที่เกินคิดเงินตามใช้จริง แนะนำให้ตั้งแจ้งเตือนงบไว้ด้วย'));
   }
   function open() {
