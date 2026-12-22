@@ -401,6 +401,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('คลังเพลง: ใส่เครดิตได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { credits: { sing: 'เอ, บี', master: 'ซี' } })));
     await no('คลังเพลง: เครดิตฟิลด์แปลกไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { credits: { x: '1' } })));
     await no('คลังเพลง: เครดิตยาวเกินไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { credits: { sing: 'ก'.repeat(201) } })));
+    { const S = env.authenticatedContext('PL', { email: 'PL@x.co', email_verified: true }).firestore(), H = (n, x) => Array.from({ length: n }, (_, i) => Object.assign({ n: 'ฮุก', a: i * 10, d: 30 }, x)), put = hl => setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { hl }));
+      await yes('ไฮไลท์เพลง: 6 ท่อนได้', put(H(6))); await no('ไฮไลท์เพลง: 7 ท่อนไม่ได้', put(H(7))); await no('ไฮไลท์เพลง: สมาชิกตั้งเองไม่ได้', setDoc(doc(S, 'musicLib', 'f1'), Object.assign({}, full, { hl: H(1) })));
+      await yes('ทีมงาน: เจ้าของจัดหมวดได้', setDoc(doc(OW, 'config', 'team'), { groups: [], ts: 1 })); await yes('ทีมงาน: สมาชิกอ่านได้', getDoc(doc(S, 'config', 'team'))); await no('ทีมงาน: สมาชิกแก้ไม่ได้', setDoc(doc(S, 'config', 'team'), { groups: [], ts: 1 })); }
     await yes('คลังเพลง: มีเนื้อเพลงได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { lyrics: 'ล า' })));
     await no('คลังเพลง: ไม่ระบุสิทธิ์ไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: '' })));
     await no('คลังเพลง: ได้รับอนุญาตแต่ไม่มีหลักฐานไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: 'permission', copyright: '', link: '' })));
@@ -453,6 +456,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('พากย์: ไม่มีสิทธิ์ส่งไม่ได้', setDoc(doc(VA, 'petVoice', 'p1'), v('VA1', 'pending')));
     await no('พากย์: ให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(VA, 'voiceActors', 'VA1'), { by: 'VA1', ts: 1 }));
     await yes('พากย์: เจ้าของให้สิทธิ์', setDoc(doc(OW, 'voiceActors', 'VA1'), { by: 'OWN', ts: 1 }));
+    await yes('พากย์: ระบุเพศเสียงและแทนเสียงเดิมได้', setDoc(doc(VA, 'petVoice', 'sx1'), Object.assign(v('VA1', 'pending'), { sex: 'f', rep: 'old1' })));
+    await no('พากย์: เพศแปลกไม่ได้', setDoc(doc(VA, 'petVoice', 'sx2'), Object.assign(v('VA1', 'pending'), { sex: 'z' })));
+    await no('พากย์: rep ยาวเกินไม่ได้', setDoc(doc(VA, 'petVoice', 'sx3'), Object.assign(v('VA1', 'pending'), { rep: 'a'.repeat(61) })));
     await yes('พากย์: นักพากย์ส่ง pending', setDoc(doc(VA, 'petVoice', 'p2'), v('VA1', 'pending')));
     await no('พากย์: นักพากย์เปิด live เองไม่ได้', setDoc(doc(VA, 'petVoice', 'p3'), v('VA1', 'live')));
     await no('พากย์: คนอื่นอ่าน pending ไม่ได้', getDoc(doc(U2, 'petVoice', 'p2')));

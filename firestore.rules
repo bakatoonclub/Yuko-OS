@@ -791,7 +791,8 @@ service cloud.firestore {
       allow read: if signedIn();
       // v2.463 เจ้าของเพิ่ม/แก้ได้ • ข้อมูลเพลง+ปก+สิทธิ์ใช้งาน
       allow create, update: if ownerAcct() && inc().by == request.auth.uid
-        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics', 'credits'])
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics', 'credits', 'hl'])
+        && inc().get('hl', []) is list && inc().get('hl', []).size() <= 6 // v2.555 ไฮไลท์เพลง (เจ้าของเท่านั้นที่เขียนได้ แอปกรองค่าข้างในตอนอ่าน)
         && inc().get('credits', {}) is map && inc().get('credits', {}).keys().hasOnly(['sing', 'comp', 'music', 'master'])
         && inc().get('credits', {}).get('sing', '') is string && inc().get('credits', {}).get('sing', '').size() <= 200 && inc().get('credits', {}).get('comp', '') is string && inc().get('credits', {}).get('comp', '').size() <= 200
         && inc().get('credits', {}).get('music', '') is string && inc().get('credits', {}).get('music', '').size() <= 200 && inc().get('credits', {}).get('master', '') is string && inc().get('credits', {}).get('master', '').size() <= 200
@@ -942,7 +943,7 @@ service cloud.firestore {
     match /petVoice/{vid} {
       allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
       allow create: if signedIn() && !blocked() && canVoice()
-        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg']) && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
+        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg', 'rep', 'sex']) && inc().get('sex', '') in ['', 'm', 'f'] && inc().get('rep', '') is string && inc().get('rep', '').size() <= 60 && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
         && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 120 && inc().norm is string && inc().norm.size() <= 120
         && inc().moods is list && inc().moods.size() <= 9 && inc().persona is string && inc().persona.size() <= 12
         && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int

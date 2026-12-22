@@ -1,0 +1,52 @@
+/* ตรวจ v2.555: แท็กแชตโลก ทีมงาน ไฮไลท์เพลง (อิงจาก play_check) ตรวจปุ่มเล่น/หยุดเพลง และการเขียนหน้าจอซ้ำตอนเพลงเล่น:  NODE_PATH=$(npm root -g) node tools/play_check.js [phone|ipad|desk] */
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs');
+const V = { phone: { viewport: { width: 390, height: 844 } }, ipad: { viewport: { width: 820, height: 1180 } }, desk: { viewport: { width: 1440, height: 860 } } }, w = process.argv[2] || 'desk'; let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? '✓ ' : '✗ ') + w + ' ' + n, c || x === undefined ? '' : JSON.stringify(x)); };
+const wav = () => { const r = 8000, n = r * 40, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(r, 24); b.writeUInt32LE(r * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 3) * 6000), 44 + i * 2); return b; };
+(async () => {
+  const srv = http.createServer(require('./test_http')()).listen(0), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage(V[w]), errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
+  const snd = wav(); await p.route(/^https?:\/\/(?!localhost)/, r => /res\.cloudinary\.com\/.+\.mp3/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: snd }) : r.abort());
+  if (fs.existsSync('/tmp/twd')) await p.route(/cdn\.tailwindcss\.com/, r => r.fulfill({ path: '/tmp/twd/node_modules/@tailwindcss/browser/dist/index.global.js', contentType: 'application/javascript' }));
+  await p.route(/workers\.dev/, r => { const op = (r.request().postDataJSON() || {}).op; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: JSON.stringify(op === 'wcpull' ? { ok: true, msgs: [{ id: '1', fn: 'Mochi Chan', text: 'สวัสดีจาก Discord', ts: Date.now() - 5000, av: 'https://cdn.discordapp.com/avatars/1/ab.png?size=64' }] } : { ok: true }) }); });
+  await p.goto('http://localhost:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2200);
+  const src = fs.readFileSync(__dirname + '/studio_check.js', 'utf8'), i = src.indexOf('const FV ='), j = src.indexOf('window.__as =');
+  const U = 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/yuko/audio/ME/a.mp3';
+  await p.evaluate('(()=>{' + src.slice(i, j) + `;const U='${U}';
+    state.users=[{id:'me',username:'me',displayName:'ฉัน',cloudUid:'ME',friends:['x']},{id:'x',username:'bee',displayName:'บันนี่',cloudUid:'BEE',friends:['me']}];state.currentUserId='me';state.loggedOut=false;
+    col('musicLib').s1={title:'เพลงทดสอบ',artist:'บันนี่, คนนอก feat. ฉัน',url:U,pid:'yuko/audio/ME/a',by:'ME',ts:1,license:'own'};
+    state.feedPosts=[{id:'p1',authorId:'me',content:'เพลงน่ารัก',timestamp:'2026-12-22 19:05',createdAt:Date.now(),visibility:'public',likes:[],comments:[],music:{url:U,title:'เพลงทดสอบ'}},{id:'p2',authorId:'x',content:'โพสต์ของบี',timestamp:'2026-12-22 18:05',createdAt:Date.now()-5e6,visibility:'public',likes:[],comments:[],music:{url:U,title:'เพลงทดสอบ'}}];
+    Object.assign(window.YukoCloud,{ready:true,user:{uid:'ME',getIdToken:async()=>'t'},myRole:'owner',confirmedRoleUid:'ME',myPerms:window.YukoCloud.defaultPerms('member'),db:{collection:c=>query(c,[],999)}});['termsModal','authModal','rwNpSheet','rwEvPop'].forEach(i=>document.getElementById(i)?.remove());switchTab('home');window.__rwFeedForce=1;renderFeedPosts();})()`);
+  const Q = (f, a) => p.evaluate(f, a), wait = ms => p.waitForTimeout(ms), clear = () => Q(() => ['rwNpSheet', 'rwEvPop', 'rwMg'].forEach(i => document.getElementById(i)?.remove()));
+  await Q(() => { const C = window.YukoCloud; const base = C.db.collection; C.db.batch = () => { const q = []; const o = { set: (r, d) => { q.push([r, d]); return o; }, commit: async () => { for (const x of q) await x[0].set(x[1]); } }; return o; }; C.db.collection = c => { const q = base(c); if (c === 'worldChat') { q.doc = id => ({ set: async d => { (window.__wc = window.__wc || []).push(d); } }); q.add = async d => { (window.__wc = window.__wc || []).push(d); return { id: 'n' }; }; } return q; }; C.searchPeople = async () => []; window.__n = []; const o = window.yukoInboxSend; });
+  await wait(3500); await clear(); await Q(() => window.rwWorldChat.open()); await wait(7500); await clear();
+  ok('Discord: มีรูปจริงและป้ายที่มา', await Q(() => { const m = [...document.querySelectorAll('#rwWc .m')].find(x => /สวัสดีจาก Discord/.test(x.textContent)); return !!m && !!m.querySelector('.av .so.dc') && !!m.querySelector('.tg'); }), await Q(() => document.querySelector('#rwWc .ls')?.textContent.slice(0, 200)));
+  await p.locator('#rwWc .tx').click(); await p.keyboard.type('หวัดดี @'); await wait(500);
+  ok('พิมพ์ @ เห็นทั้งคนในแอปและ Discord', await Q(() => { const t = document.querySelector('#rwWc .at').textContent; return /บันนี่/.test(t) && /Mochi Chan/.test(t); }), await Q(() => document.querySelector('#rwWc .at')?.textContent));
+  await p.keyboard.type('bee'); await wait(300); await p.keyboard.press('Enter'); ok('เลือกแล้วเติมชื่อให้ ไม่ส่งทันที', await Q(() => document.querySelector('#rwWc .tx').value === 'หวัดดี @bee ' && document.querySelector('#rwWc .at').hidden), await Q(() => document.querySelector('#rwWc .tx').value));
+  await Q(() => [...document.querySelectorAll('#rwWc .m')].find(x => /Discord/.test(x.textContent)).querySelector('.av').click()); ok('แตะรูป Discord = แท็กชื่อนั้น', await Q(() => /@Mochi Chan /.test(document.querySelector('#rwWc .tx').value)));
+  await p.locator('#rwWc .tx').press('Enter'); await wait(1800);
+  ok('ส่งข้อความแท็กได้', await Q(() => (window.__wc || []).some(d => /@bee/.test(d.text))), await Q(() => window.__wc));
+  ok('คนถูกแท็กได้รับแจ้งเตือน', await Q(() => JSON.stringify(window.__D.inbox || window.__D['inbox/BEE/items'] || {}).includes('wchat')), await Q(() => Object.keys(window.__D)));
+  await Q(() => document.getElementById('rwWc')?.remove());
+  /* ทีมงาน */
+  await Q(() => { window.YUKO_RANKS = { ME: 'owner', BEE: 'voice' }; window.rwTeam.open(); }); await wait(900); await clear();
+  ok('ทีมงาน: จัดตามยศให้เอง', await Q(() => { const t = document.querySelector('#rwTeam .bd').textContent; return /ผู้ก่อตั้ง/.test(t) && /นักพากย์/.test(t) && /บันนี่/.test(t); }), await Q(() => document.querySelector('#rwTeam .bd').textContent));
+  await Q(() => document.querySelector('#rwTeam [data-tm=edit]').click()); await Q(() => document.querySelector('#rwTeam [data-tm=ga]').click());
+  await Q(() => { const s = [...document.querySelectorAll('#rwTeam .ed')].pop(); s.querySelector('[data-n]').value = 'ฝ่ายศิลป์'; const q = s.querySelector('[data-s]'); q.value = 'บัน'; q.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(300);
+  await Q(() => document.querySelector('#rwTeam .hits [data-tm=pick]').click());
+  await Q(() => { const s = [...document.querySelectorAll('#rwTeam .ed')].pop(); s.querySelector('[data-t]').value = 'ออกแบบ UI'; s.querySelector('[data-tm=gm][data-d="-1"]').click(); });
+  await Q(() => document.querySelector('#rwTeam [data-tm=save]').click()); await wait(600);
+  ok('ทีมงาน: บันทึกหมวด คน ตำแหน่ง และลำดับ', await Q(() => { const g = window.__D.config.team.groups, i = g.findIndex(x => x.n === 'ฝ่ายศิลป์'); return i === g.length - 2 && g[i].m[0].u === 'BEE' && g[i].m[0].t === 'ออกแบบ UI' && g[i].m[0].k === 1; }), await Q(() => window.__D.config));
+  await p.screenshot({ path: '/tmp/claude-0/s/182934767545/scratchpad/team-' + w + '.png' });
+  await Q(() => document.querySelector('#rwTeam .pp[data-u=BEE]').click()); await wait(900); ok('ทีมงาน: แตะการ์ด = เปิดโปรไฟล์', await Q(() => !document.getElementById('memberProfileModal').classList.contains('hidden') && !document.getElementById('rwTeam')));
+  await Q(() => document.getElementById('memberProfileModal').classList.add('hidden'));
+  /* ไฮไลท์เพลง */
+  await Q(u => { window.__pick = window.rwPickSegment; window.rwPickSegment = async () => ({ url: u, a: 10, d: 12, title: 'x' }); window.rwSongEditor(Object.assign({ id: 's1' }, window.__D.musicLib.s1)); }, U); await wait(600); await clear();
+  await Q(() => { document.querySelector('#rwSongEd [data-hl=add]').click(); }); await wait(300);
+  await Q(() => { document.querySelector('#rwSongEd [data-hn]').value = 'ฮุกหลัก'; document.querySelector('#rwSongEd [data-f=attest]').checked = true; document.querySelector('#rwSongEd [data-a=save]').click(); }); await wait(900);
+  ok('ไฮไลท์: บันทึกในเพลง', await Q(() => JSON.stringify(window.__D.musicLib.s1.hl) === JSON.stringify([{ n: 'ฮุกหลัก', a: 10, d: 12 }])), await Q(() => window.__D.musicLib.s1));
+  await Q(() => { window.rwPickSegment = window.__pick; document.getElementById('rwSongEd')?.remove(); window.__seg = null; window.rwPickSegment(window.__D.musicLib.s1).then(v => window.__seg = v); }); await wait(1800);
+  ok('ไฮไลท์: คนเลือกเพลงเห็นเป็นปุ่มแรก', await Q(() => /ฮุกหลัก/.test(document.querySelector('#rwTrim .pop button')?.textContent || '')), await Q(() => document.querySelector('#rwTrim .pop')?.textContent));
+  await Q(() => { document.querySelector('#rwTrim .pop button.hl').click(); document.querySelector('#rwTrim [data-s=ok]').click(); }); await wait(500);
+  ok('ไฮไลท์: กดแล้วได้ท่อนนั้นจริง', await Q(() => /so_10,du_12/.test((window.__seg || {}).url || '')), await Q(() => window.__seg));
+  ok('ไม่มีข้อผิดพลาด', !errs.length, errs.slice(0, 3)); await b.close(); srv.close(); console.log(`v2.555 ${w}: ${pass} ผ่าน / ${fail} ไม่ผ่าน`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e.message.slice(0, 500)); process.exit(2); });

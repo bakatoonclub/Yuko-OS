@@ -61,14 +61,15 @@
   xb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
   xb.addEventListener('click', function () { if (!target) return; setVal(target, ''); target.focus(); place(); if (isPeople(target)) show(target); });
   function place() {
-    if (!target || !target.isConnected || !target.value || !target.offsetParent) { xb.hidden = true; return; }
-    var r = target.getBoundingClientRect(); if (r.width < 60 || r.bottom < 0 || r.top > innerHeight) { xb.hidden = true; return; }
-    xb.hidden = false; xb.style.left = (r.right - 32) + 'px'; xb.style.top = (r.top + r.height / 2 - 13) + 'px';
+    if (!target || !target.isConnected || !target.value || !target.offsetParent) { off(); return; }
+    var r = target.getBoundingClientRect(); if (r.width < 60 || r.bottom < 0 || r.top > innerHeight) { off(); return; }
+    if (xb.hidden) xb.hidden = false; xb.style.left = (r.right - 32) + 'px'; xb.style.top = (r.top + r.height / 2 - 13) + 'px';
   }
   document.addEventListener('focusin', function (e) { var i = e.target; if (i === xb) return; if (!isSearch(i)) { return; } target = i; place(); if (isPeople(i)) show(i); });
   document.addEventListener('input', function (e) { var i = e.target; if (!isSearch(i)) return; target = i; place(); if (document.activeElement === i && isPeople(i)) show(i); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && isSearch(e.target)) { remember(e.target.value); hide(); } if (e.key === 'Escape') hide(); }, true);
   document.addEventListener('focusout', function (e) { if (e.target !== cur) return; setTimeout(function () { if (document.activeElement !== cur) hide(); }, 200); });
+  function off() { if (!xb.hidden) xb.hidden = true; } /* v2.555 เขียนเฉพาะตอนเปลี่ยน */
   setInterval(place, 500); window.addEventListener('scroll', function () { place(); }, true);
   var css = document.createElement('style'); css.id = 'rwSfCss';
   css.textContent = '#rwSfX{position:fixed;z-index:99991;width:26px;height:26px;min-width:0!important;min-height:0!important;padding:0!important;border-radius:99px;background:rgba(148,163,184,.35);color:#fff;font-size:11px}#rwSfX[hidden]{display:none}' +

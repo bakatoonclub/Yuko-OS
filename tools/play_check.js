@@ -1,0 +1,37 @@
+/* ตรวจปุ่มเล่น/หยุดเพลง และการเขียนหน้าจอซ้ำตอนเพลงเล่น:  NODE_PATH=$(npm root -g) node tools/play_check.js [phone|ipad|desk] */
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs');
+const V = { phone: { viewport: { width: 390, height: 844 } }, ipad: { viewport: { width: 820, height: 1180 } }, desk: { viewport: { width: 1440, height: 860 } } }, w = process.argv[2] || 'desk'; let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? '✓ ' : '✗ ') + w + ' ' + n, c || x === undefined ? '' : JSON.stringify(x)); };
+const wav = () => { const r = 8000, n = r * 40, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(r, 24); b.writeUInt32LE(r * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 3) * 6000), 44 + i * 2); return b; };
+(async () => {
+  const srv = http.createServer(require('./test_http')()).listen(0), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage(V[w]), errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
+  const snd = wav(); await p.route(/^https?:\/\/(?!localhost)/, r => /res\.cloudinary\.com\/.+\.mp3/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: snd }) : r.abort());
+  if (fs.existsSync('/tmp/twd')) await p.route(/cdn\.tailwindcss\.com/, r => r.fulfill({ path: '/tmp/twd/node_modules/@tailwindcss/browser/dist/index.global.js', contentType: 'application/javascript' }));
+  await p.goto('http://localhost:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2200);
+  const src = fs.readFileSync(__dirname + '/studio_check.js', 'utf8'), i = src.indexOf('const FV ='), j = src.indexOf('window.__as =');
+  const U = 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/yuko/audio/ME/a.mp3';
+  await p.evaluate('(()=>{' + src.slice(i, j) + `;const U='${U}';
+    state.users=[{id:'me',username:'me',displayName:'ฉัน',cloudUid:'ME',friends:['x']},{id:'x',username:'bee',displayName:'บันนี่',cloudUid:'BEE',friends:['me']}];state.currentUserId='me';state.loggedOut=false;
+    col('musicLib').s1={title:'เพลงทดสอบ',artist:'บันนี่, คนนอก feat. ฉัน',url:U,pid:'yuko/audio/ME/a',by:'ME',ts:1,license:'own'};
+    state.feedPosts=[{id:'p1',authorId:'me',content:'เพลงน่ารัก',timestamp:'2026-12-22 19:05',createdAt:Date.now(),visibility:'public',likes:[],comments:[],music:{url:U,title:'เพลงทดสอบ'}},{id:'p2',authorId:'x',content:'โพสต์ของบี',timestamp:'2026-12-22 18:05',createdAt:Date.now()-5e6,visibility:'public',likes:[],comments:[],music:{url:U,title:'เพลงทดสอบ'}}];
+    Object.assign(window.YukoCloud,{ready:true,user:{uid:'ME',getIdToken:async()=>'t'},myRole:'member',confirmedRoleUid:'ME',myPerms:window.YukoCloud.defaultPerms('member'),db:{collection:c=>query(c,[],999)}});['termsModal','authModal','rwNpSheet','rwEvPop'].forEach(i=>document.getElementById(i)?.remove());switchTab('home');window.__rwFeedForce=1;renderFeedPosts();})()`);
+  const st = () => p.evaluate(() => { const x = document.querySelector('.rwBox'); return x && { on: x.classList.contains('on'), ic: x.querySelector('.pp').innerHTML.includes('M7 5h') ? 'pause' : 'play', t: x.querySelector('[data-t]').textContent }; });
+  async function run(where, sel) {
+    try { await p.waitForSelector(sel + ' .rwBox', { timeout: 8000, state: 'attached' }); } catch (e) { ok(where + ': มีกล่องเพลง', false, await p.evaluate(s => { const L = document.getElementById('mpPostsList'); return L ? [L.innerHTML.length, L.querySelectorAll('article').length, L.innerHTML.slice(0, 200), [...L.querySelectorAll('[data-mc],.rwMc')].length] : 'nolist'; }, sel)); return; }
+    const btn = p.locator(sel + ' .rwBox .pp').first(); await btn.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
+    const hit = async () => { await p.evaluate(() => ['rwNpSheet', 'rwEvPop', 'rwMg', 'rwWc', 'rwWcOrb'].forEach(i => document.getElementById(i)?.remove())); await btn.evaluate(e => { const R = e.getBoundingClientRect(); if (R.top < 120 || R.bottom > innerHeight - 160) e.scrollIntoView({ block: 'center' }); }); const r = await btn.boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(900); };
+    const get = () => p.evaluate(s => { const x = document.querySelector(s + ' .rwBox'); return { on: x.classList.contains('on'), pause: x.querySelector('.pp').innerHTML.includes('M7 5h'), t: x.querySelector('[data-t]').textContent }; }, sel);
+    await hit(); await p.waitForTimeout(1200); const a = await get(); ok(where + ': กดเล่น', a.on && a.pause && a.t !== '0:00', a);
+    const n = await p.evaluate(s => new Promise(done => { let k = 0; const m = new MutationObserver(r => k += r.length); m.observe(document.querySelector(s + ' .rwBox'), { subtree: true, childList: true, attributes: true, characterData: true }); setTimeout(() => { m.disconnect(); done(k); }, 2000); }), sel); ok(where + ': ตอนเล่นไม่เขียนหน้าจอซ้ำรัว ๆ', n < 12, n);
+    await hit(); const c = await get(); await p.waitForTimeout(800); const d = await get(); ok(where + ': กดอีกครั้ง = หยุด', !c.on && !c.pause && c.t === d.t, [c, d]);
+    await hit(); const e = await get(); ok(where + ': กดเล่นต่อได้', e.on && e.pause, e); await hit(); const f = await get(); ok(where + ': หยุดซ้ำได้', !f.on && !f.pause, f);
+  }
+  await run('ฟีด', '#feedPostsList');
+  await p.evaluate(() => { switchTab('profile'); try { renderMyTimelinePosts(); } catch (e) {} }); await p.waitForTimeout(2500); await run('ไทม์ไลน์', '#pfTimelinePosts');
+  await p.evaluate(() => { switchTab('home'); openMemberProfile('x'); }); await p.waitForTimeout(2500); await run('โปรไฟล์เพื่อน', '#mpPostsList');
+  { const Q = (s) => p.evaluate(s), prof = () => Q(() => !document.getElementById('memberProfileModal').classList.contains('hidden') && /บันนี่/.test(document.getElementById('memberProfileModal').textContent));
+    await Q(() => { document.getElementById('memberProfileModal').classList.add('hidden'); switchTab('home'); window.__rwFeedForce = 1; renderFeedPosts(); }); await p.waitForTimeout(3500);
+    ok('หลายคนร้อง: มีชื่อแยกให้กดทีละคน', await Q(() => document.querySelector('#feedPostsList .rwBox').querySelectorAll('.mt .who button').length) === 3, await Q(() => document.querySelector('#feedPostsList .rwBox .mt')?.textContent));
+    for (const [sel, label] of [['.who button', 'กดชื่อคนร้อง'], ['.vin', 'กดรูปคนร้อง']]) { await Q(() => { document.getElementById('memberProfileModal').classList.add('hidden'); ['rwNpSheet', 'rwEvPop', 'rwMg'].forEach(i => document.getElementById(i)?.remove()); }); await p.locator('#feedPostsList .rwBox ' + sel).first().click(); await p.waitForTimeout(900); ok(label + ': เปิดโปรไฟล์', await prof()); }
+  }
+  ok('ไม่มีข้อผิดพลาด', !errs.length, errs.slice(0, 3)); await b.close(); srv.close(); console.log(`ปุ่มเพลง ${w}: ${pass} ผ่าน / ${fail} ไม่ผ่าน`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e.message.slice(0, 500)); process.exit(2); });
