@@ -22,7 +22,7 @@
     try {
       var C = CU(), v = inc(); if (!C || !v || !id || !once(kind + id + f)) return;
       var o = {}; o[f] = v; C.db.collection('stats').doc(kind + '_' + clean(id)).set(o, { merge: true }).catch(function () {});
-      if (kind === 'mu') { var w = { w: week() }; w[f] = inc(); C.db.collection('stats').doc('mw' + week() + '_' + clean(id)).set(w, { merge: true }).catch(function () {}); }
+      if (kind === 'mu' || kind === 'pf') { var w = { w: week() }; w[f] = inc(); C.db.collection('stats').doc((kind === 'pf' ? 'pw' : 'mw') + week() + '_' + clean(id)).set(w, { merge: true }).catch(function () {}); }
     } catch (e) {}
   };
   var stats = ls('rw_stats', { t: 0, m: {} }), loading = false;
@@ -31,6 +31,7 @@
     try { var s = await C.db.collection('stats').limit(1500).get(), m = {}; s.docs.forEach(function (d) { var x = d.data(); m[d.id] = [x.v || 0, x.b || 0]; }); stats = { t: Date.now(), m: m }; put('rw_stats', stats); } catch (e) { stats.t = Date.now() - 1.8 * 3600000; }
     loading = false;
   }
+  window.rwStats = { v: function (k) { return (stats.m[k] || [0])[0]; }, week: week };
   var score = function (k, wb) { var x = stats.m[k]; return x ? x[1] * wb + x[0] : 0; };
   function topSongs(list, trend) {
     var w = week(), sc = function (s) { var id = clean(s.id); return trend ? score('mw' + w + '_' + id, 3) + score('mw' + (w - 1) + '_' + id, 3) / 2 : score('mu_' + id, 3); };
