@@ -172,12 +172,12 @@
   }
   function use(url) {
     if (!target) return; url = [].concat(url).join('#stk ');
-    var had = target.ein ? target.ein.value : ((document.querySelector('article[data-pid="' + CSS.escape(target.pid || '') + '"] input[id^="cmt_in_"]') || {}).value || '');
+    var had = target.ein ? target.ein.value : (((window.rwPostBox(target.pid || '') || document).querySelector('input[id^="cmt_in_"]') || {}).value || '');
     if (!target.dm && !target.fn && had.trim().length + url.length + 12 > 500) return showToast('ข้อความยาวเกินไป ลดข้อความหรือจำนวนรูปนะคะ', 'warn');
     if (target.fn) return target.fn(url);
     if (target.dm) return sendDm(url + '#stk');
     if (target.ein) { var ei = target.ein, eb = ei.isConnected && ei.parentNode.querySelector('[data-eng="csend"]'); if (!eb) return; ei.value = (ei.value.trim() ? ei.value.trim() + ' ' : '') + url + '#stk'; eb.click(); return; }
-    var art = document.querySelector('article[data-pid="' + CSS.escape(target.pid) + '"]'); if (!art) return;
+    var art = window.rwPostBox(target.pid); if (!art) return;
     var inp = art.querySelector('input[id^="cmt_in_"]'), go = art.querySelector('[data-add-cmt]'); if (!inp || !go) return;
     inp.value = (inp.value.trim() ? inp.value.trim() + ' ' : '') + url + '#stk'; go.click();
   }

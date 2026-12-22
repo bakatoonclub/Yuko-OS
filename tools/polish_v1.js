@@ -27,7 +27,7 @@
   var ROW = '.overflow-x-auto,#rwRiseRow .l,#rwVo .tabs'; function fade(e) { var m = e.scrollWidth - e.clientWidth, x = e.scrollLeft; e.classList.toggle('rwFL', m > 6 && x > 4); e.classList.toggle('rwFR', m > 6 && x < m - 4); }
   document.addEventListener('scroll', function (e) { var t = e.target; if (t.matches && t.matches(ROW)) fade(t); }, { capture: true, passive: true }); setInterval(function () { if (document.hidden) return; document.querySelectorAll(ROW).forEach(function (e) { if (e.clientWidth) fade(e); }); }, 2500);
   /* ---- เสียงและออร่าตอนกด ---- */
-  var PET = '#rwPh,#rwBag,#rwMk,#rwMkPv,#rwMkCf,#rwPlay,#rwPf,#rwQs,#rwAct,#rwPetPnl,#rwPetVw,#rwArena,#rwLy,#rwPl,#rwPlDuel,#rwPlPk,#rwPlRel,#rwPlSheet,#rwWdCard,#rwWdZ,#rwVage,#rwSexAsk,#rwCoinSh,#rwDuelPop,#rwMg', last = 0, B0 = null;
+  var PET = '#rwPh,#rwBag,#rwMk,#rwMkPv,#rwMkCf,#rwPlay,#rwPf,#rwQs,#rwAct,#rwPetPnl,#rwPetVw,#rwArena,#rwLy,#rwPl,#rwPlDuel,#rwPlPk,#rwPlRel,#rwPlSheet,#rwWdCard,#rwWdZ,#rwVage,#rwSexAsk,#rwCoinSh,#rwOm,#rwDuelPop,#rwMg', last = 0, B0 = null;
   function core() { return window.rwPetCore; }
   function snd(k) { var b = core() && core().beep; if (!b) return; var T = { tap: [[540, 720]], tab: [[480, 640], [720, 860]], close: [[620, 380]], win: [[660, 990], [880, 1320], [1180, 1760]], buy: [[520, 780], [780, 1170]], eat: [[300, 430], [260, 380]], play: [[500, 820], [640, 1040]], fight: [[220, 120], [340, 160]], open: [[420, 840], [840, 1260]] }[k] || [[540, 720]]; T.forEach(function (x, i) { if (i) setTimeout(function () { b(x[0], x[1]); }, i * 95); else b(x[0], x[1]); }); }
   function kind(b) {
