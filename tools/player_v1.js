@@ -29,7 +29,7 @@
     if (au) return au;
     au = new Audio(); if (!noCors) au.crossOrigin = 'anonymous'; au.preload = 'metadata';
     au.addEventListener('timeupdate', time); au.addEventListener('loadedmetadata', time); au.addEventListener('loadedmetadata', function () { if (cur && !/du_/.test(cur.url)) origKbps(cur, au.duration); });
-    au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('play', function () { boxKick(); }); au.addEventListener('pause', function () { document.querySelectorAll('.rwBox').forEach(paintBox); }); au.addEventListener('ended', function () { if (cur && /du[_]/.test(cur.url)) { try { au.currentTime = 0; } catch (e) {} au.pause(); return; } step(1); });
+    au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('play', function () { boxKick(); }); au.addEventListener('pause', function () { document.querySelectorAll('.rwBox').forEach(paintBox); }); au.addEventListener('ended', function () { if (cur && /du[_]/.test(cur.url)) { try { au.currentTime = 0; } catch (e) {} au.pause(); return; } if ($('rwMplay')) step(1); else sync(); }); /* v2.560 เพลงถัดไปเล่นต่อเองเฉพาะตอนเปิดเครื่องเล่นอยู่ */
     au.addEventListener('error', function () {
       if (!cur) return;
       if (au.src !== cur.url) { au.src = cur.url; au.play().catch(function () {}); note('คุณภาพนี้เล่นไม่ได้ เล่นไฟล์มาตรฐานแทน'); }
@@ -182,7 +182,7 @@
     s.querySelector('.bg').style.backgroundImage = c ? 'url("' + c + '")' : '';
     s.querySelector('[data-title]').textContent = t ? t.title : 'แตะเพลงเพื่อเริ่มฟัง';
     var cov = !!(t && COVER.test(t.copyright || ''));
-    s.querySelector('[data-artist]').textContent = t ? [(cov ? 'คัฟเวอร์โดย ' : '') + (t.artist || ''), t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
+    { var ab = s.querySelector('[data-artist]'), ah = t ? (cov ? 'คัฟเวอร์โดย ' : '') + singers(t.artist).map(function (n) { return '<button type="button" data-go="' + E(n) + '" aria-label="ดูโปรไฟล์ ' + E(n) + '">' + E(n) + ' ›</button>'; }).join(' ') + [t.album, t.year].filter(Boolean).map(function (z) { return ' • ' + E(z); }).join('') : 'คลังเพลง OFFICIAL'; if (ab.__h !== ah) { ab.__h = ah; ab.innerHTML = ah; } }
     note(t && t.copyright && !cov ? t.copyright : ''); var cl = s.querySelector('[data-cred]'); if (cl) cl.textContent = (window.rwCredLine && t && window.rwCredLine(find(t.url) || t)) || '';
     var og = s.querySelector('[data-og]'), key = cov ? t.url : ''; if (og.dataset.u !== key) { og.dataset.u = key; og.innerHTML = cov ? ogHtml(t) : ''; }
     var ly = s.querySelector('[data-ly]'); ly.hidden = !(t && t.lyrics); ly.querySelector('div').textContent = (t && t.lyrics) || '';
@@ -190,7 +190,7 @@
     var sh = s.querySelector('.sh'); sh.classList.toggle('art', !!artist);
     s.querySelector('[data-hd]').textContent = artist ? '🎤 ' + artist + ' • ' + rows.length + ' เพลง' : '🎧 RealWorld Music'; if (window.rwArtistPanel) window.rwArtistPanel(s, artist);
     s.querySelector('[data-back]').hidden = !artist;
-    if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
+    if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; { var az = s.querySelector('[data-artist]'); az.__h = ''; az.textContent = 'ศิลปินในคลัง OFFICIAL'; } }
     s.querySelector('.ls').innerHTML = (found.note ? '<p class="em">' + E(found.note) + '</p>' : '') + (err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
       return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((COVER.test(x.copyright || '') ? '🎤 คัฟเวอร์ • ' : '') + window.rwSongInfo(x) + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id && (x.hidden || !x.license) ? '<button type="button" class="pub" data-a="pub">🚀 เผยแพร่</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
@@ -229,11 +229,30 @@
     document.body.appendChild(el);
   }
   function close() { clearTimeout(swapT); scrub = null; if (au && !au.paused) { fade(0, .4); setTimeout(function () { if (!$('rwMplay')) { au.pause(); quiet(false); } }, 430); } else quiet(false); cancelAnimationFrame(raf); raf = 0; var s = $('rwMplay'); if (s) s.remove(); }
-  function open(url, title) {
+  /* v2.560 เพลงอยู่กับ "หน้าที่ฟัง": เครื่องเล่นเต็ม • กล่องเพลงที่ยังแสดงอยู่ • หรือโปรไฟล์ศิลปินที่กดไปจากเพลงนั้น • ออกจากที่นั้น = ค่อยๆ เบาแล้วหยุด */
+  var carry = null, away = 0;
+  function onProfile(id) { var m = $('memberProfileModal'), tp = $('tab-profile'); if (m && !m.classList.contains('hidden')) return activeMemberProfileId === id; return id === state.currentUserId && !!tp && !tp.classList.contains('hidden'); }
+  function atHome() {
+    if ($('rwMplay')) { carry = null; return true; }
+    if (carry) { if (onProfile(carry.id)) { carry.seen = 1; return true; } if (!carry.seen && Date.now() - carry.t < 3000) return true; return false; }
+    var m = $('memberProfileModal'), op = m && !m.classList.contains('hidden');
+    return [].some.call(document.querySelectorAll('.rwBox,.rwMc[data-mc]'), function (b) { return (b.dataset.u || b.dataset.mc) === cur.url && b.getClientRects().length > 0 && (!op || m.contains(b)); }); /* นับป้ายเพลงด้วย: ฟีดเพิ่งวาดใหม่ กล่องยังไม่ทันสร้าง */
+  }
+  function leave() { carry = null; if (!au || au.paused || pauseT) return; fade(0, 1.2); pauseT = setTimeout(function () { au.pause(); pauseT = 0; sync(); }, 1250); document.querySelectorAll('.rwBox').forEach(paintBox); nowBar(); }
+  setInterval(function () { if (!au || !cur) return; if (au.paused) { if (carry && !atHome()) carry = null; return nowBar(); } if (pauseT || document.hidden) return; if (atHome()) away = 0; else if (++away >= 3) { away = 0; leave(); } nowBar(); }, 350);
+  /* แถบเพลงที่กำลังเล่น ระหว่างดูโปรไฟล์ศิลปิน */
+  function nowBar() {
+    var b = $('rwNowBar'); if (!carry || !cur || $('rwMplay')) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'rwNowBar'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'เพลงที่กำลังเล่น'); b.innerHTML = '<i></i><button type="button" class="t" data-n="open"><b></b><small>แตะเพื่อเปิดเครื่องเล่น</small></button><button type="button" class="p" data-n="pp" aria-label="เล่นหรือหยุด"></button><button type="button" class="p" data-n="x" aria-label="ปิดเพลง">✕</button>'; b.addEventListener('click', function (e) { var k = e.target.closest('[data-n]'); if (!k) return; e.stopPropagation(); k = k.dataset.n; if (k === 'pp') { toggle(cur); nowBar(); } else if (k === 'x') leave(); else { carry = null; open(); } }); document.body.appendChild(b); }
+    var on = !!(au && !au.paused && !pauseT), c = cover(find(cur.url) || cur); setTx(b.querySelector('b'), cur.title || 'เพลง'); setIc(b.querySelector('[data-n=pp]'), on); if (b.classList.contains('on') !== on) b.classList.toggle('on', on); var i = b.querySelector('i'); if (i.dataset.c !== (c || '')) { i.dataset.c = c || ''; i.style.backgroundImage = c ? 'url("' + c + '")' : ''; }
+  }
+  /* ปิดหน้าเครื่องเล่นโดยเพลงยังเล่นต่อ (ใช้ตอนกดไปโปรไฟล์ศิลปิน) */
+  function closeKeep() { clearTimeout(swapT); scrub = null; cancelAnimationFrame(raf); raf = 0; var s = $('rwMplay'); if (s) s.remove(); }
+  function open(url, title, at) {
     if (!$('rwMplay')) {
       var s = document.createElement('div'); s.id = 'rwMplay';
       s.innerHTML = '<div class="sh"><div class="hd"><button type="button" class="pill" data-a="back" data-back hidden>‹</button><b data-hd>🎧 RealWorld Music</b><span style="flex:1"></span>' + (owner() ? '<button type="button" class="pill" data-a="man" aria-label="จัดการเพลงทั้งหมด">🗂️</button>' : '') + (owner() || window.rwMusicEditor ? '<button type="button" class="pill pri" data-a="up">➕ ลงเพลง</button>' : '') + '<button type="button" class="pill" data-a="x" aria-label="ปิด">✕</button></div>' +
-        '<div class="card"><div class="bg"></div><div class="top"><div class="art-wrap"><div class="disc">🎵</div></div><div class="meta"><b data-title></b><small data-artist data-a="artist"></small><small data-cred></small><button type="button" data-a="artist" style="margin-top:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.12);align-self:center">👤 ใครร้อง / เกี่ยวข้อง</button></div></div><canvas class="spec"></canvas>' +
+        '<div class="card"><div class="bg"></div><div class="top"><div class="art-wrap"><div class="disc">🎵</div></div><div class="meta"><b data-title></b><small data-artist></small><small data-cred></small><button type="button" data-a="artist" style="margin-top:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.12);align-self:center">👤 ใครร้อง / เกี่ยวข้อง</button></div></div><canvas class="spec"></canvas>' +
         '<div class="wave" role="slider" tabindex="0" aria-label="กรอเพลง" aria-valuemin="0" aria-valuemax="100"><span class="bubble" hidden></span><canvas></canvas></div><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">' + IC.prev + '</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button><button type="button" data-a="next" aria-label="เพลงถัดไป">' + IC.next + '</button></div>' +
         '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><div data-og></div><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details><button type="button" class="rep" data-a="rep">⚖️ แจ้งเพลงละเมิดลิขสิทธิ์</button></div>' +
@@ -248,7 +267,7 @@
       s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
       s.addEventListener('keydown', function (e) { if (!e.target.classList.contains('wave') || !au) return; if (e.key === 'ArrowLeft') au.currentTime = Math.max(0, au.currentTime - 5); else if (e.key === 'ArrowRight') au.currentTime = au.currentTime + 5; kick(); });
       s.addEventListener('click', function (e) {
-        if (e.target === s) return close();
+        if (e.target === s) return close(); var gz = e.target.closest('[data-go]'); if (gz) return goArtist(gz.dataset.go);
         var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, row = b.closest('.tr'), x = row && lib.concat(cur ? [cur] : []).find(function (m) { return m.url === row.dataset.u; });
         if (a === 'x') close();
         else if (a === 'back') { artist = ''; draw(); }
@@ -266,7 +285,7 @@
       });
       document.body.appendChild(s);
     }
-    var pick = function () { if (!url) return; var t = lib.find(function (x) { return x.url === url; }) || { url: url, title: title || 'เพลง' }; play(t); };
+    var pick = function () { if (!url) return; var t = lib.find(function (x) { return x.url === url; }) || { url: url, title: title || 'เพลง' }; if (at > 0) { if (au && !au.paused) au.pause(); start(t, at); } else play(t); };
     busy = !lib.length; draw(); if (url) { cur = null; pick(); }
     load().then(function () { if (url && cur) cur = lib.find(function (x) { return x.url === url; }) || cur; draw(); });
   }
@@ -279,10 +298,11 @@
     var hit = function (u) { return u && (same(u.displayName, n) || same(u.username, n)); }, u = (state.users || []).find(hit), C = CU();
     if (!u && C && C.searchPeople) { try { u = ((await C.searchPeople(n)) || []).find(hit) || (state.users || []).find(hit); } catch (e) {} }
     if (!u) return openArtist(n);
-    if ($('rwMplay')) close(); openMemberProfile(u.id);
+    if (au && !au.paused && !pauseT) { carry = { id: u.id, t: Date.now() }; if ($('rwMplay')) closeKeep(); } else if ($('rwMplay')) close();
+    openMemberProfile(u.id); nowBar();
   }
   function openArtist(name) { artist = (window.rwArtistMain && window.rwArtistMain(name)) || name; open(); draw(); }
-  window.rwPlayer = { open: function (u, t) { artist = ''; open(u, t); }, close: close, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); } };
+  window.rwPlayer = { open: function (u, t, at) { artist = ''; open(u, t, at); }, close: close, now: function () { return cur && au ? { url: cur.url, playing: !au.paused && !pauseT, carry: !!carry, at: au.currentTime } : null; }, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); } };
 
   /* เพลงที่ถูกใช้: แผ่นดิสก์ + ศิลปิน + เครดิตที่มา ตามข้อมูลที่ลงไว้ในคลัง */
   var loadedAt = 0;
@@ -328,7 +348,7 @@
       '<button type="button" class="pp" data-bx="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button></div>' +
       '<div class="wv" role="slider" aria-label="กรอเพลง"><canvas></canvas><span class="bb" hidden></span></div><div class="tm"><span data-t>0:00</span><span data-d>--:--</span></div>' +
       '<div class="ft"><div class="ql">' + Q.map(function (q) { return '<button type="button" data-bx="q" data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div><button type="button" data-bx="full" aria-label="เปิดเครื่องเล่น">⤢</button></div>' +
-      (credit ? '<div class="rwCr">' + credit + '</div>' : '') + '</div>';
+      (credit ? '<div class="rwCr">' + credit + '</div>' : '') + '<div class="gx"><button type="button" data-bx="whole">🎧 ฟังเต็มเพลง</button><button type="button" data-bx="lib">📚 คลังเพลง</button></div></div>';
   }
   function paintBox(box) {
     var cv = box.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
@@ -380,12 +400,20 @@
       var b = e.target.closest('[data-bx]'); if (!b) return; e.stopPropagation(); var a = b.dataset.bx;
       if (a === 'pp') playBox(box);
       else if (a === 'artist') goArtist(b.dataset.n);
-      else if (a === 'full') open(box.dataset.u, box.dataset.title);
+      else if (a === 'full') { artist = ''; open(box.dataset.u, box.dataset.title); }
+      else if (a === 'whole') { /* ฟังต่อจากจุดเดียวกันในเพลงเต็ม */
+        var u0 = box.dataset.u, fx = find(u0), so = /so[_]([\d.]+)/.exec(u0), pos = isCur(box) && au ? au.currentTime : 0; artist = ''; open((fx && fx.url) || u0.replace(/\/so[_][\d.]+,du[_][\d.]+\//, '/'), box.dataset.title, pos > 0 ? (so ? +so[1] : 0) + pos : 0);
+      }
+      else if (a === 'lib') { artist = ''; open(); setTimeout(function () { var k = document.querySelector('#rwMplay [data-k]'); if (k) k.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250); }
       else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} if (isCur(box) && au) { var pos = au.currentTime, was = !au.paused; au.src = srcFor(cur, b.dataset.q); au.addEventListener('loadedmetadata', function () { try { au.currentTime = pos; } catch (er) {} if (was) au.play().catch(function () {}); }, { once: true }); } paintBox(box); }
     });
     if (boxIo) boxIo.observe(box); else paintBox(box);
     paintBox(box);
   }
+  /* v2.560 ฟีดวาดใหม่พอดีตอนนิ้วกดค้างบนปุ่ม → ปุ่มเดิมหายไป เบราว์เซอร์ไม่ส่ง click ให้ จึงสั่งแทนที่กล่องใหม่ตรงจุดเดิม */
+  var prs = null;
+  document.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('.rwBox .pp'); prs = b ? { b: b, u: b.closest('.rwBox').dataset.u, x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+  document.addEventListener('pointerup', function (e) { var q = prs; prs = null; if (!q || (q.b.isConnected && e.target.closest && e.target.closest('.pp') === q.b) || Date.now() - q.t > 700 || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 12) return; setTimeout(function () { if (q.b.isConnected) return playBox(q.b.closest('.rwBox')); var L = [].filter.call(document.querySelectorAll('.rwBox'), function (n) { return n.dataset.u === q.u && n.getClientRects().length; }), n = L.sort(function (m, z) { return Math.abs(m.getBoundingClientRect().top - q.y) - Math.abs(z.getBoundingClientRect().top - q.y); })[0]; if (n) playBox(n); }, 30); }, true);
   function decorate() {
     var chips = document.querySelectorAll('.rwMc[data-mc]'), tag = $('svMusic');
     if (!chips.length && !tag) return;
@@ -408,6 +436,8 @@
     var e = document.createElement('div'); e.id = 'svCredit'; e.className = 'rwCr pl'; e.dataset.t = title; e.innerHTML = creditHtml(y); tag.parentNode.appendChild(e);
   }
   window.rwMcDecorate = decorate;
+  /* v2.560 ฟีดวาดใหม่ → ใส่กล่องเพลงกลับก่อนเฟรมถัดไป ไม่ให้กล่องหายแล้วโผล่ (กระพริบ) */
+  (function () { if (!('MutationObserver' in window)) return; var q = 0, go = function () { q = 0; try { decorate(); if (au && !au.paused) boxKick(); } catch (e) {} }, mo = new MutationObserver(function (L) { if (!q && L.some(function (m) { return m.addedNodes.length; })) q = requestAnimationFrame(go); }); ['feedPostsList', 'pfTimelinePosts', 'mpPostsList'].forEach(function (id) { var n = $(id); if (n) mo.observe(n, { childList: true }); }); })();
   setInterval(function () { if (!document.hidden) try { decorate(); } catch (er) {} }, 1500);
   window.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.rwCr [data-art]'); if (!b) return;
@@ -423,7 +453,7 @@
     '.rwBox{position:relative;overflow:hidden;margin-top:8px;padding:14px;border-radius:24px;color:#fff;background:linear-gradient(145deg,#251c46,#120f22 60%,#2a1233);border:1px solid rgba(251,191,36,.35);box-shadow:0 14px 34px -14px rgba(124,58,237,.7),inset 0 1px 0 rgba(255,255,255,.1)}.rwBox>*{position:relative;z-index:1}.rwBox>.bg{position:absolute;inset:-30px;z-index:0;background:center/cover;filter:blur(34px) saturate(1.4);opacity:.28}' +
     '.rwBox .row{display:flex;align-items:center;gap:12px}.rwBox .vin{position:relative;flex:none;width:76px;height:76px}.rwBox .vin i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-size:24px;background:center/cover;border:9px solid #0b0a12;box-shadow:0 0 0 1px rgba(196,181,253,.45),0 8px 20px rgba(0,0,0,.55);background-color:#4c3f7a}.rwBox.on .vin i{animation:rwMplaySpin 5s linear infinite}.rwBox .vin img{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fbbf24}' +
     '.rwBox .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rwBox .of{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:2px 8px;border-radius:99px;color:#1c1203;background:linear-gradient(90deg,#fde68a,#f59e0b)}.rwBox .mt b{max-width:100%;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rwBox .who,.rwCr .who{display:flex;flex-wrap:wrap;gap:0 10px;max-width:100%}.rwBox [data-bx="artist"],.rwCr [data-art]{cursor:pointer}.rwBox .who button{padding:5px 0!important}.rwBox .mt button{font-size:12px;font-weight:800;color:#c4b5fd;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}' +
-    '.rwBox .pp svg{pointer-events:none}.rwBox .pp{flex:none;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#14101f!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(167,139,250,.65);border:0!important}.rwBox .pp svg{width:24px;height:24px;fill:currentColor}' +
+    '#rwNowBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));translate:-50% 0;z-index:9380;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 24px));padding:8px 10px;border-radius:99px;color:#fff;background:linear-gradient(120deg,#3b1a5a,#1b1740);border:1.5px solid #f0abfc;box-shadow:0 12px 32px rgba(0,0,0,.6)}body:has(#memberProfileModal.hidden) #rwNowBar{bottom:calc(104px + env(safe-area-inset-bottom))}#rwNowBar i{flex:none;width:44px;height:44px;border-radius:50%;background:#4c3f7a center/cover;border:5px solid #0b0a12}#rwNowBar.on i{animation:rwNbR 5s linear infinite}@keyframes rwNbR{to{transform:rotate(360deg)}}#rwNowBar .t{flex:1;min-width:0;min-height:44px;text-align:left;color:#fff}#rwNowBar .t b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}#rwNowBar .t small{font-size:11.5px;color:#e9d5ff}#rwNowBar .p{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16)}#rwNowBar .p svg{width:24px;height:24px;fill:#fff;pointer-events:none}@media(prefers-reduced-motion:reduce){#rwNowBar.on i{animation:none}}.rwBox .gx{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rwBox .gx button{flex:1 1 130px;min-height:44px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:800;color:#1c1203;background:linear-gradient(90deg,#fde68a,#f59e0b)}.rwBox .gx button+button{color:#fff;background:rgba(167,139,250,.35);border:1px solid rgba(196,181,253,.6)}.rwBox .who button{text-align:left!important}#rwMplay [data-artist] button{min-height:36px;padding:0 6px;color:#fde68a;font-weight:800;font-size:14px}.rwBox .pp svg{pointer-events:none}.rwBox .pp{flex:none;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#14101f!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(167,139,250,.65);border:0!important}.rwBox .pp svg{width:24px;height:24px;fill:currentColor}' +
     '.rwBox .wv{position:relative;height:54px;margin-top:10px;touch-action:none;cursor:pointer}.rwBox .wv canvas{width:100%;height:100%;display:block}.rwBox .bb{position:absolute;bottom:56px;translate:-50% 0;padding:2px 9px;border-radius:99px;background:#fff;color:#14101f;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}.rwBox .bb[hidden]{display:none}' +
     '.rwBox .tm{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}.rwBox .ft{display:flex;align-items:center;gap:6px;margin-top:8px}.rwBox .ql{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.rwBox .ft button{flex:none;height:30px!important;min-height:0!important;padding:0 10px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.08)!important;color:#e2e8f0!important;font-size:11px!important;font-weight:800}.rwBox .ft button.sel{background:#22d3ee!important;color:#06222a!important;border-color:transparent!important}' +
     '.rwBox .rwCr{margin-top:6px}.rwBox .rwCr .d,.rwBox .rwCr [data-art]{display:none}' +

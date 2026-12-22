@@ -15,7 +15,7 @@
     var tag = $('svMusic'), sv = $('svFull');
     if (tag && tag.dataset.u) { if (!sv || sv.dataset.u !== full(tag.dataset.u)) { if (sv) sv.remove(); var b = mk(tag.dataset.u, tag.dataset.t, 'sv'); b.id = 'svFull'; tag.parentNode.insertBefore(b, tag.nextSibling); } } else if (sv) sv.remove();
     document.querySelectorAll('.rwBox').forEach(function (bx) {
-      var c = bx.previousElementSibling, u = c && c.getAttribute && c.getAttribute('data-mc'); if (!u || !CUT.test(u) || bx.querySelector('.rwFull')) return;
+      var c = bx.previousElementSibling, u = c && c.getAttribute && c.getAttribute('data-mc'); if (!u || !CUT.test(u) || bx.querySelector('.rwFull,.gx')) return;
       bx.appendChild(mk(u, String(c.textContent || '').replace(/^[▶❚\s]*🎵\s*/, '')));
     });
     ['rwMplay', 'rwPsSheet'].forEach(function (id) {
