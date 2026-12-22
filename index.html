@@ -1390,6 +1390,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
           </div>
         </div>
 
+        <div id="pfOnlyAll" class="space-y-3">
         <!-- Overview Summary Card (Facebook "ภาพรวม") -->
         <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
           <div class="flex items-center justify-between">
@@ -1413,6 +1414,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         <div class="px-4 py-3 bg-[#242526] border-y border-white/5 space-y-2">
           <h3 class="text-sm font-bold text-white">ไฮไลท์</h3>
           <div id="pfHighlightsRow" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
         </div>
 
         <div class="px-3 space-y-3">
@@ -1568,7 +1570,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         <!-- Sub-panel: Saved Posts -->
         <div id="pfPanelSaved" class="hidden space-y-2.5">
           <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">🔖 โพสต์ที่บันทึกไว้</h3>
-          <div id="pfSavedPostsList" class="space-y-2.5"></div>
+          <div id="rwSvBox" class="space-y-2.5"></div>
         </div>
         </div>
       </section>
@@ -4389,7 +4391,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.576.0';
+    const APP_VERSION = '2.577.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4408,6 +4410,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.577.0', date: '2026-12-23', at: '2026-12-23T03:33:02+07:00', pub: ['📑 แท็บ เกี่ยวกับ รูปภาพ เพื่อน บันทึกไว้ ในโปรไฟล์กดแล้วเห็นเนื้อหาทันที ค้นหาได้', '👕 ชุดของน้องพอดีตัว พื้นหลังใส ไม่บังตา ปากและแขนขยับอยู่บนชุด', '↔️ จัดวางชุดเองได้ละเอียดขึ้น พลิกและเลือกให้อยู่หน้าหรือหลังตัวได้', '📖 สตอรี่ของเราอยู่ข้างปุ่มเพิ่มเสมอ เพื่อนที่ลงใหม่ขึ้นก่อน', '🔄 กดปุ่ม Feed Reels โปรไฟล์ แล้วขึ้นบนสุดพร้อมข้อมูลใหม่', '🏷️ แท็กเพื่อนเพิ่มตอนแก้โพสต์แล้วเพื่อนได้รับแจ้งเตือน'], dev: ['artfit_v1: rwArt.clean/edit, #fit=x,y,w,r,flip,behind ต่อท้าย img (ไม่แก้กฎ) • wearSpan/faceLayer จุดเดียวทุกหน้า • .rwdeco อยู่ใน .bd', 'pftabs_v1: รูปรวมอัลบั้ม/แท็ก/สถานที่, saved snapshot rw_sv_snap, การ์ดภาพรวมซ่อนเมื่อไม่ใช่แท็บทั้งหมด', 'notifyMentions(…, only) • rwSortedStoryGroups ใหม่ + สุ่มทุก 10 นาที + เลื่อนกลับเอง 40 วิ', 'artfit_check, pftabs_check, storyorder_check'] },
       { v: '2.576.0', date: '2026-12-23', at: '2026-12-23T03:16:38+07:00', pub: ['💬 หน้าแชตเพื่อนดีไซน์ใหม่ ปุ่มแนบรูป เสียง สติกเกอร์ชัดขึ้น', '🎧 การ์ดเสียงเป็นคลื่นสเปกตรัม เลื่อนกรอได้ลื่น ปรับความเร็วได้', '🎙️ เสียงที่อัดและเพลงคมชัดขึ้นมาก รวมถึงไฟล์เก่า', '➕ กดเพิ่ม Story ที่รูปโปรไฟล์ได้เลย', '👇 หน้าต่างเปิดปิดมีเอฟเฟกต์และเสียง ลากลงเพื่อปิดได้'], dev: ['dmskin_v1 + worldmedia spectrum (canvas, decode จริง)', 'เสียง: rwMicHQ/rwRecHQ 128k (พากย์ 160k), ไม่บีบซ้ำไฟล์ < 1.5MB, ส่ง f_mp3,br_160k • rwHQ() อัปเกรดลิงก์ f_mp3 เก่าเป็น 256k ตอนเล่น', 'sheetfx_v1: เปิด/ปิด/ลากลง ทุกหน้าต่างอัตโนมัติ ใช้ rwEsc.btn/out/panel • data-rw-nodrag', 'โควตา: อธิบายตัวเลขที่นับได้, รายคอลเลกชันของเครื่องนี้, ความรู้ • rwDevSheet แก้เลื่อนบน iOS', 'dmskin_check, sheetfx_check 3 ขนาดจอ'] },
       { v: '2.575.0', date: '2026-12-23', at: '2026-12-23T02:58:25+07:00', pub: ['🖼️ ส่งสติกเกอร์ มีม และเพลงในแชตเพื่อนได้แล้วทุกเครื่อง เลือกหลายรูปส่งแยกทีละข้อความ', '⚠️ ข้อความที่ส่งไม่ผ่านไม่หายอีก มีปุ่มให้แตะส่งใหม่'], dev: ['dmSend: ใส่ mpid ตามที่กฎบังคับ (yuko/chat/<uid>/_ref) สำหรับไฟล์กลาง • เดิม mpid ว่าง → permission-denied → onSnapshot removed ลบข้อความ', 'msg.failed + data-dm-retry • Worker op chat ข้าม _ref'] },
       { v: '2.574.0', date: '2026-12-23', at: '2026-12-23T02:56:05+07:00', pub: ['🔄 ทุกเครื่องอัปเดตเองเมื่อเปิดแอปหรือพับแอปไว้ ไม่ต้องกด', '📶 เช็กเวอร์ชันใหม่ใช้เน็ตน้อยลงมาก เครื่องเน็ตช้าก็เช็กผ่าน', '📝 มีข้อความค้างก็อัปเดตได้ แล้วคืนข้อความให้ที่เดิม'], dev: ['tryAutoUpdate: ยกเลิกเพดาน 4 ชม. (2.563) → ทันทีตอนเพิ่งเปิด/อยู่เบื้องหลัง, 30 นาทีระหว่างใช้ (โหมดประหยัด 2 ชม.) • จับเวลาเมื่ออัปเดตจริงเท่านั้น', 'checkForNewVersion: version.json ก่อน โหลด index.html เต็มทุก 30 นาทีเป็นตัวสำรอง • lint.py เขียน version.json ให้', 'tools/update_check.js'] },
@@ -8074,6 +8077,7 @@ ${memLines}
     /* v2.481 ผู้ใช้ทั่วไป: ใช้ข้อความ pub ของเวอร์ชันใหม่ด้วย (เดิมหยุดที่ 2.433 เพราะต้องกรอกแยกใน USER_RELEASE_NOTES) */
     /* ข้อความสำหรับผู้ใช้ทั่วไป: ภาษาง่าย ไม่พูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล • [] = ไม่แสดง */
     const USER_NOTES_PLAIN = {
+      '2.577.0': ['แท็บโปรไฟล์ใช้ได้จริง ชุดน้องพอดีตัว สตอรี่เรียงใหม่'],
       '2.576.0': ['หน้าแชตใหม่ เสียงคมชัดขึ้น เพิ่ม Story จากรูปโปรไฟล์ ลากหน้าต่างลงเพื่อปิดได้'],
       '2.575.0': ['แก้ส่งสติกเกอร์และมีมในแชตเพื่อนแล้วเด้งหาย'],
       '2.574.0': ['แก้บางเครื่องไม่อัปเดตอัตโนมัติ ต้องกดเอง'],
@@ -11669,7 +11673,7 @@ ${msg}`;
         });
         if (on && notify && u.id !== cu.id) {
           const owner = (lbHolders(lbCurSrc()).find(x => x.owner.authorId === cu.id) || {}).owner;
-          notifyMentions('', owner ? owner.id : '', [u.id], 'photo');
+          notifyMentions(owner ? owner.text || '' : '', owner ? owner.id : '', [u.id], 'photo', [u.id]);
         }
         saveState(); lbRenderInfo();
       });
@@ -12638,6 +12642,7 @@ ${msg}`;
         const el = document.getElementById('pfPanel' + k.charAt(0).toUpperCase() + k.slice(1));
         if (el) el.classList.toggle('hidden', k !== tab);
       });
+      document.getElementById('pfOnlyAll')?.classList.toggle('hidden', tab !== 'posts'); /* v2.577 การ์ดภาพรวม/เครื่องหมาย/ไฮไลท์อยู่คั่นหน้าแผง ทำให้กดแท็บแล้วเหมือนไม่ทำงาน */
     }
 
     function renderMyTimelinePosts(keepScroll) {
@@ -16184,9 +16189,17 @@ ${viewUrl}`,
         return `<button type="button" class="rw-story-card ${seen ? 'is-seen' : ''} ${rwPresCls(u)}" data-view-story="${escapeHtml(first.id)}" aria-label="ดูสตอรี่ ${escapeHtml(name)}">${cover}<span class="rw-story-shade"></span><img class="rw-story-avatar" src="${escapeHtml(av)}" alt=""><span class="rw-story-name">${escapeHtml(name)}<small class="rw-story-ago" data-story-ts="${Number(last.createdAt || 0)}">${escapeHtml(window.rwAgo(last.createdAt))}</small></span>${g.length > 1 ? `<span class="rw-story-count">${g.length}</span>` : ''}</button>`;
       }).join('');
     }
+    /* v2.577 ลำดับสตอรี่: ของเรา → เพื่อน/ที่ติดตามที่ลงใหม่และยังไม่ดู (ใหม่สุดก่อน) → คนอื่นที่ลงใหม่ → ที่เหลือสุ่มโดยให้ของใหม่มีโอกาสขึ้นก่อน • ทุกแถวและการปัดใช้ลำดับนี้ • สุ่มใหม่ทุก 10 นาทีหรือเมื่อแถวเลื่อนกลับ */
+    function rwStorySeed() { const n = Date.now(); if (!window.__rwStSeed || n - window.__rwStSeed > 600000) window.__rwStSeed = n; return window.__rwStSeed; }
     function rwSortedStoryGroups() {
-      return storyGroups().slice().sort((a,b) => (rwPresRank(b[0].authorId) - rwPresRank(a[0].authorId)) || Number(b[b.length-1].createdAt || 0) - Number(a[a.length-1].createdAt || 0));
+      const me = state.currentUserId, cu = (state.users || []).find(x => x.id === me), fr = new Set((cu && cu.friends) || []); let fo = new Set(); try { fo = new Set(getMyFollowingIds()); } catch (e) {}
+      if (document.getElementById('storyViewerModal')?.classList.contains('hidden') === false && window.__rwStOrd) { const O = window.__rwStOrd; return storyGroups().sort((a, b) => (O.indexOf(a[0].authorId) + 1 || 1e6) - (O.indexOf(b[0].authorId) + 1 || 1e6)); } /* กำลังดูอยู่: ลำดับคงเดิม */
+      const seed = rwStorySeed(), rnd = id => { let h = seed % 2147483647; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h % 10007) / 10007; };
+      const key = g => { const id = g[0].authorId, t = Number(g[g.length - 1].createdAt || 0); if (id === me) return [-1, 0]; const near = fr.has(id) || fo.has(id), fresh = !g.every(s => (s.views || []).some(v => v && v.userId === me)); return fresh ? [near ? 0 : 1, -t] : [near ? 2 : 3, (Date.now() - t) / 864e5 + rnd(String(id)) * .6]; };
+      const L = storyGroups().map(g => [key(g), g]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]); window.__rwStOrd = L.map(g => g[0].authorId); return L;
     }
+    /* แถวสตอรี่ที่ปัดไปไกลแล้วไม่ได้แตะ 40 วินาที → เลื่อนกลับอันแรกพร้อมลำดับใหม่ */
+    (() => { let at = Date.now(); const bx = () => document.getElementById('storiesNotesCarousel'); ['touchstart', 'pointerdown', 'wheel', 'scroll'].forEach(k => document.addEventListener(k, e => { if (e.target && e.target.closest && e.target.closest('#storiesNotesCarousel')) at = Date.now(); }, { capture: true, passive: true })); setInterval(() => { const b = bx(); if (!b || document.hidden || b.scrollLeft < 60 || Date.now() - at < 40000 || !b.offsetParent || document.getElementById('storyViewerModal')?.classList.contains('hidden') === false) return; at = Date.now(); window.__rwStSeed = 0; b.scrollTo({ left: 0, behavior: 'smooth' }); setTimeout(() => { try { renderStoriesAndNotes(); } catch (e) {} }, 700); }, 4000); })();
     function rwInlineStories(index) {
       const groups = rwSortedStoryGroups();
       if (!groups.length) return '';
@@ -16204,8 +16217,7 @@ ${viewUrl}`,
       const groups = rwSortedStoryGroups(), withStory = new Set(groups.map(g => g[0].authorId));
       const live = (state.users || []).filter(u => !withStory.has(u.id) && rwPres(u));
       const liveCards = rank => live.filter(u => rwPresRank(u.id) === rank).map(u => { const nm = u.displayName || u.username, src = escapeHtml(u.avatar || makeInitialsAvatar(nm)); return `<button type="button" class="rw-story-card ${rwPresCls(u)}" data-pres-user="${escapeHtml(u.id)}" aria-label="ดูรูปของ ${escapeHtml(nm)}"><img class="rw-story-cover" src="${src}" alt="" loading="lazy"><span class="rw-story-shade"></span><img class="rw-story-avatar" src="${src}" alt=""><span class="rw-story-name">${escapeHtml(nm)}<small class="rw-story-ago">${rank === 2 ? 'ออนไลน์' : 'เพิ่งออกไป'}</small></span></button>`; }).join('');
-      const at = rank => rwStoryCards(groups.filter(g => rwPresRank(g[0].authorId) === rank)) + (rank ? liveCards(rank) : '');
-      const html = add + at(2) + at(1) + at(0) + notes;
+      const html = add + rwStoryCards(groups) + liveCards(2) + liveCards(1) + notes;
       if (box.__rwSig === html) return;
       box.__rwSig = html;
       const scroll = box.scrollLeft; box.innerHTML = html; box.scrollLeft = scroll;
@@ -16422,7 +16434,7 @@ ${viewUrl}`,
     }
 
     function stepStoryViewer(delta) { // แตะ: Story ถัดไป/ก่อนหน้าของ "คนเดิม" จนหมดแล้วค่อยข้ามคน
-      const groups = storyGroups(); if (!groups.length) return;
+      const groups = rwSortedStoryGroups(); if (!groups.length) return;
       const gi = groups.findIndex(g => g.some(x => x.id === viewingStoryId)); if (gi < 0) return;
       const g = groups[gi]; const si = g.findIndex(x => x.id === viewingStoryId); const ns = si + delta;
       if (ns >= 0 && ns < g.length) openStoryViewer(g[ns].id);
@@ -16431,7 +16443,7 @@ ${viewUrl}`,
     }
     function stepStoryPerson(delta) { // ปัด: ข้ามไปคนถัดไป/ก่อนหน้าทันที
       if (rwRowStep('story', viewingStoryId, delta)) return;
-      const groups = storyGroups(); const gi = groups.findIndex(g => g.some(x => x.id === viewingStoryId)); if (gi < 0) return;
+      const groups = rwSortedStoryGroups(); const gi = groups.findIndex(g => g.some(x => x.id === viewingStoryId)); if (gi < 0) return;
       const t = gi + delta;
       if (t >= 0 && t < groups.length) openStoryViewer(groups[t][0].id, delta);
       else if (delta > 0) document.getElementById('storyViewerModal')?.classList.add('hidden');
@@ -16707,13 +16719,14 @@ ${viewUrl}`,
         return u ? `${pre}<span data-view-member="${u.id}" class="text-sky-300 font-semibold cursor-pointer">@${un}</span>` : m;
       });
     }
-    function notifyMentions(text, postId, selectedIds, ev) {
-      try { const cu0 = getCurrentUser(); const set = new Set(Array.isArray(selectedIds) ? selectedIds : []); String(text || '').replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g, (m, pre, un) => { const u = (state.users || []).find(x => String(x.username || '').toLowerCase() === un.toLowerCase()); if (u) set.add(u.id); return m; }); if (cu0) set.delete(cu0.id);
+    /* only = แจ้งเฉพาะคนเหล่านี้ (แก้โพสต์/แท็กรูป) text ใช้เป็นข้อความย่อจากแคปชัน */
+    function notifyMentions(text, postId, selectedIds, ev, only) {
+      try { const cu0 = getCurrentUser(); const set = new Set(Array.isArray(selectedIds) ? selectedIds : []); String(text || '').replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g, (m, pre, un) => { const u = (state.users || []).find(x => String(x.username || '').toLowerCase() === un.toLowerCase()); if (u) set.add(u.id); return m; }); if (only) set.forEach(function (i) { if (only.indexOf(i) < 0) set.delete(i); }); if (cu0) set.delete(cu0.id);
         if (set.size) { rwTagBump([...set]); const names = [...set].map(id => { const u = (state.users || []).find(x => x.id === id); return u ? (u.displayName || u.username) : ''; }).filter(Boolean).slice(0, 3).join(', '); window.rwUiNotice?.({ key: 'mytag-' + (postId || '') + (ev || ''), kind: 'tag', recipient: cu0?.id, title: 'คุณแท็ก ' + names + (set.size > 3 ? ' และคนอื่น' : '') + ' แล้ว', body: String(text || '').slice(0, 80), action: postId ? () => rwUiOpenPost(postId) : undefined }); }
       } catch (e) {}
       const cu=getCurrentUser();if(!cu)return;
       const ids=new Set(Array.isArray(selectedIds)?selectedIds:[]);
-      String(text||'').replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(m,pre,name)=>{const u=(state.users||[]).find(x=>String(x.username||'').toLowerCase()===name.toLowerCase());if(u)ids.add(u.id);return m;});
+      String(text||'').replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g,(m,pre,name)=>{const u=(state.users||[]).find(x=>String(x.username||'').toLowerCase()===name.toLowerCase());if(u)ids.add(u.id);return m;});if(only)ids.forEach(i=>{if(only.indexOf(i)<0)ids.delete(i);});
       const post=(state.feedPosts||[]).find(p=>p.id===postId);
       const done=[];
       ids.forEach(id=>{
@@ -26123,14 +26136,32 @@ ${viewUrl}`,
         const icon = escapeHtml(item.ic || '');
         const image = item.img;
         if (typeof image !== 'string' || !image.startsWith('https://res.cloudinary.com/v2kacv7m/image/upload/')) return icon;
-        return '<img draggable="false" alt="' + icon + '" src="' + escapeHtml(image) +
+        return '<img draggable="false" alt="' + icon + '" src="' + escapeHtml(image.replace(/#.*$/, '').replace(/\.jpg$/, '.png')) +
           '" style="display:inline-block;width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle;pointer-events:none">';
       }
+      /* v2.577 รูปชุดจากนักวาด: ตำแหน่งเป็น % ของกล่องตัวละคร (92x104) อยู่ท้ายลิงก์ #fit=กลางx,กลางy,กว้าง,หมุน,พลิก,หลังตัว • .jpg ทำพื้นหลังทึบ ขอ .png แทน */
+      const rwArtFn = window.rwArt = window.rwArt || {};
+      rwArtFn.png = function (u) { return String(u || '').replace(/\.jpg(?=#|$)/, '.png'); };
+      rwArtFn.fit = function (u) { const m = /#fit=([-\d.,]+)$/.exec(String(u || '')); if (!m) return null; const v = m[1].split(',').map(Number); if (v.length < 6 || v.some(function (x) { return !isFinite(x); })) return null; const c = function (x, a, b) { return Math.max(a, Math.min(b, x)); }; return [c(v[0], -60, 160), c(v[1], -60, 160), c(v[2], 8, 260), c(v[3], -180, 180), v[4] ? 1 : 0, v[5] ? 1 : 0]; };
+      rwArtFn.def = function (slot, ar) { const D = { head: [50, 4, 62], face: [50, 43, 50], body: [50, 78, 84], back: [50, 52, 150], feet: [50, 97, 58] }[slot] || [50, 50, 60], H = { head: 46, face: 30, body: 52, back: 120, feet: 26 }[slot] || 60; ar = ar || 1; const w = Math.min(D[2], H * 1.04 / .92 * ar * 1.15); return [D[0], D[1], Math.round(w * 10) / 10, 0, 0, slot === 'back' ? 1 : 0]; };
+      /* ชั้น: หลังตัว -1 • ตัว 0 • ชุด/รองเท้า 1 • ตา ปาก แขน 2 • แว่น หมวก 3 • ผู้ใช้สั่งหน้าสุด 4 */
+      const wearZ = { back: -1, body: 1, feet: 1, face: 3, head: 3 };
+      rwArtFn.css = function (F, adj, sl) { return 'position:absolute;line-height:0;left:' + F[0] + '%;top:' + F[1] + '%;width:' + F[2] + '%;translate:-50% -50%;z-index:' + (F[5] ? -1 : Math.max(1, wearZ[sl] || 1)) + ';transform:' + (adj || '') + ' rotate(' + F[3] + 'deg) scaleX(' + (F[4] ? -1 : 1) + ')'; };
+      /* ของสวม 1 ชิ้นบนตัวน้อง: ใช้จุดเดียวทุกหน้า (ตัวลอย โปรไฟล์ ตลาด เพื่อน) • a.b = ปรับหลังมีระบบนี้ ไม่มี = ค่าเก่าของผู้ใช้ คงขนาดเดิมไว้ */
+      function wearSpan(it, sl, A, cls, pr) {
+        const at = cls != null ? ' data-dsl="' + sl + '" class="' + cls + '"' : '', a = adjClean(A && A[sl]), F0 = it.img ? rwArtFn.fit(it.img) : null, z = a && a.z ? ';z-index:' + (a.z > 0 ? 4 : -1) : '', fx = pr && it.pr ? ';filter:' + premFilter(it) : '';
+        if (it.img && petItemArtwork(it) !== escapeHtml(it.ic || '') && (F0 || !a || a.b)) { const F = F0 || rwArtFn.def(sl, 1), t = a ? 'translate(' + a.x + 'px,' + a.y + 'px) rotate(' + a.r + 'deg) scale(' + (a.f ? -a.s : a.s) + ',' + a.s + ')' : ''; return '<span' + at + ' data-w="' + sl + '" data-bt=" rotate(' + F[3] + 'deg) scaleX(' + (F[4] ? -1 : 1) + ')" style="' + rwArtFn.css(F, t, sl) + z + fx + '"><img draggable="false" alt="' + escapeHtml(it.ic || '') + '" src="' + escapeHtml(rwArtFn.png(it.img).replace(/#.*$/, '')) + '" style="display:block;width:100%;height:auto;max-width:none;pointer-events:none"></span>'; }
+        return '<span' + at + ' style="position:absolute;line-height:1;' + dPos()[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + fx + dAdj(sl, A) + (z || (sl === 'back' ? '' : ';z-index:' + wearZ[sl])) + '">' + petItemArtwork(it) + '</span>';
+      }
+      /* หน้าและแขนอยู่เหนือชุดเสมอ (สีหน้า/ปากพูดยังตามอารมณ์เดิม) • ใส่เฉพาะตอนสวมชุดที่เป็นรูป */
+      let faceSvg = '';
+      function faceLayer(skinId) { if (!faceSvg) { const i = SVG0.indexOf('<g class="bl">'), v = SVG0.slice(0, SVG0.indexOf('>') + 1); faceSvg = v + SVG0.slice(i); } const f = skinFilter(MK_ALL[skinId]); return '<span class="rwPFc" style="position:absolute;inset:0;z-index:2">' + faceSvg.replace('<g class="bl">', '<g class="rwPAr" style="' + (f ? 'filter:' + f : '') + '"><path d="M15 74C2 76 -3 90 5 95C12 99 18 90 21 82Z"/><path d="M105 74C118 76 123 90 115 95C108 99 102 90 99 82Z"/></g><g class="bl">') + '</span>'; }
+      const artOn = function (eq, sl) { const it = MK_ALL[eq && eq[sl]]; return !!(it && it.img && petItemArtwork(it) !== escapeHtml(it.ic || '')); };
       function dPos() { return { head: 'top:-14px;left:50%;translate:-50% 0;font-size:30px', face: 'top:34px;left:50%;translate:-50% 0;font-size:26px', body: 'top:66px;left:50%;translate:-50% 0;font-size:26px', back: 'top:22px;left:50%;translate:-50% 0;font-size:62px;z-index:-1;opacity:.92', feet: 'top:88px;left:50%;translate:-50% 0;font-size:22px' }; }
       function dOrd() { return ['back', 'body', 'feet', 'face', 'head']; }
       function adjNum(v, lo, hi, d) { v = Number(v); if (!isFinite(v)) return d; return Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)); }
-      function adjClean(a) { if (!a || typeof a !== 'object') return null; return { x: adjNum(a.x, -90, 90, 0), y: adjNum(a.y, -90, 90, 0), r: adjNum(a.r, -180, 180, 0), s: adjNum(a.s, .3, 3, 1) }; }
-      function dAdj(sl, A) { const a = adjClean(A && A[sl]); if (!a) return ''; return ';transform:translate(' + a.x + 'px,' + a.y + 'px) rotate(' + a.r + 'deg) scale(' + a.s + ')'; }
+      function adjClean(a) { if (!a || typeof a !== 'object') return null; return { x: adjNum(a.x, -90, 90, 0), y: adjNum(a.y, -90, 90, 0), r: adjNum(a.r, -180, 180, 0), s: adjNum(a.s, .3, 3, 1), ...(a.f ? { f: 1 } : {}), ...(a.z ? { z: a.z > 0 ? 1 : -1 } : {}), ...(a.b ? { b: 1 } : {}) }; }
+      function dAdj(sl, A) { const a = adjClean(A && A[sl]); if (!a) return ''; return ';transform:translate(' + a.x + 'px,' + a.y + 'px) rotate(' + a.r + 'deg) scale(' + (a.f ? -a.s : a.s) + ',' + a.s + ')'; }
       /* v2.557 ตำแหน่งจำตาม "ชิ้น" ต่อน้อง 1 ตัว (S.adjI[skin][itemId]) เปลี่ยนหมวกใบอื่นแล้วใส่ใบเดิมกลับ ตำแหน่งเดิมยังอยู่ • ย้ายค่าเก่ารายช่องมาให้ */
       function adjI() {
         if (!S.adjI) { S.adjI = {}; Object.keys(S.adj || {}).forEach(function (sk) { const eq = sk === String(S.skin) ? S.eq : S.eqBy && S.eqBy[sk] && S.eqBy[sk].eq; Object.keys(S.adj[sk] || {}).forEach(function (sl) { if (eq && eq[sl]) (S.adjI[sk] = S.adjI[sk] || {})[eq[sl]] = S.adj[sk][sl]; }); }); }
@@ -26212,9 +26243,9 @@ ${viewUrl}`,
       }
       function decoApply() {
         if (!el || !S) return; mkInit();
-        let L = el.querySelector('.rwdeco'); if (!L) { L = document.createElement('div'); L.className = 'rwdeco'; el.appendChild(L); }
+        let L = el.querySelector('.rwdeco'); if (!L) { L = document.createElement('div'); L.className = 'rwdeco'; (el.querySelector('.bd') || el).appendChild(L); } /* อยู่ในตัว = ชุดขยับไปพร้อมตัวทุกท่า */
         const pos = dPos();
-        let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; if (sk0 && sk0.rf) { const q = sk0.rf; h += '<span style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 92 104" width="100%" height="100%" style="overflow:visible"><g opacity=".95"><path d="M70 66 C86 62 98 46 96 24 C90 40 82 46 72 50Z" fill="' + q.t[0] + '"/><path d="M70 70 C90 70 104 58 106 38 C98 52 88 58 72 58Z" fill="' + q.t[1] + '"/><path d="M68 76 C86 80 102 72 108 56 C98 66 86 68 70 66Z" fill="' + q.t[2] + '"/></g><path d="M36 16 C34 6 40 2 43 9 C44 1 50 1 51 9 C54 3 60 6 56 16Z" fill="' + q.c + '"/><path d="M42 52 L50 52 L46 60Z" fill="' + q.b + '"/><path d="M44 59 C40 66 52 66 48 59Z" fill="' + q.c + '"/></svg></span>'; } } const A0 = myAdj(); dOrd().forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + dAdj(sl, A0) + '">' + petItemArtwork(it) + '</span>'; }); h += auraHtml();
+        let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; if (sk0 && sk0.rf) { const q = sk0.rf; h += '<span style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 92 104" width="100%" height="100%" style="overflow:visible"><g opacity=".95"><path d="M70 66 C86 62 98 46 96 24 C90 40 82 46 72 50Z" fill="' + q.t[0] + '"/><path d="M70 70 C90 70 104 58 106 38 C98 52 88 58 72 58Z" fill="' + q.t[1] + '"/><path d="M68 76 C86 80 102 72 108 56 C98 66 86 68 70 66Z" fill="' + q.t[2] + '"/></g><path d="M36 16 C34 6 40 2 43 9 C44 1 50 1 51 9 C54 3 60 6 56 16Z" fill="' + q.c + '"/><path d="M42 52 L50 52 L46 60Z" fill="' + q.b + '"/><path d="M44 59 C40 66 52 66 48 59Z" fill="' + q.c + '"/></svg></span>'; } } const A0 = myAdj(); dOrd().forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += wearSpan(it, sl, A0, null, 1); }); if (artOn(S.eq, 'body')) h += faceLayer(S.skin); h += auraHtml();
         if (L.getAttribute('data-h') !== h) { L.innerHTML = h; L.setAttribute('data-h', h); }
         { const sig = ['head', 'face', 'body', 'back', 'feet'].map(function (k) { return S.eq[k] || ''; }).join('|'); if (premSig !== null && sig !== premSig) { const nw = ['head', 'face', 'body', 'back', 'feet'].map(function (k) { return MK_ALL[S.eq[k]]; }).filter(function (it) { return it && it.pr && premSig.split('|').indexOf(it.id) < 0; })[0]; if (nw) premFx(nw); } premSig = sig; }
         const sk = MK_ALL[S.skin] || MK.chr[0] || {}; const sv = el.querySelector('svg');
@@ -26556,7 +26587,7 @@ ${viewUrl}`,
         const it = MK_ALL[id]; if (!it) return; mkInit(); const old = document.getElementById('rwMkPv'); if (old) old.remove();
         const own = S.owned.indexOf(id) >= 0, cons = !it.s && it.g !== 'chr' && it.g !== 'deco';
         let stage;
-        if (it.s) { const eq = {}; Object.keys(S.eq).forEach(function (k) { eq[k] = S.eq[k]; }); eq[it.s] = id; const pos = dPos(); let dh = ''; const A1 = myAdj(eq); dOrd().forEach(function (sl) { const x = MK_ALL[eq[sl]]; if (x) dh += '<span style="position:absolute;line-height:1;' + pos[sl] + (x.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + dAdj(sl, A1) + '">' + petItemArtwork(x) + '</span>'; }); const sk = MK_ALL[S.skin] || MK.chr[0] || {}; stage = '<div class="rwpv on" data-m="happy" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bd">' + svgU() + '</div><div class="rwdeco" style="position:absolute;inset:0">' + dh + '</div></div>'; }
+        if (it.s) { const eq = {}; Object.keys(S.eq).forEach(function (k) { eq[k] = S.eq[k]; }); eq[it.s] = id; const pos = dPos(); let dh = ''; const A1 = myAdj(eq); dOrd().forEach(function (sl) { const x = MK_ALL[eq[sl]]; if (x) dh += wearSpan(x, sl, A1); }); if (artOn(eq, 'body')) dh += faceLayer(S.skin); const sk = MK_ALL[S.skin] || MK.chr[0] || {}; stage = '<div class="rwpv on" data-m="happy" style="' + (sk.hue ? 'filter:hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : '') + '"><div class="au"></div><div class="rg"></div><div class="bd">' + svgU() + '</div><div class="rwdeco" style="position:absolute;inset:0">' + dh + '</div></div>'; }
         else if (it.g === 'chr') { stage = '<div class="rwpv on" data-m="happy" style="filter:hue-rotate(' + (it.hue || 0) + 'deg) saturate(' + (it.sat || 1) + ') brightness(' + (it.br || 1) + ')"><div class="au"></div><div class="rg"></div><div class="bd">' + svgU() + '</div></div>'; }
         else stage = '<div class="pvi">' + it.ic + '</div>';
         const st = it.s ? statTxt(statOf(it)) : (it.d || '');
@@ -26618,7 +26649,7 @@ ${viewUrl}`,
           '@media(prefers-reduced-motion:reduce){#rwPf .pzi,#rwPf .pr{animation:none!important}#rwPf .pc{transition:none}}';
         document.head.appendChild(c);
       }
-      function pfDeco() { mkInit(); const pos = dPos(); let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="position:absolute;line-height:1;top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } const A2 = myAdj(); dOrd().forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += '<span data-dsl="' + sl + '" class="' + (pfAdj === sl ? 'adjT' : '') + '" style="position:absolute;line-height:1;' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + dAdj(sl, A2) + '">' + petItemArtwork(it) + '</span>'; }); return auraHtml() + h; }
+      function pfDeco() { mkInit(); const pos = dPos(); let h = ''; { const sk0 = MK_ALL[S.skin]; if (sk0 && sk0.sp) h += '<span style="position:absolute;line-height:1;top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; } const A2 = myAdj(); dOrd().forEach(function (sl) { const it = MK_ALL[S.eq[sl]]; if (!it) return; h += wearSpan(it, sl, A2, pfAdj === sl ? 'adjT' : '', 1); }); if (artOn(S.eq, 'body')) h += faceLayer(S.skin); return auraHtml() + h; }
       function skinFilter(sk) { return sk && sk.hue ? 'hue-rotate(' + sk.hue + 'deg) saturate(' + (sk.sat || 1) + ') brightness(' + (sk.br || 1) + ')' : ''; }
       /* v2.519 หน้าตาตามสายพันธุ์ (วาดเอง): ชิ้นส่วนหลังตัว (ปีก หาง) และหน้าตัว (เขา หู เกล็ด) ซ้อนบนตัวน้องเดิม จึงยังมีสีหน้าตามอารมณ์ */
       const SPECIES = { s_icedrag: 'dragon', s_raptor: 'dragon', s_trex: 'dino', s_stego: 'stego', s_anky: 'shell', s_turtle: 'shell', s_tricera: 'trice', s_ptera: 'ptera', s_moonbun: 'bunny', s_wolf: 'dog', s_husky: 'dog', s_fennec: 'fennec', s_fox9: 'fox', s_raccoon: 'raccoon', s_shadowcat: 'cat', s_bear: 'bear', s_panda: 'panda', s_hamster: 'hamster', s_mole: 'hamster', s_owl: 'owl', s_parrot: 'bird', s_phoenix: 'phoenix', s_griffin: 'griffin', s_unicorn: 'unicorn', s_octo: 'octo', s_golem: 'golem', s_moth: 'moth', s_sprout: 'sprout', s_alpaca: 'alpaca', s_slime: 'slime' };
@@ -26665,7 +26696,7 @@ ${viewUrl}`,
       function decoFor(eq, skinId, A) {
         eq = eq || {}; const pos = dPos();
         let h = '', b = null; const sk0 = MK_ALL[skinId]; if (sk0 && sk0.sp) h += '<span style="top:-6px;left:74%;font-size:20px;filter:drop-shadow(0 0 6px ' + sk0.col + ')">' + sk0.ic + '</span>'; if (sk0 && sk0.rf) { const q = sk0.rf; h += '<span style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 92 104" width="100%" height="100%" style="overflow:visible"><g opacity=".95"><path d="M70 66 C86 62 98 46 96 24 C90 40 82 46 72 50Z" fill="' + q.t[0] + '"/><path d="M70 70 C90 70 104 58 106 38 C98 52 88 58 72 58Z" fill="' + q.t[1] + '"/><path d="M68 76 C86 80 102 72 108 56 C98 66 86 68 70 66Z" fill="' + q.t[2] + '"/></g><path d="M36 16 C34 6 40 2 43 9 C44 1 50 1 51 9 C54 3 60 6 56 16Z" fill="' + q.c + '"/><path d="M42 52 L50 52 L46 60Z" fill="' + q.b + '"/><path d="M44 59 C40 66 52 66 48 59Z" fill="' + q.c + '"/></svg></span>'; }
-        dOrd().forEach(function (sl) { const it = MK_ALL[eq[sl]]; if (!it || it.s !== sl) return; if (it.pr && (!b || it.p > b.p)) b = it; h += '<span style="' + pos[sl] + (it.big && sl === 'head' ? ';font-size:44px;top:-24px' : '') + (it.pr ? ';filter:' + premFilter(it) : '') + dAdj(sl, A) + '">' + petItemArtwork(it) + '</span>'; });
+        dOrd().forEach(function (sl) { const it = MK_ALL[eq[sl]]; if (!it || it.s !== sl) return; if (it.pr && (!b || it.p > b.p)) b = it; h += wearSpan(it, sl, A, null, 1); }); if (artOn(eq, 'body')) h += faceLayer(skinId);
         let a = ''; if (b) { premCss(); a = '<div class="rwaura' + (b.rar >= 4 ? ' r4' : '') + '" style="--ac:' + b.col + '"></div>'; const n = b.rar >= 3 ? 5 : 3; for (let i = 0; i < n; i++) a += '<span class="rwapt" style="--x:' + Math.round((i - (n - 1) / 2) * 22) + 'px;animation-delay:' + (i * 0.6) + 's">' + b.pt + '</span>'; }
         /* ชิ้นส่วนสายพันธุ์อยู่ใต้ไอเทมที่ใส่ • ชุดตีบวก +3 ขึ้นไปมีออร่าทอง */
         const pt = speciesParts(skinId, sk0 && sk0.col); if (pt) h = pt.back + pt.front + h;
@@ -26674,6 +26705,9 @@ ${viewUrl}`,
       }
       function pubLook(d) { const eq = {}; ['head', 'face', 'body', 'back', 'feet'].forEach(function (k) { const v = d && d.eq && d.eq[k]; if (typeof v === 'string' && MK_ALL[v]) eq[k] = v; }); return decoFor(eq, d && typeof d.skin === 'string' ? d.skin : '', d && d.adj && typeof d.adj === 'object' ? d.adj : null); }
       window.rwPetLook = pubLook;
+      /* ตัวน้องเปล่าๆ ไว้ลองชุด + รายชื่อสายพันธุ์ (หน้าจัดวางของนักวาด) */
+      window.rwPetStage = function (skin, slot) { if (S) mkInit(); ensureCss(); const L = decoFor({}, skin || S && S.skin || '', null); return '<div class="rwpv on" data-m="happy"><div class="bd" style="' + (L.filter ? 'filter:' + L.filter : '') + '">' + svgU() + '</div><div class="rwdeco">' + L.html + (slot === 'body' ? faceLayer(skin || S && S.skin) : '') + '</div></div>'; };
+      window.rwPetSkins = function () { if (S) mkInit(); const me = S && S.skin; return (MK.chr || []).map(function (c) { return { id: c.id, ic: c.ic, n: c.n }; }).sort(function (a, b) { return (b.id === me) - (a.id === me); }); };
       (function () { if (document.getElementById('rwPfSdCss')) return; const c = document.createElement('style'); c.id = 'rwPfSdCss'; c.textContent = '#rwPf .sd{position:absolute;top:8px;z-index:4;display:flex;flex-direction:column;gap:4px}#rwPf .sd.l{left:8px}#rwPf .sd.r{right:8px}#rwPf .sd button{width:34px;height:34px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#fff;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .15s,border-color .2s}#rwPf .sd button:hover{transform:scale(1.08);border-color:#c4b5fd}#rwPf .sd button.on{border-color:#a78bfa;box-shadow:0 0 14px rgba(167,139,250,.7)}#rwPf .sd button.em{opacity:.65}#rwPf .sd small{font-size:7px;opacity:.8;margin-top:0}#rwPf .pcol{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#rwPf .pcol button{padding:10px 6px;border-radius:14px;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:11.5px;font-weight:700;position:relative}#rwPf .pcol button span{display:block;font-size:30px;line-height:1.1}#rwPf .pcol button.a{border-color:#a78bfa;background:rgba(139,92,246,.28)}#rwPf .pcol button i{position:absolute;right:6px;top:4px;font-style:normal;font-size:9px;padding:1px 6px;border-radius:99px;background:#a78bfa;color:#1e1b4b;font-weight:900}'; document.head.appendChild(c); })();
       /* v2.556 เพศน้องรายตัว: S.sex = ตัวที่เลี้ยงอยู่ (เสียง/น้องเพื่อนใช้ค่านี้) • S.sexBy เก็บของตัวอื่น • ถามครั้งเดียวต่อตัว */
       const SEX_UI = { m: '♂ ผู้', f: '♀ เมีย', x: '⚧ ไม่ระบุ' };
@@ -26714,11 +26748,11 @@ ${viewUrl}`,
       }
       const pfv = { ry: 0, rx: 0, s: 1, x: 0, y: 0, vr: 0 }; let pfAdj = '';
       const adjP = function () { return pfAdj.slice(0, 2) === 'p:'; };
-      function adjGet() { const a = adjI(), k = adjP() ? pfAdj : S.eq[pfAdj]; const v = a[k]; return a[k] = (adjP() && v ? { x: adjNum(v.x, -320, 320, 0), y: adjNum(v.y, -320, 320, 0), r: adjNum(v.r, -180, 180, 0), s: adjNum(v.s, .3, 3, 1) } : adjClean(v)) || { x: 0, y: 0, r: 0, s: 1 }; }
+      function adjGet() { const a = adjI(), k = adjP() ? pfAdj : S.eq[pfAdj]; const v = a[k]; return a[k] = (adjP() && v ? { x: adjNum(v.x, -320, 320, 0), y: adjNum(v.y, -320, 320, 0), r: adjNum(v.r, -180, 180, 0), s: adjNum(v.s, .3, 3, 1), ...(v.f ? { f: 1 } : {}) } : adjClean(v)) || { x: 0, y: 0, r: 0, s: 1, b: 1 }; }
       /* ชิ้นที่จัดได้ตอนนี้: ของที่สวมทุกช่อง + ของตกแต่งในฉาก */
       function adjList() { const N = { head: 'หัว', face: 'หน้า', body: 'ชุด', back: 'หลัง', feet: 'เท้า' }; return Object.keys(N).filter(function (k) { return MK_ALL[S.eq[k]]; }).map(function (k) { return [k, MK_ALL[S.eq[k]].ic, N[k]]; }).concat((S.props || []).filter(function (id) { return S.owned.indexOf(id) >= 0 && MK_ALL[id]; }).slice(0, 3).map(function (id) { return ['p:' + id, MK_ALL[id].ic, 'ฉาก']; })); }
-      const adjPropCss = function (id) { const v = adjI()['p:' + id]; return v ? 'transform:translate(' + adjNum(v.x, -320, 320, 0) + 'px,' + adjNum(v.y, -320, 320, 0) + 'px) rotate(' + adjNum(v.r, -180, 180, 0) + 'deg) scale(' + adjNum(v.s, .3, 3, 1) + ')' : ''; };
-      function adjPaint() { const el = pfEl && pfEl.querySelector('.adjT'); if (!el) return; const a = adjGet(); el.style.transform = 'translate(' + a.x + 'px,' + a.y + 'px) rotate(' + a.r + 'deg) scale(' + a.s + ')'; }
+      const adjPropCss = function (id) { const v = adjI()['p:' + id]; return v ? 'transform:translate(' + adjNum(v.x, -320, 320, 0) + 'px,' + adjNum(v.y, -320, 320, 0) + 'px) rotate(' + adjNum(v.r, -180, 180, 0) + 'deg) scale(' + adjNum(v.s, .3, 3, 1) + ')' + (v.f ? ' scaleX(-1)' : '') : ''; };
+      function adjPaint() { const el = pfEl && pfEl.querySelector('.adjT'); if (!el) return; const a = adjGet(); el.style.transform = 'translate(' + a.x + 'px,' + a.y + 'px) rotate(' + a.r + 'deg) scale(' + (a.f ? -a.s : a.s) + ',' + a.s + ')' + (el.dataset.bt || ''); }
       function adjSave() { adjGet(); save(); try { pubSig = ''; pubSoon(); } catch (e) {} try { render(); } catch (e) {} }
       function pfApply() { const z = document.getElementById('rwPfPz'); if (z) z.style.transform = 'translate(' + pfv.x + 'px,' + pfv.y + 'px) scale(' + pfv.s + ') rotateX(' + (pfv.rx || 0) + 'deg) rotateY(' + pfv.ry + 'deg)'; }
       function pfBody() {
@@ -26754,7 +26788,7 @@ ${viewUrl}`,
         if (!pfEl) return; const pc = pfEl.querySelector('.pc');
         if (full) { const old = pfEl.querySelector('.st'); const nw = document.createElement('div'); nw.innerHTML = pfStage(); old.replaceWith(nw.firstChild); pfApply(); }
         pfEl.querySelectorAll('.pt button').forEach(function (b) { b.classList.toggle('a', b.getAttribute('data-t') === pfTab); });
-        const sx = pfEl.querySelector('.psx'), sh = 'เพศ ' + Object.keys(SEX_UI).map(function (k) { return '<button type="button" data-pf="sex" data-v="' + k + '" class="' + (sexOf(S.skin) === k ? 'on' : '') + '" aria-pressed="' + (sexOf(S.skin) === k) + '">' + SEX_UI[k] + '</button>'; }).join('') + '<button type="button" data-pf="rate">🔊 เรทเสียง</button>'; const sq = pfAdj ? '<div class="adjb"><div><button type="button" data-pf="adjm" data-x="-2" aria-label="ซ้าย">◀</button><button type="button" data-pf="adjm" data-y="-2" aria-label="ขึ้น">▲</button><button type="button" data-pf="adjm" data-y="2" aria-label="ลง">▼</button><button type="button" data-pf="adjm" data-x="2" aria-label="ขวา">▶</button></div><div><button type="button" data-pf="adjs" data-v="-1">➖</button><button type="button" data-pf="adjs" data-v="1">➕</button><button type="button" data-pf="adjr" data-v="-1">⟲</button><button type="button" data-pf="adjr" data-v="1">⟳</button><button type="button" data-pf="adj0">ค่าเดิม</button><button type="button" data-pf="adjok" class="ok">✓ เสร็จ</button></div></div>' : sh; if (sx && sx.__h !== sq) { sx.__h = sq; sx.innerHTML = sq; }
+        const sx = pfEl.querySelector('.psx'), sh = 'เพศ ' + Object.keys(SEX_UI).map(function (k) { return '<button type="button" data-pf="sex" data-v="' + k + '" class="' + (sexOf(S.skin) === k ? 'on' : '') + '" aria-pressed="' + (sexOf(S.skin) === k) + '">' + SEX_UI[k] + '</button>'; }).join('') + '<button type="button" data-pf="rate">🔊 เรทเสียง</button>'; const sq = pfAdj ? '<div class="adjb"><div><button type="button" data-pf="adjm" data-x="-2" aria-label="ซ้าย">◀</button><button type="button" data-pf="adjm" data-y="-2" aria-label="ขึ้น">▲</button><button type="button" data-pf="adjm" data-y="2" aria-label="ลง">▼</button><button type="button" data-pf="adjm" data-x="2" aria-label="ขวา">▶</button></div><div><button type="button" data-pf="adjs" data-v="-1">➖</button><button type="button" data-pf="adjs" data-v="1">➕</button><button type="button" data-pf="adjr" data-v="-1">⟲</button><button type="button" data-pf="adjr" data-v="1">⟳</button><button type="button" data-pf="adjf" aria-label="พลิกซ้ายขวา">⇋ พลิก</button>' + (adjP() ? '' : '<button type="button" data-pf="adjz">' + ({ '1': 'หน้าสุด', '-1': 'หลังตัว' }[adjGet().z] || 'ชั้นปกติ') + '</button>') + '<button type="button" data-pf="adj0">ค่าเดิม</button><button type="button" data-pf="adjok" class="ok">✓ เสร็จ</button></div></div>' : sh; if (sx && sx.__h !== sq) { sx.__h = sq; sx.innerHTML = sq; }
         const pb = pfEl.querySelector('.pb'); const st = pb.scrollTop; pb.style.scrollBehavior = 'auto'; pb.innerHTML = pfBody(); pb.scrollTop = st; pb.style.scrollBehavior = '';
       }
       function pfMood() {
@@ -26813,6 +26847,8 @@ ${viewUrl}`,
           else if (k === 'adj') { pfAdj = b.getAttribute('data-sl') || pfSlot; pfv.s = 1; pfv.x = 0; pfv.y = 0; pfv.ry = 0; pfv.rx = 0; pfDraw(true); beep(500, 760); }
           else if (k === 'adjs') { const a = adjGet(); a.s = adjNum(a.s * (+b.getAttribute('data-v') > 0 ? 1.1 : 0.9), .3, 3, 1); adjPaint(); adjSave(); }
           else if (k === 'adjr') { const a = adjGet(); a.r = adjNum(a.r + (+b.getAttribute('data-v') > 0 ? 10 : -10), -180, 180, 0); adjPaint(); adjSave(); }
+          else if (k === 'adjf') { const a = adjGet(); if (a.f) delete a.f; else a.f = 1; adjPaint(); adjSave(); }
+          else if (k === 'adjz') { const a = adjGet(); a.z = a.z === 1 ? -1 : a.z === -1 ? 0 : 1; if (!a.z) delete a.z; adjSave(); pfDraw(true); }
           else if (k === 'adj0') { delete adjI()[adjP() ? pfAdj : S.eq[pfAdj]]; save(); pubSig = ''; pubSoon(); render(); pfDraw(true); }
           else if (k === 'adjgo') { const l0 = adjList()[0]; if (l0) { pfAdj = l0[0]; pfv.s = 1; pfv.x = 0; pfv.y = 0; pfv.ry = 0; pfv.rx = 0; pfDraw(true); beep(500, 760); } }
           else if (k === 'adjm') { const a = adjGet(), lm = adjP() ? 320 : 90; a.x = adjNum(a.x + (+b.getAttribute('data-x') || 0), -lm, lm, 0); a.y = adjNum(a.y + (+b.getAttribute('data-y') || 0), -lm, lm, 0); adjPaint(); adjSave(); }
@@ -27041,7 +27077,7 @@ ${viewUrl}`,
         } catch (e) { try { if (el) el.classList.remove('on'); } catch (x) {} }
       }
       (function () { if (document.getElementById('rwPvVars')) return; const pal = { joy: ['#f9a8d4', '#93c5fd', '249,168,212'], happy: ['#7dd3fc', '#f0abfc', '125,211,252'], ok: ['#a5b4fc', '#bae6fd', '165,180,252'], sad: ['#94a3b8', '#cbd5e1', '148,163,184'], sulk: ['#c4b5fd', '#a78bfa', '167,139,250'], angry: ['#fca5a5', '#fb923c', '248,113,113'], sick: ['#bbf7d0', '#86efac', '134,239,172'], sleep: ['#6366f1', '#818cf8', '99,102,241'], eat: ['#fde68a', '#fbcfe8', '253,230,138'] };
-        let c = '.rwpv{--p1:#a5b4fc;--p2:#bae6fd;--gl:165,180,252}.rwpv .rwdeco{position:absolute;inset:0;pointer-events:none}.rwpv .rwdeco span{position:absolute;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}';
+        let c = ':is(.rwpv,#rwPet):has(.rwPFc) .bd>svg :is(.e,.m,.bl,.tkm){visibility:hidden}.rwPFc{filter:none!important;pointer-events:none}.rwPFc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.rwPAr path{fill:var(--p2);stroke:rgba(255,255,255,.75);stroke-width:1.5;transform-box:fill-box;animation:rwArS 2.6s ease-in-out infinite}.rwPAr path:first-child{transform-origin:88% 8%}.rwPAr path:last-child{transform-origin:12% 8%;animation-direction:reverse}@keyframes rwArS{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-9deg)}}.rwdeco>span[data-w=body]>img{transform-origin:50% 0;animation:rwClS 3.4s ease-in-out infinite}@keyframes rwClS{0%,100%{rotate:-1.1deg}50%{rotate:1.1deg;scale:1.012 .992}}.talk .rwPAr path{animation-duration:.75s}html.rw-petlow :is(.rwPAr path,.rwdeco>span>img){animation:none!important}.rwpv{--p1:#a5b4fc;--p2:#bae6fd;--gl:165,180,252}.rwpv .rwdeco{position:absolute;inset:0;pointer-events:none}.rwpv .rwdeco span{position:absolute;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}';
         Object.keys(pal).forEach(function (k) { c += '.rwpv[data-m=' + k + ']{--p1:' + pal[k][0] + ';--p2:' + pal[k][1] + ';--gl:' + pal[k][2] + '}'; });
         const st = document.createElement('style'); st.id = 'rwPvVars'; st.textContent = c; document.head.appendChild(st); })();
       function ensureCss() { if (document.getElementById('rwPetCss')) return; const st = document.createElement('style'); st.id = 'rwPetCss'; const __ex = (CSS.match(/#rwPet \.e,#rwPet \.m,#rwPet \.bl\{display:none\}#rwPet\[data-m=joy\][^{]*\{display:inline\}/) || [''])[0].split('#rwPet').join('.rwpv'); /* v2.304 สีหน้าให้น้องทุกตัว (เยี่ยมบ้าน/ตลาด/โปรไฟล์) ไม่ซ้อนทุกอารมณ์ */ st.textContent = CSS + __ex + '.rwpv{position:relative!important;left:auto!important;top:auto!important;margin:0 auto;z-index:auto!important;cursor:pointer}'; document.head.appendChild(st); }
@@ -27977,7 +28013,7 @@ ${viewUrl}`,
         vr.set(v2).catch(function (e1) { if (e1 && e1.code === 'permission-denied') { if (v2.hu) { delete v2.hu; return vr.set(v2).catch(function (e2) { if (e2 && e2.code === 'permission-denied') return vr.set(vd); throw e2; }); } return vr.set(vd); } throw e1; })
           .then(function () { try { localStorage.setItem(lk, '1'); } catch (e) {} PL.vref = vr; visitReward(); }).catch(function () {});
       }
-      window.rwPetMini = function (d) { try { mkInit(); ensureCss(); const lk = pubLook(d || {}); return '<div class="rwpv on" data-m="' + (LABEL[d && d.mood] ? d.mood : 'ok') + '" style="width:92px;height:104px;margin:0 auto"><div class="au"></div><div class="rg"></div><div class="bed"></div><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div>'; } catch (e) { return ''; } };
+      window.rwPetMini = function (d) { try { if (S) mkInit(); ensureCss(); const lk = pubLook(d || {}); return '<div class="rwpv on" data-m="' + (LABEL[d && d.mood] ? d.mood : 'ok') + '" style="width:92px;height:104px;margin:0 auto"><div class="au"></div><div class="rg"></div><div class="bed"></div><div class="bd"' + (lk.filter ? ' style="filter:' + lk.filter + '"' : '') + '>' + svgU() + '</div><div class="rwdeco">' + lk.html + '</div></div>'; } catch (e) { return ''; } };
       let vUid = '', VL = [];
       function visitListen() {
         const C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && S)) return; if (vUid === C.user.uid) return; vUid = C.user.uid; const me = C.user.uid, sk = 'rw_vis_seen_' + me; let seen = 0; try { seen = parseInt(localStorage.getItem(sk) || '0', 10) || 0; } catch (e) {}
@@ -29615,6 +29651,7 @@ ${viewUrl}`,
     }, 1000);
 
     function renderNotificationsTab() {
+      try { myNotifArr().forEach(n => { if (n && n.type === 'tag' && n.targetPostId && !/คอมเมนต์/.test(n.title || '')) { const p = (state.feedPosts || []).find(x => x.id === n.targetPostId || String(x.id).endsWith('_' + n.targetPostId)); if (p && p.text) n.body = String(p.text).replace(/\s+/g, ' ').slice(0, 80); } }); } catch (e) {} /* v2.577 แคปชันล่าสุด */
       const listEl = document.getElementById('notifCenterList');
       if (!listEl) return;
       const cu = (state.users || []).find(x => x.id === state.currentUserId);
@@ -31923,7 +31960,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
   let OV = {}, OC = {}, un1 = null, un2 = null; const MOD = {};
   const can = function () { try { const C = window.YukoCloud; if (!C || !C.ready || !C.user) return false; return C.myRole === 'owner'; } catch (e) { return false; } };
-  const tf = function (u) { return String(u || '').replace('/image/upload/', '/image/upload/c_limit,w_240,q_auto,f_auto/'); };
+  const tf = function (u) { return String(u || '').replace(/#fit=.*$/, '').replace(/\.jpg$/, '.png').replace('/image/upload/', '/image/upload/c_limit,w_240,q_auto,f_auto/'); };
   const GL = { food: '🍽️ อาหาร', treat: '🍬 ขนม', toy: '🧸 ของเล่น', deco: '🛋️ ของตกแต่ง', cos: '👗 เสื้อผ้า/เครื่องแต่งตัว' };
   function listen() { const C = CU(); if (!C) return; try { if (!un1) un1 = window.rwPack.on('catO', function () { return C.db.collection('catalogOverrides'); }, function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OV = o; apply(); redraw(); }, function () { un1 = null; }); if (!un2) un2 = window.rwPack.on('catC', function () { return C.db.collection('catalogCustom'); }, function (sn) { const o = {}; sn.forEach(function (d) { o[d.id] = d.data(); }); OC = o; apply(); redraw(); }, function () { un2 = null; }); } catch (e) {} }
   const redraw = function () { try { window.rwPetRedraw && window.rwPetRedraw(); } catch (e) {} };
@@ -31958,16 +31995,18 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     const isNew = !id, cust = id && OC[id]; const it = id && window.rwPetItem ? window.rwPetItem(id) : null; if (id && !it) return;
     const o0 = it ? (it.__o || { n: it.n, d: it.d, ic: it.ic }) : { n: '', d: '', ic: '🎁' }; const cur = cust ? OC[id] : (OV[id] || {}); let img = cur.img || (OV[id] && OV[id].img) || '';
     const g0 = cust ? cust.g : 'food', tpl = isNew || cust;
+    const slotNow = function () { if (it && it.s && !cust) return it.s; const g = document.getElementById('edG'), s = document.getElementById('edS'); return g && g.value === 'cos' ? s.value : ''; };
+    const setImg = function (u) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } };
     const html = '<div id="rwCe"><div style="font-size:11px;color:#94a3b8">' + (isNew ? 'สร้างการ์ดไอเท็มใหม่เข้าตลาด (ทุกคนซื้อได้) • ราคา 5–500 RW และค่าเอฟเฟกต์จำกัดเพดานกันของโกง' : 'รหัส: ' + esc(id) + (cust ? ' • การ์ดที่สร้างเอง' : ' • แก้ได้เฉพาะที่แสดง (ค่าพลัง/ราคาเดิมไม่เปลี่ยน) เว้นว่าง = ใช้ค่าเดิม') + '</div>')
       + (tpl ? '<label class="f">หมวด<select id="edG">' + Object.keys(GL).map(function (k) { return '<option value="' + k + '"' + (k === g0 ? ' selected' : '') + '>' + GL[k] + '</option>'; }).join('') + '</select></label>' : '')
       + '<label class="f">ชื่อ<input type="text" id="edN" maxlength="40" value="' + esc(cur.n || (it && it.n) || '') + '"></label><label class="f">รายละเอียด' + (tpl ? ' (เว้นว่าง = สร้างจากค่าเอฟเฟกต์)' : '') + '<textarea id="edD" maxlength="160">' + esc(cur.d || (it && (it.d || it.story)) || '') + '</textarea></label>'
       + '<label class="f">ไอคอนอิโมจิ<input type="text" id="edI" maxlength="8" value="' + esc(cur.ic || (it && it.ic) || '🎁') + '"></label>'
       + (tpl ? '<div class="r2"><label class="f">ราคา RW (5–500)<input type="number" id="edP" min="5" max="500" value="' + (cust ? cust.p : 50) + '"></label><label class="f">ช่องสวมใส่ (เฉพาะเสื้อผ้า)<select id="edS">' + [['head', 'หัว'], ['face', 'หน้า/แว่น'], ['body', 'ตัว'], ['back', 'หลัง']].map(function (s) { return '<option value="' + s[0] + '"' + (cust && cust.s === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label></div><div class="r2"><label class="f">อิ่ม (0–60)<input type="number" id="edF" min="0" max="60" value="' + ((cust && cust.f) || 0) + '"></label><label class="f">อารมณ์ (0–25)<input type="number" id="edM" min="0" max="25" value="' + ((cust && cust.m) || 0) + '"></label><label class="f">สุขภาพ (0–15)<input type="number" id="edH" min="0" max="15" value="' + ((cust && cust.h) || 0) + '"></label><label class="f">สนิท (0–2)<input type="number" id="edB" min="0" max="2" value="' + ((cust && cust.b) || 0) + '"></label></div><div style="font-size:10.5px;color:#94a3b8;margin-top:4px">เอฟเฟกต์ใช้เฉพาะ อาหาร/ขนม/ของเล่น • ของตกแต่ง/เสื้อผ้าไม่มีเอฟเฟกต์ (เสื้อผ้าคำนวณค่าจากราคา+ช่อง)</div>' : '')
-      + '<div class="f">รูปการ์ด (แทนอิโมจิในตลาด)<div class="pv"><img id="edP2" src="' + esc(img ? tf(img) : '') + '" alt="" style="' + (img ? '' : 'visibility:hidden') + '"><button type="button" data-ce="pick">📷 เลือกรูป</button><button type="button" data-ce="clr">ลบรูป</button><input type="file" id="edFile" accept="image/*" style="display:none"></div></div></div>';
+      + '<div class="f">รูปการ์ด (แทนอิโมจิในตลาด)<div class="pv"><img id="edP2" src="' + esc(img ? tf(img) : '') + '" alt="" style="' + (img ? '' : 'visibility:hidden') + '"><button type="button" data-ce="pick">📷 เลือกรูป</button><button type="button" data-ce="fit"' + ((it && it.s) || (cust && cust.g === 'cos') || isNew ? '' : ' hidden') + '>📐 จัดวาง</button><button type="button" data-ce="clr">ลบรูป</button><input type="file" id="edFile" accept="image/*" style="display:none"></div></div></div>';
     window.rwMagic.open({ title: isNew ? '➕ สร้างการ์ดไอเท็มใหม่' : '✏️ แก้การ์ด: ' + esc(o0.n), color: '#a78bfa', html: html, footer: '<button type="button" class="rw-slime" data-ce="save">💾 บันทึก</button>' + (isNew ? '' : '<button type="button" class="rw-slime" data-ce="reset">' + (cust ? '🗑️ ลบการ์ดนี้' : '↩️ กลับค่าเดิม') + '</button>') + '<button type="button" class="rw-slime" data-ce="x">ปิด</button>',
       onClick: async function (ev, close) {
         const b = ev.target.closest('[data-ce]'); if (!b) return; const a = b.getAttribute('data-ce'), C = CU(); if (a === 'x') return close();
-        if (a === 'pick') { document.getElementById('edFile').click(); return; } if (a === 'clr') { img = ''; const p = document.getElementById('edP2'); if (p) p.style.visibility = 'hidden'; return; }
+        if (a === 'pick') { document.getElementById('edFile').click(); return; } if (a === 'fit') { const sl = slotNow(); if (!img) { showToast('เลือกรูปก่อนนะ', 'info'); return; } if (!sl) { showToast('จัดวางได้เฉพาะหมวดเสื้อผ้า', 'info'); return; } const u = await window.rwArt.edit({ src: img, slot: sl, name: '' }); if (u) setImg(u); return; } if (a === 'clr') { img = ''; const p = document.getElementById('edP2'); if (p) p.style.visibility = 'hidden'; return; }
         if (!C || !can()) { try { showToast('ไม่มีสิทธิ์แก้การ์ด', 'warn'); } catch (e) {} return; }
         const g = function (x) { const e = document.getElementById(x); return e ? String(e.value || '').trim() : ''; };
         if (a === 'reset') { await remove(cust ? 'catalogCustom' : 'catalogOverrides', id, close, cust ? 'ลบการ์ดแล้ว' : 'คืนค่าเดิมแล้ว'); return; }
@@ -31979,7 +32018,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
           await commit('catalogOverrides', id, doc, close, 'บันทึกการ์ดแล้ว ✨');
         }
       } });
-    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; if (!fl || !window.rwCmtUploadMedia) return; try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image', max: 640 }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
+    setTimeout(function () { const f = document.getElementById('edFile'); if (f) f.addEventListener('change', async function () { const fl = f.files && f.files[0]; f.value = ''; if (!fl || !window.rwCmtUploadMedia) return; const sl = slotNow(); if (sl && window.rwArt && window.rwArt.edit) { const u = await window.rwArt.edit({ src: fl, slot: sl }); if (u) setImg(u); return; } try { showToast('กำลังอัปโหลดรูป…'); const u = await window.rwCmtUploadMedia({ file: fl, kind: 'image', max: 640 }); if (u && String(u).indexOf('https://res.cloudinary.com/') === 0) { img = String(u); const p = document.getElementById('edP2'); if (p) { p.src = tf(img); p.style.visibility = 'visible'; } } else showToast('อัปโหลดไม่สำเร็จ', 'warn'); } catch (e) { showToast('อัปโหลดไม่สำเร็จ', 'warn'); } }); }, 80);
   }
   document.addEventListener('click', function (e) { const n = e.target && e.target.closest && e.target.closest('.rwCeNew'); if (n) { e.stopPropagation(); editor(''); return; } const b = e.target && e.target.closest && e.target.closest('.rwEd'); if (!b) return; e.stopPropagation(); e.preventDefault(); editor(b.getAttribute('data-ed')); }, true);
   function enhance() {
@@ -32640,7 +32679,10 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
       if (!text && !cur.sharedFrom && !(changed ? (vid || imgs.length) : cur.media)) { showToast('โพสต์ว่างไม่ได้ค่ะ', 'warn'); return; }
       var h = Array.isArray(cur.history) ? cur.history.slice(-19) : [];
       h.push({ at: Date.now(), text: String(cur.text || '').slice(0, 1000), media: changed ? 'เปลี่ยนรูป/วิดีโอ' : '' });
-      cur.history = h; cur.edits = Number(cur.edits || 0) + 1; cur.editedAt = Date.now(); cur.text = text;
+      cur.history = h; cur.edits = Number(cur.edits || 0) + 1; cur.editedAt = Date.now();
+      /* v2.577 แท็กเพิ่มตอนแก้โพสต์: แจ้งเฉพาะคนที่เพิ่งถูกแท็ก */
+      var tagsIn = function (t) { var o = []; String(t || '').replace(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g, function (m, pre, un) { var u = (state.users || []).find(function (x) { return String(x.username || '').toLowerCase() === un.toLowerCase(); }); if (u && o.indexOf(u.id) < 0) o.push(u.id); return m; }); return o; }, was = tagsIn(cur.text), fresh = tagsIn(text).filter(function (i) { return was.indexOf(i) < 0; });
+      cur.text = text; if (fresh.length) try { notifyMentions(text, cur.id, [], '', fresh); } catch (e) {}
       if (changed) {
         delete cur.mediaPruned;
         cur.media = vid ? vid : !imgs.length ? null : imgs.length === 1 ? { type: 'image', src: imgs[0].src, compressed: true } : { type: 'album', items: imgs, count: imgs.length, src: imgs[0].src, compressed: true, layout: (m && m.layout) || 'grid' };
@@ -33047,7 +33089,7 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
   function preload(id) {
     try {
       var s = story(id), g = storyGroupFor(s), i = g.findIndex(function (x) { return x.id === id; }), n = g[i + 1];
-      if (!n) { var gs = storyGroups(), gi = gs.findIndex(function (x) { return x.some(function (y) { return y.id === id; }); }); n = gs[gi + 1] && gs[gi + 1][0]; }
+      if (!n) { var gs = rwSortedStoryGroups(), gi = gs.findIndex(function (x) { return x.some(function (y) { return y.id === id; }); }); n = gs[gi + 1] && gs[gi + 1][0]; }
       if (n && n.media && n.media.type === 'image' && n.media.src) new Image().src = n.media.src;
     } catch (e) {}
   }
@@ -40327,7 +40369,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     var u = (state.users || []).find(function (x) { return x.id === id; }), o = mine(), c = me(); if (!u || !o.length || !spot) return; var had = tags().some(function (t) { return t.id === id; });
     if (!had && tags().length >= 20) return showToast('แท็กได้สูงสุด 20 คนต่อรูปค่ะ', 'info'); var s = spot; o.forEach(function (x) { x.h.tags = (x.h.tags || []).filter(function (t) { return t.id !== id; }); x.h.tags.push({ id: u.id, uid: u.cloudUid || '', username: u.username, displayName: u.displayName || u.username, x: s.x, y: s.y }); });
     if (had || id === c.id) rwTagBump([id]); closePop(); commit(o); if (window.rwPolish) window.rwPolish.snd('win'); var e = lay.querySelector('[data-tid="' + CSS.escape(id) + '"]'); if (e && e.animate) e.animate([{ scale: .3, opacity: 0 }, { scale: 1.15, opacity: 1, offset: .7 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
-    if (!had && id !== c.id) { var w = o.find(function (x) { return x.owner.text !== undefined || x.owner.privacy !== undefined; }) || o[0]; try { notifyMentions('', w.owner.id || '', [id], 'photo'); } catch (er) {} }
+    if (!had && id !== c.id) { var w = o.find(function (x) { return x.owner.text !== undefined || x.owner.privacy !== undefined; }) || o[0]; try { notifyMentions(w.owner.text || '', w.owner.id || '', [id], 'photo', [id]); } catch (er) {} }
   }
   lay.addEventListener('click', function (e) {
     var s = e.target.closest('.tg'); if (!s) return; e.stopPropagation(); var id = s.dataset.tid;
@@ -40690,6 +40732,163 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && D) { if (!e.buttons) return end(); move(e.clientX, e.clientY, D.on ? e : null); } }, true); document.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') end(); }, true);
   var c = document.createElement('style'); c.id = 'rwSfxCss'; c.textContent = '.rwGrip{position:absolute;z-index:5;top:7px;left:50%;width:42px;height:4.5px;margin-left:-21px;border-radius:99px;background:rgba(255,255,255,.32);pointer-events:none}'; document.head.appendChild(c);
   window.rwSheetFx = { layer: layer, opened: opened };
+})();
+</script>
+<script>
+/* v2.577 ชุด/เครื่องแต่งตัวจากนักวาด: ตัดขอบว่าง ลบพื้นหลังทึบ คงความโปร่งใส แล้วจัดวางบนตัวน้องแบบเห็นจริง (ลาก บีบ หมุน พลิก หน้า/หลังตัว)
+   ตำแหน่งเก็บเป็น % ของกล่องตัวละคร ต่อท้ายลิงก์รูป: #fit=กลางx,กลางy,กว้าง,หมุน,พลิก,หลังตัว → ตรงกันทุกจุดทุกขนาดจอ ไม่ต้องแก้กฎ Firestore • ใช้: rwArt.edit({ src: File|url, slot }) → Promise(url หรือ null) • ตรวจ: tools/artfit_check.js */
+(function () {
+  if (window.rwArt && window.rwArt.edit) return;
+  var A = window.rwArt = window.rwArt || {}, $ = function (i) { return document.getElementById(i); }, SL = { head: 'ศีรษะ', face: 'ใบหน้า', body: 'ชุด', back: 'หลัง', feet: 'เท้า' };
+  var cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, r1 = function (v) { return Math.round(v * 10) / 10; }, E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
+  /* ---------- เตรียมรูป ---------- */
+  function load(src) { return new Promise(function (ok, no) { var i = new Image(), u = typeof src === 'string' ? A.png(src.split('#')[0]) : URL.createObjectURL(src); if (typeof src === 'string') i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('เปิดรูปนี้ไม่ได้ ลองไฟล์ PNG หรือ WebP')); }; i.src = u; }); }
+  A.clean = async function (src, opt) {
+    opt = opt || {}; var im = await load(src), k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k)), c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
+    var D = x.getImageData(0, 0, w, h), p = D.data, n = w * h, i, see = 0, B = []; for (i = 0; i < w; i += Math.max(1, w >> 5)) B.push(i, (h - 1) * w + i); for (i = 0; i < h; i += Math.max(1, h >> 5)) B.push(i * w, i * w + w - 1);
+    B.forEach(function (q) { if (p[q * 4 + 3] < 245) see++; }); var solid = see < B.length * .08, cut = false;
+    if (solid && opt.bg !== false) {
+      var m = [0, 1, 2].map(function (z) { var a = B.map(function (q) { return p[q * 4 + z]; }).sort(function (e, f) { return e - f; }); return a[a.length >> 1]; }), dist = function (q) { q *= 4; return Math.max(Math.abs(p[q] - m[0]), Math.abs(p[q + 1] - m[1]), Math.abs(p[q + 2] - m[2])); };
+      if (B.filter(function (q) { return dist(q) < 30; }).length > B.length * .8) { /* พื้นหลังสีเดียว: ลบจากขอบเข้ามา สีเดียวกันในตัวชุดไม่โดน */
+        var vis = new Uint8Array(n), st = []; B.forEach(function (q) { if (dist(q) < 30) { vis[q] = 1; st.push(q); } }); for (i = 0; i < w; i++) [i, (h - 1) * w + i].forEach(function (q) { if (!vis[q] && dist(q) < 30) { vis[q] = 1; st.push(q); } }); for (i = 0; i < h; i++) [i * w, i * w + w - 1].forEach(function (q) { if (!vis[q] && dist(q) < 30) { vis[q] = 1; st.push(q); } });
+        while (st.length) { var q = st.pop(), qx = q % w; p[q * 4 + 3] = 0; [qx ? q - 1 : -1, qx < w - 1 ? q + 1 : -1, q - w, q + w].forEach(function (t) { if (t < 0 || t >= n || vis[t]) return; var d = dist(t); if (d < 30) { vis[t] = 1; st.push(t); } else if (d < 62) { vis[t] = 1; p[t * 4 + 3] = Math.round((d - 30) / 32 * 255); } }); } cut = true;
+      }
+    }
+    var x0 = w, y0 = h, x1 = -1, y1 = -1; for (i = 0; i < n; i++) if (p[i * 4 + 3] > 14) { var ix = i % w, iy = (i / w) | 0; if (ix < x0) x0 = ix; if (ix > x1) x1 = ix; if (iy < y0) y0 = iy; if (iy > y1) y1 = iy; }
+    if (x1 < 0) throw new Error('รูปนี้ว่างเปล่า'); x.putImageData(D, 0, 0); var tw = x1 - x0 + 1, th = y1 - y0 + 1, s = Math.min(1, 640 / Math.max(tw, th)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(tw * s)); o.height = Math.max(1, Math.round(th * s)); var ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, x0, y0, tw, th, 0, 0, o.width, o.height);
+    return { canvas: o, w: o.width, h: o.height, solid: solid, cut: cut };
+  };
+  async function up(cv) {
+    var b = await new Promise(function (r) { cv.toBlob(r, 'image/png'); }), C = window.YukoCloud, f = new FormData(); f.append('file', b, 'item.png'); f.append('upload_preset', CLD_PRESET); f.append('folder', 'yuko/item/' + C.user.uid);
+    var j = null; try { var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/image/upload', { method: 'POST', body: f }); j = await r.json(); } catch (e) { throw new Error('อัปโหลดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'); } if (!j || !j.public_id) throw new Error((j && j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ'); return 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/' + j.public_id + '.png';
+  }
+  /* ---------- หน้าต่างจัดวาง ---------- */
+  A.edit = function (o) {
+    return new Promise(function (done) {
+      if ($('rwArt')) return done(null); var slot = SL[o.slot] ? o.slot : 'body', raw = o.src, F = null, art = null, bg = true, busy = false, K = 2.4, changed = typeof raw !== 'string', skins = (window.rwPetSkins ? window.rwPetSkins() : []), skin = (skins[0] || {}).id || '';
+      var d = document.createElement('div'); d.id = 'rwArt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'จัดวางชุดบนตัวน้อง');
+      d.innerHTML = '<div class="sh"><div class="hd"><b>📐 จัดวาง' + E(o.name ? ' ' + o.name : 'บนตัวน้อง') + '</b><button type="button" data-x aria-label="ปิด">✕</button></div><div class="bd2"><div class="stg" data-rw-nodrag><i class="gl v"></i><i class="gl h"></i><div class="bx"></div><span class="ms">กำลังเตรียมรูป…</span></div><div class="ctl">'
+        + '<p>ลากเพื่อย้าย • บีบสองนิ้ว หรือล้อเมาส์เพื่อย่อขยาย • ตำแหน่งนี้จะตรงกันทุกเครื่อง</p><div class="g4"><button type="button" data-n="-1,0" aria-label="ซ้าย">←</button><button type="button" data-n="0,-1" aria-label="ขึ้น">↑</button><button type="button" data-n="0,1" aria-label="ลง">↓</button><button type="button" data-n="1,0" aria-label="ขวา">→</button></div>'
+        + '<label>ขนาด<input type="range" data-r="2" min="8" max="260" step="0.5"></label><label>หมุน<input type="range" data-r="3" min="-180" max="180" step="1"></label><div class="g3"><button type="button" data-t="4">พลิกซ้ายขวา</button><button type="button" data-t="5">อยู่หลังตัว</button><button type="button" data-z>ค่าเริ่มต้น</button></div><button type="button" class="wide" data-bg hidden></button>'
+        + '<div class="lb">ลองกับน้องตัวอื่น</div><div class="sk"></div></div></div><div class="ft"><button type="button" data-x2>ยกเลิก</button><button type="button" class="ok" data-ok disabled>บันทึกตำแหน่ง</button></div></div>'; document.body.appendChild(d);
+      var stg = d.querySelector('.stg'), bx = d.querySelector('.bx'), ms = d.querySelector('.ms'), okb = d.querySelector('[data-ok]'), url = '';
+      var fin = function (v) { d.remove(); if (url) URL.revokeObjectURL(url); done(v); };
+      function body() { bx.innerHTML = window.rwPetStage ? window.rwPetStage(skin, slot) : ''; var L = bx.querySelector('.rwdeco') || bx, s = document.createElement('span'); s.className = 'pc'; s.innerHTML = '<img alt="" draggable="false">'; L.appendChild(s); if (url) s.firstChild.src = url; paint(); }
+      function size() { var r = stg.getBoundingClientRect(); K = Math.min(r.width / 170, r.height / 172); bx.style.transform = 'translate(-50%,-50%) scale(' + K + ')'; }
+      function paint() { var s = bx.querySelector('.pc'); if (!s || !F) return; s.style.cssText = A.css(F, '', slot) + ';outline:.6px dashed rgba(244,114,182,.8);outline-offset:1px'; d.querySelectorAll('[data-r]').forEach(function (i) { i.value = F[+i.dataset.r]; }); d.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', !!F[+b.dataset.t]); }); stg.classList.toggle('mid', Math.abs(F[0] - 50) < .05); }
+      async function prep() {
+        try { ms.hidden = false; ms.textContent = 'กำลังเตรียมรูป…'; art = await A.clean(raw, { bg: bg }); if (!d.isConnected) return; if (url) URL.revokeObjectURL(url); var b = await new Promise(function (r) { art.canvas.toBlob(r, 'image/png'); }); url = URL.createObjectURL(b); if (!F) F = (typeof raw === 'string' && A.fit(raw)) || A.def(slot, art.w / art.h); ms.hidden = true; okb.disabled = false; var g = d.querySelector('[data-bg]'); if (art.solid) { g.hidden = false; g.textContent = art.cut ? 'เอาพื้นหลังกลับมา' : 'ลบพื้นหลังออก'; if (art.cut) changed = true; } body(); }
+        catch (e) { ms.hidden = false; ms.textContent = e.message || 'เปิดรูปไม่ได้'; }
+      }
+      d.querySelector('.lb').hidden = skins.length < 2; d.querySelector('.sk').innerHTML = skins.slice(0, 16).map(function (s) { return '<button type="button" data-s="' + E(s.id) + '" aria-pressed="' + (s.id === skin) + '">' + E(s.ic) + '<small>' + E(s.n) + '</small></button>'; }).join('');
+      var P = new Map(), G = null; function snp() { var v = Array.from(P.values()), n = v.length; return { n: n, x: v.reduce(function (a, q) { return a + q.x; }, 0) / n, y: v.reduce(function (a, q) { return a + q.y; }, 0) / n, d: n > 1 ? Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) : 0, a: n > 1 ? Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x) * 180 / Math.PI : 0 }; } function grab() { G = P.size && F ? { s: snp(), F: F.slice() } : null; }
+      stg.addEventListener('pointerdown', function (e) { if (!F) return; e.preventDefault(); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stg.setPointerCapture(e.pointerId); } catch (er) {} grab(); });
+      stg.addEventListener('pointermove', function (e) { if (!P.has(e.pointerId) || !G) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); var s = snp(); if (s.n !== G.s.n) return grab(); var x = G.F[0] + (s.x - G.s.x) / K / .92, y = G.F[1] + (s.y - G.s.y) / K / 1.04; if (Math.abs(x - 50) < 1.6) x = 50; F[0] = r1(cl(x, -60, 160)); F[1] = r1(cl(y, -60, 160)); if (s.n > 1) { F[2] = r1(cl(G.F[2] * s.d / Math.max(1, G.s.d), 8, 260)); var r = G.F[3] + s.a - G.s.a; r = ((r + 540) % 360) - 180; F[3] = Math.abs(r) < 3 ? 0 : Math.round(r); } paint(); });
+      ['pointerup', 'pointercancel'].forEach(function (k) { stg.addEventListener(k, function (e) { P.delete(e.pointerId); grab(); }); });
+      stg.addEventListener('wheel', function (e) { if (!F) return; e.preventDefault(); if (e.shiftKey) F[3] = Math.round(cl(F[3] + ((e.deltaY || e.deltaX) > 0 ? 3 : -3), -180, 180)); else F[2] = r1(cl(F[2] * (e.deltaY < 0 ? 1.05 : .95), 8, 260)); paint(); }, { passive: false });
+      d.addEventListener('input', function (e) { var i = e.target.closest('[data-r]'); if (i && F) { F[+i.dataset.r] = +i.value; paint(); } });
+      d.addEventListener('keydown', function (e) { var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k || !F || e.target.matches('input')) return; e.preventDefault(); F[0] = r1(F[0] + k[0] * (e.shiftKey ? 3 : .5)); F[1] = r1(F[1] + k[1] * (e.shiftKey ? 3 : .5)); paint(); });
+      d.addEventListener('click', async function (e) {
+        var b = e.target.closest('button'); if (!b || busy) return; if ('x' in b.dataset || 'x2' in b.dataset) return fin(null); if (!F && !b.dataset.s) return;
+        if (b.dataset.n) { var q = b.dataset.n.split(','); F[0] = r1(F[0] + +q[0] * .5); F[1] = r1(F[1] + +q[1] * .5); return paint(); } if (b.dataset.t) { F[+b.dataset.t] = F[+b.dataset.t] ? 0 : 1; return paint(); } if ('z' in b.dataset) { F = A.def(slot, art.w / art.h); return paint(); }
+        if ('bg' in b.dataset) { bg = !art.cut; changed = true; return prep(); } if (b.dataset.s) { skin = b.dataset.s; d.querySelectorAll('.sk button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return body(); }
+        if ('ok' in b.dataset) { busy = true; okb.disabled = true; okb.textContent = 'กำลังบันทึก…'; try { var u = !changed && typeof raw === 'string' ? A.png(raw.split('#')[0]) : await up(art.canvas); fin(u + '#fit=' + F.join(',')); } catch (er) { busy = false; okb.disabled = false; okb.textContent = 'ลองบันทึกอีกครั้ง'; showToast(er.message || 'บันทึกไม่สำเร็จ', 'warn'); } }
+      });
+      requestAnimationFrame(function () { size(); body(); prep(); }); new ResizeObserver(size).observe(stg);
+    });
+  };
+  var c = document.createElement('style'); c.id = 'rwArtCss';
+  c.textContent = '#rwArt{position:fixed;inset:0;z-index:9760;display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;background:rgba(4,5,14,.72)}#rwArt .sh{position:relative;display:flex;flex-direction:column;width:100%;max-width:860px;max-height:calc(100dvh - 24px);padding:14px 16px 16px;border-radius:30px;background:#17142c}#rwArt .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}#rwArt .hd b{font-size:17px}#rwArt .hd button{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1)}#rwArt .bd2{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:14px;margin-top:6px}'
+    + '#rwArt .stg{position:relative;height:min(44dvh,360px);border-radius:26px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 42%,#4338ca,#1e1b4b 72%)}#rwArt .stg:active{cursor:grabbing}#rwArt .bx{position:absolute;left:50%;top:52%;width:92px;height:104px}#rwArt .bx .rwpv{position:relative!important;left:auto!important;top:auto!important;width:92px;height:104px;margin:0!important;animation:none!important}#rwArt .gl{position:absolute;background:rgba(255,255,255,.12);pointer-events:none}#rwArt .gl.v{left:50%;top:0;bottom:0;width:1px}#rwArt .gl.h{top:52%;left:0;right:0;height:1px}#rwArt .mid .gl.v{background:#f472b6}#rwArt .ms{position:absolute;inset:auto 0 14px;text-align:center;font-size:14px}#rwArt [hidden]{display:none!important}'
+    + '#rwArt p{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:#cfc9ee}#rwArt .ctl button{min-height:44px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(255,255,255,.09)}#rwArt .ctl button[aria-pressed=true]{background:#7c3aed}#rwArt .g4,#rwArt .g3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#rwArt .g3{grid-template-columns:repeat(3,1fr);margin-top:6px}#rwArt .wide{width:100%;margin-top:8px}#rwArt label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px}#rwArt label input{flex:1;min-width:0;height:28px;padding:0;border:0;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22)) center/100% 6px no-repeat!important;accent-color:#a78bfa}#rwArt .lb{margin:12px 0 6px;font-size:13.5px;color:#c4b5fd}#rwArt .sk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#rwArt .sk button{flex:none;width:74px;min-height:62px;border-radius:20px;font-size:22px;line-height:1.2}#rwArt .sk small{display:block;overflow:hidden;padding:0 6px;font-size:11.5px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}'
+    + '#rwArt .ft{display:flex;gap:10px;margin-top:12px}#rwArt .ft button{flex:1;min-height:50px;border-radius:99px;font-size:15px;font-weight:800;background:rgba(255,255,255,.1)}#rwArt .ft .ok{flex:2;background:linear-gradient(135deg,#7c3aed,#db2777)}#rwArt .ft .ok:disabled{opacity:.5}@media(min-width:760px){#rwArt .bd2{grid-template-columns:1.1fr 1fr}#rwArt .stg{height:min(62dvh,470px)}}'; document.head.appendChild(c);
+})();
+</script>
+<script>
+/* v2.577 แท็บในโปรไฟล์ใช้งานจริง: รูปภาพ (รูป+อัลบั้มในโพสต์+คลิป+รูปที่ถูกแท็ก+สถานที่) • เพื่อน (ค้นหา ออนไลน์ แชต โปรไฟล์) • บันทึกไว้ (เปิดโพสต์จริง ค้นหา เลิกบันทึกแล้วย้อนได้ จำไว้แม้โพสต์หลุดจากฟีด)
+   + กดปุ่ม Feed / Reels / โปรไฟล์ = ขึ้นบนสุดและดึงข้อมูลใหม่ • ตรวจ: tools/pftabs_check.js */
+(function () {
+  if (window.rwPfTabs) return;
+  var $ = function (i) { return document.getElementById(i); }, E = function (s) { return escapeHtml(String(s == null ? '' : s)); }, me = function () { return (state.users || []).find(function (x) { return x.id === state.currentUserId; }); };
+  function U(id) { return (state.users || []).find(function (x) { return x.id === id; }); }
+  var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return !t ? '' : m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : m < 43200 ? Math.round(m / 1440) + ' วันที่แล้ว' : new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var thumb = function (u) { return String(u || '').replace(/^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/image\/upload\/)(?!c_fill)/, '$1c_fill,w_360,h_360,q_auto,f_auto/'); };
+  var poster = function (u) { return /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\//.test(u || '') ? u.replace('/video/upload/', '/video/upload/so_1,c_fill,w_360,h_360/').replace(/\.\w+(#.*)?$/, '.jpg') : ''; };
+  function media(p) { var m = p && p.media, o = []; if (!m) return o; if (m.type === 'image' && m.src) o.push({ k: 'i', s: m.src }); else if (m.type === 'album') (m.items || []).forEach(function (i) { if (i && i.src) o.push({ k: i.type === 'video' ? 'v' : 'i', s: i.src }); }); else if (m.type === 'video' && (m.vurl || m.src)) o.push({ k: 'v', s: m.vurl || m.src, p: m.poster || '' }); return o; }
+  /* ---------- รูปภาพ ---------- */
+  var PV = 0, LS = [];
+  function tagged(p, u) { if ((p.taggedUsers || []).some(function (t) { return t && (t.id === u.id || t === u.id); })) return true; var its = p.media ? p.media.items || [p.media] : []; return its.some(function (i) { return (i && i.tags || []).some(function (t) { return t.id === u.id || (t.uid && t.uid === u.cloudUid); }); }); }
+  function pics(sub) {
+    var u = me(); if (!u) return []; var o = [], add = function (p) { media(p).forEach(function (x) { o.push(Object.assign({ pid: p.id, t: p.ts || 0, loc: p.location || '' }, x)); }); };
+    (state.feedPosts || []).forEach(function (p) { if (!p || (sub === 'tagged' ? !tagged(p, u) : p.authorId !== u.id)) return; if (sub === 'places' && !p.location) return; if (sub === 'tagged' && typeof canViewerSeePost === 'function' && !canViewerSeePost(p, u)) return; add(p); });
+    if (sub === 'all') (state.albums || []).forEach(function (a) { if (a.authorId === u.id) (a.items || []).forEach(function (i) { if (i && i.src) o.push({ k: i.type === 'video' ? 'v' : 'i', s: i.src, t: a.ts || 0, alb: a.id }); }); });
+    if (sub === 'video') o = o.filter(function (x) { return x.k === 'v'; }); var S = new Set(); return o.filter(function (x) { if (S.has(x.s)) return false; S.add(x.s); return true; }).sort(function (a, b) { return b.t - a.t; });
+  }
+  var put = function (e, h) { if (e.__h !== h || !e.firstChild) { e.__h = h; e.innerHTML = h; } }; /* เนื้อหาเดิม = ไม่วาดซ้ำ (วาดซ้ำตอนนิ้วกำลังแตะ = ปุ่มไม่ติด) */
+  function photos() {
+    var g = $('pfPhotosGrid'), u = me(); if (!g || !u) return; var row = document.querySelector('.pf-photo-sub-btn').parentNode; if (!row.querySelector('[data-photo-sub="video"]')) { var b = document.createElement('button'); b.type = 'button'; b.dataset.photoSub = 'video'; b.className = 'pf-photo-sub-btn'; b.textContent = 'วิดีโอ'; b.addEventListener('click', function () { activePhotoSubTab = 'video'; renderProfilePhotosSubView(); }); row.insertBefore(b, row.children[1]); }
+    var A = pics('all'), h = $('rwPtSum'), h0 = $('rwPhHero'); if (h0) h0.remove(); if (!h) { h = document.createElement('div'); h.id = 'rwPtSum'; row.parentNode.insertBefore(h, row); } h.innerHTML = '<div><b>' + A.filter(function (x) { return x.k === 'i'; }).length + '</b>รูป</div><div><b>' + A.filter(function (x) { return x.k === 'v'; }).length + '</b>วิดีโอ</div><div><b>' + (state.albums || []).filter(function (a) { return a.authorId === u.id; }).length + '</b>อัลบั้ม</div>';
+    var sp = $('pfStatPhotos'); if (sp) sp.textContent = A.filter(function (x) { return x.k === 'i'; }).length; if (activePhotoSubTab === 'albums') return; LS = pics(activePhotoSubTab); g.className = 'rwPg';
+    var NO = { all: ['🖼️', 'ยังไม่มีรูป', 'โพสต์รูปแล้วจะมารวมอยู่ที่นี่'], video: ['🎬', 'ยังไม่มีวิดีโอ', 'คลิปที่โพสต์จะมารวมอยู่ที่นี่'], tagged: ['🏷️', 'ยังไม่มีรูปที่แท็กคุณ', 'เมื่อเพื่อนแท็กคุณในรูป จะขึ้นที่นี่'], places: ['📍', 'ยังไม่มีรูปที่เช็กอิน', 'ใส่สถานที่ตอนโพสต์รูป แล้วจะมารวมที่นี่'] }[activePhotoSubTab] || ['🖼️', 'ยังไม่มีรูป', ''];
+    var n = Math.max(60, PV); put(g, LS.length ? LS.slice(0, n).map(function (x, i) { return '<button type="button" data-pt="' + i + '" aria-label="' + (x.k === 'v' ? 'เปิดวิดีโอ' : 'เปิดรูป') + '">' + (x.k === 'v' ? (x.p || poster(x.s) ? '<img src="' + E(x.p || poster(x.s)) + '" loading="lazy" alt="">' : '<video src="' + E(x.s) + '#t=0.1" muted playsinline preload="metadata"></video>') + '<i>▶</i>' : '<img src="' + E(thumb(x.s)) + '" loading="lazy" decoding="async" alt="">') + (x.loc ? '<small>📍 ' + E(String(x.loc).slice(0, 18)) + '</small>' : '') + '</button>'; }).join('') + (LS.length > n ? '<button type="button" class="mo" data-ptm>ดูเพิ่ม (' + (LS.length - n) + ')</button>' : '') : '<div class="no"><span>' + NO[0] + '</span><b>' + NO[1] + '</b><p>' + NO[2] + '</p></div>');
+  }
+  /* ---------- บันทึกไว้ ---------- */
+  var SK = function () { return 'rw_sv_snap_' + (state.currentUserId || ''); }, sf = 'all', sq = '', undo = null;
+  function snaps(ids) {
+    var o = {}; try { o = JSON.parse(localStorage.getItem(SK()) || '{}') || {}; } catch (e) {} var ch = 0, keep = {};
+    ids.forEach(function (id) { var p = (state.feedPosts || []).find(function (x) { return x.id === id; }), v = o[id]; if (p) { var m = media(p)[0], s = m && (m.k === 'v' ? m.p || poster(m.s) : m.s) || ''; v = { a: p.authorName || (U(p.authorId) || {}).displayName || 'ผู้ใช้', u: p.authorId, t: String(p.text || '').slice(0, 160), ts: p.ts || 0, k: m ? m.k : 't', n: media(p).length, th: /^https:/.test(s) ? s : '' }; keep[id] = v; if (JSON.stringify(v) !== JSON.stringify(o[id])) ch = 1; if (!v.th && s) keep[id] = Object.assign({ live: s }, v); } else if (v) keep[id] = v; else keep[id] = { k: '?', a: '', t: '', ts: 0 }; });
+    if (ch || Object.keys(o).length !== ids.length) try { var w = {}; Object.keys(keep).forEach(function (k) { if (keep[k].k !== '?') { w[k] = Object.assign({}, keep[k]); delete w[k].live; } }); localStorage.setItem(SK(), JSON.stringify(w)); } catch (e) {} return keep;
+  }
+  function saved() {
+    var box = $('rwSvBox'); if (!box) return; var ids = (Array.isArray(state.savedPostIds) ? state.savedPostIds : []).slice().reverse(), O = snaps(ids), old = $('rwSvL');
+    if (!old) { box.innerHTML = '<div id="rwSvT"><input type="search" placeholder="ค้นหาโพสต์ที่บันทึก" aria-label="ค้นหาโพสต์ที่บันทึก"><div class="cp"></div></div><div id="rwSvL"></div>'; box.querySelector('input').addEventListener('input', function (e) { sq = e.target.value.trim().toLowerCase(); saved(); }); }
+    var C = { all: ids, i: ids.filter(function (d) { return O[d].k === 'i'; }), v: ids.filter(function (d) { return O[d].k === 'v'; }), t: ids.filter(function (d) { return O[d].k === 't'; }) }, L = C[sf].filter(function (d) { return !sq || (O[d].a + ' ' + O[d].t).toLowerCase().indexOf(sq) >= 0; });
+    $('rwSvT').hidden = !ids.length; put(box.querySelector('.cp'), [['all', 'ทั้งหมด'], ['i', 'รูป'], ['v', 'วิดีโอ'], ['t', 'ข้อความ']].map(function (c) { return '<button type="button" data-sf="' + c[0] + '" aria-pressed="' + (sf === c[0]) + '">' + c[1] + ' ' + C[c[0]].length + '</button>'; }).join(''));
+    put($('rwSvL'), L.length ? L.map(function (d) { var v = O[d], s = v.live || (v.th ? thumb(v.th) : ''); return '<div class="sv" data-svo="' + E(d) + '" role="button" tabindex="0"><span class="th">' + (s ? '<img src="' + E(s) + '" loading="lazy" alt="">' : (v.k === 'v' ? '🎬' : v.k === '?' ? '🔖' : '📝')) + (v.k === 'v' && s ? '<i>▶</i>' : v.n > 1 ? '<em>' + v.n + '</em>' : '') + '</span><span class="tx"><b>' + E(v.a || 'โพสต์ที่บันทึก') + '</b><p>' + E(v.t || (v.k === 'i' ? 'รูปภาพ' : v.k === 'v' ? 'วิดีโอ' : 'แตะเพื่อเปิดดู')) + '</p><small>' + ago(v.ts) + '</small></span><button type="button" data-svx="' + E(d) + '" aria-label="เลิกบันทึก"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg></button></div>'; }).join('') : '<div class="no"><span>🔖</span><b>' + (ids.length ? 'ไม่พบโพสต์' : 'ยังไม่มีโพสต์ที่บันทึก') + '</b><p>' + (ids.length ? 'ลองคำอื่นหรือเปลี่ยนหมวด' : 'กดปุ่มบันทึกใต้โพสต์ในหน้า Feed แล้วจะมาอยู่ที่นี่') + '</p></div>');
+  }
+  function unsave(id) { var a = state.savedPostIds || [], i = a.indexOf(id); if (i < 0) return; undo = { id: id, i: i }; state.savedPostIds = a.filter(function (x) { return x !== id; }); done(); var b = $('rwSvU') || document.createElement('div'); b.id = 'rwSvU'; b.setAttribute('role', 'status'); b.innerHTML = '<span>เลิกบันทึกแล้ว</span><button type="button" data-svu>ย้อนกลับ</button>'; document.body.appendChild(b); clearTimeout(unsave.t); unsave.t = setTimeout(function () { b.remove(); }, 5000); }
+  function done() { try { saveState(); } catch (e) {} saved(); try { if (window.rwAlbumSync) window.rwAlbumSync(true); } catch (e) {} }
+  /* ---------- เพื่อน ---------- */
+  var ff = 'all', fq = '';
+  function friends() {
+    var pn = $('pfPanelFriends'), u = me(); if (!pn || !u) return; var old = $('rwFrHub'), wr = $('rwPfF'), oc = $('pfFriendsList') && $('pfFriendsList').closest('.glass'); if (old) old.hidden = true;
+    if (!wr) { wr = document.createElement('div'); wr.id = 'rwPfF'; wr.innerHTML = '<input type="search" placeholder="ค้นหาเพื่อน" aria-label="ค้นหาเพื่อน"><div class="cp"></div><div class="ls"></div>'; pn.insertBefore(wr, pn.firstChild); wr.querySelector('input').addEventListener('input', function (e) { fq = e.target.value.trim().toLowerCase(); friends(); }); }
+    var on = function (x) { try { return isUserOnline(x); } catch (e) { return false; } }, F = (u.friends || []).map(U).filter(Boolean).sort(function (a, b) { return on(b) - on(a) || String(a.displayName || a.username).localeCompare(String(b.displayName || b.username), 'th'); }), O = F.filter(on), L = (ff === 'on' ? O : F).filter(function (x) { return !fq || ((x.displayName || '') + ' ' + (x.username || '')).toLowerCase().indexOf(fq) >= 0; });
+    put(wr.querySelector('.cp'), [['all', 'เพื่อน ' + F.length], ['on', 'ออนไลน์ ' + O.length], ['new', 'หาเพื่อนใหม่']].map(function (c) { return '<button type="button" data-ff="' + c[0] + '" aria-pressed="' + (ff === c[0]) + '">' + c[1] + '</button>'; }).join('')); if (oc) oc.hidden = ff !== 'new'; wr.querySelector('.ls').hidden = ff === 'new'; wr.querySelector('input').hidden = ff === 'new';
+    var mut = function (x) { return (x.friends || []).filter(function (i) { return i !== u.id && (u.friends || []).indexOf(i) >= 0; }).length; };
+    put(wr.querySelector('.ls'), L.length ? L.map(function (x) { var m = mut(x); return '<div class="fr" data-fo="' + E(x.id) + '" role="button" tabindex="0"><span class="av"><img src="' + E(x.avatar || AVATAR_URL) + '" loading="lazy" alt="">' + (on(x) ? '<i></i>' : '') + '</span><span class="tx"><b>' + E(x.displayName || x.username) + '</b><small>' + (on(x) ? 'ออนไลน์อยู่' : '@' + E(x.username || '')) + (m ? ' • เพื่อนร่วมกัน ' + m : '') + '</small></span><button type="button" data-fd="' + E(x.id) + '">แชต</button></div>'; }).join('') : '<div class="no"><span>🤝</span><b>' + (F.length ? (ff === 'on' && !fq ? 'ยังไม่มีเพื่อนออนไลน์' : 'ไม่พบชื่อนี้') : 'ยังไม่มีเพื่อน') + '</b><p>' + (F.length ? '' : 'กด “หาเพื่อนใหม่” เพื่อเริ่มเพิ่มเพื่อน') + '</p></div>');
+  }
+  /* ---------- ต่อกับของเดิม ---------- */
+  var draw = function (t) { try { if (t === 'photos') photos(); else if (t === 'saved') saved(); else if (t === 'friends') friends(); } catch (e) { console.warn('pftabs', e); } };
+  var a0 = switchPfSubtab; switchPfSubtab = function (t) { var r = a0.apply(this, arguments); draw(t); return r; }; var b0 = renderProfileTimeline; renderProfileTimeline = function () { var g = $('pfPhotosGrid'), r; if (g) g.id = 'rwPgOff'; try { r = b0.apply(this, arguments); } finally { if (g) g.id = 'pfPhotosGrid'; } draw(activePfSubtab); if (activePfSubtab !== 'photos') try { var s = $('pfStatPhotos'); if (s) s.textContent = pics('all').filter(function (x) { return x.k === 'i'; }).length; } catch (e) {} return r; }; var c0 = renderProfilePhotosSubView; renderProfilePhotosSubView = function () { var g = $('pfPhotosGrid'); if (activePhotoSubTab === 'albums' || !g) { if (g) g.__h = ''; return c0.apply(this, arguments); } var A = $('pfAlbumsList'); document.querySelectorAll('.pf-photo-sub-btn').forEach(function (b) { var on = b.dataset.photoSub === activePhotoSubTab; b.className = 'pf-photo-sub-btn px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap transition ' + (on ? 'font-bold bg-[#0866FF] text-white' : 'font-semibold bg-[#3a3b3c] text-slate-200'); }); if (A) A.classList.add('hidden'); g.classList.remove('hidden'); draw('photos'); };
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return; var b;
+    if ((b = t.closest('[data-pf-subtab]'))) { if (e.isTrusted) setTimeout(function () { var r = b.parentNode, y = r.getBoundingClientRect().top, h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rw-top')) || 64; if (Math.abs(y - h) > 30) window.scrollBy({ top: y - h - 10, behavior: 'smooth' }); }, 60); return; }
+    if ((b = t.closest('[data-pt]'))) { var x = LS[+b.dataset.pt]; if (!x) return; if (x.k === 'v') return x.pid ? rwUiOpenPost(x.pid) : window.open(x.s, '_blank', 'noopener'); return openPhotoLightbox(x.s, LS.filter(function (q) { return q.k === 'i'; }).map(function (q) { return q.s; })); }
+    if (t.closest('[data-ptm]')) { PV = Math.max(60, PV) + 60; return photos(); }
+    if ((b = t.closest('[data-sf]'))) { sf = b.dataset.sf; return saved(); } if ((b = t.closest('[data-svx]'))) return unsave(b.dataset.svx); if ((b = t.closest('[data-svo]'))) return rwUiOpenPost(b.dataset.svo);
+    if (t.closest('[data-svu]') && undo) { var A = (state.savedPostIds || []).slice(); A.splice(undo.i, 0, undo.id); state.savedPostIds = A; undo = null; $('rwSvU').remove(); return done(); }
+    if ((b = t.closest('[data-ff]'))) { ff = b.dataset.ff; return friends(); } if ((b = t.closest('[data-fd]'))) return openPrivateChat(b.dataset.fd); if ((b = t.closest('[data-fo]'))) return openMemberProfile(b.dataset.fo);
+  });
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-svo],[data-fo]')) { e.preventDefault(); e.target.click(); } });
+  /* ---------- กดเมนูล่าง/ซ้าย = ขึ้นบนสุด + ข้อมูลใหม่ ---------- */
+  var last = {}, pull = 0;
+  function top0() { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } var r = $('rwReelsList'); if (r) { r.scrollTop = 0; r.scrollLeft = 0; } }
+  function refresh(t) {
+    if (Date.now() - (last[t] || 0) < 700) return top0(); last[t] = Date.now(); top0(); spin(); var C = window.YukoCloud, live = C && C.ready && C.user && !(window.rwQuota && window.rwQuota.full()); if (live && Date.now() - pull > 60000) { pull = Date.now(); try { C.startPostSync(true); } catch (e) {} if (t === 'home') try { C.startStorySync(true); } catch (e) {} }
+    var call = function (f) { try { if (typeof f === 'function') f(); } catch (e) {} }; window.__rwFeedSeed = Date.now();
+    if (t === 'home') { window.__rwOrder = null; window.__rwFeedForce = 1; call(renderFeedPosts); call(renderStoriesAndNotes); } else if (t === 'reels') call(renderReelsFeed); else { call(renderProfileTimeline); if (live && window.rwAlbumSync) window.rwAlbumSync(true); }
+    requestAnimationFrame(top0);
+  }
+  function spin() { var s = $('rwNvS'); if (s) s.remove(); s = document.createElement('i'); s.id = 'rwNvS'; s.setAttribute('aria-hidden', 'true'); document.body.appendChild(s); setTimeout(function () { s.remove(); }, 900); }
+  document.addEventListener('click', function (e) { if (!e.isTrusted) return; var b = e.target.closest && e.target.closest('[data-tab="home"],[data-tab="reels"],[data-tab="profile"]'); if (b) setTimeout(function () { var p = $('tab-' + b.dataset.tab); if (p && !p.classList.contains('hidden')) refresh(b.dataset.tab); }, 70); });
+  var c = document.createElement('style'); c.id = 'rwPfTCss';
+  c.textContent = '#rwPtSum{display:flex;gap:8px}#rwPtSum div{flex:1;padding:10px 4px;border-radius:20px;text-align:center;font-size:13px;color:#c9c5e2;background:rgba(255,255,255,.07)}#rwPtSum b{display:block;font-size:20px;color:#fff}:is(#pfPanelAbout,#pfPanelPhotos,#pfPanelFriends,#pfPanelSaved){min-height:calc(100dvh - 150px)}.pf-subtab-btn{min-height:40px;font-size:13.5px!important}.rwPg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(min-width:760px){.rwPg{grid-template-columns:repeat(5,minmax(0,1fr))}}.rwPg.hidden{display:none}.rwPg button{position:relative;aspect-ratio:1;overflow:hidden;border-radius:18px;background:#1b1a2b;transition:scale .15s}.rwPg button:active{scale:.95}.rwPg img,.rwPg video{width:100%;height:100%;object-fit:cover}.rwPg i{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:rgba(0,0,0,.6)}.rwPg small{position:absolute;left:6px;right:6px;bottom:6px;overflow:hidden;padding:3px 8px;border-radius:99px;font-size:11.5px;white-space:nowrap;text-overflow:ellipsis;background:rgba(0,0,0,.6)}.rwPg .mo{grid-column:1/-1;aspect-ratio:auto;min-height:48px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08)}'
+    + ':is(.rwPg,#rwSvL,#rwPfF) .no{grid-column:1/-1;padding:34px 16px;text-align:center}:is(.rwPg,#rwSvL,#rwPfF) .no span{font-size:36px}:is(.rwPg,#rwSvL,#rwPfF) .no b{display:block;margin-top:6px;font-size:16px;color:#fff}:is(.rwPg,#rwSvL,#rwPfF) .no p{margin-top:4px;font-size:14px;color:#b6b2cf}:is(#rwSvT,#rwPfF) input{width:100%;min-height:46px;padding:0 18px;border:0;border-radius:99px;font-size:16px;color:#fff;background:rgba(255,255,255,.09)}:is(#rwSvT,#rwPfF) .cp{display:flex;gap:8px;overflow-x:auto;margin:10px 0;scrollbar-width:none}:is(#rwSvT,#rwPfF) .cp button{flex:none;min-height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:700;color:#dcd8f2;background:rgba(255,255,255,.08)}:is(#rwSvT,#rwPfF) .cp button[aria-pressed=true]{color:#fff;background:#6d4aff}#rwPfF [hidden],#rwSvT[hidden],#pfPanelFriends>[hidden]{display:none!important}'
+    + '#rwSvL{display:grid;gap:10px}@media(min-width:900px){#rwSvL,#rwPfF .ls{grid-template-columns:1fr 1fr}}.sv,.fr{display:flex;align-items:center;gap:13px;padding:10px;border-radius:24px;text-align:left;background:rgba(255,255,255,.06);cursor:pointer}.sv .th{position:relative;flex:none;width:78px;height:78px;overflow:hidden;border-radius:18px;display:grid;place-items:center;font-size:28px;background:#26223f}.sv .th img{width:100%;height:100%;object-fit:cover}.sv .th i,.sv .th em{position:absolute;right:5px;bottom:5px;min-width:22px;padding:2px 6px;border-radius:99px;font-size:11px;font-style:normal;text-align:center;color:#fff;background:rgba(0,0,0,.65)}.sv .tx,.fr .tx{flex:1;min-width:0}.sv b,.fr b{display:block;overflow:hidden;font-size:15px;color:#fff;white-space:nowrap;text-overflow:ellipsis}.sv p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0;font-size:14px;line-height:1.45;color:#cfcbe4}.sv small,.fr small{font-size:12.5px;color:#a29dc0}.sv>button{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fbbf24}'
+    + '#rwPfF .ls{display:grid;gap:8px}.fr .av{position:relative;flex:none}.fr .av img{width:54px;height:54px;border-radius:50%;object-fit:cover}.fr .av i{position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2.5px solid #1c1b2a}.fr>button{flex:none;min-height:42px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;color:#fff;background:#6d4aff}#rwSvU{position:fixed;z-index:9600;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:99px;font-size:14px;color:#fff;background:#2b2744;box-shadow:0 12px 30px rgba(0,0,0,.5)}#rwSvU button{min-height:40px;padding:0 16px;border-radius:99px;font-weight:800;color:#c4b5fd;background:rgba(255,255,255,.1)}'
+    + '#rwNvS{position:fixed;z-index:9300;left:0;right:0;top:calc(var(--rw-top,56px) - 2px);height:3px;transform-origin:0 50%;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);animation:rwNvS .85s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}@keyframes rwNvS{0%{transform:scaleX(0)}70%{transform:scaleX(1);opacity:1}100%{opacity:0}}'; document.head.appendChild(c);
+  window.rwPfTabs = { photos: photos, saved: saved, friends: friends, refresh: refresh };
 })();
 </script>
 </body>
