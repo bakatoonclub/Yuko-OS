@@ -413,6 +413,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('ส่งเพลง: แอดมินให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(AD, 'musicEditors', 'ME1'), { by: 'ME1', ts: 1 }));
     await yes('ส่งเพลง: เจ้าของให้สิทธิ์ได้', setDoc(doc(OW, 'musicEditors', 'ME1'), { by: 'OWN', ts: 1 }));
     await yes('ส่งเพลง: ได้สิทธิ์แล้วส่งคำขอได้', setDoc(doc(AD, 'approvals', 's2'), req));
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'ME2'), { role: 'moderator', updatedBy: 'x' }); });
+    const MD = mkc('ME2'), req2 = Object.assign({}, req, { by: 'ME2' });
+    await no('ส่งเพลง: ผู้ดูแลที่ยังไม่ได้สิทธิ์ส่งไม่ได้', setDoc(doc(MD, 'approvals', 's4'), req2));
+    await yes('ส่งเพลง: เจ้าของให้สิทธิ์ผู้ดูแลได้', setDoc(doc(OW, 'musicEditors', 'ME2'), { by: 'OWN', ts: 1 }));
+    await yes('ส่งเพลง: ผู้ดูแลที่ได้สิทธิ์ส่งคำขอได้', setDoc(doc(MD, 'approvals', 's5'), req2));
+    await no('ส่งเพลง: ผู้ดูแลเขียนคลังตรงไม่ได้', setDoc(doc(MD, 'musicLib', 's6'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME2', ts: 1 }));
     await no('ส่งเพลง: แอดมินเขียนคลังตรงไม่ได้', setDoc(doc(AD, 'musicLib', 's3'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME1', ts: 1 }));
   }
   { // v2.477 เพลงหน้าโปรไฟล์
