@@ -2607,6 +2607,10 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
           <button type="button" id="btnCloseAccount" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-sm font-bold">ปิดบัญชีของฉัน…</button>
         </div>
       </section>
+  <section id="tab-reels" class="tab-panel hidden" aria-label="Reels">
+    <div class="rw-reels-head"><h2>Reels</h2><button type="button" data-tab="home">กลับไป Feed</button></div>
+    <div id="rwReelsList"></div>
+  </section>
     </main>
 
     <!-- Floating Scroll-Aware Live Voice Mic Button (FAB) -->
@@ -2637,10 +2641,6 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     </nav>
   </div>
 
-  <section id="tab-reels" class="tab-panel hidden" aria-label="Reels">
-    <div class="rw-reels-head"><h2>Reels</h2><button type="button" data-tab="home">กลับไป Feed</button></div>
-    <div id="rwReelsList"></div>
-  </section>
 
   <!-- Modal: Add / Edit Memory -->
   <div id="memoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -4154,7 +4154,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.451.0';
+    const APP_VERSION = '2.453.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4173,6 +4173,8 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.453.0', date: '2026-12-22', at: '2026-12-23T01:30:00+07:00', pub: ['🎤 แชตกับเพื่อนอัดเสียงส่งได้ มีสเปกตรัม กรอเสียงได้ นับเวลา หยุด/ปิดได้', '🔗 ลิงก์ในแชตกับเพื่อนแสดงเป็นการ์ด'], dev: ['rwAudio จาก tools/worldmedia_v1.js • chats message เพิ่ม mdur/mpeaks (ไม่แก้กฎ)'] },
+      { v: '2.452.0', date: '2026-12-22', at: '2026-12-23T01:00:00+07:00', pub: ['🎬 แก้หน้า Reels ว่างเปล่า • คลิปเล่นเองเมื่อเลื่อนถึง • คลิปของเพื่อนขึ้นก่อน'], dev: ['#tab-reels เคยอยู่นอก <main> (แสดงใต้จอ) • tools/reels_v1.js'] },
       { v: '2.451.0', date: '2026-12-22', at: '2026-12-23T00:30:00+07:00', pub: ['🌐 แชตโลกส่งรูป ไฟล์เสียง และอัดเสียงได้ มีสเปกตรัม กรอเสียงได้ นับเวลา หยุด/ปิดได้', '🔗 ลิงก์รูป วิดีโอ เสียง และเว็บต่างๆ แสดงเป็นการ์ดในแชต'], dev: ['tools/worldmedia_v1.js • worldChat เพิ่ม mtype/url/dur/peaks (ต้องวาง firestore.rules ใหม่)'] },
       { v: '2.450.0', date: '2026-12-22', at: '2026-12-22T23:50:00+07:00', pub: ['💜 การ์ดเกี่ยวกับแอปออกแบบใหม่ ใช้รูปโลโก้จริง', '🔐 การลบโพสต์ผู้ใช้และการแก้ระบบต้องให้เจ้าของอนุมัติ • ทีมงานส่งคำขอได้'], dev: ['tools/approve_v1.js • approvals + config/about • rules: canModOver/roles/catalog/musicLib เหลือเจ้าของเท่านั้น • ต้องวาง firestore.rules ใหม่'] },
       { v: '2.449.0', date: '2026-12-22', at: '2026-12-22T23:20:00+07:00', pub: ['🧹 เอาหน้าต่างอัปเดตกลางจอออก เวอร์ชันใหม่จะอัปเดตเองตอนว่าง หรือกดจากแถบเล็กด้านล่าง'], dev: ['ลบ #updatePopupModal และแจ้งเตือนซ้ำ เหลือ #updateBanner'] },
@@ -11434,7 +11436,8 @@ ${msg}`;
       });
 
       const eligible = opt.reels ? filteredPosts.filter(p => p.media && p.media.type === 'video' && p.media.src) : filteredPosts;
-      const rankedAll = (opt.mine || opt.author || opt.reels) ? eligible.slice().sort((a,b) => Number(b.ts || 0) - Number(a.ts || 0)) : sortFeedByAffinity(eligible, cu);
+      const __near = (p) => (opt.reels && (myFriends.includes(p.authorId) || p.authorId === myKey)) ? 1 : 0;
+      const rankedAll = (opt.mine || opt.author || opt.reels) ? eligible.slice().sort((a,b) => __near(b) - __near(a) || Number(b.ts || 0) - Number(a.ts || 0)) : sortFeedByAffinity(eligible, cu);
       const rankedPosts = rankedAll.slice(0, opt.mine ? (window.__pfVisible || 10) : (window.__feedVisible || 12));
       const feedHasMore = rankedAll.length > rankedPosts.length;
 
@@ -12759,7 +12762,7 @@ ${viewUrl}`,
       const u = m && m.murl; if (!u || !/^https:\/\/res\.cloudinary\.com\//.test(u)) return '';
       const e = escapeHtml(u);
       if (m.mkind === 'video') return `<video src="${e}" controls playsinline preload="metadata" class="rounded-xl max-h-56 w-full mt-1 bg-black"></video>`;
-      if (m.mkind === 'audio') return `<audio src="${e}" controls preload="none" class="mt-1 w-full max-w-[240px]"></audio>`;
+      if (m.mkind === 'audio') return (window.rwAudio && window.rwAudio.bubble(u, m.mdur, m.mpeaks)) || `<audio src="${e}" controls preload="none" class="mt-1 w-full max-w-[240px]"></audio>`;
       return `<img src="${e}" data-lightbox-src="${e}" class="rounded-xl max-h-48 object-contain mt-1 border border-white/15 cursor-zoom-in" />`;
     }
     // v2.195 แชตส่วนตัวแบบใหม่: เด้งดึ๋ง, ดับเบิลแตะ ❤️, กดค้าง = รีแอค/แก้ไข/คัดลอก/ลบ, อ่านแล้ว
@@ -12980,6 +12983,7 @@ ${viewUrl}`,
       if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
       let driveFileId = null; let cup = null;
       if (pendingDmMedia && pendingDmMedia.blob) {
+        if (pendingDmMedia.kind === 'audio' && !pendingDmMedia.peaks && window.rwAudio) { const a = await window.rwAudio.analyse(pendingDmMedia.blob); pendingDmMedia.dur = Math.round(a.dur); pendingDmMedia.peaks = a.peaks; }
         cup = await cldChatUpload(pendingDmMedia);
         if (!cup && pendingDmMedia.kind && pendingDmMedia.kind !== 'image') { showToast('อัปโหลดไฟล์ขึ้น Cloud ไม่สำเร็จ ลองใหม่อีกครั้งค่ะ (ต้องเข้าสู่ระบบ Cloud และไฟล์ไม่เกินขนาดที่กำหนด)', 'warn'); return; }
       }
@@ -12990,6 +12994,7 @@ ${viewUrl}`,
         sticker: stickerStr || undefined,
         image: (pendingDmMedia && !cup && pendingDmMedia.dataUrl) ? pendingDmMedia.dataUrl : undefined,
         murl: cup ? cup.url : undefined, mkind: cup ? cup.kind : undefined, mpid: cup ? cup.pid : undefined,
+        mdur: cup && cup.kind === 'audio' ? pendingDmMedia.dur || 0 : undefined, mpeaks: cup && cup.kind === 'audio' ? pendingDmMedia.peaks || '' : undefined,
         driveFileId: driveFileId || undefined,
         ref: window.__dmReplyTo || undefined,
         ts: Date.now()
@@ -20043,7 +20048,7 @@ ${viewUrl}`,
         if (msg.sticker) body.sticker = String(msg.sticker).slice(0, 16);
         if (msg.ref && typeof msg.ref === 'object') { const rf = msg.ref; body.ref = { k: rf.k === 'note' ? 'note' : rf.k === 'msg' ? 'msg' : 'story', t: String(rf.t || '').slice(0, 120), v: rf.v ? 1 : 0 }; if (rf.th && String(rf.th).length < 20000 && /^(data:image\/jpeg;base64,|https:\/\/res\.cloudinary\.com\/)/.test(String(rf.th))) body.ref.th = String(rf.th); }
         if (msg.image && String(msg.image).length < 600000) body.image = msg.image;
-        if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); }
+        if (msg.murl) { body.murl = String(msg.murl).slice(0, 590); body.mkind = msg.mkind; body.mpid = String(msg.mpid || '').slice(0, 190); if (msg.mkind === 'audio') { body.mdur = Number(msg.mdur) || 0; body.mpeaks = String(msg.mpeaks || '').slice(0, 120); } }
         ref.set(body).catch(e => { msg.failed = true; fsErr(e); });
         return true;
       };
@@ -20087,7 +20092,7 @@ ${viewUrl}`,
             if (mine) { // ข้อความเราเองที่ส่งไว้ก่อนมี cid (เครื่องนี้) ให้จับคู่ด้วยเวลา
               const dup = arr.find(x => !x.cid && x.from === cu.id && x.ts === m.ts); if (dup) { dup.cid = d.id; continue; }
             }
-            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, ts: m.ts || Date.now(), cid: d.id, rx: m.rx || undefined, edited: m.edited || undefined, readAt: m.readAt || undefined, ref: (m.ref && typeof m.ref === 'object') ? m.ref : undefined });
+            arr.push({ from: mine ? cu.id : peer.id, to: mine ? peer.id : cu.id, text: m.text || '', sticker: m.sticker || undefined, image: m.image || undefined, murl: m.murl || undefined, mkind: m.mkind || undefined, mpid: m.mpid || undefined, mdur: Number(m.mdur) || 0, mpeaks: typeof m.mpeaks === 'string' ? m.mpeaks.slice(0, 120) : '', ts: m.ts || Date.now(), cid: d.id, rx: m.rx || undefined, edited: m.edited || undefined, readAt: m.readAt || undefined, ref: (m.ref && typeof m.ref === 'object') ? m.ref : undefined });
             added++;
             if (!mine && Number(m.ts || 0) > seen) newIn.push(m);
             maxTs = Math.max(maxTs, Number(m.ts || 0));
@@ -31762,10 +31767,10 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
 
   /* ---------- การ์ดลิงก์ที่ตัวพรีวิวเดิมไม่รองรับ ---------- */
   function links(list) {
-    list.querySelectorAll('.wcText').forEach(function (p) {
+    list.querySelectorAll('.wcText, .rw-bub .whitespace-pre-wrap').forEach(function (p) {
       var box = p.parentNode; if (box.getAttribute('data-wcl')) return; box.setAttribute('data-wcl', '1');
       var m = (p.textContent || '').match(/https:\/\/[^\s<>"']+/); if (!m) return; var u = m[0].replace(/[),.!?\]]+$/, ''), url; try { url = new URL(u); } catch (e) { return; }
-      if (window.rwLinkPreview && window.rwLinkPreview.site(u)) return;
+      if (window.rwLinkPreview && window.rwLinkPreview.site(u) && !p.classList.contains('whitespace-pre-wrap')) return;
       var h = /\.(png|jpe?g|webp|gif)$/i.test(url.pathname) ? '<img class="wcm-img" src="' + E(url.href) + '" loading="lazy" referrerpolicy="no-referrer" alt="" data-wcimg="' + E(url.href) + '">' :
         /\.(mp4|webm|mov)$/i.test(url.pathname) ? '<video class="wcm-vid" src="' + E(url.href) + '" controls playsinline preload="metadata"></video>' :
         /\.(mp3|m4a|wav|ogg|aac)$/i.test(url.pathname) ? '<div class="wcm-a" data-au="' + E(url.href) + '" data-d="0"><button type="button" class="pl">▶</button><div class="wcm-w">' + bars('') + '</div><span class="wcm-t">0:00</span><button type="button" class="x">✕</button></div>' :
@@ -31812,12 +31817,12 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
     if (!R) return; var r = R; R = null; cancelAnimationFrame(r.raf); r.bar.remove(); r.foot.style.display = '';
     r.send = send; try { r.mr.stop(); } catch (e) {}
   }
-  async function startRec(win) {
+  async function startRec(foot, done) {
     if (R) return; if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เครื่องนี้อัดเสียงในเบราว์เซอร์ไม่ได้ค่ะ', 'warn');
     var stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return showToast('อนุญาตให้ใช้ไมโครโฟนก่อนนะคะ', 'warn'); }
     var A = window.AudioContext || window.webkitAudioContext, ac = new A(), an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an);
     var mr = new MediaRecorder(stream), chunks = [], levels = [], t0 = Date.now();
-    var foot = win.querySelector('.ft'), bar = document.createElement('div'); bar.id = 'wcRec'; bar.innerHTML = '<button type="button" data-rec="x" aria-label="ยกเลิก">✕</button><span class="dot"></span><b>0:00</b><canvas width="300" height="72"></canvas><button type="button" class="go" data-rec="ok" aria-label="ส่ง">➤</button>';
+    var bar = document.createElement('div'); bar.id = 'wcRec'; bar.innerHTML = '<button type="button" data-rec="x" aria-label="ยกเลิก">✕</button><span class="dot"></span><b>0:00</b><canvas width="300" height="72"></canvas><button type="button" class="go" data-rec="ok" aria-label="ส่ง">➤</button>';
     foot.style.display = 'none'; foot.parentNode.appendChild(bar);
     var me = R = { mr: mr, foot: foot, bar: bar, raf: 0, send: false };
     mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
@@ -31825,12 +31830,12 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
       stream.getTracks().forEach(function (t) { t.stop(); }); try { ac.close(); } catch (e) {}
       var dur = Math.min(MAXS, (Date.now() - t0) / 1000); if (!me.send || dur < 0.6 || !chunks.length) return;
       var top = Math.max.apply(null, levels.concat(1)), v = []; for (var i = 0; i < N; i++) v.push(Math.min(9, Math.round((levels[Math.floor(i * levels.length / N)] || 0) / top * 9)));
-      sendBlob('audio', new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }), v.join(''), dur);
+      done(new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }), v.join(''), dur, mr.mimeType || 'audio/mp4');
     };
     bar.addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (b) endRec(b.dataset.rec === 'ok'); });
     var cv = bar.querySelector('canvas'), g = cv.getContext('2d'), data = new Uint8Array(an.frequencyBinCount), last = 0;
     (function draw() {
-      if (R !== me) return; if (!bar.isConnected) return endRec(false);
+      if (R !== me) return; if (!bar.isConnected || !bar.offsetParent) return endRec(false);
       an.getByteFrequencyData(data); var s = (Date.now() - t0) / 1000, sum = 0, n = 32; g.clearRect(0, 0, 300, 72);
       for (var i = 0; i < n; i++) { var val = data[i * 2] / 255; sum += val; var h = Math.max(4, val * 70); g.fillStyle = 'hsl(' + (190 + i * 5) + ',90%,70%)'; g.fillRect(i * (300 / n) + 2, (72 - h) / 2, 300 / n - 4, h); }
       if (Date.now() - last > 100) { last = Date.now(); levels.push(sum / n); }
@@ -31838,6 +31843,26 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
       me.raf = requestAnimationFrame(draw);
     })();
     mr.start(250);
+  }
+
+  /* ---------- แชตกับเพื่อน ---------- */
+  window.rwAudio = {
+    bubble: function (url, dur, peaks) { return window.rwWcBubble({ url: url, mtype: 'audio', dur: dur, peaks: peaks }); },
+    record: startRec, analyse: analyse
+  };
+  var dm = document.getElementById('privateChatModal'), dml = document.getElementById('dmMessagesList'), pickBtn = document.getElementById('btnPickDmImg');
+  if (dm && dml && pickBtn) {
+    pickBtn.insertAdjacentHTML('afterend', '<button type="button" id="btnDmMic" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="อัดเสียง" aria-label="อัดเสียง">🎤</button>');
+    document.getElementById('btnDmMic').addEventListener('click', function () {
+      var peer = activeDmPeerId;
+      startRec(pickBtn.parentNode, function (blob, peaks, dur, mime) {
+        if (activeDmPeerId !== peer) return showToast('เปลี่ยนห้องแชตแล้ว ข้อความเสียงไม่ได้ถูกส่งค่ะ', 'info');
+        pendingDmMedia = { kind: 'audio', blob: blob, mime: mime, name: 'voice', dataUrl: '', dur: Math.round(dur), peaks: peaks };
+        showToast('กำลังส่งเสียง…', 'info'); sendPrivateMessage();
+      });
+    });
+    new MutationObserver(function () { links(dml); sync(); }).observe(dml, { childList: true });
+    new MutationObserver(function () { if (dm.classList.contains('hidden')) { stop(); endRec(false); } }).observe(dm, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ---------- ต่อเข้ากับหน้าต่างแชตโลก ---------- */
@@ -31849,10 +31874,53 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
     var ft = w.querySelector('.ft'); if (!ft) return;
     ft.insertAdjacentHTML('afterbegin', '<button type="button" class="wcb" data-wcb="file" aria-label="ส่งรูปหรือไฟล์เสียง">＋</button><button type="button" class="wcb" data-wcb="mic" aria-label="อัดเสียง">🎤</button><input type="file" data-wcf accept="image/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac" style="display:none">');
     var f = ft.querySelector('[data-wcf]'); f.addEventListener('change', function () { pick(f.files && f.files[0]); f.value = ''; });
-    ft.addEventListener('click', function (e) { var b = e.target.closest('[data-wcb]'); if (!b) return; if (b.dataset.wcb === 'file') f.click(); else startRec(w); });
+    ft.addEventListener('click', function (e) { var b = e.target.closest('[data-wcb]'); if (!b) return; if (b.dataset.wcb === 'file') f.click(); else startRec(ft, function (blob, peaks, dur) { sendBlob('audio', blob, peaks, dur); }); });
     var list = w.querySelector('.ls'); var run = function () { links(list); sync(); }; new MutationObserver(run).observe(list, { childList: true }); run();
   }
   new MutationObserver(wire).observe(document.body, { childList: true });
+})();
+</script>
+<script>
+/* v2.452 Reels: คลิปเล่นเองเมื่อเลื่อนถึง (หยุดเมื่อพ้นจอ) + ดึงคลิปสาธารณะจาก Cloud ให้มีดู — ฝังใน index.html ก่อน </body> */
+(function () {
+  if (window.__rwReels) return; window.__rwReels = 1;
+  var box = document.getElementById('rwReelsList'), tab = document.getElementById('tab-reels');
+  if (!box || !tab || !('IntersectionObserver' in window)) return;
+  var css = document.createElement('style'); css.id = 'rwReelsCss'; css.textContent = '#rwReelsList article{scroll-margin-top:70px}#rwReelsList video{min-height:46dvh}.rw-unm{display:block;margin:6px auto 0;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:800}';
+  document.head.appendChild(css);
+  var vis = new Map(), sound = false, current = null;
+  var shown = function () { return !tab.classList.contains('hidden'); };
+  function play(v) {
+    if (current && current !== v) { try { current.pause(); } catch (e) {} }
+    current = v; v.playsInline = true; v.loop = true; v.muted = !sound;
+    v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }).then(function () {
+      var n = v.parentNode && v.parentNode.querySelector('.rw-unm');
+      if (v.muted && !n && v.parentNode) { n = document.createElement('button'); n.type = 'button'; n.className = 'rw-unm'; n.textContent = '🔊 แตะเพื่อเปิดเสียง'; n.onclick = function () { sound = true; v.muted = false; n.remove(); v.play().catch(function () {}); }; v.parentNode.appendChild(n); }
+      else if (!v.muted && n) n.remove();
+    });
+  }
+  function choose() {
+    if (!shown() || document.hidden) { if (current) current.pause(); return; }
+    var best = null, r = 0.55; vis.forEach(function (ratio, v) { if (!v.isConnected) { vis.delete(v); return; } if (ratio >= r) { r = ratio; best = v; } });
+    if (best) { if (best !== current || best.paused && !best.dataset.userPaused) play(best); } else if (current) current.pause();
+  }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); }); choose(); }, { threshold: [0, 0.55, 0.8, 1] });
+  function watch() { box.querySelectorAll('video').forEach(function (v) { if (v.dataset.rwW) return; v.dataset.rwW = '1'; v.preload = 'metadata'; io.observe(v); v.addEventListener('pause', function () { if (v === current && shown() && (vis.get(v) || 0) >= 0.55) v.dataset.userPaused = '1'; }); v.addEventListener('play', function () { delete v.dataset.userPaused; }); }); }
+  new MutationObserver(watch).observe(box, { childList: true });
+  new MutationObserver(function () { if (shown()) { watch(); load(); window.scrollTo(0, 0); setTimeout(choose, 300); } else { if (current) current.pause(); current = null; } }).observe(tab, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', choose);
+
+  /* ฟีดซิงก์แค่ 3 วันล่าสุด → เปิด Reels แล้วดึงคลิปสาธารณะเพิ่ม (ครั้งละรอบ) */
+  var loaded = 0;
+  async function load() {
+    var C = window.YukoCloud; if (!(C && C.ready && C.user && C.db && C.importPostById) || Date.now() - loaded < 10 * 60000) return; loaded = Date.now();
+    try {
+      var have = {}; (state.feedPosts || []).forEach(function (p) { if (p && p.media && p.media.src) have[p.id] = 1; });
+      var s = await C.db.collection('posts').where('privacy', '==', 'public').where('mtype', '==', 'video').limit(30).get(), n = 0;
+      for (var i = 0; i < s.docs.length; i++) { var d = s.docs[i]; if (have[d.id] || d.data().authorUid === C.user.uid) continue; await C.importPostById(d.id); n++; }
+      if (n) { try { saveState(); } catch (e) {} if (shown()) renderReelsFeed(); }
+    } catch (e) { loaded = 0; }
+  }
 })();
 </script>
 </body>
