@@ -4,7 +4,7 @@
   if (window.__rwGrant) return; window.__rwGrant = 1;
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ' };
-  var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
+  var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง ออกแบบชุด และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
   /* [คอลเลกชัน, แปลงเอกสารเป็นรายการสิทธิ์ {คีย์: [ไอคอน, ชื่อ, คำอธิบาย]}] */
   var SOURCES = [
     ['roles', function (d) {
@@ -15,6 +15,7 @@
       return o;
     }],
     ['musicEditors', function (d) { return d ? { music: ['🎼', 'ลงเพลง OFFICIAL ได้แล้ว', 'เริ่มลงเพลงในสตูดิโอได้เลย', 'studio'] } : {}; }],
+    ['drawers', function (d) { return d ? { art: ['🎨', 'คุณเป็นนักวาดของ RealWorld แล้ว', 'ส่งชุดและไอเท็มที่วาดเองได้เลยในสตูดิโอนักวาด', 'art'] } : {}; }],
     ['voiceActors', function (d) { return d ? { voice: ['🎙️', 'คุณเป็นนักพากย์น้องแล้ว', 'เริ่มอัดเสียงในสตูดิโอได้เลย', 'studio'] } : {}; }],
     ['verified', function (d) { return d ? { ver: ['✔️', 'บัญชีของคุณเป็นบัญชีทางการแล้ว', 'มีเครื่องหมายยืนยันข้างชื่อทั่วทั้งแอป'] } : {}; }],
     ['supporters', function (d) { return d ? { sup: ['💎', 'คุณได้รับสถานะผู้สนับสนุน', 'ขอบคุณที่สนับสนุนเรา 💖'] } : {}; }]
@@ -29,9 +30,9 @@
   function show() {
     if (showing || !queue.length) return; showing = true; var g = queue.shift();
     var el = document.createElement('div'); el.id = 'rwGp'; el.setAttribute('role', 'dialog');
-    el.innerHTML = '<div class="c"><div class="ry"></div><div class="ic">' + g[0] + '</div><b>🎉 ' + E(g[1]) + '</b><p>' + E(g[2]) + '</p><button type="button">' + (g[3] === 'studio' ? 'เปิดสตูดิโอ' : g[3] === 'bugdesk' ? 'เปิดโต๊ะแจ้งบั๊ก' : 'รับทราบ') + '</button></div>';
+    el.innerHTML = '<div class="c"><div class="ry"></div><div class="ic">' + g[0] + '</div><b>🎉 ' + E(g[1]) + '</b><p>' + E(g[2]) + '</p><button type="button">' + (g[3] === 'studio' ? 'เปิดสตูดิโอ' : g[3] === 'art' ? 'เริ่มส่งผลงาน' : g[3] === 'bugdesk' ? 'เปิดโต๊ะแจ้งบั๊ก' : 'รับทราบ') + '</button></div>';
     for (var i = 0; i < 26; i++) { var s = document.createElement('span'); s.className = 'cf'; s.textContent = ['🎊', '✨', '⭐', '💖', '🎉'][i % 5]; s.style.left = (i * 97 % 100) + '%'; s.style.animationDuration = (2 + (i % 7) * .35) + 's'; s.style.animationDelay = (i % 9) * .12 + 's'; el.appendChild(s); }
-    el.querySelector('button').onclick = function () { el.remove(); showing = false; if (g[3] === 'studio' && window.rwStudio) window.rwStudio(); if (g[3] === 'bugdesk' && window.rwBugDesk) window.rwBugDesk.open(); setTimeout(show, 200); };
+    el.querySelector('button').onclick = function () { el.remove(); showing = false; if (g[3] === 'studio' && window.rwStudio) window.rwStudio(); if (g[3] === 'art' && window.rwArtStudio) window.rwArtStudio.open('new'); if (g[3] === 'bugdesk' && window.rwBugDesk) window.rwBugDesk.open(); setTimeout(show, 200); };
     document.body.appendChild(el);
     try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.up(); } catch (e) {} try { navigator.vibrate && navigator.vibrate([20, 60, 40]); } catch (e) {}
     try { if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'system', toUserId: state.currentUserId, fromName: 'RealWorld', title: '🎉 ' + g[1], body: g[2], playSound: false }); } catch (e) {}
@@ -41,12 +42,12 @@
   function load(u) { try { return JSON.parse(localStorage.getItem(key(u)) || 'null') || {}; } catch (e) { return {}; } }
   /* v2.541 สิทธิ์ต้องใช้ได้ทันที ไม่ต้องปิดเปิดแอป: อัปเดตธงให้ทุกฟีเจอร์ + แจ้ง event 'rwgrant' (ฟีเจอร์ใหม่ฟัง event นี้) */
   /* v2.548 แหล่งเดียวของสิทธิ์ครีเอเตอร์ = เอกสารรายคน หรือยศ (creator: พากย์+เพลง+มีม • voice: พากย์) โมดูลอื่นห้ามตั้งค่าเอง */
-  var G = { music: false, voice: false };
-  function sync() { var C = window.YukoCloud, r = (C && C.myRole) || '', off = r === 'suspended' || r === 'banned'; window.rwMusicEditor = !off && (G.music || r === 'creator'); window.rwVoiceActor = !off && (G.voice || r === 'creator' || r === 'voice'); }
+  var G = { music: false, voice: false, art: false };
+  function sync() { var C = window.YukoCloud, r = (C && C.myRole) || '', off = r === 'suspended' || r === 'banned'; window.rwMusicEditor = !off && (G.music || r === 'creator'); window.rwVoiceActor = !off && (G.voice || r === 'creator' || r === 'voice'); window.rwArtist = !off && (G.art || r === 'creator'); }
   window.addEventListener('yukocloud:role', sync, true); window.rwCreatorSet = function (k, v) { G[k] = !!v; sync(); };
-  var LIVE = { musicEditors: function (i) { window.rwCreatorSet('music', i.music); }, voiceActors: function (i) { window.rwCreatorSet('voice', i.voice); } };
+  var LIVE = { musicEditors: function (i) { window.rwCreatorSet('music', i.music); }, voiceActors: function (i) { window.rwCreatorSet('voice', i.voice); }, drawers: function (i) { window.rwCreatorSet('art', i.art); } };
   function live(col, items) { try { if (LIVE[col]) LIVE[col](items); window.dispatchEvent(new CustomEvent('rwgrant', { detail: { col: col, keys: Object.keys(items) } })); window.dispatchEvent(new CustomEvent('yukocloud:role')); } catch (e) {} }
-  function nameOf(k) { var p = k.split(':'); return p[0] === 'role' ? 'ยศ ' + ((RANK[p[1]] || [])[1] || p[1]) : p[0] === 'perm' ? PN[p[1]] || '' : { music: 'สิทธิ์ลงเพลง', voice: 'สิทธิ์พากย์เสียง', ver: 'เครื่องหมายบัญชีทางการ', sup: 'สถานะผู้สนับสนุน' }[k] || ''; }
+  function nameOf(k) { var p = k.split(':'); return p[0] === 'role' ? 'ยศ ' + ((RANK[p[1]] || [])[1] || p[1]) : p[0] === 'perm' ? PN[p[1]] || '' : { music: 'สิทธิ์ลงเพลง', voice: 'สิทธิ์พากย์เสียง', art: 'สิทธิ์นักวาด', ver: 'เครื่องหมายบัญชีทางการ', sup: 'สถานะผู้สนับสนุน' }[k] || ''; }
   function apply(u, col, items) {
     live(col, items);
     var seen = load(u), first = !seen[col], old = seen[col] || [], now = Object.keys(items);
@@ -59,7 +60,7 @@
   }
   function watch() {
     var C = window.YukoCloud; var u = C && C.ready && C.user && C.db ? C.user.uid : '';
-    if (u === forUid) return; subs.forEach(function (f) { try { f(); } catch (e) {} }); subs = []; forUid = u; queue = []; G = { music: false, voice: false }; sync();
+    if (u === forUid) return; subs.forEach(function (f) { try { f(); } catch (e) {} }); subs = []; forUid = u; queue = []; G = { music: false, voice: false, art: false }; sync();
     if (!u || C.myRole === 'owner' || window.__rwViewAs) return;
     SOURCES.forEach(function (src) {
       try { subs.push(C.db.collection(src[0]).doc(u).onSnapshot(function (d) { if (d.metadata && d.metadata.fromCache) return; apply(u, src[0], src[1](d.exists ? d.data() : null)); }, function () {})); } catch (e) {}

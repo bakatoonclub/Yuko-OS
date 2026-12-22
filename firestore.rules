@@ -872,7 +872,7 @@ service cloud.firestore {
     match /catalogOverrides/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^[A-Za-z0-9_]{1,40}$')
-        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'by', 'ts', 'art', 'au']) && inc().get('art', '') is string && inc().get('art', '').size() <= 40 && inc().get('au', '') is string && inc().get('au', '').size() <= 128 && inc().by == request.auth.uid && inc().ts is int
         && (!('n' in inc().keys()) || (inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 40))
         && (!('d' in inc().keys()) || (inc().d is string && inc().d.size() <= 160))
         && (!('ic' in inc().keys()) || (inc().ic is string && inc().ic.size() >= 1 && inc().ic.size() <= 8))
@@ -883,7 +883,7 @@ service cloud.firestore {
     match /catalogCustom/{iid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !blocked() && canEditCatalog() && iid.matches('^x_[a-z0-9]{3,24}$')
-        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'g', 's', 'p', 'f', 'm', 'h', 'b', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().keys().hasOnly(['n', 'd', 'ic', 'img', 'g', 's', 'p', 'f', 'm', 'h', 'b', 'by', 'ts', 'art', 'au']) && inc().get('art', '') is string && inc().get('art', '').size() <= 40 && inc().get('au', '') is string && inc().get('au', '').size() <= 128 && inc().by == request.auth.uid && inc().ts is int
         && inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 40 && inc().d is string && inc().d.size() <= 160
         && inc().ic is string && inc().ic.size() >= 1 && inc().ic.size() <= 8
         && (!('img' in inc().keys()) || (inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*')))
@@ -961,6 +961,20 @@ service cloud.firestore {
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
     }
     // v2.531 เสียงพากย์น้อง: เจ้าของเลือกนักพากย์ • นักพากย์ส่งเป็น pending • เจ้าของอนุมัติเป็น live
+    // v2.582 นักวาด: เจ้าของให้สิทธิ์ → ส่งผลงานรออนุมัติ → เจ้าของอนุมัติเท่านั้น (ขึ้นตลาดผ่าน catalogCustom/catalogOverrides)
+    match /drawers/{uid} {
+      allow read: if signedIn();
+      allow write: if ownerAcct();
+    }
+    match /artItems/{aid} {
+      function canDraw() { return ownerAcct() || myRole() == 'creator' || exists(/databases/$(database)/documents/drawers/$(request.auth.uid)); }
+      function okArt() { return inc().keys().hasOnly(['n', 'd', 'ic', 'img', 's', 'p', 'forId', 'by', 'bn', 'ts', 'note', 'status', 'cid']) && inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 40 && inc().d is string && inc().d.size() <= 160 && inc().ic is string && inc().ic.size() <= 8
+        && inc().img is string && inc().img.size() <= 400 && inc().img.matches('https://res\\.cloudinary\\.com/v2kacv7m/image/upload/.*') && inc().s in ['head', 'face', 'body', 'back', 'feet'] && inc().p is int && inc().p >= 5 && inc().p <= 500 && inc().forId is string && inc().forId.size() <= 40 && inc().bn is string && inc().bn.size() <= 40 && inc().ts is int && inc().note is string && inc().note.size() <= 120; }
+      allow read: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
+      allow create: if signedIn() && !blocked() && okArt() && inc().by == request.auth.uid && canDraw() && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
+      allow update: if signedIn() && !blocked() && okArt() && inc().by == resource.data.by && ((ownerAcct() && inc().status in ['pending', 'live', 'rejected']) || (resource.data.by == request.auth.uid && canDraw() && resource.data.status != 'live' && inc().status == 'pending'));
+      allow delete: if signedIn() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status != 'live'));
+    }
     match /voiceActors/{uid} {
       allow read: if signedIn(); // v2.539 อ่านได้เพื่อแสดงป้าย Creator
       allow write: if ownerAcct();

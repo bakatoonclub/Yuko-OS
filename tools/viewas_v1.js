@@ -5,7 +5,7 @@
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
   var realOwner = function () { var C = CU(); return !!C && C.user.emailVerified && String(C.user.email || '').toLowerCase() === OWNER_REAL; };
   var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="pu" cx="12" cy="12" r="3.2"/></svg>';
-  var GR = [['music', '🎼 ส่งเพลง'], ['voice', '🎙️ นักพากย์ / Creator'], ['sup', '💎 ผู้สนับสนุน']];
+  var GR = [['music', '🎼 ส่งเพลง'], ['voice', '🎙️ นักพากย์ / Creator'], ['art', '🎨 นักวาด'], ['sup', '💎 ผู้สนับสนุน']];
   var chip = function (role) { var r = (window.RW_RANK_UI || {})[role] || ['👤 สมาชิก', '#475569', '#fff']; if (role === 'suspended') r = ['⛔ ถูกระงับ', '#b45309', '#fff']; if (role === 'banned') r = ['🚫 ถูกแบน', '#991b1b', '#fff']; return r; };
   function start(v) { sessionStorage.setItem('rw_viewas', JSON.stringify(v)); location.reload(); }
   function exit() { sessionStorage.removeItem('rw_viewas'); location.reload(); }
@@ -28,10 +28,10 @@
     var C = CU(), u = (state.users || []).find(function (x) { return x.cloudUid === uid; }) || {};
     var get = function (c) { return C.db.collection(c).doc(uid).get().then(function (d) { return d.exists ? d.data() : null; }); };
     try {
-      var r = await Promise.all(['roles', 'musicEditors', 'voiceActors', 'supporters'].map(get)), d = r[0] || {};
+      var r = await Promise.all(['roles', 'musicEditors', 'voiceActors', 'supporters', 'drawers'].map(get)), d = r[0] || {};
       var role = C.ROLE_LABELS[d.role] && d.role !== 'owner' ? d.role : 'member';
       if (role === 'suspended' && Number(d.suspendedUntil || 0) > 0 && Number(d.suspendedUntil) <= Date.now()) { role = 'member'; d = {}; }
-      sel = { role: role, perms: d.perms && typeof d.perms === 'object' ? d.perms : null, uid: uid, name: u.displayName || u.username || 'สมาชิก', grants: { music: !!r[1], voice: !!r[2], sup: !!r[3] && (!r[3].until || r[3].until > Date.now()) } };
+      sel = { role: role, perms: d.perms && typeof d.perms === 'object' ? d.perms : null, uid: uid, name: u.displayName || u.username || 'สมาชิก', grants: { music: !!r[1], voice: !!r[2], art: !!r[4], sup: !!r[3] && (!r[3].until || r[3].until > Date.now()) } };
       draw(); people($('rwVa').querySelector('input').value);
     } catch (e) { showToast('อ่านสิทธิ์ของคนนี้ไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); }
   }
