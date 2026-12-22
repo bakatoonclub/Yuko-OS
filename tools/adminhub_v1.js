@@ -23,8 +23,6 @@
       ['🎧', 'คลังเพลง', 'ฟัง แก้ไข ซ่อน ลบ', 0, function () { window.rwPlayer.open(); }, 'lib']]],
     ['💎 ผู้สนับสนุนและรางวัล', [
       ['✨', 'สิทธิ์ผู้สนับสนุน', 'เพิ่ม/ปิดสิทธิพิเศษ ให้สถานะ', 0, function () { window.rwSupporter.open(); }, 'perks'],
-      ['🧾', 'คิวตรวจสลิป', 'อนุมัติยอดสนับสนุน', 1, function () { window.rwDonate.queue(); }, 'slip'],
-      ['⚙️', 'ตั้งค่ารับสนับสนุน', 'พร้อมเพย์ ยอด ลิงก์', 1, function () { window.rwDonate.cfg(); }, 'doncfg'],
       ['🎟️', 'โค้ดของรางวัล', 'สร้างและปิดโค้ด', 1, function () { window.rwCodeAdmin(); }, 'codes']]],
     ['🧩 เนื้อหาและระบบ', [
       ['🤖', 'รายงานให้ AI', 'รวมบั๊ก+สเปกเครื่อง คัดลอกส่ง Claude/Codex', 1, function () { window.rwAiReport(); }, 'airep'],
