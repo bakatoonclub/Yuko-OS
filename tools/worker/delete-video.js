@@ -63,9 +63,15 @@ async function pvThumb(u) {
 async function pvBuild(url) {
   const x = new URL(url); const known = pvSite(x.hostname); if (!known && !pvPublic(url)) return null;
   const site = known || x.hostname.replace(/^www\./, '');
+  /* v2.480 YouTube: ใช้ที่อยู่มาตรฐาน (ตัด ?si= ฯลฯ) */
+  const yid = site === 'YouTube' ? ((/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/.exec(url) || [])[1] || '') : '';
+  const look = yid ? 'https://www.youtube.com/watch?v=' + yid : url; const why = [];
   const out = { site, url, title: '', author: '', thumb: '', desc: '' }; let tu = '';
   const oe = PV_OEMBED[site];
-  if (oe) { try { const r = await fetch(oe(url), { headers: { 'User-Agent': PV_UA }, cf: { cacheTtl: 3600 } }); if (r.ok) { const j = await r.json(); out.title = String(j.title || '').slice(0, 160); out.author = String(j.author_name || '').slice(0, 80); tu = j.thumbnail_url || ''; } } catch (e) {} }
+  if (oe) { try { const r = await fetch(oe(look), { headers: { 'User-Agent': PV_UA }, cf: { cacheTtl: 3600 } }); if (!r.ok) why.push('oembed ' + r.status); if (r.ok) { const j = await r.json(); out.title = String(j.title || '').slice(0, 160); out.author = String(j.author_name || '').slice(0, 80); tu = j.thumbnail_url || ''; } } catch (e) {} }
+  /* YouTube มักไม่ตอบเซิร์ฟเวอร์ Cloudflare → ใช้บริการ oEmbed สำรอง (ส่งเฉพาะที่อยู่คลิปสาธารณะ) */
+  if (yid && !out.title) { try { const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(look), { headers: { 'User-Agent': PV_UA } }); const j = r.ok ? await r.json() : null; if (j && j.title) { out.title = String(j.title).slice(0, 160); out.author = String(j.author_name || '').slice(0, 80); } else why.push('noembed ' + r.status); } catch (e) { why.push('noembed error'); } }
+  if (yid && !tu) tu = 'https://i.ytimg.com/vi/' + yid + '/mqdefault.jpg';
   if (!out.title || !tu) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', Accept: 'text/html', 'Accept-Language': 'th,en;q=0.8' }, redirect: 'follow' });
@@ -74,6 +80,7 @@ async function pvBuild(url) {
     } catch (e) {}
   }
   if (tu) out.thumb = await pvThumb(tu);
+  if (!out.title && why.length) out.why = why.join(', ');
   return out;
 }
 const IMG_BAD = /(nude|naked|porn|sex|hentai|nsfw|gore|เปลือย|โป๊|อนาจาร|เซ็กส์|ลามก)/i;
@@ -197,11 +204,11 @@ export default {
       { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       let url = String(body.url || '').trim().slice(0, 500); let x; try { x = new URL(url); } catch (e) { return J({ error: 'bad' }, 400); }
       if (x.protocol !== 'https:' || !(pvSite(x.hostname) || pvPublic(url))) return J({ error: 'unsupported' }, 400);
-      url = x.toString(); const ck = new Request('https://pv.cache/' + encodeURIComponent(url)); const c = caches.default; const hit = await c.match(ck);
+      url = x.toString(); const ck = new Request('https://pv.cache/v2/' + encodeURIComponent(url)); const c = caches.default; const hit = await c.match(ck);
       if (hit) return new Response(hit.body, { headers: { ...cors, 'Content-Type': 'application/json' } });
       const o = await pvBuild(url); if (!o) return J({ error: 'unsupported' }, 400);
       const res = new Response(JSON.stringify({ ok: true, ...o }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=21600' } });
-      try { await c.put(ck, res.clone()); } catch (e) {}
+      if (o.title) { try { await c.put(ck, res.clone()); } catch (e) {} } /* ไม่จำผลว่าง จะได้ลองใหม่ได้ */
       return new Response(res.body, { headers: { ...cors, 'Content-Type': 'application/json' } });
     }
 
