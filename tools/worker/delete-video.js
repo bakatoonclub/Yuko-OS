@@ -48,6 +48,8 @@ const PV_OEMBED = { YouTube: (u) => 'https://www.youtube.com/oembed?format=json&
 const PV_UA = 'Mozilla/5.0 (compatible; RealWorldPreview/1.0; +https://bakatoonclub.github.io/Yuko-OS/)';
 const decEnt = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
 function ogTag(html, name) { const r1 = new RegExp('<meta[^>]+(?:property|name)=["\']' + name + '["\'][^>]*content=["\']([^"\']*)["\']', 'i').exec(html); if (r1) return decEnt(r1[1]); const r2 = new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + name + '["\']', 'i').exec(html); return r2 ? decEnt(r2[1]) : ''; }
+/* เว็บทั่วไป: https เท่านั้น ห้าม IP/localhost/พอร์ตแปลก */
+function pvPublic(u) { try { const x = new URL(u); return x.protocol === 'https:' && !x.port && !x.username && /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(x.hostname) && !/(^|\.)(localhost|local|internal|home\.arpa)$/i.test(x.hostname); } catch (e) { return false; } }
 async function pvThumb(u) {
   try {
     const x = new URL(u); if (x.protocol !== 'https:' || /^(localhost|\d+\.\d+\.\d+\.\d+|\[)/.test(x.hostname)) return '';
@@ -59,14 +61,16 @@ async function pvThumb(u) {
   } catch (e) { return ''; }
 }
 async function pvBuild(url) {
-  const x = new URL(url); const site = pvSite(x.hostname); if (!site) return null;
+  const x = new URL(url); const known = pvSite(x.hostname); if (!known && !pvPublic(url)) return null;
+  const site = known || x.hostname.replace(/^www\./, '');
   const out = { site, url, title: '', author: '', thumb: '', desc: '' }; let tu = '';
   const oe = PV_OEMBED[site];
   if (oe) { try { const r = await fetch(oe(url), { headers: { 'User-Agent': PV_UA }, cf: { cacheTtl: 3600 } }); if (r.ok) { const j = await r.json(); out.title = String(j.title || '').slice(0, 160); out.author = String(j.author_name || '').slice(0, 80); tu = j.thumbnail_url || ''; } } catch (e) {} }
   if (!out.title || !tu) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', Accept: 'text/html', 'Accept-Language': 'th,en;q=0.8' }, redirect: 'follow' });
-      if (r.ok && pvSite(new URL(r.url).hostname)) { const html = (await r.text()).slice(0, 220000); out.title = out.title || ogTag(html, 'og:title').slice(0, 160); out.desc = ogTag(html, 'og:description').slice(0, 200); tu = tu || ogTag(html, 'og:image'); out.author = out.author || ogTag(html, 'og:site_name').slice(0, 80); }
+      const okEnd = known ? !!pvSite(new URL(r.url).hostname) : pvPublic(r.url);
+      if (r.ok && okEnd && /text\/html/.test(r.headers.get('content-type') || '') && Number(r.headers.get('content-length') || 0) < 3000000) { const html = (await r.text()).slice(0, 220000); if (!out.title) { const tm = /<title[^>]*>([^<]{1,200})<\/title>/i.exec(html); if (tm && !known) out.title = decEnt(tm[1]).trim().slice(0, 160); } out.desc = ogTag(html, 'description').slice(0, 200); out.title = out.title || ogTag(html, 'og:title').slice(0, 160); out.desc = ogTag(html, 'og:description').slice(0, 200) || out.desc; tu = tu || ogTag(html, 'og:image'); out.author = out.author || ogTag(html, 'og:site_name').slice(0, 80); }
     } catch (e) {}
   }
   if (tu) out.thumb = await pvThumb(tu);
@@ -192,7 +196,7 @@ export default {
     if (op === 'preview') {
       { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       let url = String(body.url || '').trim().slice(0, 500); let x; try { x = new URL(url); } catch (e) { return J({ error: 'bad' }, 400); }
-      if (x.protocol !== 'https:' || !pvSite(x.hostname)) return J({ error: 'unsupported' }, 400);
+      if (x.protocol !== 'https:' || !(pvSite(x.hostname) || pvPublic(url))) return J({ error: 'unsupported' }, 400);
       url = x.toString(); const ck = new Request('https://pv.cache/' + encodeURIComponent(url)); const c = caches.default; const hit = await c.match(ck);
       if (hit) return new Response(hit.body, { headers: { ...cors, 'Content-Type': 'application/json' } });
       const o = await pvBuild(url); if (!o) return J({ error: 'unsupported' }, 400);
