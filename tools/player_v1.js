@@ -9,7 +9,7 @@
   /* MP3 สูงสุดจริง 320 kbps • "ต้นฉบับ" = ไฟล์ที่อัปโหลด (WAV/FLAC ไม่ลดคุณภาพ) */
   var Q = [['orig', 'ต้นฉบับ'], ['320', '320 kbps'], ['192', '192 kbps'], ['128', '128 kbps'], ['64', '64 ประหยัดเน็ต']];
   var quality = function () { try { return localStorage.getItem('rw_pl_q') || '320'; } catch (e) { return '320'; } };
-  var lib = [], err = '', cur = null, au = null, AC = null, an = null, raf = 0, noCors = false, artist = '', gn = null, swapT = 0, an2 = null, anUrl = '', scrub = null, pauseT = 0, muteWas, dur0 = 0;
+  var lib = [], busy = false, err = '', cur = null, au = null, AC = null, an = null, raf = 0, noCors = false, artist = '', gn = null, swapT = 0, an2 = null, anUrl = '', scrub = null, pauseT = 0, muteWas, dur0 = 0;
   var BANDS = 44, FPS = 30, cache = {};
 
   function srcFor(t, q) {
@@ -174,23 +174,27 @@
     s.querySelector('[data-artist]').textContent = t ? [t.artist, t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
     note(t && t.copyright ? t.copyright : '');
     var ly = s.querySelector('[data-ly]'); ly.hidden = !(t && t.lyrics); ly.querySelector('div').textContent = (t && t.lyrics) || '';
-    var k = s.querySelector('[data-k]').value.trim().toLowerCase(), rows = list().filter(function (x) { return (!artist || same(x.artist, artist)) && (!k || [x.title, x.artist, x.album, x.mood].join(' ').toLowerCase().indexOf(k) >= 0); });
+    var found = window.rwMuRows(list().filter(function (x) { return !artist || same(x.artist, artist); }), s.querySelector('[data-k]').value.trim(), draw), rows = found.rows;
     var sh = s.querySelector('.sh'); sh.classList.toggle('art', !!artist);
     s.querySelector('[data-hd]').textContent = artist ? '🎤 ' + artist + ' • ' + rows.length + ' เพลง' : '🎧 RealWorld Music';
     s.querySelector('[data-back]').hidden = !artist;
     if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
-    s.querySelector('.ls').innerHTML = err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
+    s.querySelector('.ls').innerHTML = (found.note ? '<p class="em">' + E(found.note) + '</p>' : '') + (err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
       return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id && (x.hidden || !x.license) ? '<button type="button" class="pub" data-a="pub">🚀 เผยแพร่</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
-    }).join('') : '<p class="em">ยังไม่มีเพลงในคลัง</p>';
+    }).join('') : busy ? '<p class="em">กำลังโหลด…</p>' : found.note ? '' : '<p class="em">' + (lib.length ? 'ยังไม่มีเพลงที่เผยแพร่' : 'ยังไม่มีเพลงในคลัง') + '<br><button type="button" class="pill" data-a="reload">🔄 โหลดใหม่</button></p>');
     sync(); time();
   }
   async function load() {
     var C = CU(); err = '';
-    if (!C) { err = 'เข้าสู่ระบบ Cloud เพื่อฟังคลังเพลงค่ะ'; return; }
+    if (!C) { busy = false; err = 'เข้าสู่ระบบ Cloud เพื่อฟังคลังเพลงค่ะ'; return; }
+    busy = true;
     try { lib = (await window.rwMusicDocs(C.db)).map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return OK.test(x.url || ''); }); }
     catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ (รหัส: ' + String((e && (e.code || e.message)) || 'ไม่ทราบ').slice(0, 60) + ')'; }
+    busy = false;
   }
+  /* สิทธิ์มาช้ากว่าหน้าจอ: รู้บทบาทแล้วเติมปุ่มลงเพลงและแสดงแบบร่างให้เจ้าของ */
+  window.addEventListener('yukocloud:role', function () { var s = $('rwMplay'); if (!s) return; if ((owner() || window.rwMusicEditor) && !s.querySelector('[data-a="up"]')) s.querySelector('[data-a="x"]').insertAdjacentHTML('beforebegin', '<button type="button" class="pill pri" data-a="up">➕ ลงเพลง</button>'); load().then(draw); });
   /* เผยแพร่: ให้ผู้ใช้เห็นและใช้ได้ (ต้องระบุสิทธิ์ก่อน) */
   function publish(x) {
     var C = CU(); if (!C || !owner()) return;
@@ -238,7 +242,8 @@
         else if (a === 'back') { artist = ''; draw(); }
         else if (a === 'rep') { if (!cur || !cur.id) return note('เลือกเพลงที่ต้องการแจ้งก่อนค่ะ'); if (au) au.pause(); window.openReport({ type: 'song', id: cur.id, uid: '', label: 'เพลง “' + cur.title + '” — ' + (cur.artist || '') }); var d = document.getElementById('repDlg'); if (d) { d.style.zIndex = '9800'; var w = d.querySelector('#repWhy'); [].forEach.call(w.options, function (o) { if (o.text.indexOf('ลิขสิทธิ์') >= 0) o.selected = true; }); } }
         else if (a === 'artist') { if (cur && cur.artist) { artist = cur.artist; s.querySelector('[data-k]').value = ''; draw(); } }
-        else if (a === 'tr') toggle(x);
+        else if (a === 'reload') { busy = true; err = ''; draw(); load().then(draw); }
+        else if (a === 'tr') { window.rwMuUse(x, 'p'); if (s.querySelector('[data-k]').value.trim()) window.rwMuUse(x, 's'); toggle(x); }
         else if (a === 'pp') { if (cur) toggle(cur); else if (list()[0]) play(list()[0]); }
         else if (a === 'prev') step(-1); else if (a === 'next') step(1);
         else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} s.querySelectorAll('.ql button').forEach(function (y) { y.classList.toggle('on', y === b); }); if (cur) { var at = au.currentTime, was = !au.paused; play(cur, at); if (!was) au.pause(); } }
@@ -249,7 +254,7 @@
       document.body.appendChild(s);
     }
     var pick = function () { if (!url) return; var t = lib.find(function (x) { return x.url === url; }) || { url: url, title: title || 'เพลง' }; play(t); };
-    draw(); if (url) { cur = null; pick(); }
+    busy = !lib.length; draw(); if (url) { cur = null; pick(); }
     load().then(function () { if (url && cur) cur = lib.find(function (x) { return x.url === url; }) || cur; draw(); });
   }
   function same(a, b) { var f = function (v) { return String(v || '').trim().toLowerCase(); }; return !!f(a) && f(a) === f(b); }
