@@ -709,7 +709,8 @@ service cloud.firestore {
       allow read: if signedIn();
       // v2.463 เจ้าของเพิ่ม/แก้ได้ • ข้อมูลเพลง+ปก+สิทธิ์ใช้งาน
       allow create, update: if ownerAcct() && inc().by == request.auth.uid
-        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden'])
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics'])
+        && inc().get('lyrics', '') is string && inc().get('lyrics', '').size() <= 4000
         && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
         && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
         && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')

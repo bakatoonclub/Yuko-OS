@@ -377,6 +377,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
     const full = { title: 'a', artist: 'b', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'OWN', ts: 1, album: '', year: '2026', mood: 'ชิล', copyright: 'c', license: 'own', link: '', cover: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/x', hidden: false };
     await yes('คลังเพลง: เจ้าของเพิ่มพร้อมข้อมูลครบ', setDoc(doc(OW, 'musicLib', 'f1'), full));
+    await yes('คลังเพลง: มีเนื้อเพลงได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { lyrics: 'ล า' })));
     await yes('คลังเพลง: เจ้าของแก้ไขได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { title: 'ใหม่', hidden: true })));
     await no('คลังเพลง: สมาชิกแก้ไม่ได้', setDoc(doc(mkc('PL'), 'musicLib', 'f1'), Object.assign({}, full, { by: 'PL' })));
     await no('คลังเพลง: ปกจากเว็บนอกไม่ได้', setDoc(doc(OW, 'musicLib', 'f2'), Object.assign({}, full, { cover: 'https://evil.example/a.png' })));

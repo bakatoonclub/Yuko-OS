@@ -14,7 +14,8 @@
   function srcFor(t, q) {
     var m = /^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/)(?:[^\/]*\/)*?(yuko\/.+?)(\.[a-z0-9]+)?$/.exec(t.url);
     if (!m) return t.url;
-    return q === 'orig' ? m[1] + m[2] : m[1] + 'br_' + q + 'k/' + m[2] + '.mp3';
+    var cut = /\/(so_\d+,du_\d+)\//.exec(t.url), head = m[1] + (cut ? cut[1] + '/' : '');
+    return q === 'orig' ? (cut ? t.url : m[1] + m[2]) : head + 'br_' + q + 'k/' + m[2] + '.mp3';
   }
   function el() {
     if (au) return au;
@@ -78,6 +79,7 @@
     s.querySelector('[data-title]').textContent = t ? t.title : 'แตะเพลงเพื่อเริ่มฟัง';
     s.querySelector('[data-artist]').textContent = t ? [t.artist, t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
     note(t && t.copyright ? t.copyright : '');
+    var ly = s.querySelector('[data-ly]'); ly.hidden = !(t && t.lyrics); ly.querySelector('div').textContent = (t && t.lyrics) || '';
     var k = s.querySelector('[data-k]').value.trim().toLowerCase(), rows = list().filter(function (x) { return !k || [x.title, x.artist, x.album, x.mood].join(' ').toLowerCase().indexOf(k) >= 0; });
     s.querySelector('.ls').innerHTML = err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
@@ -99,7 +101,7 @@
         '<div class="card"><div class="top"><div class="disc">🎵</div><div class="meta"><b data-title></b><small data-artist></small></div></div><canvas width="600" height="90"></canvas>' +
         '<input type="range" data-seek min="0" max="1000" value="0" aria-label="กรอเพลง"><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">⏮</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">▶</button><button type="button" data-a="next" aria-label="เพลงถัดไป">⏭</button></div>' +
-        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small></div>' +
+        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details></div>' +
         '<input type="text" data-k placeholder="ค้นหาเพลง ศิลปิน อัลบั้ม"><div class="ls"></div></div>';
       s.addEventListener('input', function (e) {
         if (e.target.hasAttribute('data-k')) return draw();
@@ -114,7 +116,7 @@
         else if (a === 'pp') { if (cur) toggle(cur); else if (list()[0]) play(list()[0]); }
         else if (a === 'prev') step(-1); else if (a === 'next') step(1);
         else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} s.querySelectorAll('.ql button').forEach(function (y) { y.classList.toggle('on', y === b); }); if (cur) { var at = au.currentTime, was = !au.paused; play(cur, at); if (!was) au.pause(); } }
-        else if (a === 'use' && x && window.rwSetPostMusic) { close(); window.rwSetPostMusic(x); showToast('ใส่เพลงในโพสต์แล้ว', 'success'); }
+        else if (a === 'use' && x && window.rwSetPostMusic) { if (au) au.pause(); window.rwPickSegment(x).then(function (v) { if (!v) return; close(); window.rwSetPostMusic(v); showToast('ใส่เพลงในโพสต์แล้ว', 'success'); }); }
         else if (a === 'up' || (a === 'ed' && x)) { if (au) au.pause(); window.rwSongEditor(a === 'up' ? null : x, function () { load().then(draw); }); }
       });
       document.body.appendChild(s);
@@ -135,6 +137,7 @@
     '#rwPl .sh{width:100%;max-width:480px;height:94dvh;display:flex;flex-direction:column;gap:10px;padding:12px 12px max(env(safe-area-inset-bottom),12px);border-radius:26px 26px 0 0;background:linear-gradient(175deg,#1d1736,#0b0a14 55%);border:1px solid rgba(167,139,250,.28)}@media(min-width:640px){#rwPl .sh{border-radius:26px;height:min(90dvh,760px)}}' +
     '#rwPl .hd{display:flex;align-items:center;gap:8px;font-size:15px}#rwPl .pill{min-height:36px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:800}#rwPl .pill.pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}' +
     '#rwPl .card{flex:none;padding:12px;border-radius:22px;background:linear-gradient(145deg,rgba(139,92,246,.22),rgba(14,165,233,.12),rgba(236,72,153,.18));border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 34px rgba(124,58,237,.25)}' +
+    '#rwPl details{margin-top:6px;font-size:12px}#rwPl details div{max-height:22dvh;overflow-y:auto;white-space:pre-wrap;color:#e2e8f0;line-height:1.6;margin-top:4px}' +
     '#rwPl .top{display:flex;gap:12px;align-items:center}#rwPl .disc{flex:none;width:68px;height:68px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:26px;background:repeating-radial-gradient(circle,#171427 0 2px,#2b2546 2px 4px) center/cover;border:3px solid rgba(196,181,253,.7)}#rwPl .disc.spin{animation:rwPlSpin 6s linear infinite}@keyframes rwPlSpin{to{rotate:360deg}}' +
     '#rwPl .meta{min-width:0;display:flex;flex-direction:column}#rwPl .meta b,#rwPl .meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rwPl .meta b{font-size:16px}#rwPl .meta small{color:#c4b5fd;font-size:12px}' +
     '#rwPl canvas{width:100%;height:54px;display:block;margin-top:8px}#rwPl input[type=range]{width:100%;accent-color:#a78bfa;margin-top:4px;-webkit-appearance:auto!important;appearance:auto!important}#rwPl .tm{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8}' +
