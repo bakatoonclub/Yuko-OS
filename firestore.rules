@@ -605,11 +605,15 @@ service cloud.firestore {
     match /worldChat/{mid} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && inc().src == 'app' && inc().from == request.auth.uid
-        && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts'])
+        && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts', 'mtype', 'url', 'dur', 'peaks'])
         && inc().fn is string && inc().fn.size() >= 1 && inc().fn.size() <= 40
-        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 300 && inc().ts is int;
+        && inc().text is string && inc().text.size() <= 300 && inc().ts is int && (inc().text.size() >= 1 || 'url' in inc())
+        // v2.451 สื่อ: ลิงก์ต้องเป็น Cloudinary ของเรา
+        && (!('url' in inc()) || (inc().url is string && inc().url.size() <= 400 && inc().get('mtype', '') in ['image', 'audio']
+          && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/(image|video)/upload/.+')))
+        && inc().get('dur', 0) is int && inc().get('peaks', '') is string && inc().get('peaks', '').size() <= 120;
       allow update: if false;
-      allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || canModerate());
+      allow delete: if signedIn() && (resource.data.get('from', '') == request.auth.uid || ownerAcct());
     }
     // v2.370 แมพที่ผู้เล่นสร้าง (อีเทอเรีย U1): id = uid_0..4 (เพดาน 5 แมพ/คน) • ข้อมูลเป็นรหัสตัวอักษรจากแคตตาล็อกเท่านั้น (ไม่มี HTML) • เจ้าของแก้/ลบ • ผู้ดูแลลบได้
     match /aeMaps/{mid} {
