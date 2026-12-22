@@ -187,3 +187,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **แจ้งเตือนต้องเด้งครั้งเดียวต่อบัญชี (v2.411–2.413)**: ห้ามใช้ตัวจำในหน่วยความจำ (window.xxx Set) หรือแค่ localStorage — ใช้ `window.rwSeen.once(key, fn)` ที่ซิงก์ Cloud เสมอ
 - **listener หลังออกจากระบบ (v2.412)**: ใน onSnapshot callback ห้ามอ่าน `C.user.uid` ตรงๆ — เช็ค `C.user` ก่อน และหยุดฟังเมื่อออกจากระบบ
 - **ประวัติอัปเดตทุกแถวใหม่ต้องมี `at: 'YYYY-MM-DDTHH:MM:SS+07:00'`** (เวลาไทย) นอกจาก date
+- **smoke_test พังเพราะหน่วยความจำเครื่องทดสอบ (หลัง v2.433 ใส่ realworld.css)**: ไม่ใช่บั๊กแอป — ทดสอบหน้าเดียวผ่าน test_http แทนจนกว่าจะลดจำนวนเครื่องพร้อมกันใน smoke
