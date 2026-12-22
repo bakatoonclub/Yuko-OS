@@ -1008,6 +1008,14 @@ service cloud.firestore {
         && (!('snd' in inc()) || (inc().snd is string && inc().snd.size() <= 300 && inc().snd.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')));
       allow delete: if signedIn() && !blocked() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
     }
+    // v2.580 วงล้อกาชาปอง: ผู้ดูแลออกแบบ (pending) → เจ้าของอนุมัติเท่านั้น (live)
+    match /wheels/{wid} {
+      function okW() { return inc().keys().hasOnly(['n', 'c', 'slots', 'by', 'bn', 'ts', 'status']) && inc().n is string && inc().n.size() >= 1 && inc().n.size() <= 30 && inc().c in ['berry', 'ocean', 'sun', 'leaf'] && inc().slots is list && inc().slots.size() == 8 && inc().bn is string && inc().bn.size() <= 40 && inc().ts is int && inc().status in ['pending', 'live']; }
+      allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
+      allow create: if signedIn() && !blocked() && okW() && (ownerAcct() || (inc().by == request.auth.uid && inc().status == 'pending' && (canModerate() || myRole() == 'manager')));
+      allow update: if signedIn() && !blocked() && okW() && inc().by == resource.data.by && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status == 'pending' && inc().status == 'pending' && (canModerate() || myRole() == 'manager')));
+      allow delete: if signedIn() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status == 'pending'));
+    }
     // v2.543 ยอดวิว (สตอรี่/วิดีโอนอกฟีด): 1 คน 1 เอกสารต่อชิ้น นับด้วย count()
     match /views/{key}/by/{uid} {
       allow read: if signedIn();

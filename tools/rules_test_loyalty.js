@@ -575,5 +575,10 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const M = o => Object.assign({ users: [u1, u2], from: u1, to: u2, text: '', ts: 1, murl: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/yuko/cmt/x/a.png#stk', mkind: 'image', mpid: 'yuko/chat/' + u1 + '/_ref' }, o || {}), P = i => doc(a1, 'chats', pid, 'messages', i);
     await yes('แชต: ส่งสติกเกอร์/มีมได้', setDoc(P('s1'), M())); await yes('แชต: แชร์เพลงได้', setDoc(P('s2'), M({ murl: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/a.mp3', mkind: 'audio', text: '🎵 เพลง', mdur: 9, mpeaks: '' }))); await no('แชต: รูปแบบเดิม (mpid ว่าง) ถูกปฏิเสธ', setDoc(P('s3'), M({ mpid: '' }))); await no('แชต: อ้างไฟล์ของคนอื่นไม่ได้', setDoc(P('s4'), M({ mpid: 'yuko/chat/' + u2 + '/a' })));
   }
+  { // v2.580 วงล้อกาชาปอง
+    const w = (by, status, o) => Object.assign({ n: 'วงล้อ', c: 'berry', slots: Array(8).fill({ n: 'x', w: 1 }), by, bn: 'ทีม', ts: 1, status }, o || {});
+    await no('วงล้อ: สมาชิกทั่วไปสร้างไม่ได้', setDoc(doc(U1, 'wheels', 'w1'), w('U1', 'pending'))); await yes('วงล้อ: ผู้ดูแลส่งรออนุมัติ', setDoc(doc(AD, 'wheels', 'w2'), w('AD', 'pending'))); await no('วงล้อ: ผู้ดูแลเปิดใช้เองไม่ได้', setDoc(doc(AD, 'wheels', 'w3'), w('AD', 'live'))); await no('วงล้อ: ผู้ดูแลอนุมัติเองไม่ได้', updateDoc(doc(AD, 'wheels', 'w2'), { status: 'live' }));
+    await no('วงล้อ: คนอื่นเห็นแบบรออนุมัติไม่ได้', getDoc(doc(U1, 'wheels', 'w2'))); await yes('วงล้อ: เจ้าของอนุมัติ', updateDoc(doc(OWN, 'wheels', 'w2'), { status: 'live' })); await yes('วงล้อ: อนุมัติแล้วทุกคนเห็น', getDoc(doc(U1, 'wheels', 'w2'))); await no('วงล้อ: แก้หลังอนุมัติไม่ได้', updateDoc(doc(AD, 'wheels', 'w2'), { n: 'แอบแก้' })); await no('วงล้อ: ช่องไม่ครบ 8', setDoc(doc(AD, 'wheels', 'w4'), w('AD', 'pending', { slots: [1] })));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
