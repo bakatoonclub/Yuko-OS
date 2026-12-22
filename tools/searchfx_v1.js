@@ -3,7 +3,7 @@
   if (window.__rwSf) return; window.__rwSf = 1;
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
-  var isSearch = function (i) { return i && i.tagName === 'INPUT' && (i.type === 'search' || i.type === 'text') && (/ค้นหา|search/i.test((i.placeholder || '') + ' ' + i.id) || i.hasAttribute('data-find')); };
+  var isSearch = function (i) { return i && i.tagName === 'INPUT' && (i.type === 'search' || i.type === 'text') && !i.hasAttribute('data-cr') && (/ค้นหา|search/i.test((i.placeholder || '') + ' ' + i.id) || i.hasAttribute('data-find')); };
   var PEOPLE = /ชื่อ|เพื่อน|สมาชิก|คน|@username/;
   var isPeople = function (i) { return isSearch(i) && !/เพลง|ของ|ตลาด|เมนู|เครื่องมือ|ความจำ|ชุด|ไอเทม/.test(i.placeholder || '') && (PEOPLE.test(i.placeholder || '') || /Member|pymk|Admin|Tag/i.test(i.id) || i.hasAttribute('data-find')); };
   var key = function () { return 'rw_sf_' + (state.currentUserId || 'guest'); };
@@ -63,6 +63,8 @@
   function place() {
     if (!target || !target.isConnected || !target.value || !target.offsetParent) { off(); return; }
     var r = target.getBoundingClientRect(); if (r.width < 60 || r.bottom < 0 || r.top > innerHeight) { off(); return; }
+    /* v2.566 ช่องอยู่หลังหน้าต่างอื่นหรือเลื่อนพ้นกรอบ → ซ่อน ✕ ไม่ให้ลอยค้าง */
+    if (document.activeElement !== target) { var at = document.elementFromPoint(r.left + Math.min(40, r.width / 3), r.top + r.height / 2); if (at && at !== target && at !== xb && !target.contains(at) && !at.contains(target)) { off(); return; } }
     if (xb.hidden) xb.hidden = false; xb.style.left = (r.right - 32) + 'px'; xb.style.top = (r.top + r.height / 2 - 13) + 'px';
   }
   document.addEventListener('focusin', function (e) { var i = e.target; if (i === xb) return; if (!isSearch(i)) { return; } target = i; place(); if (isPeople(i)) show(i); });
