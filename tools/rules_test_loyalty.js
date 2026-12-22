@@ -3,7 +3,7 @@
 // เตรียม: npm i --prefix /tmp/yfb firebase-tools@14 @firebase/rules-unit-testing@4 firebase@11.10.0
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('/tmp/yfb/node_modules/@firebase/rules-unit-testing');
 const fs = require('fs'); const path = require('path');
-const { doc, setDoc, updateDoc, getDoc, writeBatch, serverTimestamp } = require('/tmp/yfb/node_modules/firebase/firestore');
+const { doc, setDoc, updateDoc, getDoc, deleteDoc, writeBatch, serverTimestamp } = require('/tmp/yfb/node_modules/firebase/firestore');
 let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
 const day = () => Math.floor(Date.now() / 86400000);
 const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act: 0, acts: 0, age: 0, joined: new Date(), taken: 0, welcome: false, refN: 0, refRw: 0, refM: 0, refMRw: 0, refLast: '', ts: 1 }, o || {});
@@ -420,6 +420,25 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('ส่งเพลง: ผู้ดูแลที่ได้สิทธิ์ส่งคำขอได้', setDoc(doc(MD, 'approvals', 's5'), req2));
     await no('ส่งเพลง: ผู้ดูแลเขียนคลังตรงไม่ได้', setDoc(doc(MD, 'musicLib', 's6'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME2', ts: 1 }));
     await no('ส่งเพลง: แอดมินเขียนคลังตรงไม่ได้', setDoc(doc(AD, 'musicLib', 's3'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME1', ts: 1 }));
+  }
+  { // v2.531 เสียงพากย์ + คลังมีม
+    const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'VM'), { role: 'moderator', updatedBy: 'x' }); });
+    const VA = mkc('VA1'), U2 = mkc('VU2'), MD = mkc('VM');
+    const v = (by, st) => ({ text: 'ฮิๆ', norm: 'ฮิๆ', moods: ['joy'], persona: '', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/a.mp3', status: st, by: by, byName: 'n', ts: 1 });
+    await no('พากย์: ไม่มีสิทธิ์ส่งไม่ได้', setDoc(doc(VA, 'petVoice', 'p1'), v('VA1', 'pending')));
+    await no('พากย์: ให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(VA, 'voiceActors', 'VA1'), { by: 'VA1', ts: 1 }));
+    await yes('พากย์: เจ้าของให้สิทธิ์', setDoc(doc(OW, 'voiceActors', 'VA1'), { by: 'OWN', ts: 1 }));
+    await yes('พากย์: นักพากย์ส่ง pending', setDoc(doc(VA, 'petVoice', 'p2'), v('VA1', 'pending')));
+    await no('พากย์: นักพากย์เปิด live เองไม่ได้', setDoc(doc(VA, 'petVoice', 'p3'), v('VA1', 'live')));
+    await no('พากย์: คนอื่นอ่าน pending ไม่ได้', getDoc(doc(U2, 'petVoice', 'p2')));
+    await no('พากย์: นักพากย์อนุมัติเองไม่ได้', updateDoc(doc(VA, 'petVoice', 'p2'), { status: 'live' }));
+    await yes('พากย์: เจ้าของอนุมัติ', updateDoc(doc(OW, 'petVoice', 'p2'), { status: 'live' }));
+    await yes('พากย์: ทุกคนฟังอันที่ live', getDoc(doc(U2, 'petVoice', 'p2')));
+    await yes('มีม: ผู้ดูแลเพิ่มได้', setDoc(doc(MD, 'memes', 'm1'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VM', ts: 1 }));
+    await no('มีม: สมาชิกเพิ่มไม่ได้', setDoc(doc(U2, 'memes', 'm2'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1 }));
+    await yes('มีม: ทุกคนอ่านได้', getDoc(doc(U2, 'memes', 'm1')));
+    await no('มีม: สมาชิกลบไม่ได้', deleteDoc(doc(U2, 'memes', 'm1')));
   }
   { // v2.477 เพลงหน้าโปรไฟล์
     const U = mkc('PS1'), fl = require('/tmp/yfb/node_modules/firebase/firestore');

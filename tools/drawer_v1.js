@@ -27,10 +27,11 @@
   }
   var sig = '';
   function paint() {
-    var C = window.YukoCloud, isOwner = !!(C && C.myRole === 'owner'), isEd = !isOwner && !!window.rwMusicEditor, r = rows(), s = JSON.stringify([r, isOwner, isEd]);
+    var C = window.YukoCloud, isOwner = !!(C && C.myRole === 'owner'), isEd = !isOwner && !!window.rwMusicEditor, isVo = !isOwner && !!window.rwVoiceActor, r = rows(), s = JSON.stringify([r, isOwner, isEd, isVo]);
     if (s === sig) return; sig = s;
     now.innerHTML = r.length ? '<div class="h">วันนี้</div>' + r.map(function (x) { return '<button type="button" data-now="' + x[0] + '"' + (x[4] ? ' class="hot"' : '') + '><i>' + x[1] + '</i><span><b>' + E(x[2]) + '</b><small>' + E(x[3]) + '</small></span><em>›</em></button>'; }).join('') : '';
-    own.innerHTML = isEd ? '<div class="h">🎼 ทีมงาน</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>ส่งแล้วรอเจ้าของอนุมัติก่อนเผยแพร่</small></span><em>›</em></button>' : isOwner ? '<button type="button" data-own="grant"><i>🔑</i><span><b>ให้สิทธิ์ลงเพลง</b><small>เลือกแอดมิน/ผู้ดูแล</small></span><em>›</em></button><div class="h">👑 เฉพาะเจ้าของ</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>MP3 • WAV • FLAC ใช้ได้ทั้งระบบ</small></span><em>›</em></button><button type="button" data-own="lib"><i>🎼</i><span><b>จัดการคลังเพลง</b><small>กรองตามสิทธิ์ ซ่อน ลบทีเดียว</small></span><em>›</em></button>' : '';
+    var voBtn = '<button type="button" data-own="voice"><i>🎙️</i><span><b>สตูดิโอพากย์น้อง</b><small>อัดเสียงให้น้องพูด</small></span><em>›</em></button>';
+    own.innerHTML = isVo && !isEd ? '<div class="h">🎙️ ทีมพากย์</div>' + voBtn : isEd ? '<div class="h">🎼 ทีมงาน</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>ส่งแล้วรอเจ้าของอนุมัติก่อนเผยแพร่</small></span><em>›</em></button>' + (isVo ? voBtn : '') : isOwner ? voBtn + '<button type="button" data-own="grant"><i>🔑</i><span><b>ให้สิทธิ์ลงเพลง</b><small>เลือกแอดมิน/ผู้ดูแล</small></span><em>›</em></button><div class="h">👑 เฉพาะเจ้าของ</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>MP3 • WAV • FLAC ใช้ได้ทั้งระบบ</small></span><em>›</em></button><button type="button" data-own="lib"><i>🎼</i><span><b>จัดการคลังเพลง</b><small>กรองตามสิทธิ์ ซ่อน ลบทีเดียว</small></span><em>›</em></button>' : '';
   }
   now.addEventListener('click', function (e) {
     var b = e.target.closest('[data-now]'); if (!b) return; var k = b.dataset.now; shut();
@@ -38,7 +39,7 @@
   });
   own.addEventListener('click', function (e) {
     var b = e.target.closest('[data-own]'); if (!b) return; shut();
-    if (b.dataset.own === 'add') window.rwSongEditor(null, function () { window.rwPlayer.open(); }); else if (b.dataset.own === 'grant') window.rwMusicGrants(); else window.rwMusicManage();
+    if (b.dataset.own === 'voice') window.rwVoiceStudio(); else if (b.dataset.own === 'add') window.rwSongEditor(null, function () { window.rwPlayer.open(); }); else if (b.dataset.own === 'grant') window.rwMusicGrants(); else window.rwMusicManage();
   });
   new MutationObserver(function () { if (!wrap.classList.contains('hidden')) paint(); }).observe(wrap, { attributes: true, attributeFilter: ['class'] });
   setInterval(function () { if (!wrap.classList.contains('hidden')) paint(); }, 3000);

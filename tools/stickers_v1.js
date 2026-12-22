@@ -9,6 +9,7 @@
     + '#rwStk .hd{display:flex;align-items:center;gap:8px;flex:none}#rwStk .hd b{flex:1;font-size:14px}#rwStk .hd button{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}#rwStk .gr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:10px;align-content:start}'
     + '#rwStk .it{position:relative;height:80px;border-radius:16px;background:rgba(255,255,255,.06);padding:4px;transition:scale .15s;animation:rwStkPop .3s cubic-bezier(.2,1.6,.4,1) backwards}#rwStk .it:active{scale:.9}@keyframes rwStkPop{from{scale:.6;opacity:0}}#rwStk .it img{width:100%;height:100%;object-fit:contain}#rwStk .it u{position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;background:#ef4444;text-decoration:none;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}#rwStk .add{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;border:2px dashed rgba(196,181,253,.5)}#rwStk .add small{font-size:10px;font-weight:800}#rwStk .em{grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:8px}'
     + 'img[src*="#stk"]{max-width:120px!important;max-height:120px!important;border:0!important;background:none!important;object-fit:contain}'
+    + '#rwStk .tb{display:flex;gap:6px;margin-top:8px;flex:none}#rwStk .tb button{flex:1;padding:7px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}#rwStk .tb button.a{background:linear-gradient(135deg,#8b5cf6,#ec4899)}#rwStk .kw{position:absolute;left:2px;right:2px;bottom:1px;font-size:9px;background:rgba(0,0,0,.6);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rwMemeSug{position:fixed;z-index:9690;display:flex;gap:6px;max-width:min(292px,calc(100vw - 16px));overflow-x:auto;padding:6px;border-radius:18px;background:#1b1533;border:1px solid rgba(196,181,253,.5);box-shadow:0 10px 30px rgba(0,0,0,.5)}#rwMemeSug button{flex:none;width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.06)}#rwMemeSug img{width:100%;height:100%;object-fit:contain;max-width:none!important;max-height:none!important}'
     + '.rwStkBtn{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(51,65,85,.8);font-size:16px}@media(prefers-reduced-motion:reduce){#rwStk *{animation:none!important}}';
   document.head.appendChild(css);
   function lib() { if (!state.settings) state.settings = {}; if (!Array.isArray(state.settings.stickers)) state.settings.stickers = []; return state.settings.stickers; }
@@ -19,27 +20,62 @@
     L.unshift(u); save(); return true;
   }
   function close() { if (el) el.remove(); el = null; }
+  /* ---------- v2.531 คลังมีมกลาง (แอดมิน/ผู้ดูแลเพิ่มพร้อมคำสำคัญ) ---------- */
+  var tab = 'mine', memes = null, memesT = 0, memesBusy = false;
+  try { var mc = JSON.parse(localStorage.getItem('rw_memes') || 'null'); if (mc) memes = mc.rows; } catch (e) {}
+  var staff = function () { var C = window.YukoCloud; return !!(C && /^(owner|admin|moderator)$/.test(C.myRole || '')); };
+  async function loadMemes(force) {
+    var C = window.YukoCloud; if (!C || !C.ready || !C.db || !C.user || memesBusy || (!force && Date.now() - memesT < 10 * 60000)) return; memesBusy = true;
+    try { var q = await C.db.collection('memes').limit(300).get(); memes = q.docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], ts: v.ts || 0 }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }
+    memesBusy = false; draw();
+  }
+  var key = function (v) { return String(v || '').toLowerCase().replace(/\s+/g, ''); };
+  function match(text) { var t = key(text); if (!t || !memes) return []; return memes.filter(function (x) { return x.k.some(function (k) { k = key(k); return k.length >= 2 && t.indexOf(k) >= 0; }); }).slice(0, 8); }
+  var sug = null, sugT = 0;
+  function hideSug() { if (sug) sug.remove(); sug = null; }
+  function suggest(inp) {
+    var list = match(inp.value); if (!list.length) return hideSug();
+    var t = inp.id === 'dmChatInput' ? { dm: true } : { pid: inp.id.replace(/^cmt_in_/, '').replace(/_reels$/, '') };
+    hideSug(); sug = document.createElement('div'); sug.id = 'rwMemeSug';
+    sug.innerHTML = list.map(function (x) { return '<button type="button" data-u="' + escapeHtml(x.u) + '"><img src="' + escapeHtml(x.u) + '" alt="มีม"></button>'; }).join('');
+    var r = inp.getBoundingClientRect(); sug.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + 'px'; sug.style.top = Math.max(8, r.top - 82) + 'px';
+    sug.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    sug.addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (!b) return; var u = b.dataset.u; hideSug(); inp.value = ''; target = t; use(u); });
+    document.body.appendChild(sug);
+  }
+  document.addEventListener('input', function (e) { var i = e.target; if (!i || !(i.id === 'dmChatInput' || /^cmt_in_/.test(i.id || ''))) return; loadMemes(); clearTimeout(sugT); sugT = setTimeout(function () { suggest(i); }, 180); }, true);
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !(a.id === 'dmChatInput' || /^cmt_in_/.test(a.id || ''))) hideSug(); }, 250); }, true);
+  window.addEventListener('scroll', hideSug, true);
   function draw() {
-    if (!el) return; var L = lib().filter(function (u) { return OK.test(u); });
-    el.querySelector('.gr').innerHTML = '<button type="button" class="it add" data-s="add">' + (busy ? '⏳<small>กำลังอัป…</small>' : '＋<small>เพิ่มรูปมีม</small>') + '</button>'
-      + L.map(function (u, i) { return '<button type="button" class="it" data-s="use" data-u="' + escapeHtml(u) + '" style="animation-delay:' + Math.min(i, 14) * 20 + 'ms"><img src="' + escapeHtml(u) + '" alt="สติกเกอร์" loading="lazy">' + (edit ? '<u>✕</u>' : '') + '</button>'; }).join('')
-      + (L.length ? '' : '<div class="em">ยังไม่มีสติกเกอร์ กด ＋ เพื่อเพิ่มรูปมีมของคุณ<br>หรือแตะสติกเกอร์ของเพื่อนค้างไว้เพื่อเก็บ</div>');
-    el.querySelector('[data-s="edit"]').textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ';
+    if (!el) return; var sys = tab === 'sys', L = lib().filter(function (u) { return OK.test(u); });
+    var items = sys ? (memes || []).map(function (x) { return { u: x.u, id: x.id, k: x.k }; }) : L.map(function (u) { return { u: u }; });
+    el.querySelector('.tb').innerHTML = '<button type="button" data-s="tab" data-t="mine" class="' + (sys ? '' : 'a') + '">ของฉัน</button><button type="button" data-s="tab" data-t="sys" class="' + (sys ? 'a' : '') + '">คลังมีมของระบบ</button>';
+    var canAdd = !sys || staff();
+    el.querySelector('.gr').innerHTML = (canAdd ? '<button type="button" class="it add" data-s="add">' + (busy ? '⏳<small>กำลังอัป…</small>' : '＋<small>' + (sys ? 'เพิ่มมีมระบบ' : 'เพิ่มรูปมีม') + '</small>') + '</button>' : '')
+      + items.map(function (x, i) { return '<button type="button" class="it" data-s="use" data-u="' + escapeHtml(x.u) + '" data-id="' + escapeHtml(x.id || '') + '" style="animation-delay:' + Math.min(i, 14) * 20 + 'ms"><img src="' + escapeHtml(x.u) + '" alt="สติกเกอร์" loading="lazy">' + (x.k ? '<span class="kw">' + escapeHtml(x.k.join(', ')) + '</span>' : '') + (edit && (!sys || staff()) ? '<u>✕</u>' : '') + '</button>'; }).join('')
+      + (items.length ? '' : '<div class="em">' + (sys ? 'ยังไม่มีมีมในคลังระบบ' : 'ยังไม่มีสติกเกอร์ กด ＋ เพื่อเพิ่มรูปมีมของคุณ<br>หรือแตะสติกเกอร์ของเพื่อนค้างไว้เพื่อเก็บ') + '</div>');
+    var ed = el.querySelector('[data-s="edit"]'); ed.textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ'; ed.hidden = !canAdd;
   }
   function open(t) {
     target = t; edit = false; close(); el = document.createElement('div'); el.id = 'rwStk';
-    el.innerHTML = '<div class="sh"><div class="hd"><b>🖼️ สติกเกอร์ของฉัน</b><button type="button" data-s="edit"></button><button type="button" data-s="x">✕</button></div><div class="gr"></div><input type="file" accept="image/*" multiple hidden></div>';
+    el.innerHTML = '<div class="sh"><div class="hd"><b>🖼️ สติกเกอร์ของฉัน</b><button type="button" data-s="edit"></button><button type="button" data-s="x">✕</button></div><div class="tb"></div><div class="gr"></div><input type="file" accept="image/*" multiple hidden></div>';
     document.body.appendChild(el); draw();
     el.querySelector('input').addEventListener('change', async function (e) {
       var files = Array.prototype.slice.call(e.target.files || []).slice(0, 10); e.target.value = ''; if (!files.length) return;
       if (!(window.YukoCloud && window.YukoCloud.user && window.rwCmtUploadMedia)) return showToast('เข้าสู่ระบบ Cloud ก่อนจึงจะเพิ่มสติกเกอร์ได้ค่ะ', 'warn');
+      var sys = tab === 'sys', words = [];
+      if (sys) { var w = window.prompt('คำสำคัญของมีมนี้ (คั่นด้วย , ) เช่น  555, ขำ, ตลก', ''); if (!w) return; words = w.split(/[,，]/).map(function (x) { return x.trim().slice(0, 30); }).filter(Boolean).slice(0, 12); if (!words.length) return; files = files.slice(0, 1); }
       busy = true; draw();
-      for (var i = 0; i < files.length; i++) { var u = await upload(files[i]); if (!u) break; keep(u); draw(); }
+      for (var i = 0; i < files.length; i++) { var u = await upload(files[i]); if (!u) break;
+        if (sys) { try { var C = window.YukoCloud; await C.db.collection('memes').add({ url: u, keys: words, by: C.user.uid, ts: Date.now() }); showToast('เพิ่มเข้าคลังมีมแล้ว', 'success'); await loadMemes(true); } catch (er) { showToast('เพิ่มไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
+        else keep(u); draw(); }
       busy = false; draw();
     });
     el.addEventListener('click', function (e) {
       if (e.target === el) return close();
       var b = e.target.closest('[data-s]'); if (!b) return; var k = b.dataset.s;
+      if (k === 'tab') { tab = b.dataset.t; edit = false; draw(); if (tab === 'sys') loadMemes(true); return; }
+      if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id; window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); return; }
       if (k === 'x') close(); else if (k === 'edit') { edit = !edit; draw(); } else if (k === 'add') { if (!busy) el.querySelector('input').click(); }
       else if (edit) { var L = lib(), i = L.indexOf(b.dataset.u); if (i >= 0) L.splice(i, 1); save(); draw(); }
       else { var url = b.dataset.u; close(); use(url); }
@@ -84,5 +120,6 @@
   }, true);
   var dm = $('btnSendDm');
   if (dm && !$('btnDmStk')) { var b = document.createElement('button'); b.type = 'button'; b.id = 'btnDmStk'; b.className = 'rwStkBtn'; b.title = 'สติกเกอร์ของฉัน'; b.textContent = '🖼️'; dm.parentNode.insertBefore(b, dm); }
-  window.rwStickers = { open: open, keep: keep };
+  setTimeout(loadMemes, 7000);
+  window.rwStickers = { open: open, keep: keep, match: match };
 })();
