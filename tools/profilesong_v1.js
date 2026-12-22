@@ -104,7 +104,7 @@
   function sheet() {
     if (!song) return; var old = $('rwPsSheet'); if (old) old.remove();
     var mine = owner && owner.id === state.currentUserId, pic = picOf(), title = (info && info.title) || song.title || 'เพลง', artist = (info && info.artist) || '';
-    var el = document.createElement('div'); el.id = 'rwPsSheet';
+    var el = document.createElement('div'); el.id = 'rwPsSheet'; el.dataset.url = song.url || ''; el.dataset.title = title;
     el.innerHTML = '<div class="sh"><button type="button" class="x" data-a="x" aria-label="ปิด">✕</button>' +
       '<div class="ds"><i' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '></i></div><b class="t">' + E(title) + '</b><small>' + E(artist || ('เพลงของ ' + ((owner && (owner.displayName || owner.username)) || ''))) + '</small>' +
       '<div class="sk" role="slider" aria-label="กรอเพลง"><span class="bb" hidden></span><u></u></div><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
