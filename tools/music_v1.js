@@ -9,11 +9,20 @@
   var me = function () { return (state.users || []).find(function (x) { return x.id === state.currentUserId; }); };
   var au = new Audio(), cur = '';
   var lib = null, err = '';
+  /* v2.494 อ่านคลังเพลง: ไม่สำเร็จให้ลองใหม่ (รวมแบบไม่เรียงลำดับ) ก่อนแจ้งพร้อมรหัสสาเหตุ */
+  window.rwMusicDocs = window.rwMusicDocs || async function (db) {
+    var col = db.collection('musicLib'), last;
+    for (var i = 0; i < 3; i++) {
+      try { var q = i < 2 ? col.orderBy('ts', 'desc').limit(100) : col.limit(100); var s = await q.get(); return s.docs.slice().sort(function (a, b) { return Number(b.data().ts || 0) - Number(a.data().ts || 0); }); }
+      catch (e) { last = e; await new Promise(function (ok) { setTimeout(ok, 900 * (i + 1)); }); }
+    }
+    throw last;
+  };
   async function load() {
     var C = window.YukoCloud; err = '';
     if (!(C && C.ready && C.user && C.db)) { err = 'เข้าสู่ระบบ Cloud เพื่อใช้คลังเพลงค่ะ'; return; }
-    try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(safe); }
-    catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ลองใหม่อีกครั้งค่ะ'; }
+    try { lib = (await window.rwMusicDocs(C.db)).map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(safe); }
+    catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ปิดแอปแล้วเปิดใหม่ หรือลองอีกครั้ง (รหัส: ' + String((e && (e.code || e.message)) || 'ไม่ทราบ').slice(0, 60) + ')'; }
   }
 
   var css = document.createElement('style'); css.id = 'rwMusCss'; css.textContent =

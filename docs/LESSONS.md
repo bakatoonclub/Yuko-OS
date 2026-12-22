@@ -209,3 +209,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - `pub` ใน APP_CHANGELOG คือข้อความให้ผู้ใช้ทั่วไป: ภาษาง่าย ห้ามพูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล (ใส่ใน `dev`)
 
 - iOS: AnalyserNode กับ MediaElementSource มักคืนค่าศูนย์ อย่าพึ่งอย่างเดียว ใช้ decodeAudioData + FFT จากไฟล์
+
+- ห้ามสร้าง/ตั้งค่าข้อมูลใหม่ของผู้ใช้เพราะ 'รอ Cloud นานเกินไป' ต้องอ่าน Cloud สำเร็จก่อน ไม่งั้นทับของเดิมได้ (2026-12-22 พิธีตั้งชื่อน้อง)

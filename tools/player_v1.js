@@ -188,8 +188,8 @@
   async function load() {
     var C = CU(); err = '';
     if (!C) { err = 'เข้าสู่ระบบ Cloud เพื่อฟังคลังเพลงค่ะ'; return; }
-    try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return OK.test(x.url || ''); }); }
-    catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ลองใหม่อีกครั้งค่ะ'; }
+    try { lib = (await window.rwMusicDocs(C.db)).map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return OK.test(x.url || ''); }); }
+    catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ (รหัส: ' + String((e && (e.code || e.message)) || 'ไม่ทราบ').slice(0, 60) + ')'; }
   }
   /* เผยแพร่: ให้ผู้ใช้เห็นและใช้ได้ (ต้องระบุสิทธิ์ก่อน) */
   function publish(x) {
