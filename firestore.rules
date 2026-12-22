@@ -444,7 +444,8 @@ service cloud.firestore {
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
     match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj', 'hu', 'adj', 'sex'])
+      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj', 'hu', 'adj', 'sex', 'rk'])
+        && request.resource.data.get('rk', 0) is int && request.resource.data.get('rk', 0) >= 0 && request.resource.data.get('rk', 0) <= 99999
         && request.resource.data.get('sex', 'x') in ['m', 'f', 'x']
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.owner is string && request.resource.data.owner.size() <= 40
