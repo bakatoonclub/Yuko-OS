@@ -1,0 +1,93 @@
+/* v2.463 ฟอร์มเพลง OFFICIAL: เพิ่ม/แก้ไข ชื่อ ศิลปิน อัลบั้ม ปี หมวด ปก ลิขสิทธิ์ สิทธิ์ใช้งาน ซ่อน/ลบ
+   + ตรวจชื่อเพลงกับฐานข้อมูลเพลง Apple (iTunes Search API) — ไม่ใช้ AI เดาข้อมูลลิขสิทธิ์ • ฝังใน index.html ก่อน </body> */
+(function () {
+  if (window.__rwSong) return; window.__rwSong = 1;
+  var $ = function (id) { return document.getElementById(id); };
+  var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
+  var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
+  var COVER = /^https:\/\/res\.cloudinary\.com\/v2kacv7m\/image\/upload\/[A-Za-z0-9_,:.\/-]+$/;
+  var LICENSE = { own: 'เพลงของเราเอง', permission: 'ได้รับอนุญาตจากเจ้าของ', free: 'เพลงปลอดค่าลิขสิทธิ์ (Royalty-free)', cc: 'Creative Commons (ต้องให้เครดิต)' };
+  var MOODS = ['', 'ชิล', 'สดใส', 'เศร้า', 'โรแมนติก', 'มันส์', 'อนิเมะ', 'คอสเพลย์', 'บรรเลง'];
+  window.rwSongCover = function (x) { return x && COVER.test(x.cover || '') ? x.cover : ''; };
+
+  var css = document.createElement('style'); css.id = 'rwSongCss'; css.textContent =
+    '#rwSongEd{position:fixed;inset:0;z-index:9740;background:rgba(2,6,23,.8);display:flex;align-items:flex-end;justify-content:center}@media(min-width:640px){#rwSongEd{align-items:center}}#rwSongEd .sh{width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:#171420;color:#fff;border-radius:26px 26px 0 0;padding:14px 14px max(env(safe-area-inset-bottom),18px)}@media(min-width:640px){#rwSongEd .sh{border-radius:26px}}' +
+    '#rwSongEd label{display:block;font-size:11.5px;font-weight:800;color:#c4b5fd;margin-top:10px}#rwSongEd input[type=text],#rwSongEd input[type=url],#rwSongEd select{width:100%;margin-top:4px;background:#0f0d18;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:16px;color:#fff}#rwSongEd .cv{flex:none;width:96px;height:96px;border-radius:18px;background:#2b2540 center/cover;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;border:1px dashed rgba(196,181,253,.6)}' +
+    '#rwSongEd .bt{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 15px;border-radius:99px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}#rwSongEd .bt.pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}#rwSongEd .bt.bad{background:#7f1d1d}#rwSongEd .hit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font-size:12px}#rwSongEd .hit img{width:42px;height:42px;border-radius:9px}';
+  document.head.appendChild(css);
+
+  /* iTunes Search API (ต้องอยู่ใน connect-src ของ CSP) */
+  async function itunes(path) { var u = 'https://itunes.apple.com/' + path; try { var r = await fetch(u); if (!r.ok) throw new Error('http'); return await r.json(); } catch (e) { throw e; } }
+  var norm = function (s) { return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9ก-๙぀-ヿ一-龯]/g, ''); };
+
+  window.rwSongEditor = function (song, onDone) {
+    var C = CU(); if (!C || C.myRole !== 'owner') return showToast('เพิ่มหรือแก้เพลงได้เฉพาะเจ้าของระบบค่ะ', 'warn');
+    var old = $('rwSongEd'); if (old) old.remove();
+    var x = song || {}, audio = null, cover = window.rwSongCover(x), busy = false, delArm = false;
+    var el = document.createElement('div'); el.id = 'rwSongEd';
+    var f = function (k, label, ph, max, type) { return '<label>' + label + '<input type="' + (type || 'text') + '" data-f="' + k + '" maxlength="' + max + '" placeholder="' + ph + '" value="' + E(x[k]) + '"></label>'; };
+    var opt = function (list, cur) { return Object.keys(list).map(function (k) { return '<option value="' + E(k) + '"' + (cur === k ? ' selected' : '') + '>' + E(list[k]) + '</option>'; }).join(''); };
+    var moods = {}; MOODS.forEach(function (m) { moods[m] = m || 'ไม่ระบุ'; });
+    el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">' + (song ? '✏️ แก้ไขเพลง' : '➕ เพิ่มเพลง OFFICIAL') + '</b><button type="button" class="bt" data-a="x">✕</button></div>' +
+      '<div style="display:flex;gap:12px;align-items:center;margin-top:12px"><label class="cv" data-cv style="margin:0' + (cover ? ';background-image:url(' + E(cover) + ')' : '') + '">' + (cover ? '' : '🖼️') + '<input type="file" data-up="cover" accept="image/*" style="display:none"></label><div style="flex:1;min-width:0"><div style="font-size:11.5px;color:#94a3b8">แตะรูปเพื่อใส่ปกเพลง</div>' + (song ? '<div style="font-size:12px;margin-top:6px">ไฟล์เสียงเดิมยังใช้อยู่</div>' : '<label class="bt" style="margin-top:6px">🎼 เลือกไฟล์เสียง<input type="file" data-up="audio" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" style="display:none"></label><div data-an style="font-size:11.5px;color:#86efac;margin-top:4px"></div>') + '</div></div>' +
+      f('title', 'ชื่อเพลง *', 'ชื่อเพลง', 80) + f('artist', 'ศิลปิน *', 'ชื่อศิลปินหรือวง', 60) +
+      '<button type="button" class="bt" data-a="check" style="width:100%;margin-top:10px">🔎 ตรวจชื่อเพลงกับฐานข้อมูลเพลง</button><div data-res style="font-size:12px;color:#cbd5e1"></div>' +
+      f('album', 'อัลบั้ม', 'ชื่ออัลบั้ม', 80) + '<div style="display:flex;gap:8px"><div style="flex:1">' + f('year', 'ปี', 'เช่น 2026', 4) + '</div><div style="flex:1"><label>หมวดอารมณ์<select data-f="mood">' + opt(moods, x.mood || '') + '</select></label></div></div>' +
+      f('copyright', 'เจ้าของลิขสิทธิ์', '℗ ปี ค่ายหรือเจ้าของ', 160) + '<label>สิทธิ์การใช้งานของเรา *<select data-f="license"><option value="">— เลือก —</option>' + opt(LICENSE, x.license || '') + '</select></label>' + f('link', 'ลิงก์แหล่งที่มา', 'https://…', 300, 'url') +
+      '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="hidden"' + (x.hidden ? ' checked' : '') + '> ซ่อนจากผู้ใช้ (ยังไม่ให้เลือก)</label>' +
+      '<div data-st style="font-size:12px;color:#fde68a;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px">' + (song ? '<button type="button" class="bt bad" data-a="del">ลบ</button>' : '') + '<span style="flex:1"></span><button type="button" class="bt pri" data-a="save">บันทึก</button></div></div>';
+    document.body.appendChild(el);
+    var q = function (k) { return el.querySelector('[data-f="' + k + '"]'); }, val = function (k) { return q(k).value.trim(); }, st = function (m) { el.querySelector('[data-st]').textContent = m || ''; }, res = el.querySelector('[data-res]');
+    el.addEventListener('change', async function (e) {
+      var up = e.target.getAttribute && e.target.getAttribute('data-up'), file = e.target.files && e.target.files[0]; if (!up || !file) return;
+      if (up === 'audio') { if (file.size > 100 * 1024 * 1024) return st('ไฟล์เสียงต้องไม่เกิน 100MB'); audio = file; el.querySelector('[data-an]').textContent = '✓ ' + file.name; if (!val('title')) q('title').value = file.name.replace(/\.[^.]+$/, '').slice(0, 80); return; }
+      try {
+        busy = true; st('กำลังอัปโหลดรูปปก…');
+        var c = await compressImageToMedia(file, 640, 0.84), blob = await (await fetch(c.dataUrl)).blob(), pid = await cldUploadRaw(blob, 'image', 'yuko/audio/' + C.user.uid, 'musiccover,u_' + C.user.uid);
+        cover = 'https://res.cloudinary.com/' + CLD_CLOUD + '/image/upload/q_auto,f_auto,c_fill,w_600,h_600/' + pid; var cv = el.querySelector('[data-cv]'); cv.style.backgroundImage = 'url(' + cover + ')'; if (cv.firstChild && cv.firstChild.nodeType === 3) cv.firstChild.textContent = ''; st('');
+      } catch (er) { st('อัปโหลดรูปปกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+      busy = false;
+    });
+    var hits = [];
+    async function check() {
+      var t = val('title'), a = val('artist'); if (!t) { res.textContent = 'กรอกชื่อเพลงก่อนค่ะ'; return; }
+      res.textContent = '🔎 กำลังค้น…';
+      try {
+        var d = await itunes('search?entity=song&limit=6&country=th&term=' + encodeURIComponent((t + ' ' + a).trim()));
+        hits = (d.results || []).filter(function (h) { return h.trackName; });
+        if (!hits.length) { res.textContent = 'ไม่พบในฐานข้อมูล Apple — ไม่ได้แปลว่าไม่มีเจ้าของ ตรวจที่มาของเพลงก่อนใช้'; return; }
+        var exact = hits.findIndex(function (h) { return norm(h.trackName) === norm(t) && (!a || norm(h.artistName).indexOf(norm(a)) >= 0 || norm(a).indexOf(norm(h.artistName)) >= 0); });
+        res.innerHTML = '<p style="margin-top:6px;color:' + (exact >= 0 ? '#86efac' : '#fde68a') + '">' + (exact >= 0 ? '✓ พบเพลงที่ชื่อและศิลปินตรงกัน แตะเพื่อกรอกข้อมูล' : 'ไม่ตรงเป๊ะ เลือกรายการที่ใช่ได้') + '</p>' +
+          hits.map(function (h, i) { var art = /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//.test(h.artworkUrl60 || '') ? h.artworkUrl60 : ''; return '<button type="button" class="hit" data-hit="' + i + '">' + (art ? '<img src="' + E(art) + '" alt="">' : '🎵') + '<span><b>' + E(h.trackName) + '</b><br>' + E(h.artistName) + ' • ' + E(h.collectionName || '') + ' ' + E(String(h.releaseDate || '').slice(0, 4)) + '</span></button>'; }).join('');
+      } catch (er) { res.textContent = 'ค้นไม่ได้ตอนนี้ (เช็กอินเทอร์เน็ตแล้วลองใหม่) ยังบันทึกเองได้'; }
+    }
+    async function fill(h) {
+      q('title').value = String(h.trackName || '').slice(0, 80); q('artist').value = String(h.artistName || '').slice(0, 60); q('album').value = String(h.collectionName || '').slice(0, 80); q('year').value = String(h.releaseDate || '').slice(0, 4);
+      q('link').value = /^https:\/\//.test(h.trackViewUrl || '') ? String(h.trackViewUrl).slice(0, 300) : '';
+      var cr = ''; try { if (h.collectionId) { var d = await itunes('lookup?country=th&id=' + encodeURIComponent(h.collectionId)); cr = String(((d.results || [])[0] || {}).copyright || ''); } } catch (e) {}
+      q('copyright').value = cr.slice(0, 160);
+      res.innerHTML = '<p style="margin-top:6px;color:#fde68a">กรอกข้อมูลให้แล้ว' + (cr ? ' • เจ้าของลิขสิทธิ์: ' + E(cr) : ' • ไม่พบข้อมูลเจ้าของลิขสิทธิ์') + '<br>⚠️ เพลงที่วางขายมีเจ้าของ ใช้ในคลังได้เมื่อได้รับอนุญาตแล้วเท่านั้น</p>';
+    }
+    el.addEventListener('click', async function (e) {
+      if (e.target === el && !busy) return el.remove();
+      var h = e.target.closest('[data-hit]'); if (h) return fill(hits[Number(h.dataset.hit)]);
+      var b = e.target.closest('[data-a]'); if (!b) return; var k = b.dataset.a;
+      if (k === 'x') { if (!busy) el.remove(); return; }
+      if (k === 'check') return check();
+      if (k === 'del') { if (!delArm) { delArm = true; b.textContent = 'ยืนยันลบ'; return; } try { await C.db.collection('musicLib').doc(x.id).delete(); el.remove(); showToast('ลบเพลงแล้ว', 'success'); onDone && onDone(); } catch (er) { st('ลบไม่สำเร็จ'); } return; }
+      if (k !== 'save' || busy) return;
+      if (!val('title') || !val('artist')) return st('กรอกชื่อเพลงและศิลปินก่อนค่ะ');
+      if (!val('license')) return st('เลือกสิทธิ์การใช้งานก่อนค่ะ');
+      if (!song && !audio) return st('เลือกไฟล์เสียงก่อนค่ะ');
+      var link = val('link'); if (link && !/^https:\/\//.test(link)) return st('ลิงก์ต้องขึ้นต้นด้วย https://');
+      busy = true; b.disabled = true;
+      try {
+        var url = x.url, pid = x.pid;
+        if (audio) { st('กำลังอัปโหลดเพลง 0%'); pid = String(await cldUploadRaw(audio, 'video', 'yuko/audio/' + C.user.uid, 'audio,musiclib,u_' + C.user.uid, function (p) { st('กำลังอัปโหลดเพลง ' + p + '%'); })); url = 'https://res.cloudinary.com/' + CLD_CLOUD + '/video/upload/f_mp3/' + pid + '.mp3'; }
+        var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: val('license'), link: link.slice(0, 300), cover: cover || '', hidden: q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
+        var col = C.db.collection('musicLib'); await (song ? col.doc(x.id) : col.doc()).set(d);
+        el.remove(); showToast('บันทึกเพลงแล้ว', 'success'); onDone && onDone();
+      } catch (er) { busy = false; b.disabled = false; st(er && er.code === 'permission-denied' ? 'บันทึกไม่ได้: ต้องวางกฎ Firestore ชุดใหม่ก่อน' : 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+    });
+  };
+})();

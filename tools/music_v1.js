@@ -12,7 +12,7 @@
   async function load() {
     var C = window.YukoCloud; err = '';
     if (!(C && C.ready && C.user && C.db)) { err = 'เข้าสู่ระบบ Cloud เพื่อใช้คลังเพลงค่ะ'; return; }
-    try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return d.data(); }).filter(safe); }
+    try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(safe); }
     catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ลองใหม่อีกครั้งค่ะ'; }
   }
 
@@ -44,8 +44,8 @@
       var list = el.querySelector('.ls'), q = el.querySelector('input'), owner = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner');
       if (owner) el.querySelector('.sh > div:last-child').insertAdjacentHTML('beforeend', '<button type="button" class="bt pri" data-a="up">➕ อัปโหลดเพลง</button>');
       var draw = function () {
-        var k = q.value.trim().toLowerCase(), rows = (lib || []).filter(function (x) { return !k || (String(x.title) + ' ' + String(x.artist)).toLowerCase().indexOf(k) >= 0; });
-        list.innerHTML = err ? '<p style="text-align:center;color:#fca5a5;font-size:12px;padding:30px 0">' + E(err) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="r' + (current && current.url === x.url ? ' on' : '') + '"><button type="button" class="dv" data-a="pv" data-u="' + E(x.url) + '">▶</button><span class="tx"><b>' + E(x.title) + '</b><small>' + E(x.artist || 'OFFICIAL') + '</small></span><button type="button" class="bt pri" data-a="use" data-u="' + E(x.url) + '">ใช้</button></div>'; }).join('') : '<p style="text-align:center;color:#94a3b8;font-size:12px;padding:30px 0">' + (k ? 'ไม่พบเพลง' : 'ยังไม่มีเพลงในคลัง OFFICIAL') + '</p>';
+        var k = q.value.trim().toLowerCase(), rows = (lib || []).filter(function (x) { return (owner || !x.hidden) && (!k || [x.title, x.artist, x.album, x.mood].join(' ').toLowerCase().indexOf(k) >= 0); });
+        list.innerHTML = err ? '<p style="text-align:center;color:#fca5a5;font-size:12px;padding:30px 0">' + E(err) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="r' + (current && current.url === x.url ? ' on' : '') + '"><button type="button" class="dv" data-a="pv" data-u="' + E(x.url) + '"' + (window.rwSongCover && window.rwSongCover(x) ? ' style="background-image:url(' + E(x.cover) + ');background-size:cover"' : '') + '>▶</button><span class="tx"><b>' + (x.hidden ? '🙈 ' : '') + E(x.title) + '</b><small>' + E(x.artist || 'OFFICIAL') + (x.mood ? ' • ' + E(x.mood) : '') + '</small></span>' + (owner ? '<button type="button" class="bt" data-a="ed" data-u="' + E(x.url) + '" aria-label="แก้ไข">✏️</button>' : '') + '<button type="button" class="bt pri" data-a="use" data-u="' + E(x.url) + '">ใช้</button></div>'; }).join('') : '<p style="text-align:center;color:#94a3b8;font-size:12px;padding:30px 0">' + (k ? 'ไม่พบเพลง' : 'ยังไม่มีเพลงในคลัง OFFICIAL') + '</p>';
         sync();
       };
       q.addEventListener('input', draw);
@@ -53,8 +53,9 @@
         if (e.target === el) return out(undefined);
         var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), u = b.getAttribute('data-u');
         if (a === 'x') out(undefined); else if (a === 'none') out(null); else if (a === 'pv') play(u);
-        else if (a === 'use') { var x = (lib || []).find(function (m) { return m.url === u; }); out(x ? { url: x.url, title: String(x.title || '').slice(0, 80) } : undefined); }
-        else if (a === 'up') { out(undefined); window.rwSounds && window.rwSounds.open('lib'); }
+        else if (a === 'use') { var x = (lib || []).find(function (m) { return m.url === u; }); out(x ? { url: x.url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80) } : undefined); }
+        else if (a === 'up') { out(undefined); window.rwSongEditor(null, function () { window.rwPickMusic(current); }); }
+        else if (a === 'ed') { var y = (lib || []).find(function (m) { return m.url === u; }); out(undefined); window.rwSongEditor(y, function () { window.rwPickMusic(current); }); }
       });
       await load(); draw();
     });

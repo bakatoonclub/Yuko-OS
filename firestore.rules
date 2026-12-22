@@ -678,11 +678,17 @@ service cloud.firestore {
     // v2.444 คลังเพลง OFFICIAL: ทุกคนที่ล็อกอินฟังได้ / เจ้าของ+แอดมินเพิ่ม-ลบ
     match /musicLib/{id} {
       allow read: if signedIn();
-      allow create: if ownerAcct() && inc().by == request.auth.uid
-        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts'])
+      // v2.463 เจ้าของเพิ่ม/แก้ได้ • ข้อมูลเพลง+ปก+สิทธิ์ใช้งาน
+      allow create, update: if ownerAcct() && inc().by == request.auth.uid
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden'])
         && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
         && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
-        && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+');
+        && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
+        && inc().get('album', '') is string && inc().get('album', '').size() <= 80 && inc().get('year', '') is string && inc().get('year', '').size() <= 4
+        && inc().get('mood', '') is string && inc().get('mood', '').size() <= 20 && inc().get('copyright', '') is string && inc().get('copyright', '').size() <= 160
+        && inc().get('license', '') in ['', 'own', 'permission', 'free', 'cc'] && inc().get('link', '') is string && inc().get('link', '').size() <= 300
+        && inc().get('cover', '') is string && inc().get('cover', '').size() <= 400 && inc().get('hidden', false) is bool
+        && (inc().get('cover', '') == '' || inc().get('cover', '').matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+'));
       allow delete: if ownerAcct();
     }
     // v2.450 คำขออนุมัติของทีมงาน: ส่งได้/ดูของตัวเอง • ตัดสินได้เฉพาะเจ้าของ

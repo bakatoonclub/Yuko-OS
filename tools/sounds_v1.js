@@ -67,11 +67,11 @@
   }
   function libRows() {
     if (!CU()) return '<p style="font-size:12px;color:#94a3b8;padding:20px 0;text-align:center">เข้าสู่ระบบ Cloud เพื่อฟังคลังเพลงค่ะ</p>';
-    var h = canEdit() ? '<div class="r" style="display:block"><div style="font-size:12px;font-weight:800">➕ เพิ่มเพลงเข้าคลัง (ทีมงาน)</div><input type="text" data-f="title" maxlength="80" placeholder="ชื่อเพลง"><input type="text" data-f="artist" maxlength="60" placeholder="ศิลปิน / ที่มา"><label style="display:flex;gap:8px;align-items:center;font-size:11.5px;color:#cbd5e1;margin-top:8px"><input type="checkbox" data-f="ok"> เป็นเพลงของเราหรือได้รับอนุญาตให้ใช้</label><label class="b pri" style="margin-top:8px;width:100%">🎵 เลือกไฟล์เสียง (ไม่เกิน 100MB)<input type="file" data-f="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" style="display:none"></label><div data-f="st" style="font-size:12px;color:#fde68a;margin-top:6px"></div></div>' : '';
+    var h = canEdit() ? '<button type="button" class="b pri" data-s="add" style="width:100%;margin-bottom:6px">➕ เพิ่มเพลง OFFICIAL</button>' : '';
     if (!LIB) return h + '<p style="font-size:12px;color:#94a3b8;padding:16px 0;text-align:center">กำลังโหลด…</p>';
     if (LIB.err) return h + '<p style="font-size:12px;color:#fca5a5;padding:12px 0">' + E(LIB.err) + '</p>';
     if (!LIB.length) return h + '<p style="font-size:12px;color:#94a3b8;padding:20px 0;text-align:center">ยังไม่มีเพลงในคลัง</p>';
-    return h + LIB.map(function (x) { return '<div class="r" style="flex-wrap:wrap"><span class="n" style="flex-basis:100%">🎵 ' + E(x.title) + '<small>' + E(x.artist || '') + '</small></span><button type="button" class="b" data-s="try" data-k="ring" data-id="url:' + E(x.url) + '">▶ ฟัง</button><button type="button" class="b" data-s="stop">⏹</button><button type="button" class="b" data-s="useRing" data-id="' + E(x.id) + '">📞 เรียกเข้า</button><button type="button" class="b pri" data-s="post" data-id="' + E(x.id) + '">✍️ ใช้ในโพสต์</button>' + (canEdit() ? '<button type="button" class="b" data-s="del" data-id="' + E(x.id) + '">' + (delArm === x.id ? 'ยืนยันลบ' : '🗑️') + '</button>' : '') + '</div>'; }).join('');
+    return h + LIB.filter(function (x) { return canEdit() || !x.hidden; }).map(function (x) { return '<div class="r" style="flex-wrap:wrap"><span class="n" style="flex-basis:100%">🎵 ' + E(x.title) + '<small>' + E(x.artist || '') + '</small></span><button type="button" class="b" data-s="try" data-k="ring" data-id="url:' + E(x.url) + '">▶ ฟัง</button><button type="button" class="b" data-s="stop">⏹</button><button type="button" class="b" data-s="useRing" data-id="' + E(x.id) + '">📞 เรียกเข้า</button><button type="button" class="b pri" data-s="post" data-id="' + E(x.id) + '">✍️ ใช้ในโพสต์</button>' + (canEdit() ? '<button type="button" class="b" data-s="ed" data-id="' + E(x.id) + '">✏️ แก้ไข</button>' : '') + '</div>'; }).join('');
   }
   function draw() {
     var s = $('rwSndSheet'); if (!s) return; var sh = s.querySelector('.sh'), y = sh.scrollTop;
@@ -118,6 +118,7 @@
         else if (k === 'set') { play(b.dataset.k, id, false); setSel(b.dataset.k, id); }
         else if (k === 'useRing' && x) setSel('ring', 'url:' + x.url, x.title);
         else if (k === 'post' && x) useInPost(x);
+        else if (k === 'add' || (k === 'ed' && x)) window.rwSongEditor(k === 'add' ? null : x, function () { loadLib(true).then(draw); });
         else if (k === 'del' && x) { if (delArm !== id) { delArm = id; draw(); return; } delArm = ''; CU().db.collection('musicLib').doc(id).delete().then(function () { return loadLib(true); }).then(draw).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); }
         else if (k === 'perm') Notification.requestPermission().then(draw);
       });
