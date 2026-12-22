@@ -475,3 +475,4 @@
 - 2026-12-21 เพิ่ม docs/HANDOFF.md + .claude/skills/yuko-os/yuko-os.skillknowledge + ชี้จาก INDEX.md/CLAUDE.md (เริ่ม session ใหม่ประหยัดโควตา)
 - v2.434 (บน main v2.433 ของ Codex) Cosplay Hub Invalid Signature fallback + เลขแชตค้าง + น้องหลบมุม
 - v2.435 ปุ่ม ✦ ผู้ช่วยลอยเหนือแถบเมนู (rwOrbV2) + ปุ่มแถบล่างเท่ากัน
+- v2.436 auth-providers.json เปิด password คู่กับ Google (Facebook รอตั้งค่า Firebase)
