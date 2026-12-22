@@ -93,7 +93,7 @@
         if (k === 'x') return close();
         if (k === 'send') { var t = el.querySelector('textarea').value.trim(); if (!t) return; b.disabled = true; if (await request('other', {}, t)) { close(); list(); } else b.disabled = false; return; }
         var x = pending.find(function (p) { return p.id === b.dataset.id; }); if (!x) return; b.disabled = true;
-        try { if (k === 'yes') await apply(x); await CU().db.collection('approvals').doc(x.id).update({ status: k === 'yes' ? 'approved' : 'rejected', decidedAt: Date.now() }); pending = pending.filter(function (p) { return p.id !== x.id; }); loadedAbout = 0; load(); close(); list(); }
+        try { if (k === 'yes') await apply(x); await CU().db.collection('approvals').doc(x.id).update({ status: k === 'yes' ? 'approved' : 'rejected', decidedAt: Date.now() }); if (window.rwTellTeam) window.rwTellTeam(x.by, (k === 'yes' ? '🎉 อนุมัติแล้ว: ' : 'คำขอยังไม่ผ่าน: ') + (x.type === 'song' ? 'เพลง “' + String((x.data || {}).title || '').slice(0, 50) + '”' : (TYPE[x.type] || 'คำขอของคุณ'))); pending = pending.filter(function (p) { return p.id !== x.id; }); loadedAbout = 0; load(); close(); list(); }
         catch (er) { b.disabled = false; showToast('ทำรายการไม่สำเร็จ' + (er && er.code === 'permission-denied' ? ' (ต้องวางกฎ Firestore ใหม่)' : ''), 'warn'); }
       });
   }

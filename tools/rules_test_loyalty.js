@@ -377,6 +377,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
     const full = { title: 'a', artist: 'b', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'OWN', ts: 1, album: '', year: '2026', mood: 'ชิล', copyright: 'c', license: 'own', link: '', cover: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/x', hidden: false };
     await yes('คลังเพลง: เจ้าของเพิ่มพร้อมข้อมูลครบ', setDoc(doc(OW, 'musicLib', 'f1'), full));
+    await yes('คลังเพลง: ใส่เครดิตได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { credits: { sing: 'เอ, บี', master: 'ซี' } })));
+    await no('คลังเพลง: เครดิตฟิลด์แปลกไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { credits: { x: '1' } })));
+    await no('คลังเพลง: เครดิตยาวเกินไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { credits: { sing: 'ก'.repeat(201) } })));
     await yes('คลังเพลง: มีเนื้อเพลงได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { lyrics: 'ล า' })));
     await no('คลังเพลง: ไม่ระบุสิทธิ์ไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: '' })));
     await no('คลังเพลง: ได้รับอนุญาตแต่ไม่มีหลักฐานไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: 'permission', copyright: '', link: '' })));
@@ -444,6 +447,25 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('มีม: สมาชิกเพิ่มไม่ได้', setDoc(doc(U2, 'memes', 'm2'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1 }));
     await yes('มีม: ทุกคนอ่านได้', getDoc(doc(U2, 'memes', 'm1')));
     await no('มีม: สมาชิกลบไม่ได้', deleteDoc(doc(U2, 'memes', 'm1')));
+  }
+  { // v2.543 ยอดวิว ความนิยม ศิลปิน
+    const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const A = mkc('VW1'), B = mkc('VW2');
+    await yes('วิว: บันทึกของตัวเอง', setDoc(doc(A, 'views', 'st_abc123', 'by', 'VW1'), { ts: 1 }));
+    await no('วิว: บันทึกแทนคนอื่นไม่ได้', setDoc(doc(A, 'views', 'st_abc123', 'by', 'VW2'), { ts: 1 }));
+    await yes('วิว: อ่านได้', getDoc(doc(B, 'views', 'st_abc123', 'by', 'VW1')));
+    await yes('นิยม: สร้าง', setDoc(doc(A, 'stats', 'mk_item1'), { v: 1 }));
+    await yes('นิยม: เพิ่มทีละ 1', setDoc(doc(B, 'stats', 'mk_item1'), { v: 2, b: 1 }));
+    await no('นิยม: กระโดดไม่ได้', setDoc(doc(B, 'stats', 'mk_item1'), { v: 50, b: 1 }));
+    await no('นิยม: ลดไม่ได้', setDoc(doc(B, 'stats', 'mk_item1'), { v: 1, b: 0 }));
+    await yes('นิยม: เพลงรายสัปดาห์', setDoc(doc(B, 'stats', 'mw2652_s1'), { v: 1, w: 2652 }));
+    await no('นิยม: คีย์มั่วไม่ได้', setDoc(doc(B, 'stats', 'zz_1'), { v: 1 }));
+    await no('ศิลปิน: สมาชิกแก้ไม่ได้', setDoc(doc(A, 'artists', 'melon'), { name: 'x' }));
+    await yes('ศิลปิน: เจ้าของแก้ได้', setDoc(doc(OW, 'artists', 'melon'), { name: 'x' }));
+    await yes('ติดตาม: ของตัวเอง', setDoc(doc(A, 'artistFollows', 'VW1_melon'), { u: 'VW1', a: 'melon', ts: 1 }));
+    await no('ติดตาม: แทนคนอื่นไม่ได้', setDoc(doc(A, 'artistFollows', 'VW2_melon'), { u: 'VW2', a: 'melon', ts: 1 }));
+    await yes('ติดตาม: เลิกได้', deleteDoc(doc(A, 'artistFollows', 'VW1_melon')));
+    await yes('เสียง: ผูกกับของได้', updateDoc(doc(OW, 'petVoice', 'p2'), { tg: 't_hat' }));
   }
   { // v2.477 เพลงหน้าโปรไฟล์
     const U = mkc('PS1'), fl = require('/tmp/yfb/node_modules/firebase/firestore');

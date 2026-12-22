@@ -29,7 +29,7 @@
     try { var own = C.myRole === 'owner', col = C.db.collection('memes'), q = await (own ? col : col.where('status', '==', 'live')).limit(300).get(); var docs = q.docs.slice();
       if (!own && staff()) { try { (await col.where('by', '==', C.user.uid).limit(100).get()).docs.forEach(function (d) { if (!docs.some(function (x) { return x.id === d.id; })) docs.push(d); }); } catch (e) {} }
       if (own) q.docs.forEach(function (d) { if (!d.data().status) d.ref.update({ status: 'live' }).catch(function () {}); });
-      memes = docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], ts: v.ts || 0, p: v.status === 'pending' }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }
+      memes = docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], ts: v.ts || 0, p: v.status === 'pending', b: v.by || '' }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }
     memesBusy = false; draw();
   }
   var key = function (v) { return String(v || '').toLowerCase().replace(/\s+/g, ''); };
@@ -76,7 +76,7 @@
     });
     el.addEventListener('click', function (e) {
       if (e.target === el) return close();
-      var okb = e.target.closest('[data-ok]'); if (okb) { e.stopPropagation(); window.YukoCloud.db.collection('memes').doc(okb.dataset.ok).update({ status: 'live' }).then(function () { loadMemes(true); }).catch(function () { showToast('อนุมัติไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }); return; }
+      var okb = e.target.closest('[data-ok]'); if (okb) { e.stopPropagation(); window.YukoCloud.db.collection('memes').doc(okb.dataset.ok).update({ status: 'live' }).then(function () { var mm = (memes || []).find(function (x) { return x.id === okb.dataset.ok; }); if (mm && window.rwTellTeam) window.rwTellTeam(mm.b, '🎉 มีมของคุณผ่านแล้ว ทุกคนใช้ได้เลย'); loadMemes(true); }).catch(function () { showToast('อนุมัติไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }); return; }
       var b = e.target.closest('[data-s]'); if (!b) return; var k = b.dataset.s;
       if (k === 'tab') { tab = b.dataset.t; edit = false; draw(); if (tab === 'sys') loadMemes(true); return; }
       if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id; window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); return; }

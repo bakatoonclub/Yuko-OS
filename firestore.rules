@@ -731,7 +731,10 @@ service cloud.firestore {
       allow read: if signedIn();
       // v2.463 เจ้าของเพิ่ม/แก้ได้ • ข้อมูลเพลง+ปก+สิทธิ์ใช้งาน
       allow create, update: if ownerAcct() && inc().by == request.auth.uid
-        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics'])
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics', 'credits'])
+        && inc().get('credits', {}) is map && inc().get('credits', {}).keys().hasOnly(['sing', 'comp', 'music', 'master'])
+        && inc().get('credits', {}).get('sing', '') is string && inc().get('credits', {}).get('sing', '').size() <= 200 && inc().get('credits', {}).get('comp', '') is string && inc().get('credits', {}).get('comp', '').size() <= 200
+        && inc().get('credits', {}).get('music', '') is string && inc().get('credits', {}).get('music', '').size() <= 200 && inc().get('credits', {}).get('master', '') is string && inc().get('credits', {}).get('master', '').size() <= 200
         && inc().get('lyrics', '') is string && inc().get('lyrics', '').size() <= 4000
         && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
         && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
@@ -879,13 +882,13 @@ service cloud.firestore {
     match /petVoice/{vid} {
       allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
       allow create: if signedIn() && !blocked() && (ownerAcct() || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)))
-        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts'])
+        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg']) && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
         && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 120 && inc().norm is string && inc().norm.size() <= 120
         && inc().moods is list && inc().moods.size() <= 9 && inc().persona is string && inc().persona.size() <= 12
         && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int
         && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
         && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
-      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status']) && inc().status in ['pending', 'live'];
+      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'tg']) && inc().status in ['pending', 'live'] && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48;
       allow delete: if signedIn() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status == 'pending'));
     }
     // v2.531 คลังมีมกลาง: แอดมิน/ผู้ดูแลเพิ่มพร้อมคำสำคัญ ทุกคนใช้ได้
@@ -898,6 +901,31 @@ service cloud.firestore {
         && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
       allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys']) && inc().status in ['pending', 'live'];
       allow delete: if signedIn() && !blocked() && (ownerAcct() || (canModerate() && resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
+    }
+    // v2.543 ยอดวิว (สตอรี่/วิดีโอนอกฟีด): 1 คน 1 เอกสารต่อชิ้น นับด้วย count()
+    match /views/{key}/by/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && uid == request.auth.uid && key.matches('^[a-zA-Z0-9_-]{4,150}$') && inc().keys().hasOnly(['ts']) && inc().ts is int;
+    }
+    // v2.543 ความนิยม: ของในตลาด (mk_<id> v=ดู b=ซื้อ) และเพลง (mu_<id>, mw<สัปดาห์>_<id> v=ฟัง b=ใช้) เพิ่มได้ทีละ 1 เท่านั้น
+    match /stats/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && key.matches('^(mk|mu|mw[0-9]{4,6})_[a-zA-Z0-9_-]{1,80}$') && inc().keys().hasOnly(['v', 'b', 'w'])
+        && inc().get('v', 0) in [0, 1] && inc().get('b', 0) in [0, 1] && inc().get('w', 0) is int;
+      allow update: if signedIn() && !blocked() && inc().diff(resource.data).affectedKeys().hasOnly(['v', 'b'])
+        && (inc().get('v', 0) == resource.data.get('v', 0) || inc().get('v', 0) == resource.data.get('v', 0) + 1)
+        && (inc().get('b', 0) == resource.data.get('b', 0) || inc().get('b', 0) == resource.data.get('b', 0) + 1);
+    }
+    // v2.543 โปรไฟล์ศิลปิน/ผู้เกี่ยวข้องกับเพลง: เจ้าของจัดการ ทุกคนอ่าน
+    match /artists/{key} {
+      allow read: if signedIn();
+      allow write: if ownerAcct();
+    }
+    // v2.543 ติดตามศิลปิน: <uid>_<artistKey>
+    match /artistFollows/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !blocked() && inc().u == request.auth.uid && inc().keys().hasOnly(['u', 'a', 'ts']) && inc().a is string && id == request.auth.uid + '_' + inc().a && inc().ts is int;
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
     }
     // ทุกอย่างที่ไม่ได้ระบุ = ปฏิเสธ
     match /{document=**} {
