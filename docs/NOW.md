@@ -1,0 +1,31 @@
+# NOW — สถานะล่าสุด (AI ทุกตัวอ่านไฟล์นี้ก่อนเริ่มงาน)
+
+> ใช้สลับกันระหว่าง **Claude Code / Codex / ChatGPT** เมื่อโควตาหมด • ก่อนหยุดงานทุกครั้ง **ต้องแก้ไฟล์นี้**
+> โปรเจกต์ไม่ใช้ SQL (ข้อมูลอยู่ใน Firestore) จึงใช้ไฟล์ `.md` นี้ไฟล์เดียว
+
+## ตอนนี้อยู่ที่ไหน
+- อัปเดตล่าสุด: 2026-12-22 • โดย Claude Code
+- `main` = **v2.440** (PR #202) ขึ้น GitHub Pages แล้ว
+- branch ของ Claude: `claude/funny-knuth-di09ci` • branch ของ Codex ขึ้นต้น `realworld/`
+- ก่อนเริ่มงาน: `git fetch origin main` แล้วทำจาก main ล่าสุด (เคยชนกันเพราะสองตัวทำพร้อมกัน)
+
+## ทำเสร็จ รอ merge
+- **v2.441** บน branch Claude: อัลบั้มใช้งานจริง (`tools/albums_v1.js`), แท็บเพื่อน, ซิงก์โพสต์ที่บันทึก, กล่องโพสต์แถวเดียว (ยังไม่ได้ลองบนเครื่องจริง/กับ Cloud จริง)
+
+## กำลังทำ / ค้าง (เรียงตามลำดับ)
+1. **ปุ่ม ⋯ บนการ์ดโพสต์**: แก้ไข/ลบโพสต์ (แก้แคปชัน เปลี่ยน/ลบรูป-วิดีโอ) + ป้าย “แก้ไข N ครั้ง” + ดูประวัติการแก้ไข
+2. **แถบกรอคลิป** (Story, ฟีด, ไทม์ไลน์) ลากเลื่อนได้ + แอนิเมชันตอนปัดไป Story คนอื่น
+3. รออนุมัติ/รอคำตอบ: `PLAN_STABILITY.md` (S1–S4), `PLAN_GIFT_PERMS_SYNC.md` (ของขวัญ/สิทธิ์), `PLAN_LIQUID_GLASS.md`, `DESIGN_BG_UPLOAD.md` (หลอดอัปโหลด), `PLAN_PET_TALK.md`
+
+## รอเจ้าของทำเอง
+- Cloudflare Worker `yuko-media-app`: `CLD_KEY`/`CLD_SECRET` ไม่ตรง Cloudinary (อัปโหลดเจอ Invalid Signature → ตอนนี้แอปใช้ preset สำรอง ซึ่งไม่บีบอัดวิดีโอ)
+- Facebook login: ต้องเปิด provider ใน Firebase Console ก่อน แล้วเพิ่ม `facebook.com` ใน `auth-providers.json`
+- `firestore.rules`: ถ้าแก้ไฟล์นี้ ต้องส่งให้เจ้าของวางใน Firebase Console ทุกครั้ง
+
+## กฎที่ห้ามพลาด
+- เจ้าของ: พี่แบงค์ • ตอบภาษาไทย สั้น ตรงประเด็น • ไม่ merge เข้า main จนกว่าเจ้าของสั่ง
+- ห้ามอ่าน `index.html` ทั้งไฟล์ (~3.8MB) ใช้ `grep -n` + อ่านเฉพาะช่วง
+- ทุกการแก้: เพิ่ม `APP_VERSION` + แถวบนสุด `APP_CHANGELOG` (มี `at:` เวลาไทย, `pub`, `dev`) + `docs/STATUS.md`
+- ตรวจ: `python3 tools/lint.py index.html` (UNDEFINED_CALLS ว่าง, NODE_CHECK OK) • `tools/smoke_test.js` ปัจจุบันพังเพราะหน่วยความจำเครื่อง Cloud (ตั้งแต่ v2.433) ให้ทดสอบทีละหน้าผ่าน `tools/test_http.js`
+- มือถือ = แท็บเล็ต = คอม ข้อมูลเดียวกัน • สื่อ/ชื่อ/ไอเท็มของผู้ใช้ห้ามหาย • สิทธิ์ทีมงานอิงยศจาก Cloud เท่านั้น
+- รายละเอียดเพิ่ม: `CLAUDE.md`, `docs/INDEX.md`, `docs/LESSONS.md`, `docs/LOCKED.md`
