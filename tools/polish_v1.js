@@ -2,7 +2,7 @@
    หน้าเต็มจอ (#rwHub) ไม่ใช้กฎนี้: v2.566 เคยโดนจำกัดความสูงจนรายการขาดบน iPhone • หน้าต่างใหม่: ใช้ <div id="rwXxx"><div class="sh">…</div></div> จะได้ทรงนี้เอง • ตรวจด้วย tools/shape_check.js */
 (function () {
   if (window.rwPolish) return;
-  var SH = ':is(body>[id^=rw]:where(:not(#rwHub))>.sh,#rwQs .qp,#rwPf .pc)', SC = ':is(#rwQs .qb,#rwAct .bd,#rwMplay .ls,#rwTeam .bd,#rwPf .pb,#rwBag .bd,#rwPh .bd)';
+  var SH = ':is(body>[id^=rw]:where(:not(#rwHub))>.sh,#rwQs .qp,#rwPf .pc)', SC = ':is(#rwQs .qb,#rwAct .bd,#rwTeam .bd,#rwPf .pb,#rwBag .bd,#rwPh .bd)';
   var c = document.createElement('style'); c.id = 'rwPolishCss';
   c.textContent = '@media(max-width:767px){' + SH + '{width:calc(100% - 16px)!important;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:30px!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;padding-bottom:12px!important}}'
     + SC + '{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px!important}'
