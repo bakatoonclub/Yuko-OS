@@ -357,5 +357,13 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('ปฏิทินกลุ่ม: ตอบแทนคนอื่นไม่ได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G2': true }));
     await yes('กลุ่ม: สมาชิกออกเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { mem: fl.arrayRemove('G2') }));
   }
+  { // v2.459 สิทธิ์ผู้สนับสนุน
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'PK'), { role: 'moderator', updatedBy: 'x' }); });
+    const M = mkc('PK'), S = mkc('PL'), k = (by) => ({ title: 'ธีมใหม่', desc: '', icon: '🎨', stage: 'early', by, ts: 1 });
+    await yes('สิทธิ์ผู้สนับสนุน: ผู้ดูแลเพิ่มได้', setDoc(doc(M, 'perks', 'p1'), k('PK')));
+    await yes('สิทธิ์ผู้สนับสนุน: สมาชิกอ่านได้', getDoc(doc(S, 'perks', 'p1')));
+    await no('สิทธิ์ผู้สนับสนุน: สมาชิกเพิ่มไม่ได้', setDoc(doc(S, 'perks', 'p2'), k('PL')));
+    await no('สิทธิ์ผู้สนับสนุน: ผู้ดูแลให้สถานะผู้สนับสนุนเองไม่ได้', setDoc(doc(M, 'supporters', 'PL'), { since: 1 }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

@@ -694,6 +694,15 @@ service cloud.firestore {
         && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
       allow update, delete: if ownerAcct();
     }
+    // v2.459 สิทธิ์ผู้สนับสนุน: ทุกคนอ่าน • เจ้าของ/แอดมิน/ผู้ดูแลจัดการได้ (การให้สถานะผู้สนับสนุนยังเป็นของเจ้าของ)
+    match /perks/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && myRole() in ['owner', 'admin', 'moderator']
+        && inc().keys().hasOnly(['title', 'desc', 'icon', 'stage', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
+        && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 60 && inc().desc is string && inc().desc.size() <= 300
+        && inc().icon is string && inc().icon.size() <= 8 && inc().stage in ['early', 'all', 'off'];
+      allow delete: if signedIn() && !blocked() && myRole() in ['owner', 'admin', 'moderator'];
+    }
     match /arenaFeed/{fid} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && inc().a == request.auth.uid
