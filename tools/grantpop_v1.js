@@ -38,7 +38,11 @@
   var subs = [], forUid = '';
   function key(u) { return 'rw_grants_' + u; }
   function load(u) { try { return JSON.parse(localStorage.getItem(key(u)) || 'null') || {}; } catch (e) { return {}; } }
+  /* v2.541 สิทธิ์ต้องใช้ได้ทันที ไม่ต้องปิดเปิดแอป: อัปเดตธงให้ทุกฟีเจอร์ + แจ้ง event 'rwgrant' (ฟีเจอร์ใหม่ฟัง event นี้) */
+  var LIVE = { musicEditors: function (i) { window.rwMusicEditor = !!i.music; }, voiceActors: function (i) { window.rwVoiceActor = !!i.voice; } };
+  function live(col, items) { try { if (LIVE[col]) LIVE[col](items); window.dispatchEvent(new CustomEvent('rwgrant', { detail: { col: col, keys: Object.keys(items) } })); window.dispatchEvent(new CustomEvent('yukocloud:role')); } catch (e) {} }
   function apply(u, col, items) {
+    live(col, items);
     var seen = load(u), first = !seen[col], old = seen[col] || [], now = Object.keys(items);
     if (!first) now.forEach(function (k) { if (old.indexOf(k) < 0) queue.push(items[k]); });
     seen[col] = now; try { localStorage.setItem(key(u), JSON.stringify(seen)); } catch (e) {}
