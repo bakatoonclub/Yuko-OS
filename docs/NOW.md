@@ -5,7 +5,7 @@
 
 ## ตอนนี้อยู่ที่ไหน
 - อัปเดตล่าสุด: 2026-12-22 • โดย Claude Code
-- `main` = **v2.491** • กฎ Firestore ชุด v2.484 เจ้าของแจ้งว่าวางแล้ว • ทดสอบด้วยข้อมูลจำลองเท่านั้น
+- `main` = **v2.492** • กฎ Firestore ชุด v2.484 เจ้าของแจ้งว่าวางแล้ว • ทดสอบด้วยข้อมูลจำลองเท่านั้น
 - รอเจ้าของ: เปิด Facebook / Phone (OTP) ใน Firebase Console แล้วเพิ่มใน `auth-providers.json`
 - branch ของ Claude: `claude/funny-knuth-di09ci` • branch ของ Codex ขึ้นต้น `realworld/`
 - ก่อนเริ่มงาน: `git fetch origin main` แล้วทำจาก main ล่าสุด (เคยชนกันเพราะสองตัวทำพร้อมกัน)
