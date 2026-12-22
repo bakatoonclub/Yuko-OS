@@ -42,7 +42,7 @@
   }
   function stop() { want = false; if (!au || au.paused) return; ramp(0, 0.9); clearTimeout(offT); offT = setTimeout(function () { au.pause(); paintDisc(); }, prefs().fade ? 950 : 40); }
   /* v2.545 ผู้คุมเสียงกลาง (soundfocus_v1) สั่งให้หลบ/กลับมา: เล่นต่อจากจุดเดิม */
-  window.rwPsong = {
+  window.rwPsong = { use: useMine,
     playing: function () { return !!(au && !au.paused); }, /* นับช่วงที่กำลังเฟดออกด้วย ตัวใหม่จะได้รอ */
     hold: function () { if (held) return; held = true; if (au && !au.paused) { ramp(0, 0.32); clearTimeout(offT); offT = setTimeout(function () { au.pause(); paintDisc(); }, prefs().fade ? 350 : 30); } },
     release: function () { if (!held) return; held = false; if (!want || !cur || !song || muted || document.hidden) return; clearTimeout(offT); if (gn) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.value = 0; } start(cur); },
@@ -58,8 +58,9 @@
   });
   var song = null, forUid = '', info = null, owner = null;
   /* v2.514 จำการปิดเสียงของผู้ใช้ และเคารพการตั้งค่าปิดเสียงของแอป */
-  function isOff() { try { return localStorage.getItem('rw_ps_off') === '1'; } catch (e) { return false; } }
-  function setOff(v) { try { if (v) localStorage.setItem('rw_ps_off', '1'); else localStorage.removeItem('rw_ps_off'); } catch (e) {} }
+  function isOff() { try { return sessionStorage.getItem('rw_ps_off') === '1'; } catch (e) { return false; } } /* v2.553 จำแค่จนปิดเบราว์เซอร์ • ปิดถาวรอยู่ที่ตั้งค่าเสียง */
+  try { localStorage.removeItem('rw_ps_off'); } catch (e) {}
+  function setOff(v) { try { if (v) sessionStorage.setItem('rw_ps_off', '1'); else sessionStorage.removeItem('rw_ps_off'); } catch (e) {} }
   function autoOk() { var clipOff = false; try { clipOff = localStorage.getItem('yuko_feed_sound') === 'x'; } catch (e) {} return prefs().auto && !appMuted() && !isOff() && !clipOff; }
   var lib = null, libAt = 0;
   async function lookup(url) {
@@ -86,7 +87,8 @@
   function disc() {
     var d = $('rwPsDisc'); if (d) return d;
     d = document.createElement('button'); d.type = 'button'; d.id = 'rwPsDisc'; d.setAttribute('aria-label', 'เพลงของโปรไฟล์');
-    d.innerHTML = '<span class="au"></span><span class="wv"></span><span class="wv w2"></span><span class="pl"><i></i></span><b></b><span class="nt" aria-hidden="true"><u>♪</u><u>♫</u><u>♪</u></span>';
+    d.innerHTML = '<span class="au"></span><span class="wv"></span><span class="wv w2"></span><span class="pl"><i></i></span><b></b><span class="nt" aria-hidden="true"><u>♪</u><u>♫</u><u>♪</u></span><span class="spk" role="button" aria-label="ปิดหรือเปิดเสียงเพลง">🔊</span>'; d.classList.add('rw-nofx');
+    d.querySelector('.spk').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); var on = au && !au.paused && !isOff(); if (on) { muted = true; setOff(true); stop(); } else if (song) { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } setTimeout(paintDisc, 60); });
     var g = null;
     d.addEventListener('pointerdown', function (e) { e.stopPropagation(); var r = d.getBoundingClientRect(); g = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; try { d.setPointerCapture(e.pointerId); } catch (er) {} });
     d.addEventListener('pointermove', function (e) {
@@ -106,7 +108,7 @@
   window.addEventListener('resize', function () { var d = $('rwPsDisc'); if (d) place(d); });
   function paintDisc() {
     var d = $('rwPsDisc'), on = !!(au && !au.paused && song && cur === song.url);
-    if (d) { d.classList.toggle('on', on); d.setAttribute('aria-label', on ? 'เปิดเครื่องเล่นเพลง' : 'แตะเพื่อเปิดเสียงเพลง'); var pic = picOf(), i = d.querySelector('i'); if (i.dataset.p !== pic) { i.dataset.p = pic; i.style.backgroundImage = pic ? 'url("' + pic + '")' : ''; } d.querySelector('b').textContent = on ? '♫' : held && want ? '⏸' : '🔇'; if (!dragging) place(d); }
+    if (d) { var k0 = d.querySelector('.spk'); if (k0) k0.textContent = on ? '🔊' : '🔇'; d.classList.toggle('on', on); d.setAttribute('aria-label', on ? 'เปิดเครื่องเล่นเพลง' : 'แตะเพื่อเปิดเสียงเพลง'); var pic = picOf(), i = d.querySelector('i'); if (i.dataset.p !== pic) { i.dataset.p = pic; i.style.backgroundImage = pic ? 'url("' + pic + '")' : ''; } d.querySelector('b').textContent = on ? '♫' : held && want ? '⏸' : '🔇'; if (!dragging) place(d); }
     var sh = $('rwPsSheet'); if (sh) { sh.querySelector('.ds').classList.toggle('on', on); sh.querySelector('[data-a="pp"]').textContent = on ? '⏸' : '▶'; sh.querySelector('[data-a="mu"]').textContent = au && au.muted ? '🔇' : '🔊'; }
   }
   var fmt = function (t, d) { t = Math.max(0, t || 0); var mi = Math.floor(t / 60), r = t - mi * 60; return mi + ':' + (r < 10 ? '0' : '') + (d ? r.toFixed(1) : Math.floor(r)); };

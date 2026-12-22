@@ -110,6 +110,13 @@
       } catch (er) { sending = false; go.disabled = false; say('ลองอีกครั้ง'); showToast(er && er.code === 'permission-denied' ? 'ยังไม่มีสิทธิ์ หรือต้องวางกฎ Firestore ใหม่' : (er && er.message) || 'บันทึกไม่สำเร็จ', 'warn'); }
     });
   }
+  /* v2.553 ลบต้องยืนยันทุกครั้ง เห็นรูปที่จะลบ */
+  function sureDel(u, sys) {
+    return new Promise(function (ok) {
+      var d = document.createElement('div'); d.id = 'rwMemeF'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', 'ยืนยันการลบ'); d.innerHTML = '<div class="sh" style="text-align:center"><b>ลบ' + (sys ? 'มีมนี้ออกจากคลังระบบ' : 'สติกเกอร์นี้') + '?</b><img alt="รูปที่จะลบ"><p style="font-size:14px;color:#ddd6fe">' + (sys ? 'ทุกคนจะใช้มีมนี้ไม่ได้อีก และกู้คืนไม่ได้' : 'ลบแล้วต้องเพิ่มรูปใหม่เอง') + '</p><div class="ac"><button type="button" data-y="0">ไม่ลบ</button><button type="button" data-y="1" style="background:#dc2626">ลบเลย</button></div></div>';
+      d.querySelector('img').src = u; document.body.appendChild(d); d.addEventListener('click', function (e) { var b = e.target.closest('[data-y]'); if (!b && e.target !== d) return; d.remove(); ok(!!b && b.dataset.y === '1'); }); d.querySelector('[data-y="0"]').focus();
+    });
+  }
   async function upSound(f) {
     var fd = new FormData(); fd.append('file', f); fd.append('upload_preset', CLD_PRESET); fd.append('folder', 'yuko/voice/' + window.YukoCloud.user.uid);
     var j = null; try { var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }); j = await r.json(); } catch (e) { throw new Error('อัปเสียงไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'); }
@@ -133,9 +140,9 @@
       var sn = e.target.closest('[data-sn]'); if (sn) { e.stopPropagation(); var mx = (memes || []).find(function (x) { return x.id === sn.dataset.sn; }); if (!mx) return; if (!edit && mx.s) return window.rwMemeSnd.play(mx.s, sn); if (window.YukoCloud.myRole !== 'owner') return showToast('ใส่เสียงให้มีมเดิมได้เฉพาะเจ้าของค่ะ', 'info'); return memeForm({ meme: mx }); }
       var b = e.target.closest('[data-s]'); if (!b) return; var k = b.dataset.s;
       if (k === 'tab') { tab = b.dataset.t; edit = false; draw(); if (tab === 'sys') loadMemes(true); return; }
-      if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id, mo = (memes || []).find(function (x) { return x.id === id; }); if (!e.target.closest('u')) { if (window.YukoCloud.myRole === 'owner' && mo) memeForm({ meme: mo }); return; } window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); return; }
+      if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id, mo = (memes || []).find(function (x) { return x.id === id; }); if (!e.target.closest('u')) { if (window.YukoCloud.myRole === 'owner' && mo) memeForm({ meme: mo }); return; } sureDel(b.dataset.u, true).then(function (y) { if (y) window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); }); return; }
       if (k === 'x') close(); else if (k === 'edit') { edit = !edit; draw(); } else if (k === 'add') { if (!busy) el.querySelector('input[type=file]').click(); }
-      else if (edit) { var L = lib(), i = L.indexOf(b.dataset.u); if (i >= 0) L.splice(i, 1); save(); draw(); }
+      else if (edit) { sureDel(b.dataset.u, false).then(function (y) { if (!y) return; var L = lib(), i = L.indexOf(b.dataset.u); if (i >= 0) L.splice(i, 1); save(); draw(); }); }
       else if (k === 'sendpk') { var us = picks.map(function (p) { return p.u; }); picks = []; close(); use(us); }
       else if (target && (target.dm || target.fn)) { var url = b.dataset.u; close(); use(url); }
       else if (target) pick(b);
