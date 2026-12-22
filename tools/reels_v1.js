@@ -12,7 +12,7 @@
     current = v; v.playsInline = true; v.loop = true; v.muted = !sound;
     v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }).then(function () {
       var n = v.parentNode && v.parentNode.querySelector('.rw-unm');
-      if (v.muted && !n && v.parentNode) { n = document.createElement('button'); n.type = 'button'; n.className = 'rw-unm'; n.textContent = '🔊 แตะเพื่อเปิดเสียง'; n.onclick = function () { sound = true; v.muted = false; n.remove(); v.play().catch(function () {}); }; v.parentNode.appendChild(n); }
+      if (v.muted && !n && v.parentNode) { n = document.createElement('button'); n.type = 'button'; n.className = 'rw-unm'; n.textContent = '🔊 แตะเพื่อเปิดเสียง'; n.onclick = function () { sound = localStorage.getItem('yuko_feed_sound') !== 'x'; v.muted = false; n.remove(); v.play().catch(function () {}); }; v.parentNode.appendChild(n); }
       else if (!v.muted && n) n.remove();
     });
   }
