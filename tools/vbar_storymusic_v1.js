@@ -36,26 +36,13 @@
   setInterval(function () { if (!document.hidden) try { scan(); } catch (e) {} }, 1000);
 
   /* ---------- เพลงใน Story ---------- */
-  var lib = null;
-  async function loadLib() {
-    var C = window.YukoCloud; if (!(C && C.ready && C.user && C.db)) return null;
-    try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(60).get(); lib = s.docs.map(function (d) { return d.data(); }).filter(function (x) { return OK.test(x.url || ''); }); } catch (e) { lib = null; }
-    return lib;
-  }
-  var pre = new Audio();
   var pickBtn = $('seBtnSticker');
   if (pickBtn) {
     var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'seBtnMusic'; btn.className = pickBtn.className; btn.textContent = '🎵 เพลง'; pickBtn.insertAdjacentElement('afterend', btn);
-    var row = document.createElement('div'); row.id = 'seMusicRow'; row.className = 'hidden'; var anchor = $('seStickerRow'); anchor.parentNode.insertBefore(row, anchor.nextSibling);
-    var draw = function () {
-      var cur = SE.music && SE.music.url;
-      row.innerHTML = lib === null ? '<p style="font-size:12px;color:#94a3b8">โหลดคลังเพลงไม่ได้ (ต้องเข้าสู่ระบบ Cloud)</p>' : !lib.length ? '<p style="font-size:12px;color:#94a3b8">ยังไม่มีเพลงในคลัง OFFICIAL</p>' : '<button type="button" data-i="-1" class="' + (cur ? '' : 'on') + '">🚫 ไม่ใส่เพลง</button>' + lib.map(function (x, i) { return '<button type="button" data-i="' + i + '" class="' + (cur === x.url ? 'on' : '') + '">🎵 <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + E(x.title) + (x.artist ? ' — ' + E(x.artist) : '') + '</span></button>'; }).join('');
-    };
-    btn.addEventListener('click', function () { row.classList.toggle('hidden'); if (!row.classList.contains('hidden')) { row.innerHTML = '<p style="font-size:12px;color:#94a3b8">กำลังโหลด…</p>'; loadLib().then(draw); } else pre.pause(); });
-    row.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; var i = Number(b.dataset.i); if (i < 0) { SE.music = null; pre.pause(); } else { var x = lib[i]; SE.music = { url: x.url, title: String(x.title || '').slice(0, 80) }; pre.src = x.url; pre.play().catch(function () {}); } draw(); });
-    var op = openStoryEditor; openStoryEditor = function () { var r = op.apply(this, arguments); SE.music = null; row.classList.add('hidden'); pre.pause(); return r; };
-    var cl = closeStoryEditor; closeStoryEditor = function () { pre.pause(); return cl.apply(this, arguments); };
-    /* แปะเพลงกับ Story ที่เพิ่งสร้าง (ก่อนปุ่มแชร์เดิมปิดหน้าต่าง) */
+    var label = function () { btn.textContent = SE.music ? '🎵 ' + String(SE.music.title || 'เพลง').slice(0, 14) : '🎵 เพลง'; };
+    btn.addEventListener('click', function () { window.rwPickMusic(SE.music).then(function (m) { if (m === undefined) return; SE.music = m; label(); }); });
+    var op = openStoryEditor; openStoryEditor = function () { var r = op.apply(this, arguments); SE.music = null; btn.textContent = '🎵 เพลง'; return r; };
+        /* แปะเพลงกับ Story ที่เพิ่งสร้าง (ก่อนปุ่มแชร์เดิมปิดหน้าต่าง) */
     $('sePublish').addEventListener('click', function () {
       var m = SE.music; if (!m) return; var before = new Set((state.stories || []).map(function (s) { return s.id; })), n = 0;
       var t = setInterval(function () { var s = (state.stories || []).find(function (x) { return !before.has(x.id) && !x.cloud; }); if (s) { clearInterval(t); s.music = m; delete s._cs; try { saveState(); } catch (e) {} var C = window.YukoCloud; if (C && C.mirrorStories) C.mirrorStories(); } else if (++n > 40) clearInterval(t); }, 100);

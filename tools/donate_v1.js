@@ -42,7 +42,7 @@
       + '<div class="crown">👑</div><div class="gem"><b>💎</b></div><h2>สนับสนุน RealWorld</h2>'
       + '<div class="sub">ทุกการสนับสนุนช่วยให้เราเปิดเซิร์ฟเวอร์ ทำฟีเจอร์ใหม่ และดูแลชุมชนต่อไปได้<br>ขอบคุณจากใจทีม RealWorld 💜</div>'
       + (sup ? '<div class="card" style="text-align:center;border-color:rgba(251,191,36,.7)"><div style="font-size:26px">💎</div><div style="font-weight:900;color:#fde68a">คุณเป็น Supporter แล้ว ขอบคุณมากค่ะ!</div></div>' : '')
-      + '<button type="button" class="go" data-dn="go"><span style="font-size:22px">💎</span>สนับสนุนผ่าน Easy Donate</button><div class="ez">เปิดหน้า Easy Donate (ezdn.app/nakanochan) ในแท็บใหม่ • เลือกยอดได้อิสระ</div>'
+      + '<button type="button" class="go" data-dn="go"><span style="font-size:22px">💎</span>สนับสนุนเรา</button><div class="ez">เปิดหน้า Easy Donate (ezdn.app/nakanochan) ในแท็บใหม่ • เลือกยอดได้อิสระ</div>'
       + '<div class="card"><h3>✨ สิ่งที่ผู้สนับสนุนจะได้</h3>' + perks
       + '<div class="pk"><span>💎</span><div><b>ป้าย Supporter</b> ข้างชื่อทุกที่ในแอป มีประกายทอง</div></div>'
       + '<div class="pk"><span>🧪</span><div><b>Early Access</b> ได้ลองฟีเจอร์ใหม่ก่อนใคร (เร็วๆ นี้)</div></div>'
