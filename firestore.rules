@@ -730,9 +730,11 @@ service cloud.firestore {
         && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
         && inc().get('album', '') is string && inc().get('album', '').size() <= 80 && inc().get('year', '') is string && inc().get('year', '').size() <= 4
         && inc().get('mood', '') is string && inc().get('mood', '').size() <= 20 && inc().get('copyright', '') is string && inc().get('copyright', '').size() <= 160
-        && inc().get('license', '') in ['own', 'permission', 'free', 'cc'] && inc().get('link', '') is string && inc().get('link', '').size() <= 300
+        && inc().get('license', '') in ['', 'own', 'permission', 'free', 'cc'] && inc().get('link', '') is string && inc().get('link', '').size() <= 300
         // v2.474 ลิขสิทธิ์: ที่ไม่ใช่เพลงของเราต้องมีเจ้าของลิขสิทธิ์หรือลิงก์หลักฐาน
-        && (inc().license == 'own' || inc().get('copyright', '').size() > 0 || inc().get('link', '').size() > 0)
+        // v2.483 แบบร่าง (ข้อมูลสิทธิ์ไม่ครบ) บันทึกได้ถ้าซ่อนจากผู้ใช้
+        && (inc().get('hidden', false) == true || inc().get('license', '') == 'own'
+          || (inc().get('license', '') != '' && (inc().get('copyright', '').size() > 0 || inc().get('link', '').size() > 0)))
         && inc().get('cover', '') is string && inc().get('cover', '').size() <= 400 && inc().get('hidden', false) is bool
         && (inc().get('cover', '') == '' || inc().get('cover', '').matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+'));
       allow delete: if ownerAcct();

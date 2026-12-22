@@ -384,6 +384,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('คลังเพลง: ซ่อนเพลงเก่าที่ยังไม่ระบุสิทธิ์ได้', require('/tmp/yfb/node_modules/firebase/firestore').updateDoc(doc(OW, 'musicLib', 'old1'), { hidden: true }));
     await no('คลังเพลง: สมาชิกลบไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(mkc('PL'), 'musicLib', 'old1')));
     await yes('คลังเพลง: เจ้าของลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(OW, 'musicLib', 'old1')));
+    await yes('คลังเพลง: บันทึกแบบร่าง (ซ่อน) ได้', setDoc(doc(OW, 'musicLib', 'dr1'), Object.assign({}, full, { license: '', copyright: '', link: '', artist: '', hidden: true })));
     await yes('คลังเพลง: เจ้าของแก้ไขได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { title: 'ใหม่', hidden: true })));
     await no('คลังเพลง: สมาชิกแก้ไม่ได้', setDoc(doc(mkc('PL'), 'musicLib', 'f1'), Object.assign({}, full, { by: 'PL' })));
     await no('คลังเพลง: ปกจากเว็บนอกไม่ได้', setDoc(doc(OW, 'musicLib', 'f2'), Object.assign({}, full, { cover: 'https://evil.example/a.png' })));
