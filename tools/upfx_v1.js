@@ -44,7 +44,7 @@
     if (!status) return 'เน็ตหลุดหรือเครือข่ายขัดข้อง';
     var m = ''; try { m = JSON.parse(text).error.message; } catch (e) {}
     if (/file size|too large/i.test(m) || status === 413) return 'ไฟล์ใหญ่เกินไป';
-    if (/format|unsupported|invalid (image|video)/i.test(m)) return 'ชนิดไฟล์นี้ไม่รองรับ';
+    if (/format|unsupported|invalid[ ](image|video)/i.test(m)) return 'ชนิดไฟล์นี้ไม่รองรับ';
     return 'เซิร์ฟเวอร์ตอบ ' + status + (m ? ': ' + String(m).slice(0, 90) : '');
   };
   var XP = window.XMLHttpRequest && XMLHttpRequest.prototype;
