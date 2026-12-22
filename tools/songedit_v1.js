@@ -133,7 +133,8 @@
       try {
         var url = x.url, pid = x.pid;
         if (audio) { st('กำลังอัปโหลดเพลง 0%'); pid = String(await cldUploadRaw(audio, 'video', 'yuko/audio/' + C.user.uid, 'audio,musiclib,u_' + C.user.uid, function (p) { st('กำลังอัปโหลดเพลง ' + p + '%'); })); url = 'https://res.cloudinary.com/' + CLD_CLOUD + '/video/upload/f_mp3/' + pid + '.mp3'; }
-        var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: val('license'), link: link.slice(0, 300), cover: cover || '', lyrics: val('lyrics').slice(0, 4000), hidden: q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
+        var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: val('license'), link: link.slice(0, 300), cover: cover || '', hidden: q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
+        var ly = val('lyrics').slice(0, 4000); if (ly) d.lyrics = ly; /* ส่งเฉพาะเมื่อมี: กฎเก่าที่ยังไม่รู้จัก lyrics จะได้ไม่ปฏิเสธ */
         if (!isOwn) { await C.db.collection('approvals').add({ type: 'song', data: d, reason: '', by: C.user.uid, byName: String(((state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {}).displayName || 'แอดมิน').slice(0, 60), ts: Date.now(), status: 'pending' }); el.remove(); showToast('ส่งเพลงแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); return; }
         var col = C.db.collection('musicLib'); await (song ? col.doc(x.id) : col.doc()).set(d);
         el.remove(); showToast('บันทึกเพลงแล้ว', 'success'); onDone && onDone();

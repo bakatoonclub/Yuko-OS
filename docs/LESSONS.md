@@ -199,3 +199,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - v2.463: แอปมี CSP (meta ใน index.html) — เว็บภายนอก/`fetch(data:)` ใหม่ต้องเช็ก connect-src/img-src/media-src และต้องมีเทสต์ที่วิ่งเส้นทางอัปโหลดรูปจริง
 
 - เวลา `at:` ใน APP_CHANGELOG ต้องมาจาก `TZ=Asia/Bangkok date` จริง ห้ามกรอกเดา (2026-12-22: เดาเวลาจนประวัติอัปเดตโชว์ล่วงหน้าเป็นวันพรุ่งนี้)
+
+- โมดูลใหม่ต้องใช้ id/ชื่อ CSS ที่ไม่ซ้ำของเดิม: รัน `python3 tools/check_ids.py` ก่อน commit (2026-12-22: เครื่องเล่นเพลงใช้ `rwPl` ซ้ำกับน้องเยี่ยมบ้าน ทำให้แผ่นดำบังจอ)
