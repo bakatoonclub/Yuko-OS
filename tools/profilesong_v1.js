@@ -40,7 +40,9 @@
     var go = a.play(); if (go && go.catch) go.catch(function () { paintDisc(); });
     ramp(prefs().vol / 100, /du[_]/.test(url) ? 0.12 : 1.2); paintDisc();
   }
-  function stop() { want = false; if (!au || au.paused) return; ramp(0, 0.9); clearTimeout(offT); offT = setTimeout(function () { au.pause(); paintDisc(); }, prefs().fade ? 950 : 40); }
+  /* v2.557 กดปิดเอง (now) = เงียบทันที • ออกจากโปรไฟล์ = เฟดลงเหมือนเดิม */
+  function stop(now) { want = false; clearTimeout(offT); if (!au || au.paused) return paintDisc(); if (now) { if (gn) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.value = 0; } au.pause(); return paintDisc(); } ramp(0, 0.9); offT = setTimeout(function () { au.pause(); paintDisc(); }, prefs().fade ? 950 : 40); }
+  function quiet() { muted = true; setOff(true); stop(true); }
   /* v2.545 ผู้คุมเสียงกลาง (soundfocus_v1) สั่งให้หลบ/กลับมา: เล่นต่อจากจุดเดิม */
   window.rwPsong = { use: useMine,
     playing: function () { return !!(au && !au.paused); }, /* นับช่วงที่กำลังเฟดออกด้วย ตัวใหม่จะได้รอ */
@@ -88,7 +90,7 @@
     var d = $('rwPsDisc'); if (d) return d;
     d = document.createElement('button'); d.type = 'button'; d.id = 'rwPsDisc'; d.setAttribute('aria-label', 'เพลงของโปรไฟล์');
     d.innerHTML = '<span class="au"></span><span class="wv"></span><span class="wv w2"></span><span class="pl"><i></i></span><b></b><span class="nt" aria-hidden="true"><u>♪</u><u>♫</u><u>♪</u></span><span class="spk" role="button" aria-label="ปิดหรือเปิดเสียงเพลง">🔊</span>'; d.classList.add('rw-nofx');
-    d.querySelector('.spk').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); var on = au && !au.paused && !isOff(); if (on) { muted = true; setOff(true); stop(); } else if (song) { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } setTimeout(paintDisc, 60); });
+    d.querySelector('.spk').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); var on = want && au && !au.paused && !au.muted; if (on) quiet(); else if (song) { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } setTimeout(paintDisc, 60); });
     var g = null;
     d.addEventListener('pointerdown', function (e) { e.stopPropagation(); var r = d.getBoundingClientRect(); g = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; try { d.setPointerCapture(e.pointerId); } catch (er) {} });
     d.addEventListener('pointermove', function (e) {
@@ -107,7 +109,7 @@
   }
   window.addEventListener('resize', function () { var d = $('rwPsDisc'); if (d) place(d); });
   function paintDisc() {
-    var d = $('rwPsDisc'), on = !!(au && !au.paused && song && cur === song.url);
+    var d = $('rwPsDisc'), on = !!(want && au && !au.paused && !au.muted && song && cur === song.url);
     if (d) { var k0 = d.querySelector('.spk'); if (k0) k0.textContent = on ? '🔊' : '🔇'; d.classList.toggle('on', on); d.setAttribute('aria-label', on ? 'เปิดเครื่องเล่นเพลง' : 'แตะเพื่อเปิดเสียงเพลง'); var pic = picOf(), i = d.querySelector('i'); if (i.dataset.p !== pic) { i.dataset.p = pic; i.style.backgroundImage = pic ? 'url("' + pic + '")' : ''; } d.querySelector('b').textContent = on ? '♫' : held && want ? '⏸' : '🔇'; if (!dragging) place(d); }
     var sh = $('rwPsSheet'); if (sh) { sh.querySelector('.ds').classList.toggle('on', on); sh.querySelector('[data-a="pp"]').textContent = on ? '⏸' : '▶'; sh.querySelector('[data-a="mu"]').textContent = au && au.muted ? '🔇' : '🔊'; }
   }
@@ -135,7 +137,7 @@
       var f = e.target.closest('[data-f]'); if (f) { send(f.dataset.f, title); el.remove(); return; }
       var btn = e.target.closest('[data-a]'); if (!btn) return; var a = btn.dataset.a, track = { url: song.url, title: title, artist: artist, id: info && info.id };
       if (a === 'x') el.remove();
-      else if (a === 'pp') { if (au && !au.paused) { muted = true; setOff(true); stop(); } else { muted = false; setOff(false); force(); start(song.url); } }
+      else if (a === 'pp') { if (want && au && !au.paused) quiet(); else { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } }
       else if (a === 'back' || a === 'fwd') { if (dur()) au.currentTime = Math.max(0, Math.min(dur(), au.currentTime + (a === 'fwd' ? 5 : -5))); }
       else if (a === 'mu') { node().muted = !au.muted; setOff(au.muted); paintDisc(); }
       else if (a === 'mine') useMine({ url: song.url, title: title });

@@ -1,9 +1,55 @@
-/* Contextual visit argument. A reply always answers the previous intent and both pets take turns. */
-(function(root){
-  const topics={space:[['ขอที่ตรงนี้หน่อยได้ไหม','บ้านนี้มีที่พอ แต่อย่ามาเบียดเรา'],['นายขยับมาชนเราแล้วนะ','เราแค่เดินผ่าน นายขวางเอง']],food:[['ขนมเราหายไป นายเห็นไหม','อย่าเพิ่งโทษเรา ลองดูในกระเป๋าสิ'],['นายหยิบขนมเราไปหรือเปล่า','เราไม่ได้หยิบ อย่ากล่าวหากัน']],noise:[['เสียงดังจนเราพักไม่ได้เลย','เรากำลังเล่นกันอยู่ เดี๋ยวเบาลง'],['อย่าตะโกนในบ้านเราได้ไหม','เราไม่ได้ตั้งใจให้ดังขนาดนั้น']],mood:[['วันนี้เราอารมณ์ไม่ดี อย่ามากวน','รู้แล้ว แต่เราแค่มาทักทาย'],['ทำไมทำหน้าดุใส่เรา','เราหงุดหงิดอยู่ ขอเวลาแป๊บหนึ่ง']]};
-  const replies={accuse:[['อย่ากล่าวหาเราอีก','ถ้าไม่ได้ทำ ก็ช่วยคุยดีๆ หน่อย'],['เราพูดตามที่เห็น','งั้นฟังเราก่อนว่าเกิดอะไรขึ้น']],boundary:[['เราอยากได้พื้นที่ของเรา','เข้าใจแล้ว เราจะถอยให้'],['อย่ามาเบียดกัน','โอเค เราจะขยับออก']],taunt:[['แน่จริงก็เข้ามาสิ','ถ้าเข้ามา เราจะป้องกันตัว'],['นายเริ่มก่อนนะ','เราจะไม่ยอมให้รังแกกัน']],hurt:[['โอ๊ย เจ็บนะ หยุดก่อน','ขอโทษ เราแรงไป'],['อย่าตีแรง เราเจ็บ','เราหยุดแล้ว ไปพักกันไหม']],calm:[['พอแล้ว เราไม่อยากเจ็บอีก','ตกลง หยุดแล้วคุยกัน'],['เราพักก่อนดีไหม','ดี เราจะไม่เข้ามาใกล้']],rebut:[['พูดแบบนี้เราไม่ชอบ','ได้ งั้นคุยกันใหม่ดีๆ'],['เราไม่ได้ตั้งใจให้เป็นเรื่องใหญ่','งั้นหยุดก่อนที่จะแย่กว่านี้']]};
-  const choose=(arr,rng)=>arr[Math.min(arr.length-1,Math.floor(rng()*arr.length))];
-  function build(ctx={},rng=Math.random){const topic=ctx.food<30?'food':ctx.hostMood==='angry'||ctx.hostMood==='sulk'?'mood':ctx.hostMood==='sleep'?'noise':'space';const intensity=ctx.mood<25||ctx.hostMood==='angry'?3:ctx.mood<45||ctx.hostMood==='sulk'?2:1;const open=choose(topics[topic],rng);const chain=[{who:0,text:open[0],intent:'open',topic,level:intensity,mood:'angry'},{who:1,text:open[1],intent:topic==='food'?'accuse':topic==='space'?'boundary':'rebut',topic,level:intensity,mood:intensity>1?'angry':'sulk'}];let previous=chain[1].intent;for(let i=0;i<6;i++){const opts=replies[previous]||replies.rebut;const pair=choose(opts,rng);const text=pair[i%2],next=intensity>=3&&i<2?'taunt':i===2?'hurt':i>=4?'calm':'rebut';chain.push({who:i%2,text,intent:next,replyTo:previous,topic,level:i<3?intensity:Math.max(1,intensity-1),mood:next==='hurt'?'sad':next==='calm'?'sulk':'angry'});previous=next;}return chain;}
-  const lines=()=>[...new Set(Object.values(topics).flat(2).concat(Object.values(replies).flat(2)))];
-  root.rwPetBattle={build,lines};
-})(typeof window!=='undefined'?window:globalThis);
+/* v2.557 สงครามปะทะคารมตอนเยี่ยมบ้าน: เลือก "เรื่อง" ก่อน แล้วทุกคำตอบอยู่ในขั้นถัดไปของเรื่องเดิม จึงโต้ตรงกับที่โดนพูดมาเสมอ
+   นิสัย ความสนิท และอารมณ์มีผลว่าจะง้อหรือตีกันต่อ • เสียงที่นักพากย์แยกประเภทไว้ (pool) ใช้แทนได้ในขั้นที่เข้ากันได้ทุกเรื่อง */
+(function (root) {
+  /* แต่ละขั้น: ทุกประโยคในขั้นถัดไปตอบได้ทุกประโยคในขั้นก่อนหน้า • mk = คืนดีตามเรื่องนั้น */
+  const T = {
+    noise: { s: [['เสียงดังจนเรานอนไม่ได้เลย', 'เบาเสียงหน่อยได้ไหม หูจะแตกแล้ว'], ['เราเพิ่งพูดไปสองคำเอง', 'นี่เสียงปกติของเรานะ'], ['สองคำนั่นดังไปสามบ้านแล้ว', 'ปกติของนายคือลำโพงงานวัดเหรอ'], ['งั้นนายก็เอาหมอนอุดหูสิ', 'หูนายดีเกินไปต่างหาก']], mk: ['เดี๋ยวเราพูดเบาๆ นะ', 'ได้ เรากระซิบกันก็ได้'] },
+    snack: { s: [['ขนมเราหายไปชิ้นหนึ่ง นายเห็นไหม', 'ใครกินขนมที่เราเก็บไว้'], ['ทำไมต้องมองมาที่เราด้วย', 'อย่ามาใส่ร้ายกันนะ'], ['ก็เศษขนมยังติดปากนายอยู่', 'ก็ทั้งบ้านมีแค่เรากับนาย'], ['นั่นเศษของเมื่อวานต่างหาก', 'อาจจะเป็นแมวข้างบ้านก็ได้']], mk: ['ชิ้นต่อไปแบ่งครึ่งกันนะ', 'ตกลง นายเลือกครึ่งใหญ่ก่อนเลย'] },
+    space: { s: [['ตรงนี้ที่ประจำของเรานะ', 'นายนั่งทับที่เราอยู่'], ['ไม่เห็นมีชื่อเขียนไว้เลย', 'ใครมาก่อนก็ได้ก่อนสิ'], ['ชื่อเขียนไว้ในใจ อ่านไม่ออกเหรอ', 'เรามาก่อนตั้งแต่เกิดแล้ว'], ['งั้นก็ลบแล้วเขียนชื่อเราแทน', 'พูดแบบนี้เรายิ่งไม่ลุก']], mk: ['ขยับมานั่งด้วยกันก็ได้', 'อุ่นดีเหมือนกันนะ'] },
+    stare: { s: [['มองหน้าเราทำไม มีอะไรเหรอ', 'จ้องอยู่ได้ หน้าเรามีอะไรติดเหรอ'], ['มองวิวข้างหลังต่างหาก', 'ใครมองนาย หลงตัวเองแล้ว'], ['ข้างหลังเราเป็นกำแพงนะ', 'มองตั้งนานจนเราเขินแล้วเนี่ย'], ['กำแพงยังน่ามองกว่านายอีก', 'เขินหรือโกรธ เลือกเอาสักอย่าง']], mk: ['จริงๆ เรามองเพราะนายน่ารัก', 'บอกแต่แรกก็ไม่ต้องตีกันแล้ว'] },
+    mood: { s: [['วันนี้อารมณ์ไม่ดี อย่ามาใกล้', 'อย่ากวนตอนนี้ เราหงุดหงิดอยู่'], ['เรายังไม่ได้ทำอะไรเลยนะ', 'หงุดหงิดแล้วมาลงที่เราทำไม'], ['แค่หายใจดังก็กวนแล้ว', 'ก็นายยืนอยู่ใกล้สุดนี่'], ['งั้นเราจะหายใจดังกว่าเดิม', 'ใกล้กว่านี้ก็ยังได้นะ']], mk: ['มีอะไรในใจเล่าให้เราฟังได้นะ', 'ขอบใจนะ เราแค่เหนื่อยมาทั้งวัน'] },
+    skill: { s: [['ท่าเมื่อกี้เรียกว่าเต้นเหรอ', 'นายวิ่งช้าจนเต่ายังแซง'], ['เก่งนักก็ลองทำให้ดูสิ', 'เราแค่ออมแรงไว้ต่างหาก'], ['เราทำได้ตั้งแต่ยังไม่ตื่นเลย', 'ออมมาตั้งแต่ปีที่แล้วเลยเหรอ'], ['ฝันไปหรือเปล่า ตื่นได้แล้ว', 'เดี๋ยวจะได้เห็นของจริง']], mk: ['สอนท่านั้นให้เราบ้างสิ', 'ได้เลย เริ่มจากก้าวซ้ายก่อน'] }
+  };
+  /* ใช้ได้กับทุกเรื่อง แยกตามประเภท: [คำขู่, คำรับคำขู่] ฯลฯ */
+  const G = {
+    threat: { 1: ['พูดอีกทีเดียวเราจะงอนแล้วนะ', 'อย่าให้ต้องลุกไปหานะ'], 2: ['แน่จริงก็เข้ามาเลย', 'อย่าหาว่าไม่เตือนนะ'], 3: ['พอกันที รอบนี้ไม่ออมมือแล้ว', 'หมดความอดทนแล้ว เข้ามา!'] },
+    dare: { 1: ['งอนเลย เราไม่ง้อหรอก', 'ลุกมาก็นั่งลงที่เดิมนั่นแหละ'], 2: ['คิดว่ากลัวเหรอ เข้ามาสิ', 'เตือนตัวเองก่อนเถอะ'], 3: ['ได้ จัดมาให้สุดเลย', 'รอคำนี้มาตั้งนานแล้ว!'] },
+    soft: ['พอเถอะ เราไม่อยากทะเลาะกับนาย', 'เรายอมก็ได้ ความเป็นเพื่อนสำคัญกว่า'],
+    accept: ['พูดแบบนี้เราก็โกรธไม่ลงแล้ว', 'อืม… เราก็พูดแรงไปเหมือนกัน'],
+    hurt: ['โอ๊ย! เจ็บนะเนี่ย', 'หยุดก่อน เจ็บจริงแล้วนะ'],
+    yield: ['ยอมแล้วๆ หมดแรงแล้ว', 'พอแล้ว เรายอมแพ้ก็ได้'], win: ['ยอมก็ดี เราก็เหนื่อยเหมือนกัน', 'ลุกไหวไหม มา เราช่วย'],
+    sorry: ['ขอโทษนะ เมื่อกี้เราแรงไป', 'เจ็บตรงไหนบ้าง เราขอโทษ'], forgive: ['ไม่เป็นไร เราก็ผิดเหมือนกัน', 'หายโกรธแล้ว ดีกันนะ']
+  };
+  /* ท่าตี → คำรับที่ตรงกับท่านั้น */
+  const HIT = [['โป๊ก! เข้ากลางหัวเลย', 'หัวเราไม่ใช่กลองนะ!'], ['หมัดขนมปังร้อนๆ!', 'ขนมปังอะไรแข็งอย่างกับหิน'], ['เจอท่าจั๊กจี้หน่อย!', 'ฮ่าๆ หยุดนะ ขี้โกงนี่!'], ['ลูกพุ่งดึ๋งดั๋ง!', 'หลบทันหรอก แบร่!'], ['ดึงหมวกซะเลย!', 'เอาหมวกเราคืนมานะ!'], ['งั่ม! กัดแล้วนะ', 'โอ๊ย นี่แขน ไม่ใช่ขนม!'], ['สะบัดหางใส่!', 'หางนายฟาดหน้าเราแล้ว!'], ['หมุนตัวพายุ!', 'เวียนหัวแทนเลย หยุดหมุนที!']];
+  /* ประเภทเสียงที่นักพากย์เลือกได้ (ใช้ประโยคของตัวเองได้ เพราะเข้ากับทุกเรื่อง) */
+  const TYPES = [['threat', '😤 ขู่'], ['dare', '⚔️ รับคำท้า'], ['hurt', '🤕 เจ็บตัว'], ['yield', '🏳️ ยอมแพ้'], ['sorry', '🥺 ขอโทษ/ง้อ'], ['forgive', '🤝 ให้อภัย']];
+  const lv = function (n) { return Math.max(1, Math.min(3, n || 1)); };
+  function build(ctx, rng) {
+    ctx = ctx || {}; rng = rng || Math.random; const pick = function (a) { return a[Math.min(a.length - 1, Math.floor(rng() * a.length))]; };
+    const cross = ctx.hostMood === 'angry' || ctx.hostMood === 'sulk', L = lv(ctx.mood < 25 || ctx.hostMood === 'angry' ? 3 : ctx.mood < 45 || ctx.hostMood === 'sulk' ? 2 : 1);
+    let k = ctx.food < 30 ? 'snack' : ctx.hostMood === 'sleep' ? 'noise' : cross || ctx.mood < 30 ? 'mood' : ''; if (!k || (k === ctx.last && rng() < .7)) { const o = Object.keys(T).filter(function (x) { return x !== ctx.last && x !== k; }); k = pick(o); }
+    const tp = T[k], a = cross ? 1 : ctx.mood < 45 ? 0 : rng() < .5 ? 0 : 1, b = 1 - a, talk = []; /* a = ตัวที่เริ่มก่อน (ตัวที่อารมณ์เสียกว่า) */
+    const item = function (who, text, type, level, mood) { return { who: who, text: text, type: type, topic: k, level: level, mood: mood }; };
+    /* ขั้นที่เข้ากับทุกเรื่อง: ถ้านักพากย์อัดประเภทนี้ไว้ ใช้คำของเขาก่อน */
+    const gen = function (who, type, level, mood) { const base = Array.isArray(G[type]) ? G[type] : G[type][level], own = ctx.pool ? ctx.pool(type, who, level) || [] : [], v = own.length && rng() < .75 ? pick(own) : null, o = item(who, v ? v.text : pick(base), type, level, mood); if (v) o.voice = v; return o; };
+    const steps = L === 1 ? 3 : 4; for (let i = 0; i < steps; i++) talk.push(item(i % 2 ? b : a, pick(tp.s[i]), i ? 'answer' : 'open', Math.min(L, 1 + Math.floor(i / 2) + (L > 2 ? 1 : 0)), L > 1 || i > 1 ? 'angry' : 'sulk'));
+    const next = steps % 2 ? b : a, other = 1 - next, soft = (ctx.rel || 0) >= 3 ? .35 : .08, kind = next === 0 ? ctx.mine : ctx.theirs, peace = rng() < (soft + (kind === 'sweet' ? .3 : kind === 'feisty' ? -.1 : 0)) / L;
+    const make = [item(next, tp.mk[0], 'makeup', 1, 'happy'), item(other, tp.mk[1], 'makeup', 1, 'happy')];
+    if (peace) { talk.push(item(next, pick(G.soft), 'soft', 1, 'sad'), item(other, pick(G.accept), 'accept', 1, 'ok')); return { topic: k, level: L, peace: true, talk: talk, blows: [], end: [], makeup: make }; }
+    talk.push(gen(next, 'threat', L, 'angry'), gen(other, 'dare', L, 'angry'));
+    const hs = HIT.slice(), blows = []; let who = next; for (let i = 0; i < 2 + L; i++) { const h = hs.splice(Math.floor(rng() * hs.length), 1)[0], last = i === 1 + L; blows.push([item(who, h[0], 'hit', L, 'angry'), last ? gen(1 - who, 'hurt', L, 'sad') : item(1 - who, h[1], 'react', L, 'angry')]); if (!last) who = 1 - who; }
+    const lose = 1 - who, end = [gen(lose, 'yield', L, 'sad'), item(who, pick(G.win), 'win', 1, 'ok')];
+    return { topic: k, level: L, peace: false, talk: talk, blows: blows, end: end, makeup: [gen(who, 'sorry', 1, 'sad'), gen(lose, 'forgive', 1, 'happy')].concat([item(who, tp.mk[0], 'makeup', 1, 'happy'), item(lose, tp.mk[1], 'makeup', 1, 'happy')]) };
+  }
+  /* รายการให้สตูดิโอพากย์ (ไม่มีชื่อเฉพาะ จึงพากย์ครั้งเดียวใช้ได้ทุกตัว) */
+  function lines() {
+    const o = [], add = function (t, m, c, l) { o.push({ t: t, m: m, c: c, l: l || 0 }); }, N = { noise: 'เสียงดัง', snack: 'ขนมหาย', space: 'แย่งที่', stare: 'มองหน้า', mood: 'อารมณ์ไม่ดี', skill: 'ข่มกัน' };
+    Object.keys(T).forEach(function (k) { T[k].s.forEach(function (s, i) { s.forEach(function (t) { add(t, i > 1 ? 'angry' : 'sulk', N[k] + ' • ' + (i ? 'โต้ครั้งที่ ' + i : 'เปิดเรื่อง')); }); }); T[k].mk.forEach(function (t) { add(t, 'happy', N[k] + ' • คืนดี'); }); });
+    ['threat', 'dare'].forEach(function (k) { [1, 2, 3].forEach(function (l) { G[k][l].forEach(function (t) { add(t, 'angry', (k === 'threat' ? 'ขู่' : 'รับคำท้า') + ' • ระดับ ' + l, l); }); }); });
+    HIT.forEach(function (h) { add(h[0], 'angry', 'ตอนตี'); add(h[1], 'angry', 'รับท่าตี'); });
+    [['soft', 'sad', 'ยอมถอย'], ['accept', 'ok', 'รับคำง้อ'], ['hurt', 'sad', 'เจ็บตัว'], ['yield', 'sad', 'ยอมแพ้'], ['win', 'ok', 'ชนะแล้วช่วย'], ['sorry', 'sad', 'ขอโทษ'], ['forgive', 'happy', 'ให้อภัย']].forEach(function (x) { G[x[0]].forEach(function (t) { add(t, x[1], x[2]); }); });
+    return o;
+  }
+  root.rwPetBattle = { build: build, lines: lines, TYPES: TYPES, topics: T, G: G, HIT: HIT };
+})(typeof window !== 'undefined' ? window : globalThis);

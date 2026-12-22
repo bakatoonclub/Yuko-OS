@@ -282,9 +282,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'MC'), { role: 'moderator', updatedBy: 'x', perms: { editCatalog: true } }); await setDoc(doc(d, 'roles', 'MN'), { role: 'moderator', updatedBy: 'x' }); });
   const MCc = mkc('MC'), MNc = mkc('MN');
   const ov = (o) => Object.assign({ n: 'ชื่อใหม่', d: 'รายละเอียด', ic: '🍜', by: 'AD', ts: Date.now() }, o || {});
-  await yes('การ์ด: แอดมินที่ได้รับยศแก้ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov()));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: แอดมินแก้ — ทำเองไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov()));
   await yes('การ์ด: เจ้าของแก้ได้ + รูป Cloudinary', setDoc(doc(OWN, 'catalogOverrides', 's_slime'), ov({ by: 'OWN', img: 'https://res.cloudinary.com/v2kacv7m/image/upload/v1/x.png' })));
-  await yes('การ์ด: ผู้ดูแลที่ได้สิทธิ์ editCatalog แก้ได้', setDoc(doc(MCc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MC' })));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: ผู้ดูแลที่ติ๊กสิทธิ์ editCatalog แก้ — ทำเองไม่ได้', setDoc(doc(MCc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MC' })));
   await no('การ์ด: ผู้ดูแลที่ไม่ได้ติ๊กสิทธิ์แก้ไม่ได้', setDoc(doc(MNc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MN' })));
   await no('การ์ด: สมาชิกทั่วไปแก้ไม่ได้', setDoc(doc(U1, 'catalogOverrides', 'f_pizza'), ov({ by: 'U1' })));
   await no('การ์ด: รูปจากโดเมนอื่นไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_cake'), ov({ img: 'https://evil.example/x.png' })));
@@ -292,20 +292,15 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('การ์ด: ชื่อยาวเกิน', setDoc(doc(AD, 'catalogOverrides', 'f_cake'), ov({ n: 'x'.repeat(41) })));
   await no('การ์ด: ฟิลด์เกิน (ราคา)', setDoc(doc(AD, 'catalogOverrides', 'f_cake'), ov({ p: 1 })));
   await no('การ์ด: id แปลก', setDoc(doc(AD, 'catalogOverrides', 'a/b'.replace('/', '-')), ov()));
-  const clip = 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_192k/yuko/audio/AD/item123.mp3';
-  await yes('การ์ด: แอดมินใส่เสียงอธิบายจาก Cloudinary ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov({ audio: clip })));
-  await no('การ์ด: สมาชิกแอบใส่เสียงไม่ได้', setDoc(doc(U1, 'catalogOverrides', 'f_pizza'), ov({ by: 'U1', audio: clip })));
-  await no('การ์ด: เสียงจากโดเมนภายนอกไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov({ audio: 'https://evil.example/a.mp3' })));
-  await no('การ์ด: path เสียงผิดไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov({ audio: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/yuko/chat/x.mp3' })));
   await yes('การ์ด: ทุกคนอ่านได้', getDoc(doc(U1, 'catalogOverrides', 'f_noodle')));
   await no('การ์ด: สมาชิกลบไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'catalogOverrides', 'f_noodle')));
-  await yes('การ์ด: แอดมินคืนค่าเดิมได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(AD, 'catalogOverrides', 'f_noodle')));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: แอดมินลบ (คืนค่าเดิม)  — ทำเองไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(AD, 'catalogOverrides', 'f_noodle')));
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'MG'), { role: 'manager', updatedBy: 'x' }); });
   const MGc = mkc('MG'); const cu = (o) => Object.assign({ n: 'ซุปกวนๆ', d: 'อิ่มสะใจ', ic: '🍲', g: 'food', p: 50, f: 30, m: 10, by: 'MG', ts: Date.now() }, o || {});
-  await yes('ยศผู้จัดการ: สร้างการ์ดอาหารใหม่ได้', setDoc(doc(MGc, 'catalogCustom', 'x_abc123'), cu()));
-  await yes('ยศผู้จัดการ: แก้การ์ดเดิมได้', setDoc(doc(MGc, 'catalogOverrides', 'f_cake'), ov({ by: 'MG' })));
+  await no('[v2.450 ต้องขออนุมัติ] ยศผู้จัดการ: สร้างการ์ดอาหารใหม่ — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogCustom', 'x_abc123'), cu()));
+  await no('[v2.450 ต้องขออนุมัติ] ยศผู้จัดการ: แก้การ์ดเดิม (override) — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogOverrides', 'f_cake'), ov({ by: 'MG' })));
   await no('[v2.450 ต้องขออนุมัติ] แอดมินตั้งยศผู้จัดการให้คนอื่น — ทำเองไม่ได้', setDoc(doc(AD, 'roles', 'PM5'), { role: 'manager', updatedBy: 'AD' }));
-  await yes('การ์ดใหม่: เสื้อผ้า cos + slot ได้', setDoc(doc(MGc, 'catalogCustom', 'x_hat001'), { n: 'หมวกกวน', d: '', ic: '🧢', g: 'cos', s: 'head', p: 120, by: 'MG', ts: Date.now() }));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ดใหม่: เสื้อผ้า cos + slot — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogCustom', 'x_hat001'), { n: 'หมวกกวน', d: '', ic: '🧢', g: 'cos', s: 'head', p: 120, by: 'MG', ts: Date.now() }));
   await no('การ์ดใหม่: ราคาเกินเพดาน', setDoc(doc(MGc, 'catalogCustom', 'x_abc124'), cu({ p: 501 })));
   await no('การ์ดใหม่: ค่าอิ่มเกิน 60', setDoc(doc(MGc, 'catalogCustom', 'x_abc125'), cu({ f: 61 })));
   await no('การ์ดใหม่: id ไม่ขึ้นต้น x_', setDoc(doc(MGc, 'catalogCustom', 'f_cheat'), cu()));
@@ -316,11 +311,11 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('การ์ดใหม่: สมาชิกทั่วไปสร้างไม่ได้', setDoc(doc(U1, 'catalogCustom', 'x_abc130'), cu({ by: 'U1' })));
   await no('ยศผู้จัดการ: ตั้งยศให้คนอื่นไม่ได้', setDoc(doc(MGc, 'roles', 'PM6'), { role: 'member', updatedBy: 'MG' }));
   await yes('การ์ดใหม่: ทุกคนอ่านได้', getDoc(doc(U1, 'catalogCustom', 'x_abc123')));
-  await yes('การ์ดใหม่: ผู้จัดการลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(MGc, 'catalogCustom', 'x_hat001')));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ดใหม่: ผู้จัดการลบ — ทำเองไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(MGc, 'catalogCustom', 'x_hat001')));
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PG'), { role: 'member', updatedBy: 'x', perms: { editCatalog: true } }); await setDoc(doc(d, 'roles', 'PN'), { role: 'member', updatedBy: 'x', perms: { editCatalog: false } }); });
   const PGc = mkc('PG'), PNc = mkc('PN');
-  await yes('สิทธิ์รายบุคคล: สมาชิกที่ได้ editCatalog แก้การ์ดได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
-  await yes('สิทธิ์รายบุคคล: สมาชิกที่ได้ editCatalog สร้างการ์ดได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
+  await no('[v2.450 ต้องขออนุมัติ] สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊ก editCatalog แก้การ์ด — ทำเองไม่ได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
+  await no('[v2.450 ต้องขออนุมัติ] สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊กสร้างการ์ดใหม่ — ทำเองไม่ได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
   await no('สิทธิ์รายบุคคล: สมาชิกที่ไม่ได้ติ๊กแก้ไม่ได้', setDoc(doc(PNc, 'catalogOverrides', 'f_ice'), ov({ by: 'PN' })));
   // v2.405 สิทธิ์ยศใช้งานจริง
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PL'), { role: 'member', updatedBy: 'x', perms: { live: true } }); await setDoc(doc(d, 'roles', 'MX'), { role: 'moderator', updatedBy: 'x', perms: { deleteOthersPosts: false, viewReports: false } }); await setDoc(doc(d, 'roles', 'RV'), { role: 'member', updatedBy: 'x', perms: { viewReports: true } }); await setDoc(doc(d, 'worldChat', 'wd1'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'worldChat', 'wd2'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'feedback', 'fb1'), { uid: 'U1', type: 'bug', text: 'hello world', status: 'new' }); });
@@ -461,6 +456,13 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('พากย์: ไม่มีสิทธิ์ส่งไม่ได้', setDoc(doc(VA, 'petVoice', 'p1'), v('VA1', 'pending')));
     await no('พากย์: ให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(VA, 'voiceActors', 'VA1'), { by: 'VA1', ts: 1 }));
     await yes('พากย์: เจ้าของให้สิทธิ์', setDoc(doc(OW, 'voiceActors', 'VA1'), { by: 'OWN', ts: 1 }));
+    { const { query: qy, collection: cl, where: wh, getDocs: gd, serverTimestamp: st, Timestamp: TS } = require('/tmp/yfb/node_modules/firebase/firestore'), yr = n => TS.fromMillis(Date.now() - n * 365.25 * 864e5), mk = x => env.authenticatedContext(x, { email: x + '@x.co', email_verified: true }).firestore(), KID = mk('AG10'), TEEN = mk('AG15'), ADU = mk('AG20'), NOA = mk('AG0');
+      const OWv = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore(), qs = (d, x) => gd(qy(cl(d, 'petVoice'), wh('status', '==', x)));
+      await yes('อายุ: ตั้งวันเกิดครั้งแรกได้', setDoc(doc(KID, 'ageGate', 'AG10'), { born: yr(10), at: st() })); await yes('อายุ: 15 ปี', setDoc(doc(TEEN, 'ageGate', 'AG15'), { born: yr(15), at: st() })); await yes('อายุ: 20 ปี', setDoc(doc(ADU, 'ageGate', 'AG20'), { born: yr(20), at: st() }));
+      await no('อายุ: แก้วันเกิดเองทีหลังไม่ได้', setDoc(doc(KID, 'ageGate', 'AG10'), { born: yr(30), at: st() })); await no('อายุ: ตั้งแทนคนอื่นไม่ได้', setDoc(doc(KID, 'ageGate', 'AG0'), { born: yr(30), at: st() })); await no('อายุ: คนอื่นอ่านวันเกิดไม่ได้', getDoc(doc(KID, 'ageGate', 'AG20')));
+      await yes('เรท: เจ้าของเผยแพร่ 18+', setDoc(doc(OWv, 'petVoice', 'r18'), Object.assign(v('OWN', 'live18'), { rate: '18', rude: true, lv: 3 }))); await yes('เรท: เจ้าของเผยแพร่ 13+', setDoc(doc(OWv, 'petVoice', 'r13'), Object.assign(v('OWN', 'live13'), { rate: '13' })));
+      await no('เรท: เสียง 18+ เผยแพร่เป็นทั่วไปไม่ได้', setDoc(doc(OWv, 'petVoice', 'rx'), Object.assign(v('OWN', 'live'), { rate: '18' }))); await no('เรท: คำหยาบต้องไม่เป็นเรททั่วไป', setDoc(doc(VA, 'petVoice', 'ry'), Object.assign(v('VA1', 'pending'), { rude: true })));
+      await no('เรท: เด็กอ่าน 18+ ไม่ได้', getDoc(doc(KID, 'petVoice', 'r18'))); await no('เรท: เด็กอ่าน 13+ ไม่ได้', qs(KID, 'live13')); await no('เรท: วัยรุ่นอ่าน 18+ ไม่ได้', qs(TEEN, 'live18')); await yes('เรท: วัยรุ่นอ่าน 13+ ได้', qs(TEEN, 'live13')); await yes('เรท: ผู้ใหญ่อ่าน 18+ ได้', qs(ADU, 'live18')); await no('เรท: ยังไม่ตั้งอายุอ่าน 13+ ไม่ได้', qs(NOA, 'live13')); await yes('เรท: ทุกคนอ่านเสียงทั่วไปได้', qs(NOA, 'live')); }
     await yes('พากย์: ระบุเพศเสียงและแทนเสียงเดิมได้', setDoc(doc(VA, 'petVoice', 'sx1'), Object.assign(v('VA1', 'pending'), { sex: 'f', rep: 'old1' })));
     await no('พากย์: เพศแปลกไม่ได้', setDoc(doc(VA, 'petVoice', 'sx2'), Object.assign(v('VA1', 'pending'), { sex: 'z' })));
     await no('พากย์: rep ยาวเกินไม่ได้', setDoc(doc(VA, 'petVoice', 'sx3'), Object.assign(v('VA1', 'pending'), { rep: 'a'.repeat(61) })));

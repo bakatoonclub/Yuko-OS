@@ -12,11 +12,18 @@
   var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   /* ---------- เล่นเสียง ---------- */
-  var live = ls('rw_pv_live', { t: 0, rows: [] }), loading = false, au = null, recent = [];
+  /* live.rows = เฉพาะเสียงที่คนนี้ฟังได้ตามอายุ (กรองซ้ำในเครื่อง กันแคชของบัญชีอื่น) */
+  function vis() { live.all = live.all || []; live.rows = live.all.filter(function (x) { return !x.r || x.r === 'all' || !!(window.rwVoiceAge && window.rwVoiceAge.ok(x.r)); }); }
+  var live = ls('rw_pv_live', { t: 0, all: [] }); vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
+  var loading = false, au = null, recent = [];
   async function refresh(force) {
     var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 5 * 60000)) return; loading = true;
-    try { var s = await C.db.collection('petVoice').where('status', '==', 'live').limit(500).get(); live = { t: Date.now(), rows: s.docs.map(function (d) { var v = d.data(); return { n: v.norm, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '' }; }).filter(function (x) { return URL_OK.test(x.u || ''); }) }; put('rw_pv_live', live); }
-    catch (e) { live.t = Date.now() - 5.5 * 3600000; }
+    try {
+      var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
+      (await Promise.all(sts.map(function (x) { return C.db.collection('petVoice').where('status', '==', x).limit(500).get().catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
+      live = { t: Date.now(), all: out }; vis(); put('rw_pv_live', { t: live.t, all: out });
+    }
+    catch (e) { live.t = Date.now() - 4 * 60000; }
     loading = false;
   }
   setInterval(refresh, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
@@ -28,11 +35,11 @@
   function pickVoice(text, mood, persona) {
     var n = norm(text); if (!n) return null;
     var fit = live.rows.filter(function (x) { return (!x.g || x.g === skinNow()) && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
-    fit = bySex(fit, sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
+    fit = bySex(fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }), sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
     if (!hit.length) hit = fit.filter(function (x) { return x.n.length >= 4 && (n.indexOf(x.n) >= 0 || (n.length >= 4 && x.n.indexOf(n) >= 0)); });
     if (!hit.length){refresh(false);return null;}
     var own = hit.filter(function (x) { return x.g; }); if (own.length) hit = own; /* เสียงที่พากย์ให้ตัวนี้โดยเฉพาะมาก่อน */
-    var fresh = hit.filter(function (x) { return recent.indexOf(x.u) < 0; }), pool = fresh.length ? fresh : hit, v = pool[Math.floor(Math.random() * pool.length)];
+    hit = byLv(hit, lvNow(mood)); var pool = fresh(hit), v = pool[Math.floor(Math.random() * pool.length)];
     recent.push(v.u); if (recent.length > 3) recent.shift(); return v;
   }
   window.rwPetSay = function (text, mood, persona) {
@@ -47,23 +54,27 @@
   window.rwVoiceOf = function (skin, persona, mood) {
     if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var R = live.rows, l = R.filter(function (x) { return x.g && x.g === skin; });
     if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); l = bySex(l, skin === skinNow() ? sexNow() : ''); if (!l.length){refresh(false);return false;}
-    var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; var v = l[Math.floor(Math.random() * l.length)];
+    var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; l = fresh(byLv(l, lvNow(mood))); var v = l[Math.floor(Math.random() * l.length)];
     return window.rwPetTalk.play(v, mood);
   };
   window.rwVoiceRefresh = function () { return refresh(true); };
   window.rwVoiceHas = function (tg) { return live.rows.some(function (x) { return x.g === tg; }); };
   window.rwVoicePlayTg = function (tg, mood) { /* true = มีเสียงพากย์และเล่นแล้ว • เลือกเสียงที่ตรงอารมณ์ก่อน */
-    try { if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var list = bySex(live.rows.filter(function (x) { return x.g === tg; }), sexNow()); if (!list.length) return false; var md = list.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (md.length) list = md; var v = list[Math.floor(Math.random() * list.length)]; return window.rwPetTalk.play(v, mood || '') !== false; } catch (e) { return false; }
+    try { if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var list = bySex(live.rows.filter(function (x) { return x.g === tg; }), sexNow()); if (!list.length) return false; var md = list.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (md.length) list = md; list = fresh(list); var v = list[Math.floor(Math.random() * list.length)]; return window.rwPetTalk.play(v, mood || '') !== false; } catch (e) { return false; }
   };
 
-  // Visit dialogue uses the speaker's sex and skin, including the host pet. Repeated takes are chosen without immediate repetition.
-  window.rwPetVoiceLine = function(text,mood,sex,skin,level){
-    if(off()||window.__rwMute||document.hidden||(window.rwFx && !window.rwFx.on('petsnd', true))||window.rwPetTalk?.on())return false; if(!live.rows.length)refresh(false);
-    var n=norm(text),valid=live.rows.filter(function(x){return (!x.g||x.g===skin||x.g==='battle_'+level)&&(!x.m.length||x.m.indexOf(mood)>=0)&&(!x.s||x.s===sex);});
-    var exact=valid.filter(function(x){return x.n===n;}),same=exact.filter(function(x){return x.s===sex;});
-    var pool=same.length?same:exact,exactTier=pool.filter(function(x){return x.g==='battle_'+level;});if(exactTier.length)pool=exactTier;var unheard=pool.filter(function(x){return recent.indexOf(x.u)<0;});if(unheard.length)pool=unheard;
-    if(pool.length){var v=pool[Math.floor(Math.random()*pool.length)];recent.push(v.u);if(recent.length>4)recent.shift();return window.rwPetTalk.play(v,mood)!==false;}
-    window.rwPetTalk?.babble(text,mood);return false;
+  /* v2.557 ระดับอารมณ์: ตรงระดับก่อน → ไม่ระบุระดับ → ใกล้ที่สุด */
+  function byLv(L, lv) { if (!lv || !L.length) return L; var a = L.filter(function (x) { return x.l === lv; }); if (a.length) return a; a = L.filter(function (x) { return !x.l; }); if (a.length) return a; var d = Math.min.apply(null, L.map(function (x) { return Math.abs(x.l - lv); })); return L.filter(function (x) { return Math.abs(x.l - lv) === d; }); }
+  function fresh(L) { var a = L.filter(function (x) { return recent.indexOf(x.u) < 0; }); return a.length ? a : L; }
+  var muted = function () { return off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true)); };
+  var lvNow = function (mood) { try { var v = +window.rwPetCore.S().mood; return /^(sad|sulk|angry|sick)$/.test(mood) ? (v < 20 ? 3 : v < 40 ? 2 : 1) : /^(joy|happy)$/.test(mood) ? (v > 85 ? 3 : v > 60 ? 2 : 1) : 0; } catch (e) { return 0; } };
+  /* เสียงตามประเภท (ขู่ เจ็บ ยอม ฯลฯ) ให้บทปะทะคารมเลือกใช้ */
+  window.rwPetVoicePool = function (tg, sex, level) { if (muted()) return []; return fresh(byLv(bySex(live.rows.filter(function (x) { return x.g === tg && x.t; }), sex === 'm' || sex === 'f' ? sex : ''), level)).map(function (x) { return { text: x.t, u: x.u, m: x.m }; }); };
+  /* ประโยคเยี่ยมบ้าน: ใช้เพศและตัวของน้องที่พูด • หลายเทคสุ่มไม่ให้ซ้ำติดกัน */
+  window.rwPetVoiceLine = function (text, mood, sex, skin, level, own) {
+    if (muted() || (window.rwPetTalk && window.rwPetTalk.on())) return false;
+    var v = own || null; if (!v) { var n = norm(text), L = fresh(byLv(bySex(live.rows.filter(function (x) { return x.n === n && (!x.g || x.g === skin || /^bt_/.test(x.g)); }), sex === 'm' || sex === 'f' ? sex : ''), level)); v = L[Math.floor(Math.random() * L.length)]; }
+    if (!v) return false; recent.push(v.u); if (recent.length > 4) recent.shift(); return window.rwPetTalk.play({ u: v.u, m: [mood] }, mood) !== false;
   };
 
   /* ---------- สตูดิโอ ---------- */
@@ -85,8 +96,8 @@
     + '#rwVo .r{display:flex;align-items:center;gap:9px;padding:10px;border-radius:18px;background:rgba(255,255,255,.05);margin-bottom:7px}@media(min-width:900px){#rwVo .list{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}#rwVo .r span{flex:1;min-width:0;font-size:12.5px;font-weight:700}#rwVo .r small{display:block;color:#94a3b8;font-size:10.5px;font-weight:500}#rwVo .r button{flex:none;min-width:36px;height:36px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.12);font-size:12px;font-weight:800}#rwVo .r button.pl{background:linear-gradient(135deg,#8b5cf6,#ec4899)}#rwVo .em{text-align:center;color:#94a3b8;font-size:12.5px;padding:34px 10px}#rwVo .em i{display:block;font-style:normal;font-size:40px;margin-bottom:8px}@media(prefers-reduced-motion:reduce){#rwVo,#rwVo *{animation:none!important}}';
   document.head.appendChild(css);
   var tgSel = '';
-  var tgName = function (k) { var M = { menu_hub: 'เมนูรวมของน้อง', menu_bag: 'กระเป๋า', menu_market: 'ตลาด', menu_play: 'ลานเล่น', menu_profile: 'โปรไฟล์น้อง', fx_bump: '💥 ตอนวิดเจ็ตชนกันแล้วกระโดดหลบ', battle_1:'🥊 โต้เถียงเล็กน้อย', battle_2:'⚔️ โกรธและสวนกลับ', battle_3:'💢 เดือดจัดตอนไปเยี่ยมบ้าน' }; if (M[k]) return M[k]; var it = ((window.rwPetAllItems && window.rwPetAllItems()) || []).filter(function (x) { return x.id === k; })[0]; return it ? it.ic + ' ' + it.n : k; };
-  var tgOpts = function () { var o = ['', 'battle_1', 'battle_2', 'battle_3', 'fx_bump', 'menu_hub', 'menu_bag', 'menu_market', 'menu_play', 'menu_profile'].concat(((window.rwPetAllItems && window.rwPetAllItems()) || []).map(function (x) { return x.id; })); if (tgSel && o.indexOf(tgSel) < 0) o.push(tgSel); return o.map(function (k) { return '<option value="' + E(k) + '"' + (k === tgSel ? ' selected' : '') + '>' + (k ? E(tgName(k)) : 'ตอนน้องพูดข้อความนี้') + '</option>'; }).join(''); };
+  var tgName = function (k) { var M = { menu_hub: 'เมนูรวมของน้อง', menu_bag: 'กระเป๋า', menu_market: 'ตลาด', menu_play: 'ลานเล่น', menu_profile: 'โปรไฟล์น้อง', fx_bump: '💥 ตอนวิดเจ็ตชนกันแล้วกระโดดหลบ' }; if (M[k]) return M[k]; if (/^bt_/.test(k)) { var bt = ((window.rwPetBattle || {}).TYPES || []).filter(function (x) { return 'bt_' + x[0] === k; })[0]; return 'ตีกันตอนเยี่ยมบ้าน • ' + (bt ? bt[1] : k); } if (/^desc_/.test(k)) return '📖 สรรพคุณ: ' + tgName(k.slice(5)); var it = ((window.rwPetAllItems && window.rwPetAllItems()) || []).filter(function (x) { return x.id === k; })[0]; return it ? it.ic + ' ' + it.n : k; };
+  var tgOpts = function () { var o = [''].concat(((window.rwPetBattle || {}).TYPES || []).map(function (x) { return 'bt_' + x[0]; })).concat(['fx_bump', 'menu_hub', 'menu_bag', 'menu_market', 'menu_play', 'menu_profile']).concat(((window.rwPetAllItems && window.rwPetAllItems()) || []).map(function (x) { return x.id; })); if (tgSel && o.indexOf(tgSel) < 0) o.push(tgSel); return o.map(function (k) { return '<option value="' + E(k) + '"' + (k === tgSel ? ' selected' : '') + '>' + (k ? E(tgName(k)) : 'ตอนน้องพูดข้อความนี้') + '</option>'; }).join(''); };
   var el = null, tab = 'new', sel = { moods: {}, persona: '' }, blob = null, blobUrl = '', peaks = [], dur = 0, mr = null, stopT = 0, textVal = '', rows = [], AC = null, raf = 0, recAt = 0, sending = false, player = null;
   var PERS = [['', 'ทุกนิสัย'], ['cheer', 'ร่าเริง'], ['tsun', 'ซึนเดเระ'], ['yan', 'ยันเดเระ'], ['kuu', 'คุเดเระ'], ['dere', 'ดันเดเระ'], ['intro', 'Introvert'], ['sweet', 'อ้อนมาก'], ['teen', 'วัยรุ่น'], ['chuu', 'เกรียนนิดๆ']];
   var recording = function () { return !!(mr && mr.state === 'recording'); };
@@ -129,16 +140,18 @@
   window.rwVoiceKnows = function (t) { var n = norm(t); return liveRows().some(function (x) { return x.n === n && !x.g; }); };
   async function moreLines(btn) { if (btn) { btn.disabled = true; btn.textContent = '✨ กำลังแต่ง…'; } try { var n = await window.rwPetLines.make(); showToast(n ? 'เพิ่มประโยคใหม่ ' + n + ' ประโยค' : 'ยังไม่ได้ประโยคใหม่ ลองอีกครั้ง', n ? 'success' : 'info'); } catch (e) { if (btn) showToast(e && e.code === 'permission-denied' ? 'ต้องวางกฎ Firestore ใหม่ก่อน' : (e && e.message) || 'ลองใหม่อีกครั้ง', 'warn'); } if (el && tab === 'new' && !recording()) draw(); }
   function lines(q) {
-    var made = {}; ls('rw_pv_made', []).forEach(function (t) { made[t] = 0; }); var said = Object.assign({}, bank(), SEED, Object.fromEntries((window.rwPetBattle?.lines()||[]).map(function(t){return [t,2];})), ls('rw_pv_said', {}), made), have = {}; liveRows().forEach(function (x) { have[x.n] = (have[x.n] || 0) + 1; });
+    var made = {}; ls('rw_pv_made', []).forEach(function (t) { made[t] = 0; }); var said = Object.assign({}, bank(), SEED, ls('rw_pv_said', {}), made), have = {}; liveRows().forEach(function (x) { have[x.n] = (have[x.n] || 0) + 1; });
     var all = Object.keys(said).map(function (t) { return { t: t, n: said[t], h: have[norm(t)] || 0 }; }).filter(function (x) { return norm(x.t) && (!q || x.t.toLowerCase().indexOf(q.toLowerCase()) >= 0); });
     ls('rw_pv_made', []).forEach(function (t) { all.forEach(function (x) { if (x.t === t) x.n = 1e6; }); }); /* ประโยคที่สร้างเองขึ้นก่อน */
     all.sort(function (a, b) { return (a.h ? 1 : 0) - (b.h ? 1 : 0) || b.n - a.n; }); return all.slice(0, 80);
   }
   /* v2.555 สองรายการ: ยังไม่มีเสียง / พากย์แล้ว • แตะสองครั้งเพื่ออัด อัปโหลด หรือแก้คำ */
   var lf = 'todo', vdocs = [], tapped = { k: '', t: 0 };
+  var LIVES = ['live', 'live13', 'live18'];
+  function getLive(col, n) { return Promise.all(LIVES.map(function (x) { return col.where('status', '==', x).limit(n).get().catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); })).then(function (a) { return { docs: [].concat.apply([], a.map(function (s) { return s.docs; })) }; }); }
   async function loadDocs() {
     var C = CU(); if (!C) return; var col = C.db.collection('petVoice'), seen = {}, out = [];
-    try { (await Promise.all([col.where('status', '==', 'live').limit(500).get(), col.where('by', '==', C.user.uid).limit(200).get()])).forEach(function (s) { s.docs.forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(Object.assign({ id: d.id }, d.data())); } }); }); } catch (e) { return; }
+    try { (await Promise.all([getLive(col, 500), col.where('by', '==', C.user.uid).limit(200).get()])).forEach(function (s) { s.docs.forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(Object.assign({ id: d.id }, d.data())); } }); }); } catch (e) { return; }
     vdocs = out.sort(function (a, b) { return b.ts - a.ts; }); redrawLines();
   }
   var spoken = function () { var o = {}; vdocs.forEach(function (x) { o[norm(x.text)] = 1; }); liveRows().forEach(function (x) { o[x.n] = 1; }); return o; };
@@ -153,12 +166,13 @@
   }
   var none = function (t) { return '<div style="font-size:12.5px;color:#94a3b8;padding:10px 6px">' + t + '</div>'; };
   function lineList(q) {
-    if (lf === 'done') return done(q).map(function (z) { var x = z.x; return '<button type="button" class="ln' + (redo && redo.id === x.id ? ' a' : '') + '" data-v="vd" data-id="' + z.i + '"><span>' + E(x.text) + '<small style="display:block;font-weight:600;color:#94a3b8">' + E((x.byName || '') + (x.sex === 'm' ? ' • ♂' : x.sex === 'f' ? ' • ♀' : '') + (x.tg ? ' • 🎯 ' + tgName(x.tg) : '')) + '</small></span><em class="' + (x.status === 'live' ? 'has' : '') + '">' + (x.status === 'live' ? '▶ พากย์แล้ว' : 'รออนุมัติ') + '</em></button>'; }).join('') || none(q ? 'ไม่พบคำนี้ในรายการที่พากย์แล้ว' : 'ยังไม่มีเสียงที่พากย์');
+    if (lf === 'done') return done(q).map(function (z) { var x = z.x; return '<button type="button" class="ln' + (redo && redo.id === x.id ? ' a' : '') + '" data-v="vd" data-id="' + z.i + '"><span>' + E(x.text) + '<small style="display:block;font-weight:600;color:#94a3b8">' + E((x.byName || '') + (x.sex === 'm' ? ' • ♂' : x.sex === 'f' ? ' • ♀' : '') + (x.tg ? ' • 🎯 ' + tgName(x.tg) : '')) + '</small></span><em class="' + (isLive(x.status) ? 'has' : '') + '">' + (isLive(x.status) ? '▶ พากย์แล้ว' : 'รออนุมัติ') + '</em></button>'; }).join('') || none(q ? 'ไม่พบคำนี้ในรายการที่พากย์แล้ว' : 'ยังไม่มีเสียงที่พากย์');
+    if (lf === 'war') { var cnt = {}; vdocs.forEach(function (x) { var n = norm(x.text); cnt[n] = cnt[n] || { m: 0, f: 0 }; if (x.sex) cnt[n][x.sex]++; }); var w = String(q || '').trim().toLowerCase(); return ((window.rwPetBattle && window.rwPetBattle.lines()) || []).filter(function (x) { return !w || (x.t + ' ' + x.c).toLowerCase().indexOf(w) >= 0; }).map(function (x) { var c = cnt[norm(x.t)] || { m: 0, f: 0 }; return '<button type="button" class="ln' + (textVal === x.t ? ' a' : '') + '" data-v="said" data-id="' + E(x.t) + '"><span>' + E(x.t) + '<small style="display:block;font-weight:600;color:#94a3b8">' + E(x.c) + '</small></span><em class="' + (c.m && c.f ? 'has' : '') + '">♂ ' + c.m + ' • ♀ ' + c.f + '</em></button>'; }).join('') || none('ไม่พบคำนี้'); }
     if (lf === 'm' || lf === 'f') return need(lf, q).map(function (x) { return '<button type="button" class="ln' + (textVal === x.t ? ' a' : '') + '" data-v="said" data-id="' + E(x.t) + '"><span>' + E(x.t) + '</span><em class="' + (x.o === undefined ? '' : 'has') + '">' + (x.o === undefined ? 'ยังไม่มีเสียง' : x.o === 'm' ? 'มี ♂ แล้ว' : x.o === 'f' ? 'มี ♀ แล้ว' : 'มีเสียงกลาง') + '</em></button>'; }).join('') || none('ครบแล้ว ไม่มีประโยคที่ขาดเสียง' + (lf === 'm' ? 'ผู้ชาย' : 'ผู้หญิง'));
     var AU = {}; ((window.rwPetLines && window.rwPetLines.all()) || []).forEach(function (x) { if (x.a) AU[x.t] = 1; });
     return todo(q).map(function (x) { return '<button type="button" class="ln' + (textVal === x.t ? ' a' : '') + '" data-v="said" data-id="' + E(x.t) + '"><span>' + E(x.t) + '</span><em>' + (x.n >= 1e6 ? '✍️ สร้างเอง' : AU[x.t] ? '🧠 น้องคิดเอง' : 'ยังไม่มีเสียง') + '</em></button>'; }).join('') || none('ไม่มีประโยคค้าง พิมพ์ด้านบนแล้วกด “สร้างประโยคเอง” ได้เลย');
   }
-  function lineTabs() { return [['todo', '⏳ ยังไม่มีเสียง', todo('').length], ['m', '♂ ยังขาดเสียงชาย', need('m', '').length], ['f', '♀ ยังขาดเสียงหญิง', need('f', '').length], ['done', '✅ พากย์แล้ว', vdocs.length]].map(function (t) { return '<button type="button" data-v="lf" data-id="' + t[0] + '" class="' + (lf === t[0] ? 'a' : '') + '" style="flex:1 1 44%;min-height:40px">' + t[1] + ' ' + t[2] + '</button>'; }).join(''); }
+  function lineTabs() { return [['todo', '⏳ ยังไม่มีเสียง', todo('').length], ['m', '♂ ยังขาดเสียงชาย', need('m', '').length], ['f', '♀ ยังขาดเสียงหญิง', need('f', '').length], ['war', '⚔️ ตีกันตอนเยี่ยมบ้าน', ((window.rwPetBattle && window.rwPetBattle.lines()) || []).length], ['done', '✅ พากย์แล้ว', vdocs.length]].map(function (t) { return '<button type="button" data-v="lf" data-id="' + t[0] + '" class="' + (lf === t[0] ? 'a' : '') + '" style="flex:1 1 44%;min-height:40px">' + t[1] + ' ' + t[2] + '</button>'; }).join(''); }
   function redrawLines(q) { if (!el || tab !== 'new') return; var L = el.querySelector('.lines'), T = el.querySelector('[data-lf]'); if (L) L.innerHTML = lineList(q || ''); if (T) T.innerHTML = lineTabs(); }
   async function makeLine(quiet) {
     var C = CU(), t = textVal.trim().slice(0, 80), inp = el.querySelector(qs ? '[data-qs] [data-qt]' : '[data-t]'); if (!norm(t) || t.length < 2) { if (inp) inp.focus(); showToast('พิมพ์คำหรือประโยคก่อน', 'info'); return false; }
@@ -169,12 +183,26 @@
     return true;
   }
   /* v2.555 ป๊อปอัปพากย์: แตะสองครั้งที่ประโยค หรือกดสร้างประโยค → เลือกอารมณ์ อัด/อัปโหลด ฟัง แล้วส่งได้ในหน้าต่างเดียว */
+  /* คำหยาบ: ดันเรทขั้นต่ำให้อัตโนมัติ • คำทางเพศไม่รับ (น้องเป็นตัวการ์ตูน เด็กใช้แอปนี้ด้วย) */
+  var SEXW = /(ควย|เย็ด|หี(?![บดนมยว่้])|เงี่ยน|แตกใน)/, HARD = /(เหี้ย|สัส|ไอ้สัตว์|อีสัตว์|ระยำ|ชาติหมา|ดอกทอง|พ่อมึงตาย|แม่มึงตาย|ชิบหาย|ฉิบหาย)/, MILD = /(มึง|กู(?!เกิ้?ล|้|ร)|แม่ง|กวนตีน|เว้ย|เวร(?!ก)|ห่า(?![งนมยก]))/;
+  window.rwVoiceRate = function (t) { t = String(t || ''); return SEXW.test(t) ? 'no' : HARD.test(t) ? '18' : MILD.test(t) ? '13' : 'all'; };
+  var RT = [['all', '🟢 ทุกวัย'], ['13', '🟡 13+'], ['18', '🔴 18+']], rk = { all: 0, 13: 1, 18: 2 };
+  var rateNow = function () { var m = window.rwVoiceRate(textVal); if (m === 'no') return 'no'; if (sel.rude && m === 'all') m = '13'; return rk[sel.rate || 'all'] >= rk[m] ? sel.rate || 'all' : m; };
+  function metaHtml(a) {
+    var rt = rateNow(), min = window.rwVoiceRate(textVal), b = function (k, id, on, t) { return '<button type="button" data-' + a + '="' + k + '" data-id="' + id + '" class="' + (on ? 'a' : '') + '" aria-pressed="' + !!on + '">' + t + '</button>'; };
+    return '<div class="qh">ระดับอารมณ์ • น้องยิ่งอารมณ์แรง ยิ่งใช้เสียงระดับสูง</div><div class="ch">' + [[0, 'ทุกระดับ'], [1, '1 เบา'], [2, '2 กลาง'], [3, '3 สุด']].map(function (x) { return b('lv', x[0], (sel.lv || 0) === x[0], x[1]); }).join('') + '</div><div class="qh">เรทอายุผู้ฟัง' + (min === '18' || min === '13' ? ' • พบคำหยาบในประโยค ตั้งขั้นต่ำให้แล้ว' : '') + '</div><div class="ch">' + RT.map(function (x) { return b('rate', x[0], rt === x[0], x[1]); }).join('') + b('rude', 1, sel.rude || min === '13' || min === '18', '🤬 เสียงนี้มีคำหยาบ') + '</div>' + (min === 'no' ? '<div class="qh" style="color:#fda4af">มีคำทางเพศ ส่งประโยคนี้ไม่ได้</div>' : '');
+  }
+  function metaSet(k, id) { if (k === 'lv') sel.lv = +id; else if (k === 'rate') sel.rate = id; else sel.rude = !sel.rude; if (el) el.querySelectorAll('[data-meta]').forEach(function (d) { d.innerHTML = metaHtml(d.dataset.meta); }); ready(); qsReady(); }
+  var metaLoad = function (x) { sel.lv = (x && x.lv) || 0; sel.rate = (x && x.rate) || 'all'; sel.rude = !!(x && x.rude); };
+  var stOf = function (x) { return x === '18' ? 'live18' : x === '13' ? 'live13' : 'live'; };
+  function isLive(x) { return /^live/.test(x || ''); }
   var qs = null; /* { make, doc } */
   var WHEN = 'น้องจะใช้เสียงนี้ตอนอารมณ์ที่เลือก (ไม่เลือก = ได้ทุกอารมณ์)';
+  function lineOf(t) { return ((window.rwPetBattle && window.rwPetBattle.lines()) || []).concat((window.rwPetLines && window.rwPetLines.all()) || []).find(function (x) { return x.t === t; }); }
   function quickSheet(text, doc, make) {
-    if (recording()) mr.stop(); qs = { make: !!make, doc: doc }; setBlob(null); sel.moods = {}; sel.sex = '';
+    if (recording()) mr.stop(); qs = { make: !!make, doc: doc }; setBlob(null); sel.moods = {}; sel.sex = ''; metaLoad(doc);
     if (doc) { redo = { id: doc.id, text: doc.text, status: doc.status, url: doc.url }; (doc.moods || []).forEach(function (m) { sel.moods[m] = true; }); sel.persona = doc.persona || ''; sel.sex = doc.sex || ''; tgSel = doc.tg || ''; }
-    else { redo = null; var ln = ((window.rwPetLines && window.rwPetLines.all()) || []).find(function (x) { return x.t === text; }); if (ln && !make) sel.moods[ln.m] = true; if (!make && (lf === 'm' || lf === 'f')) sel.sex = lf; }
+    else { redo = null; var ln = lineOf(text); if (ln && !make) { sel.moods[ln.m] = true; sel.lv = ln.l || 0; } if (!make && (lf === 'm' || lf === 'f')) sel.sex = lf; }
     textVal = String(text || '').slice(0, make ? 80 : 120); paintQs();
     if (make) { var i = el.querySelector('[data-qs] [data-qt]'); if (i) i.focus(); }
   }
@@ -186,17 +214,19 @@
       d.addEventListener('click', function (e) {
         e.stopPropagation(); if (e.target === d) return closeQs(); var b = e.target.closest('[data-q1]'); if (!b) return; var k = b.dataset.q1;
         if (k === 'x') closeQs(); else if (k === 'rec') record(); else if (k === 'file') el.querySelector('input[type=file]').click(); else if (k === 'hear' || k === 'old') { var u = k === 'old' ? (redo && URL_OK.test(redo.url) ? redo.url : '') : blobUrl; if (u) { if (!player) player = new Audio(); player.src = u; player.play().catch(function () {}); } }
+        else if (k === 'lv' || k === 'rate' || k === 'rude') metaSet(k, b.dataset.id);
         else if (k === 'sex') { sel.sex=b.dataset.id; d.querySelectorAll('[data-q1=sex]').forEach(function(x){x.classList.toggle('a',x.dataset.id===sel.sex);});qsReady(); }
         else if (k === 'mood') { var m = b.dataset.id; sel.moods[m] = !sel.moods[m]; b.classList.toggle('a', !!sel.moods[m]); }
         else if (k === 'keep') makeLine().then(function (ok) { if (ok) closeQs(); }); else if (k === 'send') { if (qs.make) makeLine(true).then(function () { send(); }); else send(); }
       });
-      d.addEventListener('input', function (e) { if (e.target.hasAttribute('data-qt')) { textVal = e.target.value; qsReady(); } });
+      d.addEventListener('input', function (e) { if (e.target.hasAttribute('data-qt')) { textVal = e.target.value; var mt = d.querySelector('[data-meta]'); if (mt) mt.innerHTML = metaHtml('q1'); qsReady(); } });
       el.querySelector('.sh').appendChild(d);
     }
     var box = d.firstChild, top = box.scrollTop, rec = recording();
     box.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">' + (qs.make ? '＋ สร้างประโยคใหม่' : redo ? '🔁 อัปเดตเสียง' : '🎙️ พากย์ประโยคนี้') + '</b><button type="button" data-q1="x" aria-label="ปิด" class="qx">✕</button></div>'
       + '<input type="text" data-qt maxlength="' + (qs.make ? 80 : 120) + '" placeholder="พิมพ์คำหรือประโยคที่น้องจะพูด" value="' + E(textVal) + '">'
       + '<div class="qh">อารมณ์ • ' + WHEN + '</div><div class="ch">' + MOODS.map(function (m) { return '<button type="button" data-q1="mood" data-id="' + m[0] + '" class="' + (sel.moods[m[0]] ? 'a' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>'
+      + '<div data-meta="q1">' + metaHtml('q1') + '</div>'
       + '<div class="qh">เลือกเพศเสียงที่อัดหรืออัปโหลด</div><div class="sex-pick">' + [['m','♂','เสียงน้องตัวผู้'],['f','♀','เสียงน้องตัวเมีย']].map(function(p){return '<button type="button" data-q1="sex" data-id="'+p[0]+'" class="'+(sel.sex===p[0]?'a':'')+'"><b>'+p[1]+'</b>'+p[2]+'</button>';}).join('') + '</div>'
       + '<div class="qb"><button type="button" data-q1="rec" class="' + (rec ? 'on' : 'go1') + '">' + (rec ? '⏹️ หยุดอัด' : '🎙️ อัดเสียง') + '</button><button type="button" data-q1="file"' + (rec ? ' disabled' : '') + '>📁 อัปโหลดไฟล์</button></div>'
       + '<div class="qh" data-tm aria-live="polite">' + (rec ? 'กำลังอัด… 0.0 / 10 วิ' : blob ? '✅ พร้อมส่ง • ยาว ' + (dur ? dur.toFixed(1) + ' วิ' : '-') : 'ยังไม่มีเสียง อัดหรืออัปโหลดได้เลย (ไม่เกิน 10 วิ)') + '</div>'
@@ -204,7 +234,7 @@
       + '<button type="button" data-q1="send" class="qsend"></button>' + (qs.make ? '<button type="button" data-q1="keep" class="qkeep">เก็บประโยคไว้อัดทีหลัง</button>' : '');
     box.scrollTop = top; qsReady();
   }
-  function qsReady() { var b = el && el.querySelector('[data-qs] [data-q1=send]'); if (!b) return; b.disabled = !norm(textVal) || !blob || !['m','f'].includes(sel.sex) || sending || recording(); b.textContent = sending ? 'กำลังส่ง…' : !['m','f'].includes(sel.sex) ? 'เลือกเสียงตัวผู้หรือตัวเมียก่อน' : !blob ? 'อัดหรืออัปโหลดเสียงก่อน' : isOwner() ? '✅ บันทึกเสียง ใช้งานเลย' : '📨 ส่งให้เจ้าของอนุมัติ'; }
+  function qsReady() { var b = el && el.querySelector('[data-qs] [data-q1=send]'); if (!b) return; b.disabled = !norm(textVal) || rateNow() === 'no' || !blob || !['m','f'].includes(sel.sex) || sending || recording(); b.textContent = sending ? 'กำลังส่ง…' : !['m','f'].includes(sel.sex) ? 'เลือกเสียงตัวผู้หรือตัวเมียก่อน' : !blob ? 'อัดหรืออัปโหลดเสียงก่อน' : isOwner() ? '✅ บันทึกเสียง ใช้งานเลย' : '📨 ส่งให้เจ้าของอนุมัติ'; }
   function twice(key) { var now = Date.now(), d = tapped.k === key && now - tapped.t < 600; tapped = d ? { k: '', t: 0 } : { k: key, t: now }; return d; }
   function head() {
     var said = Object.keys(ls('rw_pv_said', {})).filter(function (t) { return norm(t); }), have = {}; liveRows().forEach(function (x) { have[x.n] = 1; });
@@ -221,10 +251,10 @@
   var redo = null, find = '';
   var meUid = function () { var C = CU(); return C && C.user.uid; };
   var canRedo = function (x) { return isOwner() || x.by === meUid(); };
-  function startRedo(x) { redo = { id: x.id, text: x.text, status: x.status, url: x.url }; textVal = x.text; sel.moods = {}; (x.moods || []).forEach(function (m) { sel.moods[m] = true; }); sel.persona = x.persona || ''; sel.sex = x.sex || ''; tgSel = x.tg || ''; setBlob(null); tab = 'new'; draw(); var bd = el && el.querySelector('.bd'); if (bd) bd.scrollTop = 0; }
+  function startRedo(x) { metaLoad(x); redo = { id: x.id, text: x.text, status: x.status, url: x.url }; textVal = x.text; sel.moods = {}; (x.moods || []).forEach(function (m) { sel.moods[m] = true; }); sel.persona = x.persona || ''; sel.sex = x.sex || ''; tgSel = x.tg || ''; setBlob(null); tab = 'new'; draw(); var bd = el && el.querySelector('.bd'); if (bd) bd.scrollTop = 0; }
   function listRows() {
     var q = find.trim().toLowerCase(), out = rows.map(function (x, i) { return { x: x, i: i }; }).filter(function (z) { return !q || String(z.x.text + ' ' + (z.x.byName || '') + ' ' + (z.x.tg ? tgName(z.x.tg) : '')).toLowerCase().indexOf(q) >= 0; });
-    return out.map(function (z) { var x = z.x, i = z.i, md = MOODS.filter(function (m) { return (x.moods || []).indexOf(m[0]) >= 0; }).map(function (m) { return m[1].split(' ')[0]; }).join(''); return '<div class="r"><button type="button" class="pl" data-v="play" data-id="' + i + '" aria-label="ฟัง">▶</button><span>“' + E(x.text) + '”<small>' + E((x.byName || '') + ' • ' + (x.sex === 'm' ? '♂ ชาย' : x.sex === 'f' ? '♀ หญิง' : '⚧ ทุกเพศ') + ' • ' + (md || 'ทุกอารมณ์') + (x.tg ? ' • 🎯 ' + tgName(x.tg) : '') + ' • ' + (x.status === 'live' ? '🟢 ใช้งานอยู่' : x.rep ? '🟡 รออนุมัติ (แทนเสียงเดิม)' : '🟡 รออนุมัติ')) + '</small></span>' + (canRedo(x) ? '<button type="button" data-v="alt" data-id="' + i + '" aria-label="เพิ่มเสียงอีกแบบ">＋เทค</button><button type="button" data-v="redo1" data-id="' + i + '" aria-label="อัดหรืออัปโหลดใหม่แทน">🔁</button>' : '') + (isOwner() && x.status !== 'live' ? '<button type="button" data-v="ok" data-id="' + i + '">อนุมัติ</button>' : '') + (isOwner() || (x.by === meUid() && x.status === 'pending') ? '<button type="button" data-v="del" data-id="' + i + '" aria-label="ลบ">🗑</button>' : '') + '</div>'; }).join('') || '<p style="padding:20px;font-size:13px;color:#94a3b8">ไม่พบคำนี้</p>';
+    return out.map(function (z) { var x = z.x, i = z.i, md = MOODS.filter(function (m) { return (x.moods || []).indexOf(m[0]) >= 0; }).map(function (m) { return m[1].split(' ')[0]; }).join(''); return '<div class="r"><button type="button" class="pl" data-v="play" data-id="' + i + '" aria-label="ฟัง">▶</button><span>“' + E(x.text) + '”<small>' + E((x.byName || '') + ' • ' + (x.sex === 'm' ? '♂ ชาย' : x.sex === 'f' ? '♀ หญิง' : '⚧ ทุกเพศ') + ' • ' + (md || 'ทุกอารมณ์') + (x.lv ? ' • ระดับ ' + x.lv : '') + (x.rate && x.rate !== 'all' ? ' • 🔞 ' + x.rate + '+' : '') + (x.rude ? ' • 🤬 คำหยาบ' : '') + (x.tg ? ' • 🎯 ' + tgName(x.tg) : '') + ' • ' + (isLive(x.status) ? '🟢 ใช้งานอยู่' : x.rep ? '🟡 รออนุมัติ (แทนเสียงเดิม)' : '🟡 รออนุมัติ')) + '</small></span>' + (canRedo(x) ? '<button type="button" data-v="alt" data-id="' + i + '" aria-label="เพิ่มเสียงอีกแบบ">＋เทค</button><button type="button" data-v="redo1" data-id="' + i + '" aria-label="อัดหรืออัปโหลดใหม่แทน">🔁</button>' : '') + (isOwner() ? '<button type="button" data-v="rerate" data-id="' + i + '" aria-label="เปลี่ยนเรทอายุ">' + (x.rate === '18' ? '🔴 18+' : x.rate === '13' ? '🟡 13+' : '🟢 ทุกวัย') + '</button>' : '') + (isOwner() && !isLive(x.status) ? '<button type="button" data-v="ok" data-id="' + i + '">อนุมัติ</button>' : '') + (isOwner() || (x.by === meUid() && x.status === 'pending') ? '<button type="button" data-v="del" data-id="' + i + '" aria-label="ลบ">🗑</button>' : '') + '</div>'; }).join('') || '<p style="padding:20px;font-size:13px;color:#94a3b8">ไม่พบคำนี้</p>';
   }
   function draw() {
     if (!el) return; var tabs = [['new', '🎙️ พากย์ใหม่'], ['mine', '📂 ของฉัน']]; if (isOwner()) tabs.push(['review', '✅ รออนุมัติ'], ['all', '🔊 ใช้งานอยู่'], ['actors', '👥 นักพากย์']);
@@ -233,7 +263,7 @@
     if (tab === 'new') {
       var rec = recording();
       bd.innerHTML = (redo ? '<div class="card" style="border-color:#fbbf24"><b style="font-size:13.5px">🔁 อัปเดตเสียง “' + E(redo.text) + '”</b><div style="font-size:12px;color:#cbd5e1;margin-top:4px">อัดหรืออัปโหลดเสียงใหม่แล้วกดส่ง เสียงเดิมยังใช้อยู่จนกว่าเสียงใหม่จะใช้งานได้</div><div class="ch"><button type="button" data-v="oldplay">▶ ฟังเสียงเดิม</button><button type="button" data-v="noredo">ยกเลิก</button></div></div>' : '') + '<div class="two"><div class="colA"><div class="card"><div class="st" data-st="1"><i>1</i>ประโยคที่น้องจะพูด</div><input type="text" data-t maxlength="120" placeholder="พิมพ์ประโยคเอง หรือแตะจากรายการ" value="' + E(textVal) + '"><button type="button" data-v="make" style="width:100%;min-height:44px;margin-top:8px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(16,185,129,.3)">＋ สร้างประโยคเอง</button><div class="ch" data-lf>' + lineTabs() + '</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px">แตะสองครั้งที่ประโยค = อัด อัปโหลด หรือแก้คำ</div><div class="lines">' + lineList('') + '</div><div data-old></div><button type="button" data-v="more" style="width:100%;min-height:44px;margin-top:8px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(139,92,246,.35)">✨ แต่งประโยควัยรุ่นเพิ่ม</button></div>'
-        + '<div class="card"><div class="st ok"><i>2</i>อารมณ์และนิสัย <small style="font-weight:600;color:#94a3b8">(ไม่เลือก = ใช้ได้ทุกแบบ)</small></div><div class="ch">' + MOODS.map(function (m) { return '<button type="button" data-v="mood" data-id="' + m[0] + '" class="' + (sel.moods[m[0]] ? 'a' : '') + '">' + m[1] + '</button>'; }).join('') + '</div><select data-pe aria-label="นิสัย">' + PERS.map(function (p) { return '<option value="' + p[0] + '"' + (sel.persona === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select><div class="sex-pick">' + [['m','♂','เสียงน้องตัวผู้'],['f','♀','เสียงน้องตัวเมีย']].map(function(p){return '<button type="button" data-v="sex" data-id="'+p[0]+'" class="'+(sel.sex===p[0]?'a':'')+'"><b>'+p[1]+'</b>'+p[2]+'</button>';}).join('') + '</div></div></div>'
+        + '<div class="card"><div class="st ok"><i>2</i>อารมณ์และนิสัย <small style="font-weight:600;color:#94a3b8">(ไม่เลือก = ใช้ได้ทุกแบบ)</small></div><div class="ch">' + MOODS.map(function (m) { return '<button type="button" data-v="mood" data-id="' + m[0] + '" class="' + (sel.moods[m[0]] ? 'a' : '') + '">' + m[1] + '</button>'; }).join('') + '</div><select data-pe aria-label="นิสัย">' + PERS.map(function (p) { return '<option value="' + p[0] + '"' + (sel.persona === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select><div data-meta="v">' + metaHtml('v') + '</div><div class="sex-pick">' + [['m','♂','เสียงน้องตัวผู้'],['f','♀','เสียงน้องตัวเมีย']].map(function(p){return '<button type="button" data-v="sex" data-id="'+p[0]+'" class="'+(sel.sex===p[0]?'a':'')+'"><b>'+p[1]+'</b>'+p[2]+'</button>';}).join('') + '</div></div></div>'
         + '<div class="colB"><div class="card"><div class="st ok"><i>🎯</i>ใช้เสียงนี้กับ</div><select data-tg aria-label="ใช้กับ">' + tgOpts() + '</select></div><div class="card"><div class="st" data-st="3"><i>3</i>อัดเสียง</div><canvas></canvas><div class="recw"><button type="button" class="side" data-v="hear" aria-label="ฟังเสียงที่อัด"' + (blob && !rec ? '' : ' disabled') + '>▶</button><button type="button" class="rec' + (rec ? ' on' : '') + '" data-v="rec" aria-label="อัดหรือหยุด">' + (rec ? '⏹️' : '🎙️') + '</button><button type="button" class="side" data-v="redo" aria-label="ทิ้งแล้วอัดใหม่"' + (blob && !rec ? '' : ' disabled') + '>🗑️</button></div>'
         + '<div class="tm" data-tm>' + (rec ? 'กำลังอัด… 0.0 / 10 วิ' : blob ? 'ความยาว ' + (dur ? dur.toFixed(1) + ' วิ' : '-') + ' • ตัดช่วงเงียบและปรับความดังให้แล้ว' : 'แตะไมค์เพื่อเริ่ม (คอม: กด Space)') + '</div><div class="ch" style="justify-content:center"><button type="button" data-v="file">📁 อัปโหลดไฟล์เสียงแทน</button></div></div>'
         + '<button type="button" class="go" data-v="send"></button><div style="font-size:10.5px;color:#64748b;margin-top:8px;text-align:center">การส่งถือว่าเป็นเสียงของคุณเองและยินยอมให้ใช้ในแอป</div></div></div>';
@@ -256,7 +286,7 @@
     var C = CU(); if (!C) return; rows = []; draw();
     try {
       if (tab === 'actors') { var a = await C.db.collection('voiceActors').limit(200).get(); actorSet = {}; a.docs.forEach(function (d) { actorSet[d.id] = 1; }); return draw(); }
-      var col = C.db.collection('petVoice'), s = tab === 'mine' ? await col.where('by', '==', C.user.uid).limit(200).get() : await col.where('status', '==', tab === 'review' ? 'pending' : 'live').limit(300).get();
+      var col = C.db.collection('petVoice'), s = tab === 'mine' ? await col.where('by', '==', C.user.uid).limit(200).get() : tab === 'review' ? await col.where('status', '==', 'pending').limit(300).get() : await getLive(col, 300);
       rows = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).sort(function (x, y) { return y.ts - x.ts; }); draw();
     } catch (e) { var bd = el && el.querySelector('.bd'); if (bd) bd.innerHTML = '<p style="padding:20px;font-size:12px;color:#fda4af">โหลดไม่สำเร็จ (ต้องวางกฎ Firestore ชุดใหม่ก่อน)</p>'; }
   }
@@ -288,7 +318,7 @@
     } catch (e) { showToast('เปิดไมค์ไม่ได้ อนุญาตไมโครโฟนก่อน หรือใช้ปุ่มอัปโหลดไฟล์', 'warn'); }
   }
   async function send() {
-    var C = CU(), text = textVal.trim(); if (!C || !blob || sending) return; if (!norm(text)) return showToast('พิมพ์ข้อความก่อนค่ะ', 'warn'); if(!['m','f'].includes(sel.sex))return showToast('เลือกเพศเสียงก่อนส่งค่ะ','warn');
+    var C = CU(), text = textVal.trim(); if (!C || !blob || sending) return; if (!norm(text)) return showToast('พิมพ์ข้อความก่อนค่ะ', 'warn'); if(!['m','f'].includes(sel.sex))return showToast('เลือกเพศเสียงก่อนส่งค่ะ','warn'); var rate = rateNow(), rude = rate !== 'all' && (sel.rude || window.rwVoiceRate(text) !== 'all'); if (rate === 'no') return showToast('ประโยคนี้มีคำทางเพศ ส่งไม่ได้ค่ะ', 'warn');
     sending = true; ready(); qsReady();
     try {
       var fd = new FormData(); fd.append('file', blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
@@ -296,18 +326,19 @@
       if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ');
       if (j.duration && j.duration > 15) throw new Error('เสียงยาวเกิน 15 วินาที');
       var me = (state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {};
-      await C.db.collection('petVoice').add({ text: text.slice(0, 120), norm: norm(text), moods: Object.keys(sel.moods).filter(function (k) { return sel.moods[k]; }), persona: sel.persona, ...(sel.sex ? { sex: sel.sex } : {}), ...(tgSel ? { tg: tgSel } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/' + j.public_id + '.mp3', ...(redo && !isOwner() && redo.status === 'live' ? { rep: redo.id } : {}), status: isOwner() ? 'live' : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() });
-      if (redo && (isOwner() || redo.status !== 'live')) { try { await C.db.collection('petVoice').doc(redo.id).delete(); } catch (er) {} }
+      await C.db.collection('petVoice').add({ text: text.slice(0, 120), norm: norm(text), moods: Object.keys(sel.moods).filter(function (k) { return sel.moods[k]; }), persona: sel.persona, ...(sel.sex ? { sex: sel.sex } : {}), ...(sel.lv ? { lv: sel.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(tgSel ? { tg: tgSel } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_192k/' + j.public_id + '.mp3', ...(redo && !isOwner() && isLive(redo.status) ? { rep: redo.id } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() });
+      if (redo && (isOwner() || !isLive(redo.status))) { try { await C.db.collection('petVoice').doc(redo.id).delete(); } catch (er) {} }
       redo = null; setBlob(null); textVal = ''; sending = false; if (qs) { qs = null; sel.moods = {}; var qd = el && el.querySelector('[data-qs]'); if (qd) qd.remove(); } showToast(isOwner() ? 'บันทึกเสียงแล้ว ✨ เลือกประโยคต่อไปได้เลย' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await refresh(true); draw(); loadDocs();
     } catch (e) { showToast('ส่งไม่สำเร็จ: ' + ((e && (e.code === 'permission-denied' ? 'ยังไม่มีสิทธิ์ หรือยังไม่ได้วางกฎใหม่' : e.message)) || ''), 'warn'); sending = false; draw(); }
   }
-  async function open(startTab, target) {
+  async function open(startTab, target, preset) {
     var C = CU(); if (!C) return showToast('เข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn');
     if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; if (actor && window.rwCreatorSet) window.rwCreatorSet('voice', true); } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
     if (el) await close(true); qs = null; redo = null; find = ''; lf = 'todo'; vdocs = []; tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
     el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*" hidden></div>';
     if (window.rwPetLines) window.rwPetLines.load(true).then(function () { if (el && tab === 'new' && !recording() && !blob) draw(); });
     document.body.appendChild(el); draw(); if (tab !== 'new') load(); else try { if (window.rwPetLines && Date.now() - (+localStorage.getItem('rw_vl_auto') || 0) > 864e5 && lines('').filter(function (x) { return !x.h; }).length < 25) { localStorage.setItem('rw_vl_auto', String(Date.now())); moreLines(null); } } catch (e) {} /* ประโยคเหลือน้อย = แต่งเพิ่มให้เองวันละครั้ง */ document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') { head(); redrawLines(); } }); loadDocs();
+    if (preset) quickSheet(preset, null);
     var file = el.querySelector('input[type=file]');
     file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (!f) return; if (f.size > 3 * 1048576) return showToast('ไฟล์ใหญ่เกิน 3MB', 'warn'); polish(f).then(function (res) { if (!el) return; setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); });
     el.addEventListener('input', function (e) { if (e.target.hasAttribute('data-t')) { textVal = e.target.value; var bx = el.querySelector('.lines'); if (bx) bx.innerHTML = lineList(textVal); ready(); } if (e.target.hasAttribute('data-q')) drawActors(e.target.value); if (e.target.hasAttribute('data-f')) { find = e.target.value; var L = el.querySelector('.list'); if (L) L.innerHTML = listRows(); } });
@@ -315,13 +346,14 @@
     el.addEventListener('click', async function (e) {
       if (e.target === el) return close(); var b = e.target.closest('[data-v]'); if (!b) return; var k = b.dataset.v, id = b.dataset.id, C = CU(); if (!C) return;
       if (k === 'x') close(); else if (k === 'hear') { if (blobUrl) { if (!player) player = new Audio(); player.src = blobUrl; player.play().catch(function () {}); } } else if (k === 'redo') { setBlob(null); draw(); } else if (k === 'mute') { try { localStorage.setItem('rw_pv_off', localStorage.getItem('rw_pv_off') === '1' ? '0' : '1'); } catch (er) {} b.textContent = off() ? '🔇' : '🔊'; b.title = off() ? 'เสียงพากย์ปิดอยู่' : 'เสียงพากย์เปิดอยู่'; if (off() && window.rwPetTalk) window.rwPetTalk.stop(); showToast(off() ? 'เสียงพากย์ปิดอยู่' : 'เปิดเสียงพากย์แล้ว', 'info'); }
-      else if (k === 'alt') { var z=rows[id]; redo=null;textVal=z.text;sel.moods={};(z.moods||[]).forEach(function(m){sel.moods[m]=true;});sel.sex=z.sex||'';sel.persona=z.persona||'';tgSel=z.tg||'';setBlob(null);tab='new';draw();} else if (k === 'redo1') startRedo(rows[id]); else if (k === 'noredo') { redo = null; textVal = ''; setBlob(null); draw(); } else if (k === 'oldplay') { if (redo && URL_OK.test(redo.url)) { if (!player) player = new Audio(); player.src = redo.url; player.play().catch(function () {}); } } else if (k === 'fix') { lf = 'done'; redrawLines(textVal); } else if (k === 'lf') { lf = id; if(id==='m'||id==='f')sel.sex=id; redrawLines(); ready(); } else if (k === 'sex') { sel.sex=id; el.querySelectorAll('[data-v=sex]').forEach(function(x){x.classList.toggle('a',x.dataset.id===id);});ready(); } else if (k === 'make') quickSheet(textVal.trim(), null, true);
+      else if (k === 'alt') { var z=rows[id]; metaLoad(z); redo=null;textVal=z.text;sel.moods={};(z.moods||[]).forEach(function(m){sel.moods[m]=true;});sel.sex=z.sex||'';sel.persona=z.persona||'';tgSel=z.tg||'';setBlob(null);tab='new';draw();} else if (k === 'redo1') startRedo(rows[id]); else if (k === 'noredo') { redo = null; textVal = ''; setBlob(null); draw(); } else if (k === 'oldplay') { if (redo && URL_OK.test(redo.url)) { if (!player) player = new Audio(); player.src = redo.url; player.play().catch(function () {}); } } else if (k === 'fix') { lf = 'done'; redrawLines(textVal); } else if (k === 'lf') { lf = id; if(id==='m'||id==='f')sel.sex=id; redrawLines(); ready(); } else if (k === 'lv' || k === 'rate' || k === 'rude') metaSet(k, id); else if (k === 'sex') { sel.sex=id; el.querySelectorAll('[data-v=sex]').forEach(function(x){x.classList.toggle('a',x.dataset.id===id);});ready(); } else if (k === 'make') quickSheet(textVal.trim(), null, true);
       else if (k === 'vd') { var vd = vdocs[id]; if (!vd) return; if (twice('v' + vd.id)) return quickSheet(vd.text, vd); if (URL_OK.test(vd.url)) { if (!player) player = new Audio(); player.src = vd.url; player.play().catch(function () {}); } }
-      else if (k === 'tab') { if (recording()) mr.stop(); find = ''; tab = id; el.querySelector('.bd').scrollTop = 0; if (tab === 'new') { draw(); loadDocs(); } else load(); } else if (k === 'more') moreLines(b); else if (k === 'said') { if (twice('s' + id)) return quickSheet(id, null); textVal = id; if (lf === 'm' || lf === 'f') { sel.sex = lf; el.querySelectorAll('[data-v=sex]').forEach(function(x){x.classList.toggle('a',x.dataset.id===lf);}); } var bl = ((window.rwPetLines && window.rwPetLines.all()) || []).find(function (x) { return x.t === id; }); if (bl) { sel.moods = {}; sel.moods[bl.m] = true; el.querySelectorAll('[data-v=mood]').forEach(function (n) { n.classList.toggle('a', n.dataset.id === bl.m); }); } var inp = el.querySelector('[data-t]'); if (inp) inp.value = id; el.querySelectorAll('.ln').forEach(function (n) { n.classList.toggle('a', n === b); }); ready(); } else if (k === 'mood') { sel.moods[id] = !sel.moods[id]; b.classList.toggle('a', !!sel.moods[id]); }
+      else if (k === 'tab') { if (recording()) mr.stop(); find = ''; tab = id; el.querySelector('.bd').scrollTop = 0; if (tab === 'new') { draw(); loadDocs(); } else load(); } else if (k === 'more') moreLines(b); else if (k === 'said') { if (twice('s' + id)) return quickSheet(id, null); textVal = id; if (lf === 'm' || lf === 'f') { sel.sex = lf; el.querySelectorAll('[data-v=sex]').forEach(function(x){x.classList.toggle('a',x.dataset.id===lf);}); } var bl = lineOf(id); if (bl && bl.l !== undefined) { sel.lv = bl.l; } if (bl) { sel.moods = {}; sel.moods[bl.m] = true; el.querySelectorAll('[data-v=mood]').forEach(function (n) { n.classList.toggle('a', n.dataset.id === bl.m); }); } var inp = el.querySelector('[data-t]'); if (inp) inp.value = id; el.querySelectorAll('.ln').forEach(function (n) { n.classList.toggle('a', n === b); }); ready(); } else if (k === 'mood') { sel.moods[id] = !sel.moods[id]; b.classList.toggle('a', !!sel.moods[id]); }
       else if (k === 'rec') record(); else if (k === 'file') file.click(); else if (k === 'send') send();
       else if (k === 'play') { var r = rows[id]; if (r && URL_OK.test(r.url)) { if (!player) player = new Audio(); player.src = r.url; player.play().catch(function () {}); } }
-      else if (k === 'ok') { try { await C.db.collection('petVoice').doc(rows[id].id).update({ status: 'live' }); if (rows[id].rep) { try { await C.db.collection('petVoice').doc(rows[id].rep).delete(); } catch (er) {} } if (window.rwTellTeam) window.rwTellTeam(rows[id].by, '🎉 เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ผ่านแล้ว น้องใช้เสียงนี้ได้เลย'); refresh(true); load(); } catch (er) { showToast('บันทึกไม่สำเร็จ', 'warn'); } }
-      else if (k === 'del') { var target = rows[id]; if (!target || !(isOwner() || (target.by === meUid() && target.status === 'pending'))) return; if (!(await yukoConfirm('ลบเสียงพากย์ “' + target.text.slice(0, 40) + '” ใช่ไหม? เสียงนี้จะหยุดใช้งานทันที และกู้คืนจากสตูดิโอไม่ได้', 'ลบเสียงพากย์', true))) return; try { await C.db.collection('petVoice').doc(rows[id].id).delete(); if (rows[id].status !== 'live' && window.rwTellTeam) window.rwTellTeam(rows[id].by, 'เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ยังไม่ผ่าน ลองอัดส่งใหม่ได้ค่ะ'); await refresh(true); await load(); showToast('ลบเสียงพากย์แล้ว', 'success'); } catch (er) { showToast('ลบไม่สำเร็จ', 'warn'); } }
+      else if (k === 'rerate') { var rz = rows[id], mn = window.rwVoiceRate(rz.text), seq = ['all', '13', '18'].filter(function (x) { return x !== 'all' || (mn === 'all' && !rz.rude); }).filter(function (x) { return !(mn === '18' && x === '13'); }), nr = seq[(seq.indexOf(rz.rate || 'all') + 1) % seq.length]; try { await C.db.collection('petVoice').doc(rz.id).update({ rate: nr, status: isLive(rz.status) ? stOf(nr) : 'pending' }); rz.rate = nr; if (isLive(rz.status)) { rz.status = stOf(nr); refresh(true); } b.textContent = nr === '18' ? '🔴 18+' : nr === '13' ? '🟡 13+' : '🟢 ทุกวัย'; } catch (er) { showToast('เปลี่ยนเรทไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
+      else if (k === 'ok') { try { await C.db.collection('petVoice').doc(rows[id].id).update({ status: stOf(rows[id].rate) }); if (rows[id].rep) { try { await C.db.collection('petVoice').doc(rows[id].rep).delete(); } catch (er) {} } if (window.rwTellTeam) window.rwTellTeam(rows[id].by, '🎉 เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ผ่านแล้ว น้องใช้เสียงนี้ได้เลย'); refresh(true); load(); } catch (er) { showToast('บันทึกไม่สำเร็จ', 'warn'); } }
+      else if (k === 'del') { var target = rows[id]; if (!target || !(isOwner() || (target.by === meUid() && target.status === 'pending'))) return; if (!(await yukoConfirm('ลบเสียงพากย์ “' + target.text.slice(0, 40) + '” ใช่ไหม? เสียงนี้จะหยุดใช้งานทันที และกู้คืนจากสตูดิโอไม่ได้', 'ลบเสียงพากย์', true))) return; try { await C.db.collection('petVoice').doc(rows[id].id).delete(); if (!isLive(rows[id].status) && window.rwTellTeam) window.rwTellTeam(rows[id].by, 'เสียงพากย์ “' + rows[id].text.slice(0, 40) + '” ยังไม่ผ่าน ลองอัดส่งใหม่ได้ค่ะ'); await refresh(true); await load(); showToast('ลบเสียงพากย์แล้ว', 'success'); } catch (er) { showToast('ลบไม่สำเร็จ', 'warn'); } }
       else if (k === 'actor') { try { var ref = C.db.collection('voiceActors').doc(id); if (actorSet[id]) { await ref.delete(); delete actorSet[id]; } else { await ref.set({ by: C.user.uid, ts: Date.now() }); actorSet[id] = 1; showToast('ให้สิทธิ์แล้ว คนนั้นจะเห็นป๊อปอัปแจ้ง', 'success'); } drawActors((el.querySelector('[data-q]') || {}).value || ''); } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
     });
   }

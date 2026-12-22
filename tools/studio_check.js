@@ -8,7 +8,7 @@ const OPENS = { review: '#rwVo', actors: '#rwVo', new: '#rwVo', mine: '#rwVo', a
 let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) console.log('✗ ' + n, x === undefined ? '' : JSON.stringify(x)); };
 (async () => {
   const srv = http.createServer(require('./test_http')()).listen(0), url = 'http://localhost:' + srv.address().port + '/index.html';
-  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/usr/bin/chromium' }); const cat = /\/\*CAT_BEGIN\*\/const CATALOG = (\{.*?\});?\/\*CAT_END\*\//s.exec(fs.readFileSync(__dirname + '/worker/delete-video.js', 'utf8'));
+  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined }); const cat = /\/\*CAT_BEGIN\*\/const CATALOG = (\{.*?\});?\/\*CAT_END\*\//s.exec(fs.readFileSync(__dirname + '/worker/delete-video.js', 'utf8'));
   const V = { phone: { width: 390, height: 844 }, ipad: { width: 820, height: 1180 }, desk: { width: 1440, height: 860 } }; for (const vp of process.argv[2] ? [V[process.argv[2]]] : Object.values(V)) {
     const p = await b.newPage({ viewport: vp }); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
     await p.route(/^https?:\/\/(?!localhost)/, r => {
