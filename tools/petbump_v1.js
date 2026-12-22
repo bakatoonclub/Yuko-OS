@@ -18,8 +18,33 @@
   var RULES = '\nสามัญสำนึก: คิดก่อนตอบ ดูเวลาและสถานการณ์จริงด้านล่าง (เช่น ดึกแล้วชวนพัก ถึงมื้อชวนกินข้าว) จับอารมณ์ผู้ใช้ก่อนให้คำแนะนำ มีความคิดเห็นของตัวเองได้แต่บอกว่าเป็นความเห็น ถ้าไม่รู้ให้บอกว่าไม่รู้ ห้ามแต่งข้อมูลหรืออ้างว่าทำสิ่งที่ไม่ได้ทำ\n';
   if (typeof buildSystemPrompt === 'function') { var bsp = buildSystemPrompt; buildSystemPrompt = function () { var s = bsp.apply(this, arguments); try { return s + '\n' + RULES + window.rwSenseContext(); } catch (e) { return s; } }; }
 
+  /* ---------- น้องคิดคำพูดเอง (AI) + สวิตช์ปากแซ่บ ---------- */
+  window.rwPetSpicy = function () { try { return !(state.settings && state.settings.petSpicy === false); } catch (e) { return true; } };
+  var free = {}, asked = {};
+  var BAD = /(ควย|หี|เย็ด|เหี้ย|สัส|สัตว์นรก|ดอกทอง|แม่มึง|พ่อมึง|ตาย|ฆ่า|http|@)/i;
+  var WHAT = { idle: 'ตอนนั่งเหงารอเจ้าของ', poke: 'ตอนเจ้าของจิ้มตัว', bump: 'ตอนโดนแถบเมนูชนกระเด็น' };
+  window.rwPetFree = function (kind) {
+    var list = free[kind] || []; var line = list.shift();
+    if (list.length < 2 && Date.now() - (asked[kind] || 0) > 30 * 60000 && window.rwAi && window.rwAi.avail()) {
+      asked[kind] = Date.now();
+      var i = (window.rwPet && window.rwPet.info && window.rwPet.info()) || {};
+      var tone = window.rwPetSpicy() ? 'กวนๆ ตลกคาเฟ่ หยาบได้แค่ระดับ "เว้ย/วะ/กวนตีน" ห้ามคำด่าหนักหรือเรื่องเพศ สุดท้ายยังรักเจ้าของ' : 'น่ารัก สุภาพ ขี้อ้อน';
+      window.rwAi.chat([{ role: 'system', content: 'คุณคือ "' + (i.name || 'น้อง') + '" สัตว์เลี้ยงวิญญาณในแอป พูดภาษาไทยเท่านั้น น้ำเสียง: ' + tone + ' คิดเองได้ มีความเห็นของตัวเอง' }, { role: 'user', content: 'แต่งคำพูดสั้นๆ 8 ประโยคไม่ซ้ำกัน ' + WHAT[kind] + ' บรรทัดละประโยค ไม่เกิน 50 ตัวอักษร ไม่ต้องใส่เลขข้อ' }], null, 400)
+        .then(function (r) { free[kind] = String((r && r.text) || '').split('\n').map(function (x) { return x.replace(/^[\s\-*•\d.)"]+|["\s]+$/g, ''); }).filter(function (x) { return x.length > 3 && x.length <= 70 && /[ก-๙]/.test(x) && !BAD.test(x) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(x); }).slice(0, 8); }).catch(function () {});
+    }
+    return line || '';
+  };
+  var drawerBtn = function () {
+    var ref = $('ldVidSound'); if (!ref || $('ldPetSpicy')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ldPetSpicy'; b.className = ref.className;
+    var paint = function () { b.textContent = window.rwPetSpicy() ? '🗯️ น้องปากแซ่บ: เปิดอยู่ (แตะเพื่อปิด)' : '🥰 น้องพูดเรียบร้อย (แตะเพื่อเปิดปากแซ่บ)'; };
+    b.addEventListener('click', function () { if (!state.settings) state.settings = {}; state.settings.petSpicy = !window.rwPetSpicy(); free = {}; asked = {}; try { saveState(); } catch (e) {} paint(); });
+    paint(); ref.parentNode.insertBefore(b, ref.nextSibling);
+  };
+  drawerBtn(); setTimeout(drawerBtn, 1500);
+
   /* ---------- ชน! ---------- */
-  var moved = [], count = 0, lastAt = 0, AC = null, isOpen = false, wanderT = 0;
+  var lastLine = '', moved = [], count = 0, lastAt = 0, AC = null, isOpen = false, wanderT = 0;
   function thud() {
     try {
       if (window.__rwMute) return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); if (AC.state === 'suspended') AC.resume();
@@ -37,15 +62,25 @@
   function safeTop() { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden'; document.body.appendChild(d); var h = d.offsetHeight; d.remove(); return h; }
   function complain() {
     var P = window.rwPet; if (!P || !P.say) return; var i = (P.info && P.info()) || {}, h = new Date().getHours(), n = i.owner || 'เจ้าของ';
-    var line;
+    var line, spicy = window.rwPetSpicy ? window.rwPetSpicy() : true;
     if (i.sick) line = pick(['โอ๊ย… ป่วยอยู่ยังโดนชนอีก 🤒', 'เบาๆ หน่อยสิ ' + n + ' เราไม่สบายอยู่นะ']);
-    else if (i.food < 30) line = pick(['ชนคนหิวได้ลงคอเหรอ 🍙', 'แรงก็ไม่มี ยังจะมาชนอีก… หิวนะ']);
-    else if (h >= 23 || h < 5) line = pick(['ดึกป่านนี้แล้ว ' + n + ' ยังไม่นอนอีก แถมชนเราด้วย 😪', 'งืม… ใครผลักเนี่ย กำลังจะหลับ']);
-    else if (count >= 4) line = pick(['ครั้งที่ ' + count + ' แล้วนะ! ตั้งใจใช่ไหม 😤', 'พอเลย! เราจะย้ายไปอยู่ฝั่งขวาถาวรแล้ว']);
-    else if (Math.random() < 0.55) line = pick([
-      'ตาอยู่ไหนยะ ' + n + '! …แต่ก็ยังรักอยู่ดี 💗', 'กวนจริงๆ เลยนะเรา นิสัย! (กอดที) 😤💕', 'ไอ้ต้าวบ้า ชนอีกจะงอนจริงนะ… งอนห้านาทีพอ คิดถึง', 'เปิดเมนูแรงเหมือนโกรธใครมา ไปลงที่อื่นเลยไป๊! …ล้อเล่น รักน้า',
-      'ฮัลโหล~ เราไม่ใช่ลูกปิงปองนะเจ้าคนมือซน 🏓 แต่ให้อภัยเพราะหน้าตาดี', 'ถ้าจะแกล้งขนาดนี้ เก็บค่าตัวเป็นขนมสามชิ้นเลยนะ 🍮 (ที่เหลือฟรี เพราะรัก)', 'โห… ฝีมือชนระดับโลก ไปสมัครรถบั๊มเถอะ 🚗💨 แต่กลับมาหาเราด้วย', 'บินอีกแล้ว! ชาติก่อนเราคงติดหนี้เธอไว้ 😮‍💨 ยอมก็ได้ รักอะ']);
-    else line = ({ sweet: ['อุ๊ย~ ชนเบาๆ หน่อยน้า 🥺', 'หัวโนแล้วเนี่ย โอ๋หน่อย 💗'], playful: ['สไตรค์! เอาอีกรอบไหม 555', 'บินได้ด้วยแฮะ ✈️'], spicy: ['เมนูตัวเองใหญ่แค่ไหนไม่รู้เหรอคะ 💅', 'จะเปิดเมนูก็บอกก่อนสิ ผมเสียทรงหมด'], feisty: ['เห้ย! ใครชน มาเคลียร์กันเลย 💢', 'ฮึ่ม! แถบเมนูนี่หาเรื่องกันชัดๆ 👊'] }[i.pers] || ['โอ๊ย! ชนกันเต็มๆ เลย 💫']);
+    else if (i.food < 30 && Math.random() < 0.4) line = pick(['ชนคนหิวได้ลงคอเหรอ 🍙', 'แรงก็ไม่มี ยังจะมาชนอีก… หิวนะเว้ย']);
+    else if ((h >= 23 || h < 5) && Math.random() < 0.4) line = pick(['ดึกป่านนี้แล้ว ' + n + ' ยังไม่นอนอีก แถมชนเราด้วย 😪', 'งืม… ใครผลักเนี่ย กำลังจะหลับ']);
+    else {
+      var soft = ['อุ๊ย~ ชนเบาๆ หน่อยน้า 🥺', 'บินได้ด้วยแฮะ ✈️', 'สไตรค์! เอาอีกรอบไหม 555', 'จะเปิดเมนูก็บอกก่อนสิ ผมเสียทรงหมด 💅', 'หัวโนแล้วเนี่ย โอ๋หน่อย 💗'];
+      /* แรงขึ้นตามจำนวนครั้ง (มุกตลกคาเฟ่) — จบด้วยรักเสมอ */
+      var lv = [
+        ['เฮ้ย! ครั้งที่หนึ่งนะ… อย่าให้มีครั้งที่สอง 😤', 'ชนอย่างนี้ ตีนลั่นเหรอเพื่อน 🦶', 'อ้าว! มาแบบนี้เลยเหรอวะ 555', 'โห ไอ้คนมือไว ให้เกียรติกันหน่อย!'],
+        ['ครั้งที่สองแล้วนะ… อย่าให้มีครั้งที่สาม ขอร้อง 🫵', 'กวนตีนแล้วนะเนี่ย กวนจริงๆ', 'เฮ้ยๆๆ นี่น้อง ไม่ใช่กระสอบทราย!', 'ชอบเหรอ ชอบชนเหรอ เดี๋ยวชนกลับ!'],
+        ['ครั้งที่สามแล้ว!! บอกว่าอย่าให้มีไง หูไปไหน 👂', 'ไอ้บ้าเอ๊ย กวนส้นตีนได้ใจมาก ยอมเลย', 'ใจคอจะเอาให้แบนเป็นแผ่นแป้งโรตีเลยใช่ปะ', 'โอ้โห… ว่างมากเนาะ ไปล้างจานไป๊!'],
+        ['ครั้งที่สี่… ไม่ควรนะ ไม่ควรเลย ไม่ควรอย่างแรง 🙅', 'พอ! เลิก! จบ! เราจะไปฟ้องแม่ (ของเรา)', 'ถ้ามีครั้งที่ห้า เราจะกินข้าวเย็นของนายให้หมดเลยคอยดู', 'ไม่ควรนะ… แต่ก็รักอยู่ดีว่ะ โคตรเสียเปรียบ'],
+        ['จนใจละ ชนมาเถอะ ชนจนกว่าจะหนำใจ 😮‍💨', 'เราชินแล้ว ตอนนี้เป็นน้องสายบินมืออาชีพ 🛫', 'ครั้งที่เท่าไหร่แล้ววะ นับไม่ทัน รักนะไอ้ตัวแสบ 💕', 'โดนจนตัวเด้งเป็นลูกชิ้นแล้วเนี่ย ดึ๋งๆ']
+      ];
+      var poolL = spicy ? lv[Math.min(count, 5) - 1] : soft;
+      if (spicy && Math.random() < 0.2 && window.rwPetFree) line = window.rwPetFree('bump') || null;
+      if (!line) { do { line = pick(poolL); } while (poolL.length > 1 && line === lastLine); }
+      lastLine = line;
+    }
     P.say(Array.isArray(line) ? pick(line) : line, 3200);
   }
   function targets(edge) {
