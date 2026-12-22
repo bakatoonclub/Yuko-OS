@@ -38,12 +38,13 @@
     if (b.querySelector('[data-sv-retry]')) return false; /* ยังโหลดจาก Cloud ไม่เสร็จ: ไม่นับเวลา */
     return Array.prototype.every.call(b.querySelectorAll('img'), function (i) { return i.complete; }) || Date.now() - T.born > 10000;
   }
-  function stop() { cancelAnimationFrame(T.raf); T.raf = 0; T.id = ''; var u = $('svUnmute'); if (u) u.remove(); var b = $('svBody'); if (b) b.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (e) {} }); }
+  function stop() { if (window.rwStoryMusic) window.rwStoryMusic(null); cancelAnimationFrame(T.raf); T.raf = 0; T.id = ''; var u = $('svUnmute'); if (u) u.remove(); var b = $('svBody'); if (b) b.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (e) {} }); }
   function next() { var id = T.id; cancelAnimationFrame(T.raf); T.raf = 0; if (viewingStoryId === id) stepStoryViewer(1); if (modal().classList.contains('hidden')) stop(); }
   function frame(now) {
     var m = modal(); if (!m || m.classList.contains('hidden') || viewingStoryId !== T.id) return stop();
     var dt = T.last ? Math.min(1500, now - T.last) : 0; /* ใช้เวลาจริง แม้เครื่องช้า */ T.last = now;
-    var p = paused(), v = video();
+    var p = paused(), v = video(), st = story(T.id), lim = st && st.music ? 15000 : IMG_MS; /* มีเพลง: รูปแสดง 15 วิ */
+    if (window.rwStoryMusic) window.rwStoryMusic(st, p);
     if (v && !v.error) {
       if (p && !T.scrub) { if (!v.paused) { v.pause(); v.dataset.rwP = '1'; } }
       else if (v.dataset.rwP) { delete v.dataset.rwP; v.play().catch(function () {}); }
@@ -58,8 +59,8 @@
     } else {
       clock('');
       if (!p && imagesReady()) T.ms += dt;
-      fill(T.ms / IMG_MS);
-      if (T.ms >= IMG_MS) return next();
+      fill(T.ms / lim);
+      if (T.ms >= lim) return next();
     }
     T.raf = requestAnimationFrame(frame);
   }
@@ -93,7 +94,7 @@
   function seek(e) {
     var r = bar.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), v = video();
     if (v && !v.error && v.readyState > 0) { var sp = span(v); try { v.currentTime = sp.a + Math.min(x, 0.98) * sp.len; } catch (er) {} T.prevT = x * sp.len; }
-    else T.ms = Math.min(x, 0.98) * IMG_MS;
+    else T.ms = Math.min(x, 0.98) * ((story(T.id) || {}).music ? 15000 : IMG_MS);
   }
   bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); T.scrub = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} seek(e); });
   bar.addEventListener('pointermove', function (e) { if (T.scrub) seek(e); });
