@@ -8,7 +8,14 @@ service cloud.firestore {
     // โปรไฟล์สาธารณะ: สมาชิกที่ล็อกอินอ่านได้ / เขียนได้เฉพาะเจ้าของ
     match /users/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string && okBday();
+      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string && okBday() && okSong();
+      // v2.477 เพลงหน้าโปรไฟล์: ต้องเป็นไฟล์บน Cloud ของเรา
+      function okSong() {
+        let d = request.resource.data;
+        return !('psong' in d) || (resource != null && 'psong' in resource.data && d.psong == resource.data.psong)
+          || (d.psong.keys().hasOnly(['url', 'title']) && d.psong.title is string && d.psong.title.size() <= 80
+            && d.psong.url is string && d.psong.url.size() < 400 && d.psong.url.matches('https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+'));
+      }
       // v2.465 วันเกิด: bd ตั้งได้ปีละครั้ง (ห่างกัน >300 วัน) ตรงกับวันนี้ (เวลาไทย) • ลบฟิลด์ทิ้งไม่ได้ • เพลงต้องเป็นไฟล์ของตัวเอง
       function okBday() {
         let had = resource != null && 'bd' in resource.data;
