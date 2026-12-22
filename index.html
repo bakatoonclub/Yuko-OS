@@ -791,6 +791,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 glass border-r border-slate-800/80 p-4 sticky top-0 h-screen">
       <div class="flex items-center gap-3 p-2 mb-4">
         <img src="icons/ghost.svg" alt="RealWorld" class="rw-logo rwGhost w-12 h-12 object-contain shrink-0" />
+        <button type="button" data-rw-easy class="rwEz rwEzH order-last ml-auto" aria-label="สนับสนุนผ่าน Easy Donate" title="สนับสนุนผ่าน Easy Donate">💎</button>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="rw-logo text-xl text-white truncate" id="sidebarPersonaName">RealWorld</h1>
@@ -874,6 +875,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div class="rw-logo text-[22px] text-white truncate" id="mobilePersonaName">RealWorld</div>
+        <button type="button" data-rw-easy class="rwEz rwEzH" aria-label="สนับสนุนผ่าน Easy Donate" title="สนับสนุนผ่าน Easy Donate">💎</button>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnHeaderSuggestFeature" class="px-2.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition" title="เสนอฟีเจอร์ใหม่ถึงทีมงาน">💡 เสนอฟีเจอร์</button>
@@ -3972,6 +3974,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         </button>
         <button type="button" id="btnCloseLeftDrawer" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
       </div>
+      <div class="px-3 pt-3"><button type="button" data-rw-easy class="rwEz rwEzW"><span>💎</span> สนับสนุน Easy Donate</button></div>
 
       <!-- Scrollable Facebook menu content -->
       <div class="flex-1 overflow-y-auto px-3 py-3 space-y-3 safe-bottom">
@@ -4036,7 +4039,6 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
           <div id="ldAccSettings" class="hidden space-y-0.5">
             <button type="button" data-ld-action="settings" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">👤 การตั้งค่าบัญชี & โปรไฟล์</button>
             <button type="button" data-ld-action="privacy" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] hover:bg-[#3a3b3c] text-xs font-semibold text-slate-200">🔒 ศูนย์ความเป็นส่วนตัว</button>
-            <button type="button" id="ldDonate" data-ld-action="donate" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-amber-200">💎 สนับสนุน RealWorld</button>
             <button type="button" id="ldDonCfg" data-ld-action="doncfg" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">💎 ตั้งค่า/ตรวจสลิปผู้สนับสนุน (เจ้าของ)</button>
             <button type="button" id="ldTodo" data-ld-action="todo" class="hidden w-full text-left px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-semibold text-amber-100">📌 งานค้างของระบบ</button>
             <button type="button" id="ldVidSound" data-ld-action="vidsound" class="w-full text-left px-3 py-2.5 rounded-xl bg-[#242526] text-xs font-semibold text-slate-200">🔊 เสียงคลิปในฟีด: เปิดอยู่ (แตะเพื่อปิด)</button>
@@ -4157,7 +4159,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.456.0';
+    const APP_VERSION = '2.457.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4176,6 +4178,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.457.0', date: '2026-12-22', at: '2026-12-23T03:20:00+07:00', pub: ['💎 ปุ่มสนับสนุน Easy Donate มาอยู่ข้างโลโก้และบนสุดของเมนู', '🧹 เอาเมนูสนับสนุนเดิมและช่องทางพร้อมเพย์ออก'], dev: ['ปุ่ม [data-rw-easy] • ลบ #ldDonate, การ์ดเมนู และหัวข้อพร้อมเพย์ • จอแคบ ปุ่มเสนอฟีเจอร์เหลือไอคอน'] },
       { v: '2.456.0', date: '2026-12-22', at: '2026-12-23T03:00:00+07:00', pub: ['🐞 ศูนย์แจ้งบั๊ก: แตะป๊อปอัพเข้าไปดูรายงานได้ทันที', '🤖 ทีมงานเห็นสรุปสาเหตุจาก AI และกดเตือนผู้พัฒนาได้ • บั๊กที่แก้แล้วย้ายไปรายการ “แก้บั๊กเสร็จแล้ว”'], dev: ['tools/bugcenter_v1.js • ใช้ approvals สำหรับคำเตือน (ไม่แก้กฎเพิ่ม) • การซ่อนรายละเอียดเป็นระดับหน้าจอ'] },
       { v: '2.455.0', date: '2026-12-22', at: '2026-12-23T02:30:00+07:00', pub: ['📏 แก้หน้าต่างแชตยืดจนหลุดจอแล้วดึงกลับไม่ได้', '🙈 ระหว่างเปิดแชต น้องและปุ่มลอยไม่มาบังหน้าจอ'], dev: ['#privateChatModal สูงไม่เกินพื้นที่หลังหัก safe-area-inset-top • ซ่อนวิดเจ็ตลอยด้วย :has()'] },
       { v: '2.454.0', date: '2026-12-22', at: '2026-12-23T02:00:00+07:00', pub: ['👀 เพื่อนอ่านข้อความแล้วมีเสียงและป้ายบอก', '👥 แชตกลุ่ม: สร้างกลุ่ม เชิญเพื่อน ส่งข้อความ รูป และอัดเสียง', '📅 ปฏิทินแผนงาน ของตัวเองและของกลุ่ม ตอบว่าไป/ไม่ไป และเตือนก่อนถึงเวลา', '⬇️ เปิดแชตเพื่อนแล้วเลื่อนไปข้อความล่าสุดเอง'], dev: ['tools/groups_v1.js • groupChats/messages/events • private/cal_* • ต้องวาง firestore.rules ใหม่'] },
@@ -30070,7 +30073,6 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       + '<div class="card"><h3>📨 โดเนทแล้ว? แจ้งเพื่อรับป้าย Supporter</h3><div style="font-size:12px;color:#ddd6fe;margin-bottom:10px;line-height:1.6">ใส่ยอดที่โดเนท และแนบภาพหน้าจอยืนยันจาก Easy Donate ทีมงานจะตรวจแล้วให้ป้ายภายใน 24 ชม.</div>'
       + '<input type="number" min="1" max="100000" inputmode="numeric" placeholder="ยอดที่โดเนท (บาท)" data-dn="amt"><label class="fl"><input type="file" accept="image/*" data-dn="file"><span style="font-size:22px">📎</span><span data-dn="fn">แตะเพื่อแนบภาพหน้าจอยืนยัน</span></label>'
       + '<button type="button" class="snd" data-dn="send">✨ ส่งแจ้งโดเนท</button><div class="mine" data-dn="mine"></div></div>'
-      + (cfg && cfg.pp && window.rwDonate && window.rwDonate.open ? '<details><summary>ช่องทางอื่น: พร้อมเพย์ (สแกน QR)</summary><button type="button" class="snd" style="background:rgba(255,255,255,.1)" data-dn="pp">เปิดหน้าพร้อมเพย์</button></details>' : '')
       + '</div>';
     document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); chord([523, 659, 784, 1047, 1319], .08);
     el.addEventListener('change', function (e) { const f = e.target.getAttribute && e.target.getAttribute('data-dn') === 'file' && e.target.files[0]; if (f) el.querySelector('[data-dn="fn"]').textContent = '✅ ' + f.name.slice(0, 28); });
@@ -30487,7 +30489,6 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       { ic: '👥', t: 'ปาร์ตี้', d: 'รวมทีม 5 คน แชต+ไมค์', ok: function () { return !!window.rwPartyOpen; }, go: function () { window.rwPartyOpen(); } },
       { ic: '🎟️', t: 'ใส่โค้ดรับของ', d: 'รับเหรียญ ไอเทม สัตว์', ok: function () { return !!window.rwRedeemOpen; }, go: function () { window.rwRedeemOpen(); } },
       { ic: '📜', t: 'ภารกิจประจำวัน', d: 'ทำภารกิจ รับรางวัล', ok: function () { return !!qs('rwQsCard'); }, go: function () { cl('rwQsCard'); } },
-      { ic: '💎', t: 'สนับสนุน RealWorld', d: 'โดเนท รับป้าย Supporter', ok: function () { return !!window.rwDonate; }, go: function () { window.rwDonate.open(); } },
       { ic: '🆕', t: 'ประวัติอัปเดต', d: 'ดูว่าแอปมีอะไรใหม่', ok: function () { return typeof openChangelogModal === 'function'; }, go: function () { openChangelogModal(); } }
     ];
     var isOn = false, last = 0;
@@ -32208,5 +32209,14 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
   if (list) new MutationObserver(function () { enhance(list); }).observe(list, { childList: true });
 })();
 </script>
+<style id="rwEzCss">.rwEz{position:relative;isolation:isolate;border:0;color:#1c1203;font-weight:900;background:linear-gradient(135deg,#fde68a,#fbbf24 50%,#f59e0b)}
+.rwEz::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;background:conic-gradient(from 0deg,#fbbf24,#f472b6,#a78bfa,#38bdf8,#fbbf24);filter:blur(7px);opacity:.85;animation:rwEzSpin 3.5s linear infinite}
+.rwEz::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,#fde68a,#fbbf24 50%,#f59e0b)}
+@keyframes rwEzSpin{to{filter:blur(7px) hue-rotate(360deg)}}.rwEz:active{transform:scale(.94)}
+.rwEzH{flex:none;width:32px;height:32px;border-radius:99px;font-size:16px;display:flex;align-items:center;justify-content:center}
+.rwEzW{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:99px;font-size:14px}
+@media(max-width:439px){#btnHeaderSuggestFeature{font-size:0!important;width:36px;height:34px;justify-content:center;padding:0!important}#btnHeaderSuggestFeature::before{content:"💡";font-size:15px}#btnHeaderSuggestFeature>*{display:none}}
+@media(prefers-reduced-motion:reduce){.rwEz::before{animation:none}}</style>
+<script>document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-rw-easy]');if(!b)return;try{if(typeof closeLeftDrawer==='function')closeLeftDrawer();}catch(x){}if(window.rwDonate&&window.rwDonate.open)window.rwDonate.open();else window.open('https://ezdn.app/nakanochan','_blank','noopener');});</script>
 </body>
 </html>
