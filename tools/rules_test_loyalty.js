@@ -373,5 +373,21 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('คลังเพลง: สมาชิกแก้ไม่ได้', setDoc(doc(mkc('PL'), 'musicLib', 'f1'), Object.assign({}, full, { by: 'PL' })));
     await no('คลังเพลง: ปกจากเว็บนอกไม่ได้', setDoc(doc(OW, 'musicLib', 'f2'), Object.assign({}, full, { cover: 'https://evil.example/a.png' })));
   }
+  { // v2.465 วันเกิด
+    const U = mkc('BD1'), t = new Date(Date.now() + 7 * 3600000), fl = require('/tmp/yfb/node_modules/firebase/firestore');
+    const bd = (o) => Object.assign({ y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), day: t.toISOString().slice(0, 10), v: 'f', url: '', title: '', at: fl.serverTimestamp() }, o || {});
+    const url = 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/yuko/audio/BD1/abc123.mp3';
+    await yes('วันเกิด: สร้างโปรไฟล์ปกติ', setDoc(doc(U, 'users', 'BD1'), { username: 'bd1' }));
+    await no('วันเกิด: ตั้งวันที่ไม่ใช่วันนี้ไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: bd({ d: t.getUTCDate() === 1 ? 2 : 1 }) }));
+    await yes('วันเกิด: ตั้งวันนี้ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: bd() }));
+    await yes('วันเกิด: ใส่เพลงตัวเองได้', fl.updateDoc(doc(U, 'users', 'BD1'), { 'bd.url': url, 'bd.title': 'x' }));
+    await no('วันเกิด: เพลงของคนอื่น/เว็บนอกไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { 'bd.url': 'https://evil.example/a.mp3' }));
+    await no('วันเกิด: ลบฟิลด์ทิ้งเพื่อตั้งใหม่ไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: fl.deleteField() }));
+    await yes('วันเกิด: แก้โปรไฟล์อื่นได้ตามปกติ', setDoc(doc(U, 'users', 'BD1'), { bio: 'hi' }, { merge: true }));
+    const old = { y: 2020, m: 1, d: 1, day: '2020-01-01', v: 'f', url, title: 'x', at: fl.Timestamp.fromMillis(Date.now() - 100 * 86400000) };
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'users', 'BD1'), { username: 'bd1', bd: old }); });
+    await yes('วันเกิด: หมดวันแล้วล้างเพลงได้', fl.updateDoc(doc(U, 'users', 'BD1'), { 'bd.url': '', 'bd.title': '' }));
+    await no('วันเกิด: เปลี่ยนวันก่อนครบรอบปีไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: bd() }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

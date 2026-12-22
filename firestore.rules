@@ -8,7 +8,23 @@ service cloud.firestore {
     // โปรไฟล์สาธารณะ: สมาชิกที่ล็อกอินอ่านได้ / เขียนได้เฉพาะเจ้าของ
     match /users/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string;
+      allow create, update: if isOwner(uid) && request.resource.size() < 32 && request.resource.data.username is string && okBday();
+      // v2.465 วันเกิด: bd ตั้งได้ปีละครั้ง (ห่างกัน >300 วัน) ตรงกับวันนี้ (เวลาไทย) • ลบฟิลด์ทิ้งไม่ได้ • เพลงต้องเป็นไฟล์ของตัวเอง
+      function okBday() {
+        let had = resource != null && 'bd' in resource.data;
+        return !('bd' in request.resource.data) ? !had
+          : (had && request.resource.data.bd == resource.data.bd) || okBdayChange(had, request.resource.data.bd);
+      }
+      function okBdayChange(had, b) {
+        let now = request.time + duration.value(7, 'h');
+        let isToday = b.y == now.year() && b.m == now.month() && b.d == now.day();
+        let same = had && b.y == resource.data.bd.y && b.m == resource.data.bd.m && b.d == resource.data.bd.d;
+        return b.keys().hasOnly(['y', 'm', 'd', 'day', 'v', 'url', 'title', 'at']) && b.day is string && b.day.size() == 10 && b.v in ['f', 'p']
+          && b.title is string && b.title.size() <= 80 && b.url is string && b.url.size() < 400
+          && (b.url == '' || (isToday && b.url.matches('https://res\\.cloudinary\\.com/v2kacv7m/video/upload/f_mp3/yuko/audio/' + uid + '/[A-Za-z0-9_-]+\\.mp3')))
+          && (same ? (b.at == resource.data.bd.at && b.day == resource.data.bd.day)
+                   : (isToday && b.at == request.time && (!had || request.time > resource.data.bd.at + duration.value(300, 'd'))));
+      }
       allow delete: if isOwner(uid);
     }
     // ข้อมูลส่วนตัว (ความจำ งาน แชทกับยูโกะ settings): เจ้าของเท่านั้น
