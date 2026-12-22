@@ -77,7 +77,7 @@
   async function post(mtype, url, dur, peaks) {
     var C = CU(); var cu = getCurrentUser() || {}; var fn = String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40);
     var d = { src: 'app', from: C.user.uid, fn: fn, text: '', ts: Date.now(), mtype: mtype, url: url }; if (mtype === 'audio') { d.dur = Math.round(dur || 0); d.peaks = peaks || ''; }
-    await C.db.collection('worldChat').add(d);
+    if (!window.rwWcGate(url)) throw { code: 'cool' }; await window.rwWcPut(d);
   }
   var busy = false;
   async function sendBlob(kind, blob, peaks, dur) {
@@ -89,7 +89,7 @@
       var pid = await cldUploadRaw(blob, rt, 'yuko/chat/' + uid, 'chat,u_' + uid);
       var base = 'https://res.cloudinary.com/' + CLD_CLOUD + '/' + rt + '/upload/';
       await post(kind, kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : base + 'f_mp3/' + pid + '.mp3', dur, peaks);
-    } catch (e) { showToast('ส่งไม่สำเร็จ' + (e && e.code === 'permission-denied' ? ' (ต้องวางกฎ Firestore ใหม่)' : ' ลองใหม่อีกครั้งค่ะ'), 'warn'); }
+    } catch (e) { showToast(e && e.code === 'cool' ? 'ส่งเร็วไปนิด รอไม่กี่วินาทีแล้วส่งใหม่นะ' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งค่ะ', 'warn'); }
     busy = false;
   }
   async function analyse(file) {
