@@ -1,5 +1,8 @@
 # BACKLOG — งานใหญ่ที่ค้าง / งานที่เสร็จแล้ว (ห้ามทำซ้ำ)
 
+## 🎨 โปรเจกต์แยก: โรงหล่อตัวละคร + เสียงพากย์ + การ์ดครีเอเตอร์ (รอพี่อนุมัติเฟส C1)
+- แผน `docs/PLAN_CHARACTERS.md` • Artifact https://claude.ai/artifact/BhFs4GNRNFTmWP8YUpN8Mh
+
 ## 🏡 บ้าน/สวน 3 มิติ + เยี่ยมบ้าน (รอพี่อนุมัติ)
 - แผน: `docs/PLAN_HOME.md` • งานค้างรวมล่าสุด: `docs/AI_RELAY.md` ข้อ 3
 
