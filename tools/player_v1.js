@@ -268,7 +268,7 @@
     load().then(function () { if (url && cur) cur = lib.find(function (x) { return x.url === url; }) || cur; draw(); });
   }
   function same(a, b) { var f = function (v) { return String(v || '').trim().toLowerCase(); }; return !!f(a) && f(a) === f(b); }
-  function openArtist(name) { artist = name; open(); draw(); }
+  function openArtist(name) { artist = (window.rwArtistMain && window.rwArtistMain(name)) || name; open(); draw(); }
   window.rwPlayer = { open: function (u, t) { artist = ''; open(u, t); }, close: close, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); } };
 
   /* เพลงที่ถูกใช้: แผ่นดิสก์ + ศิลปิน + เครดิตที่มา ตามข้อมูลที่ลงไว้ในคลัง */

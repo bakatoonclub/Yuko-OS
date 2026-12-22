@@ -24,27 +24,38 @@
       var u = (state.users || []).find(function (x) { return (x.displayName || x.username) === n; }); return !!u && low(u.username).indexOf(q) >= 0;
     }).sort(function (a, b) { return all[b] - all[a] || a.localeCompare(b, 'th'); }).slice(0, 8);
   };
-  window.rwCredFields = function (cur) {
-    cur = cur || {}; loadLib();
-    return '<div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(236,72,153,.1);border:1px solid rgba(244,114,182,.3)"><b style="font-size:13px">🏷️ เครดิตเพลง</b><div style="font-size:11px;color:#c4b5fd">หลายคนคั่นด้วย , • ไม่มีเว้นว่างได้</div>'
-      + ROLES.map(function (r) { return '<label>' + r[1] + '<input type="text" data-cr="' + r[0] + '" maxlength="200" autocomplete="off" placeholder="พิมพ์ชื่อเพื่อค้นหา" value="' + E(cur[r[0]]) + '"></label><div class="rwCrSg" data-sg="' + r[0] + '"></div>'; }).join('') + '</div>';
+  /* v2.553 แต่ละคนมีช่องของตัวเอง กด ＋ เพิ่มคน • นักร้องเลือกได้ว่าร้องหลักหรือ feat. แล้วชื่อศิลปินเรียงให้เอง "A, B feat. C" */
+  var FEAT = /\s+(?:feat\.?|ft\.?)\s+/i;
+  window.rwArtistMain = function (s) { return String(s || '').split(FEAT)[0].split(',')[0].trim(); };
+  function rowHtml(k, v, ft) { return '<div class="rwCrR"><input type="text" data-cr="' + k + '" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อเพื่อค้นหา" value="' + E(v) + '">' + (k === 'sing' ? '<select data-ft aria-label="บทบาท"><option value="">ร้องหลัก</option><option value="1"' + (ft ? ' selected' : '') + '>feat.</option></select>' : '') + '<button type="button" data-cx aria-label="เอาออก">✕</button><div class="rwCrSg"></div></div>'; }
+  window.rwCredFields = function (cur, artist) {
+    cur = cur || {}; loadLib(); var fts = names(String(artist || '').split(FEAT)[1] || '').map(low);
+    return '<div class="rwCrW"><b>🏷️ เครดิตเพลง</b><p>กด ＋ เพื่อเพิ่มคน • ไม่มีเว้นว่างได้</p>'
+      + ROLES.map(function (r) { var L = names(cur[r[0]]); if (!L.length) L = ['']; return '<div class="rwCrG" data-g="' + r[0] + '"><div class="h"><span>' + r[1] + '</span><button type="button" data-cp="' + r[0] + '">＋ เพิ่ม' + (r[0] === 'sing' ? 'นักร้อง' : 'คน') + '</button></div>' + L.map(function (n) { return rowHtml(r[0], n, fts.indexOf(low(n)) >= 0); }).join('') + '</div>'; }).join('') + '</div>';
   };
   window.rwCredRead = function (root) {
-    var o = {}; root.querySelectorAll('[data-cr]').forEach(function (i) { var l = names(i.value).slice(0, 10); if (l.length) { o[i.dataset.cr] = l.join(', ').slice(0, 200); l.forEach(bump); } }); return o;
+    var o = {}; ROLES.forEach(function (r) { var l = []; root.querySelectorAll('[data-cr="' + r[0] + '"]').forEach(function (i) { names(i.value).forEach(function (n) { if (l.map(low).indexOf(low(n)) < 0) l.push(n); }); }); l = l.slice(0, 10); if (l.length) { while (l.join(', ').length > 200) l.pop(); o[r[0]] = l.join(', '); l.forEach(bump); } }); return o;
   };
-  function suggest(i) {
-    var box = i.closest('.sh').querySelector('[data-sg="' + i.dataset.cr + '"]'); if (!box) return;
-    var parts = i.value.split(','), typed = parts[parts.length - 1].trim(), have = names(parts.slice(0, -1).join(',')).map(low);
-    box.innerHTML = window.rwCredSuggest(typed).filter(function (n) { return have.indexOf(low(n)) < 0 && low(n) !== low(typed); }).map(function (n) { return '<button type="button" data-pick="' + E(n) + '">' + E(n) + '</button>'; }).join('');
+  function autoName(root) {
+    var a = root.querySelector('[data-f="artist"]'); if (!a) return; var M = [], F = []; root.querySelectorAll('.rwCrG[data-g="sing"] .rwCrR').forEach(function (r) { var n = names(r.querySelector('input').value)[0]; if (n) (r.querySelector('select').value ? F : M).push(n); }); if (!M.length) { M = F; F = []; } if (!M.length) return;
+    var t = (M.join(', ') + (F.length ? ' feat. ' + F.join(', ') : '')).slice(0, 60); if (!a.value.trim() || a.value === a.dataset.auto || (M.length + F.length > 1 && window.rwArtistMain(a.value) === M[0])) a.value = t; a.dataset.auto = t;
   }
-  var on = function (e) { var i = e.target; if (i && i.dataset && i.dataset.cr) { document.querySelectorAll('.rwCrSg').forEach(function (b) { if (b.dataset.sg !== i.dataset.cr) b.innerHTML = ''; }); suggest(i); } };
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return; var p = e.target.closest('[data-cp]'), x = e.target.closest('[data-cx]'); if (!p && !x) return; e.preventDefault(); var g = (p || x).closest('.rwCrG'), root = g.closest('.sh');
+    if (p) { if (g.querySelectorAll('.rwCrR').length >= 10) return showToast('ใส่ได้สูงสุด 10 คน', 'info'); var k = p.dataset.cp; g.insertAdjacentHTML('beforeend', rowHtml(k, '', k === 'sing' && g.querySelectorAll('.rwCrR').length > 0)); var i = g.lastElementChild.querySelector('input'); i.focus(); }
+    else { var R = g.querySelectorAll('.rwCrR'); if (R.length > 1) x.closest('.rwCrR').remove(); else x.closest('.rwCrR').querySelector('input').value = ''; autoName(root); }
+  });
+  document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('.rwCrR input,.rwCrR select')) autoName(e.target.closest('.sh')); });
+  function suggest(i) {
+    var box = i.parentNode.querySelector('.rwCrSg'); if (!box) return; var have = Array.from(i.closest('.rwCrG').querySelectorAll('[data-cr]')).filter(function (x) { return x !== i; }).map(function (x) { return low(x.value); });
+    box.innerHTML = window.rwCredSuggest(i.value).filter(function (n) { return have.indexOf(low(n)) < 0 && low(n) !== low(i.value); }).map(function (n) { return '<button type="button" data-pick="' + E(n) + '">' + E(n) + '</button>'; }).join('');
+  }
+  var on = function (e) { var i = e.target; if (i && i.dataset && i.dataset.cr) { document.querySelectorAll('.rwCrSg').forEach(function (b) { if (b.parentNode !== i.parentNode) b.innerHTML = ''; }); suggest(i); } };
   document.addEventListener('input', on); document.addEventListener('focusin', on);
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.rwCrSg [data-pick]'); if (!b) return; e.preventDefault();
-    var box = b.parentNode, i = box.closest('.sh').querySelector('[data-cr="' + box.dataset.sg + '"]'), parts = i.value.split(',');
-    parts[parts.length - 1] = b.dataset.pick; i.value = parts.map(function (t) { return t.trim(); }).filter(Boolean).join(', '); box.innerHTML = ''; bump(b.dataset.pick);
+    var b = e.target.closest && e.target.closest('.rwCrSg [data-pick]'); if (!b) return; e.preventDefault(); var box = b.parentNode, i = box.parentNode.querySelector('[data-cr]'); i.value = b.dataset.pick; box.innerHTML = ''; bump(b.dataset.pick); autoName(i.closest('.sh'));
   });
   var css = document.createElement('style'); css.id = 'rwCredCss';
-  css.textContent = '.rwCrSg{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.rwCrSg button{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(139,92,246,.28);color:#fff}#rwMplay [data-cred]{display:block;font-size:10.5px;color:#c4b5fd;line-height:1.5}';
+  css.textContent = '.rwCrW{margin-top:12px;padding:14px;border-radius:20px;background:rgba(236,72,153,.12);border:1px solid rgba(244,114,182,.4)}.rwCrW>b{font-size:15.5px}.rwCrW>p{font-size:13px;color:#ddd6fe}.rwCrG{margin-top:12px}.rwCrG .h{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800}.rwCrG .h button{min-height:40px;padding:0 15px;border-radius:99px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}.rwCrR{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.rwCrR input{flex:1;min-width:120px;width:auto!important;margin:0!important}.rwCrR select{flex:none;width:auto!important;margin:0!important;min-height:44px}.rwCrR>[data-cx]{flex:none;width:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.12)}.rwCrR .rwCrSg{flex-basis:100%}.rwCrSg{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.rwCrSg button{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(139,92,246,.28);color:#fff}#rwMplay [data-cred]{display:block;font-size:10.5px;color:#c4b5fd;line-height:1.5}';
   document.head.appendChild(css);
 })();
