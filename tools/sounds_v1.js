@@ -27,7 +27,7 @@
     try {
       if (id.indexOf('url:') === 0) {
         var url = id.slice(4); if (!OKURL.test(url)) return play(kind, kind === 'ring' ? 'classic' : 'chime', loop);
-        player = new Audio(url); player.loop = !!loop; player.play().catch(function () { if (loop) { player = null; synthLoop(TONES.ring.classic); } });
+        player = new Audio(url); player.__rwK = 'fx'; player.loop = !!loop; player.play().catch(function () { if (loop) { player = null; synthLoop(TONES.ring.classic); } });
         if (!loop) setTimeout(stopAll, kind === 'note' ? 3000 : 12000);
         return;
       }
