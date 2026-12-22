@@ -121,15 +121,15 @@
   async function polish(src) {
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      var buf = await AC.decodeAudioData(await src.arrayBuffer()), d = buf.getChannelData(0), peak = 0, i;
+      var DC = AC; try { DC = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000); } catch (e) {} var ab = await src.arrayBuffer(), buf = await new Promise(function (y, n) { var q = DC.decodeAudioData(ab, y, n); if (q && q.then) q.then(y, n); }), d = buf.getChannelData(0), peak = 0, i; if (buf.numberOfChannels > 1) { var d2 = buf.getChannelData(1), mx = new Float32Array(d.length); for (i = 0; i < d.length; i++) mx[i] = (d[i] + d2[i]) / 2; d = mx; }
       for (i = 0; i < d.length; i += 4) peak = Math.max(peak, Math.abs(d[i]));
       if (peak < .02) return { blob: src, peaks: [], dur: buf.duration, quiet: true };
       var th = peak * .06, a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < th) a++; while (z > a && Math.abs(d[z]) < th) z--;
       a = Math.max(0, a - Math.round(buf.sampleRate * .08)); z = Math.min(d.length - 1, z + Math.round(buf.sampleRate * .15));
-      var R = 22050, len = Math.max(1, Math.floor((z - a) / buf.sampleRate * R)); if (len / R > 15) return { blob: src, peaks: [], dur: len / R };
+      /* v2.581 เก็บความละเอียดเท่าต้นฉบับ (เดิมย่อเหลือ 22 kHz แบบหยิบจุดเว้นจุด เสียงแตกและทึบ) */ var R = buf.sampleRate, len = Math.max(1, Math.floor((z - a) / buf.sampleRate * R)); if (len / R > 15) return { blob: src, peaks: [], dur: len / R };
       var out = new DataView(new ArrayBuffer(44 + len * 2)), str = function (o, t) { for (var k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); }, gain = Math.min(4, .92 / peak), pk = [], step = Math.max(1, Math.floor(len / 56)), m = 0;
       str(0, 'RIFF'); out.setUint32(4, 36 + len * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, R, true); out.setUint32(28, R * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, len * 2, true);
-      for (i = 0; i < len; i++) { var v = Math.max(-1, Math.min(1, d[a + Math.floor(i * buf.sampleRate / R)] * gain)); out.setInt16(44 + i * 2, v * 32767, true); m = Math.max(m, Math.abs(v)); if (i % step === step - 1) { pk.push(m); m = 0; } }
+      for (i = 0; i < len; i++) { var v = Math.max(-1, Math.min(1, d[a + i] * gain)); out.setInt16(44 + i * 2, v * 32767, true); m = Math.max(m, Math.abs(v)); if (i % step === step - 1) { pk.push(m); m = 0; } }
       return { blob: new Blob([out.buffer], { type: 'audio/wav' }), peaks: pk, dur: len / R };
     } catch (e) { return { blob: src, peaks: [], dur: 0 }; }
   }
@@ -317,16 +317,20 @@
       })();
     } catch (e) { showToast('เปิดไมค์ไม่ได้ อนุญาตไมโครโฟนก่อน หรือใช้ปุ่มอัปโหลดไฟล์', 'warn'); }
   }
+  /* อัปโหลด+บันทึก 1 เสียง (ใช้ทั้งหน้าพากย์และหน้าหลายไฟล์) */
+  async function pushVoice(o) {
+    var C = CU(), rate = o.rate || window.rwVoiceRate(o.text), rude = o.rude != null ? o.rude : rate !== 'all', fd = new FormData(); if (!C) throw new Error('ยังไม่ได้เข้าสู่ระบบ'); fd.append('file', o.blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
+    var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }), j = await r.json(); if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ'); if (j.duration && j.duration > 15.5) throw new Error('เสียงยาวเกิน 15 วินาที');
+    var me = (state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {};
+    await C.db.collection('petVoice').add({ text: o.text.slice(0, 120), norm: norm(o.text), moods: o.moods || [], persona: o.persona || '', ...(o.sex ? { sex: o.sex } : {}), ...(o.lv ? { lv: o.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(o.tg ? { tg: o.tg } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_256k/' + j.public_id + '.mp3', ...(o.rep ? { rep: o.rep } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() });
+  }
+  function loadFile(f) { if (f.size > 60 * 1048576) return showToast('ไฟล์ใหญ่เกิน 60MB', 'warn'); return polish(f).then(function (res) { if (!el) return; if (res.quiet) return showToast('ไฟล์นี้ไม่มีเสียง', 'warn'); if (res.dur > 15) return showToast('เสียงยาวเกิน 15 วินาที ตัดให้สั้นลงก่อน', 'warn'); setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); }
+  window.rwVoiceApi = { polish: polish, push: pushVoice, load: loadFile, quick: function (t) { quickSheet(t, null); }, norm: norm, moods: MOODS, rate: function (t) { return window.rwVoiceRate(t); }, texts: function () { var o = {}; lines('').forEach(function (x) { o[x.t] = 1; }); vdocs.forEach(function (x) { if (x.text) o[x.text] = 1; }); ((window.rwPetBattle && window.rwPetBattle.lines()) || []).forEach(function (x) { o[x.t] = 1; }); return Object.keys(o); }, moodOf: function (t) { var l = lineOf(t); return l && l.m || ''; }, refresh: function () { refresh(true); if (el && tab === 'new') loadDocs(); else if (el) load(); } };
   async function send() {
     var C = CU(), text = textVal.trim(); if (!C || !blob || sending) return; if (!norm(text)) return showToast('พิมพ์ข้อความก่อนค่ะ', 'warn'); if(!['m','f'].includes(sel.sex))return showToast('เลือกเพศเสียงก่อนส่งค่ะ','warn'); var rate = rateNow(), rude = rate !== 'all' && (sel.rude || window.rwVoiceRate(text) !== 'all'); if (rate === 'no') return showToast('ประโยคนี้มีคำทางเพศ ส่งไม่ได้ค่ะ', 'warn');
     sending = true; ready(); qsReady();
     try {
-      var fd = new FormData(); fd.append('file', blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
-      var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }), j = await r.json();
-      if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ');
-      if (j.duration && j.duration > 15) throw new Error('เสียงยาวเกิน 15 วินาที');
-      var me = (state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {};
-      await C.db.collection('petVoice').add({ text: text.slice(0, 120), norm: norm(text), moods: Object.keys(sel.moods).filter(function (k) { return sel.moods[k]; }), persona: sel.persona, ...(sel.sex ? { sex: sel.sex } : {}), ...(sel.lv ? { lv: sel.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(tgSel ? { tg: tgSel } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_192k/' + j.public_id + '.mp3', ...(redo && !isOwner() && isLive(redo.status) ? { rep: redo.id } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() });
+      await pushVoice({ blob: blob, text: text, moods: Object.keys(sel.moods).filter(function (k) { return sel.moods[k]; }), persona: sel.persona, sex: sel.sex, lv: sel.lv, rate: rate, rude: rude, tg: tgSel, rep: redo && !isOwner() && isLive(redo.status) ? redo.id : '' });
       if (redo && (isOwner() || !isLive(redo.status))) { try { await C.db.collection('petVoice').doc(redo.id).delete(); } catch (er) {} }
       redo = null; setBlob(null); textVal = ''; sending = false; if (qs) { qs = null; sel.moods = {}; var qd = el && el.querySelector('[data-qs]'); if (qd) qd.remove(); } showToast(isOwner() ? 'บันทึกเสียงแล้ว ✨ เลือกประโยคต่อไปได้เลย' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await refresh(true); draw(); loadDocs();
     } catch (e) { showToast('ส่งไม่สำเร็จ: ' + ((e && (e.code === 'permission-denied' ? 'ยังไม่มีสิทธิ์ หรือยังไม่ได้วางกฎใหม่' : e.message)) || ''), 'warn'); sending = false; draw(); }
@@ -335,12 +339,12 @@
     var C = CU(); if (!C) return showToast('เข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn');
     if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; if (actor && window.rwCreatorSet) window.rwCreatorSet('voice', true); } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
     if (el) await close(true); qs = null; redo = null; find = ''; lf = 'todo'; vdocs = []; tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
-    el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*" hidden></div>';
+    el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac,.caf,.aif,.aiff" hidden></div>';
     if (window.rwPetLines) window.rwPetLines.load(true).then(function () { if (el && tab === 'new' && !recording() && !blob) draw(); });
     document.body.appendChild(el); draw(); if (tab !== 'new') load(); else try { if (window.rwPetLines && Date.now() - (+localStorage.getItem('rw_vl_auto') || 0) > 864e5 && lines('').filter(function (x) { return !x.h; }).length < 25) { localStorage.setItem('rw_vl_auto', String(Date.now())); moreLines(null); } } catch (e) {} /* ประโยคเหลือน้อย = แต่งเพิ่มให้เองวันละครั้ง */ document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') { head(); redrawLines(); } }); loadDocs();
     if (preset) quickSheet(preset, null);
     var file = el.querySelector('input[type=file]');
-    file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (!f) return; if (f.size > 3 * 1048576) return showToast('ไฟล์ใหญ่เกิน 3MB', 'warn'); polish(f).then(function (res) { if (!el) return; setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); });
+    file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (!f) return; loadFile(f); });
     el.addEventListener('input', function (e) { if (e.target.hasAttribute('data-t')) { textVal = e.target.value; var bx = el.querySelector('.lines'); if (bx) bx.innerHTML = lineList(textVal); ready(); } if (e.target.hasAttribute('data-q')) drawActors(e.target.value); if (e.target.hasAttribute('data-f')) { find = e.target.value; var L = el.querySelector('.list'); if (L) L.innerHTML = listRows(); } });
     el.addEventListener('change', function (e) { if (e.target.hasAttribute('data-pe')) sel.persona = e.target.value; if (e.target.hasAttribute('data-tg')) tgSel = e.target.value; });
     el.addEventListener('click', async function (e) {
