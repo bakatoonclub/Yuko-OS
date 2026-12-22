@@ -126,23 +126,31 @@
       if (k === 'fromlink') return fromLink();
       if (k === 'del') { if (!delArm) { delArm = true; b.textContent = 'ยืนยันลบ'; return; } try { await C.db.collection('musicLib').doc(x.id).delete(); el.remove(); showToast('ลบเพลงแล้ว', 'success'); onDone && onDone(); } catch (er) { st('ลบไม่สำเร็จ'); } return; }
       if (k !== 'save' || busy) return;
-      if (!val('title') || !val('artist')) return st('กรอกชื่อเพลงและศิลปินก่อนค่ะ');
-      if (!val('license')) return st('เลือกสิทธิ์การใช้งานก่อนค่ะ');
-      if (!song && !audio) return st('เลือกไฟล์เสียงก่อนค่ะ');
+      var fname = audio ? audio.name.replace(/\.[^.]+$/, '').slice(0, 80) : '';
+      if (!val('title') && fname) q('title').value = fname;
+      if (!val('title')) return st('ใส่ชื่อเพลง หรือเลือกไฟล์เสียงก่อนค่ะ');
+      if (!song && !audio && !x.url) return st('เลือกไฟล์เสียงก่อนค่ะ');
+      /* ข้อมูลยังไม่ครบ → เก็บเป็นแบบร่าง (ซ่อนจากผู้ใช้) เติมทีหลังได้ */
       var lic = val('license');
-      if (lic !== 'own' && !val('copyright') && !val('link')) return st('สิทธิ์แบบนี้ต้องระบุเจ้าของลิขสิทธิ์ หรือลิงก์หลักฐาน/ที่มา');
-      if (lic === 'cc' && !val('copyright')) return st('Creative Commons ต้องใส่ชื่อเจ้าของเพื่อให้เครดิต');
-      if (!q('attest').checked) return st('ติ๊กยืนยันสิทธิ์ก่อนบันทึกค่ะ');
+      var draft = !lic || !val('artist') || !q('attest').checked || (lic !== 'own' && !val('copyright') && !val('link')) || (lic === 'cc' && !val('copyright'));
+      if (draft && !isOwn) return st('แอดมินต้องกรอกศิลปิน สิทธิ์การใช้งาน หลักฐาน และติ๊กยืนยันให้ครบก่อนส่งอนุมัติค่ะ');
       var link = val('link'); if (link && !/^https:\/\//.test(link)) return st('ลิงก์ต้องขึ้นต้นด้วย https://');
       busy = true; b.disabled = true;
       try {
         var url = x.url, pid = x.pid;
         if (audio) { st('กำลังอัปโหลดเพลง 0%'); pid = String(await cldUploadRaw(audio, 'video', 'yuko/audio/' + C.user.uid, 'audio,musiclib,u_' + C.user.uid, function (p) { st('กำลังอัปโหลดเพลง ' + p + '%'); })); url = 'https://res.cloudinary.com/' + CLD_CLOUD + '/video/upload/f_mp3/' + pid + '.mp3'; }
-        var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: val('license'), link: link.slice(0, 300), cover: cover || '', hidden: q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
+        var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: draft ? '' : lic, link: link.slice(0, 300), cover: cover || '', hidden: draft || q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
         var ly = val('lyrics').slice(0, 4000); if (ly) d.lyrics = ly; /* ส่งเฉพาะเมื่อมี: กฎเก่าที่ยังไม่รู้จัก lyrics จะได้ไม่ปฏิเสธ */
         if (!isOwn) { await C.db.collection('approvals').add({ type: 'song', data: d, reason: '', by: C.user.uid, byName: String(((state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {}).displayName || 'แอดมิน').slice(0, 60), ts: Date.now(), status: 'pending' }); el.remove(); showToast('ส่งเพลงแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); return; }
-        var col = C.db.collection('musicLib'); await (song ? col.doc(x.id) : col.doc()).set(d);
-        el.remove(); showToast('บันทึกเพลงแล้ว', 'success'); onDone && onDone();
+        var col = C.db.collection('musicLib'), ref = song ? col.doc(x.id) : col.doc(), note = draft ? 'บันทึกเป็นแบบร่างแล้ว (ผู้ใช้ยังไม่เห็น) แตะ ✏️ เติมรายละเอียดได้ทีหลัง' : 'บันทึกเพลงแล้ว';
+        x.url = url; x.pid = pid; audio = null; /* อัปโหลดแล้ว: ถ้าบันทึกพลาด กดซ้ำไม่ต้องอัปใหม่ */
+        try { await ref.set(d); }
+        catch (e2) {
+          if (!(e2 && e2.code === 'permission-denied') || song) throw e2;
+          await ref.set({ title: d.title, artist: d.artist, url: url, pid: pid, by: d.by, ts: d.ts });
+          note = 'บันทึกไฟล์เพลงแล้ว แต่รายละเอียดอื่นยังไม่ถูกเก็บ เพราะยังไม่ได้วางกฎ Firestore ชุดใหม่';
+        }
+        el.remove(); showToast(note, draft ? 'info' : 'success'); onDone && onDone();
       } catch (er) { busy = false; b.disabled = false; st(er && er.code === 'permission-denied' ? 'บันทึกไม่ได้: ต้องวางกฎ Firestore ชุดใหม่ก่อน' : 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
     });
   };
