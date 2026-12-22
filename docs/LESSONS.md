@@ -207,3 +207,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - เพิ่มฟิลด์ใน Firestore แล้วกฎบนระบบจริงยังไม่ได้วาง = บันทึกไม่ได้ทั้งหมด ต้องมีทางสำรอง หรือส่งกฎให้วางก่อน merge (2026-12-22 คลังเพลง)
 
 - `pub` ใน APP_CHANGELOG คือข้อความให้ผู้ใช้ทั่วไป: ภาษาง่าย ห้ามพูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล (ใส่ใน `dev`)
+
+- iOS: AnalyserNode กับ MediaElementSource มักคืนค่าศูนย์ อย่าพึ่งอย่างเดียว ใช้ decodeAudioData + FFT จากไฟล์

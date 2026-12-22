@@ -4,10 +4,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db && C.myRole === 'owner' ? C : null; };
-  var LIC = { own: 'เพลงของเรา', permission: 'ได้รับอนุญาต', free: 'ปลอดค่าลิขสิทธิ์', cc: 'Creative Commons', none: 'ยังไม่ระบุสิทธิ์' };
-  var FILTERS = [['all', 'ทั้งหมด'], ['other', '©️ ลิขสิทธิ์ของผู้อื่น'], ['own', LIC.own], ['permission', LIC.permission], ['free', LIC.free], ['cc', 'CC'], ['none', LIC.none]];
+  var LIC = { own: 'เพลงของเรา', permission: 'ได้รับอนุญาต', free: 'ปลอดค่าลิขสิทธิ์', cc: 'Creative Commons', none: 'ยังไม่ระบุสิทธิ์', cover: 'เพลงคัฟเวอร์' };
+  var FILTERS = [['all', 'ทั้งหมด'], ['other', '©️ ลิขสิทธิ์ของผู้อื่น'], ['own', LIC.own], ['permission', LIC.permission], ['free', LIC.free], ['cc', 'CC'], ['cover', '🎤 คัฟเวอร์'], ['none', LIC.none]];
   var rows = [], pick = {}, flt = 'all', mood = '', busy = false;
-  var lic = function (x) { return LIC[x.license] ? x.license : 'none'; };
+  var lic = function (x) { return /^คัฟเวอร์จาก:/.test(x.copyright || '') ? 'cover' : LIC[x.license] ? x.license : 'none'; };
   function shown() {
     var k = (($('rwMuMan') || document).querySelector('[data-k]') || {}).value || ''; k = k.trim().toLowerCase();
     return rows.filter(function (x) {
