@@ -4,13 +4,15 @@
   var $ = function (id) { return document.getElementById(id); };
   var clean = function (t) { return String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[อีเมล]').replace(/https?:\/\/\S+/g, '[ลิงก์]').replace(/@[\w.]{3,}/g, '@[ผู้ใช้]').replace(/\b0\d{8,9}\b/g, '[เบอร์]').replace(/\s+/g, ' ').slice(0, 300); };
   var tally = function (rows, f) { var m = {}; rows.forEach(function (r) { var k = String(f(r) || 'ไม่ทราบ'); m[k] = (m[k] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).slice(0, 8).map(function (k) { return k + '=' + m[k]; }).join(', '); };
+  var form = function (r) { var m = Math.min(Number(r.w) || 0, Number(r.h) || 0); if (r.os === 'iOS' || r.os === 'Android') return m >= 700 ? 'แท็บเล็ต' : 'มือถือ'; return 'เดสก์ท็อป'; };
+  var byForm = function (rows) { return ['มือถือ', 'แท็บเล็ต', 'เดสก์ท็อป'].map(function (k) { var g = rows.filter(function (r) { return form(r) === k; }); if (!g.length) return k + ': ไม่มีข้อมูล'; var f = g.map(function (r) { return Number(r.fps); }).filter(function (v) { return v > 0 && v <= 240; }).sort(function (a, b) { return a - b; }); return k + ': ' + g.length + ' เครื่อง | สเปก ' + tally(g, function (r) { return r.tier; }) + ' | FPS มัธยฐาน ' + (f.length ? f[Math.floor(f.length / 2)] : '-') + ' | ระบบ ' + tally(g, function (r) { return r.os; }); }); };
   async function build(C) {
     var dev = [], bugs = [];
     try { dev = (await C.db.collection('devices').orderBy('at', 'desc').limit(300).get()).docs.map(function (d) { return d.data(); }); } catch (e) {}
     try { bugs = (await C.db.collection('feedback').orderBy('at', 'desc').limit(60).get()).docs.map(function (d) { return d.data(); }).filter(function (b) { return (b.type === 'bug' || b.type === 'feature' || b.type === 'other') && b.status !== 'done' && b.status !== 'rejected'; }).slice(0, 25); } catch (e) {}
     var fps = dev.map(function (r) { return Number(r.fps); }).filter(function (v) { return v > 0 && v <= 240; }).sort(function (a, b) { return a - b; });
     return ['# RealWorld v' + APP_VERSION + ' — รายงานสำหรับวิเคราะห์และแก้ไข', 'โปรเจกต์: แอปไฟล์เดียว index.html (อ่าน docs/NOW.md และ CLAUDE.md ก่อนแก้)', '',
-      '## เครื่องผู้ใช้ (' + dev.length + ' เครื่องที่ยินยอม)', 'ระบบ: ' + tally(dev, function (r) { return r.os; }), 'เบราว์เซอร์: ' + tally(dev, function (r) { return r.browser; }), 'ระดับสเปก: ' + tally(dev, function (r) { return r.tier; }), 'RAM(GB): ' + tally(dev, function (r) { return r.mem; }) + ' | CPU(แกน): ' + tally(dev, function (r) { return r.cores; }), 'FPS มัธยฐาน: ' + (fps.length ? fps[Math.floor(fps.length / 2)] : 'ไม่มีข้อมูล'),
+      '## เครื่องผู้ใช้ (' + dev.length + ' เครื่องที่ยินยอม)', byForm(dev).join('\n'), 'ระบบ: ' + tally(dev, function (r) { return r.os; }), 'เบราว์เซอร์: ' + tally(dev, function (r) { return r.browser; }), 'ระดับสเปก: ' + tally(dev, function (r) { return r.tier; }), 'RAM(GB): ' + tally(dev, function (r) { return r.mem; }) + ' | CPU(แกน): ' + tally(dev, function (r) { return r.cores; }), 'FPS มัธยฐาน: ' + (fps.length ? fps[Math.floor(fps.length / 2)] : 'ไม่มีข้อมูล'),
       '', '## รายงานจากผู้ใช้ที่ยังไม่ปิด (' + bugs.length + ')'].concat(bugs.map(function (b, i) { return (i + 1) + '. [' + b.type + ' • v' + (b.ver || '?') + '] ' + clean(b.text); })).join('\n');
   }
   async function open() {
