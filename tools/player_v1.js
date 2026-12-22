@@ -9,7 +9,7 @@
   /* MP3 สูงสุดจริง 320 kbps • "ต้นฉบับ" = ไฟล์ที่อัปโหลด (WAV/FLAC ไม่ลดคุณภาพ) */
   var Q = [['orig', 'ต้นฉบับ'], ['320', '320 kbps'], ['192', '192 kbps'], ['128', '128 kbps'], ['64', '64 ประหยัดเน็ต']];
   var quality = function () { try { return localStorage.getItem('rw_pl_q') || '320'; } catch (e) { return '320'; } };
-  var lib = [], err = '', cur = null, au = null, AC = null, an = null, raf = 0, noCors = false, artist = '';
+  var lib = [], err = '', cur = null, au = null, AC = null, an = null, raf = 0, noCors = false, artist = '', gn = null, swapT = 0;
 
   function srcFor(t, q) {
     var m = /^(https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/)(?:[^\/]*\/)*?(yuko\/.+?)(\.[a-z0-9]+)?$/.exec(t.url);
@@ -32,14 +32,40 @@
     if (an || noCors) return;
     try {
       var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      AC = AC || new A(); var s = AC.createMediaElementSource(el()); an = AC.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.78; s.connect(an); an.connect(AC.destination);
+      AC = AC || new A(); var s = AC.createMediaElementSource(el()); gn = AC.createGain(); an = AC.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.78; s.connect(an); an.connect(gn); gn.connect(AC.destination); /* เบาเสียงด้วย gain เพราะ iOS ไม่ให้ปรับ volume */
     } catch (e) { an = null; }
   }
+  function fade(to, sec) {
+    if (gn && AC) { var g = gn.gain, now = AC.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + sec); return; }
+    if (au) au.volume = to;
+  }
+  /* เปลี่ยนแผ่น: แผ่นเก่าหมุนออก แผ่นใหม่กลิ้งเข้า ประกายโน้ตกระจาย */
+  function swapFx(dir) {
+    var disc = document.querySelector('#rwMplay .disc'), card = document.querySelector('#rwMplay .card');
+    if (!disc || !disc.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    disc.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-90 * dir) + 'px) rotate(' + (-220 * dir) + 'deg) scale(.5)', opacity: 0, offset: .45 }, { transform: 'translateX(' + (90 * dir) + 'px) rotate(' + (220 * dir) + 'deg) scale(.5)', opacity: 0, offset: .46 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.3,.9,.3,1)' });
+    card.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.6) saturate(1.5)', offset: .45 }, { filter: 'brightness(1)' }], { duration: 620 });
+    var r = disc.getBoundingClientRect();
+    ['🎵', '✨', '🎶', '💜', '✨', '🎵', '⭐', '🎶'].forEach(function (ic, i) {
+      var p = document.createElement('span'); p.textContent = ic; p.style.cssText = 'position:fixed;z-index:9760;pointer-events:none;font-size:18px;left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px';
+      document.body.appendChild(p); var a = i / 8 * Math.PI * 2;
+      p.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * 90 + 'px,' + Math.sin(a) * 70 + 'px) scale(1.2)', opacity: 0 }], { duration: 700, delay: 180, fill: 'both' }).onfinish = function () { p.remove(); };
+    });
+  }
   function play(t, at) {
+    clearTimeout(swapT);
+    if (au && !au.paused && cur && cur.url !== t.url && at == null) {
+      var l = list(), dir = l.findIndex(function (x) { return x.url === t.url; }) >= l.findIndex(function (x) { return x.url === cur.url; }) ? 1 : -1;
+      swapFx(dir); fade(0, .28); swapT = setTimeout(function () { start(t); }, 300); return;
+    }
+    start(t, at);
+  }
+  function start(t, at) {
     var a = el(); graph(); if (AC && AC.state === 'suspended') AC.resume();
     var same = cur && cur.url === t.url; cur = t;
     if (!same || at != null) { a.src = srcFor(t, quality()); if (at) a.addEventListener('loadedmetadata', function () { try { a.currentTime = at; } catch (e) {} }, { once: true }); }
-    a.play().catch(function () {}); draw();
+    if (gn && AC) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.setValueAtTime(same ? 1 : 0.001, AC.currentTime); } else a.volume = 1;
+    a.play().catch(function () {}); if (!same) fade(1, .45); draw();
   }
   function toggle(t) { if (cur && t && cur.url === t.url && au && !au.paused) au.pause(); else if (t) play(t); }
   function list() { return lib.filter(function (x) { return owner() || (!x.hidden && x.license); }); }
@@ -97,7 +123,7 @@
     try { var s = await C.db.collection('musicLib').orderBy('ts', 'desc').limit(100).get(); lib = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return OK.test(x.url || ''); }); }
     catch (e) { err = 'โหลดคลังเพลงไม่สำเร็จ ลองใหม่อีกครั้งค่ะ'; }
   }
-  function close() { if (au) au.pause(); cancelAnimationFrame(raf); raf = 0; var s = $('rwMplay'); if (s) s.remove(); }
+  function close() { clearTimeout(swapT); if (au) au.pause(); cancelAnimationFrame(raf); raf = 0; var s = $('rwMplay'); if (s) s.remove(); }
   function open(url, title) {
     if (!$('rwMplay')) {
       var s = document.createElement('div'); s.id = 'rwMplay';
