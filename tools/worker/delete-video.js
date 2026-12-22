@@ -376,7 +376,7 @@ export default {
       if (!pr.ok) return J({ error: 'read' }, 403);
       const f = ((await pr.json()).fields) || {}; const from = f.from && f.from.stringValue;
       const mpid = f.mpid && f.mpid.stringValue; const kind = f.mkind && f.mkind.stringValue;
-      if (!mpid || !/^yuko\/chat\/[A-Za-z0-9]+\//.test(mpid)) return J({ ok: true, skipped: 'nofile' });
+      if (!mpid || /\/_ref$/.test(mpid) || !/^yuko\/chat\/[A-Za-z0-9]+\//.test(mpid)) return J({ ok: true, skipped: 'nofile' });
       if (from !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
       const d = await destroy(env, kind === 'image' ? 'image' : 'video', mpid);
       if (!d.ok) return J({ error: 'cloudinary', detail: d.detail }, 502);

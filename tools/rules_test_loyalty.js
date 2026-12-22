@@ -569,5 +569,10 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('คุยใต้รูป: ถูกใจได้', setDoc(P(F1, 'likes', 'PhotoFan0001'), { at: 1 })); await no('คุยใต้รูป: ถูกใจแทนคนอื่นไม่ได้', setDoc(P(F1, 'likes', 'PhotoFan0002'), { at: 1 })); await yes('คุยใต้รูป: รีแอคคอมเมนต์ได้', setDoc(P(F1, 'creacts', 'abcdefghij12_PhotoFan0001'), { e: 'love', ts: 1 })); await no('คุยใต้รูป: อีโมจินอกรายการไม่ได้', setDoc(P(F1, 'creacts', 'abcdefghij12_PhotoFan0001'), { e: 'zzz', ts: 1 }));
     await no('คุยใต้รูป: คนไม่ล็อกอินอ่านไม่ได้', getDoc(doc(env.unauthenticatedContext().firestore(), 'photoTalk', id, 'comments', 'c2')));
   }
+  { // v2.575 สติกเกอร์/มีม/เพลงในแชตเพื่อน: รูปแบบเดียวกับที่แอปส่งจริง (dmSend)
+    const u1 = 'StkUserAAA1', u2 = 'StkUserBBB2', a1 = mkc(u1), pid = u1 + '_' + u2; await env.withSecurityRulesDisabled(async c => setDoc(doc(c.firestore(), 'friendships', pid), { users: [u1, u2], from: u1, to: u2, status: 'accepted' }));
+    const M = o => Object.assign({ users: [u1, u2], from: u1, to: u2, text: '', ts: 1, murl: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/yuko/cmt/x/a.png#stk', mkind: 'image', mpid: 'yuko/chat/' + u1 + '/_ref' }, o || {}), P = i => doc(a1, 'chats', pid, 'messages', i);
+    await yes('แชต: ส่งสติกเกอร์/มีมได้', setDoc(P('s1'), M())); await yes('แชต: แชร์เพลงได้', setDoc(P('s2'), M({ murl: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/a.mp3', mkind: 'audio', text: '🎵 เพลง', mdur: 9, mpeaks: '' }))); await no('แชต: รูปแบบเดิม (mpid ว่าง) ถูกปฏิเสธ', setDoc(P('s3'), M({ mpid: '' }))); await no('แชต: อ้างไฟล์ของคนอื่นไม่ได้', setDoc(P('s4'), M({ mpid: 'yuko/chat/' + u2 + '/a' })));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

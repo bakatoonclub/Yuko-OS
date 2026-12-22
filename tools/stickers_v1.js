@@ -174,7 +174,7 @@
     if (!target) return; url = [].concat(url).join('#stk ');
     var had = target.ein ? target.ein.value : (((window.rwPostBox(target.pid || '') || document).querySelector('input[id^="cmt_in_"]') || {}).value || '');
     if (!target.dm && !target.fn && had.trim().length + url.length + 12 > 500) return showToast('ข้อความยาวเกินไป ลดข้อความหรือจำนวนรูปนะคะ', 'warn');
-    if (target.fn) return target.fn(url);
+    if (target.fn) { var fn = target.fn; return url.split(/\s+/).filter(Boolean).forEach(function (u, i) { setTimeout(function () { fn(u.replace('#stk', '')); }, i * 1300); }); } /* v2.575 หลายรูป = ส่งทีละข้อความ เว้นจังหวะตามกฎกันส่งรัว */
     if (target.dm) return sendDm(url + '#stk');
     if (target.ein) { var ei = target.ein, eb = ei.isConnected && ei.parentNode.querySelector('[data-eng="csend"]'); if (!eb) return; ei.value = (ei.value.trim() ? ei.value.trim() + ' ' : '') + url + '#stk'; eb.click(); return; }
     var art = window.rwPostBox(target.pid); if (!art) return;
@@ -183,10 +183,10 @@
   }
   function sendDm(url) {
     var peer = typeof activeDmPeerId !== 'undefined' ? activeDmPeerId : ''; var cu = (state.users || []).find(function (x) { return x.id === state.currentUserId; }); if (!peer || !cu) return;
-    var key = dmRoomKey(cu.id, peer), msg = { from: cu.id, to: peer, text: '', murl: url, mkind: 'image', ts: Date.now() };
-    if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {}; if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
-    try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(peer, msg); } catch (e) {}
-    state.directChats[key].push(msg); save(); try { renderPrivateChat(); } catch (e) {}
+    var key = dmRoomKey(cu.id, peer); if (!state.directChats || typeof state.directChats !== 'object') state.directChats = {}; if (!Array.isArray(state.directChats[key])) state.directChats[key] = [];
+    /* v2.575 เลือกหลายรูป = หนึ่งข้อความต่อรูป (เดิมต่อลิงก์รวมกัน รูปเสีย) */
+    String(url).split(/\s+/).filter(Boolean).slice(0, 3).forEach(function (u, i) { var msg = { from: cu.id, to: peer, text: '', murl: u, mkind: 'image', ts: Date.now() + i }; try { if (window.YukoCloud && window.YukoCloud.dmSend) window.YukoCloud.dmSend(peer, msg); } catch (e) {} state.directChats[key].push(msg); });
+    save(); try { renderPrivateChat(); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
     var eb = e.target.closest && e.target.closest('[data-stk-ein]'); if (eb) { e.preventDefault(); e.stopPropagation(); return open({ ein: eb.parentNode.querySelector('[data-ein]') }); }
