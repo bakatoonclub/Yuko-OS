@@ -15,6 +15,7 @@
       ['🗳️', 'คำขออนุมัติ', 'ทีมงานขอลบ/แก้ เจ้าของตัดสิน', 0, function () { window.rwApprovals(); }, 'apr']]],
     ['🎵 เพลง', [
       ['➕', 'ลงเพลง OFFICIAL', 'MP3 WAV FLAC', 1, function () { window.rwSongEditor(null); }, 'song'],
+      ['🔑', 'สิทธิ์ส่งเพลง', 'เลือกแอดมินที่ส่งเพลงได้', 1, function () { window.rwMusicGrants(); }, 'grant'],
       ['🎧', 'คลังเพลง', 'ฟัง แก้ไข ซ่อน ลบ', 0, function () { window.rwPlayer.open(); }, 'lib']]],
     ['💎 ผู้สนับสนุนและรางวัล', [
       ['✨', 'สิทธิ์ผู้สนับสนุน', 'เพิ่ม/ปิดสิทธิพิเศษ ให้สถานะ', 0, function () { window.rwSupporter.open(); }, 'perks'],
@@ -46,7 +47,7 @@
     var h = document.createElement('div'); h.id = 'rwHub';
     h.innerHTML = '<div class="sh"><div class="hd"><b>🛡️ ศูนย์จัดการระบบ</b><span>' + (own() ? '👑 เจ้าของ' : role() === 'admin' ? 'แอดมิน' : 'ผู้ดูแล') + '</span><button type="button" data-h="x" aria-label="ปิด">✕</button></div>' +
       '<input type="text" placeholder="ค้นหาเครื่องมือ"><div class="bd"><div class="st"></div>' + CATS.map(function (cat) {
-        var t = cat[1].filter(function (x) { return !x[3] || own(); });
+        var t = cat[1].filter(function (x) { return !x[3] || own() || (x[5] === 'song' && window.rwMusicEditor); });
         return t.length ? '<section><h4>' + cat[0] + '</h4><div class="g">' + t.map(function (x) { return '<button type="button" data-h="' + x[5] + '"><i>' + x[0] + '</i><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div></section>' : '';
       }).join('') + '<p data-out></p></div></div>';
     h.addEventListener('input', function (e) {

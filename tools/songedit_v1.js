@@ -20,8 +20,36 @@
   async function itunes(path) { var u = 'https://itunes.apple.com/' + path; try { var r = await fetch(u); if (!r.ok) throw new Error('http'); return await r.json(); } catch (e) { throw e; } }
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9ก-๙぀-ヿ一-龯]/g, ''); };
 
+  /* สิทธิ์ส่งเพลงของแอดมิน (เจ้าของเป็นคนให้) */
+  var grantFor = '';
+  setInterval(function () {
+    var C = CU(); if (!C || grantFor === C.user.uid) return; grantFor = C.user.uid; window.rwMusicEditor = false;
+    if (C.myRole === 'owner') return;
+    if (C.myRole !== 'admin') { grantFor = ''; return; }
+    C.db.collection('musicEditors').doc(C.user.uid).get().then(function (d) { window.rwMusicEditor = !!d.exists; }).catch(function () {});
+  }, 4000);
+  window.rwMusicGrants = async function () {
+    var C = CU(); if (!C || C.myRole !== 'owner') return;
+    var old = $('rwSongEd'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'rwSongEd'; el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎼 สิทธิ์ส่งเพลงของแอดมิน</b><button type="button" class="bt" data-g="x">✕</button></div><p style="font-size:11.5px;color:#94a3b8;margin-top:6px">แอดมินที่เปิดสิทธิ์ส่งเพลงได้ แต่เพลงจะเข้าคลังเมื่อคุณอนุมัติเท่านั้น</p><div data-rows style="font-size:13px">กำลังโหลด…</div></div>';
+    document.body.appendChild(el); var box = el.querySelector('[data-rows]'), rows = [];
+    var draw = function () { box.innerHTML = rows.length ? rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0"><span style="flex:1;min-width:0">' + E(r.name) + '</span><button type="button" class="bt' + (r.on ? ' pri' : '') + '" data-g="' + E(r.uid) + '">' + (r.on ? '✓ เปิดอยู่' : 'ให้สิทธิ์') + '</button></div>'; }).join('') : 'ยังไม่มีแอดมินในระบบ'; };
+    el.addEventListener('click', async function (e) {
+      if (e.target === el) return el.remove();
+      var b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g === 'x') return el.remove();
+      var r = rows.find(function (y) { return y.uid === b.dataset.g; }); if (!r) return; b.disabled = true;
+      try { var ref = C.db.collection('musicEditors').doc(r.uid); if (r.on) await ref.delete(); else await ref.set({ by: C.user.uid, ts: Date.now() }); r.on = !r.on; } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }
+      draw();
+    });
+    try {
+      var q = await Promise.all([C.db.collection('roles').where('role', '==', 'admin').limit(50).get(), C.db.collection('musicEditors').limit(50).get()]);
+      var on = {}; q[1].docs.forEach(function (d) { on[d.id] = 1; });
+      rows = q[0].docs.map(function (d) { var v = d.data(); return { uid: d.id, name: v.displayName || v.username || 'แอดมิน', on: !!on[d.id] }; }); draw();
+    } catch (er) { box.textContent = 'โหลดไม่สำเร็จ ตรวจว่าวางกฎ Firestore ใหม่แล้ว'; }
+  };
   window.rwSongEditor = function (song, onDone) {
-    var C = CU(); if (!C || C.myRole !== 'owner') return showToast('เพิ่มหรือแก้เพลงได้เฉพาะเจ้าของระบบค่ะ', 'warn');
+    var C = CU(), isOwn = !!(C && C.myRole === 'owner');
+    if (!C || (!isOwn && (!window.rwMusicEditor || song))) return showToast('เพิ่มหรือแก้เพลงได้เฉพาะเจ้าของ หรือแอดมินที่ได้รับสิทธิ์ส่งเพลงค่ะ', 'warn');
     var old = $('rwSongEd'); if (old) old.remove();
     var x = song || {}, audio = null, cover = window.rwSongCover(x), busy = false, delArm = false;
     var el = document.createElement('div'); el.id = 'rwSongEd';
@@ -32,10 +60,12 @@
       '<div style="display:flex;gap:12px;align-items:center;margin-top:12px"><label class="cv" data-cv style="margin:0' + (cover ? ';background-image:url(' + E(cover) + ')' : '') + '">' + (cover ? '' : '🖼️') + '<input type="file" data-up="cover" accept="image/*" style="display:none"></label><div style="flex:1;min-width:0"><div style="font-size:11.5px;color:#94a3b8">แตะรูปเพื่อใส่ปกเพลง</div>' + (song ? '<div style="font-size:12px;margin-top:6px">ไฟล์เสียงเดิมยังใช้อยู่</div>' : '<label class="bt" style="margin-top:6px">🎼 เลือกไฟล์เสียง<input type="file" data-up="audio" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" style="display:none"></label><div data-an style="font-size:11.5px;color:#86efac;margin-top:4px"></div>') + '</div></div>' +
       f('title', 'ชื่อเพลง *', 'ชื่อเพลง', 80) + f('artist', 'ศิลปิน *', 'ชื่อศิลปินหรือวง', 60) +
       '<button type="button" class="bt" data-a="check" style="width:100%;margin-top:10px">🔎 ตรวจชื่อเพลงกับฐานข้อมูลเพลง</button><div data-res style="font-size:12px;color:#cbd5e1"></div>' +
+      '<label>ไม่เจอ? วางลิงก์ YouTube หรือเว็บของเพลงนี้<input type="url" data-f="src" maxlength="300" placeholder="https://..."></label><button type="button" class="bt" data-a="fromlink" style="width:100%;margin-top:6px">✨ ดึงจากลิงก์แล้วให้ AI กรอก</button><div data-res2 style="font-size:12px;color:#cbd5e1"></div>' +
       f('album', 'อัลบั้ม', 'ชื่ออัลบั้ม', 80) + '<div style="display:flex;gap:8px"><div style="flex:1">' + f('year', 'ปี', 'เช่น 2026', 4) + '</div><div style="flex:1"><label>หมวดอารมณ์<select data-f="mood">' + opt(moods, x.mood || '') + '</select></label></div></div>' +
       f('copyright', 'เจ้าของลิขสิทธิ์', '℗ ปี ค่ายหรือเจ้าของ', 160) + '<label>สิทธิ์การใช้งานของเรา *<select data-f="license"><option value="">— เลือก —</option>' + opt(LICENSE, x.license || '') + '</select></label>' + f('link', 'ลิงก์แหล่งที่มา', 'https://…', 300, 'url') +
+      '<label>เนื้อเพลง (วางเองเฉพาะที่มีสิทธิ์เผยแพร่)<textarea data-f="lyrics" maxlength="4000" rows="5" style="width:100%;margin-top:4px;background:#0f0d18;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:16px;color:#fff">' + E(x.lyrics) + '</textarea></label>' +
       '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="hidden"' + (x.hidden ? ' checked' : '') + '> ซ่อนจากผู้ใช้ (ยังไม่ให้เลือก)</label>' +
-      '<div data-st style="font-size:12px;color:#fde68a;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px">' + (song ? '<button type="button" class="bt bad" data-a="del">ลบ</button>' : '') + '<span style="flex:1"></span><button type="button" class="bt pri" data-a="save">บันทึก</button></div></div>';
+      '<div data-st style="font-size:12px;color:#fde68a;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px">' + (song ? '<button type="button" class="bt bad" data-a="del">ลบ</button>' : '') + '<span style="flex:1"></span><button type="button" class="bt pri" data-a="save">' + (isOwn ? 'บันทึก' : 'ส่งให้เจ้าของอนุมัติ') + '</button></div></div>';
     document.body.appendChild(el);
     var q = function (k) { return el.querySelector('[data-f="' + k + '"]'); }, val = function (k) { return q(k).value.trim(); }, st = function (m) { el.querySelector('[data-st]').textContent = m || ''; }, res = el.querySelector('[data-res]');
     el.addEventListener('change', async function (e) {
@@ -68,12 +98,31 @@
       q('copyright').value = cr.slice(0, 160);
       res.innerHTML = '<p style="margin-top:6px;color:#fde68a">กรอกข้อมูลให้แล้ว' + (cr ? ' • เจ้าของลิขสิทธิ์: ' + E(cr) : ' • ไม่พบข้อมูลเจ้าของลิขสิทธิ์') + '<br>⚠️ เพลงที่วางขายมีเจ้าของ ใช้ในคลังได้เมื่อได้รับอนุญาตแล้วเท่านั้น</p>';
     }
+    async function fromLink() {
+      var out = el.querySelector('[data-res2]'), u = val('src');
+      if (!/^https:\/\//.test(u)) { out.textContent = 'วางลิงก์ที่ขึ้นต้นด้วย https:// ก่อนค่ะ'; return; }
+      out.textContent = '🔗 กำลังอ่านลิงก์…';
+      var j; try { var r = await cldWorker({ op: 'preview', url: u }); if (!r.ok || !(r.j && r.j.title)) throw 0; j = r.j; } catch (e) { out.textContent = 'อ่านข้อมูลจากลิงก์นี้ไม่ได้ กรอกเองได้ค่ะ'; return; }
+      var t = String(j.title || ''), a = String(j.author || ''), got = null;
+      if (window.rwAi && window.rwAi.avail()) {
+        out.textContent = '✨ AI กำลังแยกชื่อเพลงและศิลปิน…';
+        try {
+          var ai = await window.rwAi.chat([{ role: 'system', content: 'แยกข้อมูลเพลงจากข้อความที่ให้เท่านั้น ห้ามเดาหรือแต่งเพิ่ม ห้ามเขียนเนื้อเพลง ตอบเป็น JSON อย่างเดียว {"title":"","artist":"","album":"","year":""} ช่องที่ไม่มีข้อมูลให้เว้นว่าง' }, { role: 'user', content: 'หัวข้อ: ' + t + '\nช่อง/ผู้เผยแพร่: ' + a + '\nคำอธิบาย: ' + String(j.desc || '').slice(0, 300) }]);
+          var m = /\{[\s\S]*\}/.exec(String((ai && ai.text) || '')); got = m ? JSON.parse(m[0]) : null;
+        } catch (e) {}
+      }
+      if (!got || !got.title) { var p = t.replace(/\s*[\(\[【].*?(official|mv|lyric|audio|video).*?[\)\]】]/ig, '').split(/\s+[-–|]\s+/); got = p.length > 1 ? { artist: p[0], title: p[1] } : { title: p[0], artist: a.replace(/\s*-\s*Topic$/, '') }; }
+      var put = function (k, v, n) { if (v) q(k).value = String(v).slice(0, n); };
+      put('title', got.title, 80); put('artist', got.artist, 60); put('album', got.album, 80); put('year', /^\d{4}$/.test(got.year) ? got.year : '', 4); put('link', u, 300);
+      out.innerHTML = '<p style="margin-top:6px;color:#fde68a">กรอกจาก “' + E(t.slice(0, 80)) + '” แล้ว ตรวจชื่อให้ถูกก่อนบันทึก และเลือกสิทธิ์การใช้งานเอง (การมีลิงก์ไม่ได้แปลว่าใช้เพลงได้)</p>';
+    }
     el.addEventListener('click', async function (e) {
       if (e.target === el && !busy) return el.remove();
       var h = e.target.closest('[data-hit]'); if (h) return fill(hits[Number(h.dataset.hit)]);
       var b = e.target.closest('[data-a]'); if (!b) return; var k = b.dataset.a;
       if (k === 'x') { if (!busy) el.remove(); return; }
       if (k === 'check') return check();
+      if (k === 'fromlink') return fromLink();
       if (k === 'del') { if (!delArm) { delArm = true; b.textContent = 'ยืนยันลบ'; return; } try { await C.db.collection('musicLib').doc(x.id).delete(); el.remove(); showToast('ลบเพลงแล้ว', 'success'); onDone && onDone(); } catch (er) { st('ลบไม่สำเร็จ'); } return; }
       if (k !== 'save' || busy) return;
       if (!val('title') || !val('artist')) return st('กรอกชื่อเพลงและศิลปินก่อนค่ะ');
@@ -85,6 +134,8 @@
         var url = x.url, pid = x.pid;
         if (audio) { st('กำลังอัปโหลดเพลง 0%'); pid = String(await cldUploadRaw(audio, 'video', 'yuko/audio/' + C.user.uid, 'audio,musiclib,u_' + C.user.uid, function (p) { st('กำลังอัปโหลดเพลง ' + p + '%'); })); url = 'https://res.cloudinary.com/' + CLD_CLOUD + '/video/upload/f_mp3/' + pid + '.mp3'; }
         var d = { title: val('title').slice(0, 80), artist: val('artist').slice(0, 60), album: val('album').slice(0, 80), year: val('year').slice(0, 4), mood: val('mood'), copyright: val('copyright').slice(0, 160), license: val('license'), link: link.slice(0, 300), cover: cover || '', hidden: q('hidden').checked, url: url, pid: pid, by: x.by || C.user.uid, ts: x.ts || Date.now() };
+        var ly = val('lyrics').slice(0, 4000); if (ly) d.lyrics = ly; /* ส่งเฉพาะเมื่อมี: กฎเก่าที่ยังไม่รู้จัก lyrics จะได้ไม่ปฏิเสธ */
+        if (!isOwn) { await C.db.collection('approvals').add({ type: 'song', data: d, reason: '', by: C.user.uid, byName: String(((state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {}).displayName || 'แอดมิน').slice(0, 60), ts: Date.now(), status: 'pending' }); el.remove(); showToast('ส่งเพลงแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); return; }
         var col = C.db.collection('musicLib'); await (song ? col.doc(x.id) : col.doc()).set(d);
         el.remove(); showToast('บันทึกเพลงแล้ว', 'success'); onDone && onDone();
       } catch (er) { busy = false; b.disabled = false; st(er && er.code === 'permission-denied' ? 'บันทึกไม่ได้: ต้องวางกฎ Firestore ชุดใหม่ก่อน' : 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); }

@@ -22,6 +22,7 @@
     '#rwMusPick .dv{flex:none;width:46px;height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;background:repeating-radial-gradient(circle,#1f1b2e 0 2px,#2b2540 2px 4px);border:2px solid #a78bfa}#rwMusPick .dv.pl{animation:rwSpinD 3s linear infinite}@keyframes rwSpinD{to{rotate:360deg}}#rwMusPick .tx{flex:1;min-width:0;text-align:left;color:#fff}#rwMusPick b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rwMusPick small{display:block;font-size:11px;color:#a5b4fc}#rwMusPick .bt{min-height:36px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);color:#fff}#rwMusPick .bt.pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}' +
     '.rwMc{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-top:6px;padding:7px 13px 7px 8px;border-radius:99px;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(236,72,153,.3));border:1px solid rgba(196,181,253,.4);color:#fff;font-size:12px;font-weight:800}.rwMc i{font-style:normal;flex:none;width:24px;height:24px;border-radius:99px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px}.rwMc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwMc.note{font-size:10px;padding:3px 8px 3px 4px;margin-top:2px}.rwMc.note i{width:17px;height:17px;font-size:9px}' +
     '.rwComp .rwActs #btnFeedMusic{width:40px!important;height:40px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;font-size:19px}#rwPostMusic{display:flex;justify-content:flex-start}';
+  css.textContent += '#rwSeg{position:fixed;inset:0;z-index:9750;background:rgba(2,6,23,.8);display:flex;align-items:flex-end;justify-content:center;color:#fff}@media(min-width:640px){#rwSeg{align-items:center}}#rwSeg .sh{width:100%;max-width:440px;padding:16px 16px max(env(safe-area-inset-bottom),18px);border-radius:24px 24px 0 0;background:#171420}#rwSeg .len,#rwSeg .bt2{display:flex;gap:7px;margin-top:12px}#rwSeg button{flex:1;min-height:40px;border-radius:99px;background:rgba(255,255,255,.1);font-size:12.5px;font-weight:800}#rwSeg button.on{background:#22d3ee;color:#04222b}#rwSeg button.pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}#rwSeg input{width:100%;margin-top:14px;-webkit-appearance:auto!important;appearance:auto!important;accent-color:#a78bfa}#rwSeg .at{text-align:center;font-size:12px;color:#cbd5e1}';
   document.head.appendChild(css);
 
   function stop() { au.pause(); cur = ''; sync(); }
@@ -35,6 +36,30 @@
   document.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-mc]'); if (!c) return; e.preventDefault(); e.stopPropagation(); play(c.getAttribute('data-mc')); }, true);
 
   /* หน้าเลือกเพลง: คืน {url,title} เมื่อเลือก • null = ไม่ใส่เพลง • undefined = ปิด */
+  /* เลือกท่อน (ฮุก/ท่อนโปรด): ตัดที่ Cloudinary ด้วย so_/du_ จึงใช้ได้ทั้งโพสต์ โน้ต และ Story */
+  window.rwPickSegment = function (x) {
+    return new Promise(function (done) {
+      var el = document.createElement('div'); el.id = 'rwSeg';
+      el.innerHTML = '<div class="sh"><b style="font-size:16px">✂️ เลือกท่อนเพลง</b><div style="font-size:12px;color:#c4b5fd">' + E(x.title) + '</div><div class="len">' + [[15, '15 วิ'], [30, '30 วิ'], [0, 'ทั้งเพลง']].map(function (l) { return '<button type="button" data-l="' + l[0] + '"' + (l[0] === 30 ? ' class="on"' : '') + '>' + l[1] + '</button>'; }).join('') + '</div><input type="range" min="0" max="0" value="0"><div class="at">เริ่มที่ 0:00</div><div class="bt2"><button type="button" data-s="x">ยกเลิก</button><button type="button" data-s="play">▶ ฟังท่อนนี้</button><button type="button" data-s="ok" class="pri">ใช้ท่อนนี้</button></div></div>';
+      document.body.appendChild(el);
+      var r = el.querySelector('input'), len = 30, pv = new Audio(x.url), t = 0;
+      var mm = function (v) { return Math.floor(v / 60) + ':' + ('0' + v % 60).slice(-2); };
+      var range = function () { var d = Math.floor(pv.duration || 0); r.max = Math.max(0, d - len); r.disabled = !len; if (!len) r.value = 0; label(); };
+      var label = function () { el.querySelector('.at').textContent = len ? 'เริ่มที่ ' + mm(+r.value) + ' ถึง ' + mm(+r.value + len) : 'ใช้ทั้งเพลง'; };
+      var halt = function () { pv.pause(); clearTimeout(t); };
+      var end = function (v) { halt(); el.remove(); done(v); };
+      var play = function () { halt(); try { pv.currentTime = +r.value; } catch (e) {} pv.play().catch(function () {}); if (len) t = setTimeout(halt, len * 1000); };
+      pv.addEventListener('loadedmetadata', range);
+      r.addEventListener('input', label); r.addEventListener('change', play);
+      el.addEventListener('click', function (e) {
+        var l = e.target.closest('[data-l]'); if (l) { len = +l.dataset.l; el.querySelectorAll('[data-l]').forEach(function (b) { b.classList.toggle('on', b === l); }); range(); return; }
+        var b = e.target.closest('[data-s]'); if (e.target === el || (b && b.dataset.s === 'x')) return end(null); if (!b) return;
+        if (b.dataset.s === 'play') return play();
+        var at = Math.floor(+r.value), url = len ? x.url.replace('/video/upload/', '/video/upload/so_' + at + ',du_' + len + '/') : x.url;
+        end({ url: url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80) });
+      });
+    });
+  };
   window.rwPickMusic = function (current) {
     return new Promise(async function (done) {
       var old = $('rwMusPick'); if (old) old.remove();
@@ -53,7 +78,7 @@
         if (e.target === el) return out(undefined);
         var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), u = b.getAttribute('data-u');
         if (a === 'x') out(undefined); else if (a === 'none') out(null); else if (a === 'pv') play(u);
-        else if (a === 'use') { var x = (lib || []).find(function (m) { return m.url === u; }); out(x ? { url: x.url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80) } : undefined); }
+        else if (a === 'use') { var x = (lib || []).find(function (m) { return m.url === u; }); if (!x) return out(undefined); stop(); window.rwPickSegment(x).then(function (v) { if (v) out(v); }); }
         else if (a === 'up') { out(undefined); window.rwSongEditor(null, function () { window.rwPickMusic(current); }); }
         else if (a === 'ed') { var y = (lib || []).find(function (m) { return m.url === u; }); out(undefined); window.rwSongEditor(y, function () { window.rwPickMusic(current); }); }
       });

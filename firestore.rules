@@ -486,6 +486,11 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
     // ค่าปรับประสิทธิภาพที่เจ้าของระบบตั้ง (ทุกคนอ่านได้)
+    // v2.471 แอดมินที่เจ้าของให้สิทธิ์ส่งเพลง (เพลงเข้าคลังเมื่อเจ้าของอนุมัติ)
+    match /musicEditors/{uid} {
+      allow read: if signedIn() && (ownerAcct() || request.auth.uid == uid);
+      allow write: if ownerAcct();
+    }
     match /config/{doc} {
       allow read: if signedIn();
       allow write: if ownerAcct();
@@ -553,6 +558,11 @@ service cloud.firestore {
         // ข้อความล่าสุด (สมาชิกทุกคน)
         (inc().diff(resource.data).affectedKeys().hasOnly(['lastTs', 'lastFrom', 'lastText']) && inc().lastFrom == request.auth.uid
           && inc().lastTs is int && inc().lastText is string && inc().lastText.size() <= 80)
+        // v2.469 อ่านแล้ว (เฉพาะช่องของตัวเอง) • หัวกลุ่มเปลี่ยนชื่อ/ไอคอน
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['read'])
+          && inc().read.diff(resource.data.get('read', {})).affectedKeys().hasOnly([request.auth.uid]) && inc().read[request.auth.uid] is int)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['name', 'ic']) && resource.data.owner == request.auth.uid
+          && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 30 && inc().ic is string && inc().ic.size() <= 8)
         // ออกจากกลุ่มเอง (ยกเว้นหัวกลุ่ม)
         || (inc().diff(resource.data).affectedKeys().hasOnly(['mem']) && resource.data.owner != request.auth.uid
           && inc().mem.size() == resource.data.mem.size() - 1 && !(request.auth.uid in inc().mem) && resource.data.mem.hasAll(inc().mem))
@@ -567,13 +577,21 @@ service cloud.firestore {
       match /messages/{mid} {
         allow read: if isMem();
         allow create: if isMem() && !blocked() && inc().from == request.auth.uid
-          && inc().keys().hasOnly(['from', 'fn', 'text', 'ts', 'murl', 'mkind', 'dur', 'peaks'])
+          && inc().keys().hasOnly(['from', 'fn', 'text', 'ts', 'murl', 'mkind', 'dur', 'peaks', 'st', 'ref'])
+          && inc().get('st', false) is bool && (!('ref' in inc()) || (inc().ref is map && inc().ref.keys().hasOnly(['n', 't']) && inc().ref.n is string && inc().ref.n.size() <= 40 && inc().ref.t is string && inc().ref.t.size() <= 80))
           && inc().fn is string && inc().fn.size() <= 40 && inc().ts is int && inc().text is string && inc().text.size() <= 1000
           && (inc().text.size() >= 1 || 'murl' in inc())
-          && (!('murl' in inc()) || (inc().murl is string && inc().murl.size() <= 400 && inc().get('mkind', '') in ['image', 'audio']
+          && (!('murl' in inc()) || (inc().murl is string && inc().murl.size() <= 400 && inc().get('mkind', '') in ['image', 'audio', 'video']
             && inc().murl.matches('^https://res[.]cloudinary[.]com/v2kacv7m/(image|video)/upload/.+')))
           && inc().get('dur', 0) is int && inc().get('peaks', '') is string && inc().get('peaks', '').size() <= 120;
         allow delete: if signedIn() && resource.data.from == request.auth.uid;
+        // v2.469 แก้ข้อความของตัวเอง • รีแอคได้เฉพาะช่องของตัวเอง
+        allow update: if isMem() && !blocked() && (
+          (resource.data.from == request.auth.uid && inc().diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+            && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 1000 && inc().edited == true)
+          || (inc().diff(resource.data).affectedKeys().hasOnly(['rx'])
+            && inc().rx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([request.auth.uid])
+            && (!(request.auth.uid in inc().rx) || (inc().rx[request.auth.uid] is string && inc().rx[request.auth.uid].size() <= 8))));
       }
       match /events/{eid} {
         allow read: if isMem();
@@ -696,7 +714,8 @@ service cloud.firestore {
       allow read: if signedIn();
       // v2.463 เจ้าของเพิ่ม/แก้ได้ • ข้อมูลเพลง+ปก+สิทธิ์ใช้งาน
       allow create, update: if ownerAcct() && inc().by == request.auth.uid
-        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden'])
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts', 'album', 'year', 'mood', 'copyright', 'license', 'link', 'cover', 'hidden', 'lyrics'])
+        && inc().get('lyrics', '') is string && inc().get('lyrics', '').size() <= 4000
         && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
         && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
         && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
@@ -712,7 +731,7 @@ service cloud.firestore {
       allow read: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
       allow create: if signedIn() && !blocked() && (myRole() in ['admin', 'moderator', 'manager'] || canModerate())
         && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status'])
-        && inc().type in ['about', 'delpost', 'other'] && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
+        && (inc().type in ['about', 'delpost', 'other'] || (inc().type == 'song' && myRole() == 'admin' && exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)))) && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
         && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
       allow update, delete: if ownerAcct();
     }

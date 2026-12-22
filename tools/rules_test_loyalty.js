@@ -355,6 +355,14 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('ปฏิทินกลุ่ม: สมาชิกเพิ่มได้', setDoc(doc(B, 'groupChats', 'g1', 'events', 'e1'), { title: 'กินข้าว', date: '2027-01-01', time: '18:00', note: '', by: 'G2', byName: 'b', ts: 1, going: {} }));
     await yes('ปฏิทินกลุ่ม: ตอบรับของตัวเองได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G1': true }));
     await no('ปฏิทินกลุ่ม: ตอบแทนคนอื่นไม่ได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'events', 'e1'), { 'going.G2': true }));
+    await setDoc(doc(A, 'groupChats', 'g1', 'messages', 'r1'), { from: 'G1', fn: 'a', text: 'hi', ts: 2, st: true, ref: { n: 'b', t: 'x' } });
+    await yes('กลุ่ม: แก้ข้อความตัวเองได้', fl.updateDoc(doc(A, 'groupChats', 'g1', 'messages', 'r1'), { text: 'แก้', edited: true }));
+    await no('กลุ่ม: แก้ข้อความคนอื่นไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { text: 'x', edited: true }));
+    await yes('กลุ่ม: รีแอคของตัวเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { 'rx.G2': '❤️' }));
+    await no('กลุ่ม: รีแอคแทนคนอื่นไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1', 'messages', 'r1'), { 'rx.G1': '❤️' }));
+    await yes('กลุ่ม: บันทึกอ่านแล้วของตัวเอง', fl.updateDoc(doc(B, 'groupChats', 'g1'), { 'read.G2': 5 }));
+    await no('กลุ่ม: สมาชิกเปลี่ยนชื่อกลุ่มไม่ได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { name: 'ใหม่', ic: '🔥' }));
+    await yes('กลุ่ม: หัวกลุ่มเปลี่ยนชื่อได้', fl.updateDoc(doc(A, 'groupChats', 'g1'), { name: 'ชื่อใหม่', ic: '🔥' }));
     await yes('กลุ่ม: สมาชิกออกเองได้', fl.updateDoc(doc(B, 'groupChats', 'g1'), { mem: fl.arrayRemove('G2') }));
   }
   { // v2.459 สิทธิ์ผู้สนับสนุน
@@ -369,6 +377,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
     const full = { title: 'a', artist: 'b', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'OWN', ts: 1, album: '', year: '2026', mood: 'ชิล', copyright: 'c', license: 'own', link: '', cover: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/x', hidden: false };
     await yes('คลังเพลง: เจ้าของเพิ่มพร้อมข้อมูลครบ', setDoc(doc(OW, 'musicLib', 'f1'), full));
+    await yes('คลังเพลง: มีเนื้อเพลงได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { lyrics: 'ล า' })));
     await yes('คลังเพลง: เจ้าของแก้ไขได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { title: 'ใหม่', hidden: true })));
     await no('คลังเพลง: สมาชิกแก้ไม่ได้', setDoc(doc(mkc('PL'), 'musicLib', 'f1'), Object.assign({}, full, { by: 'PL' })));
     await no('คลังเพลง: ปกจากเว็บนอกไม่ได้', setDoc(doc(OW, 'musicLib', 'f2'), Object.assign({}, full, { cover: 'https://evil.example/a.png' })));
@@ -388,6 +397,16 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'users', 'BD1'), { username: 'bd1', bd: old }); });
     await yes('วันเกิด: หมดวันแล้วล้างเพลงได้', fl.updateDoc(doc(U, 'users', 'BD1'), { 'bd.url': '', 'bd.title': '' }));
     await no('วันเกิด: เปลี่ยนวันก่อนครบรอบปีไม่ได้', fl.updateDoc(doc(U, 'users', 'BD1'), { bd: bd() }));
+  }
+  { // v2.471 สิทธิ์ส่งเพลง
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'ME1'), { role: 'admin', updatedBy: 'x' }); });
+    const AD = mkc('ME1'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const req = { type: 'song', data: { title: 'x' }, reason: '', by: 'ME1', byName: 'a', ts: 1, status: 'pending' };
+    await no('ส่งเพลง: แอดมินที่ยังไม่ได้สิทธิ์ส่งไม่ได้', setDoc(doc(AD, 'approvals', 's1'), req));
+    await no('ส่งเพลง: แอดมินให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(AD, 'musicEditors', 'ME1'), { by: 'ME1', ts: 1 }));
+    await yes('ส่งเพลง: เจ้าของให้สิทธิ์ได้', setDoc(doc(OW, 'musicEditors', 'ME1'), { by: 'OWN', ts: 1 }));
+    await yes('ส่งเพลง: ได้สิทธิ์แล้วส่งคำขอได้', setDoc(doc(AD, 'approvals', 's2'), req));
+    await no('ส่งเพลง: แอดมินเขียนคลังตรงไม่ได้', setDoc(doc(AD, 'musicLib', 's3'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME1', ts: 1 }));
   }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
