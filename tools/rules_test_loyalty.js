@@ -445,6 +445,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('มีม: เจ้าของอนุมัติ', updateDoc(doc(OW, 'memes', 'm1'), { status: 'live' }));
     await yes('ป้าย: สมาชิกอ่านรายชื่อนักพากย์ได้', getDoc(doc(U2, 'voiceActors', 'VA1')));
     await no('มีม: สมาชิกเพิ่มไม่ได้', setDoc(doc(U2, 'memes', 'm2'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1 }));
+    await yes('มีม: สมาชิกส่งรออนุมัติได้', setDoc(doc(U2, 'memes', 'm3'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'pending' }));
+    await no('มีม: สมาชิกเผยแพร่เองไม่ได้', setDoc(doc(U2, 'memes', 'm4'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'live' }));
+    await yes('มีม: สมาชิกถอนของตัวเองที่รออยู่ได้', deleteDoc(doc(U2, 'memes', 'm3')));
     await yes('มีม: ทุกคนอ่านได้', getDoc(doc(U2, 'memes', 'm1')));
     await no('มีม: สมาชิกลบไม่ได้', deleteDoc(doc(U2, 'memes', 'm1')));
   }
