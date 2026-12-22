@@ -12,7 +12,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
 
 function serve() {
   return new Promise(res => {
-    const srv = http.createServer((req, rsp) => { rsp.setHeader('Content-Type', 'text/html; charset=utf-8'); rsp.end(fs.readFileSync(FILE)); });
+    const srv = http.createServer(require('./test_http')(FILE));
     srv.listen(0, () => res(srv));
   });
 }
@@ -29,7 +29,13 @@ function serve() {
     p.on('pageerror', e => pageErrors.push(`${name}: ${e.message}`));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|navigator.vibrate/.test(m.text())) pageErrors.push(`${name} console: ${m.text().slice(0, 200)}`); });
     await p.route(/^(?!http:\/\/localhost)/, r => r.abort()); // ตัดเน็ตภายนอก (CDN/Google) ให้ผลคงที่
-    await p.goto(base); await p.waitForTimeout(1500);
+    await p.goto(base,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1500);
+    // UI smoke fixtures replace only Firebase operations; auth-specific tests exercise failures separately.
+    await p.evaluate(() => {
+      const C=window.YukoCloud; C.init=async()=>{C.ready=true;return C;}; C.auth={currentUser:null};
+      C.registerEmail=async email=>{ const fb={uid:'smoke-'+email.split('@')[0],email,emailVerified:false,sendEmailVerification:async()=>{}};C.user=fb;C.auth.currentUser=fb;return fb;};
+      C.adoptFirebaseUser=async(u,fb)=>{u.cloudUid=fb.uid;C.user=fb;C.auth.currentUser=fb;C.ready=false;return u;};
+    });
     return p;
   }
   async function register(p, displayName, username) {
@@ -94,7 +100,7 @@ function serve() {
   // ---------- เครื่อง A: สแกน QR ของ B ----------
   const A = await device('A');
   await register(A, 'อาร์ต', 'art01');
-  await A.goto(qrB.url.replace(/^https?:\/\/[^/]+\/[^?]*/, base)); await A.waitForTimeout(2500);
+  await A.goto(qrB.url.replace(/^https?:\/\/[^/]+\/[^?]*/, base),{waitUntil:'domcontentloaded'}); await A.waitForTimeout(2500);
   const aState = await A.evaluate(() => { const me = state.users.find(u => u.id === state.currentUserId); const f = state.users.find(u => u.username === 'mint01'); return { me: me && me.username, friend: f && f.displayName, isFriend: Boolean(me && f && me.friends.includes(f.id)) }; });
   ok('A ยังล็อกอินเป็นตัวเองหลังสแกน', aState.me === 'art01', aState.me);
   ok('A เห็นเพื่อนชื่อ มิ้นท์ (ไม่ใช่พี่แบงค์)', aState.friend === 'มิ้นท์', aState.friend);
@@ -103,7 +109,7 @@ function serve() {
   // B เปลี่ยนชื่อ → A สแกนใหม่ต้องได้ชื่อใหม่
   await B.evaluate(() => { applyPermanentDisplayName('มิ้นท์ใหม่'); saveState(); });
   const qrB2 = await B.evaluate(() => buildMyFriendQrUrl());
-  await A.goto(qrB2.replace(/^https?:\/\/[^/]+\/[^?]*/, base)); await A.waitForTimeout(2500);
+  await A.goto(qrB2.replace(/^https?:\/\/[^/]+\/[^?]*/, base),{waitUntil:'domcontentloaded'}); await A.waitForTimeout(2500);
   ok('สแกนซ้ำแล้วชื่อเพื่อนอัปเดตเป็นชื่อล่าสุด', await A.evaluate(() => state.users.find(u => u.username === 'mint01').displayName) === 'มิ้นท์ใหม่');
 
   // Google login ขณะล็อกอินบัญชีอื่นค้าง → ต้องไม่ผูกเข้าบัญชีที่ค้าง
@@ -111,9 +117,11 @@ function serve() {
   ok('Google ของคนอื่นไม่ผูกเข้าบัญชีที่ล็อกอินค้าง', g.mode === 'created' && g.me === 'เพื่อนใหม่' && !g.artLinked, JSON.stringify(g));
 
   // v2.88.0 หน้าเมนูรวม
-  await B.evaluate(() => document.querySelector('nav [data-tab="menu"]').click());
+  await B.evaluate(() => document.getElementById('yukoOrb').click());
+  await B.evaluate(() => [...document.querySelectorAll('#rwFanM button')].find(b => b.textContent.includes('ทางลัดทั้งหมด')).click());
+  await B.waitForTimeout(400);
   const menu = await B.evaluate(() => ({ visible: !document.getElementById('tab-menu').classList.contains('hidden'), name: document.getElementById('menuProfileName').textContent, cards: document.querySelectorAll('#menuHighlightsGrid .menu-card:not(.hidden)').length, directoryClosed: !document.getElementById('menuDirectory').open, activityGrouped: !!document.querySelector('#menuActivityGrid #rwCdCard') && !!document.querySelector('#menuActivityGrid #rwQsCard') }));
-  ok('แถบล่างกด ☰ แล้วเปิดหน้าเมนู พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards === 6 && menu.directoryClosed && menu.activityGrouped, JSON.stringify(menu));
+  ok('ผู้ช่วยบนแถบล่างเปิดทางลัดทั้งหมด พร้อมชื่อผู้ใช้', menu.visible && menu.name === 'มิ้นท์ใหม่' && menu.cards === 6 && menu.directoryClosed && menu.activityGrouped, JSON.stringify(menu));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = 'ไลฟ์'; i.dispatchEvent(new Event('input')); });
   ok('ค้นหาเมนู "ไลฟ์" เหลือการ์ดไลฟ์', await B.evaluate(() => { const v = [...document.querySelectorAll('#tab-menu .menu-card')].filter(e => !e.classList.contains('hidden') && !e.hasAttribute('data-menu-filtered')).map(e => e.dataset.menuGo); return document.getElementById('menuDirectory').open && v.length === 1 && v[0] === 'live'; }));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = ''; i.dispatchEvent(new Event('input')); document.querySelector('[data-menu-go="memory"]').click(); });
