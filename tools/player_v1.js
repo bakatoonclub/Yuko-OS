@@ -171,8 +171,10 @@
     s.querySelector('.disc').textContent = c ? '' : '🎵';
     s.querySelector('.bg').style.backgroundImage = c ? 'url("' + c + '")' : '';
     s.querySelector('[data-title]').textContent = t ? t.title : 'แตะเพลงเพื่อเริ่มฟัง';
-    s.querySelector('[data-artist]').textContent = t ? [t.artist, t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
-    note(t && t.copyright ? t.copyright : '');
+    var cov = !!(t && COVER.test(t.copyright || ''));
+    s.querySelector('[data-artist]').textContent = t ? [(cov ? 'คัฟเวอร์โดย ' : '') + (t.artist || ''), t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
+    note(t && t.copyright && !cov ? t.copyright : '');
+    var og = s.querySelector('[data-og]'), key = cov ? t.url : ''; if (og.dataset.u !== key) { og.dataset.u = key; og.innerHTML = cov ? ogHtml(t) : ''; }
     var ly = s.querySelector('[data-ly]'); ly.hidden = !(t && t.lyrics); ly.querySelector('div').textContent = (t && t.lyrics) || '';
     var found = window.rwMuRows(list().filter(function (x) { return !artist || same(x.artist, artist); }), s.querySelector('[data-k]').value.trim(), draw), rows = found.rows;
     var sh = s.querySelector('.sh'); sh.classList.toggle('art', !!artist);
@@ -181,7 +183,7 @@
     if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
     s.querySelector('.ls').innerHTML = (found.note ? '<p class="em">' + E(found.note) + '</p>' : '') + (err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
-      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id && (x.hidden || !x.license) ? '<button type="button" class="pub" data-a="pub">🚀 เผยแพร่</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
+      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((COVER.test(x.copyright || '') ? '🎤 คัฟเวอร์ • ' : '') + (x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id && (x.hidden || !x.license) ? '<button type="button" class="pub" data-a="pub">🚀 เผยแพร่</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
     }).join('') : busy ? '<p class="em">กำลังโหลด…</p>' : found.note ? '' : '<p class="em">' + (lib.length ? 'ยังไม่มีเพลงที่เผยแพร่' : 'ยังไม่มีเพลงในคลัง') + '<br><button type="button" class="pill" data-a="reload">🔄 โหลดใหม่</button></p>');
     sync(); time();
   }
@@ -224,7 +226,7 @@
         '<div class="card"><div class="bg"></div><div class="top"><div class="art-wrap"><div class="disc">🎵</div></div><div class="meta"><b data-title></b><small data-artist data-a="artist"></small></div></div><canvas class="spec"></canvas>' +
         '<div class="wave" role="slider" tabindex="0" aria-label="กรอเพลง" aria-valuemin="0" aria-valuemax="100"><span class="bubble" hidden></span><canvas></canvas></div><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">' + IC.prev + '</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button><button type="button" data-a="next" aria-label="เพลงถัดไป">' + IC.next + '</button></div>' +
-        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details><button type="button" class="rep" data-a="rep">⚖️ แจ้งเพลงละเมิดลิขสิทธิ์</button></div>' +
+        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><div data-og></div><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details><button type="button" class="rep" data-a="rep">⚖️ แจ้งเพลงละเมิดลิขสิทธิ์</button></div>' +
         '<input type="text" data-k placeholder="ค้นหาเพลง ศิลปิน อัลบั้ม"><div class="ls"></div></div>';
       s.addEventListener('input', function (e) { if (e.target.hasAttribute('data-k')) draw(); });
       /* รูดบนคลื่นเสียงหรือสเปกตรัมเพื่อกรอ: แสดงเวลาตามนิ้ว ปล่อยแล้วกระโดดตรงจุด */
@@ -265,10 +267,24 @@
   var loadedAt = 0;
   var find = function (url) { return lib.find(function (x) { return x.pid && String(url || '').indexOf(x.pid) >= 0; }); };
   var LIC = { own: 'เพลงของ RealWorld', permission: 'ใช้โดยได้รับอนุญาต', free: 'ปลอดค่าลิขสิทธิ์', cc: 'Creative Commons' };
+  /* v2.506 เพลงคัฟเวอร์: บอกว่าใครคัฟเวอร์ ต้นฉบับพับซ่อนไว้จนกว่าจะกดดู */
+  var COVER = /^คัฟเวอร์จาก: (.*?) — (.*)$/;
+  (function () { var st = document.createElement('style'); st.id = 'rwOgCss'; st.textContent = '.og{margin-top:6px;font-size:12px;color:#e2e8f0}.og summary{cursor:pointer;color:#c4b5fd;font-weight:800;list-style:none;padding:4px 0}.og summary::-webkit-details-marker{display:none}.og>div{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);line-height:1.9}.og button,.og a{display:inline-block;margin-top:4px;padding:5px 12px;border-radius:99px;background:rgba(139,92,246,.45);color:#fff;font-weight:800;text-decoration:none}'; document.head.appendChild(st); })();
+  function ogHtml(x) {
+    var m = COVER.exec(x.copyright || ''); if (!m) return '';
+    var o = list().find(function (y) { return y.url !== x.url && y.title === m[1] && y.artist === m[2] && !COVER.test(y.copyright || ''); });
+    var link = /^https:\/\/[^\s"<>]+$/.test(x.link || '') ? x.link : '';
+    return '<details class="og"><summary>🔍 ดูเพลงต้นฉบับ</summary><div><b>' + E(m[1]) + '</b> — ' + E(m[2]) + '<br>' + (o ? '<button type="button" data-orig="' + E(o.url) + '" data-ot="' + E(o.title) + '">▶ ฟังต้นฉบับ</button> ' : '') + (link ? '<a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">🔗 เปิดแหล่งต้นฉบับ</a>' : '') + '</div></details>';
+  }
+  window.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-orig]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); var c = $('btnCloseStoryViewer') || $('svClose'); if (b.closest('#svCredit') && c) c.click(); window.rwPlayer.open(b.dataset.orig, b.dataset.ot);
+  }, true);
   function creditHtml(x) {
     var cv = cover(x), link = /^https:\/\/[^\s"<>]+$/.test(x.link || '') ? x.link : '';
-    var src = [x.copyright, /^คัฟเวอร์จาก:/.test(x.copyright || '') ? '' : LIC[x.license]].filter(Boolean).join(' • ') || 'ยังไม่ได้ระบุที่มา';
-    return '<span class="d"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><button type="button" data-art="' + E(x.artist) + '">🎤 ' + E(x.artist || 'ไม่ระบุศิลปิน') + ' ›</button><small>' + E(src) + (link ? ' • <a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small></span>';
+    var cov = COVER.test(x.copyright || ''); if (cov) link = '';
+    var src = cov ? 'เพลงคัฟเวอร์' : [x.copyright, LIC[x.license]].filter(Boolean).join(' • ') || 'ยังไม่ได้ระบุที่มา';
+    return '<span class="d"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><button type="button" data-art="' + E(x.artist) + '">🎤 ' + (cov ? 'คัฟเวอร์โดย ' : '') + E(x.artist || 'ไม่ระบุศิลปิน') + ' ›</button><small>' + E(src) + (link ? ' • <a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small>' + ogHtml(x) + '</span>';
   }
   function decorate() {
     var chips = document.querySelectorAll('.rwMc[data-mc]'), tag = $('svMusic');

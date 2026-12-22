@@ -63,7 +63,7 @@
       '<button type="button" class="bt" data-a="check" style="width:100%;margin-top:10px">🔎 ตรวจชื่อเพลงกับฐานข้อมูลเพลง</button><div data-res style="font-size:12px;color:#cbd5e1"></div>' +
       '<label>ไม่เจอ? วางลิงก์ YouTube หรือเว็บของเพลงนี้<input type="url" data-f="src" maxlength="300" placeholder="https://..."></label><button type="button" class="bt" data-a="fromlink" style="width:100%;margin-top:6px">✨ ดึงจากลิงก์แล้วให้ AI กรอก</button><div data-res2 style="font-size:12px;color:#cbd5e1"></div>' +
       '<label style="display:flex;gap:8px;align-items:center;color:#fff;font-size:13px"><input type="checkbox" data-f="cv"' + (cvm ? ' checked' : '') + ' style="width:18px;height:18px"> 🎤 เป็นเพลงคัฟเวอร์</label>' +
-      '<div data-cvbox' + (cvm ? '' : ' hidden') + ' style="padding:4px 12px 10px;border-radius:14px;background:rgba(139,92,246,.14)"><label>ชื่อเพลงต้นฉบับ *<input type="text" data-f="ot" maxlength="70" value="' + E(cvm ? cvm[1] : '') + '"></label><label>ศิลปิน/เจ้าของต้นฉบับ *<input type="text" data-f="oa" maxlength="60" value="' + E(cvm ? cvm[2] : '') + '"></label><div style="font-size:11px;color:#c4b5fd;margin-top:6px">วางลิงก์ต้นฉบับในช่อง “ลิงก์แหล่งที่มา” ด้านล่าง • การให้เครดิตไม่เท่ากับได้รับอนุญาต เจ้าของเพลงขอให้ลบได้</div></div>' +
+      '<div data-cvbox' + (cvm ? '' : ' hidden') + ' style="padding:4px 12px 10px;border-radius:14px;background:rgba(139,92,246,.14)"><div style="font-size:11px;color:#c4b5fd;margin-top:4px">ช่อง “ศิลปิน” ด้านบน = คนที่คัฟเวอร์</div><label>เลือกต้นฉบับจากเพลงที่ลงไว้<select data-f="ofrom"><option value="">— พิมพ์เอง —</option></select></label><label>ชื่อเพลงต้นฉบับ *<input type="text" data-f="ot" maxlength="70" value="' + E(cvm ? cvm[1] : '') + '"></label><label>ศิลปิน/เจ้าของต้นฉบับ *<input type="text" data-f="oa" maxlength="60" value="' + E(cvm ? cvm[2] : '') + '"></label><div style="font-size:11px;color:#c4b5fd;margin-top:6px">วางลิงก์ต้นฉบับในช่อง “ลิงก์แหล่งที่มา” ด้านล่าง • การให้เครดิตไม่เท่ากับได้รับอนุญาต เจ้าของเพลงขอให้ลบได้</div></div>' +
       f('album', 'อัลบั้ม', 'ชื่ออัลบั้ม', 80) + '<div style="display:flex;gap:8px"><div style="flex:1">' + f('year', 'ปี', 'เช่น 2026', 4) + '</div><div style="flex:1"><label>หมวดอารมณ์<select data-f="mood">' + opt(moods, x.mood || '') + '</select></label></div></div>' +
       f('copyright', 'เจ้าของลิขสิทธิ์', '℗ ปี ค่ายหรือเจ้าของ', 160) + '<label>สิทธิ์การใช้งานของเรา *<select data-f="license"><option value="">— เลือก —</option>' + opt(LICENSE, x.license || '') + '</select></label>' + f('link', 'ลิงก์แหล่งที่มา', 'https://…', 300, 'url') +
       '<label>เนื้อเพลง (วางเองเฉพาะที่มีสิทธิ์เผยแพร่)<textarea data-f="lyrics" maxlength="4000" rows="5" style="width:100%;margin-top:4px;background:#0f0d18;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:16px;color:#fff">' + E(x.lyrics) + '</textarea></label>' +
@@ -73,6 +73,13 @@
     document.body.appendChild(el);
     var q = function (k) { return el.querySelector('[data-f="' + k + '"]'); }, val = function (k) { return q(k).value.trim(); }, st = function (m) { el.querySelector('[data-st]').textContent = m || ''; }, res = el.querySelector('[data-res]');
     el.addEventListener('change', function (e) { if (e.target.getAttribute('data-f') === 'cv') el.querySelector('[data-cvbox]').hidden = !e.target.checked; });
+    var originals = [];
+    function fromLib() { return originals.some(function (o) { return o.title === val('ot') && o.artist === val('oa'); }); }
+    window.rwMusicDocs(C.db).then(function (docs) {
+      originals = docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (o) { return o.id !== x.id && !/^คัฟเวอร์จาก:/.test(o.copyright || ''); });
+      var sel = q('ofrom'); originals.forEach(function (o, i) { var op = document.createElement('option'); op.value = String(i); op.textContent = o.title + ' — ' + (o.artist || 'ไม่ระบุศิลปิน'); if (cvm && o.title === cvm[1] && o.artist === cvm[2]) op.selected = true; sel.appendChild(op); });
+    }).catch(function () {});
+    el.addEventListener('change', function (e) { if (e.target.getAttribute('data-f') !== 'ofrom') return; var o = originals[Number(e.target.value)]; if (!e.target.value || !o) return; q('ot').value = o.title || ''; q('oa').value = o.artist || ''; if (!val('link') && o.link) q('link').value = o.link; });
     el.addEventListener('change', async function (e) {
       var up = e.target.getAttribute && e.target.getAttribute('data-up'), file = e.target.files && e.target.files[0]; if (!up || !file) return;
       if (up === 'audio') { if (file.size > 100 * 1024 * 1024) return st('ไฟล์เสียงต้องไม่เกิน 100MB'); audio = file; el.querySelector('[data-an]').textContent = '✓ ' + file.name; if (!val('title')) q('title').value = file.name.replace(/\.[^.]+$/, '').slice(0, 80); return; }
@@ -137,7 +144,7 @@
       /* ข้อมูลยังไม่ครบ → เก็บเป็นแบบร่าง (ซ่อนจากผู้ใช้) เติมทีหลังได้ */
       var isCv = q('cv').checked;
       if (isCv) {
-        if (!val('ot') || !val('oa') || !val('link')) return st('เพลงคัฟเวอร์ต้องใส่ชื่อเพลงต้นฉบับ ศิลปินต้นฉบับ และลิงก์ที่มา');
+        if (!val('ot') || !val('oa') || (!val('link') && !fromLib())) return st('เพลงคัฟเวอร์ต้องใส่ชื่อเพลงต้นฉบับ ศิลปินต้นฉบับ และลิงก์ที่มา (หรือเลือกต้นฉบับจากคลัง)');
         q('copyright').value = ('คัฟเวอร์จาก: ' + val('ot') + ' — ' + val('oa')).slice(0, 160); q('license').value = 'permission';
       }
       var lic = val('license');
