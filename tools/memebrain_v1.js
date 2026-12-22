@@ -43,7 +43,9 @@
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
   async function load(force) { var C = CU(); if (!C || busy || (!force && Date.now() - at < 12 * 3600000)) return; busy = true; try { var s = await C.db.collection('voiceLines').orderBy('ts', 'desc').limit(150).get(); extra = s.docs.map(function (d) { var v = d.data(); return { t: v.text, m: v.mood, a: !!v.auto }; }); at = Date.now(); } catch (e) { at = Date.now() - 11 * 3600000; } busy = false; try { localStorage.setItem(LS, JSON.stringify({ t: at, r: extra })); } catch (e) {} }
   setTimeout(load, 15000); setInterval(load, 3600000);
-  function all() { var o = extra.slice(); FULL.forEach(function (t) { o.push({ t: t, m: 'eat', f: 1 }); }); Object.keys(BANK).forEach(function (m) { BANK[m].forEach(function (t) { o.push({ t: t, m: m }); }); }); return o; }
+  /* v2.563 ชุดประโยคเฉพาะเหตุการณ์ (ปัดน้อง ตำรวจ ฯลฯ): โชว์ในสตูดิโอให้พากย์ แต่น้องไม่หยิบไปพูดเองตอนอยู่เฉย ๆ • เพิ่มด้วย rwPetLines.set('ชื่อชุด', { อารมณ์: [ประโยค] }) */
+  var SETS = {}; function set(k, o) { SETS[k] = o; }
+  function all() { var o = extra.slice(); Object.keys(SETS).forEach(function (k) { Object.keys(SETS[k]).forEach(function (m) { SETS[k][m].forEach(function (t) { o.push({ t: t, m: m, s: k }); }); }); }); FULL.forEach(function (t) { o.push({ t: t, m: 'eat', f: 1 }); }); Object.keys(BANK).forEach(function (m) { BANK[m].forEach(function (t) { o.push({ t: t, m: m }); }); }); return o; }
   function line(mood) { var L = all().filter(function (x) { return x.m === mood && !x.f && (!x.a || (window.rwVoiceKnows && window.rwVoiceKnows(x.t))); }); if (!L.length) return ''; var V = L.filter(function (x) { return window.rwVoiceKnows && window.rwVoiceKnows(x.t); }); if (V.length && Math.random() < .75) L = V; return L[Math.floor(Math.random() * L.length)].t; }
   var BAD = /(ควย|หี|เย็ด|เหี้ย|สัส|ดอกทอง|แม่มึง|พ่อมึง|ตาย|ฆ่า|http|@|พนัน|เหล้า|ยาบ้า)/i;
   /* AI แต่งประโยคใหม่เข้าคลัง (เฉพาะคนที่มีสิทธิ์พากย์) */
@@ -65,6 +67,6 @@
   function full(n) { var ai = window.rwPetFree && window.rwPetFree('full', true); if (ai && Math.random() < .6) return ai; var L = FULL.filter(function (t) { return t !== fullL; }), V = L.filter(function (t) { return window.rwVoiceKnows && window.rwVoiceKnows(t); }); if (V.length && Math.random() < .7) L = V; return fullL = n > 3 && L.indexOf(FULL[7]) >= 0 ? FULL[7] : L[Math.floor(Math.random() * L.length)]; }
   /* น้องใช้ประโยคจากคลังตอนนั่งเล่น/โดนจิ้ม/โดนชน (เลือกประโยคที่มีเสียงพากย์ก่อน) */
   setTimeout(function () { var f = window.rwPetFree; if (!f) return; window.rwPetFree = function (kind, raw) { if (raw) return f.apply(this, arguments); var c = window.rwPetCore, m = kind === 'bump' ? 'angry' : (c && c.mood && c.mood()) || 'ok'; return (Math.random() < .5 && line(m)) || f.apply(this, arguments) || line(m); }; }, 3000);
-  window.rwPetLines = { full: full, offer: offer, all: all, make: make, load: load, line: line };
+  window.rwPetLines = { set: set, full: full, offer: offer, all: all, make: make, load: load, line: line };
   window.rwMemeBrain = { FX: FX, pick: pick, react: react, burst: burst, dress: dress, feel: feel };
 })();

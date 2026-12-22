@@ -79,14 +79,14 @@
     if (cache[id] && !art.querySelector('.rwCp')) paint(art, id, cache[id].rows); /* การ์ดเพิ่งถูกสร้างใหม่ → วาดจากแคชทันที ไม่ให้กล่องหายแล้วโผล่ */
     await migrate(p, id);
     var c = cache[id];
-    if (force || !c || Date.now() - c.t > 30000) {
+    if (force || !c || (Date.now() - c.t > 300000 && (!window.rwLive || window.rwLive()))) { /* v2.563 เดิม 30 วิ กินโควตาอ่านหมดวัน */
       try { var s = await col(id).orderBy('ts', 'desc').limit(80).get(); c = cache[id] = { t: Date.now(), rows: s.docs.map(function (d) { return d.data(); }).reverse() }; } catch (e) { return; }
     }
     if (art.isConnected) paint(art, id, c.rows);
   }
   function scan(root) { Array.prototype.slice.call((root || document).querySelectorAll('article[data-pid]'), 0, 20).forEach(function (a) { load(a); }); }
   if (window.yukoEngage) { var hy = window.yukoEngage.hydrate; window.yukoEngage.hydrate = function (root) { var r = hy.apply(this, arguments); try { scan(root); } catch (e) {} return r; }; }
-  setInterval(function () { if (!document.hidden && CU()) document.querySelectorAll('article[data-pid]').forEach(function (a) { var r = a.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < innerHeight) load(a); }); }, 12000);
+  setInterval(function () { if (!document.hidden && (!window.rwLive || window.rwLive()) && CU()) document.querySelectorAll('article[data-pid]').forEach(function (a) { var r = a.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < innerHeight) load(a); }); }, 12000);
 
   async function send(art, p, text, inp, imgKey) {
     var id = docId(p);

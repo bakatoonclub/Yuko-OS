@@ -27,8 +27,8 @@
   };
   var stats = ls('rw_stats', { t: 0, m: {} }), loading = false;
   async function loadStats() {
-    var C = CU(); if (!C || loading || Date.now() - stats.t < 2 * 3600000) return; loading = true;
-    try { var s = await C.db.collection('stats').limit(1500).get(), m = {}; s.docs.forEach(function (d) { var x = d.data(); m[d.id] = [x.v || 0, x.b || 0]; }); stats = { t: Date.now(), m: m }; put('rw_stats', stats); } catch (e) { stats.t = Date.now() - 1.8 * 3600000; }
+    var C = CU(); if (!C || loading || Date.now() - stats.t < 8 * 3600000 || (window.rwQuota && window.rwQuota.full())) return; loading = true;
+    try { var s = await C.db.collection('stats').limit(1500).get(), m = {}; s.docs.forEach(function (d) { var x = d.data(); m[d.id] = [x.v || 0, x.b || 0]; }); stats = { t: Date.now(), m: m }; put('rw_stats', stats); } catch (e) { stats.t = Date.now() - 7.8 * 3600000; }
     loading = false;
   }
   window.rwStats = { v: function (k) { return (stats.m[k] || [0])[0]; }, week: week };

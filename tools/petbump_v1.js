@@ -22,15 +22,15 @@
   window.rwPetSpicy = function () { try { return !(state.settings && state.settings.petSpicy === false); } catch (e) { return true; } };
   var free = {}, asked = {};
   var BAD = /(ควย|หี|เย็ด|เหี้ย|สัส|สัตว์นรก|ดอกทอง|แม่มึง|พ่อมึง|ตาย|ฆ่า|http|@)/i;
-  var WHAT = { idle: 'ตอนนั่งเหงารอเจ้าของ', poke: 'ตอนเจ้าของจิ้มตัว', bump: 'ตอนโดนแถบเมนูชนกระเด็น' };
+  var WHAT = { full: 'ตอนอิ่มมากแล้วแต่เจ้าของยังป้อนข้าวไม่หยุด (บ่นขำๆ เช่น ท้องจะแตก ไม่งอน ไม่โกรธ)', idle: 'ตอนนั่งเหงารอเจ้าของ', poke: 'ตอนเจ้าของจิ้มตัว', bump: 'ตอนโดนแถบเมนูชนกระเด็น' };
   window.rwPetFree = function (kind) {
     var list = free[kind] || []; var line = list.shift();
     if (list.length < 2 && Date.now() - (asked[kind] || 0) > 30 * 60000 && window.rwAi && window.rwAi.avail()) {
       asked[kind] = Date.now();
       var i = (window.rwPet && window.rwPet.info && window.rwPet.info()) || {};
-      var tone = window.rwPetSpicy() ? 'กวนๆ ตลกคาเฟ่ หยาบได้แค่ระดับ "เว้ย/วะ/กวนตีน" ห้ามคำด่าหนักหรือเรื่องเพศ สุดท้ายยังรักเจ้าของ' : 'น่ารัก สุภาพ ขี้อ้อน';
+      var tone = window.rwPetSpicy() ? 'กวนๆ ตลกคาเฟ่ หยาบได้แค่ระดับ "เว้ย/วะ/กวนตีน" ห้ามคำด่าหนักหรือเรื่องเพศ สุดท้ายยังรักเจ้าของ' : 'น่ารัก สุภาพ ขี้อ้อน'; tone += ' ใช้ภาษาวัยรุ่น Gen Z และมุกมีมที่กำลังฮิตในไทยแบบเป็นธรรมชาติ ห้ามใส่ชื่อคน';
       window.rwAi.chat([{ role: 'system', content: 'คุณคือ "' + (i.name || 'น้อง') + '" สัตว์เลี้ยงวิญญาณในแอป พูดภาษาไทยเท่านั้น น้ำเสียง: ' + tone + ' คิดเองได้ มีความเห็นของตัวเอง' }, { role: 'user', content: 'แต่งคำพูดสั้นๆ 8 ประโยคไม่ซ้ำกัน ' + WHAT[kind] + ' บรรทัดละประโยค ไม่เกิน 50 ตัวอักษร ไม่ต้องใส่เลขข้อ' }], null, 400)
-        .then(function (r) { free[kind] = String((r && r.text) || '').split('\n').map(function (x) { return x.replace(/^[\s\-*•\d.)"]+|["\s]+$/g, ''); }).filter(function (x) { return x.length > 3 && x.length <= 70 && /[ก-๙]/.test(x) && !BAD.test(x) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(x); }).slice(0, 8); }).catch(function () {});
+        .then(function (r) { free[kind] = String((r && r.text) || '').split('\n').map(function (x) { return x.replace(/^[\s\-*•\d.)"]+|["\s]+$/g, ''); }).filter(function (x) { return x.length > 3 && x.length <= 70 && /[ก-๙]/.test(x) && !BAD.test(x) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(x); }).slice(0, 8); if (window.rwPetLines && window.rwPetLines.offer) free[kind].slice(0, 2).forEach(function (x) { window.rwPetLines.offer(x, { full: 'eat', idle: 'ok', poke: 'joy', bump: 'angry' }[kind] || 'ok'); }); }).catch(function () {});
     }
     return line || '';
   };
@@ -139,8 +139,14 @@
     });
     thud(); try { navigator.vibrate && navigator.vibrate([0, 160, 35]); } catch (e) {}
   }
+  /* v2.563 น้องหลบอยู่มุมจอตอนเปิดเมนู: แตะแล้วลากหรือปัดต่อได้จากจุดนั้นเลย */
+  document.addEventListener('pointerdown', function (e) {
+    var p = $('rwPet'); if (!isOpen || !p || !p.contains(e.target)) return; var i = moved.findIndex(function (m) { return m.el === p; }); if (i < 0) return; var m = moved.splice(i, 1)[0], r = p.getBoundingClientRect(); m.a.cancel(); p.classList.remove('rwbump'); held = m;
+    var x = r.left + r.width / 2 - 46, y = r.bottom - 104; p.classList.add('drag'); p.style.left = x + 'px'; p.style.top = y + 'px'; try { var S = window.rwPetCore.S(); S.x = x; S.y = y; } catch (er) {} setTimeout(function () { if (!p.matches('.carry,.rwfling')) p.classList.remove('drag'); }, 260);
+  }, true);
+  var held = null;
   function back() {
-    if (!isOpen) return; isOpen = false; if (moved.length) setTimeout(complain, 650);
+    if (!isOpen) return; isOpen = false; if (held) { held.el.style.zIndex = held.z; held = null; } if (moved.length) setTimeout(complain, 650);
     moved.forEach(function (m) {
       var r = m.el.animate([{ translate: m.to, scale: m.sc }, { translate: '-8px 0px', scale: '1 1', offset: 0.8 }, { translate: '0px 0px', scale: '1 1' }], { duration: 550, easing: 'cubic-bezier(.3,1.3,.5,1)' });
       m.a.cancel(); if (m.el.classList.contains('rwbump')) { m.el.classList.remove('rwbump'); trail(m.el); } if (m.f) { m.f.cancel(); m.el.style.pointerEvents = ''; } r.onfinish = function () { m.el.style.zIndex = m.z; };
