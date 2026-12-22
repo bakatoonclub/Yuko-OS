@@ -17,6 +17,7 @@
     return g.sort(function (p, q) { return q.n - p.n; }).slice(0, 3);
   }
   async function popular(x) {
+    if (x.hlPick) return [];
     var C = CU();
     if (C && x.id) { try { var s = await C.db.collection('musicLib').doc(x.id).collection('picks').limit(300).get(); if (s.docs.length) return group(s.docs.map(function (d) { return d.data(); })); } catch (e) {} }
     /* สำรอง: ท่อนที่เห็นในโพสต์ Story และโน้ตที่เข้าถึงได้ */
@@ -25,7 +26,7 @@
     (state.feedPosts || []).forEach(function (p) { add(p.music); }); (state.stories || []).forEach(function (p) { add(p.music); }); Object.keys(state.notes || {}).forEach(function (k) { add(state.notes[k] && state.notes[k].music); });
     return group(used);
   }
-  function remember(x, a, d) { var C = CU(); if (!C || !x.id) return; C.db.collection('musicLib').doc(x.id).collection('picks').doc(C.user.uid).set({ a: a, d: d, ts: Date.now() }).catch(function () {}); }
+  function remember(x, a, d) { var C = CU(); if (!C || !x.id || x.hlPick) return; C.db.collection('musicLib').doc(x.id).collection('picks').doc(C.user.uid).set({ a: a, d: d, ts: Date.now() }).catch(function () {}); }
   /* ท่อนแนะนำ: ช่วง 30 วิ ที่เสียงแน่นและดังที่สุด (ประมาณท่อนฮุกจากคลื่นเสียง) */
   function hook(fine, dur) {
     if (!fine || dur < 40) return null;
@@ -47,16 +48,16 @@
       var pops = [], tip = null;
       function chips() {
         var box = el.querySelector('.pop'); if (!box || !dur) return;
-        var list = pops.map(function (p, i) { return { p: p, t: (i ? '👥 นิยม' : '🔥 นิยมสุด') + ' ' + fmt(p.a).slice(0, -2) + ' • ' + Math.round(p.d) + ' วิ • ' + p.n + ' คน' }; });
+        var list = (window.rwSongHl ? window.rwSongHl.clean(x.hl) : []).filter(function (h) { return h.a < dur; }).map(function (h) { return { p: h, hl: 1, t: '⭐ ' + E(h.n) + ' ' + fmt(h.a).slice(0, -2) + ' • ' + Math.round(h.d) + ' วิ' }; }).concat(pops.map(function (p, i) { return { p: p, t: (i ? '👥 นิยม' : '🔥 นิยมสุด') + ' ' + fmt(p.a).slice(0, -2) + ' • ' + Math.round(p.d) + ' วิ • ' + p.n + ' คน' }; }));
         if (tip && !pops.some(function (p) { return Math.abs(p.a - tip.a) <= 3; })) list.push({ p: tip, t: '✨ แนะนำ ' + fmt(tip.a).slice(0, -2) + ' • 30 วิ' });
-        box.hidden = !list.length; box.innerHTML = list.map(function (c) { return '<button type="button" data-pop="' + r1(c.p.a) + ':' + r1(c.p.d) + '">' + c.t + '</button>'; }).join('');
+        box.hidden = !list.length; box.innerHTML = list.map(function (c) { return '<button type="button"' + (c.hl ? ' class="hl"' : '') + ' data-pop="' + r1(c.p.a) + ':' + r1(c.p.d) + '">' + c.t + '</button>'; }).join('');
       }
       popular(x).then(function (r) { pops = r; chips(); }).catch(function () {});
       var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
       function setView(from, span) { span = clamp(span, Math.min(6, dur), dur); v0 = clamp(from, 0, dur - span); v1 = v0 + span; }
       function zoomBy(k, centre) { var span = v1 - v0; if (centre === undefined) centre = (a >= v0 && a <= v1 && b >= v0 && b <= v1) ? (a + b) / 2 : (v0 + v1) / 2; var ns = clamp(span * k, Math.min(6, dur), dur); setView(centre - (centre - v0) / span * ns, ns); draw(); }
       function reveal(t) { if (t < v0 || t > v1) setView(t - (v1 - v0) / 2, v1 - v0); }
-      function setDur(d) { if (!d || !isFinite(d) || dur) return; dur = r1(d); b = Math.min(dur, 30); setView(0, Math.min(dur, 60)); draw(); setTimeout(chips, 0); }
+      function setDur(d) { if (!d || !isFinite(d) || dur) return; dur = r1(d); b = Math.min(dur, 30); setView(0, Math.min(dur, 60)); if (x.at) { a = r1(clamp(x.at.a, 0, dur - 1)); b = r1(Math.min(dur, a + x.at.d)); setView(a - (b - a) * .25, (b - a) * 1.6); } draw(); setTimeout(chips, 0); }
       au.addEventListener('loadedmetadata', function () { setDur(au.duration); });
       if (window.rwPlayer && window.rwPlayer.analyze) window.rwPlayer.analyze(x).then(function (r) { if (r) { peaks = r.peaks; fine = r.fine || null; setDur(r.dur); tip = hook(fine, dur); chips(); draw(); } }).catch(function () {});
       var X = function (t, w) { return (t - v0) / (v1 - v0 || 1) * w; };
@@ -152,7 +153,7 @@
         if (s.dataset.s === 'play') return au.paused ? fromIn() : (halt(), draw());
         var whole = !dur || (a <= 0.05 && b >= dur - 0.2), url = whole ? x.url : x.url.replace('/video/upload/', '/video/upload/so_' + r1(a) + ',du_' + r1(b - a) + '/');
         if (!whole) remember(x, r1(a), r1(b - a));
-        end({ url: url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80) });
+        end({ url: url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80), a: r1(whole ? 0 : a), d: r1(whole ? dur : b - a) });
       });
       setTimeout(draw, 50);
     });
@@ -163,6 +164,6 @@
     '#rwTrim canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#rwTrim .wf{height:150px;margin-top:6px;cursor:grab;border-radius:12px;background:rgba(0,0,0,.25)}#rwTrim .map{height:36px;margin-top:6px;border-radius:9px;background:rgba(0,0,0,.3);cursor:pointer}#rwTrim .zm{display:flex;align-items:center;justify-content:space-between;margin-top:10px}#rwTrim .zm button{width:44px;font-size:18px}#rwTrim .zm [data-len]{color:#fde68a;font-weight:900;font-size:13px}#rwTrim .ax{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}' +
     '#rwTrim .two{display:flex;gap:8px;margin-top:10px}#rwTrim .f{flex:1;min-width:0;padding:8px;border-radius:16px;background:rgba(255,255,255,.06);text-align:center}#rwTrim .f span{font-size:11px;font-weight:900;color:#c4b5fd}#rwTrim .f input{width:100%;text-align:center;margin:4px 0;padding:7px;border-radius:11px;background:#0d0b18;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:18px;font-variant-numeric:tabular-nums}#rwTrim .f div{display:flex;gap:3px}#rwTrim .f button{flex:1;min-height:32px;min-width:0!important;padding:0;font-size:11px}' +
     '#rwTrim .bt2{display:flex;gap:8px;margin-top:12px}#rwTrim .bt2 button{flex:1;min-height:46px;font-size:13.5px}#rwTrim .bt2 .pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}';
-  css.textContent += '#rwTrim .pop{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}#rwTrim .pop[hidden]{display:none}#rwTrim .pop button{flex:none;white-space:nowrap;background:linear-gradient(135deg,rgba(251,146,60,.35),rgba(236,72,153,.35));border:1px solid rgba(251,191,36,.45)}';
+  css.textContent += '#rwTrim .pop button.hl{order:-1;background:linear-gradient(135deg,#fbbf24,#f472b6);color:#1c1203}#rwTrim .pop{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}#rwTrim .pop[hidden]{display:none}#rwTrim .pop button{flex:none;white-space:nowrap;background:linear-gradient(135deg,rgba(251,146,60,.35),rgba(236,72,153,.35));border:1px solid rgba(251,191,36,.45)}';
   document.head.appendChild(css);
 })();

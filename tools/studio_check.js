@@ -59,6 +59,20 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) c
     await as('O', 'owner'); await p.evaluate(() => window.rwVoiceStudio('review')); await wait(500); await p.evaluate(() => document.querySelector('#rwVo [data-v=ok]')?.click()); await wait(500);
     ok(T + 'เสียง: อนุมัติแล้วน้องใช้ได้', await p.evaluate(async () => { await window.rwVoiceRefresh(); return window.rwVoiceHas('menu_market'); }));
     ok(T + 'เสียง: คนส่งได้รับแจ้ง', await p.evaluate(() => window.__sent.some(s => s[0] === 'VO' && /ผ่านแล้ว/.test(s[2]))));
+    { const Q = s => p.evaluate(s), tap2 = sel => Q('(()=>{const b=[...document.querySelectorAll("#rwVo ' + sel.replace(/"/g, '') + '")].find(x=>x.textContent.includes("สวัสดีจ้า"));b.click();b.click();})()');
+      await as('O', 'owner'); await Q(() => window.rwVoiceStudio('new')); await wait(700);
+      ok(T + 'พากย์แล้ว: ประโยคที่มีเสียงไม่อยู่ในรายการยังไม่มีเสียง', await Q(() => ![...document.querySelectorAll('#rwVo .lines .ln span')].some(s => s.textContent === 'สวัสดีจ้า')));
+      await Q(() => document.querySelector('#rwVo [data-v=lf][data-id=done]').click()); await wait(200); await tap2('[data-v=vd]'); await wait(200);
+      ok(T + 'แตะสองครั้ง: ป๊อปอัปมีอารมณ์ อัด อัปโหลด ส่ง', await Q(() => { const d = document.querySelector('#rwVo [data-qs]'); return !!d && ['rec', 'file', 'send', 'old'].every(k => d.querySelector('[data-q1=' + k + ']')) && d.querySelectorAll('[data-q1=mood]').length === 9 && d.querySelector('[data-qt]').value === 'สวัสดีจ้า'; }), await Q(() => document.querySelector('#rwVo [data-qs]')?.textContent));
+      const old = await Q(() => Object.keys(window.__D.petVoice)[0]);
+      await Q(() => document.querySelector('#rwVo [data-qs] [data-id=sad]').click()); await p.setInputFiles('#rwVo input[type=file]', { name: 'b.wav', mimeType: 'audio/wav', buffer: wav }); await wait(900);
+      await p.screenshot({ path: '/tmp/claude-0/s/182934767545/scratchpad/vo-pop-' + T.trim() + '.png' });
+      await Q(() => document.querySelector('#rwVo [data-qs] [data-q1=send]').click()); await wait(900);
+      ok(T + 'ป๊อปอัป: อัปเดตแทนของเดิม พร้อมอารมณ์ แล้วปิดเอง', await p.evaluate(o => { const v = Object.entries(window.__D.petVoice); return v.length === 1 && v[0][0] !== o && v[0][1].moods.includes('sad') && v[0][1].tg === 'menu_market' && !document.querySelector('#rwVo [data-qs]'); }, old), await Q(() => window.__D.petVoice));
+      await Q(() => { const i = document.querySelector('#rwVo [data-t]'); i.value = 'ประโยคใหม่ของเรา'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#rwVo [data-v=make]').click(); }); await wait(300);
+      await Q(() => { document.querySelector('#rwVo [data-qs] [data-id=sleep]').click(); document.querySelector('#rwVo [data-qs] [data-q1=keep]').click(); }); await wait(500);
+      ok(T + 'สร้างประโยค: เลือกอารมณ์แล้วเก็บเข้ารายการ', await Q(() => Object.values(window.__D.voiceLines || {}).some(x => x.text === 'ประโยคใหม่ของเรา' && x.mood === 'sleep') && /ประโยคใหม่ของเรา/.test(document.querySelector('#rwVo .lines .ln')?.textContent || '') && !document.querySelector('#rwVo [data-qs]')), await Q(() => window.__D.voiceLines));
+      await Q(() => document.getElementById('rwVo').remove()); }
     /* ให้/ถอนสิทธิ์พากย์ */
     await as('O', 'owner'); await p.evaluate(() => window.rwVoiceStudio('actors')); await wait(400); await p.evaluate(() => document.querySelector('#rwVo [data-v=actor][data-id=BEE]')?.click()); await wait(200);
     ok(T + 'ให้สิทธิ์พากย์: บันทึกจริง', await p.evaluate(() => !!(window.__D.voiceActors || {}).BEE));

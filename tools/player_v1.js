@@ -85,9 +85,12 @@
   function kick() { if (!raf && $('rwMplay')) raf = requestAnimationFrame(frame); }
   /* ตอนฟังเพลง ปิดเสียงเอฟเฟกต์ของแอป ให้เหลือแต่เสียงเพลง */
   function quiet(on) { if (on) { if (muteWas === undefined) muteWas = !!window.__rwMute; window.__rwMute = true; } else if (muteWas !== undefined) { window.__rwMute = muteWas; muteWas = undefined; } }
-  function pauseSoft() { if (!au || au.paused) return; clearTimeout(pauseT); fade(0, .45); pauseT = setTimeout(function () { au.pause(); pauseT = 0; }, 470); var b = document.querySelector('#rwMplay .pp'); if (b) b.innerHTML = IC.play; }
+  function pauseSoft() { if (!au || au.paused) return; clearTimeout(pauseT); fade(0, .45); pauseT = setTimeout(function () { au.pause(); pauseT = 0; }, 470); setIc(document.querySelector('#rwMplay .pp'), false); document.querySelectorAll('.rwBox').forEach(paintBox); }
   function resumeSoft() { clearTimeout(pauseT); pauseT = 0; if (AC && AC.state === 'suspended') AC.resume(); if (au.paused) { if (gn) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.setValueAtTime(0.001, AC.currentTime); } else au.volume = 0; au.play().catch(function () {}); } fade(1, .6); sync(); }
   var IC = { play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.5v13L9.5 12z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5.5v13l9.5-6.5z"/></svg>' };
+  /* v2.555 เขียนไอคอนเฉพาะตอนสถานะเปลี่ยน: เขียนซ้ำทุกเฟรมทำให้ไอคอนใต้เมาส์ถูกเปลี่ยนกลางคลิก กดหยุดไม่ติดและกระพริบ */
+  function setIc(b, on) { if (b && b.__on !== !!on) { b.__on = !!on; b.innerHTML = on ? IC.pause : IC.play; } }
+  function setTx(n, v) { if (n && n.textContent !== v) n.textContent = v; }
   /* เปลี่ยนแผ่น: แผ่นเก่าหมุนออก แผ่นใหม่กลิ้งเข้า ประกายโน้ตกระจาย */
   function swapFx(dir) {
     var disc = document.querySelector('#rwMplay .disc'), card = document.querySelector('#rwMplay .card');
@@ -130,7 +133,7 @@
   }
   function sync() {
     var s = $('rwMplay'); var on = !!(au && !au.paused && !pauseT); quiet(on); if (!s) return;
-    var b = s.querySelector('[data-a="pp"]'); if (b) b.innerHTML = on ? IC.pause : IC.play;
+    setIc(s.querySelector('[data-a="pp"]'), on);
     var disc = s.querySelector('.disc'); if (disc) disc.classList.toggle('spin', on);
     s.querySelector('.card').classList.toggle('live', on);
     s.querySelectorAll('.tr').forEach(function (r) { var me = cur && r.dataset.u === cur.url; r.classList.toggle('on', !!me); r.querySelector('.go').innerHTML = me && on ? IC.pause : IC.play; });
@@ -268,6 +271,16 @@
     load().then(function () { if (url && cur) cur = lib.find(function (x) { return x.url === url; }) || cur; draw(); });
   }
   function same(a, b) { var f = function (v) { return String(v || '').trim().toLowerCase(); }; return !!f(a) && f(a) === f(b); }
+  /* v2.555 กดชื่อหรือรูปคนร้อง: เป็นสมาชิก = เปิดโปรไฟล์ • ไม่ใช่ = หน้าเพลงของศิลปิน */
+  var SPLIT = /\s*(?:,|\s+feat\.?\s+|\s+ft\.?\s+)\s*/i;
+  function singers(s) { return String(s || '').split(SPLIT).map(function (n) { return n.trim(); }).filter(Boolean); }
+  async function goArtist(name) {
+    var n = String(name || '').trim().replace(/^@/, ''); if (!n) return;
+    var hit = function (u) { return u && (same(u.displayName, n) || same(u.username, n)); }, u = (state.users || []).find(hit), C = CU();
+    if (!u && C && C.searchPeople) { try { u = ((await C.searchPeople(n)) || []).find(hit) || (state.users || []).find(hit); } catch (e) {} }
+    if (!u) return openArtist(n);
+    if ($('rwMplay')) close(); openMemberProfile(u.id);
+  }
   function openArtist(name) { artist = (window.rwArtistMain && window.rwArtistMain(name)) || name; open(); draw(); }
   window.rwPlayer = { open: function (u, t) { artist = ''; open(u, t); }, close: close, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); } };
 
@@ -292,7 +305,7 @@
     var cv = cover(x), link = /^https:\/\/[^\s"<>]+$/.test(x.link || '') ? x.link : '';
     var cov = COVER.test(x.copyright || ''); if (cov) link = '';
     var src = cov ? 'เพลงคัฟเวอร์' : [x.copyright, LIC[x.license]].filter(Boolean).join(' • ') || (link ? '' : 'ยังไม่ได้ระบุที่มา');
-    return '<span class="d"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><button type="button" data-art="' + E(x.artist) + '">🎤 ' + (cov ? 'คัฟเวอร์โดย ' : '') + E(x.artist || 'ไม่ระบุศิลปิน') + ' ›</button><small>' + E(src) + (link ? (src ? ' • ' : '') + '<a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small>' + ogHtml(x) + '</span>';
+    var who = singers(x.artist); return '<span class="d" data-art="' + E(who[0] || '') + '"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><span class="who">' + (who.length ? who : ['']).map(function (n, i) { return '<button type="button" data-art="' + E(n) + '">' + (i ? '' : '🎤 ' + (cov ? 'คัฟเวอร์โดย ' : '')) + E(n || 'ไม่ระบุศิลปิน') + ' ›</button>'; }).join('') + '</span><small>' + E(src) + (link ? (src ? ' • ' : '') + '<a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small>' + ogHtml(x) + '</span>';
   }
   /* v2.511 กล่องแผ่นดิสก์ในโพสต์: รูปปก/ศิลปิน คลื่นเสียงกรอได้แม่นยำ เลือกบิตเรต เล่นในโพสต์ได้เลย */
   var boxRaf = 0;
@@ -310,8 +323,8 @@
     var who = artist && (state.users || []).find(function (p) { return same(p.displayName, artist) && p.avatar; }), pic = cv || (who && who.avatar) || '';
     var credit = x ? creditHtml(x) : '';
     return '<div class="rwBox" data-u="' + E(u) + '" data-title="' + E(title) + '"><div class="bg"' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '></div>' +
-      '<div class="row"><div class="vin"><i' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '>' + (pic ? '' : '🎵') + '</i>' + (who && cv ? '<img src="' + E(who.avatar) + '" alt="">' : '') + '</div>' +
-      '<div class="mt"><span class="of">✓ OFFICIAL</span><b>' + E(title) + '</b>' + (artist ? '<button type="button" data-bx="artist">🎤 ' + (x && COVER.test(x.copyright || '') ? 'คัฟเวอร์โดย ' : '') + E(artist) + ' ›</button>' : '') + '</div>' +
+      '<div class="row"><div class="vin"' + (artist ? ' data-bx="artist" data-n="' + E(singers(artist)[0]) + '" role="button" tabindex="0" aria-label="ดูโปรไฟล์ ' + E(singers(artist)[0]) + '"' : '') + '><i' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '>' + (pic ? '' : '🎵') + '</i>' + (who && cv ? '<img src="' + E(who.avatar) + '" alt="">' : '') + '</div>' +
+      '<div class="mt"><span class="of">✓ OFFICIAL</span><b>' + E(title) + '</b>' + (artist ? '<span class="who">' + singers(artist).map(function (n, i) { return '<button type="button" data-bx="artist" data-n="' + E(n) + '">' + (i ? '' : '🎤 ' + (x && COVER.test(x.copyright || '') ? 'คัฟเวอร์โดย ' : '')) + E(n) + ' ›</button>'; }).join('') + '</span>' : '') + '</div>' +
       '<button type="button" class="pp" data-bx="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button></div>' +
       '<div class="wv" role="slider" aria-label="กรอเพลง"><canvas></canvas><span class="bb" hidden></span></div><div class="tm"><span data-t>0:00</span><span data-d>--:--</span></div>' +
       '<div class="ft"><div class="ql">' + Q.map(function (q) { return '<button type="button" data-bx="q" data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div><button type="button" data-bx="full" aria-label="เปิดเครื่องเล่น">⤢</button></div>' +
@@ -334,13 +347,17 @@
       g.fillRect(x, (h - bh) / 2, Math.max(1.6, step * 0.62), bh);
     }
     g.fillStyle = '#fff'; if (k > 0 || drag != null) g.fillRect(Math.min(w - 2, k * w), 0, 2, h);
-    box.querySelector('[data-t]').textContent = mm(t); if (d) box.querySelector('[data-d]').textContent = mm(d);
-    var bb = box.querySelector('.bb'); bb.hidden = drag == null; if (drag != null) { bb.textContent = mm(t) + '.' + Math.floor((t % 1) * 10); bb.style.left = Math.max(8, Math.min(92, k * 100)) + '%'; }
-    box.classList.toggle('on', !!on); box.querySelector('.pp').innerHTML = on ? IC.pause : IC.play;
-    box.querySelectorAll('[data-q]').forEach(function (b) { b.classList.toggle('sel', b.dataset.q === quality()); });
+    setTx(box.querySelector('[data-t]'), mm(t)); if (d) setTx(box.querySelector('[data-d]'), mm(d));
+    var bb = box.querySelector('.bb'); if (bb.hidden !== (drag == null)) bb.hidden = drag == null; if (drag != null) { bb.textContent = mm(t) + '.' + Math.floor((t % 1) * 10); bb.style.left = Math.max(8, Math.min(92, k * 100)) + '%'; }
+    if (box.classList.contains('on') !== !!on) box.classList.toggle('on', !!on); setIc(box.querySelector('.pp'), on);
+    var qn = quality(); if (box.__q !== qn) { box.__q = qn; box.querySelectorAll('[data-q]').forEach(function (b) { b.classList.toggle('sel', b.dataset.q === qn); }); }
   }
-  function boxLoop() {
-    var live = false; document.querySelectorAll('.rwBox').forEach(function (b) { if (b._drag != null || (isCur(b) && au && !au.paused)) { live = true; paintBox(b); } else if (b.classList.contains('on')) paintBox(b); });
+  /* v2.555 คลื่นเสียงวาด 30 ครั้ง/วิ (เครื่องสเปกต่ำ 15) และข้ามกล่องที่อยู่นอกจอ */
+  var boxAt = 0;
+  function seen(b) { var r = b.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
+  function boxLoop(now) {
+    if (now - boxAt < (/\brw-(lite|p-low)\b/.test(document.documentElement.className) ? 64 : 31)) { boxRaf = requestAnimationFrame(boxLoop); return; }
+    boxAt = now; var live = false; document.querySelectorAll('.rwBox').forEach(function (b) { if (b._drag != null || (isCur(b) && au && !au.paused)) { live = true; if (b._drag != null || seen(b)) paintBox(b); } else if (b.classList.contains('on')) paintBox(b); });
     boxRaf = live ? requestAnimationFrame(boxLoop) : 0;
   }
   function boxKick() { if (!boxRaf) boxRaf = requestAnimationFrame(boxLoop); }
@@ -362,7 +379,7 @@
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-bx]'); if (!b) return; e.stopPropagation(); var a = b.dataset.bx;
       if (a === 'pp') playBox(box);
-      else if (a === 'artist') { var x = find(box.dataset.u); if (x) openArtist(x.artist); }
+      else if (a === 'artist') goArtist(b.dataset.n);
       else if (a === 'full') open(box.dataset.u, box.dataset.title);
       else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} if (isCur(box) && au) { var pos = au.currentTime, was = !au.paused; au.src = srcFor(cur, b.dataset.q); au.addEventListener('loadedmetadata', function () { try { au.currentTime = pos; } catch (er) {} if (was) au.play().catch(function () {}); }, { once: true }); } paintBox(box); }
     });
@@ -394,7 +411,7 @@
   setInterval(function () { if (!document.hidden) try { decorate(); } catch (er) {} }, 1500);
   window.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.rwCr [data-art]'); if (!b) return;
-    e.preventDefault(); e.stopImmediatePropagation(); var c = $('btnCloseStoryViewer') || $('svClose'); if (b.closest('#svCredit') && c) c.click(); openArtist(b.dataset.art);
+    e.preventDefault(); e.stopImmediatePropagation(); var c = $('btnCloseStoryViewer') || $('svClose'); if (b.closest('#svCredit') && c) c.click(); goArtist(b.dataset.art);
   }, true);
   /* ทุกป้ายเพลงในโพสต์/โน้ต เปิดเครื่องเล่นพร้อมสเปกตรัม */
   window.addEventListener('click', function (e) {
@@ -405,8 +422,8 @@
   var bcss = document.createElement('style'); bcss.id = 'rwBoxCss'; bcss.textContent =
     '.rwBox{position:relative;overflow:hidden;margin-top:8px;padding:14px;border-radius:24px;color:#fff;background:linear-gradient(145deg,#251c46,#120f22 60%,#2a1233);border:1px solid rgba(251,191,36,.35);box-shadow:0 14px 34px -14px rgba(124,58,237,.7),inset 0 1px 0 rgba(255,255,255,.1)}.rwBox>*{position:relative;z-index:1}.rwBox>.bg{position:absolute;inset:-30px;z-index:0;background:center/cover;filter:blur(34px) saturate(1.4);opacity:.28}' +
     '.rwBox .row{display:flex;align-items:center;gap:12px}.rwBox .vin{position:relative;flex:none;width:76px;height:76px}.rwBox .vin i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-size:24px;background:center/cover;border:9px solid #0b0a12;box-shadow:0 0 0 1px rgba(196,181,253,.45),0 8px 20px rgba(0,0,0,.55);background-color:#4c3f7a}.rwBox.on .vin i{animation:rwMplaySpin 5s linear infinite}.rwBox .vin img{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fbbf24}' +
-    '.rwBox .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rwBox .of{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:2px 8px;border-radius:99px;color:#1c1203;background:linear-gradient(90deg,#fde68a,#f59e0b)}.rwBox .mt b{max-width:100%;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rwBox .mt button{font-size:12px;font-weight:800;color:#c4b5fd;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}' +
-    '.rwBox .pp{flex:none;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#14101f!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(167,139,250,.65);border:0!important}.rwBox .pp svg{width:24px;height:24px;fill:currentColor}' +
+    '.rwBox .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rwBox .of{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:2px 8px;border-radius:99px;color:#1c1203;background:linear-gradient(90deg,#fde68a,#f59e0b)}.rwBox .mt b{max-width:100%;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rwBox .who,.rwCr .who{display:flex;flex-wrap:wrap;gap:0 10px;max-width:100%}.rwBox [data-bx="artist"],.rwCr [data-art]{cursor:pointer}.rwBox .who button{padding:5px 0!important}.rwBox .mt button{font-size:12px;font-weight:800;color:#c4b5fd;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}' +
+    '.rwBox .pp svg{pointer-events:none}.rwBox .pp{flex:none;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#14101f!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(167,139,250,.65);border:0!important}.rwBox .pp svg{width:24px;height:24px;fill:currentColor}' +
     '.rwBox .wv{position:relative;height:54px;margin-top:10px;touch-action:none;cursor:pointer}.rwBox .wv canvas{width:100%;height:100%;display:block}.rwBox .bb{position:absolute;bottom:56px;translate:-50% 0;padding:2px 9px;border-radius:99px;background:#fff;color:#14101f;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}.rwBox .bb[hidden]{display:none}' +
     '.rwBox .tm{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}.rwBox .ft{display:flex;align-items:center;gap:6px;margin-top:8px}.rwBox .ql{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.rwBox .ft button{flex:none;height:30px!important;min-height:0!important;padding:0 10px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.08)!important;color:#e2e8f0!important;font-size:11px!important;font-weight:800}.rwBox .ft button.sel{background:#22d3ee!important;color:#06222a!important;border-color:transparent!important}' +
     '.rwBox .rwCr{margin-top:6px}.rwBox .rwCr .d,.rwBox .rwCr [data-art]{display:none}' +

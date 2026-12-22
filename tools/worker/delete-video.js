@@ -167,19 +167,28 @@ async function wcOp(op, body, uid, env) {
     { const g = await hit('wcs:' + uid, 20, 60); if (!g.ok) return TOO(g.retry); }
     const text = String(body.text || '').trim().slice(0, 300); if (!text) return J({ error: 'bad' }, 400);
     const fn = (String(body.fn || 'ผู้เล่น').replace(/[@#:`*_~|>]/g, '').replace(/discord|clyde/ig, '').trim().slice(0, 30) || 'ผู้เล่น');
-    const r = await fetch(env.DC_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fn + ' • 🌍 RealWorld', content: text, allowed_mentions: { parse: [] } }) });
+    /* แท็กกลับได้เฉพาะคนที่เพิ่งคุยในห้องนั้น สูงสุด 3 คน ไม่มี @everyone */
+    let out = text.replace(/<@/g, '<\u200b@'); const users = [];
+    if (/@/.test(text) && env.DC_TOKEN && env.DC_CHANNEL) { try { const M = await wcLoad(env); for (const n of Object.keys(M.ids || {}).sort((a, b) => b.length - a.length)) if (users.length < 3 && out.includes('@' + n)) { out = out.split('@' + n).join('<@' + M.ids[n] + '>'); users.push(M.ids[n]); } } catch (e) {} }
+    const r = await fetch(env.DC_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fn + ' • 🌍 RealWorld', content: out.slice(0, 1900), allowed_mentions: { parse: [], users: users } }) });
     return J({ ok: r.ok, status: r.ok ? 200 : r.status });
   }
   if (!env.DC_TOKEN || !env.DC_CHANNEL) return J({ error: 'nobridge' }, 501);
   { const g = await hit('wcp:' + uid, 40, 60); if (!g.ok) return TOO(g.retry); }
-  const now = Date.now(); if (wcMem.data && now - wcMem.at < 8000) return J(wcMem.data);
+  const L = await wcLoad(env); return L.err ? J({ error: 'dc', status: L.err }, 502) : J(L.data);
+}
+/* v2.555 อ่านห้อง Discord (จำ 8 วิ) + รูปโปรไฟล์จริง • ids = ชื่อ→ไอดี ใช้ภายในเซิร์ฟเวอร์เพื่อแท็กกลับ ไม่ส่งออก */
+async function wcLoad(env) {
+  const DC = 'https://discord.com/api/v10', now = Date.now(); if (wcMem.data && now - wcMem.at < 8000) return wcMem;
   const r = await fetch(DC + '/channels/' + encodeURIComponent(env.DC_CHANNEL) + '/messages?limit=30', { headers: { Authorization: 'Bot ' + env.DC_TOKEN } });
-  if (!r.ok) return J({ error: 'dc', status: r.status }, 502);
-  const arr = await r.json();
-  const clean = (t) => String(t || '').replace(/<a?:(\w+):\d+>/g, ':$1:').replace(/<@[!&]?\d+>/g, '@ผู้ใช้').replace(/<#\d+>/g, '#ห้อง').slice(0, 300);
-  const msgs = (Array.isArray(arr) ? arr : []).filter(m => m && !m.webhook_id && !(m.author && m.author.bot) && m.content).map(m => ({ id: String(m.id), fn: String((m.member && m.member.nick) || (m.author && (m.author.global_name || m.author.username)) || 'Discord').slice(0, 40), text: clean(m.content), ts: Date.parse(m.timestamp) || now })).reverse();
-  wcMem = { at: now, data: { ok: true, msgs: msgs } };
-  return J(wcMem.data);
+  if (!r.ok) return { err: r.status };
+  const arr = await r.json(), ids = {};
+  const who = (m) => String((m.member && m.member.nick) || (m.author && (m.author.global_name || m.author.username)) || 'Discord').slice(0, 40);
+  const face = (a) => a && /^\d+$/.test(a.id || '') && /^\w+$/.test(a.avatar || '') ? 'https://cdn.discordapp.com/avatars/' + a.id + '/' + a.avatar + '.png?size=64' : '';
+  const clean = (t, m) => String(t || '').replace(/<@!?(\d+)>/g, (z, id) => { const u = (m.mentions || []).find(x => x && x.id === id); return u ? '@' + String(u.global_name || u.username).slice(0, 40) : z; }).replace(/<a?:(\w+):\d+>/g, ':$1:').replace(/<@[!&]?\d+>/g, '@ผู้ใช้').replace(/<#\d+>/g, '#ห้อง').slice(0, 300);
+  const msgs = (Array.isArray(arr) ? arr : []).filter(m => m && !m.webhook_id && !(m.author && m.author.bot) && m.content).map(m => ({ id: String(m.id), fn: (() => { const n = who(m); if (m.author && m.author.id) ids[n] = String(m.author.id); return n; })(), av: face(m.author), text: clean(m.content, m), ts: Date.parse(m.timestamp) || now })).reverse();
+  wcMem = { at: now, data: { ok: true, msgs: msgs }, ids: ids };
+  return wcMem;
 }
 export default {
   async fetch(req, env) {
