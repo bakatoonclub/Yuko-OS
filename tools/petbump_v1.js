@@ -44,7 +44,7 @@
   drawerBtn(); setTimeout(drawerBtn, 1500);
 
   /* ---------- ชน! ---------- */
-  var lastLine = '', moved = [], count = 0, lastAt = 0, AC = null, isOpen = false, wanderT = 0;
+  var lastLine = '', moved = [], count = 0, lastAt = 0, AC = null, isOpen = false;
   function thud() {
     try {
       if (window.__rwMute) return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); if (AC.state === 'suspended') AC.resume();
@@ -90,9 +90,9 @@
       var s = getComputedStyle(el); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return;
       var r = el.getBoundingClientRect(); if (!r.width || !r.height || r.width > innerWidth * 0.7 || r.height > 220 || r.bottom < 0 || r.top > innerHeight) return;
       if (r.left < edge && r.right > 0) {
-        var M = 18, dx = Math.max(0, innerWidth - r.right - M), dy = 0;
-        if (el.id === 'rwPet' || el.dataset.rwPet) { var minY = safeTop() + 92, maxY = Math.max(minY, innerHeight - r.height - 110), minX = Math.max(M, innerWidth * 0.42), maxX = Math.max(minX, innerWidth - r.width - M); dx = minX + Math.random() * (maxX - minX) - r.left; dy = pick([minY, (minY + maxY) / 2, maxY, minY + Math.random() * (maxY - minY)]) - r.top; }
-        out.push({ el: el, dx: dx, dy: dy });
+        var M = 18, dx = Math.max(0, innerWidth - r.right - M), dy = 0, sc = 1;
+        if (el.id === 'rwPet' || el.dataset.rwPet) { var strip = Math.max(44, innerWidth - edge); sc = Math.min(1, (strip - 4) / r.width); var minY = safeTop() + 92, maxY = Math.max(minY, innerHeight - r.height - 110); dx = edge + strip / 2 - (r.left + r.width / 2); dy = pick([minY, (minY + maxY) / 2, maxY, minY + Math.random() * (maxY - minY)]) - r.top; }
+        out.push({ el: el, dx: dx, dy: dy, sc: sc });
       }
     });
     return out;
@@ -106,30 +106,24 @@
     list.forEach(function (t) {
       if (!t.el.animate) return;
       var z = t.el.style.zIndex; t.el.style.zIndex = '9990';
-      var to = t.dx + 'px ' + t.dy + 'px', dx = t.dx, dy = t.dy, push = Math.min(10, Math.max(0, innerWidth - t.el.getBoundingClientRect().right - dx));
-      var a = t.el.animate(calm ? [{ translate: '0px 0px' }, { translate: to }] : [
+      var to = t.dx + 'px ' + t.dy + 'px', fin = t.sc + ' ' + t.sc, dx = t.dx, dy = t.dy, push = Math.min(10, Math.max(0, innerWidth - t.el.getBoundingClientRect().right - dx));
+      var a = t.el.animate(calm ? [{ translate: '0px 0px' }, { translate: to, scale: fin }] : [
         { translate: '0px 0px', scale: '1 1', offset: 0 }, { translate: (dx * 0.25) + 'px ' + (dy * 0.1 - 6) + 'px', scale: '.8 1.15', offset: 0.18 },
-        { translate: (dx + push) + 'px ' + (dy * 0.6) + 'px', scale: '.72 1.24', offset: 0.48 }, { translate: (dx - 30) + 'px ' + (dy * 1.04) + 'px', scale: '1.14 .9', offset: 0.7 },
-        { translate: (dx + 4) + 'px ' + dy + 'px', scale: '.94 1.05', offset: 0.86 }, { translate: to, scale: '1 1', offset: 1 }
+        { translate: (dx + push) + 'px ' + (dy * 0.6) + 'px', scale: '.72 1.24', offset: 0.48 }, { translate: (dx - 30) + 'px ' + (dy * 1.04) + 'px', scale: fin, offset: 0.7 },
+        { translate: (dx + 4) + 'px ' + dy + 'px', scale: fin, offset: 0.86 }, { translate: to, scale: fin, offset: 1 }
       ], { duration: calm ? 1 : 640, easing: 'ease-out', fill: 'forwards' });
-      moved.push({ el: t.el, a: a, z: z, to: to });
+      var isPet = t.el.id === 'rwPet' || !!t.el.dataset.rwPet, f = null;
+      if (!isPet) f = t.el.animate([{ opacity: getComputedStyle(t.el).opacity }, { opacity: 0 }], { duration: calm ? 1 : 420, delay: calm ? 0 : 320, fill: 'forwards' });
+      if (!isPet) t.el.style.pointerEvents = 'none';
+      moved.push({ el: t.el, a: a, f: f, z: z, to: to, sc: fin });
     });
     thud(); try { navigator.vibrate && navigator.vibrate([0, 160, 35]); } catch (e) {}
-    setTimeout(function () { if (isOpen) complain(); }, 720);
-    /* น้องคิดเอง: บางทีก็ย้ายที่ต่อเองแบบไม่ง้อใคร */
-    clearTimeout(wanderT); wanderT = setTimeout(function () {
-      var m = moved.filter(function (x) { return x.el.id === 'rwPet' || x.el.dataset.rwPet; })[0]; if (!isOpen || !m || calm || Math.random() > 0.5) return;
-      var r = m.el.getBoundingClientRect(), minY = safeTop() + 92, maxY = Math.max(minY, innerHeight - r.height - 110), ny = minY + Math.random() * (maxY - minY), nx = Math.max(innerWidth * 0.42, Math.min(innerWidth - r.width - 18, innerWidth * (0.45 + Math.random() * 0.4)));
-      var cur = m.to.split(' '), dx = parseFloat(cur[0]) + (nx - r.left), dy = parseFloat(cur[1] || 0) + (ny - r.top), to = dx + 'px ' + dy + 'px';
-      var a2 = m.el.animate([{ translate: m.to }, { translate: to }], { duration: 900, easing: 'cubic-bezier(.4,1.4,.5,1)', fill: 'forwards' }); m.a.cancel(); m.a = a2; m.to = to;
-      setTimeout(function () { if (isOpen && window.rwPet && window.rwPet.say) window.rwPet.say(pick(['ไม่อยู่ตรงนั้นแล้ว เราเลือกที่เองได้ 😌', 'ตรงนี้วิวดีกว่า อย่ามาตามนะ (แต่ตามก็ได้) 🙈', 'ขอย้ายที่ เบื่อโดนชน!']), 2800); }, 950);
-    }, 3800);
   }
   function back() {
-    if (!isOpen) return; isOpen = false; clearTimeout(wanderT);
+    if (!isOpen) return; isOpen = false; if (moved.length) setTimeout(complain, 650);
     moved.forEach(function (m) {
-      var r = m.el.animate([{ translate: m.to }, { translate: '-8px 0px', offset: 0.8 }, { translate: '0px 0px' }], { duration: 550, easing: 'cubic-bezier(.3,1.3,.5,1)' });
-      m.a.cancel(); r.onfinish = function () { m.el.style.zIndex = m.z; };
+      var r = m.el.animate([{ translate: m.to, scale: m.sc }, { translate: '-8px 0px', scale: '1 1', offset: 0.8 }, { translate: '0px 0px', scale: '1 1' }], { duration: 550, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+      m.a.cancel(); if (m.f) { m.f.cancel(); m.el.style.pointerEvents = ''; } r.onfinish = function () { m.el.style.zIndex = m.z; };
     });
     moved = [];
   }

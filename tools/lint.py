@@ -100,6 +100,10 @@ def main(path):
         if r.returncode:
             syntax_ok = False
             print(f'SYNTAX_ERROR script#{i}:', r.stderr.strip()[:400])
+    # เวลาใน changelog ต้องเป็นเวลาจริง ห้ามล้ำอนาคต (ใช้ `TZ=Asia/Bangkok date` ก่อนกรอก)
+    at = re.search(r"at: '(20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\+07:00)'", html)
+    if at and __import__('datetime').datetime.fromisoformat(at.group(1)).timestamp() > __import__('time').time() + 300:
+        print('CHANGELOG_TIME: FAIL (อยู่ในอนาคต)', at.group(1)); syntax_ok = False
     print('NODE_CHECK:', 'OK' if syntax_ok else 'FAIL')
     bad = dup or bad_tabs or undefined or not syntax_ok or [m for m in missing if m not in KNOWN_MISSING_IDS]
     sys.exit(1 if bad else 0)
