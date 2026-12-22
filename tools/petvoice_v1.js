@@ -187,12 +187,12 @@
       setBlob(null); textVal = ''; sending = false; showToast(isOwner() ? 'บันทึกเสียงแล้ว ✨ เลือกประโยคต่อไปได้เลย' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await refresh(true); draw();
     } catch (e) { showToast('ส่งไม่สำเร็จ: ' + ((e && (e.code === 'permission-denied' ? 'ยังไม่มีสิทธิ์ หรือยังไม่ได้วางกฎใหม่' : e.message)) || ''), 'warn'); sending = false; draw(); }
   }
-  async function open() {
+  async function open(startTab) {
     var C = CU(); if (!C) return showToast('เข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn');
     if (!isOwner() && !actor) { try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
-    if (el) await close(true); tab = 'new'; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
+    if (el) await close(true); tab = startTab || 'new'; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
     el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*" hidden></div>';
-    document.body.appendChild(el); draw(); document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') head(); });
+    document.body.appendChild(el); draw(); if (tab !== 'new') load(); document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') head(); });
     var file = el.querySelector('input[type=file]');
     file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (!f) return; if (f.size > 3 * 1048576) return showToast('ไฟล์ใหญ่เกิน 3MB', 'warn'); polish(f).then(function (res) { if (!el) return; setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); });
     el.addEventListener('input', function (e) { if (e.target.hasAttribute('data-t')) { textVal = e.target.value; var bx = el.querySelector('.lines'); if (bx) bx.innerHTML = lineList(textVal); ready(); } if (e.target.hasAttribute('data-q')) drawActors(e.target.value); });

@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var C = function () { return window.rwPetCore; };
-  var SUB = ['rwPetPnl', 'rwBag', 'rwPf', 'rwMk', 'rwPlay', 'rwMg', 'rwQs', 'rwArena', 'rwAr', 'rwVo'];
+  var SUB = ['rwPetPnl', 'rwBag', 'rwPf', 'rwMk', 'rwPlay', 'rwMg', 'rwQs', 'rwArena', 'rwAr', 'rwVo', 'rwStd'];
   var EXP = { cheer: 'joy', tsun: 'sulk', yan: 'happy', kuu: 'ok', dere: 'happy', intro: 'ok', sweet: 'joy', teen: 'joy', chuu: 'angry' };
   var el = null, ret = false, retAt = 0, showPer = false;
 
@@ -41,7 +41,7 @@
       ['arena', '🥊', 'ฝึกซ้อม', 'ลองพลังน้อง', 'rgba(248,113,113,.45)'],
       ['guide', '📖', 'คู่มือเลี้ยง', 'วิธีดูแลให้น้องรัก', 'rgba(148,163,184,.4)'],
       ['inbox', '🔔', 'ข่าวจาก' + S.name, un ? 'มีเรื่องใหม่ ' + un + ' เรื่อง' : 'ยังไม่มีอะไรใหม่', 'rgba(244,114,182,.42)']
-    ].concat(window.rwVoiceActor || window.rwOwnerNow ? [['voice', '🎙️', 'พากย์เสียงน้อง', 'อัดเสียงให้น้องพูด', 'rgba(251,113,133,.45)']] : []).concat([
+    ].concat(window.rwVoiceActor || window.rwOwnerNow ? [['voice', '✨', 'สตูดิโอ RealWorld', 'เสียงพากย์และตัวละคร', 'rgba(251,113,133,.45)']] : []).concat([
     ]);
     return T.map(function (t, i) { return '<button type="button" class="t" data-h="' + t[0] + '" style="--c1:' + t[4] + ';animation-delay:' + (90 + i * 35) + 'ms"><i>' + t[1] + '</i><span><b>' + E(t[2]) + '</b><small>' + E(t[3]) + '</small></span>' + (t[0] === 'inbox' && un ? '<em>' + (un > 9 ? '9+' : un) + '</em>' : '') + '</button>'; }).join('');
   }
@@ -77,7 +77,7 @@
       else if (k === 'chat') go(function () { c.tab('chat'); }); else if (k === 'guide') go(function () { c.tab('guide'); }); else if (k === 'inbox') go(function () { c.tab('inbox'); });
       else if (k === 'play') go(function () { window.rwPetPlay && window.rwPetPlay(); }); else if (k === 'bag') go(function () { window.rwPetBag && window.rwPetBag(); });
       else if (k === 'profile') go(function () { c.profile(); }); else if (k === 'market') go(function () { c.market(); });
-      else if (k === 'voice') go(function () { window.rwVoiceStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
+      else if (k === 'voice') go(function () { window.rwStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
     });
   }
   /* ปิดหน้าต่างย่อยทั้งหมดแล้ว → กลับเมนูหลัก */
