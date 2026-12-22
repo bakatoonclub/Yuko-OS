@@ -456,6 +456,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('พากย์: ไม่มีสิทธิ์ส่งไม่ได้', setDoc(doc(VA, 'petVoice', 'p1'), v('VA1', 'pending')));
     await no('พากย์: ให้สิทธิ์ตัวเองไม่ได้', setDoc(doc(VA, 'voiceActors', 'VA1'), { by: 'VA1', ts: 1 }));
     await yes('พากย์: เจ้าของให้สิทธิ์', setDoc(doc(OW, 'voiceActors', 'VA1'), { by: 'OWN', ts: 1 }));
+    { const FS = require('/tmp/yfb/node_modules/firebase/firestore'), mk = x => env.authenticatedContext(x, { email: x + '@x.co', email_verified: true }).firestore(), G1 = mk('WG1'), G2 = mk('WG2'), p = (d, u, n) => setDoc(doc(d, 'weekGoal', '2968', 'u', u), { n, ts: FS.serverTimestamp() });
+      await yes('เป้าหมายรวม: ส่งของตัวเองได้', p(G1, 'WG1', 5)); await yes('เป้าหมายรวม: เพิ่มได้', p(G1, 'WG1', 6)); await no('เป้าหมายรวม: ลดไม่ได้', p(G1, 'WG1', 2)); await no('เป้าหมายรวม: เกิน 50 ไม่ได้', p(G1, 'WG1', 51)); await no('เป้าหมายรวม: ส่งแทนคนอื่นไม่ได้', p(G2, 'WG1', 9));
+      await yes('เป้าหมายรวม: นับรวมได้', FS.getCountFromServer(FS.query(FS.collection(G2, 'weekGoal', '2968', 'u'), FS.where('n', '>=', 5)))); }
     { const FS = require('/tmp/yfb/node_modules/firebase/firestore'), HP = env.authenticatedContext('HLP', { email: 'hlp@x.co', email_verified: true }).firestore(), OWr = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore(), fb = (t, id) => ({ uid: 'QQ', type: t, text: 'ข้อความทดสอบ', status: 'new', note: '' });
       await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, 'feedback', 'hb'), fb('bug')); await setDoc(doc(d, 'feedback', 'hr'), fb('report')); });
       await no('ผู้ช่วยบั๊ก: ก่อนได้ยศอ่านไม่ได้', getDoc(doc(HP, 'feedback', 'hb'))); await yes('ผู้ช่วยบั๊ก: เจ้าของให้ยศได้', setDoc(doc(OWr, 'roles', 'HLP'), { role: 'helper', updatedBy: 'OWN', username: 'h', displayName: 'h' }));

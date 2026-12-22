@@ -944,6 +944,12 @@ service cloud.firestore {
       allow read: if signedIn(); // v2.539 อ่านได้เพื่อแสดงป้าย Creator
       allow write: if ownerAcct();
     }
+    // v2.559 เป้าหมายรวมประจำสัปดาห์: แต่ละคนบอกจำนวนกิจกรรมของตัวเอง (เพิ่มได้อย่างเดียว ไม่เกิน 50)
+    match /weekGoal/{w}/u/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && uid == request.auth.uid && w.matches('^[0-9]{4,6}$') && inc().keys().hasOnly(['n', 'ts']) && inc().ts == request.time
+        && inc().n is int && inc().n >= 1 && inc().n <= 50 && (resource == null || inc().n > resource.data.n);
+    }
     // v2.557 ด่านอายุ: ตั้งวันเกิดได้ครั้งเดียว แก้เองไม่ได้ (เจ้าของแก้ให้ได้) • ใช้ตัดสินสิทธิ์อ่านเสียงเรท 13/18
     match /ageGate/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || ownerAcct());
