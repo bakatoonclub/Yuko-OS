@@ -783,31 +783,6 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     </div>
   </div>
 
-  <!-- Unmistakable Center Update Pop-Up Modal -->
-  <div id="updatePopupModal" class="hidden fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="glass-accent rounded-3xl w-full max-w-sm p-5 border border-emerald-400/50 shadow-2xl space-y-4 animate-in text-center">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
-        <i data-lucide="rocket" class="w-6 h-6"></i>
-      </div>
-      <div class="space-y-1">
-        <h3 id="updPopTitle" class="text-base font-bold text-white">พบเวอร์ชันใหม่!</h3>
-        <p id="updPopVer" class="text-xs font-mono text-emerald-300">v2.28.1 → v2.x.x</p>
-        <p id="updPopNote" class="text-xs text-slate-300 leading-relaxed pt-1">กดอัปเดตตอนนี้เพื่อโหลดฟีเจอร์ล่าสุด (ข้อมูลเดิมไม่หาย ไม่ต้องสร้างไอคอนซ้ำ)</p>
-      </div>
-      <div id="updPopWorkWarn" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-3 py-2.5 text-left text-[11px] text-amber-200 leading-relaxed">
-        <div class="font-bold text-amber-300 flex items-center gap-1.5 mb-0.5">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>ตรวจพบงานที่กำลังทำค้างอยู่</span>
-        </div>
-        <div id="updPopWorkText">ระบบจะไม่รีเฟรชอัตโนมัติ และจะสำรองร่างข้อความไว้ให้ก่อนอัปเดตค่ะ</div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <button id="btnUpdPopNow" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">อัปเดตตอนนี้เลย</button>
-        <button id="btnUpdPopLater" class="w-full py-2.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">ไว้ภายหลัง (ไม่รีเฟรชตอนนี้)</button>
-      </div>
-    </div>
-  </div>
-
   <div class="min-h-screen flex flex-col lg:flex-row">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 glass border-r border-slate-800/80 p-4 sticky top-0 h-screen">
@@ -4179,7 +4154,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.448.0';
+    const APP_VERSION = '2.449.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4198,6 +4173,7 @@ body:not(.rw-can-open-legacy-admin) #btnProfileGoAdmin{display:none!important}
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.449.0', date: '2026-12-22', at: '2026-12-22T23:20:00+07:00', pub: ['🧹 เอาหน้าต่างอัปเดตกลางจอออก เวอร์ชันใหม่จะอัปเดตเองตอนว่าง หรือกดจากแถบเล็กด้านล่าง'], dev: ['ลบ #updatePopupModal และแจ้งเตือนซ้ำ เหลือ #updateBanner'] },
       { v: '2.448.0', date: '2026-12-22', at: '2026-12-22T23:00:00+07:00', pub: ['💬 แก้คอมเมนต์หาย: คอมเมนต์ สติกเกอร์ และรูปแนบ ส่งขึ้น Cloud แล้ว คนอื่นเห็น ปิดแอปแล้วไม่หาย', '☁️ คอมเมนต์เก่าที่ค้างอยู่ในเครื่องจะถูกส่งตามให้อัตโนมัติ'], dev: ['สาเหตุ: data-add-cmt / data-send-sticker / data-mpsend เขียนแค่ p.comments ในเครื่อง • tools/comments_v1.js เขียน posts/{id}/comments + แสดงตัวอย่าง 3 รายการ'] },
       { v: '2.447.0', date: '2026-12-22', at: '2026-12-22T22:30:00+07:00', pub: ['💥 มือถือ: เปิดเมนูซ้ายแล้วน้องโดนชนไปติดขอบขวา มีเสียง และบ่นตามนิสัย', '🧠 โยโกะและน้องคิดตามเวลาและสถานการณ์จริงมากขึ้น', '💬 ปุ่มคุยกับน้องเปลี่ยนชื่อเป็น “พูดคุยกับน้อง”'], dev: ['tools/petbump_v1.js • rwPet.say/info • rwSenseContext() ต่อท้าย buildSystemPrompt และ prompt ของน้อง'] },
       { v: '2.446.0', date: '2026-12-22', at: '2026-12-22T21:40:00+07:00', pub: ['🔔 แก้แท็กเพื่อนแล้วไม่ได้รับแจ้งเตือน (โดยเฉพาะโพสต์เฉพาะเพื่อน) • เปิดแอปทีหลังก็ยังมีป๊อปอัพบอกว่าถูกแท็ก'], dev: ['notifyMentions เช็คสิทธิ์จากเพื่อนของผู้โพสต์ • rwUiNotice เก็บคิวแท็กไว้จนแอปกลับมาแสดง • inbox mention เด้งย้อนหลังได้ 7 วัน'] },
@@ -7554,40 +7530,14 @@ ${memLines}
 
     function showUpdateNotification(latest, note, forcePopup = false) {
       const activeItems = getActiveWorkItems();
-      window.rwUiNotice?.({key:'update-available-'+latest,kind:'available',title:'มีอัปเดตใหม่',body:'เวอร์ชัน '+latest,action:()=>document.getElementById('updatePopupModal').classList.remove('hidden')});
       if (tryAutoUpdate('found')) return;
-      const warnBox = document.getElementById('updPopWorkWarn');
-      const warnText = document.getElementById('updPopWorkText');
-      const btnNow = document.getElementById('btnUpdPopNow');
+      /* v2.449 เอาหน้าต่างอัปเดตกลางจอออก เหลือแถบเล็กด้านล่าง (กดปิดได้) */
 
       document.getElementById('updateBannerTitle').textContent = `พบเวอร์ชันใหม่ v${latest}!`;
       document.getElementById('updateBannerSub').textContent = activeItems.length
         ? 'มีงานพิมพ์ค้าง — แตะเพื่อบันทึกแล้วอัปเดตอย่างปลอดภัย'
         : 'พร้อมอัปเดตเวอร์ชันใหม่';
-      document.getElementById('updPopTitle').textContent = `มีอัปเดตใหม่ v${latest}`;
-      document.getElementById('updPopVer').textContent = `v${APP_VERSION} → v${latest}`;
-      document.getElementById('updPopNote').textContent = 'ปรับปรุงการใช้งานและความเสถียร ดูรายละเอียดได้หลังอัปเดต';
-
-      if (warnBox && warnText && btnNow) {
-        if (activeItems.length) {
-          warnText.textContent = `กำลังมี: ${activeItems.join(', ')} — ระบบจะไม่รีเฟรชเอง และจะสำรองข้อมูลทั้งหมดไว้ก่อนอัปเดตค่ะ`;
-          warnBox.classList.remove('hidden');
-          btnNow.textContent = 'บันทึกทั้งหมดแล้วอัปเดต';
-        } else {
-          warnBox.classList.add('hidden');
-          btnNow.textContent = 'อัปเดตตอนนี้เลย';
-        }
-      }
-
       document.getElementById('updateBanner').classList.remove('hidden');
-      // Always pop up immediately for a newly discovered version (or manual check),
-      // without spamming again after user clicked "ไว้ภายหลัง" for the same version.
-      const __lsm = document.getElementById('liveStreamModal'); // v2.87.0 กำลังไลฟ์/คุยสด → แสดงแค่แถบเล็ก ไม่เด้งทับ
-      const __lvm = document.getElementById('liveVoiceModal');
-      const __onAir = (__lsm && !__lsm.classList.contains('hidden')) || (__lvm && !__lvm.classList.contains('hidden'));
-      if (!__onAir && forcePopup) {
-        document.getElementById('updatePopupModal').classList.remove('hidden');
-      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -7747,12 +7697,6 @@ ${memLines}
     /* v2.219 ปิดหน้าต่างประวัติอัปเดต: ดูโมดูล rwCl ด้านล่าง */
     document.getElementById('btnForceRefreshApp').addEventListener('click', reloadLatestVersion);
     document.getElementById('btnApplyUpdateNow').addEventListener('click', reloadLatestVersion);
-    document.getElementById('btnUpdPopNow').addEventListener('click', reloadLatestVersion);
-    document.getElementById('btnUpdPopLater').addEventListener('click', () => {
-      dismissedPopupVersion = detectedNewVersion;
-      document.getElementById('updatePopupModal').classList.add('hidden');
-      showToast('ยังไม่รีเฟรชค่ะ แตะแถบด้านล่างเพื่ออัปเดตได้ทุกเมื่อ', 'info');
-    });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForNewVersion(false);
       else saveDraftBackup(false);
