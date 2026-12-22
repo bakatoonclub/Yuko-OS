@@ -22,7 +22,7 @@
     if (au) return au;
     au = new Audio(); if (!noCors) au.crossOrigin = 'anonymous'; au.preload = 'metadata';
     au.addEventListener('timeupdate', time); au.addEventListener('loadedmetadata', time);
-    au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('ended', function () { step(1); });
+    au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('play', function () { boxKick(); }); au.addEventListener('pause', function () { document.querySelectorAll('.rwBox').forEach(paintBox); }); au.addEventListener('ended', function () { if (cur && /du[_]/.test(cur.url)) { try { au.currentTime = 0; } catch (e) {} au.pause(); return; } step(1); });
     au.addEventListener('error', function () {
       if (!cur) return;
       if (au.src !== cur.url) { au.src = cur.url; au.play().catch(function () {}); note('คุณภาพนี้เล่นไม่ได้ เล่นไฟล์มาตรฐานแทน'); }
@@ -107,7 +107,7 @@
     var same = cur && cur.url === t.url; cur = t; clearTimeout(pauseT); pauseT = 0; prep(t);
     if (!same || at != null) { a.src = srcFor(t, quality()); if (at) a.addEventListener('loadedmetadata', function () { try { a.currentTime = at; } catch (e) {} }, { once: true }); }
     if (gn && AC) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.setValueAtTime(same ? 1 : 0.001, AC.currentTime); } else a.volume = 1;
-    a.play().catch(function () {}); if (!same) fade(1, .45); draw();
+    a.play().catch(function () {}); if (!same) fade(1, /du[_]/.test(t.url) ? .08 : .45); draw();
   }
   function toggle(t) { if (cur && t && cur.url === t.url && au && au.src) { if (!au.paused && !pauseT) pauseSoft(); else resumeSoft(); } else if (t) play(t); }
   function list() { return lib.filter(function (x) { return owner() || (!x.hidden && x.license); }); }
@@ -231,7 +231,7 @@
       s.addEventListener('input', function (e) { if (e.target.hasAttribute('data-k')) draw(); });
       /* รูดบนคลื่นเสียงหรือสเปกตรัมเพื่อกรอ: แสดงเวลาตามนิ้ว ปล่อยแล้วกระโดดตรงจุด */
       var area = null, x0 = function (e) { var r = area.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
-      var seek = function (p) { var d = total(); if (au && d) { try { au.currentTime = p * d; } catch (er) {} } };
+      var seek = function (p) { var d = total(); if (au && d) seekSoft(p * d); };
       s.addEventListener('pointerdown', function (e) { var w = e.target.closest('.wave,.spec'); if (!w || !cur) return; e.preventDefault(); area = w; try { w.setPointerCapture(e.pointerId); } catch (er) {} scrub = x0(e); kick(); });
       s.addEventListener('pointermove', function (e) { if (scrub == null || !area) return; scrub = x0(e); kick(); });
       var up = function (e) { if (scrub == null) return; var p = e.type === 'pointerup' ? x0(e) : scrub; scrub = null; area = null; seek(p); kick(); try { navigator.vibrate && navigator.vibrate(8); } catch (er) {} };
@@ -283,8 +283,83 @@
   function creditHtml(x) {
     var cv = cover(x), link = /^https:\/\/[^\s"<>]+$/.test(x.link || '') ? x.link : '';
     var cov = COVER.test(x.copyright || ''); if (cov) link = '';
-    var src = cov ? 'เพลงคัฟเวอร์' : [x.copyright, LIC[x.license]].filter(Boolean).join(' • ') || 'ยังไม่ได้ระบุที่มา';
-    return '<span class="d"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><button type="button" data-art="' + E(x.artist) + '">🎤 ' + (cov ? 'คัฟเวอร์โดย ' : '') + E(x.artist || 'ไม่ระบุศิลปิน') + ' ›</button><small>' + E(src) + (link ? ' • <a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small>' + ogHtml(x) + '</span>';
+    var src = cov ? 'เพลงคัฟเวอร์' : [x.copyright, LIC[x.license]].filter(Boolean).join(' • ') || (link ? '' : 'ยังไม่ได้ระบุที่มา');
+    return '<span class="d"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '></span><span class="c"><button type="button" data-art="' + E(x.artist) + '">🎤 ' + (cov ? 'คัฟเวอร์โดย ' : '') + E(x.artist || 'ไม่ระบุศิลปิน') + ' ›</button><small>' + E(src) + (link ? (src ? ' • ' : '') + '<a href="' + E(link) + '" target="_blank" rel="noopener noreferrer">ที่มา</a>' : '') + '</small>' + ogHtml(x) + '</span>';
+  }
+  /* v2.511 กล่องแผ่นดิสก์ในโพสต์: รูปปก/ศิลปิน คลื่นเสียงกรอได้แม่นยำ เลือกบิตเรต เล่นในโพสต์ได้เลย */
+  var boxRaf = 0;
+  var BARS = 72;
+  function trackOf(box) { var u = box.dataset.u, x = find(u); return x ? Object.assign({}, x, { url: u }) : { url: u, title: box.dataset.title || 'เพลง' }; }
+  function isCur(box) { return !!(cur && cur.url === box.dataset.u); }
+  /* กรอแบบนุ่ม: เบาเสียงลงแวบเดียว กระโดด แล้วดังกลับ */
+  function seekSoft(at) {
+    if (!au) return; var go = function () { try { au.currentTime = at; } catch (e) {} };
+    if (au.paused || !gn) return go();
+    fade(0.001, .06); setTimeout(function () { go(); fade(1, .18); }, 70);
+  }
+  function boxHtml(c, x) {
+    var u = c.getAttribute('data-mc'), title = (x && x.title) || c.textContent.replace(/^[▶❚\s]*🎵\s*/, ''), artist = (x && x.artist) || '', cv = x && cover(x);
+    var who = artist && (state.users || []).find(function (p) { return same(p.displayName, artist) && p.avatar; }), pic = cv || (who && who.avatar) || '';
+    var credit = x ? creditHtml(x) : '';
+    return '<div class="rwBox" data-u="' + E(u) + '" data-title="' + E(title) + '"><div class="bg"' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '></div>' +
+      '<div class="row"><div class="vin"><i' + (pic ? ' style="background-image:url(&quot;' + E(pic) + '&quot;)"' : '') + '>' + (pic ? '' : '🎵') + '</i>' + (who && cv ? '<img src="' + E(who.avatar) + '" alt="">' : '') + '</div>' +
+      '<div class="mt"><span class="of">✓ OFFICIAL</span><b>' + E(title) + '</b>' + (artist ? '<button type="button" data-bx="artist">🎤 ' + (x && COVER.test(x.copyright || '') ? 'คัฟเวอร์โดย ' : '') + E(artist) + ' ›</button>' : '') + '</div>' +
+      '<button type="button" class="pp" data-bx="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button></div>' +
+      '<div class="wv" role="slider" aria-label="กรอเพลง"><canvas></canvas><span class="bb" hidden></span></div><div class="tm"><span data-t>0:00</span><span data-d>--:--</span></div>' +
+      '<div class="ft"><div class="ql">' + Q.map(function (q) { return '<button type="button" data-bx="q" data-q="' + q[0] + '">' + (q[0] === 'orig' ? 'ต้นฉบับ' : q[0] + 'k') + '</button>'; }).join('') + '</div><button type="button" data-bx="full" aria-label="เปิดเครื่องเล่น">⤢</button></div>' +
+      (credit ? '<div class="rwCr">' + credit + '</div>' : '') + '</div>';
+  }
+  function paintBox(box) {
+    var cv = box.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var mine = isCur(box), data = cache[box.dataset.u], d = (mine && au && isFinite(au.duration) && au.duration) || (data && data.dur) || 0;
+    var drag = box._drag, t = drag != null ? drag * d : (mine && au ? au.currentTime : 0), k = drag != null ? drag : (d ? t / d : 0), on = mine && au && !au.paused && !pauseT;
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var grad = g.createLinearGradient(0, 0, w, 0); grad.addColorStop(0, '#22d3ee'); grad.addColorStop(.5, '#a78bfa'); grad.addColorStop(1, '#f472b6');
+    var step = w / BARS, f = on && data ? Math.min(data.n - 1, Math.floor(t * FPS)) : -1;
+    for (var i = 0; i < BARS; i++) {
+      var pk = data ? data.peaks[Math.floor(i / BARS * data.peaks.length)] : 0.22 + 0.18 * Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23));
+      var amp = Math.max(0.08, pk), near = Math.abs(i / BARS - k);
+      if (f >= 0 && near < 0.12) amp = Math.min(1, amp * 0.55 + (data.frames[f * BANDS + (i % BANDS)] / 255) * 0.75);
+      var bh = Math.max(3, amp * (h - 4)), x = i * step + step * 0.18;
+      g.fillStyle = i / BARS <= k ? grad : 'rgba(226,232,240,.22)';
+      g.fillRect(x, (h - bh) / 2, Math.max(1.6, step * 0.62), bh);
+    }
+    g.fillStyle = '#fff'; if (k > 0 || drag != null) g.fillRect(Math.min(w - 2, k * w), 0, 2, h);
+    box.querySelector('[data-t]').textContent = mm(t); if (d) box.querySelector('[data-d]').textContent = mm(d);
+    var bb = box.querySelector('.bb'); bb.hidden = drag == null; if (drag != null) { bb.textContent = mm(t) + '.' + Math.floor((t % 1) * 10); bb.style.left = Math.max(8, Math.min(92, k * 100)) + '%'; }
+    box.classList.toggle('on', !!on); box.querySelector('.pp').innerHTML = on ? IC.pause : IC.play;
+    box.querySelectorAll('[data-q]').forEach(function (b) { b.classList.toggle('sel', b.dataset.q === quality()); });
+  }
+  function boxLoop() {
+    var live = false; document.querySelectorAll('.rwBox').forEach(function (b) { if (b._drag != null || (isCur(b) && au && !au.paused)) { live = true; paintBox(b); } else if (b.classList.contains('on')) paintBox(b); });
+    boxRaf = live ? requestAnimationFrame(boxLoop) : 0;
+  }
+  function boxKick() { if (!boxRaf) boxRaf = requestAnimationFrame(boxLoop); }
+  function need(box) { var u = box.dataset.u; if (cache[u] || box._an) return; box._an = 1; analyze({ url: u }).then(function () { paintBox(box); }).catch(function () {}); }
+  var boxIo = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { need(e.target); paintBox(e.target); boxIo.unobserve(e.target); } }); }, { rootMargin: '80px' }) : null;
+  function playBox(box) { var t = trackOf(box); if (isCur(box) && au && au.src) toggle(t); else { if (au && !au.paused) au.pause(); start(t); } need(box); setTimeout(function () { boxKick(); paintBox(box); }, 60); }
+  function bindBox(box) {
+    var wv = box.querySelector('.wv'), at = function (e) { var r = wv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    wv.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); need(box); try { wv.setPointerCapture(e.pointerId); } catch (er) {} box._drag = at(e); boxKick(); });
+    wv.addEventListener('pointermove', function (e) { if (box._drag != null) box._drag = at(e); });
+    var up = function (cancel) {
+      if (box._drag == null) return; var k = box._drag; box._drag = null; if (cancel) return paintBox(box);
+      var data = cache[box.dataset.u];
+      if (isCur(box) && au && isFinite(au.duration)) { seekSoft(k * au.duration); if (au.paused) resumeSoft(); }
+      else { if (au && !au.paused) au.pause(); var sec = data ? k * data.dur : 0; start(trackOf(box), sec || 0.01); }
+      setTimeout(function () { boxKick(); paintBox(box); }, 120); try { navigator.vibrate && navigator.vibrate(8); } catch (er) {}
+    };
+    wv.addEventListener('pointerup', function () { up(false); }); wv.addEventListener('pointercancel', function () { up(true); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bx]'); if (!b) return; e.stopPropagation(); var a = b.dataset.bx;
+      if (a === 'pp') playBox(box);
+      else if (a === 'artist') { var x = find(box.dataset.u); if (x) openArtist(x.artist); }
+      else if (a === 'full') open(box.dataset.u, box.dataset.title);
+      else if (a === 'q') { try { localStorage.setItem('rw_pl_q', b.dataset.q); } catch (er) {} if (isCur(box) && au) { var pos = au.currentTime, was = !au.paused; au.src = srcFor(cur, b.dataset.q); au.addEventListener('loadedmetadata', function () { try { au.currentTime = pos; } catch (er) {} if (was) au.play().catch(function () {}); }, { once: true }); } paintBox(box); }
+    });
+    if (boxIo) boxIo.observe(box); else paintBox(box);
+    paintBox(box);
   }
   function decorate() {
     var chips = document.querySelectorAll('.rwMc[data-mc]'), tag = $('svMusic');
@@ -292,6 +367,11 @@
     if (!lib.length) { if (CU() && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); load(); } return; }
     chips.forEach(function (c) {
       var nx = c.nextElementSibling, x = find(c.getAttribute('data-mc'));
+      if (c.closest('article[data-pid]') && !c.classList.contains('note')) {
+        if (nx && nx.classList.contains('rwBox')) { c.style.display = 'none'; if (!nx.classList.contains('on')) paintBox(nx); return; }
+        if (!x) return; if (nx && nx.classList.contains('rwCr')) nx.remove();
+        var tmp = document.createElement('div'); tmp.innerHTML = boxHtml(c, x); var bx = tmp.firstChild; c.insertAdjacentElement('afterend', bx); c.style.display = 'none'; bindBox(bx); if (isCur(bx)) boxKick(); return;
+      }
       if (!x || (nx && nx.classList.contains('rwCr'))) { if (nx && nx.classList.contains('rwCr')) nx.classList.toggle('pl', /❚/.test(c.textContent)); return; }
       var d = document.createElement('div'); d.className = 'rwCr'; d.innerHTML = creditHtml(x); c.insertAdjacentElement('afterend', d);
     });
@@ -313,6 +393,17 @@
     e.preventDefault(); e.stopImmediatePropagation(); open(c.getAttribute('data-mc'), c.textContent.replace(/^[▶❚\s]*🎵\s*/, ''));
   }, true);
 
+  var bcss = document.createElement('style'); bcss.id = 'rwBoxCss'; bcss.textContent =
+    '.rwBox{position:relative;overflow:hidden;margin-top:8px;padding:14px;border-radius:24px;color:#fff;background:linear-gradient(145deg,#251c46,#120f22 60%,#2a1233);border:1px solid rgba(251,191,36,.35);box-shadow:0 14px 34px -14px rgba(124,58,237,.7),inset 0 1px 0 rgba(255,255,255,.1)}.rwBox>*{position:relative;z-index:1}.rwBox>.bg{position:absolute;inset:-30px;z-index:0;background:center/cover;filter:blur(34px) saturate(1.4);opacity:.28}' +
+    '.rwBox .row{display:flex;align-items:center;gap:12px}.rwBox .vin{position:relative;flex:none;width:76px;height:76px}.rwBox .vin i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-size:24px;background:center/cover;border:9px solid #0b0a12;box-shadow:0 0 0 1px rgba(196,181,253,.45),0 8px 20px rgba(0,0,0,.55);background-color:#4c3f7a}.rwBox.on .vin i{animation:rwMplaySpin 5s linear infinite}.rwBox .vin img{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fbbf24}' +
+    '.rwBox .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rwBox .of{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:2px 8px;border-radius:99px;color:#1c1203;background:linear-gradient(90deg,#fde68a,#f59e0b)}.rwBox .mt b{max-width:100%;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rwBox .mt button{font-size:12px;font-weight:800;color:#c4b5fd;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}' +
+    '.rwBox .pp{flex:none;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#14101f!important;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(167,139,250,.65);border:0!important}.rwBox .pp svg{width:24px;height:24px;fill:currentColor}' +
+    '.rwBox .wv{position:relative;height:54px;margin-top:10px;touch-action:none;cursor:pointer}.rwBox .wv canvas{width:100%;height:100%;display:block}.rwBox .bb{position:absolute;bottom:56px;translate:-50% 0;padding:2px 9px;border-radius:99px;background:#fff;color:#14101f;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}.rwBox .bb[hidden]{display:none}' +
+    '.rwBox .tm{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}.rwBox .ft{display:flex;align-items:center;gap:6px;margin-top:8px}.rwBox .ql{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.rwBox .ft button{flex:none;height:30px!important;min-height:0!important;padding:0 10px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.08)!important;color:#e2e8f0!important;font-size:11px!important;font-weight:800}.rwBox .ft button.sel{background:#22d3ee!important;color:#06222a!important;border-color:transparent!important}' +
+    '.rwBox .rwCr{margin-top:6px}.rwBox .rwCr .d,.rwBox .rwCr [data-art]{display:none}' +
+    /* ปุ่มใต้โพสต์ไม่ตกบรรทัดบนจอเล็ก และทุกปุ่มในแอปมีแรงกดตอบสนองเหมือนกัน */
+    '@media(max-width:480px){.rw-act{gap:5px}.rw-act button:not([data-rxwho]):not([data-sharewho]){height:38px;padding:0 9px}.rw-act [data-rxmain]{min-width:66px}}button:not([disabled]):active{filter:brightness(1.18)}button:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}';
+  document.head.appendChild(bcss);
   var css = document.createElement('style'); css.id = 'rwMplayCss';
   css.textContent = '#rwMplay{position:fixed;inset:0;z-index:9710;background:rgba(2,6,23,.82);display:flex;align-items:flex-end;justify-content:center;color:#fff}@media(min-width:640px){#rwMplay{align-items:center}}' +
     '#rwMplay .sh{width:100%;max-width:480px;height:94dvh;display:flex;flex-direction:column;gap:10px;padding:12px 12px max(env(safe-area-inset-bottom),12px);border-radius:26px 26px 0 0;background:linear-gradient(175deg,#1d1736,#0b0a14 55%);border:1px solid rgba(167,139,250,.28)}@media(min-width:640px){#rwMplay .sh{border-radius:26px;height:min(90dvh,760px)}}' +

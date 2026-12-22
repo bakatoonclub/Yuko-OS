@@ -43,7 +43,7 @@
   function frame(now) {
     var m = modal(); if (!m || m.classList.contains('hidden') || viewingStoryId !== T.id) return stop();
     var dt = T.last ? Math.min(1500, now - T.last) : 0; /* ใช้เวลาจริง แม้เครื่องช้า */ T.last = now;
-    var p = paused(), v = video(), st = story(T.id), lim = st && st.music ? 15000 : IMG_MS; /* มีเพลง: รูปแสดง 15 วิ */
+    var p = paused(), v = video(), st = story(T.id), lim = (st && st.music && window.rwStoryLim && window.rwStoryLim(st)) || IMG_MS; /* มีเพลง: นานเท่าท่อนที่เลือก */
     if (window.rwStoryMusic) window.rwStoryMusic(st, p);
     if (v && !v.error) {
       if (p && !T.scrub) { if (!v.paused) { v.pause(); v.dataset.rwP = '1'; } }
@@ -58,7 +58,7 @@
       if (v.readyState === 0 && now - T.born > 20000) return next();
     } else {
       clock('');
-      if (!p && imagesReady()) T.ms += dt;
+      if (!p && imagesReady() && !(window.rwStoryMusicLoading && window.rwStoryMusicLoading(st))) T.ms += dt;
       fill(T.ms / lim);
       if (T.ms >= lim) return next();
     }
@@ -94,7 +94,7 @@
   function seek(e) {
     var r = bar.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), v = video();
     if (v && !v.error && v.readyState > 0) { var sp = span(v); try { v.currentTime = sp.a + Math.min(x, 0.98) * sp.len; } catch (er) {} T.prevT = x * sp.len; }
-    else T.ms = Math.min(x, 0.98) * ((story(T.id) || {}).music ? 15000 : IMG_MS);
+    else { var s0 = story(T.id) || {}; T.ms = Math.min(x, 0.98) * ((s0.music && window.rwStoryLim && window.rwStoryLim(s0)) || IMG_MS); if (s0.music && window.rwStorySeek) window.rwStorySeek(T.ms / 1000); }
   }
   bar.addEventListener('pointerdown', function (e) { e.stopPropagation(); T.scrub = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} seek(e); });
   bar.addEventListener('pointermove', function (e) { if (T.scrub) seek(e); });
