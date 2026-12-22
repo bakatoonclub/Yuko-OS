@@ -127,7 +127,7 @@ service cloud.firestore {
     match /roles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid
-        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager', 'creator', 'voice'] && (
+        && inc().role in ['owner', 'admin', 'moderator', 'member', 'suspended', 'banned', 'streamer', 'vtuber', 'manager', 'creator', 'voice', 'helper'] && inc().get('perms', {}) is map && inc().get('perms', {}).size() <= 40 && inc().get('prevPerms', {}) is map && inc().get('prevRole', 'member') != 'owner' && (
           (ownerAcct() && (uid == request.auth.uid ? inc().role == 'owner' : inc().role != 'owner'))
         );
       allow delete: if ownerAcct() && resource.data.role != 'owner';
@@ -301,7 +301,11 @@ service cloud.firestore {
     }
     // v2.109.0 ข้อเสนอ/แจ้งบั๊ก: ผู้ใช้ส่งได้ (อ่านได้เฉพาะของตัวเอง) / เจ้าของระบบและแอดมินอ่านและเปลี่ยนสถานะได้
     match /feedback/{fid} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || canReports());
+      // v2.558 ยศ helper: เห็นเฉพาะบั๊กและข้อเสนอแนะ ไม่เห็นเรื่องร้องเรียนตัวบุคคล
+      function bugHelper() { return myRole() == 'helper' && resource.data.type in ['bug', 'feature']; }
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || canReports() || bugHelper());
+      allow update: if signedIn() && !blocked() && bugHelper() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedBy', 'reviewedAt'])
+        && inc().status in ['reviewing', 'planned'] && inc().reviewedBy == request.auth.uid && inc().note is string && inc().note.size() <= 300;
       allow create: if signedIn() && !blocked() && inc().uid == request.auth.uid && inc().type in ['feature', 'bug', 'other', 'report']
         && inc().text is string && inc().text.size() >= 5 && inc().text.size() <= 1500 && inc().status == 'new';
       allow update: if signedIn() && canReports()

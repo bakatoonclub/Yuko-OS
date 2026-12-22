@@ -13,6 +13,7 @@
       ['🪪', 'จัดการผู้ใช้', 'ยศ สิทธิ์ ระงับ ยืนยันบัญชี เปลี่ยนชื่อ', 0, function () { window.YukoCloud.openAdminPanel(); }, 'users'],
       ['👁', 'ดูมุมมองตามยศ', 'ลองใช้แอปในสายตาของยศหรือคนนั้น', 1, function () { window.rwViewAs.open(); }, 'viewas'],
       ['🐞', 'รายงานและบั๊ก', 'ข้อเสนอแนะ รายงานผู้ใช้ ปิดงาน', 0, function () { $('btnAdminFeedback').click(); }, 'bugs'],
+      ['🩺', 'ตรวจสุขภาพแอป', 'ฟีเจอร์และกฎฐานข้อมูลใช้ได้ครบไหม', 0, function () { window.rwBugDesk.check(); }, 'health'],
       ['🗳️', 'คำขออนุมัติ', 'ทีมงานขอลบ/แก้ เจ้าของตัดสิน', 0, function () { window.rwApprovals(); }, 'apr']]],
     ['🎵 เพลง', [
       ['➕', 'ลงเพลง OFFICIAL', 'MP3 WAV FLAC', 1, function () { window.rwSongEditor(null); }, 'song'],
