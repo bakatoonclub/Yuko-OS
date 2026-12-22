@@ -694,9 +694,18 @@ service cloud.firestore {
       }
     }
     // v2.369 แชตโลก (สายลมสื่อสาร): ทุกคนที่ล็อกอินอ่านได้ • ส่งได้เฉพาะ src=app ในชื่อตัวเอง (ข้อความจาก Discord เขียนโดยสะพานเท่านั้น) • ลบได้เฉพาะของตัวเอง/ผู้ดูแล • แก้ไม่ได้
+    match /wcRate/{uid} {
+      function rateOk() { return signedIn() && uid == request.auth.uid && inc().keys().hasOnly(['t', 'm']) && inc().t == request.time && inc().m is string && inc().m.size() <= 40; }
+      allow read: if signedIn() && uid == request.auth.uid;
+      allow create: if rateOk();
+      allow update: if rateOk() && request.time > resource.data.t + duration.value(1, 's');
+    }
     match /worldChat/{mid} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && inc().src == 'app' && inc().from == request.auth.uid
+        // v2.546 กันฟลัด: ต้องเขียนคู่กับ wcRate ของตัวเอง ซึ่งขยับได้วินาทีละครั้ง และผูกกับข้อความเดียว
+        && getAfter(/databases/$(database)/documents/wcRate/$(request.auth.uid)).data.t == request.time
+        && getAfter(/databases/$(database)/documents/wcRate/$(request.auth.uid)).data.m == mid
         && inc().keys().hasOnly(['src', 'from', 'fn', 'text', 'ts', 'mtype', 'url', 'dur', 'peaks'])
         && inc().fn is string && inc().fn.size() >= 1 && inc().fn.size() <= 40
         && inc().text is string && inc().text.size() <= 300 && inc().ts is int && (inc().text.size() >= 1 || 'url' in inc())
@@ -895,11 +904,13 @@ service cloud.firestore {
     match /memes/{mid} {
       // v2.539 ของที่ทีมงานอัปต้องให้เจ้าของอนุมัติก่อน (status: pending → live) • ของเก่าที่ไม่มี status ถือว่า live
       allow read: if signedIn() && (ownerAcct() || resource.data.get('status', 'live') == 'live' || resource.data.by == request.auth.uid);
-      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status']) && inc().by == request.auth.uid
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts', 'status', 'snd']) && inc().by == request.auth.uid
+        && (!('snd' in inc()) || (inc().snd is string && inc().snd.size() <= 300 && inc().snd.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')))
         && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+')
         && inc().keys is list && inc().keys.size() >= 1 && inc().keys.size() <= 12 && inc().ts is int
         && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
-      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys']) && inc().status in ['pending', 'live'];
+      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'keys', 'snd']) && inc().status in ['pending', 'live']
+        && (!('snd' in inc()) || (inc().snd is string && inc().snd.size() <= 300 && inc().snd.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')));
       allow delete: if signedIn() && !blocked() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.get('status', 'live') == 'pending'));
     }
     // v2.543 ยอดวิว (สตอรี่/วิดีโอนอกฟีด): 1 คน 1 เอกสารต่อชิ้น นับด้วย count()
@@ -910,7 +921,7 @@ service cloud.firestore {
     // v2.543 ความนิยม: ของในตลาด (mk_<id> v=ดู b=ซื้อ) และเพลง (mu_<id>, mw<สัปดาห์>_<id> v=ฟัง b=ใช้) เพิ่มได้ทีละ 1 เท่านั้น
     match /stats/{key} {
       allow read: if signedIn();
-      allow create: if signedIn() && !blocked() && key.matches('^(mk|mu|mw[0-9]{4,6})_[a-zA-Z0-9_-]{1,80}$') && inc().keys().hasOnly(['v', 'b', 'w'])
+      allow create: if signedIn() && !blocked() && key.matches('^(mk|mu|pf|mw[0-9]{4,6}|pw[0-9]{4,6})_[a-zA-Z0-9_-]{1,80}$') && inc().keys().hasOnly(['v', 'b', 'w'])
         && inc().get('v', 0) in [0, 1] && inc().get('b', 0) in [0, 1] && inc().get('w', 0) is int;
       allow update: if signedIn() && !blocked() && inc().diff(resource.data).affectedKeys().hasOnly(['v', 'b'])
         && (inc().get('v', 0) == resource.data.get('v', 0) || inc().get('v', 0) == resource.data.get('v', 0) + 1)

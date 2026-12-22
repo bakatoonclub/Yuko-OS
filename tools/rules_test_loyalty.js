@@ -4,6 +4,7 @@
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('/tmp/yfb/node_modules/@firebase/rules-unit-testing');
 const fs = require('fs'); const path = require('path');
 const { doc, setDoc, updateDoc, getDoc, deleteDoc, writeBatch, serverTimestamp } = require('/tmp/yfb/node_modules/firebase/firestore');
+const wcPut = async (db, id, d, now) => { if (!now) await new Promise(z => setTimeout(z, 1100)); const b = writeBatch(db); b.set(doc(db, 'wcRate', d.from), { t: serverTimestamp(), m: id }); b.set(doc(db, 'worldChat', id), d); return b.commit(); };
 let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
 const day = () => Math.floor(Date.now() / 86400000);
 const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act: 0, acts: 0, age: 0, joined: new Date(), taken: 0, welcome: false, refN: 0, refRw: 0, refM: 0, refMRw: 0, refLast: '', ts: 1 }, o || {});
@@ -211,12 +212,17 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('เยี่ยมบ้าน: เจ้าของบ้านอ่านได้', getDoc(doc(PM, 'visits/PM/items', 'U1_2026-12-21_9')));
   await no('เยี่ยมบ้าน: คนอื่นอ่านไม่ได้', getDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_9')));
   const wc = (o) => Object.assign({ src: 'app', from: 'U1', fn: 'A', text: 'hi', ts: Date.now() }, o || {});
-  await yes('แชตโลก: ส่งข้อความของตัวเอง', setDoc(doc(U1, 'worldChat', 'w1'), wc()));
-  await no('แชตโลก: ปลอม from คนอื่น', setDoc(doc(U1, 'worldChat', 'w2'), wc({ from: 'PM' })));
-  await no('แชตโลก: ปลอม src=dc', setDoc(doc(U1, 'worldChat', 'w3'), wc({ src: 'dc' })));
-  await no('แชตโลก: ข้อความยาวเกิน 300', setDoc(doc(U1, 'worldChat', 'w4'), wc({ text: 'x'.repeat(301) })));
-  await no('แชตโลก: ข้อความว่าง', setDoc(doc(U1, 'worldChat', 'w5'), wc({ text: '' })));
-  await no('แชตโลก: ฟิลด์เกิน', setDoc(doc(U1, 'worldChat', 'w6'), wc({ x: 1 })));
+  await no('แชตโลก: ส่งเดี่ยวไม่ผ่านด่านกันฟลัดไม่ได้', setDoc(doc(U1, 'worldChat', 'w0'), wc()));
+  await yes('แชตโลก: ส่งข้อความของตัวเอง', wcPut(U1, 'w1', wc()));
+  await no('แชตโลก: ปลอม from คนอื่น', wcPut(U1, 'w2', wc({ from: 'PM' })));
+  await no('แชตโลก: ปลอม src=dc', wcPut(U1, 'w3', wc({ src: 'dc' })));
+  await no('แชตโลก: ข้อความยาวเกิน 300', wcPut(U1, 'w4', wc({ text: 'x'.repeat(301) })));
+  await no('แชตโลก: ข้อความว่าง', wcPut(U1, 'w5', wc({ text: '' })));
+  await no('แชตโลก: ฟิลด์เกิน', wcPut(U1, 'w6', wc({ x: 1 })));
+  await yes('แชตโลก: เว้น 1 วิ ส่งต่อได้', wcPut(U1, 'w7', wc()));
+  await no('แชตโลก: ส่งรัวภายใน 1 วิ ไม่ได้', wcPut(U1, 'w8', wc(), 1));
+  { await new Promise(z => setTimeout(z, 1200)); const b = writeBatch(U1); b.set(doc(U1, 'wcRate', wc().from), { t: serverTimestamp(), m: 'w9' }); b.set(doc(U1, 'worldChat', 'w9'), wc()); b.set(doc(U1, 'worldChat', 'w10'), wc()); await no('แชตโลก: ยัดหลายข้อความในชุดเดียวไม่ได้', b.commit()); }
+  await no('แชตโลก: เขียนตัวจับเวลาของคนอื่นไม่ได้', setDoc(doc(U1, 'wcRate', 'PM'), { t: serverTimestamp(), m: 'x' }));
   await yes('แชตโลก: คนอื่นอ่านได้', getDoc(doc(PM, 'worldChat', 'w1')));
   await no('แชตโลก: แก้ข้อความไม่ได้', updateDoc(doc(U1, 'worldChat', 'w1'), { text: 'x' }));
   await no('แชตโลก: ลบของคนอื่นไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(PM, 'worldChat', 'w1')));
@@ -336,10 +342,10 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   { // v2.451 แชตโลกส่งสื่อ
     const S = mkc('PL'); const w = (x) => Object.assign({ src: 'app', from: 'PL', fn: 'a', text: '', ts: 1 }, x);
     const au = 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/yuko/chat/PL/abc.mp3';
-    await yes('แชตโลก: ส่งเสียงได้', setDoc(doc(S, 'worldChat', 'm1'), w({ mtype: 'audio', url: au, dur: 5, peaks: '12345' })));
-    await yes('แชตโลก: ส่งรูปได้', setDoc(doc(S, 'worldChat', 'm2'), w({ mtype: 'image', url: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/yuko/chat/PL/abc' })));
-    await no('แชตโลก: ลิงก์สื่อนอกระบบไม่ได้', setDoc(doc(S, 'worldChat', 'm3'), w({ mtype: 'image', url: 'https://evil.example/a.png' })));
-    await no('แชตโลก: ข้อความว่างไม่มีสื่อไม่ได้', setDoc(doc(S, 'worldChat', 'm4'), w({})));
+    await yes('แชตโลก: ส่งเสียงได้', wcPut(S, 'm1', w({ mtype: 'audio', url: au, dur: 5, peaks: '12345' })));
+    await yes('แชตโลก: ส่งรูปได้', wcPut(S, 'm2', w({ mtype: 'image', url: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/yuko/chat/PL/abc' })));
+    await no('แชตโลก: ลิงก์สื่อนอกระบบไม่ได้', wcPut(S, 'm3', w({ mtype: 'image', url: 'https://evil.example/a.png' })));
+    await no('แชตโลก: ข้อความว่างไม่มีสื่อไม่ได้', wcPut(S, 'm4', w({})));
   }
   { // v2.454 แชตกลุ่ม + ปฏิทิน
     const fl = require('/tmp/yfb/node_modules/firebase/firestore');
@@ -448,6 +454,11 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('มีม: สมาชิกส่งรออนุมัติได้', setDoc(doc(U2, 'memes', 'm3'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'pending' }));
     await no('มีม: สมาชิกเผยแพร่เองไม่ได้', setDoc(doc(U2, 'memes', 'm4'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'live' }));
     await yes('มีม: สมาชิกถอนของตัวเองที่รออยู่ได้', deleteDoc(doc(U2, 'memes', 'm3')));
+    await yes('มีม: แนบเสียงได้', setDoc(doc(U2, 'memes', 'm5'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'pending', snd: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/a.mp3' }));
+    await no('มีม: เสียงจากเว็บนอกไม่ได้', setDoc(doc(U2, 'memes', 'm6'), { url: 'https://res.cloudinary.com/v2kacv7m/image/upload/a.jpg', keys: ['ขำ'], by: 'VU2', ts: 1, status: 'pending', snd: 'https://evil.example/a.mp3' }));
+    await yes('ยอดเข้าชมโปรไฟล์: นับได้ทีละ 1', setDoc(doc(U2, 'stats', 'pf_ABC'), { v: 1 }));
+    await yes('ยอดเข้าชมโปรไฟล์: รายสัปดาห์', setDoc(doc(U2, 'stats', 'pw2970_ABC'), { v: 1, w: 2970 }));
+    await no('ยอดเข้าชมโปรไฟล์: ปั๊มทีละ 50 ไม่ได้', updateDoc(doc(U2, 'stats', 'pf_ABC'), { v: 51 }));
     await yes('มีม: ทุกคนอ่านได้', getDoc(doc(U2, 'memes', 'm1')));
     await no('มีม: สมาชิกลบไม่ได้', deleteDoc(doc(U2, 'memes', 'm1')));
   }

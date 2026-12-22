@@ -84,7 +84,7 @@
       if (k === 'x') close(); else if (k === 'edit') { edit = !edit; draw(); } else if (k === 'add') { if (!busy) el.querySelector('input').click(); }
       else if (edit) { var L = lib(), i = L.indexOf(b.dataset.u); if (i >= 0) L.splice(i, 1); save(); draw(); }
       else if (k === 'sendpk') { var us = picks.map(function (p) { return p.u; }); picks = []; close(); use(us); }
-      else if (target && target.dm) { var url = b.dataset.u; close(); use(url); }
+      else if (target && (target.dm || target.fn)) { var url = b.dataset.u; close(); use(url); }
       else if (target) pick(b);
     });
   }
@@ -113,7 +113,8 @@
   function use(url) {
     if (!target) return; url = [].concat(url).join('#stk ');
     var had = target.ein ? target.ein.value : ((document.querySelector('article[data-pid="' + CSS.escape(target.pid || '') + '"] input[id^="cmt_in_"]') || {}).value || '');
-    if (!target.dm && had.trim().length + url.length + 12 > 500) return showToast('ข้อความยาวเกินไป ลดข้อความหรือจำนวนรูปนะคะ', 'warn');
+    if (!target.dm && !target.fn && had.trim().length + url.length + 12 > 500) return showToast('ข้อความยาวเกินไป ลดข้อความหรือจำนวนรูปนะคะ', 'warn');
+    if (target.fn) return target.fn(url);
     if (target.dm) return sendDm(url + '#stk');
     if (target.ein) { var ei = target.ein, eb = ei.isConnected && ei.parentNode.querySelector('[data-eng="csend"]'); if (!eb) return; ei.value = (ei.value.trim() ? ei.value.trim() + ' ' : '') + url + '#stk'; eb.click(); return; }
     var art = document.querySelector('article[data-pid="' + CSS.escape(target.pid) + '"]'); if (!art) return;
