@@ -9,10 +9,12 @@
 - branch ของ Claude: `claude/funny-knuth-di09ci` • branch ของ Codex ขึ้นต้น `realworld/`
 - ก่อนเริ่มงาน: `git fetch origin main` แล้วทำจาก main ล่าสุด (เคยชนกันเพราะสองตัวทำพร้อมกัน)
 
+## ทำเสร็จ รอ merge
+- **v2.442** branch Claude: ปุ่ม ⋯ + แก้ไขโพสต์ + ประวัติ (`tools/postedit_v1.js`), แก้บั๊กโพสต์เกิน 50 ถูกลบจาก Cloud • ยังไม่ได้ทดสอบกับ Cloud จริง • โพสต์เฉพาะเพื่อนที่เก่ากว่า 3 วัน การแก้ไขอาจไม่ถึงเพื่อน (อาจต้องมี index `viewers`+`eday`)
+
 ## กำลังทำ / ค้าง (เรียงตามลำดับ)
-1. **ปุ่ม ⋯ บนการ์ดโพสต์**: แก้ไข/ลบโพสต์ (แก้แคปชัน เปลี่ยน/ลบรูป-วิดีโอ) + ป้าย “แก้ไข N ครั้ง” + ดูประวัติการแก้ไข
-2. **แถบกรอคลิป** (Story, ฟีด, ไทม์ไลน์) ลากเลื่อนได้ + แอนิเมชันตอนปัดไป Story คนอื่น
-3. รออนุมัติ/รอคำตอบ: `PLAN_STABILITY.md` (S1–S4), `PLAN_GIFT_PERMS_SYNC.md` (ของขวัญ/สิทธิ์), `PLAN_LIQUID_GLASS.md`, `DESIGN_BG_UPLOAD.md` (หลอดอัปโหลด), `PLAN_PET_TALK.md`
+1. **แถบกรอคลิป** (Story, ฟีด, ไทม์ไลน์) ลากเลื่อนได้ + แอนิเมชันตอนปัดไป Story คนอื่น
+2. รออนุมัติ/รอคำตอบ: `PLAN_STABILITY.md` (S1–S4), `PLAN_GIFT_PERMS_SYNC.md` (ของขวัญ/สิทธิ์), `PLAN_LIQUID_GLASS.md`, `DESIGN_BG_UPLOAD.md` (หลอดอัปโหลด), `PLAN_PET_TALK.md`
 
 ## รอเจ้าของทำเอง
 - Cloudflare Worker `yuko-media-app`: `CLD_KEY`/`CLD_SECRET` ไม่ตรง Cloudinary (อัปโหลดเจอ Invalid Signature → ตอนนี้แอปใช้ preset สำรอง ซึ่งไม่บีบอัดวิดีโอ)
