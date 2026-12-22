@@ -16,7 +16,7 @@
     '.rwCp img,.rwCp video{display:block;margin-top:5px;max-width:min(100%,220px);max-height:180px;border-radius:12px;object-fit:cover}article:has(:not(.hidden)>[data-elist]) .rwCp{display:none}' +
     '[data-elist] button[data-eng="creact"][data-cid]:not([data-pick]),[data-elist] button[data-eng="cpick"],[data-elist] button[data-eng="creply"],[data-elist] button[data-eng="cdel"]{min-height:0!important;height:auto!important;min-width:0!important;padding:3px 2px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:11.5px!important}' +
     '[data-elist] button[data-eng="cdel"]{margin-left:8px;color:#94a3b8!important}' +
-    '.rwCp>div.cr{display:flex;gap:7px;align-items:flex-start;padding:0;background:none;animation:rwCrIn .25s ease-out both}.rwCp .av{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}.rwCp .av img{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:50%;object-fit:cover}.rwCp .bb{min-width:0;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8)}.rwCp .bb img.stk{max-width:110px;max-height:110px;background:none}.rwCp .bb audio{display:block;margin-top:5px;width:min(220px,100%);height:34px}.rwCp .big{display:block;font-size:30px;line-height:1.25}@keyframes rwCrIn{from{opacity:0;transform:translateY(6px)}}' +
+    '.rwCp>div.cr{display:flex;gap:7px;align-items:flex-start;padding:0;background:none}.rwCp>div.cr.nw{animation:rwCrIn .25s ease-out both}.rwCp .av{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}.rwCp .av img{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:50%;object-fit:cover}.rwCp .bb{min-width:0;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8)}.rwCp .bb img.stk{max-width:110px;max-height:110px;background:none}.rwCp .bb audio{display:block;margin-top:5px;width:min(220px,100%);height:34px}.rwCp .big{display:block;font-size:30px;line-height:1.25}@keyframes rwCrIn{from{opacity:0;transform:translateY(6px)}}' +
     '.rwCp{margin-top:6px;display:flex;flex-direction:column;gap:5px}.rwCp>div{font-size:12.5px;line-height:1.45;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8);color:#e2e8f0;word-break:break-word;white-space:pre-wrap}.rwCp b{color:#7dd3fc;margin-right:6px}.rwCp button{align-self:flex-start;font-size:11.5px;font-weight:700;color:#93c5fd;padding:4px 2px}';
   document.head.appendChild(css);
 
@@ -33,18 +33,18 @@
     busy[id] = 0;
   }
   /* v2.523 พรีวิวคอมเมนต์: รูปโปรไฟล์ + รูป/คลิป/เสียง/ลิงก์ที่แนบ สูงสุด 5 รายการ */
-  var avCache = {};
+  var avCache = {}, avUrl = {}, avOk = {}, seenRow = {};
   function knownAvatar(uid) {
     var C = CU(), mine = C && uid === C.user.uid;
     var u = mine ? me() : (state.users || []).find(function (x) { return x.cloudUid === uid; });
     return (u && u.avatar) || (mine && state.settings && state.settings.userAvatar) || '';
   }
-  function setAv(el, url) { if (!url || !/^(https:|data:image\/)/.test(url)) return; var i = new Image(); i.alt = ''; i.onload = function () { el.textContent = ''; el.appendChild(i); }; i.src = url; }
+  function setAv(el, url) { if (!url || !/^(https:|data:image\/)/.test(url)) return; var i = new Image(); i.alt = ''; var put = function () { avOk[url] = 1; el.textContent = ''; el.appendChild(i); }; i.onload = put; i.src = url; if (avOk[url]) put(); } /* v2.543 รูปที่โหลดแล้วใส่ทันที ไม่กลับไปเป็นตัวอักษร */
   function avatar(el) {
-    var uid = el.dataset.uid, url = knownAvatar(uid); if (url) return setAv(el, url);
+    var uid = el.dataset.uid, url = knownAvatar(uid) || avUrl[uid]; if (url) return setAv(el, url);
     if (!uid || !CU()) return;
     if (!avCache[uid]) avCache[uid] = CU().db.collection('users').doc(uid).get().then(function (d) { return (d.exists && d.data().avatar) || ''; }).catch(function () { return ''; });
-    avCache[uid].then(function (a) { setAv(el, a); });
+    avCache[uid].then(function (a) { avUrl[uid] = a; setAv(el, a); });
   }
   var MEDIA = /https:\/\/res\.cloudinary\.com\/v2kacv7m\/(image|video)\/upload\/[A-Za-z0-9_,:.\/-]+(#stk)?/g;
   function row(c) {
@@ -59,18 +59,23 @@
       }).join('') + '</div></div>';
   }
   function paint(art, id, rows) {
-    var p = post(art.dataset.pid); var old = art.querySelector('.rwCp'); if (old) old.remove();
+    var p = post(art.dataset.pid); var old = art.querySelector('.rwCp');
+    var sig = id + '|' + rows.map(function (r) { return r.authorUid + ':' + r.ts + ':' + r.authorName + ':' + r.text; }).join('|');
     var local = art.querySelector('.yc-list');
     if (local && p) local.style.display = (p.comments || []).every(function (c) { return c.cl; }) ? 'none' : '';
     var n = art.querySelector('[data-ecc]'); if (n) n.textContent = rows.length ? rows.length + ' ' : '';
+    if (old && old.__sig === sig && rows.length) return; /* v2.543 ข้อมูลเท่าเดิม ไม่แตะ DOM (เดิมวาดใหม่ทุก 12 วิ = กะพริบ) */
+    if (old) old.remove();
     if (!rows.length) return;
-    var box = document.createElement('div'); box.className = 'rwCp';
+    var box = document.createElement('div'); box.className = 'rwCp'; box.__sig = sig;
     box.innerHTML = rows.slice(-5).map(row).join('') + (rows.length > 5 ? '<button type="button" data-cp-all>ดูคอมเมนต์ทั้งหมด ' + rows.length + ' รายการ ›</button>' : '');
     box.querySelectorAll('.av[data-uid]').forEach(avatar);
+    var shown = rows.slice(-5); box.querySelectorAll('.cr').forEach(function (el, i) { var r = shown[i], k = id + ':' + r.authorUid + ':' + r.ts; if (!seenRow[k]) { seenRow[k] = 1; el.classList.add('nw'); } });
     var comp = art.querySelector('.rw-comp'); if (comp) art.insertBefore(box, comp); else art.appendChild(box);
   }
   async function load(art, force) {
     var p = post(art.dataset.pid), id = docId(p); if (!id) return;
+    if (cache[id] && !art.querySelector('.rwCp')) paint(art, id, cache[id].rows); /* การ์ดเพิ่งถูกสร้างใหม่ → วาดจากแคชทันที ไม่ให้กล่องหายแล้วโผล่ */
     await migrate(p, id);
     var c = cache[id];
     if (force || !c || Date.now() - c.t > 30000) {

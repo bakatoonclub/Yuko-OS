@@ -111,7 +111,7 @@
   }
   function start(t, at) {
     var a = el(); graph(); if (AC && AC.state === 'suspended') AC.resume();
-    var same = cur && cur.url === t.url; cur = t; var mp = $('rwMplay'); if (mp) { mp.dataset.url = t.url || ''; mp.dataset.title = t.title || ''; } clearTimeout(pauseT); pauseT = 0; prep(t);
+    var same = cur && cur.url === t.url; cur = t; try { var sid = t.id || (find(t.url) || {}).id; if (sid && window.rwStat) window.rwStat('mu', sid, 'v'); } catch (e) {} var mp = $('rwMplay'); if (mp) { mp.dataset.url = t.url || ''; mp.dataset.title = t.title || ''; } clearTimeout(pauseT); pauseT = 0; prep(t);
     if (!same || at != null) { a.src = srcFor(t, quality()); if (at) a.addEventListener('loadedmetadata', function () { try { a.currentTime = at; } catch (e) {} }, { once: true }); }
     if (gn && AC) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.setValueAtTime(same ? 1 : 0.001, AC.currentTime); } else a.volume = 1;
     a.play().catch(function () {}); if (!same) fade(1, /du[_]/.test(t.url) ? .08 : .45); draw();
@@ -180,12 +180,12 @@
     s.querySelector('[data-title]').textContent = t ? t.title : 'แตะเพลงเพื่อเริ่มฟัง';
     var cov = !!(t && COVER.test(t.copyright || ''));
     s.querySelector('[data-artist]').textContent = t ? [(cov ? 'คัฟเวอร์โดย ' : '') + (t.artist || ''), t.album, t.year].filter(Boolean).join(' • ') : 'คลังเพลง OFFICIAL';
-    note(t && t.copyright && !cov ? t.copyright : '');
+    note(t && t.copyright && !cov ? t.copyright : ''); var cl = s.querySelector('[data-cred]'); if (cl) cl.textContent = (window.rwCredLine && t && window.rwCredLine(find(t.url) || t)) || '';
     var og = s.querySelector('[data-og]'), key = cov ? t.url : ''; if (og.dataset.u !== key) { og.dataset.u = key; og.innerHTML = cov ? ogHtml(t) : ''; }
     var ly = s.querySelector('[data-ly]'); ly.hidden = !(t && t.lyrics); ly.querySelector('div').textContent = (t && t.lyrics) || '';
-    var found = window.rwMuRows(list().filter(function (x) { return !artist || same(x.artist, artist); }), s.querySelector('[data-k]').value.trim(), draw), rows = found.rows;
+    var found = window.rwMuRows(list().filter(function (x) { return !artist || same(x.artist, artist) || !!(window.rwCredHas && window.rwCredHas(x, artist)); }), s.querySelector('[data-k]').value.trim(), draw), rows = found.rows;
     var sh = s.querySelector('.sh'); sh.classList.toggle('art', !!artist);
-    s.querySelector('[data-hd]').textContent = artist ? '🎤 ' + artist + ' • ' + rows.length + ' เพลง' : '🎧 RealWorld Music';
+    s.querySelector('[data-hd]').textContent = artist ? '🎤 ' + artist + ' • ' + rows.length + ' เพลง' : '🎧 RealWorld Music'; if (window.rwArtistPanel) window.rwArtistPanel(s, artist);
     s.querySelector('[data-back]').hidden = !artist;
     if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
     s.querySelector('.ls').innerHTML = (found.note ? '<p class="em">' + E(found.note) + '</p>' : '') + (err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
@@ -230,7 +230,7 @@
     if (!$('rwMplay')) {
       var s = document.createElement('div'); s.id = 'rwMplay';
       s.innerHTML = '<div class="sh"><div class="hd"><button type="button" class="pill" data-a="back" data-back hidden>‹</button><b data-hd>🎧 RealWorld Music</b><span style="flex:1"></span>' + (owner() ? '<button type="button" class="pill" data-a="man" aria-label="จัดการเพลงทั้งหมด">🗂️</button>' : '') + (owner() || window.rwMusicEditor ? '<button type="button" class="pill pri" data-a="up">➕ ลงเพลง</button>' : '') + '<button type="button" class="pill" data-a="x" aria-label="ปิด">✕</button></div>' +
-        '<div class="card"><div class="bg"></div><div class="top"><div class="art-wrap"><div class="disc">🎵</div></div><div class="meta"><b data-title></b><small data-artist data-a="artist"></small></div></div><canvas class="spec"></canvas>' +
+        '<div class="card"><div class="bg"></div><div class="top"><div class="art-wrap"><div class="disc">🎵</div></div><div class="meta"><b data-title></b><small data-artist data-a="artist"></small><small data-cred></small><button type="button" data-a="artist" style="margin-top:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.12);align-self:center">👤 ใครร้อง / เกี่ยวข้อง</button></div></div><canvas class="spec"></canvas>' +
         '<div class="wave" role="slider" tabindex="0" aria-label="กรอเพลง" aria-valuemin="0" aria-valuemax="100"><span class="bubble" hidden></span><canvas></canvas></div><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">' + IC.prev + '</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button><button type="button" data-a="next" aria-label="เพลงถัดไป">' + IC.next + '</button></div>' +
         '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><div data-og></div><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details><button type="button" class="rep" data-a="rep">⚖️ แจ้งเพลงละเมิดลิขสิทธิ์</button></div>' +
@@ -390,6 +390,7 @@
     if (old && old.dataset.t === title) return; if (old) old.remove();
     var e = document.createElement('div'); e.id = 'svCredit'; e.className = 'rwCr pl'; e.dataset.t = title; e.innerHTML = creditHtml(y); tag.parentNode.appendChild(e);
   }
+  window.rwMcDecorate = decorate;
   setInterval(function () { if (!document.hidden) try { decorate(); } catch (er) {} }, 1500);
   window.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.rwCr [data-art]'); if (!b) return;

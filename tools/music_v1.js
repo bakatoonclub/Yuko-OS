@@ -22,7 +22,7 @@
   /* v2.505 ค้นหาเพลงอัจฉริยะ: ชื่อ/ศิลปิน/อัลบั้ม/เนื้อเพลง/รายละเอียด + ของที่ใช้บ่อยขึ้นก่อน + AI ช่วยเมื่อไม่เจอ */
   var USE = 'rw_mu_use', aiCache = {}, aiT = 0, aiBusy = '';
   var uses = function () { try { return JSON.parse(localStorage.getItem(USE) || '{}') || {}; } catch (e) { return {}; } };
-  window.rwMuUse = function (x, kind) { if (!x || !x.id) return; try { var u = uses(), r = u[x.id] || (u[x.id] = {}); r[kind] = (r[kind] || 0) + 1; localStorage.setItem(USE, JSON.stringify(u)); } catch (e) {} };
+  window.rwMuUse = function (x, kind) { if (!x || !x.id) return; try { if (kind === 'c' && window.rwStat) window.rwStat('mu', x.id, 'b'); } catch (e) {} try { var u = uses(), r = u[x.id] || (u[x.id] = {}); r[kind] = (r[kind] || 0) + 1; localStorage.setItem(USE, JSON.stringify(u)); } catch (e) {} };
   var norm = function (v) { return String(v || '').toLowerCase().normalize('NFC').replace(/[\s\-_.,'"!?]+/g, ''); };
   var grams = function (v) { var g = []; for (var i = 0; i < v.length - 1; i++) g.push(v.slice(i, i + 2)); return g; };
   var near = function (q, t) { var a = grams(q); if (!a.length || !t) return 0; return a.filter(function (g) { return t.indexOf(g) >= 0; }).length / a.length; };

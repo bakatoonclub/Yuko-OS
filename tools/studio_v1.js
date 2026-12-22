@@ -86,5 +86,7 @@
       }
     });
   }
+  /* แจ้งผลอนุมัติให้คนส่ง (งานทุกชนิดในสตูดิโอเรียกตัวนี้) */
+  window.rwTellTeam = function (uid, text) { var C = CU(); if (!C || !uid || uid === C.user.uid || !window.yukoInboxSend) return; try { window.yukoInboxSend(uid, 'mod', String(text).slice(0, 138)); } catch (e) {} };
   window.rwStudio = open;
 })();

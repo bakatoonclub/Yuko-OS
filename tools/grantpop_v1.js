@@ -51,7 +51,7 @@
   function watch() {
     var C = window.YukoCloud; var u = C && C.ready && C.user && C.db ? C.user.uid : '';
     if (u === forUid) return; subs.forEach(function (f) { try { f(); } catch (e) {} }); subs = []; forUid = u; queue = [];
-    if (!u || C.myRole === 'owner') return;
+    if (!u || C.myRole === 'owner' || window.__rwViewAs) return;
     SOURCES.forEach(function (src) {
       try { subs.push(C.db.collection(src[0]).doc(u).onSnapshot(function (d) { if (d.metadata && d.metadata.fromCache) return; apply(u, src[0], src[1](d.exists ? d.data() : null)); }, function () {})); } catch (e) {}
     });

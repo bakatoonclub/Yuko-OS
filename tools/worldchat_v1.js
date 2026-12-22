@@ -72,12 +72,12 @@
     if (win) return; if (!CU()) { try { showToast('ต้องล็อกอินก่อนถึงจะแชตโลกได้', 'warn'); } catch (e) {} return; } css(); listen();
     const w = document.createElement('div'); w.id = 'rwWc'; w.innerHTML = '<div class="hd">🌐 สายลมสื่อสาร <small>แชตโลก • แอป ↔ Discord</small><button type="button" aria-label="ปิด">✕</button></div><div class="ls"></div><div class="ft"><input maxlength="300" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ"><button type="button" class="sd" aria-label="ส่ง">➤</button></div>';
     document.body.appendChild(w); win = w; paint(); requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('on'); }); }); sfx('up'); markSeen(); ping = 0;
-    w.querySelector('.hd button').addEventListener('click', close); w.querySelector('.sd').addEventListener('click', send); w.querySelector('input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    w.querySelector('.hd button').addEventListener('click', close); w.querySelector('.sd').addEventListener('click', send); w.querySelector('.ft input:not([type=file])').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   }
   function close() { if (!win) return; const w = win; win = null; w.classList.remove('on'); w.classList.add('out'); sfx('down'); setTimeout(function () { w.remove(); }, 300); markSeen(); schedDock(); applyDock(); }
   function toggle() { if (win) close(); else open(); }
   async function send() {
-    const C = CU(); const inp = win && win.querySelector('input'); if (!C || !inp) return; const t = inp.value.trim(); if (!t) return;
+    const C = CU(); const inp = win && win.querySelector('.ft input:not([type=file])'); if (!C || !inp) return; const t = inp.value.trim(); if (!t) return;
     if (Date.now() - lastSend < 2000) { try { showToast('พิมพ์เร็วไปนิด รอสักครู่นะ', 'warn'); } catch (e) {} return; } lastSend = Date.now(); inp.value = '';
     try { await C.db.collection('worldChat').add({ src: 'app', from: C.user.uid, fn: meName(), text: t.slice(0, 300), ts: Date.now() }); sfx('bloop'); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} bridge('wcsend', { text: t.slice(0, 300), fn: meName() }); } catch (e) { inp.value = t; try { showToast('ส่งไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (er) {} }
   }
