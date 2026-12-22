@@ -871,6 +871,31 @@ service cloud.firestore {
       allow read: if signedIn() && myRole() in ['owner', 'admin'];
       allow create: if signedIn() && myRole() in ['owner', 'admin', 'moderator'] && inc().by == request.auth.uid;
     }
+    // v2.531 เสียงพากย์น้อง: เจ้าของเลือกนักพากย์ • นักพากย์ส่งเป็น pending • เจ้าของอนุมัติเป็น live
+    match /voiceActors/{uid} {
+      allow read: if signedIn() && (ownerAcct() || request.auth.uid == uid);
+      allow write: if ownerAcct();
+    }
+    match /petVoice/{vid} {
+      allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
+      allow create: if signedIn() && !blocked() && (ownerAcct() || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)))
+        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts'])
+        && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 120 && inc().norm is string && inc().norm.size() <= 120
+        && inc().moods is list && inc().moods.size() <= 9 && inc().persona is string && inc().persona.size() <= 12
+        && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int
+        && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
+        && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
+      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status']) && inc().status in ['pending', 'live'];
+      allow delete: if signedIn() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status == 'pending'));
+    }
+    // v2.531 คลังมีมกลาง: แอดมิน/ผู้ดูแลเพิ่มพร้อมคำสำคัญ ทุกคนใช้ได้
+    match /memes/{mid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !blocked() && canModerate() && inc().keys().hasOnly(['url', 'keys', 'by', 'ts']) && inc().by == request.auth.uid
+        && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/image/upload/.+')
+        && inc().keys is list && inc().keys.size() >= 1 && inc().keys.size() <= 12 && inc().ts is int;
+      allow delete: if signedIn() && !blocked() && canModerate();
+    }
     // ทุกอย่างที่ไม่ได้ระบุ = ปฏิเสธ
     match /{document=**} {
       allow read, write: if false;
