@@ -238,3 +238,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 
 - CSS `scale:` คูณกับ translate3d ใน transform: ปุ่มที่วางตำแหน่งด้วย transform (left/top 0) จะกระโดดตอน hover → ใส่คลาส rw-nofx
 - cloneNode ที่มี SVG ไล่สี ห้ามลบ id
+
+- Safari ให้เสียงเฉพาะ element ที่เริ่มเล่นในจังหวะแตะ → เลื่อนสื่อต่อเนื่องให้ใช้ <video> ตัวเดิม • play() ถูกปฏิเสธแบบ AbortError ไม่ใช่การบล็อก ห้ามปิดเสียง

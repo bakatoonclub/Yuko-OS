@@ -12,9 +12,11 @@
   var css = document.createElement('style'); css.id = 'rwStTCss'; css.textContent =
     '#svProgressBars{position:relative;touch-action:none;cursor:pointer;padding:8px 0!important;margin-bottom:4px!important}#svProgressBars>div{height:4px}#svProgressBars>div>div{transition:none!important}' +
     '#svClock{position:absolute;right:0;bottom:-9px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}' +
-    '#svUnmute{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:800}';
+    '#svUnmute{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:30;min-height:48px;padding:0 24px;border-radius:99px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:0 8px 30px rgba(236,72,153,.6)}';
   document.head.appendChild(css);
 
+  /* แตะหรือกดปุ่มตรงไหนก็ได้ใน Story = เปิดเสียงที่เบราว์เซอร์บล็อกไว้ */
+  ['pointerdown', 'keydown'].forEach(function (k) { document.addEventListener(k, function () { var u = $('svUnmute'), v = u && video(); if (!v) return; v.muted = false; v.play().catch(function () {}); u.remove(); }, true); });
   function video() { var b = $('svBody'); return b && b.querySelector('video'); }
   function span(v) { /* ช่วงที่เล่นของคลิป */
     var s = story(T.id), tr = (s && s.media && s.media.trim) || {};
@@ -49,7 +51,7 @@
       if (p && !T.scrub) { if (!v.paused) { v.pause(); v.dataset.rwP = '1'; } }
       else if (v.dataset.rwP) { delete v.dataset.rwP; v.play().catch(function () {}); }
       else if (v.paused && v.readyState > 2 && !T.mutedTry && !p && !v.ended) { /* เครื่องไม่ยอมเล่นเสียงเอง → เล่นแบบปิดเสียง + ปุ่มเปิดเสียง */
-        T.mutedTry = true; v.play().catch(function () { v.muted = true; v.play().catch(function () {}); if (!$('svUnmute')) { var u = document.createElement('button'); u.type = 'button'; u.id = 'svUnmute'; u.textContent = '🔊 แตะเพื่อเปิดเสียง'; u.onclick = function (e) { e.stopPropagation(); v.muted = false; u.remove(); }; m.appendChild(u); } });
+        T.mutedTry = true; v.play().catch(function (er) { if (!er || er.name !== 'NotAllowedError') { setTimeout(function () { T.mutedTry = false; }, 300); return; } /* แค่ถูกขัดจังหวะ ไม่ใช่ถูกบล็อก: ลองใหม่ ไม่ปิดเสียง */ v.muted = true; v.play().catch(function () {}); if (!$('svUnmute')) { var u = document.createElement('button'); u.type = 'button'; u.id = 'svUnmute'; u.textContent = '🔊 แตะเพื่อเปิดเสียง'; u.onclick = function (e) { e.stopPropagation(); v.muted = false; u.remove(); }; m.appendChild(u); } });
       }
       var sp = span(v), t = v.currentTime - sp.a;
       fill(t / sp.len); clock(fmt(t) + ' / ' + fmt(sp.len));
