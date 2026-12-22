@@ -36,7 +36,7 @@
   window.addEventListener('rwaudioreset', function () { if (!au || !gn) return; var o = au, on = !o.paused, t = o.currentTime, u = cur; au = null; gn = null; o.pause(); if (!u || !want || held) { cur = null; return; } cur = null; if (on) { start(u); var a = au; a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); } });
   function start(url) {
     var a = node(); want = true; clearTimeout(offT); if (AC && AC.state !== 'running') AC.resume().catch(function () {});
-    if (cur !== url) { cur = url; a.src = url; if (gn) gn.gain.value = 0; }
+    if (cur !== url) { cur = url; a.src = window.rwHQ(url); if (gn) gn.gain.value = 0; }
     if (held) { paintDisc(); return; } /* v2.545 มีเสียงอื่นอยู่ รอให้เงียบก่อน */
     var go = a.play(); if (go && go.catch) go.catch(function () { paintDisc(); });
     ramp(prefs().vol / 100, /du[_]/.test(url) ? 0.12 : 1.2); paintDisc();

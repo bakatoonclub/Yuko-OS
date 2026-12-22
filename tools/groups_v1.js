@@ -159,7 +159,7 @@
       try {
         if (blob.size > 50 * 1048576) return showToast('ไฟล์เกิน 50MB', 'warn');
         showToast('กำลังส่ง…', 'info'); var rt = kind === 'image' ? 'image' : 'video', pid = await cldUploadRaw(blob, rt, 'yuko/chat/' + uid(), 'chat,u_' + uid()), base = 'https://res.cloudinary.com/' + CLD_CLOUD + '/' + rt + '/upload/';
-        var x = { murl: kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : kind === 'video' ? base + 'q_auto,w_720,c_limit/' + pid + '.mp4' : base + 'f_mp3/' + pid + '.mp3', mkind: kind }; if (kind === 'audio') { x.dur = Math.round(dur || 0); x.peaks = peaks || ''; } await send(x, '');
+        var x = { murl: kind === 'image' ? base + 'q_auto,f_auto,w_1280,c_limit/' + pid : kind === 'video' ? base + 'q_auto,w_720,c_limit/' + pid + '.mp4' : base + 'f_mp3,br_160k/' + pid + '.mp3', mkind: kind }; if (kind === 'audio') { x.dur = Math.round(dur || 0); x.peaks = peaks || ''; } await send(x, '');
       } catch (e) { denied(e); }
     }
     function msgMenu(x) {

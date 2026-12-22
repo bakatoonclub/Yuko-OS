@@ -120,7 +120,7 @@
   async function upSound(f) {
     var fd = new FormData(); fd.append('file', f); fd.append('upload_preset', CLD_PRESET); fd.append('folder', 'yuko/voice/' + window.YukoCloud.user.uid);
     var j = null; try { var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }); j = await r.json(); } catch (e) { throw new Error('อัปเสียงไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'); }
-    if (!j || !j.public_id) throw new Error('ไฟล์นี้ใช้เป็นเสียงไม่ได้ ลอง MP3 หรือ M4A'); return 'https://res.cloudinary.com/v2kacv7m/video/upload/' + (j.duration > 12 ? 'du_12/' : '') + 'f_mp3/' + j.public_id + '.mp3';
+    if (!j || !j.public_id) throw new Error('ไฟล์นี้ใช้เป็นเสียงไม่ได้ ลอง MP3 หรือ M4A'); return 'https://res.cloudinary.com/v2kacv7m/video/upload/' + (j.duration > 12 ? 'du_12/' : '') + 'f_mp3,br_192k/' + j.public_id + '.mp3';
   }
   function open(t, startTab) {
     target = t; picks = []; if (startTab) { tab = startTab; if (startTab === 'sys') loadMemes(true); } edit = false; sq = ''; fresh = true; close(); el = document.createElement('div'); el.id = 'rwStk';

@@ -296,11 +296,11 @@
     if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เบราว์เซอร์นี้อัดเสียงไม่ได้ ใช้ปุ่มอัปโหลดไฟล์แทนค่ะ', 'warn');
     try {
       if (player) player.pause();
-      var st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      var st = await navigator.mediaDevices.getUserMedia({ audio: window.rwMicHQ });
       if (!el) return st.getTracks().forEach(function (t) { t.stop(); });
       var ch = [], an = null, lv = [];
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); an = AC.createAnalyser(); an.fftSize = 512; AC.createMediaStreamSource(st).connect(an); } catch (e) {}
-      try { mr = new MediaRecorder(st, { audioBitsPerSecond: 96000 }); } catch (e) { mr = new MediaRecorder(st); } mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+      mr = window.rwRecHQ(st, 160000); mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
       mr.onstop = async function () {
         clearTimeout(stopT); cancelAnimationFrame(raf); st.getTracks().forEach(function (t) { t.stop(); }); if (!el) return;
         var res = await polish(new Blob(ch, { type: mr.mimeType || 'audio/mp4' })); if (!el) return;
