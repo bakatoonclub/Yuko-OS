@@ -85,6 +85,35 @@ async function pvBuild(url) {
 }
 const IMG_BAD = /(nude|naked|porn|sex|hentai|nsfw|gore|เปลือย|โป๊|อนาจาร|เซ็กส์|ลามก)/i;
 /* ===== v2.279 กันถล่ม/กันเปลืองโควตา: ตัวนับข้าม isolate (Cache API ต่อ colo) • ตอบ 429 + Retry-After • จำกัดขนาด body • จำกัดต่อ IP ก่อนเสียงานตรวจ token ===== */
+/* v2.587 ตลาดผู้เล่น + การ์ดสัตว์เลี้ยง: ทุกอย่างอยู่ในห้องเก็บเดียว 'mkt' (ไม่อ่าน/เขียน Firestore เลย)
+   ขาย = ของออกจากตัวผู้ขายมาพักที่นี่ • ซื้อ/ถอน/หมดอายุ = ของและเงินเข้ากล่องรับ (box) แล้วเครื่องของแต่ละคนมารับครั้งเดียว */
+const CT = [{ p: 24, c: 8, k: 4, w: 80 }, { p: 30, c: 9, k: 6, w: 240 }, { p: 36, c: 10, k: 8, w: 700 }, { p: 42, c: 12, k: 10, w: 2000 }], CLS = ['sword', 'mage', 'elf', 'archer', 'tank', 'priest', 'rogue', 'summon', 'alchem', 'dragoon'], ELE = ['fire', 'water', 'wind', 'earth', 'volt', 'ice', 'light', 'dark'];
+const mTxt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n), mInt = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
+let mIdx = null; const mCat = () => { if (!mIdx) { mIdx = {}; for (const g in CATALOG.MK) for (const x of CATALOG.MK[g]) mIdx[x.id] = { p: x.p, g, n: x.n, ic: x.ic, rar: x.rar || 0 }; } return mIdx; };
+async function mItem(env, id) { const c = mCat()[id]; if (c) return c; if (!/^x_/.test(id)) return null; try { const g = await room(env, 'copy', 'get', { k: 'p:catC' }), d = ((g.docs || []).find(x => x.id === id) || {}).d; return d ? { p: Number(d.p) || 0, g: d.g, n: d.n, ic: d.ic, rar: d.rar || 0 } : null; } catch (e) { return null; } }
+/* ตรวจการ์ด: แต้มรวม/เพดาน/ระดับสกิลต้องไม่เกินขั้นของการ์ด */
+function mCard(c) {
+  if (!c || typeof c !== 'object' || !/^[a-z0-9]{8,24}$/.test(c.id || '')) return null; const t = mInt(c.t, 0, 3), T = CT[t], st = Array.isArray(c.st) && c.st.length === 7 ? c.st.map(x => Math.floor(Number(x))) : null; if (!st || st.some(x => !(x >= 1 && x <= T.c)) || st.reduce((a, b) => a + b, 0) > T.p) return null;
+  if (!CLS.includes(c.cls) || !ELE.includes(c.el)) return null; const sk = Array.isArray(c.sk) ? c.sk.slice(0, 2).map(x => [mInt(x && x[0], 0, 3), mInt(x && x[1], 1, 5)]) : []; if (sk.length !== 2 || sk[0][0] === sk[1][0] || sk[0][1] + sk[1][1] > T.k) return null; const b = mCat()[c.chr]; if (!b || b.g !== 'chr') return null;
+  return { id: c.id, n: mTxt(c.n, 24) || 'ไร้นาม', chr: c.chr, cls: c.cls, el: c.el, t, st, sk, lo: mTxt(c.lo, 220), by: mTxt(c.by, 40), w: T.w + Math.round(b.p / 2) };
+}
+async function mOwn(u, tok, env) { if (await isStaff(u, tok, env, false) === 'owner') return true; const r = await fsGet('roles/' + u.localId, tok); if (!r.ok) return false; const f = (await r.json()).fields || {}; return !!(f.role && f.role.stringValue === 'owner'); }
+async function mktOp(body, u, tok, env) {
+  const uid = u.localId, a = String(body.a || ''); if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('mkt:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const R = (q) => room(env, 'mkt', 'mkt', Object.assign({ a, uid }, q)); const id = String(body.id || '');
+  if (a === 'list') return J(await R({ q: mTxt(body.q, 30), k: String(body.k || ''), cls: CLS.includes(body.cls) ? body.cls : '', s: String(body.s || ''), o: mInt(body.o, 0, 400) }));
+  if (a === 'mine') return J(await R({ chk: (Array.isArray(body.chk) ? body.chk : []).map(String).slice(0, 20) })); if (a === 'chr') return J(await R({}));
+  if (a === 'ack') return J(await R({ ids: (Array.isArray(body.ids) ? body.ids : []).map(Number).filter(x => x > 0).slice(0, 60) }));
+  if (a === 'price') { if (body.k === 'pet') return J(await R({ k: 'pet', it: 't' + mInt(body.t, 0, 3) })); const it = await mItem(env, id); return it ? J(Object.assign(await R({ k: 'item', it: id }), { base: it.p })) : J({ error: 'noitem' }, 404); }
+  if (a === 'cancel' || a === 'del') { let staff = 0; if (a === 'del') { const r = await isStaff(u, tok, env, false); if (r !== 'admin' && !(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); staff = 1; } return J(await R({ a: 'cancel', id, staff })); }
+  if (a === 'chrset') { if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); const b = mCat()[id], c = mCard(Object.assign({}, body.card, { id: 'chrdefault', chr: id, t: 0 })); if (!b || b.g !== 'chr' || !c) return J({ error: 'bad' }, 400); return J(await R({ id, d: { cls: c.cls, el: c.el, st: c.st, sk: c.sk } })); }
+  if (a === 'buy') return J(await R({ id, n: mInt(body.n, 1, 99), price: mInt(body.price, 1, 1e6), who: mTxt(body.who, 40) }));
+  if (a === 'sell' || a === 'edit') {
+    if (!/^[a-z0-9]{10,30}$/.test(id)) return J({ error: 'bad' }, 400); const price = mInt(body.price, 0, 1e6), pet = body.k === 'pet'; let d = null, base = 0, it = '', nm = '', qty = 1, exp = Date.now() + 7 * 864e5;
+    if (pet) { d = mCard(body.card); if (!d) return J({ error: 'card' }, 400); base = d.w; it = 't' + d.t; nm = d.n; } else { it = String(body.it || ''); const b = await mItem(env, it); if (!b || !(b.p > 0) || b.g === 'box') return J({ error: 'noitem' }, 400); base = b.p; nm = b.n; const one = ['cos', 'deco', 'chr', 'hu'].includes(b.g); qty = one ? 1 : mInt(body.n, 1, 99); const x = Number(body.exp) || 0; if (x) { if (x < Date.now() + 36e5) return J({ error: 'expired' }, 400); exp = Math.min(exp, x); } d = { ic: b.ic, g: b.g, lt: Number(body.lt) || 0 }; }
+    const lo = Math.max(1, Math.ceil(base * .25)), hi = base * 3; if (price < lo || price > hi) return J({ error: 'price', lo, hi }, 400); return J(await R({ id, k: pet ? 'pet' : 'item', it, nm, qty, price, base, exp, d, who: mTxt(body.who, 40) }));
+  }
+  return J({ error: 'op' }, 400);
+}
 async function hit(key, limit, win) {
   const slot = Math.floor(Date.now() / (win * 1000)); const ck = new Request('https://rl.cache/' + encodeURIComponent(key) + '/' + slot); const c = caches.default; let n = 0;
   try { const h = await c.match(ck); if (h) n = Number(await h.text()) || 0; } catch (e) {}
@@ -282,6 +311,40 @@ export class Room {
       const s = {}; for (let i = 0; i < q.ask.length; i += 50) { const a = q.ask.slice(i, i + 50); for (const x of D.exec('SELECT u,t FROM p WHERE u IN (' + a.map(() => '?').join(',') + ')', ...a)) s[x.u] = x.t; }
       return { ok: true, s, on: D.exec('SELECT COUNT(*) AS n FROM p WHERE t>?', Date.now() - 240000).one().n };
     }
+    if (op === 'mkt') return this.mkt(q);
+    return { error: 'op' };
+  }
+  /* ตลาด: L ประกาศขาย • B กล่องรับ • C เจ้าของการ์ดปัจจุบัน (กันขายใบเดิมซ้ำ) • H ประวัติขาย 30 วัน • D โควตาต่อวัน • X สายอาชีพเริ่มต้นของสัตว์ในร้าน
+     ทุกฟังก์ชันทำงานจบในรอบเดียวไม่มีรอ (ห้องนี้ทำทีละคำขอ) จึงไม่มีทางขายของชิ้นเดียวให้สองคน */
+  mkt(q) {
+    const D = this.ctx.storage.sql, now = Date.now(), day = new Date(now + 252e5).toISOString().slice(0, 10), R = (s, ...v) => [...D.exec(s, ...v)], X = (s, ...v) => { D.exec(s, ...v); };
+    if (!this.mk) { X('CREATE TABLE IF NOT EXISTS L(id TEXT PRIMARY KEY, u TEXT, who TEXT, k TEXT, it TEXT, nm TEXT, qty INTEGER, price INTEGER, base INTEGER, ts INTEGER, exp INTEGER, d TEXT, on1 INTEGER)'); X('CREATE INDEX IF NOT EXISTS Lo ON L(on1, exp)'); X('CREATE INDEX IF NOT EXISTS Lu ON L(u, ts)'); X('CREATE TABLE IF NOT EXISTS B(id INTEGER PRIMARY KEY AUTOINCREMENT, u TEXT, p TEXT, ts INTEGER)'); X('CREATE INDEX IF NOT EXISTS Bu ON B(u)'); X('CREATE TABLE IF NOT EXISTS C(id TEXT PRIMARY KEY, u TEXT) WITHOUT ROWID'); X('CREATE TABLE IF NOT EXISTS H(it TEXT, price INTEGER, qty INTEGER, ts INTEGER)'); X('CREATE INDEX IF NOT EXISTS Hi ON H(it, ts)'); X('CREATE TABLE IF NOT EXISTS D(k TEXT PRIMARY KEY, n INTEGER) WITHOUT ROWID'); X('CREATE TABLE IF NOT EXISTS X(id TEXT PRIMARY KEY, d TEXT) WITHOUT ROWID'); this.mk = 1; }
+    const box = (u, p) => X('INSERT INTO B(u,p,ts) VALUES(?,?,?)', u, JSON.stringify(p), now), back = (l, why) => { if (l.k === 'pet') X('UPDATE C SET u=? WHERE id=?', l.u, JSON.parse(l.d).id); box(l.u, { t: 'back', k: l.k, it: l.it, nm: l.nm, n: l.qty, d: JSON.parse(l.d), why }); X('UPDATE L SET on1=0, qty=0 WHERE id=?', l.id); }, cnt = (k) => (R('SELECT n FROM D WHERE k=?', day + k)[0] || { n: 0 }).n, inc = (k) => X('INSERT INTO D(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1', day + k);
+    if (!this.sw || now - this.sw > 6e5) { this.sw = now; for (const l of R('SELECT * FROM L WHERE on1=1 AND exp<? LIMIT 200', now)) back(l, 'exp'); X('DELETE FROM H WHERE ts<?', now - 30 * 864e5); X('DELETE FROM L WHERE on1=0 AND ts<?', now - 30 * 864e5); X('DELETE FROM D WHERE k<?', day); }
+    const out = (l) => ({ id: l.id, k: l.k, it: l.it, nm: l.nm, n: l.qty, p: l.price, b: l.base, ts: l.ts, exp: l.exp, d: JSON.parse(l.d), who: l.who, me: l.u === q.uid ? 1 : 0, on: l.on1 }), bx = () => R('SELECT id,p,ts FROM B WHERE u=? ORDER BY id LIMIT 60', q.uid).map(x => Object.assign(JSON.parse(x.p), { id: x.id, ts: x.ts })), mine = () => R('SELECT * FROM L WHERE u=? ORDER BY on1 DESC, ts DESC LIMIT 40', q.uid).map(out);
+    if (q.a === 'list') {
+      let w = 'on1=1 AND exp>?'; const v = [now]; if (q.k === 'pet' || q.k === 'item') { w += ' AND k=?'; v.push(q.k); } if (q.cls) { w += " AND json_extract(d,'$.cls')=?"; v.push(q.cls); } if (q.q) { w += " AND (nm LIKE ? ESCAPE '!' OR who LIKE ? ESCAPE '!')"; const z = '%' + q.q.replace(/[!%_]/g, '!$&') + '%'; v.push(z, z); }
+      const L = R('SELECT * FROM L WHERE ' + w + ' ORDER BY ' + ({ low: 'price, ts DESC', high: 'price DESC, ts DESC', deal: '1.0*price/base, ts DESC' }[q.s] || 'ts DESC') + ' LIMIT 31 OFFSET ?', ...v, q.o); return { ok: 1, L: L.slice(0, 30).map(out), more: L.length > 30, box: R('SELECT COUNT(*) AS n FROM B WHERE u=?', q.uid)[0].n };
+    }
+    if (q.a === 'mine') return { ok: 1, L: mine(), box: bx(), has: q.chk.filter(i => R('SELECT id FROM L WHERE id=?', i).length), day: cnt('s' + q.uid) };
+    if (q.a === 'ack') { for (const i of q.ids) X('DELETE FROM B WHERE id=? AND u=?', i, q.uid); return { ok: 1 }; }
+    if (q.a === 'chr') return { ok: 1, X: Object.fromEntries(R('SELECT id,d FROM X').map(x => [x.id, JSON.parse(x.d)])) };
+    if (q.a === 'chrset') { X('INSERT INTO X(id,d) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET d=excluded.d', q.id, JSON.stringify(q.d)); return { ok: 1 }; }
+    if (q.a === 'price') { const H = R('SELECT price,qty FROM H WHERE it=? AND ts>? ORDER BY price', q.it, now - 30 * 864e5), o = R('SELECT MIN(price) AS lo, COALESCE(SUM(qty),0) AS n FROM L WHERE on1=1 AND exp>? AND it=? AND u<>?', now, q.it, q.uid)[0]; return { ok: 1, sold: H.reduce((s, x) => s + x.qty, 0), med: H.length ? H[H.length >> 1].price : 0, lo: o.lo || 0, open: o.n }; }
+    const l = R('SELECT * FROM L WHERE id=?', q.id)[0];
+    if (q.a === 'sell') {
+      if (l) return l.u === q.uid ? { ok: 1, dup: 1 } : { error: 'bad' }; if (cnt('s' + q.uid) >= 10) return { error: 'day' }; if (R('SELECT COUNT(*) AS n FROM L WHERE u=? AND on1=1', q.uid)[0].n >= 12) return { error: 'full' };
+      if (q.k === 'pet') { const c = R('SELECT u FROM C WHERE id=?', q.d.id)[0]; if (c && c.u !== q.uid) return { error: 'notyours' }; X('INSERT INTO C(id,u) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET u=excluded.u', q.d.id, '*'); }
+      X('INSERT INTO L VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1)', q.id, q.uid, q.who, q.k, q.it, q.nm, q.qty, q.price, q.base, now, q.exp, JSON.stringify(q.d)); inc('s' + q.uid); return { ok: 1 };
+    }
+    if (!l || !l.on1 || l.exp < now) return { error: 'gone' };
+    if (q.a === 'edit') { if (l.u !== q.uid) return { error: 'forbidden' }; const o = JSON.parse(l.d); if (l.k !== q.k || l.it !== q.it || (l.k === 'pet' && (o.id !== q.d.id || o.chr !== q.d.chr))) return { error: 'bad' }; X('UPDATE L SET price=?, nm=?, d=? WHERE id=?', q.price, q.nm, JSON.stringify(l.k === 'pet' ? Object.assign(q.d, { by: o.by }) : o), q.id); return { ok: 1 }; }
+    if (q.a === 'cancel') { if (l.u !== q.uid && !q.staff) return { error: 'forbidden' }; back(l, q.staff && l.u !== q.uid ? 'staff' : 'me'); return { ok: 1, box: bx() }; }
+    if (q.a === 'buy') {
+      if (l.u === q.uid) return { error: 'self' }; if (l.price !== q.price) return { error: 'changed', p: l.price }; if (cnt('b' + q.uid) >= 20) return { error: 'day' }; const n = Math.min(q.n, l.qty), tot = n * l.price, fee = Math.ceil(tot * .05), d = JSON.parse(l.d);
+      if (l.k === 'pet') X('UPDATE C SET u=? WHERE id=?', q.uid, d.id); X('UPDATE L SET qty=qty-?, on1=CASE WHEN qty>? THEN 1 ELSE 0 END WHERE id=?', n, n, l.id); X('INSERT INTO H(it,price,qty,ts) VALUES(?,?,?,?)', l.it, l.price, n, now); inc('b' + q.uid);
+      box(q.uid, { t: 'buy', k: l.k, it: l.it, nm: l.nm, n, rw: -tot, d, who: l.who }); box(l.u, { t: 'sold', k: l.k, it: l.it, nm: l.nm, n, rw: tot - fee, fee, who: q.who }); return { ok: 1, box: bx() };
+    }
     return { error: 'op' };
   }
   async fetch(req) {
@@ -338,6 +401,7 @@ export default {
     if (op === 'pack') return packOp(body, tok, uid, env); /* v2.565 */
     if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
     if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
+    if (op === 'mkt') return mktOp(body, u, tok, env); /* v2.587 */
     if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
     if (op === 'feed') return feedOp(body, tok, env); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 

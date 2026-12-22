@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var C = function () { return window.rwPetCore; };
-  var SUB = ['rwPetPnl', 'rwBag', 'rwPf', 'rwMk', 'rwPlay', 'rwMg', 'rwQs', 'rwArena', 'rwAr', 'rwVo', 'rwStd'];
+  var SUB = ['rwPmkW', 'rwForgeEd', 'rwPetPnl', 'rwBag', 'rwPf', 'rwMk', 'rwPlay', 'rwMg', 'rwQs', 'rwArena', 'rwAr', 'rwVo', 'rwStd'];
   var EXP = { cheer: 'joy', tsun: 'sulk', yan: 'happy', kuu: 'ok', dere: 'happy', intro: 'ok', sweet: 'joy', teen: 'joy', chuu: 'angry' };
   var el = null, ret = false, retAt = 0, showPer = false;
 
@@ -37,6 +37,8 @@
       ['bag', '🎒', 'กระเป๋า & ตีบวก', 'ชุด อาหาร ของเล่น ยา', 'rgba(52,211,153,.42)'],
       ['profile', '🐾', 'โปรไฟล์' + S.name, 'แต่งตัว ฉาก คอลเลกชัน', 'rgba(167,139,250,.5)'],
       ['market', '🛍️', 'ตลาด', 'มี RW ' + (S.coins || 0), 'rgba(251,191,36,.45)'],
+      ['forge', '🔥', 'สร้างสัตว์เลี้ยง', 'เลือกสาย พลัง สกิล', 'rgba(225,29,116,.5)'],
+      ['pmk', '🏪', 'ตลาดผู้เล่น', 'ซื้อขายกับคนอื่น', 'rgba(20,184,166,.45)'],
       ['quest', '📜', 'ภารกิจวันนี้', 'ทำแล้วได้ RW', 'rgba(56,189,248,.45)'],
       ['arena', '🥊', 'ฝึกซ้อม', 'ลองพลังน้อง', 'rgba(248,113,113,.45)'],
       ['guide', '📖', 'คู่มือเลี้ยง', 'วิธีดูแลให้น้องรัก', 'rgba(148,163,184,.4)'],
@@ -85,6 +87,7 @@
       else if (k === 'chat') go(function () { c.tab('chat'); }); else if (k === 'guide') go(function () { c.tab('guide'); }); else if (k === 'inbox') go(function () { c.tab('inbox'); });
       else if (k === 'play') go(function () { window.rwPetPlay && window.rwPetPlay(); }); else if (k === 'bag') go(function () { window.rwPetBag && window.rwPetBag(); });
       else if (k === 'profile') go(function () { c.profile(); }); else if (k === 'market') go(function () { c.market(); });
+      else if (k === 'forge') go(function () { window.rwPmk.open('cards'); }); else if (k === 'pmk') go(function () { window.rwPmk.open(); });
       else if (k === 'voice') go(function () { window.rwStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
     });
   }
