@@ -16,6 +16,7 @@
     }],
     ['musicEditors', function (d) { return d ? { music: ['🎼', 'ลงเพลง OFFICIAL ได้แล้ว', 'เริ่มลงเพลงในสตูดิโอได้เลย', 'studio'] } : {}; }],
     ['voiceActors', function (d) { return d ? { voice: ['🎙️', 'คุณเป็นนักพากย์น้องแล้ว', 'เริ่มอัดเสียงในสตูดิโอได้เลย', 'studio'] } : {}; }],
+    ['verified', function (d) { return d ? { ver: ['✔️', 'บัญชีของคุณเป็นบัญชีทางการแล้ว', 'มีเครื่องหมายยืนยันข้างชื่อทั่วทั้งแอป'] } : {}; }],
     ['supporters', function (d) { return d ? { sup: ['💎', 'คุณได้รับสถานะผู้สนับสนุน', 'ขอบคุณที่สนับสนุนเรา 💖'] } : {}; }]
   ];
   var css = document.createElement('style'); css.id = 'rwGrantCss';
@@ -45,10 +46,14 @@
   window.addEventListener('yukocloud:role', sync, true); window.rwCreatorSet = function (k, v) { G[k] = !!v; sync(); };
   var LIVE = { musicEditors: function (i) { window.rwCreatorSet('music', i.music); }, voiceActors: function (i) { window.rwCreatorSet('voice', i.voice); } };
   function live(col, items) { try { if (LIVE[col]) LIVE[col](items); window.dispatchEvent(new CustomEvent('rwgrant', { detail: { col: col, keys: Object.keys(items) } })); window.dispatchEvent(new CustomEvent('yukocloud:role')); } catch (e) {} }
+  function nameOf(k) { var p = k.split(':'); return p[0] === 'role' ? 'ยศ ' + ((RANK[p[1]] || [])[1] || p[1]) : p[0] === 'perm' ? PN[p[1]] || '' : { music: 'สิทธิ์ลงเพลง', voice: 'สิทธิ์พากย์เสียง', ver: 'เครื่องหมายบัญชีทางการ', sup: 'สถานะผู้สนับสนุน' }[k] || ''; }
   function apply(u, col, items) {
     live(col, items);
     var seen = load(u), first = !seen[col], old = seen[col] || [], now = Object.keys(items);
     if (!first) now.forEach(function (k) { if (old.indexOf(k) < 0) queue.push(items[k]); });
+    /* v2.564 ถูกถอนหรือเปลี่ยน: แจ้งในกระดิ่งแบบสุภาพ ไม่เด้งเต็มจอ (โดนระงับมีหน้าของตัวเองอยู่แล้ว) */
+    var C = window.YukoCloud, pun = C && /^(suspended|banned)$/.test(C.myRole || ''), gone = first || pun ? [] : old.filter(function (k) { return now.indexOf(k) < 0; }).map(nameOf).filter(Boolean);
+    if (gone.length && typeof pushSystemNotification === 'function') try { pushSystemNotification({ type: 'system', toUserId: state.currentUserId, fromName: 'RealWorld', title: 'มีการปรับสิทธิ์ของคุณ', body: 'รายการที่เปลี่ยน: ' + gone.join(', ') + ' • สงสัยถามทีมงานได้เสมอ' }); } catch (e) {}
     seen[col] = now; try { localStorage.setItem(key(u), JSON.stringify(seen)); } catch (e) {}
     show();
   }
