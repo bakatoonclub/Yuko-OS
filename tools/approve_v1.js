@@ -48,6 +48,7 @@
   async function apply(x) {
     var C = CU();
     if (x.type === 'about') await C.db.collection('config').doc('about').set({ logo: safeImg(x.data.logo), tagline: String(x.data.tagline || '').slice(0, 160), by: x.by, ts: Date.now() });
+    else if (x.type === 'other' && x.data && x.data.songId) await C.db.collection('musicLib').doc(String(x.data.songId)).update({ hidden: true });
     else if (x.type === 'song') await C.db.collection('musicLib').doc().set(Object.assign({}, x.data, { by: C.user.uid, ts: Date.now() }));
     else if (x.type === 'delpost') { await C.db.collection('posts').doc(String(x.data.id)).delete(); state.feedPosts = (state.feedPosts || []).filter(function (p) { return p.id !== x.data.id; }); saveState(); try { renderFeedPosts(); } catch (e) {} }
   }

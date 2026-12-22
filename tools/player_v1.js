@@ -7,8 +7,15 @@
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
   var owner = function () { var C = CU(); return !!(C && C.myRole === 'owner'); };
   /* MP3 สูงสุดจริง 320 kbps • "ต้นฉบับ" = ไฟล์ที่อัปโหลด (WAV/FLAC ไม่ลดคุณภาพ) */
-  var Q = [['orig', 'ต้นฉบับ'], ['320', '320 kbps'], ['192', '192 kbps'], ['128', '128 kbps'], ['64', '64 ประหยัดเน็ต']];
-  var quality = function () { try { return localStorage.getItem('rw_pl_q') || '320'; } catch (e) { return '320'; } };
+  var Q = [['orig', 'ต้นฉบับ'], ['320', 'สูง'], ['192', 'กลาง'], ['96', 'ต่ำ']];
+  /* บิตเรตจริงของไฟล์ต้นฉบับ = ขนาดไฟล์ ÷ ความยาว */
+  var kb = {};
+  function origKbps(t, dur) {
+    var u = srcFor(t, 'orig'); if (!dur || !isFinite(dur)) return; if (kb[u]) return showKbps(u);
+    kb[u] = -1; fetch(u, { method: 'HEAD' }).then(function (r) { var n = +r.headers.get('content-length'); if (r.ok && n) { kb[u] = Math.round(n * 8 / dur / 1000); showKbps(u); } }).catch(function () {});
+  }
+  function showKbps(u) { var b = document.querySelector('#rwMplay .ql [data-q="orig"]'); if (b && cur && srcFor(cur, 'orig') === u && kb[u] > 0) b.textContent = 'ต้นฉบับ ' + kb[u] + ' kbps'; }
+  var quality = function () { try { var v = localStorage.getItem('rw_pl_q') || '320'; return v === '128' || v === '64' ? '96' : v; } catch (e) { return '320'; } };
   var lib = [], busy = false, err = '', cur = null, au = null, AC = null, an = null, raf = 0, noCors = false, artist = '', gn = null, swapT = 0, an2 = null, anUrl = '', scrub = null, pauseT = 0, muteWas, dur0 = 0;
   var BANDS = 44, FPS = 30, cache = {};
 
@@ -21,7 +28,7 @@
   function el() {
     if (au) return au;
     au = new Audio(); if (!noCors) au.crossOrigin = 'anonymous'; au.preload = 'metadata';
-    au.addEventListener('timeupdate', time); au.addEventListener('loadedmetadata', time);
+    au.addEventListener('timeupdate', time); au.addEventListener('loadedmetadata', time); au.addEventListener('loadedmetadata', function () { if (cur && !/du_/.test(cur.url)) origKbps(cur, au.duration); });
     au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('play', function () { boxKick(); }); au.addEventListener('pause', function () { document.querySelectorAll('.rwBox').forEach(paintBox); }); au.addEventListener('ended', function () { if (cur && /du[_]/.test(cur.url)) { try { au.currentTime = 0; } catch (e) {} au.pause(); return; } step(1); });
     au.addEventListener('error', function () {
       if (!cur) return;
@@ -242,7 +249,7 @@
         var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, row = b.closest('.tr'), x = row && lib.concat(cur ? [cur] : []).find(function (m) { return m.url === row.dataset.u; });
         if (a === 'x') close();
         else if (a === 'back') { artist = ''; draw(); }
-        else if (a === 'rep') { if (!cur || !cur.id) return note('เลือกเพลงที่ต้องการแจ้งก่อนค่ะ'); if (au) au.pause(); window.openReport({ type: 'song', id: cur.id, uid: '', label: 'เพลง “' + cur.title + '” — ' + (cur.artist || '') }); var d = document.getElementById('repDlg'); if (d) { d.style.zIndex = '9800'; var w = d.querySelector('#repWhy'); [].forEach.call(w.options, function (o) { if (o.text.indexOf('ลิขสิทธิ์') >= 0) o.selected = true; }); } }
+        else if (a === 'rep') { if (cur && !cur.id) { var hit = find(cur.url); if (hit) cur.id = hit.id; } if (!cur || !cur.id) return note('เพลงนี้ไม่ได้อยู่ในคลัง จึงแจ้งจากตรงนี้ไม่ได้ กด 🚩 ที่โพสต์แทนได้ค่ะ'); if (au) au.pause(); window.openReport({ type: 'song', id: cur.id, uid: '', label: 'เพลง “' + cur.title + '” — ' + (cur.artist || '') }); var d = document.getElementById('repDlg'); if (d) { d.style.zIndex = '9800'; var w = d.querySelector('#repWhy'); [].forEach.call(w.options, function (o) { if (o.text.indexOf('ลิขสิทธิ์') >= 0) o.selected = true; }); } }
         else if (a === 'artist') { if (cur && cur.artist) { artist = cur.artist; s.querySelector('[data-k]').value = ''; draw(); } }
         else if (a === 'man') { if (au) au.pause(); window.rwMusicManage(); var mm2 = document.getElementById('rwMuMan'); if (mm2) mm2.style.zIndex = '9800'; }
         else if (a === 'reload') { busy = true; err = ''; draw(); load().then(draw); }
@@ -307,7 +314,7 @@
       '<div class="mt"><span class="of">✓ OFFICIAL</span><b>' + E(title) + '</b>' + (artist ? '<button type="button" data-bx="artist">🎤 ' + (x && COVER.test(x.copyright || '') ? 'คัฟเวอร์โดย ' : '') + E(artist) + ' ›</button>' : '') + '</div>' +
       '<button type="button" class="pp" data-bx="pp" aria-label="เล่นหรือหยุด">' + IC.play + '</button></div>' +
       '<div class="wv" role="slider" aria-label="กรอเพลง"><canvas></canvas><span class="bb" hidden></span></div><div class="tm"><span data-t>0:00</span><span data-d>--:--</span></div>' +
-      '<div class="ft"><div class="ql">' + Q.map(function (q) { return '<button type="button" data-bx="q" data-q="' + q[0] + '">' + (q[0] === 'orig' ? 'ต้นฉบับ' : q[0] + 'k') + '</button>'; }).join('') + '</div><button type="button" data-bx="full" aria-label="เปิดเครื่องเล่น">⤢</button></div>' +
+      '<div class="ft"><div class="ql">' + Q.map(function (q) { return '<button type="button" data-bx="q" data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div><button type="button" data-bx="full" aria-label="เปิดเครื่องเล่น">⤢</button></div>' +
       (credit ? '<div class="rwCr">' + credit + '</div>' : '') + '</div>';
   }
   function paintBox(box) {
