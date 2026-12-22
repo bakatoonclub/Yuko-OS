@@ -1,5 +1,9 @@
 # NOW — สถานะล่าสุด (AI ทุกตัวอ่านไฟล์นี้ก่อนเริ่มงาน)
 
+## v2.503
+- แยกการปรับตามเครื่อง: docs/PLATFORMS.md (rwForm, data-dev, changelog for)
+
+
 ## v2.502
 - การ์ดวิดีโอใหม่ videocard_v1 (ห้ามใส่ native controls ซ้อน) • ยังไม่ลองบน iPhone จริง
 

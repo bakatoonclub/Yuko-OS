@@ -17,20 +17,21 @@
     '.rwVc .vcSk{position:relative;height:28px;cursor:pointer;touch-action:none}.rwVc .vcSk:before,.rwVc .vcSk i,.rwVc .vcSk u{content:"";position:absolute;left:0;top:12px;height:4px;border-radius:99px;transition:height .15s,top .15s}.rwVc .vcSk:before{width:100%;background:rgba(255,255,255,.25)}.rwVc .vcSk u{background:rgba(255,255,255,.35);width:0}.rwVc .vcSk i{width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899)}.rwVc .vcSk i:after{content:"";position:absolute;right:-7px;top:50%;translate:0 -50%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(236,72,153,.9)}.rwVc .vcSk.drag:before,.rwVc .vcSk.drag i,.rwVc .vcSk.drag u{top:10px;height:8px}' +
     '.rwVc .vcRow{display:flex;align-items:center;gap:8px}.rwVc .vcRow button{position:static!important;flex:none;min-width:38px;height:38px;width:auto!important;padding:0 9px;border-radius:99px!important;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.14)!important}.rwVc .vcTm{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.rwVc .vcSp{flex:1}' +
     '.rwVc [data-cqm]{top:auto!important;bottom:58px!important;max-height:70%;overflow-y:auto}' +
-    '.rwPrev{position:absolute;bottom:34px;z-index:20;width:128px;translate:-50% 0;border-radius:14px;overflow:hidden;background:#000;border:2px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.7);pointer-events:none;display:none}.rwPrev.on{display:block}.rwPrev video{display:block;width:100%;height:150px!important;min-height:0!important;max-height:150px!important;object-fit:contain;background:#000;border-radius:0!important}.rwPrev b{display:block;text-align:center;font-size:12px;padding:3px 0;color:#fff;background:#0f172a;font-variant-numeric:tabular-nums}.rwPrev small{display:block;text-align:center;font-size:9px;padding:0 0 3px;color:#94a3b8;background:#0f172a}';
+    '.rwPrev{position:absolute;bottom:34px;z-index:20;width:auto;translate:-50% 0;border-radius:10px;overflow:hidden;background:#000;border:1.5px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.7);pointer-events:none;display:none}.rwPrev.on{display:block}.rwPrev video{display:block;width:104px;height:64px;min-height:0!important;max-height:104px!important;object-fit:cover;background:#000;border-radius:0!important}.rwPrev b{display:block;text-align:center;font-size:11px;padding:2px 6px;color:#fff;background:#0f172a;font-variant-numeric:tabular-nums}.rwPrev small{display:block;text-align:center;font-size:9px;padding:0 0 3px;color:#94a3b8;background:#0f172a}';
   document.head.appendChild(st);
 
   /* ภาพตัวอย่างตอนกรอ: วิดีโอเงาอีกตัวเลื่อนไปยังเวลาที่ชี้ (ไม่ใช้โควตาแปลงไฟล์ของ Cloud) */
   function preview(host, main) {
-    var box = document.createElement('div'); box.className = 'rwPrev'; box.innerHTML = '<video muted playsinline preload="auto"></video><b></b><small>เลื่อนนิ้วขึ้นเพื่อกรอละเอียด</small>';
+    var box = document.createElement('div'); box.className = 'rwPrev'; box.innerHTML = '<video muted playsinline preload="auto"></video><b></b>';
     host.appendChild(box); var pv = box.querySelector('video'), lab = box.querySelector('b'), want = 0;
     var go = function () { if (pv.readyState >= 1 && !pv.seeking && Math.abs(pv.currentTime - want) > 0.05) { try { pv.currentTime = want; } catch (e) {} } };
     pv.addEventListener('seeked', go); pv.addEventListener('loadedmetadata', go);
+    pv.addEventListener('loadedmetadata', function () { var a = pv.videoWidth, b = pv.videoHeight; if (!a || !b) return; var k = Math.min(104 / a, 96 / b); pv.style.setProperty('width', Math.max(54, Math.round(a * k)) + 'px', 'important'); pv.style.setProperty('height', Math.round(b * k) + 'px', 'important'); });
     return {
       show: function (t, x) {
         var src = main.currentSrc || main.getAttribute('src') || ''; if (src && pv.getAttribute('src') !== src) { pv.src = src; pv.load(); }
         want = t; lab.textContent = fmt(t, true); box.classList.add('on');
-        var w = host.clientWidth || 300; box.style.left = clamp(x, 68, Math.max(68, w - 68)) + 'px'; go();
+        var w = host.clientWidth || 300; box.style.left = clamp(x, 56, Math.max(56, w - 56)) + 'px'; go();
       },
       hide: function () { box.classList.remove('on'); }
     };
