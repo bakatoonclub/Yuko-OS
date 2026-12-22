@@ -44,5 +44,5 @@
   };
   /* สิทธิ์พิเศษรายคน: ล็อกค่าไว้ ไม่ให้โค้ดอื่นเขียนทับ */
   var gr = V.grants || {};
-  [['rwMusicEditor', 'music'], ['rwVoiceActor', 'voice']].forEach(function (a) { Object.defineProperty(window, a[0], { configurable: true, get: function () { return !!gr[a[1]]; }, set: function () {} }); });
+  [['rwMusicEditor', 'music'], ['rwVoiceActor', 'voice']].forEach(function (a) { Object.defineProperty(window, a[0], { configurable: true, get: function () { return !!gr[a[1]] || V.role === 'creator' || (V.role === 'voice' && a[1] === 'voice'); }, set: function () {} }); });
 })();

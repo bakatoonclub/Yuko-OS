@@ -7,7 +7,7 @@
   /* ---------- CSS ---------- */
   const st = document.createElement('style'); st.id = 'rwDeskCss';
   st.textContent = '[style*="overflow-y:auto"],[style*="overflow:auto"],.overflow-y-auto,.overflow-auto{overscroll-behavior:contain}.rwNavLb{font-size:10px;font-weight:800;letter-spacing:.14em;color:#64748b;padding:12px 12px 3px}aside nav .nav-btn{padding-top:8px!important;padding-bottom:8px!important}aside nav .nav-btn.active{box-shadow:inset 3px 0 0 #a78bfa;background:linear-gradient(90deg,rgba(167,139,250,.18),transparent)!important}'
-    + '.rwGhost{cursor:pointer;filter:drop-shadow(0 0 10px rgba(167,139,250,.6));animation:rwGhostBob 3.4s ease-in-out infinite;transition:filter .2s}.rwGhost:hover{filter:drop-shadow(0 0 16px rgba(244,114,182,.85))}@keyframes rwGhostBob{0%,100%{translate:0 0}50%{translate:0 -3px}}'
+    + '.rwGhost{cursor:pointer;filter:drop-shadow(0 0 10px rgba(167,139,250,.6));animation:rwGhostBob 3.4s ease-in-out infinite;transition:filter .2s}.rwGhost:hover{animation-play-state:paused}@keyframes rwGhostBob{0%,100%{translate:0 0}50%{translate:0 -3px}}'
     + 'html.rw-p-mid article[data-pid],html.rw-p-mid .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
     + 'html.rw-p-low *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.rw-p-low .glass,html.rw-p-low article[data-pid]{box-shadow:none!important}html.rw-p-low .animate-pulse,html.rw-p-low .animate-spin,html.rw-p-low .rwGhost,html.rw-p-low #rwWcOrb .rg,html.rw-p-low #rwWcOrb .ct::before,html.rw-p-low #rwWcOrb{animation:none!important}html.rw-p-low{scroll-behavior:auto!important}'
     + '@media (prefers-reduced-motion:reduce){.rwGhost{animation:none}}'

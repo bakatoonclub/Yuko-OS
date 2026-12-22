@@ -20,36 +20,27 @@
   async function itunes(path) { var u = 'https://itunes.apple.com/' + path; try { var r = await fetch(u); if (!r.ok) throw new Error('http'); return await r.json(); } catch (e) { throw e; } }
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9ก-๙぀-ヿ一-龯]/g, ''); };
 
-  /* สิทธิ์ส่งเพลงของแอดมิน (เจ้าของเป็นคนให้) */
-  var grantFor = '';
-  setInterval(function () {
-    var C = CU(); if (!C || grantFor === C.user.uid) return; grantFor = C.user.uid; window.rwMusicEditor = false;
-    if (C.myRole === 'owner') return;
-    if (C.myRole !== 'admin' && C.myRole !== 'moderator') { grantFor = ''; return; }
-    C.db.collection('musicEditors').doc(C.user.uid).get().then(function (d) { window.rwMusicEditor = !!d.exists; }).catch(function () {});
-  }, 4000);
+  /* สิทธิ์ส่งเพลง: grantpop_v1 เป็นผู้ตั้ง window.rwMusicEditor ที่เดียว (ตัวเช็กเดิมที่นี่ปิดสิทธิ์ของคนที่ไม่ใช่แอดมินทุก 4 วินาที) */
   window.rwMusicGrants = async function () {
     var C = CU(); if (!C || C.myRole !== 'owner') return;
     var old = $('rwSongEd'); if (old) old.remove();
-    var el = document.createElement('div'); el.id = 'rwSongEd'; el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎼 สิทธิ์ลงเพลง OFFICIAL</b><button type="button" class="bt" data-g="x">✕</button></div><p style="font-size:11.5px;color:#94a3b8;margin-top:6px">แอดมินที่เปิดสิทธิ์ส่งเพลงได้ แต่เพลงจะเข้าคลังเมื่อคุณอนุมัติเท่านั้น</p><div data-rows style="font-size:13px">กำลังโหลด…</div></div>';
+    var el = document.createElement('div'); el.id = 'rwSongEd'; el.innerHTML = '<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🎼 สิทธิ์ลงเพลง OFFICIAL</b><button type="button" class="bt" data-g="x">✕</button></div><p style="font-size:11.5px;color:#94a3b8;margin-top:6px">ให้สมาชิกคนไหนก็ได้ เพลงจะเข้าคลังเมื่อคุณอนุมัติเท่านั้น • ยศ ✨ Creator ได้สิทธิ์นี้อยู่แล้ว</p><input type="text" data-gq placeholder="ค้นหาชื่อสมาชิก" style="width:100%;margin:8px 0;padding:10px 12px;border-radius:14px;font-size:16px;color:#fff;background:#0f0d18;border:1px solid rgba(255,255,255,.16)"><div data-rows style="font-size:13px">กำลังโหลด…</div></div>';
     document.body.appendChild(el); var box = el.querySelector('[data-rows]'), rows = [];
-    var draw = function () { box.innerHTML = rows.length ? rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0"><span style="flex:1;min-width:0">' + E(r.name) + '</span><button type="button" class="bt' + (r.on ? ' pri' : '') + '" data-g="' + E(r.uid) + '">' + (r.on ? '✓ เปิดอยู่' : 'ให้สิทธิ์') + '</button></div>'; }).join('') : 'ยังไม่มีแอดมินในระบบ'; };
+    var draw = function () { box.innerHTML = rows.length ? rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0"><span style="flex:1;min-width:0">' + E(r.name) + '</span><button type="button" class="bt' + (r.on ? ' pri' : '') + '" data-g="' + E(r.uid) + '">' + (r.on ? '✓ เปิดอยู่' : 'ให้สิทธิ์') + '</button></div>'; }).join('') : 'ไม่พบสมาชิก'; };
     el.addEventListener('click', async function (e) {
       if (e.target === el) return el.remove();
       var b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g === 'x') return el.remove();
       var r = rows.find(function (y) { return y.uid === b.dataset.g; }); if (!r) return; b.disabled = true;
-      try { var ref = C.db.collection('musicEditors').doc(r.uid); if (r.on) await ref.delete(); else await ref.set({ by: C.user.uid, ts: Date.now() }); r.on = !r.on; } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }
+      try { var ref = C.db.collection('musicEditors').doc(r.uid); if (r.on) await ref.delete(); else await ref.set({ by: C.user.uid, ts: Date.now() }); r.on = !r.on; if (fill.on) { if (r.on) fill.on[r.uid] = 1; else delete fill.on[r.uid]; } } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }
       draw();
     });
-    try {
-      var q = await Promise.all([C.db.collection('roles').where('role', 'in', ['admin', 'moderator']).limit(50).get(), C.db.collection('musicEditors').limit(50).get()]);
-      var on = {}; q[1].docs.forEach(function (d) { on[d.id] = 1; });
-      rows = q[0].docs.map(function (d) { var v = d.data(); return { uid: d.id, name: (v.displayName || v.username || ((state.users || []).find(function (u) { return u.cloudUid === d.id; }) || {}).displayName || 'ทีมงาน') + (v.role === 'moderator' ? ' • 🧹 ผู้ดูแล' : ' • 🛡️ แอดมิน'), on: !!on[d.id] }; }); draw();
-    } catch (er) { box.textContent = 'โหลดไม่สำเร็จ ตรวจว่าวางกฎ Firestore ใหม่แล้ว'; }
+    var fill = function () { var on = fill.on, k = fill.q || ''; rows = (state.users || []).filter(function (u) { return u.cloudUid && u.cloudUid !== C.user.uid && (!k || (String(u.displayName) + ' ' + u.username).toLowerCase().indexOf(k) >= 0); }).map(function (u) { return { uid: u.cloudUid, name: (u.displayName || u.username) + ' • @' + (u.username || ''), on: !!on[u.cloudUid] }; }).sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0); }).slice(0, 40); draw(); };
+    el.querySelector('[data-gq]').addEventListener('input', function (e) { fill.q = e.target.value.trim().toLowerCase(); if (fill.on) fill(); });
+    try { var q = await C.db.collection('musicEditors').limit(200).get(); fill.on = {}; q.docs.forEach(function (d) { fill.on[d.id] = 1; }); fill(); } catch (er) { box.textContent = 'โหลดไม่สำเร็จ ตรวจว่าวางกฎ Firestore ใหม่แล้ว'; }
   };
   window.rwSongEditor = function (song, onDone) {
     var C = CU(), isOwn = !!(C && C.myRole === 'owner');
-    if (!C || (!isOwn && (!window.rwMusicEditor || song))) return showToast('เพิ่มหรือแก้เพลงได้เฉพาะเจ้าของ หรือแอดมินที่ได้รับสิทธิ์ส่งเพลงค่ะ', 'warn');
+    if (!C || (!isOwn && (!window.rwMusicEditor || song))) return showToast('เพิ่มหรือแก้เพลงได้เฉพาะเจ้าของ หรือผู้ที่ได้รับสิทธิ์ส่งเพลงค่ะ', 'warn');
     var old = $('rwSongEd'); if (old) old.remove();
     var x = song || {}, audio = null, cover = window.rwSongCover(x), busy = false, delArm = false;
     var el = document.createElement('div'); el.id = 'rwSongEd';

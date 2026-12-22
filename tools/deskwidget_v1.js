@@ -152,7 +152,7 @@
   let pDown = false; document.addEventListener('pointerdown', function () { pDown = true; }, true); document.addEventListener('pointerup', function () { setTimeout(function () { pDown = false; }, 600); }, true); document.addEventListener('pointercancel', function () { pDown = false; }, true);
   function vis(el) { if (!el) return null; const c = getComputedStyle(el); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? r : null; }
   function edgeTidy() {
-    if (pDown) return; const fixed = ['rwQOrb', 'rwFanD', 'rwShFab', 'yukoOrb'].map(function (id) { return vis(document.getElementById(id)); }).filter(Boolean); const mov = ['rwFcBtn', 'rwWcOrb'].map(function (id) { return document.getElementById(id); }).filter(function (el) { return vis(el); });
+    if (pDown || window.rwDodge) return; /* v2.545 ใช้ dodge_v1 ตัวเดียว สองระบบแย่งกันเลื่อนทำให้ปุ่มกระตุก */ const fixed = ['rwQOrb', 'rwFanD', 'rwShFab', 'yukoOrb'].map(function (id) { return vis(document.getElementById(id)); }).filter(Boolean); const mov = ['rwFcBtn', 'rwWcOrb'].map(function (id) { return document.getElementById(id); }).filter(function (el) { return vis(el); });
     const taken = fixed.slice();
     mov.forEach(function (el) {
       let r = el.getBoundingClientRect(); const h = r.height, H = innerHeight; let top = r.top, moved = false;
