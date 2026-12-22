@@ -169,6 +169,8 @@
     b.addEventListener('click', function () { window.rwPickMusic(postSong).then(function (m) { if (m === undefined) return; postSong = m; paintComposer(); }); });
   }
   var pub = $('btnPublishFeedPost');
+  /* v2.541 โพสต์เพลงอย่างเดียวได้: เติมข้อความจากชื่อเพลงก่อนปุ่มโพสต์เดิมตรวจ */
+  if (pub) pub.addEventListener('click', function () { var ta = $('feedComposerInput'); if (postSong && ta && !ta.value.trim() && !(typeof pendingFeedMedia !== 'undefined' && pendingFeedMedia) && !(typeof pendingFeedAudio !== 'undefined' && pendingFeedAudio)) ta.value = ('🎵 ' + postSong.title).slice(0, 90); }, true);
   if (pub) pub.addEventListener('click', function () {
     var song = postSong; if (!song) return; var before = new Set((state.feedPosts || []).map(function (p) { return p.id; })), n = 0;
     var t = setInterval(function () {
@@ -187,6 +189,11 @@
       line.querySelector('[data-a="pick"]').onclick = function () { window.rwPickMusic(noteSong).then(function (m) { if (m === undefined) return; noteSong = m; paintNote(); }); };
     };
     var modal = $('createNoteModal'); new MutationObserver(function () { var open = !modal.classList.contains('hidden'); if (open && !modal.__o) { modal.__o = 1; var u = me(); noteSong = (u && state.notes && state.notes[u.id] && safe(state.notes[u.id].music)) || null; paintNote(); } else if (!open) { modal.__o = 0; stop(); } }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    /* v2.541 โน้ตเพลงอย่างเดียวได้ (เดิมกดแชร์แล้วเงียบ) */
+    save.addEventListener('click', function () {
+      var ni = $('noteTextInput'); if (!ni || ni.value.trim()) return;
+      if (noteSong) ni.value = ('🎵 ' + noteSong.title).slice(0, 60); else { try { showToast('พิมพ์ข้อความหรือเลือกเพลงก่อนแชร์นะคะ', 'info'); } catch (e) {} }
+    }, true);
     save.addEventListener('click', function () {
       var song = noteSong; setTimeout(function () { var u = me(); var n = u && state.notes && state.notes[u.id]; if (!n) return; n.music = song || undefined; try { saveState(); } catch (e) {} var C = window.YukoCloud; if (C && C.mirrorNote) C.mirrorNote(); try { renderStoriesAndNotes(); } catch (e) {} }, 50);
     });
