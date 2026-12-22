@@ -310,7 +310,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('สิทธิ์: ผู้ดูแลเปลี่ยนสถานะรายงานได้', require('/tmp/yfb/node_modules/firebase/firestore').updateDoc(doc(MNc, 'feedback', 'fb1'), { status: 'reviewing' }));
   { // v2.444 คลังเพลง + การโทร
     const S = mkc('PL'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
-    const song = (by) => ({ title: 'a', artist: '', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by, ts: 1 });
+    const song = (by) => ({ title: 'a', artist: '', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by, ts: 1, license: 'own' });
     await yes('คลังเพลง: เจ้าของเพิ่มได้', setDoc(doc(OW, 'musicLib', 's1'), song('OWN')));
     await yes('คลังเพลง: สมาชิกอ่านได้', getDoc(doc(S, 'musicLib', 's1')));
     await no('คลังเพลง: สมาชิกเพิ่มไม่ได้', setDoc(doc(S, 'musicLib', 's2'), song('PL')));
@@ -378,6 +378,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const full = { title: 'a', artist: 'b', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'OWN', ts: 1, album: '', year: '2026', mood: 'ชิล', copyright: 'c', license: 'own', link: '', cover: 'https://res.cloudinary.com/v2kacv7m/image/upload/q_auto/x', hidden: false };
     await yes('คลังเพลง: เจ้าของเพิ่มพร้อมข้อมูลครบ', setDoc(doc(OW, 'musicLib', 'f1'), full));
     await yes('คลังเพลง: มีเนื้อเพลงได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { lyrics: 'ล า' })));
+    await no('คลังเพลง: ไม่ระบุสิทธิ์ไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: '' })));
+    await no('คลังเพลง: ได้รับอนุญาตแต่ไม่มีหลักฐานไม่ได้', setDoc(doc(OW, 'musicLib', 'f9'), Object.assign({}, full, { license: 'permission', copyright: '', link: '' })));
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'musicLib', 'old1'), { title: 'o', artist: '', url: full.url, pid: 'x', by: 'OWN', ts: 1 }); });
+    await yes('คลังเพลง: ซ่อนเพลงเก่าที่ยังไม่ระบุสิทธิ์ได้', require('/tmp/yfb/node_modules/firebase/firestore').updateDoc(doc(OW, 'musicLib', 'old1'), { hidden: true }));
+    await no('คลังเพลง: สมาชิกลบไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(mkc('PL'), 'musicLib', 'old1')));
+    await yes('คลังเพลง: เจ้าของลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(OW, 'musicLib', 'old1')));
     await yes('คลังเพลง: เจ้าของแก้ไขได้', setDoc(doc(OW, 'musicLib', 'f1'), Object.assign({}, full, { title: 'ใหม่', hidden: true })));
     await no('คลังเพลง: สมาชิกแก้ไม่ได้', setDoc(doc(mkc('PL'), 'musicLib', 'f1'), Object.assign({}, full, { by: 'PL' })));
     await no('คลังเพลง: ปกจากเว็บนอกไม่ได้', setDoc(doc(OW, 'musicLib', 'f2'), Object.assign({}, full, { cover: 'https://evil.example/a.png' })));

@@ -30,7 +30,7 @@
     var C = window.YukoCloud, isOwner = !!(C && C.myRole === 'owner'), r = rows(), s = JSON.stringify([r, isOwner]);
     if (s === sig) return; sig = s;
     now.innerHTML = r.length ? '<div class="h">วันนี้</div>' + r.map(function (x) { return '<button type="button" data-now="' + x[0] + '"' + (x[4] ? ' class="hot"' : '') + '><i>' + x[1] + '</i><span><b>' + E(x[2]) + '</b><small>' + E(x[3]) + '</small></span><em>›</em></button>'; }).join('') : '';
-    own.innerHTML = isOwner ? '<div class="h">👑 เฉพาะเจ้าของ</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>MP3 • WAV • FLAC ใช้ได้ทั้งระบบ</small></span><em>›</em></button><button type="button" data-own="lib"><i>🎼</i><span><b>จัดการคลังเพลง</b><small>ฟัง แก้ไข ซ่อน ลบ</small></span><em>›</em></button>' : '';
+    own.innerHTML = isOwner ? '<div class="h">👑 เฉพาะเจ้าของ</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลงเข้าคลัง OFFICIAL</b><small>MP3 • WAV • FLAC ใช้ได้ทั้งระบบ</small></span><em>›</em></button><button type="button" data-own="lib"><i>🎼</i><span><b>จัดการคลังเพลง</b><small>กรองตามสิทธิ์ ซ่อน ลบทีเดียว</small></span><em>›</em></button>' : '';
   }
   now.addEventListener('click', function (e) {
     var b = e.target.closest('[data-now]'); if (!b) return; var k = b.dataset.now; shut();
@@ -38,7 +38,7 @@
   });
   own.addEventListener('click', function (e) {
     var b = e.target.closest('[data-own]'); if (!b) return; shut();
-    if (b.dataset.own === 'add') window.rwSongEditor(null, function () { window.rwPlayer.open(); }); else window.rwPlayer.open();
+    if (b.dataset.own === 'add') window.rwSongEditor(null, function () { window.rwPlayer.open(); }); else window.rwMusicManage();
   });
   new MutationObserver(function () { if (!wrap.classList.contains('hidden')) paint(); }).observe(wrap, { attributes: true, attributeFilter: ['class'] });
   setInterval(function () { if (!wrap.classList.contains('hidden')) paint(); }, 3000);

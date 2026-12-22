@@ -58,7 +58,8 @@
     for (var i = 0; i < 36; i++) { var s = document.createElement('span'); s.textContent = icons[i % 6]; s.style.cssText = 'left:' + Math.random() * 100 + '%;animation-delay:' + Math.random() * 1.6 + 's;animation-duration:' + (2.6 + Math.random() * 2) + 's;font-size:' + (13 + Math.random() * 14) + 'px'; box.appendChild(s); }
     document.body.appendChild(box); setTimeout(function () { box.remove(); }, 6500);
   }
-  function upload(file) {
+  async function upload(file) {
+    if (file && !(await yukoConfirm('ใช้เพลงที่เป็นของคุณเอง หรือมีสิทธิ์เผยแพร่เท่านั้นนะคะ ยืนยันว่าเพลงนี้ใช้ได้?', 'ยืนยันสิทธิ์'))) return;
     var C = CU(), c = C && cache[C.user.uid]; if (!C || !file) return;
     if (!c || !c.bd || c.bd.day !== today()) return showToast('อัปเพลงได้เฉพาะวันเกิด (ปีละครั้ง) และต้องเปิดให้เพื่อนเห็นวันเกิด', 'warn');
     if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name)) return showToast('เลือกไฟล์เสียงเท่านั้น', 'warn');

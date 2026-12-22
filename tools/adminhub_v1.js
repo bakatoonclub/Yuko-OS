@@ -16,6 +16,7 @@
     ['🎵 เพลง', [
       ['➕', 'ลงเพลง OFFICIAL', 'MP3 WAV FLAC', 1, function () { window.rwSongEditor(null); }, 'song'],
       ['🔑', 'สิทธิ์ส่งเพลง', 'เลือกแอดมินที่ส่งเพลงได้', 1, function () { window.rwMusicGrants(); }, 'grant'],
+      ['🗂️', 'จัดการ/ลบเพลง', 'กรองตามสิทธิ์ ลบทีเดียว', 1, function () { window.rwMusicManage(); }, 'musman'],
       ['🎧', 'คลังเพลง', 'ฟัง แก้ไข ซ่อน ลบ', 0, function () { window.rwPlayer.open(); }, 'lib']]],
     ['💎 ผู้สนับสนุนและรางวัล', [
       ['✨', 'สิทธิ์ผู้สนับสนุน', 'เพิ่ม/ปิดสิทธิพิเศษ ให้สถานะ', 0, function () { window.rwSupporter.open(); }, 'perks'],
