@@ -100,10 +100,11 @@
     A.forEach(function (m) { if (!prev || day(prev.ts) !== day(m.ts)) node('d' + day(m.ts), 'dy', day(m.ts) === day(Date.now()) ? 'วันนี้' : new Date(m.ts).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })); const h = html(m, prev); node(m.id, h[0], h[1]); if (SB[m.id]) node('s' + m.id, 'se', seenHtml(SB[m.id])); prev = m; });
     if (!A.length) node('em', 'em', '🌍<br>ยังไม่มีใครคุย<br>ทักคนแรกเลย'); Object.keys(have).forEach(function (k) { if (!keep[k]) { have[k].remove(); delete have[k]; } });
     l.querySelector('.old').hidden = noOld || A.length < 30;
-    const since = Date.now() - 15 * 60000, who = {}; A.forEach(function (m) { if (m.ts > since) who[m.src + (m.from === 'dc' ? m.fn : m.from)] = 1; }); const n = Object.keys(who).length; $w('.hd small').textContent = (n ? '🟢 กำลังคุย ' + n + ' คน • ' : '') + 'แอป ↔ Discord';
+    const since = Date.now() - 15 * 60000, who = {}; A.forEach(function (m) { if (m.ts > since) who[m.src + (m.from === 'dc' ? m.fn : m.from)] = 1; }); const n = Object.keys(who).length; talkN = n; head();
     if (stick || !l.__i) { l.scrollTop = l.scrollHeight; stick = true; } else if (added) { l.__u = (l.__u || 0) + added; $w('.nw').hidden = false; $w('.nw').textContent = '↓ ข้อความใหม่ ' + l.__u; }
     l.__i = 1; if (window.rwLinkPreview) window.rwLinkPreview.scan();
   }
+  let talkN = 0; function head() { const e = $w('.hd small'); if (!e) return; const o = window.rwOnlineN || 0, t = (o ? '🟢 ออนไลน์ ' + o.toLocaleString() + ' คน' + (talkN ? ' • คุยอยู่ ' + talkN : '') : talkN ? '🟢 กำลังคุย ' + talkN + ' คน' : 'คุยกับทุกคน') + ' • เชื่อม Discord'; if (e.textContent !== t) e.textContent = t; }
   function toEnd() { const l = $w('.ls'); if (!l) return; stick = true; l.__u = 0; $w('.nw').hidden = true; l.scrollTop = l.scrollHeight; }
   async function older() {
     const C = CU(), l = $w('.ls'), b = $w('.old'), A = rows().filter(function (m) { return m.src !== 'dc'; }); if (!C || !A.length || b.disabled) return; b.disabled = true; b.textContent = 'กำลังโหลด…';
@@ -306,5 +307,5 @@
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); paintOrb(); } catch (e) {} }
   setInterval(boot, 3000); setInterval(function () { tickN++; if (win || tickN % 3 === 0) pull(); }, 6000); setTimeout(boot, 1500);
-  window.rwWorldChat = { open: open, close: close };
+  window.rwWorldChat = { head: head, open: open, close: close };
 })();
