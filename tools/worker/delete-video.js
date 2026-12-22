@@ -110,61 +110,87 @@ function fsVal(v) {
   if ('mapValue' in v) { const o = {}; const f = (v.mapValue && v.mapValue.fields) || {}; for (const k in f) o[k] = fsVal(f[k]); return o; }
   return null;
 }
-const FEEDQ = {
-  posts: () => ({ coll: 'posts', limit: 150, where: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
-  stories: () => ({ coll: 'stories', limit: 150, where: [['public', 'EQUAL', { booleanValue: true }], ['day', 'IN', { arrayValue: { values: lastDaysW(8).map(d => ({ stringValue: d })) } }]] }),
-  notes: () => ({ coll: 'notes', limit: 80, where: [['public', 'EQUAL', { booleanValue: true }]] })
-};
-async function feedOp(body, tok, J) {
-  const mk = FEEDQ[String(body.kind || '')]; if (!mk) return J({ error: 'kind' }, 400);
-  const q = mk(); const ck = new Request('https://feed.cache/' + body.kind + '/' + (q.where[1] ? lastDaysW(1)[0] : 'x')); const c = caches.default;
-  let cur = null; try { const h = await c.match(ck); if (h) cur = await h.json(); } catch (e) {}
-  let stale = false;
-  if (!cur || Date.now() - cur.at > 60000) {
-    const filters = q.where.map(w => ({ fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: w[2] } }));
-    const sq = { structuredQuery: { from: [{ collectionId: q.coll }], where: filters.length > 1 ? { compositeFilter: { op: 'AND', filters } } : filters[0], limit: q.limit } };
-    let ok = false;
-    try {
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(sq) });
-      if (r.ok) {
-        const arr = await r.json(); const docs = [];
-        for (const x of arr) { if (!x.document) continue; const n = x.document.name.split('/').pop(); const d = {}; const f = x.document.fields || {}; for (const k in f) d[k] = fsVal(f[k]); docs.push({ id: n, d }); }
-        cur = { at: Date.now(), docs }; ok = true;
-        await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } }));
-      }
-    } catch (e) {}
-    if (!ok) { if (!cur) return J({ error: 'upstream' }, 502); stale = true; }
+/* ===== v2.585 สำเนากลาง (Durable Object ห้อง 'copy' ใช้ร่วมกันทุกศูนย์ข้อมูล): เดิมอ่านฟีด/แชตโลกใหม่ทั้งชุดทุก 30–60 วิ ตลอดที่มีคนเปิดแอปแม้คนเดียว (~5,000 ครั้ง/ชม.)
+   ตอนนี้ใครเขียนอะไร แอปแจ้ง op bump → อ่านเฉพาะเอกสารนั้น 1 ครั้งแล้วแก้ในสำเนา ทุกคนเห็นทันทีเท่าเดิม • อ่านทั้งชุดใหม่เฉพาะเมื่อครบ ttl กันพลาด ===== */
+const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const fsDoc = (x) => { const d = {}, f = x.fields || {}; for (const k in f) d[k] = fsVal(f[k]); return { id: x.name.split('/').pop(), d }; };
+const room = (env, name, path, body) => env.ROOM.get(env.ROOM.idFromName(name)).fetch(new Request('https://room/' + path, { method: 'POST', headers: { 'x-op': path }, body: JSON.stringify(body) })).then(r => r.json());
+async function fsRun(tok, sq) { const r = await fetch(FS + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) }); if (!r.ok) throw new Error('fs ' + r.status); return (await r.json()).filter(x => x.document).map(x => fsDoc(x.document)); }
+const wVal = (v) => 'arrayValue' in v ? ((v.arrayValue.values) || []).map(fsVal) : fsVal(v);
+const passes = (d, W) => (W || []).every(w => { const x = d[w[0]], v = wVal(w[2]); return w[1] === 'IN' ? v.includes(x) : x === v; });
+const whereOf = (W) => { const f = W.map(w => ({ fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: w[2] } })); return f.length > 1 ? { compositeFilter: { op: 'AND', filters: f } } : f[0]; };
+/* spec: { c คอลเลกชัน, n จำนวน, w เงื่อนไข, desc, f ฟิลด์ที่ส่ง, ttl วิอ่านทั้งชุดใหม่, soft วิที่ใช้แคชใกล้ตัวได้ } */
+async function shared(env, tok, k, q) {
+  const ck = new Request('https://copy.cache/v2/' + k), c = caches.default, now = Date.now(); let cur = null, stale = false;
+  try { const h = await c.match(ck); if (h) cur = await h.json(); } catch (e) {} if (cur && now - cur.got < q.soft * 1000) return { cur, stale: now - cur.full > q.ttl * 3000 };
+  const near = async () => { cur.got = Date.now(); try { await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })); } catch (e) {} };
+  if (env.ROOM) { try { const g = await room(env, 'copy', 'get', { k }); if (g && g.docs && (!cur || g.full >= cur.full || g.at > cur.at)) cur = g; } catch (e) {} }
+  if (cur && now - cur.full < q.ttl * 1000) { await near(); return { cur, stale: false }; }
+  const g = await hit('full:' + k, 3, 30); let ok = false;
+  if (g.ok || !cur) try {
+    const sq = { from: [{ collectionId: q.c }], limit: q.n }; if (q.w) sq.where = whereOf(q.w); if (q.desc) sq.orderBy = [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }]; if (q.f) sq.select = { fields: q.f.map(f => ({ fieldPath: f })) };
+    const docs = await fsRun(tok, sq), same = cur && JSON.stringify(cur.docs) === JSON.stringify(docs); cur = { at: same ? cur.at : Date.now(), full: Date.now(), docs }; ok = true; await near(); await used(env, { ['~' + q.c]: Math.max(1, docs.length) });
+    if (env.ROOM) try { await room(env, 'copy', 'put', { k, cur }); } catch (e) {}
+  } catch (e) {}
+  if (!ok) { if (!cur) return null; stale = now - cur.full > q.ttl * 3000; } return { cur, stale };
+}
+async function used(env, c) { if (env.ROOM) try { await room(env, 'meter', 'use', { c }); } catch (e) {} }
+/* แจ้งว่าเอกสารเปลี่ยน: Worker อ่านเองด้วยสิทธิ์คนแจ้ง (เชื่อข้อมูลจากเครื่องไม่ได้) แล้วแก้เฉพาะชิ้นนั้นในสำเนา */
+const BUMP = () => { const m = {}; for (const k in FEEDQ) { const q = FEEDQ[k](); (m[q.c] = m[q.c] || []).push(['f:' + k, q]); } for (const k in PACKQ) { const q = packSpec(k); if (k !== 'stats') (m[q.c] = m[q.c] || []).push(['p:' + k, q]); } return m; };
+async function bumpOp(body, tok, uid, env) {
+  { const g = await hit('bump:' + uid, 120, 600); if (!g.ok) return TOO(g.retry); } if (!env.ROOM) return J({ ok: false });
+  const M = BUMP(), L = (Array.isArray(body.L) ? body.L : []).filter(x => x && M[x.c] && /^[A-Za-z0-9_.~-]{1,180}$/.test(String(x.id || ''))).slice(0, 12); let n = 0;
+  for (const x of L) {
+    let doc = null; try { const r = await fetch(FS + '/' + x.c + '/' + encodeURIComponent(x.id), { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 403) { if (!/^(posts|stories|notes)$/.test(x.c)) continue; } else if (r.status !== 404) { if (!r.ok) continue; doc = fsDoc(await r.json()); } } catch (e) { continue; } n++;
+    for (const [k, q] of M[x.c]) { const inn = !!doc && passes(doc.d, q.w), d = inn ? (q.f ? Object.fromEntries(q.f.filter(f => f in doc.d).map(f => [f, doc.d[f]])) : doc.d) : null; try { const z = await room(env, 'copy', 'patch', { k, id: String(x.id), d, n: q.n, desc: q.desc ? 1 : 0 }); if (z.hit || !z.ok) await caches.default.delete(new Request('https://copy.cache/v2/' + k)); } catch (e) {} }
   }
-  const have = new Set(Array.isArray(body.have) ? body.have.slice(0, 3000).map(String) : []);
-  return J({ ok: true, stale, at: cur.at, ids: cur.docs.map(x => x.id), docs: cur.docs.filter(x => !have.has(x.id)) });
+  if (n) await used(env, { '~bump': n }); return J({ ok: true, n });
+}
+const FEEDQ = {
+  posts: () => ({ c: 'posts', n: 150, ttl: 1200, soft: 40, w: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
+  stories: () => ({ c: 'stories', n: 150, ttl: 1800, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }], ['day', 'IN', { arrayValue: { values: lastDaysW(8).map(d => ({ stringValue: d })) } }]] }),
+  notes: () => ({ c: 'notes', n: 80, ttl: 1800, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }]] })
+};
+async function feedOp(body, tok, env) {
+  const mk = FEEDQ[String(body.kind || '')]; if (!mk) return J({ error: 'kind' }, 400); const q = mk(), z = await shared(env, tok, 'f:' + body.kind, q); if (!z) return J({ error: 'upstream' }, 502);
+  const have = new Set(Array.isArray(body.have) ? body.have.slice(0, 3000).map(String) : []), docs = z.cur.docs.filter(x => passes(x.d, q.w));
+  return J({ ok: true, stale: z.stale, at: z.cur.at, ids: docs.map(x => x.id), docs: docs.filter(x => !have.has(x.id)) });
+}
+/* v2.585 หลายชนิดในคำขอเดียว: q = { posts: รุ่นที่มี, … } รุ่นเดิม = { same } ลดคำขอ Worker (ฟรี 100,000/วัน) และข้อมูลที่ส่ง */
+async function feedsOp(body, tok, env) {
+  const q = body.q && typeof body.q === 'object' ? body.q : {}, r = {}, day = lastDaysW(1)[0].replace(/-/g, '');
+  await Promise.all(Object.keys(q).filter(k => FEEDQ[k]).map(async k => { const s = FEEDQ[k](), z = await shared(env, tok, 'f:' + k, s); if (!z) return; const v = z.cur.at + ':' + day; r[k] = q[k] === v ? { same: true, at: v } : { at: v, stale: z.stale, docs: z.cur.docs.filter(x => passes(x.d, s.w)) }; }));
+  return J({ ok: true, r });
 }
 /* ===== v2.565 สำเนาข้อมูลสาธารณะชุดใหญ่: Firestore ฟรีอ่านได้ 50,000 เอกสาร/วันรวมทุกคน จึงอ่านครั้งเดียวต่อรอบแล้วแจกจากแคช • Firestore เต็ม/ล่ม = ส่งสำเนาล่าสุด (เก็บ 7 วัน)
    ใส่ได้เฉพาะคอลเลกชันที่กฎอนุญาตให้ทุกคนที่ล็อกอินอ่าน และคำถามตายตัวที่นี่ ผู้ใช้เลือกเงื่อนไขเองไม่ได้ • [คอลเลกชัน, อายุวินาที, จำนวน, [ฟิลด์,ตัวเทียบ,ค่า], เรียงล่าสุด, ฟิลด์ที่ส่ง] ===== */
 const S = (v) => ({ stringValue: v });
 const PACKQ = {
-  staff: ['roles', 240, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper'].map(S) } }], 0, ['role']],
-  banned: ['roles', 600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 1500, 300], supporters: ['supporters', 1800, 500], perks: ['perks', 1800, 50, null, 1],
-  stats: ['stats', 10800, 1500], memes: ['memes', 1200, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 1200, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 14400, 150, null, 1],
-  catO: ['catalogOverrides', 480, 500], catC: ['catalogCustom', 480, 500], music: ['musicLib', 600, 100, null, 1], wc: ['worldChat', 30, 40, null, 1]
+  staff: ['roles', 1800, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper'].map(S) } }], 0, ['role']],
+  banned: ['roles', 3600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 21600, 300], supporters: ['supporters', 21600, 500], perks: ['perks', 21600, 50, null, 1],
+  stats: ['stats', 21600, 1500], memes: ['memes', 10800, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 43200, 150, null, 1],
+  /* เสียงจำกัดอายุ: ส่งสำเนาได้เฉพาะคนที่กฎ Firestore ยอมให้อ่าน (ลองอ่าน 1 ชิ้นด้วยสิทธิ์ของคนนั้น จำผล 6 ชม.) */
+  voice13: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live13')], 0, null, 1], voice18: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live18')], 0, null, 1],
+  catO: ['catalogOverrides', 7200, 500], catC: ['catalogCustom', 7200, 500], music: ['musicLib', 10800, 100, null, 1], wc: ['worldChat', 600, 40, null, 1]
 };
-const PMEM = new Map();
-async function packOne(k, tok, have) {
-  const Q = PACKQ[k]; if (!Q) return null; const ck = new Request('https://pack.cache/v1/' + k), c = caches.default; let cur = PMEM.get(k) || null, stale = false;
-  if (!cur || Date.now() - cur.at > Q[1] * 1000) { try { const h = await c.match(ck); if (h) { const j = await h.json(); if (!cur || j.at > cur.at) cur = j; } } catch (e) {} }
-  if (!cur || Date.now() - cur.at > Q[1] * 1000) {
-    let ok = false; const g = await hit('pack:' + k, 6, 20); /* กันหลายคนอ่านพร้อมกันตอนสำเนาหมดอายุ */
-    if (g.ok || !cur) try {
-      const sq = { from: [{ collectionId: Q[0] }], limit: Q[2] }; if (Q[3]) sq.where = { fieldFilter: { field: { fieldPath: Q[3][0] }, op: Q[3][1], value: Q[3][2] } }; if (Q[4]) sq.orderBy = [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }]; if (Q[5]) sq.select = { fields: Q[5].map(f => ({ fieldPath: f })) };
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) });
-      if (r.ok) { const docs = []; for (const x of await r.json()) { if (!x.document) continue; const d = {}, f = x.document.fields || {}; for (const n in f) d[n] = fsVal(f[n]); docs.push({ id: x.document.name.split('/').pop(), d }); } cur = { at: Date.now(), docs }; ok = true; PMEM.set(k, cur); await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })); }
-    } catch (e) {}
-    if (!ok) { if (!cur) return null; stale = Date.now() - cur.at > Q[1] * 3000; }
-  } else PMEM.set(k, cur);
-  return Number(have) === cur.at ? { same: true, at: cur.at, stale } : { at: cur.at, docs: cur.docs, stale };
+const packSpec = (k) => { const Q = PACKQ[k]; return { c: Q[0], ttl: Q[1], n: Q[2], w: Q[3] ? [Q[3]] : null, desc: !!Q[4], f: Q[5] || null, soft: k === 'wc' ? 20 : 90 }; };
+async function gate(k, uid, tok, env) { const ck = new Request('https://gate.cache/' + k + '/' + uid), c = caches.default; try { const h = await c.match(ck); if (h) return (await h.text()) === '1'; } catch (e) {} let ok = false; try { const q = packSpec(k); await fsRun(tok, { from: [{ collectionId: q.c }], where: whereOf(q.w), limit: 1 }); ok = true; } catch (e) { if (!/fs 40[13]/.test(String(e))) return false; } await used(env, { '~gate': 1 }); try { await c.put(ck, new Response(ok ? '1' : '0', { headers: { 'Cache-Control': 'max-age=21600' } })); } catch (e) {} return ok; }
+async function packOne(k, tok, have, uid, env) {
+  if (!PACKQ[k]) return null; if (PACKQ[k][6] && !(await gate(k, uid, tok, env))) return null; const z = await shared(env, tok, 'p:' + k, packSpec(k)); if (!z) return null; const cur = z.cur;
+  return Number(have) === cur.at ? { same: true, at: cur.at, stale: z.stale } : { at: cur.at, docs: cur.docs, stale: z.stale };
 }
-async function packOp(body, tok, J) { const H = body.have && typeof body.have === 'object' ? body.have : {}, L = Object.keys(H).filter(k => PACKQ[k]).slice(0, 14), p = {}; await Promise.all(L.map(async k => { p[k] = await packOne(k, tok, H[k]); })); return J({ ok: true, p, m: await meter(body.rd) }); }
-/* มิเตอร์อ่าน Firestore ของวันนี้ (วันแปซิฟิก) นับโดยประมาณต่อศูนย์ข้อมูล ใช้เตือนและเข้าโหมดประหยัด ไม่ใช่ตัวเลขคิดเงิน */
-async function meter(n) { const day = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10), ck = new Request('https://meter.cache/' + day), c = caches.default; let v = 0; try { const h = await c.match(ck); if (h) v = Number(await h.text()) || 0; } catch (e) {} n = Math.max(0, Math.min(5000, Math.floor(Number(n) || 0))); if (n) { v += n; try { await c.put(ck, new Response(String(v), { headers: { 'Cache-Control': 'public, max-age=90000' } })); } catch (e) {} } return { n: v, lim: 50000, save: v > 35000 }; }
+async function packOp(body, tok, uid, env) { const H = body.have && typeof body.have === 'object' ? body.have : {}, L = Object.keys(H).filter(k => PACKQ[k]).slice(0, 16), p = {}; await Promise.all(L.map(async k => { p[k] = await packOne(k, tok, H[k], uid, env); })); return J({ ok: true, p, m: await meter(body, env) }); }
+/* มิเตอร์อ่าน Firestore ของวันนี้ (วันแปซิฟิก) รวมทุกเครื่อง+เซิร์ฟเวอร์ แยกตามชนิด • ใช้เตือน/เข้าโหมดประหยัด ไม่ใช่ตัวเลขคิดเงิน */
+async function meter(body, env) {
+  const c = {}; let left = 5000; if (body.rc && typeof body.rc === 'object') for (const k of Object.keys(body.rc).slice(0, 30)) { const n = Math.max(0, Math.min(left, Math.floor(Number(body.rc[k]) || 0))); if (n && /^[\w?]{1,24}$/.test(k)) { c[k] = n; left -= n; } } else if (Number(body.rd) > 0) c.old = Math.min(5000, Math.floor(Number(body.rd)));
+  let m = { n: 0, c: {} }; if (env.ROOM) try { m = await room(env, 'meter', 'use', { c }); } catch (e) {} return { n: m.n, lim: 50000, save: m.n > 35000, c: m.c };
+}
+/* v2.585 ออนไลน์/เห็นล่าสุด: เดิมทุกเครื่องอ่านเอกสารเพื่อนทุกคนซ้ำทุก 2–3 นาที → เก็บในห้อง 'pres' ไม่ใช้โควตา Firestore เลย (ข้อมูลเดิมที่ทุกคนที่ล็อกอินเห็นได้อยู่แล้ว) */
+async function presOp(body, uid, env) {
+  if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('pres:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); }
+  const ask = (Array.isArray(body.ask) ? body.ask : []).map(String).filter(x => /^[A-Za-z0-9]{2,128}$/.test(x)).slice(0, 90), me = body.me === -1 ? -1 : body.me ? Date.now() : 0;
+  return J(await room(env, 'pres', 'pres', { uid, me, ask }));
+}
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 /* v2.372 สะพานแชตโลก ↔ Discord: แอป→Discord ผ่าน Webhook (secret DC_WEBHOOK) • Discord→แอป อ่านห้องด้วยบอท (secret DC_TOKEN + ตัวแปร DC_CHANNEL) แคช 8 วิ ไม่ต้องใช้ Firebase Service Account */
 /* v2.548 ตรวจลิงก์: ไล่ปลายทางลิงก์ย่อ (ไม่เกิน 5 ทอด) + ถาม DNS 1.1.1.2 ของ Cloudflare ซึ่งตอบ 0.0.0.0 ให้โดเมนมัลแวร์/ฟิชชิง • ไม่ดาวน์โหลดเนื้อหาเว็บ */
@@ -238,7 +264,28 @@ export class Room {
     if (q.b) { h = { n: h.n + (q.f ? 1 : 0), b: h.b.map((x, i) => x + q.b[i]) }; if (h.n > 4000) h = { n: Math.round(h.n / 2), b: h.b.map(x => Math.round(x / 2)) }; await st.put('heat', h); }
     return new Response(JSON.stringify(h));
   }
+  /* v2.585 ห้องข้อมูลกลาง: copy = สำเนาเอกสารสาธารณะ • meter = ยอดอ่านต่อวัน • pres = ออนไลน์ล่าสุด (เรียกจากใน Worker เท่านั้น) */
+  async data(op, q) {
+    const st = this.ctx.storage, day = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10);
+    if (op === 'get') return (await st.get('c:' + q.k)) || {};
+    if (op === 'put') { await st.put('c:' + q.k, q.cur); return { ok: 1 }; }
+    if (op === 'patch') {
+      const cur = await st.get('c:' + q.k); if (!cur) return { ok: 0 }; const i = cur.docs.findIndex(x => x.id === q.id); if (i < 0 && !q.d) return { ok: 1 };
+      if (q.d) { if (i >= 0) { if (JSON.stringify(cur.docs[i].d) === JSON.stringify(q.d)) return { ok: 1 }; cur.docs[i] = { id: q.id, d: q.d }; } else cur.docs.unshift({ id: q.id, d: q.d }); if (q.desc) cur.docs.sort((a, b) => (b.d.ts || 0) - (a.d.ts || 0)); cur.docs = cur.docs.slice(0, q.n); } else cur.docs.splice(i, 1);
+      cur.at = Math.max(Date.now(), cur.at + 1); await st.put('c:' + q.k, cur); return { ok: 1, hit: 1 };
+    }
+    if (op === 'use') {
+      let m = await st.get('m'); if (!m || m.day !== day) { if (m) await st.put('m0', m); m = { day, n: 0, c: {} }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; } if (ch) await st.put('m', m); return m;
+    }
+    if (op === 'pres') {
+      const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS p(u TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID'); if (q.me) D.exec('INSERT INTO p(u,t) VALUES(?,?) ON CONFLICT(u) DO UPDATE SET t=excluded.t', q.uid, q.me);
+      const s = {}; for (let i = 0; i < q.ask.length; i += 50) { const a = q.ask.slice(i, i + 50); for (const x of D.exec('SELECT u,t FROM p WHERE u IN (' + a.map(() => '?').join(',') + ')', ...a)) s[x.u] = x.t; }
+      return { ok: true, s, on: D.exec('SELECT COUNT(*) AS n FROM p WHERE t>?', Date.now() - 240000).one().n };
+    }
+    return { error: 'op' };
+  }
   async fetch(req) {
+    if (req.headers.get('x-op')) return new Response(JSON.stringify(await this.data(req.headers.get('x-op'), await req.json())));
     if (req.headers.get('x-heat')) return this.heat(req);
     const uid = req.headers.get('x-uid') || ''; if (!uid) return new Response('auth', { status: 401 });
     const all = this.ctx.getWebSockets(), mine = this.ctx.getWebSockets(uid); if (all.length >= 12) { try { (mine[0] || all[0]).close(4000, 'busy'); } catch (e) {} }
@@ -288,8 +335,11 @@ export default {
     }
     if (op === 'wcsend' || op === 'wcpull') return wcOp(op, body, uid, env); /* v2.372 สะพานแชตโลก ↔ Discord */
     if (op === 'safe') { const g = await hit('safe:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); return safeOp(body, J); } /* v2.548 ตรวจลิงก์อันตราย */
-    if (op === 'pack') return packOp(body, tok, J); /* v2.565 */
-    if (op === 'feed') return feedOp(body, tok, J); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
+    if (op === 'pack') return packOp(body, tok, uid, env); /* v2.565 */
+    if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
+    if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
+    if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
+    if (op === 'feed') return feedOp(body, tok, env); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 
     if (op === 'heat') { /* v2.584 */
       if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('heat:' + uid, LIM.heat[0], LIM.heat[1]); if (!g.ok) return TOO(g.retry); }

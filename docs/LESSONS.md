@@ -279,3 +279,8 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - v2.582 ช่อง grid ที่มีแถวเลื่อนแนวนอนข้างใน ต้องใช้ minmax(0,1fr) ไม่งั้นแถวดันหน้าให้กว้างล้นจอมือถือ
 
 - v2.584: MutationObserver ที่หยุดสื่อเมื่อ node ถูก "ลบ" ต้องเช็ค `n.isConnected` เพราะการห่อกล่องใหม่ (insertBefore+appendChild) ก็ขึ้นเป็น removedNodes • ตัวแต่งการ์ดห้ามใช้ debounce แบบเลื่อนเวลาออกไปเรื่อยๆ (หน้าที่ขยับตลอดจะไม่ได้แต่งเลย) ใช้ throttle • วิดีโอที่ src ถูกพักไว้ใน `data-rwsrc` ยังต้องแต่งการ์ดได้
+
+## v2.585 โควตา
+- **ห้ามใช้ "อ่านใหม่ทั้งชุดทุก N วินาที" กับข้อมูลสาธารณะ** แม้จะแคชที่ Worker: ฟีด+แชตโลกอายุ 30–60 วิ = ~5,000 อ่าน/ชม. ต่อให้มีคนเดียว → ใช้สำเนากลาง (`shared` ใน Worker, Durable Object ห้อง copy) + `bump` เมื่อเขียน • เพิ่มคอลเลกชันสาธารณะ: เติม PACKQ/FEEDQ ใน Worker และ COL ใน `tools/bump_v1.js` ก็พอ
+- สถานะออนไลน์ใช้ `rwPresence.ask` ห้ามอ่าน `users` เป็นรอบ • เจ้าของห้ามอ่านตรงทั้งคลังหลังเขียน (`rwPack.get` รอ bump ให้เอง)
+- งานที่ดึงเป็นรอบทุกตัวต้องเช็ก `rwLive()` (มีเบรก 88%/เครื่องละ 5,000 อยู่ในนั้นแล้ว) • ทดสอบ: `node tools/worker/copy_test.mjs`, `node tools/quota_check.js`
