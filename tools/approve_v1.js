@@ -78,6 +78,7 @@
     return '<div class="it"><b>' + (TYPE[x.type] || x.type) + '</b> <span style="color:#94a3b8">• ' + E(x.byName) + ' • ' + when + '</span>' + body + (x.reason ? '<div style="margin-top:4px">เหตุผล: ' + E(x.reason) + '</div>' : '') +
       (isOwner() ? '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="bt pri" data-ap="yes" data-id="' + E(x.id) + '">อนุมัติ</button><button type="button" class="bt bad" data-ap="no" data-id="' + E(x.id) + '">ไม่อนุมัติ</button></div>' : '<div style="margin-top:4px;font-weight:800;color:' + (x.status === 'approved' ? '#86efac' : x.status === 'rejected' ? '#fca5a5' : '#fde68a') + '">' + (x.status === 'approved' ? '✅ อนุมัติแล้ว' : x.status === 'rejected' ? '✖ ไม่อนุมัติ' : '⏳ รออนุมัติ') + '</div>') + '</div>';
   }
+  window.rwApprovals = function () { return list(); };
   async function list() {
     var C = CU(); if (!C) return;
     var rows = pending;
