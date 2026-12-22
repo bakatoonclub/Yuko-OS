@@ -476,3 +476,4 @@
 - v2.434 (บน main v2.433 ของ Codex) Cosplay Hub Invalid Signature fallback + เลขแชตค้าง + น้องหลบมุม
 - v2.435 ปุ่ม ✦ ผู้ช่วยลอยเหนือแถบเมนู (rwOrbV2) + ปุ่มแถบล่างเท่ากัน
 - v2.436 auth-providers.json เปิด password คู่กับ Google (Facebook รอตั้งค่า Firebase)
+- v2.437 ล็อกอิน Cloud คนละบัญชีกับโปรไฟล์ที่เปิด → สลับไปบัญชีที่ล็อกอินจริงอัตโนมัติ (+ปุ่มในตั้งค่า)
