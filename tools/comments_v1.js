@@ -13,6 +13,9 @@
   var cache = {}, busy = {};
 
   var css = document.createElement('style'); css.id = 'rwCmtCss'; css.textContent =
+    '.rwCp img,.rwCp video{display:block;margin-top:5px;max-width:min(100%,220px);max-height:180px;border-radius:12px;object-fit:cover}article:has(:not(.hidden)>[data-elist]) .rwCp{display:none}' +
+    '[data-elist] button[data-eng="creact"][data-cid]:not([data-pick]),[data-elist] button[data-eng="cpick"],[data-elist] button[data-eng="creply"],[data-elist] button[data-eng="cdel"]{min-height:0!important;height:auto!important;min-width:0!important;padding:3px 2px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:11.5px!important}' +
+    '[data-elist] button[data-eng="cdel"]{margin-left:8px;color:#94a3b8!important}' +
     '.rwCp{margin-top:6px;display:flex;flex-direction:column;gap:5px}.rwCp>div{font-size:12.5px;line-height:1.45;padding:6px 11px;border-radius:14px;background:rgba(30,41,59,.8);color:#e2e8f0;word-break:break-word;white-space:pre-wrap}.rwCp b{color:#7dd3fc;margin-right:6px}.rwCp button{align-self:flex-start;font-size:11.5px;font-weight:700;color:#93c5fd;padding:4px 2px}';
   document.head.appendChild(css);
 
@@ -36,8 +39,10 @@
     if (!rows.length) return;
     var box = document.createElement('div'); box.className = 'rwCp';
     box.innerHTML = (rows.length > 3 ? '<button type="button" data-cp-all>ดูคอมเมนต์ทั้งหมด ' + rows.length + ' รายการ</button>' : '') +
-      rows.slice(-3).map(function (c) { return '<div><b>' + E(c.authorName || 'สมาชิก') + '</b>' + E(String(c.text || '').replace(/https:\/\/res\.cloudinary\.com\/\S+/g, '📎 รูป/วิดีโอ')) + '</div>'; }).join('') +
-      (rows.length <= 3 ? '<button type="button" data-cp-all>ตอบกลับ / ดูรูปแนบ</button>' : '');
+      rows.slice(-3).map(function (c) {
+        var media = [], txt = String(c.text || '').replace(/https:\/\/res\.cloudinary\.com\/v2kacv7m\/(image|video)\/upload\/[A-Za-z0-9_,:.\/-]+/g, function (u, k) { media.push([k, u]); return ''; }).trim();
+        return '<div data-cp-all><b>' + E(c.authorName || 'สมาชิก') + '</b>' + E(txt) + media.map(function (m) { return m[0] === 'image' ? '<img src="' + E(m[1]) + '" alt="รูปแนบ" loading="lazy">' : '<video src="' + E(m[1]) + '" controls playsinline preload="metadata"></video>'; }).join('') + '</div>';
+      }).join('');
     var comp = art.querySelector('.rw-comp'); if (comp) art.insertBefore(box, comp); else art.appendChild(box);
   }
   async function load(art, force) {
