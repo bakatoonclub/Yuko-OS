@@ -368,7 +368,7 @@
     if (!lib.length) { if (CU() && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); load(); } return; }
     chips.forEach(function (c) {
       var nx = c.nextElementSibling, x = find(c.getAttribute('data-mc'));
-      if (c.closest('article[data-pid]') && !c.classList.contains('note')) {
+      if ((c.closest('article[data-pid]') && !c.classList.contains('note')) || c.classList.contains('rwMcBox')) {
         if (nx && nx.classList.contains('rwBox')) { c.style.display = 'none'; if (!nx.classList.contains('on')) paintBox(nx); return; }
         if (!x) return; if (nx && nx.classList.contains('rwCr')) nx.remove();
         var tmp = document.createElement('div'); tmp.innerHTML = boxHtml(c, x); var bx = tmp.firstChild; c.insertAdjacentElement('afterend', bx); c.style.display = 'none'; bindBox(bx); if (isCur(bx)) boxKick(); return;
