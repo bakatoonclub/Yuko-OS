@@ -21,12 +21,14 @@
   }
   setInterval(refresh, 60000); setTimeout(refresh, 5000);
   var off = function () { try { return localStorage.getItem('rw_pv_off') === '1'; } catch (e) { return false; } };
+  var skinNow = function () { try { return window.rwPetCore.S().skin; } catch (e) { return ''; } };
   function pickVoice(text, mood, persona) {
     var n = norm(text); if (!n) return null;
-    var fit = live.rows.filter(function (x) { return !x.g && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
+    var fit = live.rows.filter(function (x) { return (!x.g || x.g === skinNow()) && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
     var hit = fit.filter(function (x) { return x.n === n; });
     if (!hit.length) hit = fit.filter(function (x) { return x.n.length >= 4 && (n.indexOf(x.n) >= 0 || (n.length >= 4 && x.n.indexOf(n) >= 0)); });
     if (!hit.length) return null;
+    var own = hit.filter(function (x) { return x.g; }); if (own.length) hit = own; /* เสียงที่พากย์ให้ตัวนี้โดยเฉพาะมาก่อน */
     var fresh = hit.filter(function (x) { return recent.indexOf(x.u) < 0; }), pool = fresh.length ? fresh : hit, v = pool[Math.floor(Math.random() * pool.length)];
     recent.push(v.u); if (recent.length > 3) recent.shift(); return v;
   }
@@ -34,8 +36,7 @@
     try {
       var said = ls('rw_pv_said', {}), t = String(text || '').slice(0, 120); if (t.length > 1) { said[t] = (said[t] || 0) + 1; var ks = Object.keys(said); if (ks.length > 120) ks.sort(function (a, b) { return said[a] - said[b]; }).slice(0, 30).forEach(function (k) { delete said[k]; }); put('rw_pv_said', said); }
       if (off() || window.__rwMute || document.hidden) return;
-      var v = pickVoice(t, mood, persona); if (!v) return;
-      if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {});
+      if (window.rwPetTalk.on()) return; var v = pickVoice(t, mood, persona); if (v) window.rwPetTalk.play(v, mood); else if (t.length > 1) window.rwPetTalk.babble(t, mood);
     } catch (e) {}
   };
 
@@ -44,12 +45,12 @@
     if (off() || window.__rwMute || document.hidden) return false; var R = live.rows, l = R.filter(function (x) { return x.g && x.g === skin; });
     if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); if (!l.length) return false;
     var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; var v = l[Math.floor(Math.random() * l.length)];
-    if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); return true;
+    return window.rwPetTalk.play(v, mood);
   };
   window.rwVoiceRefresh = function () { return refresh(true); };
   window.rwVoiceHas = function (tg) { return live.rows.some(function (x) { return x.g === tg; }); };
   window.rwVoicePlayTg = function (tg) {
-    try { if (off() || window.__rwMute || document.hidden) return; var list = live.rows.filter(function (x) { return x.g === tg; }); if (!list.length) return; var v = list[Math.floor(Math.random() * list.length)]; if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); } catch (e) {}
+    try { if (off() || window.__rwMute || document.hidden) return; var list = live.rows.filter(function (x) { return x.g === tg; }); if (!list.length) return; var v = list[Math.floor(Math.random() * list.length)]; window.rwPetTalk.play(v, ''); } catch (e) {}
   };
 
   /* ---------- สตูดิโอ ---------- */

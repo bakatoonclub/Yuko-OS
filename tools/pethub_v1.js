@@ -46,7 +46,7 @@
     return T.map(function (t, i) { return '<button type="button" class="t" data-h="' + t[0] + '" style="--c1:' + t[4] + ';animation-delay:' + (90 + i * 35) + 'ms"><i>' + t[1] + '</i><span><b>' + E(t[2]) + '</b><small>' + E(t[3]) + '</small></span>' + (t[0] === 'inbox' && un ? '<em>' + (un > 9 ? '9+' : un) + '</em>' : '') + '</button>'; }).join('');
   }
   /* v2.543 หน้าน้องตรงกับอารมณ์จริง • ถ้าสบายดี ใช้สีหน้าตามนิสัยที่เลือก */
-  function face() { var c = C(), m = c.mood(); return ['ok', 'happy', 'joy'].indexOf(m) >= 0 && c.S().persona ? EXP[c.S().persona] || m : m; }
+  function face() { var tk = window.rwPetTalk && window.rwPetTalk.mood(); if (tk && C().label(tk)) return tk; var c = C(), m = c.mood(); return ['ok', 'happy', 'joy'].indexOf(m) >= 0 && c.S().persona ? EXP[c.S().persona] || m : m; }
   function live() { if (!el || !C() || !C().S()) return; var m = face(), v = el.querySelector('.pv .rwpv'), t = el.querySelector('.chip.mo'), l = C().label(m); if (v && v.getAttribute('data-m') !== m) v.setAttribute('data-m', m); if (t && t.textContent !== l) t.textContent = l; }
   setInterval(live, 500);
   function voice() { var S = C().S(); return !!(window.rwVoiceOf && window.rwVoiceOf(S.skin, C().persona()[0], face())); }

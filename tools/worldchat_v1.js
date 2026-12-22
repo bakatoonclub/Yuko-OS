@@ -136,6 +136,7 @@
     try { await window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: t, ts: Date.now() }); sfx('bloop'); toEnd(); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} bridge('wcsend', { text: t, fn: meName() }); }
     catch (e) { if (inp.isConnected && !inp.value) { inp.value = raw; setReply(rp); } try { showToast('ส่งไม่สำเร็จ ' + (e && e.code === 'permission-denied' ? 'ส่งถี่เกินไปหรือไม่มีสิทธิ์ ลองใหม่อีกครั้ง' : e && e.code === 'resource-exhausted' ? 'ระบบเต็มชั่วคราว ลองใหม่ภายหลัง' : 'ลองใหม่อีกครั้งนะ'), 'warn'); } catch (er) {} }
   }
+  window.rwWcSendPic = function (u) { if (!CU() || !window.rwWcGate(u)) return; stick = true; window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: '', ts: Date.now(), mtype: 'image', url: u }).then(toEnd).catch(function () { showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); }); };
   function setReply(q) { reply = q; const r = $w('.rp'); if (!r) return; r.hidden = !q; if (q) { r.querySelector('span').textContent = '↪ ตอบ ' + q; $w('.tx').focus(); } }
 
   /* ---------- หน้าต่าง ---------- */
@@ -168,7 +169,7 @@
       if (k === 'min') close(); else if (k === 'end') toEnd(); else if (k === 'old') older(); else if (k === 'norp') setReply(null);
       else if (k === 'mute') { muted = !muted; try { localStorage.setItem('rw_wc_mute', muted ? '1' : '0'); } catch (x) {} mp(); showToast(muted ? 'ปิดข้อความเด้งจากแชตโลกแล้ว' : 'มีข้อความใหม่จะเด้งบอก', 'info'); }
       else if (k === 'emo') { const j = w.querySelector('.ej'); j.hidden = !j.hidden; } else if (k === 'em1') { tx.value = (tx.value + b.textContent).slice(0, 260); tx.focus(); }
-      else if (k === 'stk') window.rwStickers && window.rwStickers.open({ fn: function (u) { if (!window.rwWcGate(u)) return; stick = true; window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: '', ts: Date.now(), mtype: 'image', url: u }).then(toEnd).catch(function () { showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); }); } });
+      else if (k === 'stk') window.rwStickers && window.rwStickers.open({ fn: window.rwWcSendPic });
       else if (!m) return; else if (k === 'prof') { const u = userOf(m); if (u) { close(); setTimeout(function () { openMemberProfile(u.id); }, 200); } }
       else if (k === 'act') {
         if (e.target.closest('a,button,video,audio,iframe,.wcm-a,.wcm-img,.rwLpRow,.rwEmb')) return; const o = w.querySelector('.ax'), was = o && o.parentNode === el.querySelector('.cx'); if (o) o.remove(); if (was) return; const mine = C && m.from === C.user.uid && m.src !== 'dc';

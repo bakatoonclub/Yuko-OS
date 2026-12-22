@@ -30,33 +30,34 @@
     try { var own = C.myRole === 'owner', col = C.db.collection('memes'), q = await (own ? col : col.where('status', '==', 'live')).limit(300).get(); var docs = q.docs.slice();
       if (!own && staff()) { try { (await col.where('by', '==', C.user.uid).limit(100).get()).docs.forEach(function (d) { if (!docs.some(function (x) { return x.id === d.id; })) docs.push(d); }); } catch (e) {} }
       if (own) q.docs.forEach(function (d) { if (!d.data().status) d.ref.update({ status: 'live' }).catch(function () {}); });
-      memes = docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], ts: v.ts || 0, p: v.status === 'pending', b: v.by || '' }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }
+      memes = docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], s: v.snd || '', ts: v.ts || 0, p: v.status === 'pending', b: v.by || '' }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }
     memesBusy = false; draw();
   }
   var key = function (v) { return String(v || '').toLowerCase().replace(/\s+/g, ''); };
   function match(text) { var t = key(text); if (!t || !memes) return []; return memes.filter(function (x) { return !x.p && x.k.some(function (k) { k = key(k); return k.length >= 2 && t.indexOf(k) >= 0; }); }).slice(0, 8); }
   var sug = null, sugT = 0;
   function hideSug() { if (sug) sug.remove(); sug = null; }
+  var isBox = function (i) { return !!(i && i.matches && i.matches('#dmChatInput,[id^="cmt_in_"],[data-ein],#rwWc .tx')); };
   function suggest(inp) {
     var list = match(inp.value); if (!list.length) return hideSug();
-    var t = inp.id === 'dmChatInput' ? { dm: true } : { pid: inp.id.replace(/^cmt_in_/, '').replace(/_reels$/, '') };
+    var t = inp.id === 'dmChatInput' ? { dm: true } : inp.hasAttribute('data-ein') ? { ein: inp } : inp.closest('#rwWc') ? { fn: function (u) { if (window.rwWcSendPic) window.rwWcSendPic(u); } } : { pid: inp.id.replace(/^cmt_in_/, '').replace(/_reels$/, '') };
     hideSug(); sug = document.createElement('div'); sug.id = 'rwMemeSug';
-    sug.innerHTML = list.map(function (x) { return '<button type="button" data-u="' + escapeHtml(x.u) + '"><img src="' + escapeHtml(x.u) + '" alt="มีม"></button>'; }).join('');
+    sug.innerHTML = list.map(function (x) { return '<button type="button" data-u="' + escapeHtml(x.u) + '"><img src="' + escapeHtml(x.u) + '" alt="มีม">' + (x.s ? '🔊' : '') + '</button>'; }).join('');
     var r = inp.getBoundingClientRect(); sug.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + 'px'; sug.style.top = Math.max(8, r.top - 82) + 'px';
     sug.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     sug.addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (!b) return; var u = b.dataset.u; hideSug(); inp.value = ''; target = t; use(u); });
     document.body.appendChild(sug);
   }
-  document.addEventListener('input', function (e) { var i = e.target; if (!i || !(i.id === 'dmChatInput' || /^cmt_in_/.test(i.id || ''))) return; loadMemes(); clearTimeout(sugT); sugT = setTimeout(function () { suggest(i); }, 180); }, true);
-  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !(a.id === 'dmChatInput' || /^cmt_in_/.test(a.id || ''))) hideSug(); }, 250); }, true);
+  document.addEventListener('input', function (e) { var i = e.target; if (!isBox(i)) return; loadMemes(); clearTimeout(sugT); sugT = setTimeout(function () { suggest(i); }, 180); }, true);
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!isBox(a)) hideSug(); }, 250); }, true);
   window.addEventListener('scroll', hideSug, true);
   function draw() {
     if (!el) return; var sys = tab === 'sys', L = lib().filter(function (u) { return OK.test(u); });
-    var items = sys ? (memes || []).map(function (x) { return { u: x.u, id: x.id, k: x.k, p: x.p }; }) : L.map(function (u) { return { u: u }; });
+    var items = sys ? (memes || []).map(function (x) { return { u: x.u, id: x.id, k: x.k, p: x.p, s: x.s }; }) : L.map(function (u) { return { u: u }; });
     el.querySelector('.tb').innerHTML = '<button type="button" data-s="tab" data-t="mine" class="' + (sys ? '' : 'a') + '">ของฉัน</button><button type="button" data-s="tab" data-t="sys" class="' + (sys ? 'a' : '') + '">คลังมีมของระบบ</button>';
     var canAdd = !sys || !!(window.YukoCloud && window.YukoCloud.user); /* v2.544 ทุกคนส่งมีมเข้าคลังกลางได้ เจ้าของอนุมัติก่อน */
     el.querySelector('.gr').innerHTML = (canAdd ? '<button type="button" class="it add" data-s="add">' + (busy ? '⏳<small>กำลังอัป…</small>' : '＋<small>' + (sys ? 'เพิ่มมีมระบบ' : 'เพิ่มรูปมีม') + '</small>') + '</button>' : '')
-      + items.map(function (x, i) { return '<button type="button" class="it" data-s="use" data-u="' + escapeHtml(x.u) + '" data-id="' + escapeHtml(x.id || '') + '" style="animation-delay:' + Math.min(i, 14) * 20 + 'ms"><img src="' + escapeHtml(x.u) + '" alt="สติกเกอร์" loading="lazy">' + (x.k ? '<span class="kw">' + (x.p ? '🟡 รออนุมัติ' : escapeHtml(x.k.join(', '))) + '</span>' : '') + (x.p && window.YukoCloud && window.YukoCloud.myRole === 'owner' ? '<span class="ok" data-ok="' + escapeHtml(x.id) + '">✓ อนุมัติ</span>' : '') + (edit && (!sys || staff()) ? '<u>✕</u>' : '') + '</button>'; }).join('')
+      + items.map(function (x, i) { return '<button type="button" class="it" data-s="use" data-u="' + escapeHtml(x.u) + '" data-id="' + escapeHtml(x.id || '') + '" style="animation-delay:' + Math.min(i, 14) * 20 + 'ms"><img src="' + escapeHtml(x.u) + '" alt="สติกเกอร์" loading="lazy">' + (sys && (x.s || (edit && staff())) ? '<span class="sn" data-sn="' + escapeHtml(x.id) + '">' + (x.s ? '🔊' : '＋🔊') + '</span>' : '') + (x.k ? '<span class="kw">' + (x.p ? '🟡 รออนุมัติ' : escapeHtml(x.k.join(', '))) + '</span>' : '') + (x.p && window.YukoCloud && window.YukoCloud.myRole === 'owner' ? '<span class="ok" data-ok="' + escapeHtml(x.id) + '">✓ อนุมัติ</span>' : '') + (edit && (!sys || staff()) ? '<u>✕</u>' : '') + '</button>'; }).join('')
       + (items.length ? '' : '<div class="em">' + (sys ? 'ยังไม่มีมีมในคลังระบบ' : 'ยังไม่มีสติกเกอร์ กด ＋ เพื่อเพิ่มรูปมีมของคุณ<br>หรือแตะสติกเกอร์ของเพื่อนค้างไว้เพื่อเก็บ') + '</div>');
     var ed = el.querySelector('[data-s="edit"]'); ed.textContent = edit ? '✓ เสร็จ' : '🗑️ จัดการ'; ed.hidden = sys ? !staff() : !canAdd; mark();
   }
@@ -69,15 +70,17 @@
       if (!(window.YukoCloud && window.YukoCloud.user && window.rwCmtUploadMedia)) return showToast('เข้าสู่ระบบ Cloud ก่อนจึงจะเพิ่มสติกเกอร์ได้ค่ะ', 'warn');
       var sys = tab === 'sys', words = [];
       if (sys) { var w = window.prompt('คำสำคัญของมีมนี้ (คั่นด้วย , ) เช่น  555, ขำ, ตลก', ''); if (!w) return; words = w.split(/[,，]/).map(function (x) { return x.trim().slice(0, 30); }).filter(Boolean).slice(0, 12); if (!words.length) return; files = files.slice(0, 1); }
+      var snd = ''; if (sys && window.confirm('ใส่เสียงให้มีมนี้ด้วยไหม? (กดยกเลิก = ไม่มีเสียง)')) { snd = await pickSound(); }
       busy = true; draw();
       for (var i = 0; i < files.length; i++) { var u = await upload(files[i]); if (!u) break;
-        if (sys) { try { var C = window.YukoCloud; var isOwn = C.myRole === 'owner'; await C.db.collection('memes').add({ url: u, keys: words, by: C.user.uid, ts: Date.now(), status: isOwn ? 'live' : 'pending' }); showToast(isOwn ? 'เพิ่มเข้าคลังมีมแล้ว' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await loadMemes(true); } catch (er) { showToast('เพิ่มไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
+        if (sys) { try { var C = window.YukoCloud; var isOwn = C.myRole === 'owner'; await C.db.collection('memes').add({ url: u, keys: words, ...(snd ? { snd: snd } : {}), by: C.user.uid, ts: Date.now(), status: isOwn ? 'live' : 'pending' }); showToast(isOwn ? 'เพิ่มเข้าคลังมีมแล้ว' : 'ส่งแล้ว รอเจ้าของอนุมัติค่ะ', 'success'); await loadMemes(true); } catch (er) { showToast('เพิ่มไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } }
         else keep(u); draw(); }
       busy = false; draw();
     });
     el.addEventListener('click', function (e) {
       if (e.target === el) return close();
       var okb = e.target.closest('[data-ok]'); if (okb) { e.stopPropagation(); window.YukoCloud.db.collection('memes').doc(okb.dataset.ok).update({ status: 'live' }).then(function () { var mm = (memes || []).find(function (x) { return x.id === okb.dataset.ok; }); if (mm && window.rwTellTeam) window.rwTellTeam(mm.b, '🎉 มีมของคุณผ่านแล้ว ทุกคนใช้ได้เลย'); loadMemes(true); }).catch(function () { showToast('อนุมัติไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }); return; }
+      var sn = e.target.closest('[data-sn]'); if (sn) { e.stopPropagation(); var mx = (memes || []).find(function (x) { return x.id === sn.dataset.sn; }); if (!mx) return; if (!edit && mx.s) return window.rwMemeSnd.play(mx.s, sn); if (window.YukoCloud.myRole !== 'owner') return showToast('ใส่เสียงให้มีมเดิมได้เฉพาะเจ้าของค่ะ', 'info'); pickSound().then(function (u) { if (u) return window.YukoCloud.db.collection('memes').doc(mx.id).update({ snd: u }).then(function () { showToast('ใส่เสียงแล้ว 🔊', 'success'); return loadMemes(true); }); }).catch(function () { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); }); return; }
       var b = e.target.closest('[data-s]'); if (!b) return; var k = b.dataset.s;
       if (k === 'tab') { tab = b.dataset.t; edit = false; draw(); if (tab === 'sys') loadMemes(true); return; }
       if (edit && tab === 'sys' && k === 'use' && staff()) { var id = b.dataset.id; window.YukoCloud.db.collection('memes').doc(id).delete().then(function () { loadMemes(true); }).catch(function () { showToast('ลบไม่สำเร็จ', 'warn'); }); return; }
@@ -109,6 +112,17 @@
     var u = b.dataset.u, i = picks.findIndex(function (p) { return p.u === u; }), im = b.querySelector('img'), wide = !!im && im.naturalWidth > im.naturalHeight * 1.1;
     if (i >= 0) picks.splice(i, 1); else if (wide || (picks[0] && picks[0].w)) picks = [{ u: u, w: wide }]; else if (picks.length >= 3) return showToast('เลือกได้สูงสุด 3 รูปค่ะ', 'info'); else picks.push({ u: u, w: false });
     mark();
+  }
+  /* เลือกไฟล์เสียงมีม (ไม่เกิน 3MB / 10 วิ) */
+  function pickSound() {
+    return new Promise(function (ok) {
+      var i = document.createElement('input'); i.type = 'file'; i.accept = 'audio/*'; i.style.display = 'none'; document.body.appendChild(i); var done = function (v) { i.remove(); ok(v || ''); };
+      i.addEventListener('cancel', function () { done(''); }); i.addEventListener('change', async function () {
+        var f = i.files && i.files[0]; if (!f) return done(''); if (f.size > 3 * 1048576) { showToast('ไฟล์เสียงใหญ่เกิน 3MB', 'warn'); return done(''); }
+        try { showToast('กำลังอัปเสียง…', 'info'); var fd = new FormData(); fd.append('file', f); fd.append('upload_preset', CLD_PRESET); fd.append('folder', 'yuko/voice/' + window.YukoCloud.user.uid); var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }), j = await r.json(); if (!r.ok || !j.public_id) throw 0; if (j.duration > 12) { showToast('เสียงยาวเกิน 12 วินาที ใช้คลิปสั้นกว่านี้นะ', 'warn'); return done(''); } done('https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/' + j.public_id + '.mp3'); }
+        catch (e) { showToast('อัปเสียงไม่สำเร็จ', 'warn'); done(''); }
+      }); i.click();
+    });
   }
   function use(url) {
     if (!target) return; url = [].concat(url).join('#stk ');
@@ -145,5 +159,5 @@
   var dm = $('btnSendDm');
   if (dm && !$('btnDmStk')) { var b = document.createElement('button'); b.type = 'button'; b.id = 'btnDmStk'; b.className = 'rwStkBtn'; b.title = 'สติกเกอร์ของฉัน'; b.textContent = '🖼️'; dm.parentNode.insertBefore(b, dm); }
   setTimeout(loadMemes, 7000);
-  window.rwStickers = { open: open, keep: keep, match: match };
+  window.rwStickers = { open: open, keep: keep, match: match, sound: function (u) { var x = (memes || []).find(function (m) { return m.u === u && m.s; }); return x ? x.s : ''; } };
 })();

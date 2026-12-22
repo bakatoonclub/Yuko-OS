@@ -140,10 +140,10 @@
   }
 
   /* ---------- แชตกับเพื่อน ---------- */
-  window.rwAudio = {
+  window.rwAudio = Object.assign(window.rwAudio || function () { return null; }, { /* v2.547 ต้องคงเป็นฟังก์ชัน: เดิมทับลำโพงกลาง เสียงเอฟเฟกต์เงียบ */
     bubble: function (url, dur, peaks) { return window.rwWcBubble({ url: url, mtype: 'audio', dur: dur, peaks: peaks }); },
     record: startRec, analyse: analyse
-  };
+  });
   var dm = document.getElementById('privateChatModal'), dml = document.getElementById('dmMessagesList'), pickBtn = document.getElementById('btnPickDmImg');
   if (dm && dml && pickBtn) {
     pickBtn.insertAdjacentHTML('afterend', '<button type="button" id="btnDmMic" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-base flex items-center justify-center shrink-0" title="อัดเสียง" aria-label="อัดเสียง">🎤</button>');
