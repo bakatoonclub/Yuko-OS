@@ -21,7 +21,7 @@
     var id = art.getAttribute('data-pid'), old = meta[id]; if (old && old[0] === Math.round(d)) return;
     meta[id] = [Math.round(d), form]; clearTimeout(saveT); saveT = setTimeout(function () { try { var k = Object.keys(meta); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete meta[x]; }); localStorage.setItem('rw_vmeta', JSON.stringify(meta)); } catch (e) {} }, 800);
   }
-  var shown = function () { return !tab.classList.contains('hidden'); };
+  var shown = function () { return !tab.classList.contains('hidden') && !(window.rwOverProfile && window.rwOverProfile()); }; /* โปรไฟล์ทับอยู่ = ไม่เล่นเบื้องหลัง */
   function play(v) {
     if (current && current !== v) { try { current.pause(); } catch (e) {} }
     current = v; v.playsInline = true; v.loop = false; v.muted = !sound;
