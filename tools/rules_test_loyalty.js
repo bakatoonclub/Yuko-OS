@@ -153,6 +153,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('เยี่ยมบ้าน: ตัวละครคนอาชีพแปลก', setDoc(doc(U1, 'visits/PM/items', 'U1_2026-12-21_5'), vv({ h: 5, hu: { c: 'god', l: 3 } })));
   const pet = (o) => Object.assign({ name: 'น้อง', owner: 'a', plv: 1, lv: 0, bond: 0, m: 'ok', ts: 1 }, o || {});
   await yes('pets: ตัวละครคน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, hat: 'hu_chef', coat: 'hu_apron' } })));
+  await yes('pets: แต้ม Rank (v2.579)', setDoc(doc(U1, 'pets', 'U1'), pet({ rk: 1240 }))); await no('pets: แต้ม Rank ติดลบ/เกิน', setDoc(doc(U1, 'pets', 'U1'), pet({ rk: -5 }))); await no('pets: แต้ม Rank ไม่ใช่ตัวเลข', setDoc(doc(U1, 'pets', 'U1'), pet({ rk: 'top' })));
   await no('pets: ตัวละครคนฟิลด์แปลก', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 5, evil: 1 } })));
   await no('pets: ตัวละครคนเลเวลเกิน', setDoc(doc(U1, 'pets', 'U1'), pet({ hu: { c: 'chef', l: 500 } })));
   await yes('pets: ช่องเท้า + ตำแหน่งที่ปรับ (v2.402)', setDoc(doc(U1, 'pets', 'U1'), pet({ eq: { head: 'c_cap', feet: 'x_sneaker' }, adj: { head: { x: 2, y: -6, r: 10, s: 1.2 } } })));
