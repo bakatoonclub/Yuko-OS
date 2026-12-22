@@ -4,7 +4,7 @@
   if (window.__rwGrant) return; window.__rwGrant = 1;
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ' };
-  var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'] };
+  var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
   /* [คอลเลกชัน, แปลงเอกสารเป็นรายการสิทธิ์ {คีย์: [ไอคอน, ชื่อ, คำอธิบาย]}] */
   var SOURCES = [
     ['roles', function (d) {
@@ -28,9 +28,9 @@
   function show() {
     if (showing || !queue.length) return; showing = true; var g = queue.shift();
     var el = document.createElement('div'); el.id = 'rwGp'; el.setAttribute('role', 'dialog');
-    el.innerHTML = '<div class="c"><div class="ry"></div><div class="ic">' + g[0] + '</div><b>🎉 ' + E(g[1]) + '</b><p>' + E(g[2]) + '</p><button type="button">' + (g[3] === 'studio' ? 'เปิดสตูดิโอ' : 'รับทราบ') + '</button></div>';
+    el.innerHTML = '<div class="c"><div class="ry"></div><div class="ic">' + g[0] + '</div><b>🎉 ' + E(g[1]) + '</b><p>' + E(g[2]) + '</p><button type="button">' + (g[3] === 'studio' ? 'เปิดสตูดิโอ' : g[3] === 'bugdesk' ? 'เปิดโต๊ะแจ้งบั๊ก' : 'รับทราบ') + '</button></div>';
     for (var i = 0; i < 26; i++) { var s = document.createElement('span'); s.className = 'cf'; s.textContent = ['🎊', '✨', '⭐', '💖', '🎉'][i % 5]; s.style.left = (i * 97 % 100) + '%'; s.style.animationDuration = (2 + (i % 7) * .35) + 's'; s.style.animationDelay = (i % 9) * .12 + 's'; el.appendChild(s); }
-    el.querySelector('button').onclick = function () { el.remove(); showing = false; if (g[3] === 'studio' && window.rwStudio) window.rwStudio(); setTimeout(show, 200); };
+    el.querySelector('button').onclick = function () { el.remove(); showing = false; if (g[3] === 'studio' && window.rwStudio) window.rwStudio(); if (g[3] === 'bugdesk' && window.rwBugDesk) window.rwBugDesk.open(); setTimeout(show, 200); };
     document.body.appendChild(el);
     try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.up(); } catch (e) {} try { navigator.vibrate && navigator.vibrate([20, 60, 40]); } catch (e) {}
     try { if (typeof pushSystemNotification === 'function') pushSystemNotification({ type: 'system', toUserId: state.currentUserId, fromName: 'RealWorld', title: '🎉 ' + g[1], body: g[2], playSound: false }); } catch (e) {}

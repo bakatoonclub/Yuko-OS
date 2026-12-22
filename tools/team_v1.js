@@ -4,7 +4,7 @@
   var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
   var isOwner = function () { var C = CU(); return !!C && C.myRole === 'owner'; };
-  var BASE = [{ n: '👑 ผู้ก่อตั้ง', r: ['owner'], m: [] }, { n: '🛠️ ทีมพัฒนา', r: ['manager', 'admin'], m: [] }, { n: '🧹 ผู้ดูแลชุมชน', r: ['moderator'], m: [] }, { n: '✨ Creator Studio', r: ['creator'], m: [] }, { n: '🎙️ นักพากย์', r: ['voice'], m: [] }, { n: '🎥 สตรีมเมอร์และวีทูปเบอร์', r: ['streamer', 'vtuber'], m: [] }];
+  var BASE = [{ n: '👑 ผู้ก่อตั้ง', r: ['owner'], m: [] }, { n: '🛠️ ทีมพัฒนา', r: ['manager', 'admin'], m: [] }, { n: '🧹 ผู้ดูแลชุมชน', r: ['moderator'], m: [] }, { n: '✨ Creator Studio', r: ['creator'], m: [] }, { n: '🎙️ นักพากย์', r: ['voice'], m: [] }, { n: '🎥 สตรีมเมอร์และวีทูปเบอร์', r: ['streamer', 'vtuber'], m: [] }, { n: '🐞 ผู้ช่วยแจ้งบั๊ก', r: ['helper'], m: [] }];
   var data = null, el = null, edit = false, P = {}, seq = 0;
   var roles = function () { return Object.keys(window.RW_RANK_UI || {}); };
   var rank = function (u) { return window.rwRankOf ? window.rwRankOf(u) : ''; };
