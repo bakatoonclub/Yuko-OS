@@ -104,7 +104,7 @@
   }
   function start(t, at) {
     var a = el(); graph(); if (AC && AC.state === 'suspended') AC.resume();
-    var same = cur && cur.url === t.url; cur = t; clearTimeout(pauseT); pauseT = 0; prep(t);
+    var same = cur && cur.url === t.url; cur = t; var mp = $('rwMplay'); if (mp) { mp.dataset.url = t.url || ''; mp.dataset.title = t.title || ''; } clearTimeout(pauseT); pauseT = 0; prep(t);
     if (!same || at != null) { a.src = srcFor(t, quality()); if (at) a.addEventListener('loadedmetadata', function () { try { a.currentTime = at; } catch (e) {} }, { once: true }); }
     if (gn && AC) { gn.gain.cancelScheduledValues(AC.currentTime); gn.gain.setValueAtTime(same ? 1 : 0.001, AC.currentTime); } else a.volume = 1;
     a.play().catch(function () {}); if (!same) fade(1, /du[_]/.test(t.url) ? .08 : .45); draw();
