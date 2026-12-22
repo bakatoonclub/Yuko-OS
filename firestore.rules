@@ -83,6 +83,10 @@ service cloud.firestore {
       || (myRole() == 'moderator' && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', true) != false)
       || (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && !(myRole() in ['suspended', 'banned']) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewReports', false) == true); }
     // v2.450 เจ้าของคนเดียว: ลบของผู้ใช้/เปลี่ยนยศ/แก้ระบบ — ทีมงานส่งคำขอที่ approvals
+    function isFriendWith(o) {
+      return exists(/databases/$(database)/documents/friendships/$(request.auth.uid < o ? request.auth.uid + '_' + o : o + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/friendships/$(request.auth.uid < o ? request.auth.uid + '_' + o : o + '_' + request.auth.uid)).data.status == 'accepted';
+    }
     function canModOver(targetUid) { return ownerAcct(); }
     // v2.110.0 บัญชีที่ถูกระงับ(ยังไม่หมดอายุ)/ถูกแบน เขียนข้อมูลไม่ได้ — บังคับที่หลังบ้าน ปลอมจากแอปไม่ได้
     function blocked() {
@@ -520,6 +524,52 @@ service cloud.firestore {
         && inc().mem.size() == resource.data.mem.size() + 1 && inc().mem.size() <= 5
         && request.auth.uid in inc().mem && inc().mem.hasAll(resource.data.mem);
       allow delete: if signedIn() && resource.data.lead == request.auth.uid && resource.data.mem.size() == 1;
+    }
+    // v2.454 แชตกลุ่ม: สร้างเองได้ (เริ่มมีแค่ตัวเอง) • หัวกลุ่มเชิญได้ทีละคนเฉพาะเพื่อน • สูงสุด 30 คน
+    match /groupChats/{gid} {
+      function grp() { return get(/databases/$(database)/documents/groupChats/$(gid)).data; }
+      function isMem() { return signedIn() && request.auth.uid in grp().mem; }
+      allow read: if signedIn() && request.auth.uid in resource.data.mem;
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['name', 'ic', 'owner', 'mem', 'ts'])
+        && inc().owner == request.auth.uid && inc().mem == [request.auth.uid]
+        && inc().name is string && inc().name.size() >= 2 && inc().name.size() <= 30 && inc().ic is string && inc().ic.size() <= 8 && inc().ts is int;
+      allow update: if signedIn() && !blocked() && request.auth.uid in resource.data.mem && (
+        // ข้อความล่าสุด (สมาชิกทุกคน)
+        (inc().diff(resource.data).affectedKeys().hasOnly(['lastTs', 'lastFrom', 'lastText']) && inc().lastFrom == request.auth.uid
+          && inc().lastTs is int && inc().lastText is string && inc().lastText.size() <= 80)
+        // ออกจากกลุ่มเอง (ยกเว้นหัวกลุ่ม)
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['mem']) && resource.data.owner != request.auth.uid
+          && inc().mem.size() == resource.data.mem.size() - 1 && !(request.auth.uid in inc().mem) && resource.data.mem.hasAll(inc().mem))
+        // หัวกลุ่มเอาคนออก
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['mem']) && resource.data.owner == request.auth.uid
+          && request.auth.uid in inc().mem && inc().mem.size() < resource.data.mem.size() && resource.data.mem.hasAll(inc().mem))
+        // หัวกลุ่มเชิญเพื่อนทีละคน
+        || (inc().diff(resource.data).affectedKeys().hasOnly(['mem']) && resource.data.owner == request.auth.uid
+          && inc().mem.size() == resource.data.mem.size() + 1 && inc().mem.size() <= 30 && inc().mem.hasAll(resource.data.mem)
+          && isFriendWith(inc().mem.removeAll(resource.data.mem)[0])));
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      match /messages/{mid} {
+        allow read: if isMem();
+        allow create: if isMem() && !blocked() && inc().from == request.auth.uid
+          && inc().keys().hasOnly(['from', 'fn', 'text', 'ts', 'murl', 'mkind', 'dur', 'peaks'])
+          && inc().fn is string && inc().fn.size() <= 40 && inc().ts is int && inc().text is string && inc().text.size() <= 1000
+          && (inc().text.size() >= 1 || 'murl' in inc())
+          && (!('murl' in inc()) || (inc().murl is string && inc().murl.size() <= 400 && inc().get('mkind', '') in ['image', 'audio']
+            && inc().murl.matches('^https://res[.]cloudinary[.]com/v2kacv7m/(image|video)/upload/.+')))
+          && inc().get('dur', 0) is int && inc().get('peaks', '') is string && inc().get('peaks', '').size() <= 120;
+        allow delete: if signedIn() && resource.data.from == request.auth.uid;
+      }
+      match /events/{eid} {
+        allow read: if isMem();
+        allow create: if isMem() && !blocked() && inc().by == request.auth.uid
+          && inc().keys().hasOnly(['title', 'date', 'time', 'note', 'by', 'byName', 'ts', 'going'])
+          && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80 && inc().date is string && inc().date.size() == 10
+          && inc().time is string && inc().time.size() <= 5 && inc().note is string && inc().note.size() <= 300 && inc().byName is string && inc().byName.size() <= 40 && inc().ts is int && inc().going is map;
+        // ตอบว่าไป/ไม่ไป: แก้ได้เฉพาะของตัวเอง
+        allow update: if isMem() && inc().diff(resource.data).affectedKeys().hasOnly(['going'])
+          && inc().going.diff(resource.data.going).affectedKeys().hasOnly([request.auth.uid]) && inc().going[request.auth.uid] is bool;
+        allow delete: if isMem() && (resource.data.by == request.auth.uid || grp().owner == request.auth.uid);
+      }
     }
     match /parties/{pid}/messages/{mid} {
       allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/parties/$(pid)).data.mem;
