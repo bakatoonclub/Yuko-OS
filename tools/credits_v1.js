@@ -18,6 +18,8 @@
   window.rwCredRoles = ROLES; window.rwCredNames = names;
   window.rwCredHas = function (x, n) { var c = x && x.credits; return !!c && ROLES.some(function (r) { return names(c[r[0]]).some(function (v) { return low(v) === low(n); }); }); };
   window.rwCredLine = function (x) { var c = (x && x.credits) || {}; return ROLES.filter(function (r) { return c[r[0]]; }).map(function (r) { return r[1] + ': ' + names(c[r[0]]).join(', '); }).join(' • '); };
+  /* v2.586 เครดิตแบบกดได้: คนที่มีบัญชีในระบบเป็นปุ่มไปโปรไฟล์ • data-go ใช้ตัวเดียวกับชื่อศิลปินในเครื่องเล่น */
+  window.rwCredHtml = function (x) { var c = (x && x.credits) || {}; return ROLES.filter(function (r) { return c[r[0]]; }).map(function (r) { return '<span>' + E(r[1]) + '</span> ' + parts(c[r[0]]).map(function (p) { var u = userBy(p.u) || userOf(p.n); return u ? '<button type="button" data-go="' + E(u.username || p.n) + '" aria-label="' + E('ไปโปรไฟล์ ' + p.n) + '">' + E(p.n) + ' ›</button>' : E(p.n); }).join(' '); }).join(' • '); };
   var freq = function () { try { return JSON.parse(localStorage.getItem('rw_cr_use') || '{}') || {}; } catch (e) { return {}; } };
   var bump = function (n) { var f = freq(); f[n] = (f[n] || 0) + 1; try { localStorage.setItem('rw_cr_use', JSON.stringify(f)); } catch (e) {} };
   var fromLib = {};

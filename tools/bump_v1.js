@@ -19,6 +19,12 @@
     var B = F.WriteBatch && F.WriteBatch.prototype; if (B) { ['set', 'update', 'delete'].forEach(function (n) { var o = B[n]; B[n] = function (ref) { (this.__p = this.__p || []).push(ref && ref.path); return o.apply(this, arguments); }; }); var cm = B.commit; B.commit = function () { var P = this.__p || [], r = cm.apply(this, arguments); if (r && r.then) r.then(function () { P.forEach(mark); }, function () {}); return r; }; }
     return true;
   }
+  /* v2.586 เบรกคำขอไป Cloudflare ต่อเครื่อง (ฟรี 100,000 ครั้ง/วันรวมทุกคน): งานเบื้องหลังเกิน 700 ครั้ง/ชม. = พัก 10 นาที กันบั๊กวนยิงซ้ำ • สิ่งที่ผู้ใช้กดเอง (โพสต์ AI อัปโหลด) ไม่ถูกเบรก */
+  var BG = /"op":"(feeds?|pack|pres|heat|bump|wcpull|preview)"/, H = [], stop = 0, f0 = window.fetch; window.fetch = function (u, o) {
+    if (typeof u === 'string' && u.indexOf(URL0) === 0 && o && typeof o.body === 'string' && BG.test(o.body.slice(0, 40))) { var now = Date.now(); if (now < stop) return Promise.reject(new TypeError('worker-brake')); while (H.length && now - H[0] > 36e5) H.shift(); H.push(now); if (H.length > 700) { stop = now + 6e5; H = []; } }
+    return f0.apply(this, arguments);
+  };
+  window.rwWorkerRate = function () { return { h: H.length, stop: stop > Date.now() }; };
   var n = 0, pt = setInterval(function () { if (patch() || ++n > 200) clearInterval(pt); }, 60);
   window.rwBump = { mark: mark, flush: flush, patch: patch, dirty: function (k) { return !!dirty[k]; }, idle: function () { return flush(); }, down: function () { return !!down && Date.now() - down < 60000; } };
 
