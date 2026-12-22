@@ -415,7 +415,8 @@ service cloud.firestore {
     // v2.197 ข้อมูลเครื่อง (ผู้ใช้ยินยอมแล้วเท่านั้น): เจ้าของลบ/เขียนเอกสารตัวเอง, เจ้าของระบบ/แอดมินอ่านได้
     match /pets/{uid} { // v2.249 สัตว์เลี้ยงสาธารณะ (ชื่อ เลเวล ความสนิท อารมณ์) — เจ้าของเขียนของตัวเอง ทุกคนที่ล็อกอินอ่านได้
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj', 'hu', 'adj'])
+      allow create, update: if isOwner(uid) && !blocked() && request.resource.data.keys().hasOnly(['name', 'owner', 'plv', 'lv', 'bond', 'm', 'ts', 'skin', 'eq', 'inj', 'hu', 'adj', 'sex'])
+        && request.resource.data.get('sex', 'x') in ['m', 'f', 'x']
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.owner is string && request.resource.data.owner.size() <= 40
         && request.resource.data.plv is int && request.resource.data.plv >= 1 && request.resource.data.plv <= 1000
@@ -817,6 +818,15 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
     // v2.330 ประวัติผู้มาเยี่ยมบ้าน: ผู้เยี่ยมสร้างได้ (1 ครั้ง/ชั่วโมง/บ้าน ตาม id, แก้ไม่ได้) / เจ้าของบ้านอ่าน-ลบ
+    // v2.484 คู่รักของน้อง: ฝั่งหนึ่งขอ อีกฝั่งตอบรับ ทั้งคู่ยกเลิกได้
+    match /petLove/{pid} {
+      allow read: if signedIn() && request.auth.uid in pid.split('_');
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['u', 'by', 'st', 'ts']) && inc().by == request.auth.uid && inc().st == 'ask'
+        && inc().u.size() == 2 && request.auth.uid in inc().u && inc().u[0] != inc().u[1] && pid == inc().u[0] + '_' + inc().u[1] && inc().ts is int;
+      allow update: if signedIn() && !blocked() && request.auth.uid in resource.data.u && resource.data.by != request.auth.uid
+        && resource.data.st == 'ask' && inc().st == 'ok' && inc().diff(resource.data).affectedKeys().hasOnly(['st', 'ts']);
+      allow delete: if signedIn() && request.auth.uid in resource.data.u;
+    }
     match /visits/{huid}/items/{vid} {
       allow read, delete: if isOwner(huid);
       allow create: if signedIn() && !blocked() && huid != request.auth.uid && inc().from == request.auth.uid

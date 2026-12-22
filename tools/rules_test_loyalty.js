@@ -428,5 +428,15 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('แจ้งจากผู้ดูแล: เจ้าของส่งได้', setDoc(doc(OW, 'inbox', 'Z9', 'items', 'm1'), n('OWN')));
     await no('แจ้งจากผู้ดูแล: สมาชิกปลอมไม่ได้', setDoc(doc(mkc('Z8'), 'inbox', 'Z9', 'items', 'm2'), n('Z8')));
   }
+  { // v2.484 คู่รักของน้อง
+    const A1 = mkc('LA1'), B1 = mkc('LB1'), C1 = mkc('LC1'), fl = require('/tmp/yfb/node_modules/firebase/firestore');
+    await yes('คู่รัก: อ่านคู่ที่ยังไม่มีได้', getDoc(doc(A1, 'petLove', 'LA1_LB1')));
+    await yes('คู่รัก: ขอได้', setDoc(doc(A1, 'petLove', 'LA1_LB1'), { u: ['LA1', 'LB1'], by: 'LA1', st: 'ask', ts: 1 }));
+    await no('คู่รัก: คนขอตอบรับเองไม่ได้', fl.updateDoc(doc(A1, 'petLove', 'LA1_LB1'), { st: 'ok', ts: 2 }));
+    await no('คู่รัก: คนนอกอ่านไม่ได้', getDoc(doc(C1, 'petLove', 'LA1_LB1')));
+    await yes('คู่รัก: อีกฝั่งตอบรับได้', fl.updateDoc(doc(B1, 'petLove', 'LA1_LB1'), { st: 'ok', ts: 2 }));
+    await yes('คู่รัก: เลิกได้', fl.deleteDoc(doc(B1, 'petLove', 'LA1_LB1')));
+    await no('คู่รัก: ตั้งเป็นแฟนเลยโดยไม่ถามไม่ได้', setDoc(doc(A1, 'petLove', 'LA1_LB1'), { u: ['LA1', 'LB1'], by: 'LA1', st: 'ok', ts: 1 }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
