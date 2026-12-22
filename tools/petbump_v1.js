@@ -66,7 +66,7 @@
   var lastLine = '', moved = [], count = 0, lastAt = 0, AC = null, isOpen = false;
   function thud() {
     try {
-      if (window.__rwMute) return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); if (AC.state === 'suspended') AC.resume();
+      if (window.__rwMute) return; if (window.rwPetSnd) window.rwPetSnd(); var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); if (AC.state === 'suspended') AC.resume();
       var t = AC.currentTime + 0.16;
       var tone = function (type, f1, f2, at, len, vol) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t + at); o.frequency.exponentialRampToValueAtTime(f2, t + at + len); g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g); g.connect(AC.destination); o.start(t + at); o.stop(t + at + len + 0.02); };
       pick([

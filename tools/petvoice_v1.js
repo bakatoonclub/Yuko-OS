@@ -34,9 +34,8 @@
     try {
       var said = ls('rw_pv_said', {}), t = String(text || '').slice(0, 120); if (t.length > 1) { said[t] = (said[t] || 0) + 1; var ks = Object.keys(said); if (ks.length > 120) ks.sort(function (a, b) { return said[a] - said[b]; }).slice(0, 30).forEach(function (k) { delete said[k]; }); put('rw_pv_said', said); }
       if (off() || window.__rwMute || document.hidden) return;
-      if (Array.prototype.some.call(document.querySelectorAll('audio,video'), function (m) { return !m.paused && !m.muted; })) return;
       var v = pickVoice(t, mood, persona); if (!v) return;
-      if (!au) au = new Audio(); au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {});
+      if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {});
     } catch (e) {}
   };
 
@@ -45,12 +44,12 @@
     if (off() || window.__rwMute || document.hidden) return false; var R = live.rows, l = R.filter(function (x) { return x.g && x.g === skin; });
     if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); if (!l.length) return false;
     var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; var v = l[Math.floor(Math.random() * l.length)];
-    if (!au) au = new Audio(); au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); return true;
+    if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); return true;
   };
   window.rwVoiceRefresh = function () { return refresh(true); };
   window.rwVoiceHas = function (tg) { return live.rows.some(function (x) { return x.g === tg; }); };
   window.rwVoicePlayTg = function (tg) {
-    try { if (off() || window.__rwMute || document.hidden) return; var list = live.rows.filter(function (x) { return x.g === tg; }); if (!list.length) return; var v = list[Math.floor(Math.random() * list.length)]; if (!au) au = new Audio(); au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); } catch (e) {}
+    try { if (off() || window.__rwMute || document.hidden) return; var list = live.rows.filter(function (x) { return x.g === tg; }); if (!list.length) return; var v = list[Math.floor(Math.random() * list.length)]; if (!au) { au = new Audio(); au.__rwK = 'fx'; } au.pause(); au.src = v.u; au.volume = .9; au.play().catch(function () {}); } catch (e) {}
   };
 
   /* ---------- สตูดิโอ ---------- */
