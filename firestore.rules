@@ -285,8 +285,8 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in resource.data.users;
       allow create: if signedIn() && !blocked() && inc().caller == request.auth.uid && inc().callee is string && inc().callee != inc().caller
         && inc().users.size() == 2 && inc().caller in inc().users && inc().callee in inc().users && inc().status == 'ringing'
-        && exists(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller))
-        && get(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller)).data.status == 'accepted';
+        && (ownerAcct() || (exists(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller))
+        && get(/databases/$(database)/documents/friendships/$(inc().caller < inc().callee ? inc().caller + '_' + inc().callee : inc().callee + '_' + inc().caller)).data.status == 'accepted'));
       allow update: if signedIn() && request.auth.uid in resource.data.users && inc().users == resource.data.users;
       allow delete: if false;
       match /ice/{iid} {
@@ -624,6 +624,16 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.get('uid', '') == request.auth.uid || canModerate());
     }
     // v2.385 ผลท้าตีสาธารณะบนฟีด: ทุกคนที่ล็อกอินอ่านได้ • เขียนได้เฉพาะของตัวเอง id = uid_บล็อก10นาที (1 รายการ/10 นาที/คน) ค่าฟิลด์จำกัดขนาด • ลบโดยเจ้าของ/ผู้ดูแล
+    // v2.444 คลังเพลง OFFICIAL: ทุกคนที่ล็อกอินฟังได้ / เจ้าของ+แอดมินเพิ่ม-ลบ
+    match /musicLib/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && (myRole() in ['owner', 'admin']) && inc().by == request.auth.uid
+        && inc().keys().hasOnly(['title', 'artist', 'url', 'pid', 'by', 'ts'])
+        && inc().title is string && inc().title.size() >= 1 && inc().title.size() <= 80
+        && inc().artist is string && inc().artist.size() <= 60 && inc().pid is string && inc().pid.size() <= 200 && inc().ts is int
+        && inc().url is string && inc().url.size() <= 400 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+');
+      allow delete: if signedIn() && (myRole() in ['owner', 'admin']);
+    }
     match /arenaFeed/{fid} {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && inc().a == request.auth.uid

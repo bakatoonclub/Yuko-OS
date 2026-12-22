@@ -3,7 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (er) { d = { title: 'RealWorld', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'RealWorld', { body: d.body || '', icon: d.icon || undefined, tag: d.tag || undefined, data: d.data || {} }));
+  e.waitUntil(self.registration.showNotification(d.title || 'RealWorld', { body: d.body || '', icon: d.icon || undefined, tag: d.tag || undefined, renotify: !!(d.tag && d.renotify), requireInteraction: !!d.requireInteraction, vibrate: d.vibrate || undefined, data: d.data || {} }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close(); const d = e.notification.data || {};
