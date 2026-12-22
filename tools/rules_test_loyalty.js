@@ -421,5 +421,11 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('เพลงโปรไฟล์: เว็บนอกไม่ได้', fl.updateDoc(doc(U, 'users', 'PS1'), { psong: { url: 'https://evil.example/a.mp3', title: 't' } }));
     await yes('เพลงโปรไฟล์: เอาออกได้', fl.updateDoc(doc(U, 'users', 'PS1'), { psong: fl.deleteField() }));
   }
+  { // v2.479 แจ้งจากผู้ดูแล
+    const OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const n = (from) => ({ from, fn: 'a', t: 'mod', text: 'x', ts: 1 });
+    await yes('แจ้งจากผู้ดูแล: เจ้าของส่งได้', setDoc(doc(OW, 'inbox', 'Z9', 'items', 'm1'), n('OWN')));
+    await no('แจ้งจากผู้ดูแล: สมาชิกปลอมไม่ได้', setDoc(doc(mkc('Z8'), 'inbox', 'Z9', 'items', 'm2'), n('Z8')));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
