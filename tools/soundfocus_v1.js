@@ -52,6 +52,7 @@
   setInterval(function () {
     var fg = false, fx = false; live.forEach(function (el) { if (el.paused && !el.__rwPend) { live.delete(el); return; } if (kind(el) === 'bg') return; if (aud(el) || (el.__rwPend && !el.muted)) { if (kind(el) === 'fx') fx = true; else fg = true; } });
     if (window.__rwPetTalk) fx = true; var emb = document.querySelector('.rwEmb iframe,.rwYtBox iframe'); if (emb && emb !== seenEmb) live.forEach(function (o) { if (!kind(o) && !o.srcObject && aud(o)) out(o); }); seenEmb = emb;
+    live.forEach(function (el) { if (el.__rwIn && !el.__rwPend && !el.paused) { el.__rwN = (el.__rwN || 0) + 1; if (el.__rwN > 9) { el.__rwN = 0; restore(el); } } else el.__rwN = 0; }); /* v2.561 เสียงที่ถูกหรี่ค้างเกิน 3 วิ คืนระดับเดิม */
     var st = shown('storyViewerModal'); if (!st) storySnd = false; else if (fg || document.getElementById('svMusic') || document.querySelector('#svBody video')) storySnd = true; /* หลบตลอดที่ดู Story มีเสียง แม้หยุดชั่วคราว */
     if (fg || emb || storySnd || document.querySelector('#rwMplay,#rwTrim,#rwMusPick,#rwVo') || document.getElementById('rwSndSheet') || ringing || shown('storyEditorModal') || shown('callOverlay')) hold();
     else if (ps() && Date.now() - freeAt > 900) ps().release();

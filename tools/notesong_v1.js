@@ -10,6 +10,7 @@
     try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = AC || new A(); g = AC.createGain(); g.gain.value = 0; AC.createMediaElementSource(a).connect(g); g.connect(AC.destination); } } catch (e) { g = null; }
     a.src = url; return { a: a, g: g, t: 0 };
   }
+  window.addEventListener('rwaudioreset', function () { var p = now; if (!p || !p.g) return; try { var o = p.a, on = !o.paused, t = o.currentTime; o.pause(); if (p.re) p.re(on, t); } catch (e) {} });
   function ramp(p, to, sec) { if (p.g) { var g = p.g.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec); } else { try { p.a.volume = to; } catch (e) {} } }
   function fade(p) { if (!p) return; clearTimeout(p.t); ramp(p, 0, 1.6); setTimeout(function () { p.a.pause(); p.a.src = ''; }, 1700); }
   /* โน้ตเก่าที่ไม่มีลิงก์เพลงติดมา: หาจากชื่อในคลัง */
@@ -29,6 +30,7 @@
       if (b.dataset.n === 'full') { want = false; p.a.pause(); if (window.rwPlayer) window.rwPlayer.open(song.url, song.title); return; }
       if (want && !p.a.paused) { want = false; setOff(true); if (p.g) { p.g.gain.cancelScheduledValues(AC.currentTime); p.g.gain.value = 0; } p.a.pause(); } else { want = true; setOff(false); play(); } paint();
     });
+    p.re = function (on, t) { var q = make(song.url); p.a = q.a; p.g = q.g; p.a.addEventListener('play', paint); p.a.addEventListener('pause', paint); p.a.addEventListener('loadedmetadata', function () { try { p.a.currentTime = t; } catch (e) {} }, { once: true }); if (on && want) play(); };
     if (want) play(); paint();
     var iv = setInterval(function () { if (box.isConnected) return; clearInterval(iv); if (now === p) now = null; fade(p); }, 120);
   }

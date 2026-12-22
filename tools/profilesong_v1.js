@@ -33,6 +33,7 @@
     if (gn) { var g = gn.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + (prefs().fade ? sec : 0.02)); }
     else au.volume = to;
   }
+  window.addEventListener('rwaudioreset', function () { if (!au || !gn) return; var o = au, on = !o.paused, t = o.currentTime, u = cur; au = null; gn = null; o.pause(); if (!u || !want || held) { cur = null; return; } cur = null; if (on) { start(u); var a = au; a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); } });
   function start(url) {
     var a = node(); want = true; clearTimeout(offT); if (AC && AC.state !== 'running') AC.resume().catch(function () {});
     if (cur !== url) { cur = url; a.src = url; if (gn) gn.gain.value = 0; }
