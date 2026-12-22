@@ -84,6 +84,7 @@
 
   async function send(art, p, text, inp, imgKey) {
     var id = docId(p);
+    text = String(text).replace(/\s*(https:\/\/res\.cloudinary\.com\/\S+#stk)\s*/g, '\n$1\n').trim(); /* ช่องพิมพ์บรรทัดเดียวตัด \n ทิ้ง */
     if (!id) return showToast('ต้องเข้าสู่ระบบ Cloud ก่อนจึงจะคอมเมนต์ได้ค่ะ', 'warn');
     if (busy['s' + id]) return; busy['s' + id] = 1;
     try {
