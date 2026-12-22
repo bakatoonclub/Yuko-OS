@@ -12,7 +12,7 @@ const ok = (name, cond, info = '') => { results.push({ name, pass: Boolean(cond)
 
 function serve() {
   return new Promise(res => {
-    const srv = http.createServer((req, rsp) => { rsp.setHeader('Content-Type', 'text/html; charset=utf-8'); rsp.end(fs.readFileSync(FILE)); });
+    const srv = http.createServer(require('./test_http')(FILE));
     srv.listen(0, () => res(srv));
   });
 }
@@ -29,7 +29,13 @@ function serve() {
     p.on('pageerror', e => pageErrors.push(`${name}: ${e.message}`));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|navigator.vibrate/.test(m.text())) pageErrors.push(`${name} console: ${m.text().slice(0, 200)}`); });
     await p.route(/^(?!http:\/\/localhost)/, r => r.abort()); // ตัดเน็ตภายนอก (CDN/Google) ให้ผลคงที่
-    await p.goto(base); await p.waitForTimeout(1500);
+    await p.goto(base,{waitUntil:'domcontentloaded'}); await p.waitForTimeout(1500);
+    // UI smoke fixtures replace only Firebase operations; auth-specific tests exercise failures separately.
+    await p.evaluate(() => {
+      const C=window.YukoCloud; C.init=async()=>{C.ready=true;return C;}; C.auth={currentUser:null};
+      C.registerEmail=async email=>{ const fb={uid:'smoke-'+email.split('@')[0],email,emailVerified:false,sendEmailVerification:async()=>{}};C.user=fb;C.auth.currentUser=fb;return fb;};
+      C.adoptFirebaseUser=async(u,fb)=>{u.cloudUid=fb.uid;C.user=fb;C.auth.currentUser=fb;C.ready=false;return u;};
+    });
     return p;
   }
   async function register(p, displayName, username) {
@@ -94,7 +100,7 @@ function serve() {
   // ---------- เครื่อง A: สแกน QR ของ B ----------
   const A = await device('A');
   await register(A, 'อาร์ต', 'art01');
-  await A.goto(qrB.url.replace(/^https?:\/\/[^/]+\/[^?]*/, base)); await A.waitForTimeout(2500);
+  await A.goto(qrB.url.replace(/^https?:\/\/[^/]+\/[^?]*/, base),{waitUntil:'domcontentloaded'}); await A.waitForTimeout(2500);
   const aState = await A.evaluate(() => { const me = state.users.find(u => u.id === state.currentUserId); const f = state.users.find(u => u.username === 'mint01'); return { me: me && me.username, friend: f && f.displayName, isFriend: Boolean(me && f && me.friends.includes(f.id)) }; });
   ok('A ยังล็อกอินเป็นตัวเองหลังสแกน', aState.me === 'art01', aState.me);
   ok('A เห็นเพื่อนชื่อ มิ้นท์ (ไม่ใช่พี่แบงค์)', aState.friend === 'มิ้นท์', aState.friend);
@@ -103,7 +109,7 @@ function serve() {
   // B เปลี่ยนชื่อ → A สแกนใหม่ต้องได้ชื่อใหม่
   await B.evaluate(() => { applyPermanentDisplayName('มิ้นท์ใหม่'); saveState(); });
   const qrB2 = await B.evaluate(() => buildMyFriendQrUrl());
-  await A.goto(qrB2.replace(/^https?:\/\/[^/]+\/[^?]*/, base)); await A.waitForTimeout(2500);
+  await A.goto(qrB2.replace(/^https?:\/\/[^/]+\/[^?]*/, base),{waitUntil:'domcontentloaded'}); await A.waitForTimeout(2500);
   ok('สแกนซ้ำแล้วชื่อเพื่อนอัปเดตเป็นชื่อล่าสุด', await A.evaluate(() => state.users.find(u => u.username === 'mint01').displayName) === 'มิ้นท์ใหม่');
 
   // Google login ขณะล็อกอินบัญชีอื่นค้าง → ต้องไม่ผูกเข้าบัญชีที่ค้าง

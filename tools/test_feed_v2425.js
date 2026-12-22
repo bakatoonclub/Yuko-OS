@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const assert = require('assert/strict');
 (async()=>{
-const server=http.createServer((q,r)=>{r.setHeader('Content-Type','text/html; charset=utf-8'); r.end(fs.readFileSync('index.html'));});
+const server=http.createServer(require('./test_http')());
 await new Promise(r=>server.listen(0,r));
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/usr/bin/chromium'});
 try {
@@ -12,7 +12,7 @@ for(const width of [390,1280]){
  const out=await page.evaluate(async()=>{
   const now=Date.now(); const img=(w,h)=>'data:image/svg+xml;base64,'+btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="purple"/></svg>`);
   const cu={id:'testme',username:'me',displayName:'Me',friends:[],avatar:img(40,40)};
-  state.users=[cu,{id:'a',displayName:'Anna',avatar:img(40,40)},{id:'b',displayName:'Bank',avatar:img(40,40)}]; state.currentUserId='testme';
+  state.users=[cu,{id:'a',displayName:'Anna',avatar:img(40,40)},{id:'b',displayName:'Bank',avatar:img(40,40)}]; state.currentUserId='testme';state.loggedOut=false;localStorage.setItem(TERMS_KEY,String(Date.now()));localStorage.setItem('yuko_terms_ver',TERMS_VERSION);
   state.feedPosts=Array.from({length:8},(_,i)=>({id:'p'+i,authorId:i<3?'a':'b',authorName:i<3?'Anna':'Bank',ts:now-i*1000,text:'Post '+i,reactions:{},comments:[],media:{type:i===6?'video':'image',src:img(i%2?1600:400,i%2?900:600)}}));
   state.feedPosts.push({id:'old',authorId:'a',ts:now-172800000,text:'Older',reactions:{},comments:[]});
   state.stories=[{id:'st1',authorId:'a',authorName:'Anna',createdAt:now-1000,expiresAt:now+3600000,media:{type:'image',src:img(400,600)}}];
@@ -36,6 +36,9 @@ for(const width of [390,1280]){
  const ratio=await page.locator('#feedPostsList .rw-feed-photo.is-portrait').first().evaluate(e=>getComputedStyle(e).aspectRatio); assert.equal(ratio,'4 / 5');
  await page.evaluate(()=>document.querySelector('#feedPostsList [data-comment-post]').click());
  assert((await page.evaluate(()=>document.activeElement.id)).startsWith('cmt_in_'));
+ if(process.env.RW_VISUAL) await page.waitForTimeout(900);
+
+ if(process.env.RW_VISUAL) await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('main')?.scrollTo(0,0);});
  if(process.env.RW_VISUAL) await page.screenshot({path:`/workspace/scratch/realworld-feed-${width}.png`});
  await page.evaluate(()=>document.getElementById('yukoOrb').click()); await page.waitForTimeout(250);
  assert(await page.locator(width<1024?'#rwFanM.on':'#rwFanP.on').count());
