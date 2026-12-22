@@ -101,10 +101,11 @@
     var C = CU(); if (!C) return;
     var fw = box.querySelector('[data-fw]');
     songs().then(function (list) {
+      var tg = window.rwCredWho && window.rwCredWho(name, list); if (tg && (!u || u.id !== tg.id)) { u = tg; cr.innerHTML = '<button type="button" data-mem="' + E(u.id) + '">👤 โปรไฟล์ ' + E(u.displayName || u.username) + '</button>'; var av0 = box.querySelector('.atp>.av,.atp>img'); if (u.avatar && av0) { var im = document.createElement('img'); im.src = u.avatar; im.alt = ''; av0.replaceWith(im); } }
       var seenN = {}; list.filter(function (s) { return akey(s.artist) === key || (window.rwCredHas && window.rwCredHas(s, name)); }).forEach(function (s) {
         (window.rwCredRoles || []).forEach(function (r) { window.rwCredNames((s.credits || {})[r[0]]).forEach(function (n) {
           if (seenN[r[0] + akey(n)] || cr.children.length > 16) return; seenN[r[0] + akey(n)] = 1;
-          var who = (state.users || []).find(function (x) { return akey(x.displayName) === akey(n) || akey(x.username) === akey(n); });
+          var who = window.rwCredWho ? window.rwCredWho(n, [s]) : null;
           var b = document.createElement('button'); b.type = 'button'; b.textContent = r[1] + ': ' + n; if (who) b.dataset.mem = who.id; else b.dataset.art = n; cr.appendChild(b);
         }); });
       });
