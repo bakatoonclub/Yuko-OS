@@ -53,7 +53,6 @@
       + '<div class="card"><h3>📨 โดเนทแล้ว? แจ้งเพื่อรับป้าย Supporter</h3><div style="font-size:12px;color:#ddd6fe;margin-bottom:10px;line-height:1.6">ใส่ยอดที่โดเนท และแนบภาพหน้าจอยืนยันจาก Easy Donate ทีมงานจะตรวจแล้วให้ป้ายภายใน 24 ชม.</div>'
       + '<input type="number" min="1" max="100000" inputmode="numeric" placeholder="ยอดที่โดเนท (บาท)" data-dn="amt"><label class="fl"><input type="file" accept="image/*" data-dn="file"><span style="font-size:22px">📎</span><span data-dn="fn">แตะเพื่อแนบภาพหน้าจอยืนยัน</span></label>'
       + '<button type="button" class="snd" data-dn="send">✨ ส่งแจ้งโดเนท</button><div class="mine" data-dn="mine"></div></div>'
-      + (cfg && cfg.pp && window.rwDonate && window.rwDonate.open ? '<details><summary>ช่องทางอื่น: พร้อมเพย์ (สแกน QR)</summary><button type="button" class="snd" style="background:rgba(255,255,255,.1)" data-dn="pp">เปิดหน้าพร้อมเพย์</button></details>' : '')
       + '</div>';
     document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); chord([523, 659, 784, 1047, 1319], .08);
     el.addEventListener('change', function (e) { const f = e.target.getAttribute && e.target.getAttribute('data-dn') === 'file' && e.target.files[0]; if (f) el.querySelector('[data-dn="fn"]').textContent = '✅ ' + f.name.slice(0, 28); });
