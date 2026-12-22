@@ -72,6 +72,10 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) c
       await Q(() => { const i = document.querySelector('#rwVo [data-t]'); i.value = 'ประโยคใหม่ของเรา'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#rwVo [data-v=make]').click(); }); await wait(300);
       await Q(() => { document.querySelector('#rwVo [data-qs] [data-id=sleep]').click(); document.querySelector('#rwVo [data-qs] [data-q1=keep]').click(); }); await wait(500);
       ok(T + 'สร้างประโยค: เลือกอารมณ์แล้วเก็บเข้ารายการ', await Q(() => Object.values(window.__D.voiceLines || {}).some(x => x.text === 'ประโยคใหม่ของเรา' && x.mood === 'sleep') && /ประโยคใหม่ของเรา/.test(document.querySelector('#rwVo .lines .ln')?.textContent || '') && !document.querySelector('#rwVo [data-qs]')), await Q(() => window.__D.voiceLines));
+      await Q(() => document.querySelector('#rwVo [data-v=lf][data-id=m]').click()); await wait(200);
+      ok(T + 'ขาดเสียงชาย: ประโยคที่มีแค่เสียงกลางยังอยู่ในรายการ', await Q(() => { const b = [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า'); return !!b && /มีเสียงกลาง/.test(b.textContent); }), await Q(() => document.querySelector('#rwVo .lines').textContent.slice(0, 150)));
+      await Q(() => [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า').click()); ok(T + 'ขาดเสียงชาย: แตะแล้วตั้งเพศเสียงให้', await Q(() => document.querySelector('#rwVo [data-sx]').value === 'm'));
+      await wait(700); await Q(() => { const b = document.querySelector('#rwVo .lines .ln:last-child'); b.click(); b.click(); }); await wait(200); ok(T + 'ขาดเสียงชาย: ป๊อปอัปตั้งเป็นเสียงชาย', await Q(() => document.querySelector('#rwVo [data-qs] [data-qx]')?.value === 'm'));
       await Q(() => document.getElementById('rwVo').remove()); }
     /* ให้/ถอนสิทธิ์พากย์ */
     await as('O', 'owner'); await p.evaluate(() => window.rwVoiceStudio('actors')); await wait(400); await p.evaluate(() => document.querySelector('#rwVo [data-v=actor][data-id=BEE]')?.click()); await wait(200);
