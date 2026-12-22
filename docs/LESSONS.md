@@ -211,3 +211,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - iOS: AnalyserNode กับ MediaElementSource มักคืนค่าศูนย์ อย่าพึ่งอย่างเดียว ใช้ decodeAudioData + FFT จากไฟล์
 
 - ห้ามสร้าง/ตั้งค่าข้อมูลใหม่ของผู้ใช้เพราะ 'รอ Cloud นานเกินไป' ต้องอ่าน Cloud สำเร็จก่อน ไม่งั้นทับของเดิมได้ (2026-12-22 พิธีตั้งชื่อน้อง)
+
+- localStorage จุ ~5MB: ห้ามเก็บ data: ก้อนใหญ่ ใช้ rwBlobSwap/IndexedDB • Firestore get() ค้างได้ไม่มี error ต้องใส่ timeout เสมอ

@@ -13,9 +13,10 @@
   window.rwMusicDocs = window.rwMusicDocs || async function (db) {
     var col = db.collection('musicLib'), last;
     for (var i = 0; i < 3; i++) {
-      try { var q = i < 2 ? col.orderBy('ts', 'desc').limit(100) : col.limit(100); var s = await q.get(); return s.docs.slice().sort(function (a, b) { return Number(b.data().ts || 0) - Number(a.data().ts || 0); }); }
+      try { var q = i < 2 ? col.orderBy('ts', 'desc').limit(100) : col.limit(100); var s = await Promise.race([q.get(), new Promise(function (_, no) { setTimeout(function () { no({ code: 'timeout' }); }, 6000); })]); return s.docs.slice().sort(function (a, b) { return Number(b.data().ts || 0) - Number(a.data().ts || 0); }); }
       catch (e) { last = e; await new Promise(function (ok) { setTimeout(ok, 900 * (i + 1)); }); }
     }
+    try { var c = await Promise.race([col.get({ source: 'cache' }), new Promise(function (_, no) { setTimeout(function () { no(last); }, 3000); })]); if (c.docs.length) return c.docs; } catch (e) {}
     throw last;
   };
   async function load() {
