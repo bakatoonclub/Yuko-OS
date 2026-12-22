@@ -65,7 +65,7 @@
   }
   async function load(force) {
     var C = CU(); if (!C || (!force && Date.now() - pulled < 10 * 60000)) return; pulled = Date.now();
-    try { var s = await C.db.collection('perks').orderBy('ts', 'desc').limit(50).get(); perks = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); try { localStorage.setItem('rw_perks', JSON.stringify(perks)); } catch (e) {} } catch (e) { pulled = 0; }
+    try { var s = await window.rwPack.get('perks', function () { return C.db.collection('perks').orderBy('ts', 'desc').limit(50); }); perks = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); try { localStorage.setItem('rw_perks', JSON.stringify(perks)); } catch (e) {} } catch (e) { pulled = 0; }
   }
 
   function close() { var o = $('rwSupSheet'); if (o) o.remove(); }

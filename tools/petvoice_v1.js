@@ -17,13 +17,13 @@
   var live = ls('rw_pv_live', { t: 0, all: [] }); vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
   var loading = false, au = null, recent = [];
   async function refresh(force) {
-    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 5 * 60000)) return; loading = true;
+    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 30 * 60000)) return; loading = true;
     try {
       var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
-      (await Promise.all(sts.map(function (x) { return C.db.collection('petVoice').where('status', '==', x).limit(500).get().catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
+      (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return (x === 'live' ? window.rwPack.get('voice', q0) : q0().get()).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
       live = { t: Date.now(), all: out }; vis(); put('rw_pv_live', { t: live.t, all: out });
     }
-    catch (e) { live.t = Date.now() - 4 * 60000; }
+    catch (e) { live.t = Date.now() - 27 * 60000; }
     loading = false;
   }
   setInterval(refresh, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});

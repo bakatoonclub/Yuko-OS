@@ -137,6 +137,33 @@ async function feedOp(body, tok, J) {
   const have = new Set(Array.isArray(body.have) ? body.have.slice(0, 3000).map(String) : []);
   return J({ ok: true, stale, at: cur.at, ids: cur.docs.map(x => x.id), docs: cur.docs.filter(x => !have.has(x.id)) });
 }
+/* ===== v2.565 สำเนาข้อมูลสาธารณะชุดใหญ่: Firestore ฟรีอ่านได้ 50,000 เอกสาร/วันรวมทุกคน จึงอ่านครั้งเดียวต่อรอบแล้วแจกจากแคช • Firestore เต็ม/ล่ม = ส่งสำเนาล่าสุด (เก็บ 7 วัน)
+   ใส่ได้เฉพาะคอลเลกชันที่กฎอนุญาตให้ทุกคนที่ล็อกอินอ่าน และคำถามตายตัวที่นี่ ผู้ใช้เลือกเงื่อนไขเองไม่ได้ • [คอลเลกชัน, อายุวินาที, จำนวน, [ฟิลด์,ตัวเทียบ,ค่า], เรียงล่าสุด, ฟิลด์ที่ส่ง] ===== */
+const S = (v) => ({ stringValue: v });
+const PACKQ = {
+  staff: ['roles', 240, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper'].map(S) } }], 0, ['role']],
+  banned: ['roles', 600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 1500, 300], supporters: ['supporters', 1800, 500], perks: ['perks', 1800, 50, null, 1],
+  stats: ['stats', 10800, 1500], memes: ['memes', 1200, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 1200, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 14400, 150, null, 1],
+  catO: ['catalogOverrides', 480, 500], catC: ['catalogCustom', 480, 500], music: ['musicLib', 600, 100, null, 1], wc: ['worldChat', 30, 40, null, 1]
+};
+const PMEM = new Map();
+async function packOne(k, tok, have) {
+  const Q = PACKQ[k]; if (!Q) return null; const ck = new Request('https://pack.cache/v1/' + k), c = caches.default; let cur = PMEM.get(k) || null, stale = false;
+  if (!cur || Date.now() - cur.at > Q[1] * 1000) { try { const h = await c.match(ck); if (h) { const j = await h.json(); if (!cur || j.at > cur.at) cur = j; } } catch (e) {} }
+  if (!cur || Date.now() - cur.at > Q[1] * 1000) {
+    let ok = false; const g = await hit('pack:' + k, 6, 20); /* กันหลายคนอ่านพร้อมกันตอนสำเนาหมดอายุ */
+    if (g.ok || !cur) try {
+      const sq = { from: [{ collectionId: Q[0] }], limit: Q[2] }; if (Q[3]) sq.where = { fieldFilter: { field: { fieldPath: Q[3][0] }, op: Q[3][1], value: Q[3][2] } }; if (Q[4]) sq.orderBy = [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }]; if (Q[5]) sq.select = { fields: Q[5].map(f => ({ fieldPath: f })) };
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) });
+      if (r.ok) { const docs = []; for (const x of await r.json()) { if (!x.document) continue; const d = {}, f = x.document.fields || {}; for (const n in f) d[n] = fsVal(f[n]); docs.push({ id: x.document.name.split('/').pop(), d }); } cur = { at: Date.now(), docs }; ok = true; PMEM.set(k, cur); await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })); }
+    } catch (e) {}
+    if (!ok) { if (!cur) return null; stale = Date.now() - cur.at > Q[1] * 3000; }
+  } else PMEM.set(k, cur);
+  return Number(have) === cur.at ? { same: true, at: cur.at, stale } : { at: cur.at, docs: cur.docs, stale };
+}
+async function packOp(body, tok, J) { const H = body.have && typeof body.have === 'object' ? body.have : {}, L = Object.keys(H).filter(k => PACKQ[k]).slice(0, 14), p = {}; await Promise.all(L.map(async k => { p[k] = await packOne(k, tok, H[k]); })); return J({ ok: true, p, m: await meter(body.rd) }); }
+/* มิเตอร์อ่าน Firestore ของวันนี้ (วันแปซิฟิก) นับโดยประมาณต่อศูนย์ข้อมูล ใช้เตือนและเข้าโหมดประหยัด ไม่ใช่ตัวเลขคิดเงิน */
+async function meter(n) { const day = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10), ck = new Request('https://meter.cache/' + day), c = caches.default; let v = 0; try { const h = await c.match(ck); if (h) v = Number(await h.text()) || 0; } catch (e) {} n = Math.max(0, Math.min(5000, Math.floor(Number(n) || 0))); if (n) { v += n; try { await c.put(ck, new Response(String(v), { headers: { 'Cache-Control': 'public, max-age=90000' } })); } catch (e) {} } return { n: v, lim: 50000, save: v > 35000 }; }
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 /* v2.372 สะพานแชตโลก ↔ Discord: แอป→Discord ผ่าน Webhook (secret DC_WEBHOOK) • Discord→แอป อ่านห้องด้วยบอท (secret DC_TOKEN + ตัวแปร DC_CHANNEL) แคช 8 วิ ไม่ต้องใช้ Firebase Service Account */
 /* v2.548 ตรวจลิงก์: ไล่ปลายทางลิงก์ย่อ (ไม่เกิน 5 ทอด) + ถาม DNS 1.1.1.2 ของ Cloudflare ซึ่งตอบ 0.0.0.0 ให้โดเมนมัลแวร์/ฟิชชิง • ไม่ดาวน์โหลดเนื้อหาเว็บ */
@@ -213,6 +240,7 @@ export default {
     }
     if (op === 'wcsend' || op === 'wcpull') return wcOp(op, body, uid, env); /* v2.372 สะพานแชตโลก ↔ Discord */
     if (op === 'safe') { const g = await hit('safe:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); return safeOp(body, J); } /* v2.548 ตรวจลิงก์อันตราย */
+    if (op === 'pack') return packOp(body, tok, J); /* v2.565 */
     if (op === 'feed') return feedOp(body, tok, J); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
 
     if (op === 'ai') {

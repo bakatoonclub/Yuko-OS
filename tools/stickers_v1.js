@@ -31,7 +31,7 @@
   var staff = function () { var C = window.YukoCloud; return !!(C && /^(owner|admin|moderator)$/.test(C.myRole || '')); };
   async function loadMemes(force) {
     var C = window.YukoCloud; if (!C || !C.ready || !C.db || !C.user || memesBusy || (!force && Date.now() - memesT < 10 * 60000)) return; memesBusy = true;
-    try { var own = C.myRole === 'owner', col = C.db.collection('memes'), q = await (own ? col : col.where('status', '==', 'live')).limit(300).get(); var docs = q.docs.slice();
+    try { var own = C.myRole === 'owner', col = C.db.collection('memes'), q = await (own ? col.limit(300).get() : window.rwPack.get('memes', function () { return col.where('status', '==', 'live').limit(300); })); var docs = q.docs.slice();
       if (!own && staff()) { try { (await col.where('by', '==', C.user.uid).limit(100).get()).docs.forEach(function (d) { if (!docs.some(function (x) { return x.id === d.id; })) docs.push(d); }); } catch (e) {} }
       if (own) q.docs.forEach(function (d) { if (!d.data().status) d.ref.update({ status: 'live' }).catch(function () {}); });
       memes = docs.map(function (d) { var v = d.data(); return { id: d.id, u: v.url, k: v.keys || [], s: v.snd || '', fx: v.fx || '', ts: v.ts || 0, p: v.status === 'pending', b: v.by || '' }; }).filter(function (x) { return OK.test(x.u || ''); }).sort(function (a, b) { return b.ts - a.ts; }); memesT = Date.now(); localStorage.setItem('rw_memes', JSON.stringify({ rows: memes })); } catch (e) { memesT = Date.now() - 8 * 60000; }

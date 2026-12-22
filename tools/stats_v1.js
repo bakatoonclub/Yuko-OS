@@ -27,8 +27,8 @@
   };
   var stats = ls('rw_stats', { t: 0, m: {} }), loading = false;
   async function loadStats() {
-    var C = CU(); if (!C || loading || Date.now() - stats.t < 8 * 3600000 || (window.rwQuota && window.rwQuota.full())) return; loading = true;
-    try { var s = await C.db.collection('stats').limit(1500).get(), m = {}; s.docs.forEach(function (d) { var x = d.data(); m[d.id] = [x.v || 0, x.b || 0]; }); stats = { t: Date.now(), m: m }; put('rw_stats', stats); } catch (e) { stats.t = Date.now() - 7.8 * 3600000; }
+    var C = CU(); if (!C || loading || Date.now() - stats.t < 4 * 3600000) return; loading = true;
+    try { var s = await window.rwPack.get('stats', function () { return C.db.collection('stats').limit(1500); }), m = {}; s.docs.forEach(function (d) { var x = d.data(); m[d.id] = [x.v || 0, x.b || 0]; }); stats = { t: Date.now(), m: m }; put('rw_stats', stats); } catch (e) { stats.t = Date.now() - 3.8 * 3600000; }
     loading = false;
   }
   window.rwStats = { v: function (k) { return (stats.m[k] || [0])[0]; }, week: week };
@@ -164,7 +164,7 @@
   async function pickVoiceFor(id) {
     var C = CU(); if (!C) return; var el = document.createElement('div'); el.id = 'rwTgPick'; el.innerHTML = '<div class="sh"><b>เลือกเสียงให้ชิ้นนี้</b><div class="ls">กำลังโหลด…</div></div>'; document.body.appendChild(el);
     el.addEventListener('click', async function (e) { if (e.target === el) return el.remove(); var b = e.target.closest('[data-v]'); if (!b) return; try { await C.db.collection('petVoice').doc(b.dataset.v).update({ tg: id }); showToast('ผูกเสียงกับชิ้นนี้แล้ว', 'success'); if (window.rwVoiceRefresh) window.rwVoiceRefresh(); el.remove(); } catch (er) { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่)', 'warn'); } });
-    try { var s = await C.db.collection('petVoice').where('status', '==', 'live').limit(300).get(); el.querySelector('.ls').innerHTML = s.docs.map(function (d) { var v = d.data(); return '<button type="button" data-v="' + d.id + '">🔊 ' + E(v.text) + ' <small style="color:#94a3b8">' + E(v.byName || '') + (v.tg ? ' • ใช้กับ ' + E(v.tg) : '') + '</small></button>'; }).join('') || 'ยังไม่มีเสียงที่ใช้งาน'; } catch (e) { el.querySelector('.ls').textContent = 'โหลดไม่สำเร็จ'; }
+    try { var s = await window.rwPack.get('voice', function () { return C.db.collection('petVoice').where('status', '==', 'live').limit(300); }); el.querySelector('.ls').innerHTML = s.docs.map(function (d) { var v = d.data(); return '<button type="button" data-v="' + d.id + '">🔊 ' + E(v.text) + ' <small style="color:#94a3b8">' + E(v.byName || '') + (v.tg ? ' • ใช้กับ ' + E(v.tg) : '') + '</small></button>'; }).join('') || 'ยังไม่มีเสียงที่ใช้งาน'; } catch (e) { el.querySelector('.ls').textContent = 'โหลดไม่สำเร็จ'; }
   }
   setInterval(function () { if (document.hidden) return; try { if ($('rwMplay') || $('rwMusPick')) { loadStats(); songs().then(paintMusic); } if ($('rwMk')) { loadStats(); paintMarket(); } } catch (e) {} }, 900);
   setTimeout(loadStats, 8000);
