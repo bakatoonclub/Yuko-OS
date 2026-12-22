@@ -188,3 +188,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **listener หลังออกจากระบบ (v2.412)**: ใน onSnapshot callback ห้ามอ่าน `C.user.uid` ตรงๆ — เช็ค `C.user` ก่อน และหยุดฟังเมื่อออกจากระบบ
 - **ประวัติอัปเดตทุกแถวใหม่ต้องมี `at: 'YYYY-MM-DDTHH:MM:SS+07:00'`** (เวลาไทย) นอกจาก date
 - **smoke_test พังเพราะหน่วยความจำเครื่องทดสอบ (หลัง v2.433 ใส่ realworld.css)**: ไม่ใช่บั๊กแอป — ทดสอบหน้าเดียวผ่าน test_http แทนจนกว่าจะลดจำนวนเครื่องพร้อมกันใน smoke
+- **MutationObserver + classList (v2.440)**: `classList.remove/add` สร้าง mutation แม้ค่าไม่เปลี่ยน ถ้าเรียกใน observer ของ class เดียวกันจะวนไม่จบจนหน้าค้าง — เช็ค `contains` ก่อนเสมอ
