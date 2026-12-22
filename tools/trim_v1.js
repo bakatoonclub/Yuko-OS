@@ -5,24 +5,60 @@
   var r1 = function (v) { return Math.round(v * 10) / 10; };
   var fmt = function (v) { v = Math.max(0, r1(v)); var m = Math.floor(v / 60), s = (v - m * 60).toFixed(1); return m + ':' + (s < 10 ? '0' : '') + s; };
   var parse = function (t) { t = String(t).trim().replace(',', '.'); var m = /^(\d+):(\d+(\.\d+)?)$/.exec(t); if (m) return Number(m[1]) * 60 + Number(m[2]); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+  var CU = function () { var C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; };
+  /* รวมท่อนที่คนเลือกใช้: จุดเริ่มห่างกันไม่เกิน 3 วิ และยาวใกล้กัน นับเป็นท่อนเดียวกัน */
+  function group(list) {
+    var g = [];
+    list.forEach(function (p) {
+      var a = Number(p.a), d = Number(p.d); if (!(a >= 0 && d >= 1 && d <= 600)) return;
+      var m = g.find(function (y) { return Math.abs(y.a - a) <= 3 && Math.abs(y.d - d) <= 5; });
+      if (m) { m.a = (m.a * m.n + a) / (m.n + 1); m.d = (m.d * m.n + d) / (m.n + 1); m.n++; } else g.push({ a: a, d: d, n: 1 });
+    });
+    return g.sort(function (p, q) { return q.n - p.n; }).slice(0, 3);
+  }
+  async function popular(x) {
+    var C = CU();
+    if (C && x.id) { try { var s = await C.db.collection('musicLib').doc(x.id).collection('picks').limit(300).get(); if (s.docs.length) return group(s.docs.map(function (d) { return d.data(); })); } catch (e) {} }
+    /* สำรอง: ท่อนที่เห็นในโพสต์ Story และโน้ตที่เข้าถึงได้ */
+    var used = [], pid = String(x.pid || '');
+    var add = function (m) { var u = m && m.url, r = u && pid && u.indexOf(pid) >= 0 && /so[_]([\d.]+),du[_]([\d.]+)/.exec(u); if (r) used.push({ a: r[1], d: r[2] }); };
+    (state.feedPosts || []).forEach(function (p) { add(p.music); }); (state.stories || []).forEach(function (p) { add(p.music); }); Object.keys(state.notes || {}).forEach(function (k) { add(state.notes[k] && state.notes[k].music); });
+    return group(used);
+  }
+  function remember(x, a, d) { var C = CU(); if (!C || !x.id) return; C.db.collection('musicLib').doc(x.id).collection('picks').doc(C.user.uid).set({ a: a, d: d, ts: Date.now() }).catch(function () {}); }
+  /* ท่อนแนะนำ: ช่วง 30 วิ ที่เสียงแน่นและดังที่สุด (ประมาณท่อนฮุกจากคลื่นเสียง) */
+  function hook(fine, dur) {
+    if (!fine || dur < 40) return null;
+    var w = 30 * 20, sum = 0, best = -1, at = 0, i;
+    for (i = 0; i < fine.length; i++) { sum += fine[i]; if (i >= w) sum -= fine[i - w]; if (i >= w - 1 && i - w + 1 >= 8 * 20 && sum > best) { best = sum; at = i - w + 1; } }
+    return best < 0 ? null : { a: at / 20, d: 30 };
+  }
   window.rwPickSegment = function (x) {
     return new Promise(function (done) {
       var old = document.getElementById('rwTrim'); if (old) old.remove();
       if (window.rwPlayer && window.rwPlayer.pause) window.rwPlayer.pause();
       var el = document.createElement('div'); el.id = 'rwTrim';
       var field = function (k, label) { return '<div class="f"><span>' + label + '</span><input type="text" inputmode="decimal" data-v="' + k + '" aria-label="' + label + '"><div>' + [[-1, '−1'], [-0.1, '−.1'], [0.1, '+.1'], [1, '+1']].map(function (n) { return '<button type="button" data-n="' + k + ':' + n[0] + '">' + n[1] + '</button>'; }).join('') + '</div></div>'; };
-      el.innerHTML = '<div class="sh"><div class="hd"><b>✂️ เลือกท่อนเพลง</b><button type="button" data-s="x" aria-label="ปิด">✕</button></div><small class="nm">' + E(x.title) + '</small><div class="len">' + [[15, '15 วิ'], [30, '30 วิ'], [60, '60 วิ'], [0, 'ทั้งเพลง']].map(function (l) { return '<button type="button" data-l="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+      el.innerHTML = '<div class="sh"><div class="hd"><b>✂️ เลือกท่อนเพลง</b><button type="button" data-s="x" aria-label="ปิด">✕</button></div><small class="nm">' + E(x.title) + '</small><div class="len">' + [[15, '15 วิ'], [30, '30 วิ'], [60, '60 วิ'], [0, 'ทั้งเพลง']].map(function (l) { return '<button type="button" data-l="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div><div class="pop" hidden></div>' +
         '<div class="zm"><button type="button" data-s="zo" aria-label="ซูมออก">－</button><span data-len></span><button type="button" data-s="zi" aria-label="ซูมเข้า">＋</button></div><canvas class="wf"></canvas><div class="ax"><span data-a0></span><span>ปัดเพื่อเลื่อน • บีบเพื่อซูม</span><span data-a1></span></div><canvas class="map"></canvas><div class="two">' + field('a', 'เริ่ม (IN)') + field('b', 'จบ (OUT)') + '</div><div class="bt2"><button type="button" data-s="play">▶ ฟังท่อนนี้</button><button type="button" data-s="tail">⏭ ฟังช่วงจบ</button><button type="button" data-s="ok" class="pri">ใช้ท่อนนี้</button></div></div>';
       document.body.appendChild(el);
       var cv = el.querySelector('.wf'), mp = el.querySelector('.map'), dur = 0, a = 0, b = 30, v0 = 0, v1 = 0, peaks = null, fine = null, raf = 0, stopAt = 0, au = new Audio(x.url);
       au.preload = 'auto';
+      var pops = [], tip = null;
+      function chips() {
+        var box = el.querySelector('.pop'); if (!box || !dur) return;
+        var list = pops.map(function (p, i) { return { p: p, t: (i ? '👥 นิยม' : '🔥 นิยมสุด') + ' ' + fmt(p.a).slice(0, -2) + ' • ' + Math.round(p.d) + ' วิ • ' + p.n + ' คน' }; });
+        if (tip && !pops.some(function (p) { return Math.abs(p.a - tip.a) <= 3; })) list.push({ p: tip, t: '✨ แนะนำ ' + fmt(tip.a).slice(0, -2) + ' • 30 วิ' });
+        box.hidden = !list.length; box.innerHTML = list.map(function (c) { return '<button type="button" data-pop="' + r1(c.p.a) + ':' + r1(c.p.d) + '">' + c.t + '</button>'; }).join('');
+      }
+      popular(x).then(function (r) { pops = r; chips(); }).catch(function () {});
       var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
       function setView(from, span) { span = clamp(span, Math.min(6, dur), dur); v0 = clamp(from, 0, dur - span); v1 = v0 + span; }
       function zoomBy(k, centre) { var span = v1 - v0; if (centre === undefined) centre = (a >= v0 && a <= v1 && b >= v0 && b <= v1) ? (a + b) / 2 : (v0 + v1) / 2; var ns = clamp(span * k, Math.min(6, dur), dur); setView(centre - (centre - v0) / span * ns, ns); draw(); }
       function reveal(t) { if (t < v0 || t > v1) setView(t - (v1 - v0) / 2, v1 - v0); }
-      function setDur(d) { if (!d || !isFinite(d) || dur) return; dur = r1(d); b = Math.min(dur, 30); setView(0, Math.min(dur, 60)); draw(); }
+      function setDur(d) { if (!d || !isFinite(d) || dur) return; dur = r1(d); b = Math.min(dur, 30); setView(0, Math.min(dur, 60)); draw(); setTimeout(chips, 0); }
       au.addEventListener('loadedmetadata', function () { setDur(au.duration); });
-      if (window.rwPlayer && window.rwPlayer.analyze) window.rwPlayer.analyze(x).then(function (r) { if (r) { peaks = r.peaks; fine = r.fine || null; setDur(r.dur); draw(); } }).catch(function () {});
+      if (window.rwPlayer && window.rwPlayer.analyze) window.rwPlayer.analyze(x).then(function (r) { if (r) { peaks = r.peaks; fine = r.fine || null; setDur(r.dur); tip = hook(fine, dur); chips(); draw(); } }).catch(function () {});
       var X = function (t, w) { return (t - v0) / (v1 - v0 || 1) * w; };
       var amp = function (t0, t1) {
         if (fine) { var i = Math.max(0, Math.floor(t0 * 20)), j = Math.min(fine.length, Math.max(i + 1, Math.ceil(t1 * 20))), m = 0; for (; i < j; i++) m = Math.max(m, fine[i]); return m; }
@@ -107,6 +143,7 @@
       function end(v) { halt(); au.src = ''; el.remove(); done(v); }
       el.addEventListener('click', function (e) {
         var n = e.target.closest('[data-n]'); if (n) { var p = n.getAttribute('data-n').split(':'); set(p[0], (p[0] === 'a' ? a : b) + Number(p[1])); reveal(p[0] === 'a' ? a : b); return preview(p[0]); }
+        var pp = e.target.closest('[data-pop]'); if (pp && dur) { var v = pp.getAttribute('data-pop').split(':'); a = r1(Math.max(0, Math.min(Number(v[0]), dur - 1))); b = r1(Math.min(dur, a + Number(v[1]))); setView(a - (b - a) * .25, (b - a) * 1.6); draw(); return fromIn(); }
         var l = e.target.closest('[data-l]'); if (l && dur) { var len = Number(l.getAttribute('data-l')); if (!len) { a = 0; b = dur; setView(0, dur); } else { len = Math.min(len, dur); a = r1(Math.min(a, dur - len)); b = r1(a + len); setView(a - len * .25, len * 1.6); } draw(); return fromIn(); }
         var s = e.target.closest('[data-s]'); if (e.target === el || (s && s.dataset.s === 'x')) return end(null); if (!s) return;
         if (s.dataset.s === 'zi') return zoomBy(0.5);
@@ -114,6 +151,7 @@
         if (s.dataset.s === 'tail') return tail();
         if (s.dataset.s === 'play') return au.paused ? fromIn() : (halt(), draw());
         var whole = !dur || (a <= 0.05 && b >= dur - 0.2), url = whole ? x.url : x.url.replace('/video/upload/', '/video/upload/so_' + r1(a) + ',du_' + r1(b - a) + '/');
+        if (!whole) remember(x, r1(a), r1(b - a));
         end({ url: url, title: (String(x.title || '') + (x.artist ? ' — ' + x.artist : '')).slice(0, 80) });
       });
       setTimeout(draw, 50);
@@ -125,5 +163,6 @@
     '#rwTrim canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#rwTrim .wf{height:150px;margin-top:6px;cursor:grab;border-radius:12px;background:rgba(0,0,0,.25)}#rwTrim .map{height:36px;margin-top:6px;border-radius:9px;background:rgba(0,0,0,.3);cursor:pointer}#rwTrim .zm{display:flex;align-items:center;justify-content:space-between;margin-top:10px}#rwTrim .zm button{width:44px;font-size:18px}#rwTrim .zm [data-len]{color:#fde68a;font-weight:900;font-size:13px}#rwTrim .ax{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}' +
     '#rwTrim .two{display:flex;gap:8px;margin-top:10px}#rwTrim .f{flex:1;min-width:0;padding:8px;border-radius:16px;background:rgba(255,255,255,.06);text-align:center}#rwTrim .f span{font-size:11px;font-weight:900;color:#c4b5fd}#rwTrim .f input{width:100%;text-align:center;margin:4px 0;padding:7px;border-radius:11px;background:#0d0b18;border:1px solid rgba(255,255,255,.15);color:#fff;font-size:18px;font-variant-numeric:tabular-nums}#rwTrim .f div{display:flex;gap:3px}#rwTrim .f button{flex:1;min-height:32px;min-width:0!important;padding:0;font-size:11px}' +
     '#rwTrim .bt2{display:flex;gap:8px;margin-top:12px}#rwTrim .bt2 button{flex:1;min-height:46px;font-size:13.5px}#rwTrim .bt2 .pri{background:linear-gradient(135deg,#8b5cf6,#ec4899)}';
+  css.textContent += '#rwTrim .pop{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}#rwTrim .pop[hidden]{display:none}#rwTrim .pop button{flex:none;white-space:nowrap;background:linear-gradient(135deg,rgba(251,146,60,.35),rgba(236,72,153,.35));border:1px solid rgba(251,191,36,.45)}';
   document.head.appendChild(css);
 })();

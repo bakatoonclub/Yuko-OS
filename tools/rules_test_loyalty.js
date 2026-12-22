@@ -438,5 +438,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('คู่รัก: เลิกได้', fl.deleteDoc(doc(B1, 'petLove', 'LA1_LB1')));
     await no('คู่รัก: ตั้งเป็นแฟนเลยโดยไม่ถามไม่ได้', setDoc(doc(A1, 'petLove', 'LA1_LB1'), { u: ['LA1', 'LB1'], by: 'LA1', st: 'ok', ts: 1 }));
   }
+  { // v2.493 ท่อนยอดนิยม
+    const U = mkc('PK1'), V = mkc('PK2');
+    await yes('ท่อนนิยม: บันทึกของตัวเองได้', setDoc(doc(U, 'musicLib', 'm1', 'picks', 'PK1'), { a: 12.5, d: 30, ts: 1 }));
+    await yes('ท่อนนิยม: คนอื่นอ่านได้', getDoc(doc(V, 'musicLib', 'm1', 'picks', 'PK1')));
+    await no('ท่อนนิยม: เขียนแทนคนอื่นไม่ได้', setDoc(doc(V, 'musicLib', 'm1', 'picks', 'PK1'), { a: 1, d: 30, ts: 1 }));
+    await no('ท่อนนิยม: ค่าเพี้ยนไม่ได้', setDoc(doc(U, 'musicLib', 'm1', 'picks', 'PK1'), { a: -1, d: 9999, ts: 1 }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

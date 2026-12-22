@@ -719,6 +719,13 @@ service cloud.firestore {
     // v2.385 ผลท้าตีสาธารณะบนฟีด: ทุกคนที่ล็อกอินอ่านได้ • เขียนได้เฉพาะของตัวเอง id = uid_บล็อก10นาที (1 รายการ/10 นาที/คน) ค่าฟิลด์จำกัดขนาด • ลบโดยเจ้าของ/ผู้ดูแล
     // v2.444 คลังเพลง OFFICIAL: ทุกคนที่ล็อกอินฟังได้ / เจ้าของ+แอดมินเพิ่ม-ลบ
     match /musicLib/{id} {
+      // v2.493 ท่อนยอดนิยม: คนละ 1 เสียงต่อเพลง (ท่อนล่าสุดที่ใช้)
+      match /picks/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && !blocked() && uid == request.auth.uid && inc().keys().hasOnly(['a', 'd', 'ts'])
+          && inc().a is number && inc().a >= 0 && inc().a < 36000 && inc().d is number && inc().d >= 1 && inc().d <= 600 && inc().ts is int;
+        allow delete: if signedIn() && (uid == request.auth.uid || ownerAcct());
+      }
       // v2.475 เจ้าของซ่อน/แสดงได้ แม้เพลงเก่ายังไม่ได้ระบุสิทธิ์
       allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['hidden']) && inc().hidden is bool;
       allow read: if signedIn();
