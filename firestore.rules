@@ -177,6 +177,26 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || get(/databases/$(database)/documents/posts/$(id)).data.authorUid == request.auth.uid || canModOver(resource.data.authorUid));
       }
     }
+    // v2.567 คุยใต้รูปโปรไฟล์/รูปปก: ph_<uid เจ้าของรูป>_<av|cv>_<รุ่นของรูป> • เจ้าของรูปลบคอมเมนต์ใต้รูปตัวเองได้
+    match /photoTalk/{id} {
+      function okId() { return id.matches('^ph_[A-Za-z0-9]{10,60}_(av|cv)_[a-z0-9]{1,12}$'); }
+      match /likes/{lu} {
+        allow read: if signedIn();
+        allow create: if isOwner(lu) && !blocked() && okId() && inc().keys().hasOnly(['at']) && inc().at is int;
+        allow delete: if isOwner(lu);
+      }
+      match /creacts/{rid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && !blocked() && okId() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$') && inc().keys().hasOnly(['e', 'ts']) && inc().e in ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+        allow delete: if signedIn() && rid.matches('^[A-Za-z0-9]{10,40}_' + request.auth.uid + '$');
+      }
+      match /comments/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !blocked() && okId() && inc().authorUid == request.auth.uid && inc().keys().hasOnly(['authorUid', 'authorName', 'ts', 'text', 'parent'])
+          && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 500 && inc().authorName is string && inc().authorName.size() <= 80 && inc().ts is int && inc().get('parent', '') is string && inc().get('parent', '').size() <= 40;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || id.split('_')[1] == request.auth.uid || canModOver(resource.data.authorUid));
+      }
+    }
     // v2.100.0 กลุ่มคอมมูนิตี้: ทุกคนที่ล็อกอินเห็นรายชื่อกลุ่มได้ / โพสต์เห็นเฉพาะสมาชิก (กลุ่ม public ใครก็อ่านได้)
     match /groups/{gid} {
       allow read: if signedIn();

@@ -561,5 +561,13 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await no('ท่อนนิยม: เขียนแทนคนอื่นไม่ได้', setDoc(doc(V, 'musicLib', 'm1', 'picks', 'PK1'), { a: 1, d: 30, ts: 1 }));
     await no('ท่อนนิยม: ค่าเพี้ยนไม่ได้', setDoc(doc(U, 'musicLib', 'm1', 'picks', 'PK1'), { a: -1, d: 9999, ts: 1 }));
   }
+  { // v2.567 คุยใต้รูปโปรไฟล์/รูปปก
+    const O1 = mkc('PhotoOwner01'), F1 = mkc('PhotoFan0001'), X1 = mkc('PhotoFan0002'), id = 'ph_PhotoOwner01_av_mk1', cm = (u, o) => Object.assign({ authorUid: u, authorName: 'x', ts: 1, text: 'สวย' }, o || {}), P = (db, ...p) => doc(db, 'photoTalk', id, ...p);
+    await yes('คุยใต้รูป: คอมเมนต์ได้', setDoc(P(F1, 'comments', 'c1'), cm('PhotoFan0001'))); await yes('คุยใต้รูป: ตอบกลับได้', setDoc(P(X1, 'comments', 'c2'), cm('PhotoFan0002', { parent: 'c1' })));
+    await no('คุยใต้รูป: ปลอมเป็นคนอื่นไม่ได้', setDoc(P(X1, 'comments', 'c3'), cm('PhotoFan0001'))); await no('คุยใต้รูป: ใส่ช่องแปลกไม่ได้', setDoc(P(X1, 'comments', 'c3'), cm('PhotoFan0002', { z: 1 }))); await no('คุยใต้รูป: ยาวเกินไม่ได้', setDoc(P(X1, 'comments', 'c3'), cm('PhotoFan0002', { text: 'ก'.repeat(501) })));
+    await no('คุยใต้รูป: รหัสรูปมั่วไม่ได้', setDoc(doc(X1, 'photoTalk', 'zz', 'comments', 'c3'), cm('PhotoFan0002'))); await no('คุยใต้รูป: ลบของคนอื่นไม่ได้', deleteDoc(P(X1, 'comments', 'c1'))); await yes('คุยใต้รูป: เจ้าของรูปลบได้', deleteDoc(P(O1, 'comments', 'c1'))); await yes('คุยใต้รูป: ลบของตัวเองได้', deleteDoc(P(X1, 'comments', 'c2')));
+    await yes('คุยใต้รูป: ถูกใจได้', setDoc(P(F1, 'likes', 'PhotoFan0001'), { at: 1 })); await no('คุยใต้รูป: ถูกใจแทนคนอื่นไม่ได้', setDoc(P(F1, 'likes', 'PhotoFan0002'), { at: 1 })); await yes('คุยใต้รูป: รีแอคคอมเมนต์ได้', setDoc(P(F1, 'creacts', 'abcdefghij12_PhotoFan0001'), { e: 'love', ts: 1 })); await no('คุยใต้รูป: อีโมจินอกรายการไม่ได้', setDoc(P(F1, 'creacts', 'abcdefghij12_PhotoFan0001'), { e: 'zzz', ts: 1 }));
+    await no('คุยใต้รูป: คนไม่ล็อกอินอ่านไม่ได้', getDoc(doc(env.unauthenticatedContext().firestore(), 'photoTalk', id, 'comments', 'c2')));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
