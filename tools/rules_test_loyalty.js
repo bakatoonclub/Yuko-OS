@@ -253,7 +253,7 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   const STc = mkc('ST'), VTc = mkc('VT');
   await yes('ยศ: สตรีมเมอร์เริ่มไลฟ์ได้', setDoc(doc(STc, 'lives', 'ST'), Object.assign(live(), { host: 'ST' })));
   await yes('ยศ: วีทูปเบอร์เริ่มไลฟ์ได้', setDoc(doc(VTc, 'lives', 'VT'), Object.assign(live(), { host: 'VT' })));
-  await yes('ยศ: แอดมินตั้งสมาชิกเป็นสตรีมเมอร์ได้', setDoc(doc(AD, 'roles', 'PM2'), { role: 'streamer', updatedBy: 'AD' }));
+  await no('[v2.450 ต้องขออนุมัติ] ยศ: แอดมินตั้งสมาชิกเป็นสตรีมเมอร์ — ทำเองไม่ได้', setDoc(doc(AD, 'roles', 'PM2'), { role: 'streamer', updatedBy: 'AD' }));
   await yes('ยศ: เจ้าของตั้งวีทูปเบอร์ได้', setDoc(doc(OWN, 'roles', 'PM3'), { role: 'vtuber', updatedBy: 'OWN' }));
   await no('ยศ: สตรีมเมอร์ตั้งยศให้ตัวเองเป็นแอดมินไม่ได้', setDoc(doc(STc, 'roles', 'ST'), { role: 'admin', updatedBy: 'ST' }));
   await no('ยศ: สตรีมเมอร์ตั้งยศให้คนอื่นไม่ได้', setDoc(doc(STc, 'roles', 'PM4'), { role: 'vtuber', updatedBy: 'ST' }));
@@ -261,9 +261,9 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'MC'), { role: 'moderator', updatedBy: 'x', perms: { editCatalog: true } }); await setDoc(doc(d, 'roles', 'MN'), { role: 'moderator', updatedBy: 'x' }); });
   const MCc = mkc('MC'), MNc = mkc('MN');
   const ov = (o) => Object.assign({ n: 'ชื่อใหม่', d: 'รายละเอียด', ic: '🍜', by: 'AD', ts: Date.now() }, o || {});
-  await yes('การ์ด: แอดมินแก้ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov()));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: แอดมินแก้ — ทำเองไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_noodle'), ov()));
   await yes('การ์ด: เจ้าของแก้ได้ + รูป Cloudinary', setDoc(doc(OWN, 'catalogOverrides', 's_slime'), ov({ by: 'OWN', img: 'https://res.cloudinary.com/v2kacv7m/image/upload/v1/x.png' })));
-  await yes('การ์ด: ผู้ดูแลที่ติ๊กสิทธิ์ editCatalog แก้ได้', setDoc(doc(MCc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MC' })));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: ผู้ดูแลที่ติ๊กสิทธิ์ editCatalog แก้ — ทำเองไม่ได้', setDoc(doc(MCc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MC' })));
   await no('การ์ด: ผู้ดูแลที่ไม่ได้ติ๊กสิทธิ์แก้ไม่ได้', setDoc(doc(MNc, 'catalogOverrides', 'f_pizza'), ov({ by: 'MN' })));
   await no('การ์ด: สมาชิกทั่วไปแก้ไม่ได้', setDoc(doc(U1, 'catalogOverrides', 'f_pizza'), ov({ by: 'U1' })));
   await no('การ์ด: รูปจากโดเมนอื่นไม่ได้', setDoc(doc(AD, 'catalogOverrides', 'f_cake'), ov({ img: 'https://evil.example/x.png' })));
@@ -273,13 +273,13 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('การ์ด: id แปลก', setDoc(doc(AD, 'catalogOverrides', 'a/b'.replace('/', '-')), ov()));
   await yes('การ์ด: ทุกคนอ่านได้', getDoc(doc(U1, 'catalogOverrides', 'f_noodle')));
   await no('การ์ด: สมาชิกลบไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(U1, 'catalogOverrides', 'f_noodle')));
-  await yes('การ์ด: แอดมินลบ (คืนค่าเดิม) ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(AD, 'catalogOverrides', 'f_noodle')));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ด: แอดมินลบ (คืนค่าเดิม)  — ทำเองไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(AD, 'catalogOverrides', 'f_noodle')));
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'roles', 'MG'), { role: 'manager', updatedBy: 'x' }); });
   const MGc = mkc('MG'); const cu = (o) => Object.assign({ n: 'ซุปกวนๆ', d: 'อิ่มสะใจ', ic: '🍲', g: 'food', p: 50, f: 30, m: 10, by: 'MG', ts: Date.now() }, o || {});
-  await yes('ยศผู้จัดการ: สร้างการ์ดอาหารใหม่', setDoc(doc(MGc, 'catalogCustom', 'x_abc123'), cu()));
-  await yes('ยศผู้จัดการ: แก้การ์ดเดิม (override)', setDoc(doc(MGc, 'catalogOverrides', 'f_cake'), ov({ by: 'MG' })));
-  await yes('แอดมินตั้งยศผู้จัดการให้คนอื่นได้', setDoc(doc(AD, 'roles', 'PM5'), { role: 'manager', updatedBy: 'AD' }));
-  await yes('การ์ดใหม่: เสื้อผ้า cos + slot', setDoc(doc(MGc, 'catalogCustom', 'x_hat001'), { n: 'หมวกกวน', d: '', ic: '🧢', g: 'cos', s: 'head', p: 120, by: 'MG', ts: Date.now() }));
+  await no('[v2.450 ต้องขออนุมัติ] ยศผู้จัดการ: สร้างการ์ดอาหารใหม่ — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogCustom', 'x_abc123'), cu()));
+  await no('[v2.450 ต้องขออนุมัติ] ยศผู้จัดการ: แก้การ์ดเดิม (override) — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogOverrides', 'f_cake'), ov({ by: 'MG' })));
+  await no('[v2.450 ต้องขออนุมัติ] แอดมินตั้งยศผู้จัดการให้คนอื่น — ทำเองไม่ได้', setDoc(doc(AD, 'roles', 'PM5'), { role: 'manager', updatedBy: 'AD' }));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ดใหม่: เสื้อผ้า cos + slot — ทำเองไม่ได้', setDoc(doc(MGc, 'catalogCustom', 'x_hat001'), { n: 'หมวกกวน', d: '', ic: '🧢', g: 'cos', s: 'head', p: 120, by: 'MG', ts: Date.now() }));
   await no('การ์ดใหม่: ราคาเกินเพดาน', setDoc(doc(MGc, 'catalogCustom', 'x_abc124'), cu({ p: 501 })));
   await no('การ์ดใหม่: ค่าอิ่มเกิน 60', setDoc(doc(MGc, 'catalogCustom', 'x_abc125'), cu({ f: 61 })));
   await no('การ์ดใหม่: id ไม่ขึ้นต้น x_', setDoc(doc(MGc, 'catalogCustom', 'f_cheat'), cu()));
@@ -290,11 +290,11 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await no('การ์ดใหม่: สมาชิกทั่วไปสร้างไม่ได้', setDoc(doc(U1, 'catalogCustom', 'x_abc130'), cu({ by: 'U1' })));
   await no('ยศผู้จัดการ: ตั้งยศให้คนอื่นไม่ได้', setDoc(doc(MGc, 'roles', 'PM6'), { role: 'member', updatedBy: 'MG' }));
   await yes('การ์ดใหม่: ทุกคนอ่านได้', getDoc(doc(U1, 'catalogCustom', 'x_abc123')));
-  await yes('การ์ดใหม่: ผู้จัดการลบได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(MGc, 'catalogCustom', 'x_hat001')));
+  await no('[v2.450 ต้องขออนุมัติ] การ์ดใหม่: ผู้จัดการลบ — ทำเองไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(MGc, 'catalogCustom', 'x_hat001')));
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PG'), { role: 'member', updatedBy: 'x', perms: { editCatalog: true } }); await setDoc(doc(d, 'roles', 'PN'), { role: 'member', updatedBy: 'x', perms: { editCatalog: false } }); });
   const PGc = mkc('PG'), PNc = mkc('PN');
-  await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊ก editCatalog แก้การ์ดได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
-  await yes('สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊กสร้างการ์ดใหม่ได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
+  await no('[v2.450 ต้องขออนุมัติ] สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊ก editCatalog แก้การ์ด — ทำเองไม่ได้', setDoc(doc(PGc, 'catalogOverrides', 'f_ice'), ov({ by: 'PG' })));
+  await no('[v2.450 ต้องขออนุมัติ] สิทธิ์รายบุคคล: สมาชิกที่ถูกติ๊กสร้างการ์ดใหม่ — ทำเองไม่ได้', setDoc(doc(PGc, 'catalogCustom', 'x_pg0001'), cu({ by: 'PG' })));
   await no('สิทธิ์รายบุคคล: สมาชิกที่ไม่ได้ติ๊กแก้ไม่ได้', setDoc(doc(PNc, 'catalogOverrides', 'f_ice'), ov({ by: 'PN' })));
   // v2.405 สิทธิ์ยศใช้งานจริง
   await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'PL'), { role: 'member', updatedBy: 'x', perms: { live: true } }); await setDoc(doc(d, 'roles', 'MX'), { role: 'moderator', updatedBy: 'x', perms: { deleteOthersPosts: false, viewReports: false } }); await setDoc(doc(d, 'roles', 'RV'), { role: 'member', updatedBy: 'x', perms: { viewReports: true } }); await setDoc(doc(d, 'worldChat', 'wd1'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'worldChat', 'wd2'), { from: 'U1', t: 'x', ts: 1 }); await setDoc(doc(d, 'feedback', 'fb1'), { uid: 'U1', type: 'bug', text: 'hello world', status: 'new' }); });
@@ -319,6 +319,19 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     const call = (a, b) => ({ users: [a, b].sort(), caller: a, callee: b, type: 'voice', status: 'ringing', offer: { type: 'offer', sdp: 'x' }, ts: 1 });
     await no('โทร: ไม่ใช่เพื่อนโทรไม่ได้', setDoc(doc(S, 'calls', 'c1'), call('PL', 'ZZ')));
     await yes('โทร: เจ้าของระบบโทรหาได้ทุกคน', setDoc(doc(OW, 'calls', 'c2'), call('OWN', 'ZZ')));
+  }
+  { // v2.450 อนุมัติโดยเจ้าของคนเดียว
+    await env.withSecurityRulesDisabled(async (c) => { const d = c.firestore(); await setDoc(doc(d, 'roles', 'AD9'), { role: 'admin', updatedBy: 'x' }); await setDoc(doc(d, 'posts', 'ZZ_1'), { authorUid: 'ZZ', privacy: 'public' }); });
+    const AD = mkc('AD9'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const rq = (by) => ({ type: 'delpost', data: { id: 'ZZ_1' }, reason: 'x', by, byName: 'a', ts: 1, status: 'pending' });
+    const fl = require('/tmp/yfb/node_modules/firebase/firestore');
+    await no('อนุมัติ: แอดมินลบโพสต์คนอื่นเองไม่ได้', fl.deleteDoc(doc(AD, 'posts', 'ZZ_1')));
+    await yes('อนุมัติ: แอดมินส่งคำขอได้', setDoc(doc(AD, 'approvals', 'r1'), rq('AD9')));
+    await no('อนุมัติ: สมาชิกส่งคำขอไม่ได้', setDoc(doc(mkc('PL'), 'approvals', 'r2'), rq('PL')));
+    await no('อนุมัติ: แอดมินอนุมัติเองไม่ได้', fl.updateDoc(doc(AD, 'approvals', 'r1'), { status: 'approved' }));
+    await no('อนุมัติ: แอดมินแก้โลโก้เองไม่ได้', setDoc(doc(AD, 'config', 'about'), { tagline: 'x' }));
+    await yes('อนุมัติ: เจ้าของอนุมัติได้', fl.updateDoc(doc(OW, 'approvals', 'r1'), { status: 'approved' }));
+    await yes('อนุมัติ: เจ้าของลบโพสต์ได้', fl.deleteDoc(doc(OW, 'posts', 'ZZ_1')));
   }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
