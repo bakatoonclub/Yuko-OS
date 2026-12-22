@@ -43,6 +43,8 @@
       AC = AC || new A(); var s = AC.createMediaElementSource(el()); gn = AC.createGain(); an = AC.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.78; s.connect(an); an.connect(gn); gn.connect(AC.destination); /* เบาเสียงด้วย gain เพราะ iOS ไม่ให้ปรับ volume */
     } catch (e) { an = null; }
   }
+  /* v2.561 ลำโพงกลางถูกเปลี่ยน: ตัวเล่นผูกกับลำโพงเก่า ต้องสร้างใหม่แล้วเล่นต่อที่เดิม */
+  window.addEventListener('rwaudioreset', function () { if (!an || !au) return; var o = au, on = !o.paused, t = o.currentTime, src = o.src; an = null; gn = null; au = null; o.pause(); if (!src) return; var a = el(); a.src = src; a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); if (on) { graph(); a.play().catch(function () {}); } sync(); });
   function fade(to, sec) {
     if (gn && AC) { var g = gn.gain, now = AC.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + sec); return; }
     if (au) au.volume = to;
