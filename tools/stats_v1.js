@@ -85,7 +85,7 @@
   document.addEventListener('play', function (e) {
     var v = e.target; if (!v || v.tagName !== 'VIDEO' || v.__rwVc) return; var src = v.currentSrc || v.src || '';
     var m = /res\.cloudinary\.com\/v2kacv7m\/video\/upload\/(?:[^/]*\/)*?(yuko\/.+?)\.[a-z0-9]+($|\?)/.exec(src); if (!m) return;
-    if (v.closest('article[data-pid],#storyViewerModal,#dmMessagesList,#rwflBody,#createStoryModal,#rwStu,#seStage')) return; v.__rwVc = 1;
+    if (v.closest('#rwVp,.rwVc,article[data-pid],#storyViewerModal,#dmMessagesList,#rwflBody,#createStoryModal,#rwStu,#seStage')) return; v.__rwVc = 1;
     viewCount('vd_' + clean(m[1]), false).then(function (n) { if (n == null || !v.parentNode) return; var b = document.createElement('span'); b.className = 'rwViews'; b.textContent = '👁 ' + n; b.style.cssText = 'margin:4px 0'; v.parentNode.insertBefore(b, v.nextSibling); });
   }, true);
 
