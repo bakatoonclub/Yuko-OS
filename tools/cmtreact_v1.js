@@ -22,6 +22,8 @@
     sound('open'); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
     bar.addEventListener('click', function (e) { var x = e.target.closest('[data-i]'); if (x) pick(Number(x.dataset.i)); });
   }
+  /* v2.571 คลิกขวาบนคอม: แถบขึ้นตรงเมาส์ แตะเลือกได้เลย */
+  window.rwCrOpen = function (b, x, y) { close(); btn = b; open(); swallow = 0; if (!bar) return; bar.style.left = Math.max(8, Math.min(innerWidth - bar.offsetWidth - 8, x - 40)) + 'px'; bar.style.top = Math.max(8, y - bar.offsetHeight - 12) + 'px'; };
   function hover(x, y) {
     if (!bar) return; var t = document.elementFromPoint(x, y), h = t && t.closest && t.closest('#rwCrBar [data-i]');
     var i = h ? Number(h.dataset.i) : -1; if (i === sel) return; sel = i;
