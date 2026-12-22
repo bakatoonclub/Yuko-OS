@@ -94,7 +94,7 @@
   document.head.appendChild(css);
 
   function stop() { au.pause(); cur = ''; sync(); }
-  function play(url) { if (cur === url && !au.paused) return stop(); cur = url; au.src = url; au.play().catch(function () { showToast('เล่นเพลงนี้ไม่ได้ค่ะ', 'warn'); }); sync(); }
+  function play(url) { if (cur === url && !au.paused) return stop(); cur = url; au.src = window.rwHQ(url); au.play().catch(function () { showToast('เล่นเพลงนี้ไม่ได้ค่ะ', 'warn'); }); sync(); }
   au.addEventListener('ended', function () { cur = ''; sync(); }); au.addEventListener('pause', sync); au.addEventListener('play', sync);
   function sync() {
     document.querySelectorAll('[data-mc]').forEach(function (c) { var on = c.getAttribute('data-mc') === cur && !au.paused; var i = c.querySelector('i'); if (i) i.textContent = on ? '❚❚' : '▶'; });

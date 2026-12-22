@@ -11,7 +11,7 @@
   async function encode(blob) {
     if (!window.AudioEncoder || !window.OfflineAudioContext || !window.AudioData) return null;
     var A = window.rwAudio && window.rwAudio(), src = await A.decodeAudioData(await blob.arrayBuffer()), long = src.duration; if (!long || long > 900) return null;
-    var voice = long < 90 && src.numberOfChannels === 1, ch = voice ? 1 : Math.min(2, src.numberOfChannels), rate = voice ? 32000 : ch === 2 ? 96000 : 56000, cfg = null, aac = false;
+    var voice = long < 90 && src.numberOfChannels === 1, ch = voice ? 1 : Math.min(2, src.numberOfChannels), rate = voice ? 80000 : ch === 2 ? 160000 : 96000, cfg = null, aac = false;
     for (var c of [{ codec: 'opus', sampleRate: 48000 }, { codec: 'mp4a.40.2', sampleRate: 44100 }]) { c.numberOfChannels = ch; c.bitrate = rate; try { if ((await window.AudioEncoder.isConfigSupported(c)).supported) { cfg = c; aac = c.codec !== 'opus'; break; } } catch (e) {} } if (!cfg) return null;
     var sr = cfg.sampleRate, oc = new window.OfflineAudioContext(ch, Math.ceil(long * sr), sr), n = oc.createBufferSource(); n.buffer = src; n.connect(oc.destination); n.start(); var pcm = await oc.startRendering(), out = [], bad = null, seq = 2, gran = 0;
     if (!aac) { out.push(page(new Uint8Array(txt('OpusHead').concat([1, ch, 0x38, 1, 0x80, 0xBB, 0, 0, 0, 0, 0])), 0, 0, 2), page(new Uint8Array(txt('OpusTags').concat([2, 0, 0, 0, 82, 87, 0, 0, 0, 0])), 1, 0, 0)); }
@@ -20,7 +20,7 @@
     await enc.flush(); enc.close(); if (bad) return null; return new Blob(out, { type: aac ? 'audio/aac' : 'audio/ogg' });
   }
   window.rwShrink = async function (blob, kind) {
-    if (kind !== 'audio' || !blob || blob.size < 60000) return blob;
+    if (kind !== 'audio' || !blob || blob.__rec || blob.size < 1500000) return blob; /* v2.576 เสียงอัดสดและไฟล์ไม่เกิน 1.5MB ส่งตามจริง ไม่บีบซ้ำ */
     try { var r = await Promise.race([encode(blob), new Promise(function (z) { setTimeout(function () { z(null); }, 25000); })]); return r && r.size > 500 && r.size < blob.size * .9 ? r : blob; } catch (e) { return blob; }
   };
   /* วิดีโอ: ถ้ามี preset "yuko_chat" (Unsigned + Incoming transformation) Cloudinary จะเก็บเฉพาะไฟล์ที่บีบแล้ว */

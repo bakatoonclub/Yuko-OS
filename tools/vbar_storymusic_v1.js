@@ -56,7 +56,7 @@
     var m = story && story.music, tag = $('svMusic');
     if (!m || !OK.test(m.url || '')) { if (curId) { au.pause(); curId = ''; } if (tag) tag.remove(); return; }
     if (curId !== story.id) {
-      curId = story.id; au.src = m.url; au.muted = muted; au.play().catch(function () {});
+      curId = story.id; au.src = window.rwHQ(m.url); au.muted = muted; au.play().catch(function () {});
       var modal = $('storyViewerModal'); if (!tag) { tag = document.createElement('button'); tag.type = 'button'; tag.id = 'svMusic'; tag.addEventListener('click', function (e) { e.stopPropagation(); muted = !muted; au.muted = muted; if (!muted) au.play().catch(function () {}); paintTag(); }); tag.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); modal.appendChild(tag); }
       tag.dataset.t = m.title || ''; paintTag();
     }
