@@ -24,6 +24,7 @@
       ['⚙️', 'ตั้งค่ารับสนับสนุน', 'พร้อมเพย์ ยอด ลิงก์', 1, function () { window.rwDonate.cfg(); }, 'doncfg'],
       ['🎟️', 'โค้ดของรางวัล', 'สร้างและปิดโค้ด', 1, function () { window.rwCodeAdmin(); }, 'codes']]],
     ['🧩 เนื้อหาและระบบ', [
+      ['🤖', 'รายงานให้ AI', 'รวมบั๊ก+สเปกเครื่อง คัดลอกส่ง Claude/Codex', 1, function () { window.rwAiReport(); }, 'airep'],
       ['📌', 'งานค้างของระบบ', 'สิ่งที่เจ้าของต้องทำ', 1, function () { window.rwTodo.open(); }, 'todo'],
       ['📊', 'สเปกเครื่องผู้ใช้', 'ดูว่าใช้เครื่องแบบไหน', 1, function () { window.rwDevStats(); }, 'dev'],
       ['📜', 'ประวัติอัปเดต', 'ดูแบบแอดมิน', 0, function () { openChangelogModal(); }, 'log'],

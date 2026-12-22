@@ -414,5 +414,12 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
     await yes('ส่งเพลง: ได้สิทธิ์แล้วส่งคำขอได้', setDoc(doc(AD, 'approvals', 's2'), req));
     await no('ส่งเพลง: แอดมินเขียนคลังตรงไม่ได้', setDoc(doc(AD, 'musicLib', 's3'), { title: 'x', artist: 'a', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by: 'ME1', ts: 1 }));
   }
+  { // v2.477 เพลงหน้าโปรไฟล์
+    const U = mkc('PS1'), fl = require('/tmp/yfb/node_modules/firebase/firestore');
+    await setDoc(doc(U, 'users', 'PS1'), { username: 'ps1' });
+    await yes('เพลงโปรไฟล์: ตั้งเพลงจากคลังได้', fl.updateDoc(doc(U, 'users', 'PS1'), { psong: { url: 'https://res.cloudinary.com/v2kacv7m/video/upload/so_5,du_30/f_mp3/yuko/audio/x/a.mp3', title: 't' } }));
+    await no('เพลงโปรไฟล์: เว็บนอกไม่ได้', fl.updateDoc(doc(U, 'users', 'PS1'), { psong: { url: 'https://evil.example/a.mp3', title: 't' } }));
+    await yes('เพลงโปรไฟล์: เอาออกได้', fl.updateDoc(doc(U, 'users', 'PS1'), { psong: fl.deleteField() }));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
