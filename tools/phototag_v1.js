@@ -52,7 +52,7 @@
     var u = (state.users || []).find(function (x) { return x.id === id; }), o = mine(), c = me(); if (!u || !o.length || !spot) return; var had = tags().some(function (t) { return t.id === id; });
     if (!had && tags().length >= 20) return showToast('แท็กได้สูงสุด 20 คนต่อรูปค่ะ', 'info'); var s = spot; o.forEach(function (x) { x.h.tags = (x.h.tags || []).filter(function (t) { return t.id !== id; }); x.h.tags.push({ id: u.id, uid: u.cloudUid || '', username: u.username, displayName: u.displayName || u.username, x: s.x, y: s.y }); });
     if (had || id === c.id) rwTagBump([id]); closePop(); commit(o); if (window.rwPolish) window.rwPolish.snd('win'); var e = lay.querySelector('[data-tid="' + CSS.escape(id) + '"]'); if (e && e.animate) e.animate([{ scale: .3, opacity: 0 }, { scale: 1.15, opacity: 1, offset: .7 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
-    if (!had && id !== c.id) { var w = o.find(function (x) { return x.owner.text !== undefined || x.owner.privacy !== undefined; }) || o[0]; try { notifyMentions('', w.owner.id || '', [id], 'photo'); } catch (er) {} }
+    if (!had && id !== c.id) { var w = o.find(function (x) { return x.owner.text !== undefined || x.owner.privacy !== undefined; }) || o[0]; try { notifyMentions(w.owner.text || '', w.owner.id || '', [id], 'photo', [id]); } catch (er) {} }
   }
   lay.addEventListener('click', function (e) {
     var s = e.target.closest('.tg'); if (!s) return; e.stopPropagation(); var id = s.dataset.tid;
