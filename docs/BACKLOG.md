@@ -1,5 +1,10 @@
 # BACKLOG — งานใหญ่ที่ค้าง / งานที่เสร็จแล้ว (ห้ามทำซ้ำ)
 
+## ความปลอดภัย (รอพี่แบงค์)
+- Firebase Console → App Check → Cloud Firestore → ดู metrics ให้คำขอ verified เกือบทั้งหมดก่อน แล้วกด Enforce
+- repo bakatoonclub/yuko-os เป็น public: ถ้าจะซ่อนซอร์สต้องทำ private (GitHub Pages ของ private repo ต้องใช้แผนเสียเงิน) หรือย้ายโฮสต์
+
+
 ## ประสิทธิภาพ (วัด 22 ธ.ค. v2.503, จำลองในคลาวด์ ไม่ใช่เครื่องจริง)
 - มือถือ/แท็บเล็ต CPU ช้าลง 4 เท่า: DOMContentLoaded ~1.8–2.0 วิ, long task ตอนโหลด ~1.3 วิ • เดสก์ท็อป ~0.36 วิ • ตอนอยู่เฉย ๆ ไม่มี long task
 - ตัวเลือกที่รอพี่แบงค์ตัดสินใจ: แยก APP_CHANGELOG (~580KB จาก 4.4MB) เป็นไฟล์โหลดเมื่อเปิดดู
