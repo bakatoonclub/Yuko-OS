@@ -121,8 +121,8 @@
     all.sort(function (a, b) { return (a.h ? 1 : 0) - (b.h ? 1 : 0) || b.n - a.n; }); return all.slice(0, 80);
   }
   function lineList(q) {
-    var L = lines(q);
-    return L.length ? L.map(function (x) { return '<button type="button" class="ln' + (textVal === x.t ? ' a' : '') + '" data-v="said" data-id="' + E(x.t) + '"><span>' + E(x.t) + '</span><em class="' + (x.h ? 'has' : '') + '">' + (x.h ? 'มี ' + x.h + ' เสียง' : 'ยังไม่มีเสียง') + '</em></button>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:6px">ยังไม่มีประโยคให้เลือก พิมพ์เองได้เลย</div>';
+    var L = lines(q), AU = {}; ((window.rwPetLines && window.rwPetLines.all()) || []).forEach(function (x) { if (x.a) AU[x.t] = 1; });
+    return L.length ? L.map(function (x) { return '<button type="button" class="ln' + (textVal === x.t ? ' a' : '') + '" data-v="said" data-id="' + E(x.t) + '"><span>' + E(x.t) + '</span><em class="' + (x.h ? 'has' : '') + '">' + (x.h ? 'มี ' + x.h + ' เสียง' : AU[x.t] ? '🧠 น้องคิดเอง' : 'ยังไม่มีเสียง') + '</em></button>'; }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:6px">ยังไม่มีประโยคให้เลือก พิมพ์เองได้เลย</div>';
   }
   function head() {
     var said = Object.keys(ls('rw_pv_said', {})).filter(function (t) { return norm(t); }), have = {}; liveRows().forEach(function (x) { have[x.n] = 1; });
@@ -213,6 +213,7 @@
     if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; if (actor && window.rwCreatorSet) window.rwCreatorSet('voice', true); } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
     if (el) await close(true); tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
     el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*" hidden></div>';
+    if (window.rwPetLines) window.rwPetLines.load(true).then(function () { if (el && tab === 'new' && !recording() && !blob) draw(); });
     document.body.appendChild(el); draw(); if (tab !== 'new') load(); else try { if (window.rwPetLines && Date.now() - (+localStorage.getItem('rw_vl_auto') || 0) > 864e5 && lines('').filter(function (x) { return !x.h; }).length < 25) { localStorage.setItem('rw_vl_auto', String(Date.now())); moreLines(null); } } catch (e) {} /* ประโยคเหลือน้อย = แต่งเพิ่มให้เองวันละครั้ง */ document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') head(); });
     var file = el.querySelector('input[type=file]');
     file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (!f) return; if (f.size > 3 * 1048576) return showToast('ไฟล์ใหญ่เกิน 3MB', 'warn'); polish(f).then(function (res) { if (!el) return; setBlob(res.blob); peaks = res.peaks; dur = res.dur; draw(); }); });

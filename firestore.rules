@@ -726,6 +726,10 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && !blocked() && canVoice() && inc().keys().hasOnly(['text', 'mood', 'by', 'ts']) && inc().by == request.auth.uid && inc().ts is int
         && inc().text is string && inc().text.size() >= 2 && inc().text.size() <= 80 && wcClean(inc().text) && inc().mood in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat'];
+      // v2.551 ประโยคที่น้องของสมาชิกคิดเอง: คนละไม่เกิน 5 ประโยคต่อวัน (เลขเอกสารกำหนดโควตา) แก้ทับไม่ได้
+      allow create: if signedIn() && !blocked() && inc().keys().hasOnly(['text', 'mood', 'by', 'ts', 'auto']) && inc().auto == true && inc().by == request.auth.uid && inc().ts is int
+        && id.matches(request.auth.uid + '_' + string(request.time.year()) + '-[0-9][0-9]-[0-9][0-9]_[0-4]') && inc().ts > request.time.toMillis() - 86400000 && inc().ts < request.time.toMillis() + 60000
+        && inc().text is string && inc().text.size() >= 4 && inc().text.size() <= 60 && wcClean(inc().text) && !inc().text.matches('(?s).*(@|[0-9][0-9][0-9]|https).*') && inc().mood in ['joy', 'happy', 'ok', 'sad', 'sulk', 'angry', 'sick', 'sleep', 'eat'];
       allow delete: if signedIn() && (ownerAcct() || resource.data.by == request.auth.uid);
     }
     match /wcRate/{uid} {
