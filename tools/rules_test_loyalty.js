@@ -308,5 +308,17 @@ const base = (o) => Object.assign({ lp: 10, days: 1, streak: 1, last: day(), act
   await yes('สิทธิ์: สมาชิกที่ได้ viewReports อ่านได้', getDoc(doc(RVc, 'feedback', 'fb1')));
   await no('สิทธิ์: สมาชิกทั่วไปอ่าน feedback คนอื่นไม่ได้', getDoc(doc(PLc, 'feedback', 'fb1')));
   await yes('สิทธิ์: ผู้ดูแลเปลี่ยนสถานะรายงานได้', require('/tmp/yfb/node_modules/firebase/firestore').updateDoc(doc(MNc, 'feedback', 'fb1'), { status: 'reviewing' }));
+  { // v2.444 คลังเพลง + การโทร
+    const S = mkc('PL'), OW = env.authenticatedContext('OWN', { email: 'tetsuyatabasa@gmail.com', email_verified: true }).firestore();
+    const song = (by) => ({ title: 'a', artist: '', url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3/x.mp3', pid: 'x', by, ts: 1 });
+    await yes('คลังเพลง: เจ้าของเพิ่มได้', setDoc(doc(OW, 'musicLib', 's1'), song('OWN')));
+    await yes('คลังเพลง: สมาชิกอ่านได้', getDoc(doc(S, 'musicLib', 's1')));
+    await no('คลังเพลง: สมาชิกเพิ่มไม่ได้', setDoc(doc(S, 'musicLib', 's2'), song('PL')));
+    await no('คลังเพลง: สมาชิกลบไม่ได้', require('/tmp/yfb/node_modules/firebase/firestore').deleteDoc(doc(S, 'musicLib', 's1')));
+    await no('คลังเพลง: ลิงก์นอกระบบไม่ได้', setDoc(doc(OW, 'musicLib', 's3'), Object.assign(song('OWN'), { url: 'https://evil.example/x.mp3' })));
+    const call = (a, b) => ({ users: [a, b].sort(), caller: a, callee: b, type: 'voice', status: 'ringing', offer: { type: 'offer', sdp: 'x' }, ts: 1 });
+    await no('โทร: ไม่ใช่เพื่อนโทรไม่ได้', setDoc(doc(S, 'calls', 'c1'), call('PL', 'ZZ')));
+    await yes('โทร: เจ้าของระบบโทรหาได้ทุกคน', setDoc(doc(OW, 'calls', 'c2'), call('OWN', 'ZZ')));
+  }
   await env.cleanup(); console.log(`\n${pass} pass / ${fail} fail`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
