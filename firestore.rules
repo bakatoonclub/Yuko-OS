@@ -940,16 +940,27 @@ service cloud.firestore {
       allow read: if signedIn(); // v2.539 อ่านได้เพื่อแสดงป้าย Creator
       allow write: if ownerAcct();
     }
+    // v2.557 ด่านอายุ: ตั้งวันเกิดได้ครั้งเดียว แก้เองไม่ได้ (เจ้าของแก้ให้ได้) • ใช้ตัดสินสิทธิ์อ่านเสียงเรท 13/18
+    match /ageGate/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || ownerAcct());
+      allow create: if signedIn() && uid == request.auth.uid && inc().keys().hasOnly(['born', 'at']) && inc().born is timestamp && inc().at == request.time
+        && inc().born < request.time && inc().born > timestamp.date(1900, 1, 1);
+      allow update, delete: if ownerAcct();
+    }
+    function ageDays(d) { return exists(/databases/$(database)/documents/ageGate/$(request.auth.uid)) && get(/databases/$(database)/documents/ageGate/$(request.auth.uid)).data.born + duration.value(d, 'd') <= request.time; }
+    function voiceSt(r) { return r == '18' ? 'live18' : r == '13' ? 'live13' : 'live'; } // เรทกำหนดสถานะตอนเผยแพร่ ของเก่าที่ไม่มีเรท = ทั่วไป
+    function voiceMeta() { return inc().get('rate', 'all') in ['all', '13', '18'] && inc().get('lv', 0) in [0, 1, 2, 3] && inc().get('rude', false) is bool && !(inc().get('rude', false) && inc().get('rate', 'all') == 'all'); }
     match /petVoice/{vid} {
-      allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct());
+      allow read: if signedIn() && (resource.data.status == 'live' || resource.data.by == request.auth.uid || ownerAcct()
+        || (resource.data.status == 'live13' && ageDays(4749)) || (resource.data.status == 'live18' && ageDays(6575)));
       allow create: if signedIn() && !blocked() && canVoice()
-        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg', 'rep', 'sex']) && inc().get('sex', '') in ['', 'm', 'f'] && inc().get('rep', '') is string && inc().get('rep', '').size() <= 60 && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
+        && inc().by == request.auth.uid && inc().keys().hasOnly(['text', 'norm', 'moods', 'persona', 'url', 'status', 'by', 'byName', 'ts', 'tg', 'rep', 'sex', 'rate', 'lv', 'rude']) && voiceMeta() && inc().get('sex', '') in ['', 'm', 'f'] && inc().get('rep', '') is string && inc().get('rep', '').size() <= 60 && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48
         && inc().text is string && inc().text.size() >= 1 && inc().text.size() <= 120 && inc().norm is string && inc().norm.size() <= 120
         && inc().moods is list && inc().moods.size() <= 9 && inc().persona is string && inc().persona.size() <= 12
         && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int
         && inc().url is string && inc().url.size() <= 300 && inc().url.matches('^https://res[.]cloudinary[.]com/v2kacv7m/video/upload/.+')
-        && (inc().status == 'pending' || (ownerAcct() && inc().status == 'live'));
-      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'tg']) && inc().status in ['pending', 'live'] && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48;
+        && (inc().status == 'pending' || (ownerAcct() && inc().status == voiceSt(inc().get('rate', 'all'))));
+      allow update: if ownerAcct() && inc().diff(resource.data).affectedKeys().hasOnly(['status', 'tg', 'rate', 'lv', 'rude']) && voiceMeta() && (inc().status == 'pending' || inc().status == voiceSt(inc().get('rate', 'all'))) && inc().get('tg', '') is string && inc().get('tg', '').size() <= 48;
       allow delete: if signedIn() && (ownerAcct() || (resource.data.by == request.auth.uid && resource.data.status == 'pending'));
     }
     // v2.531 คลังมีมกลาง: แอดมิน/ผู้ดูแลเพิ่มพร้อมคำสำคัญ ทุกคนใช้ได้

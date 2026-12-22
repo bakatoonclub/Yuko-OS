@@ -8,7 +8,7 @@ const OPENS = { review: '#rwVo', actors: '#rwVo', new: '#rwVo', mine: '#rwVo', a
 let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) console.log('✗ ' + n, x === undefined ? '' : JSON.stringify(x)); };
 (async () => {
   const srv = http.createServer(require('./test_http')()).listen(0), url = 'http://localhost:' + srv.address().port + '/index.html';
-  const b = await chromium.launch(); const cat = /\/\*CAT_BEGIN\*\/const CATALOG = (\{.*?\});?\/\*CAT_END\*\//s.exec(fs.readFileSync(__dirname + '/worker/delete-video.js', 'utf8'));
+  const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined }); const cat = /\/\*CAT_BEGIN\*\/const CATALOG = (\{.*?\});?\/\*CAT_END\*\//s.exec(fs.readFileSync(__dirname + '/worker/delete-video.js', 'utf8'));
   const V = { phone: { width: 390, height: 844 }, ipad: { width: 820, height: 1180 }, desk: { width: 1440, height: 860 } }; for (const vp of process.argv[2] ? [V[process.argv[2]]] : Object.values(V)) {
     const p = await b.newPage({ viewport: vp }); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
     await p.route(/^https?:\/\/(?!localhost)/, r => {
@@ -32,7 +32,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) c
     });
     const T = vp.width + ' ', t0 = Date.now(), log = m => console.log('  ' + T + m + ' ' + Math.round((Date.now() - t0) / 1000) + 'วิ'), wait = ms => p.waitForTimeout(ms), as = (...a) => p.evaluate(x => window.__as(...x), a);
     const WHO = { owner: ['O', 'owner'], admin: ['AD', 'admin'], moderator: ['MD', 'moderator'], creator: ['CR', 'creator'], voicerole: ['VR', 'voice'], voice: ['VO', 'member', { voice: 1 }], music: ['MU', 'member', { music: 1 }], member: ['ZZ', 'member'] };
-    for (const w of Object.keys(EXPECT)) {
+    for (const w of (process.env.STUDIO_VOICE_ONLY ? [] : Object.keys(EXPECT))) {
       await as(...WHO[w]); await wait(3400); await p.evaluate(() => window.rwStudio()); await wait(150);
       const got = await p.evaluate(() => document.getElementById('rwStd') ? [...document.querySelectorAll('#rwStd [data-k]')].map(e => e.dataset.k).sort() : null);
       const exp = EXPECT[w] && [...new Set(EXPECT[w])].sort();
@@ -53,7 +53,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) c
     await as('VO', 'member', { voice: 1 }); await p.evaluate(() => window.rwVoiceStudio('new', 'menu_market')); await wait(300);
     await p.evaluate(() => { const i = document.querySelector('#rwVo [data-t]'); i.value = 'สวัสดีจ้า'; i.dispatchEvent(new Event('input', { bubbles: true })); });
     await p.setInputFiles('#rwVo input[type=file]', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav }); await wait(900);
-    await p.evaluate(() => document.querySelector('#rwVo [data-v=send]').click()); await wait(700);
+    await p.evaluate(() => document.querySelector('#rwVo [data-v=sex][data-id=f]').click()); await p.waitForFunction(() => !document.querySelector('#rwVo [data-v=send]')?.disabled, { timeout: 15000 }); await p.evaluate(() => document.querySelector('#rwVo [data-v=send]').click()); await p.waitForFunction(() => Object.keys(window.__D.petVoice || {}).length > 0, { timeout: 15000 });
     let v = await p.evaluate(() => Object.values(window.__D.petVoice || {})[0]); ok(T + 'เสียง: ส่งแล้วรออนุมัติ + ผูกเมนู', v && v.status === 'pending' && v.tg === 'menu_market' && v.by === 'VO', v);
     ok(T + 'เสียง: ยังไม่อนุมัติ ต้องยังไม่ถูกใช้', !(await p.evaluate(async () => { await window.rwVoiceRefresh(); return window.rwVoiceHas('menu_market'); })));
     await as('O', 'owner'); await p.evaluate(() => window.rwVoiceStudio('review')); await wait(500); await p.evaluate(() => document.querySelector('#rwVo [data-v=ok]')?.click()); await wait(500);
@@ -73,9 +73,9 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c) c
       await Q(() => { document.querySelector('#rwVo [data-qs] [data-id=sleep]').click(); document.querySelector('#rwVo [data-qs] [data-q1=keep]').click(); }); await wait(500);
       ok(T + 'สร้างประโยค: เลือกอารมณ์แล้วเก็บเข้ารายการ', await Q(() => Object.values(window.__D.voiceLines || {}).some(x => x.text === 'ประโยคใหม่ของเรา' && x.mood === 'sleep') && /ประโยคใหม่ของเรา/.test(document.querySelector('#rwVo .lines .ln')?.textContent || '') && !document.querySelector('#rwVo [data-qs]')), await Q(() => window.__D.voiceLines));
       await Q(() => document.querySelector('#rwVo [data-v=lf][data-id=m]').click()); await wait(200);
-      ok(T + 'ขาดเสียงชาย: ประโยคที่มีแค่เสียงกลางยังอยู่ในรายการ', await Q(() => { const b = [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า'); return !!b && /มีเสียงกลาง/.test(b.textContent); }), await Q(() => document.querySelector('#rwVo .lines').textContent.slice(0, 150)));
-      await Q(() => [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า').click()); ok(T + 'ขาดเสียงชาย: แตะแล้วตั้งเพศเสียงให้', await Q(() => document.querySelector('#rwVo [data-sx]').value === 'm'));
-      await wait(700); await Q(() => { const b = document.querySelector('#rwVo .lines .ln:last-child'); b.click(); b.click(); }); await wait(200); ok(T + 'ขาดเสียงชาย: ป๊อปอัปตั้งเป็นเสียงชาย', await Q(() => document.querySelector('#rwVo [data-qs] [data-qx]')?.value === 'm'));
+      ok(T + 'ขาดเสียงชาย: ประโยคที่มีแค่เสียงหญิงยังอยู่ในรายการ', await Q(() => { const b = [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า'); return !!b && /มี ♀ แล้ว/.test(b.textContent); }), await Q(() => document.querySelector('#rwVo .lines').textContent.slice(0, 150)));
+      await Q(() => [...document.querySelectorAll('#rwVo .lines .ln')].find(x => x.querySelector('span').textContent === 'สวัสดีจ้า').click()); ok(T + 'ขาดเสียงชาย: แตะแล้วตั้งเพศเสียงให้', await Q(() => !!document.querySelector('#rwVo [data-v=sex][data-id=m].a')));
+      await wait(700); await Q(() => { const b = document.querySelector('#rwVo .lines .ln:last-child'); b.click(); b.click(); }); await wait(200); ok(T + 'ขาดเสียงชาย: ป๊อปอัปตั้งเป็นเสียงชาย', await Q(() => !!document.querySelector('#rwVo [data-qs] [data-q1=sex][data-id=m].a')));
       await Q(() => document.getElementById('rwVo').remove()); }
     /* ให้/ถอนสิทธิ์พากย์ */
     await as('O', 'owner'); await p.evaluate(() => window.rwVoiceStudio('actors')); await wait(400); await p.evaluate(() => document.querySelector('#rwVo [data-v=actor][data-id=BEE]')?.click()); await wait(200);

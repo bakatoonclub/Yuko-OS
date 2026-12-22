@@ -72,29 +72,45 @@
         next();
       }
       function palPool(k) { let s; do { s = pick(PAL_SC[k]); } while (PAL_SC[k].length > 1 && JSON.stringify(s) === palLast); palLast = JSON.stringify(s); return s; }
+      /* v2.557 พูดทีละประโยคตามบท รอเสียงพากย์จบก่อนค่อยให้อีกตัวตอบ (ไม่พูดทับกัน) */
+      function palSay(o, an) {
+        const mine = o.who === 0, el = mine ? PL.el2 : PL.el, sx = mine ? S.sex : PL.d.sex, sk = mine ? S.skin : PL.d.skin;
+        palBub(el, o.text, an); palAct(el, 'hop', 420); let v = false; try { v = !!(window.rwPetVoiceLine && window.rwPetVoiceLine(o.text, o.mood, sx, sk, o.level, o.voice)); } catch (e) {}
+        if (!v) beep(mine ? 620 : 470, mine ? 900 : 700); return v;
+      }
+      function palQueue(list, gap, each, done) {
+        const tok = PL.tok = {}; let i = 0;
+        const next = function () {
+          if (!PL.el || !PL.el2 || PL.tok !== tok) return; if (i >= list.length) { if (done) done(); return; }
+          const o = list[i++]; if (each) each(o); palSay(o, o.type === 'hit' || o.type === 'react'); const t0 = Date.now();
+          const wait = function () { if (PL.tok !== tok) return; if (window.rwPetTalk && window.rwPetTalk.on() && Date.now() - t0 < 9000) return plT(wait, 160); next(); }; plT(wait, gap);
+        };
+        next();
+      }
       function palFight() {
-        if (!S || S.dead || PL.fighting || !PL.el2) return; PL.fighting = 1; PL.fc = (PL.fc || 0) + 1;
-        const r = palRel(); r.fight++;
+        if (!S || S.dead || PL.fighting || !PL.el2) return; PL.fighting = 1; PL.fc = (PL.fc || 0) + 1; palNow = null;
+        const r = palRel(), war = window.rwPetBattle.build({ food: S.food, mood: S.mood, hostMood: palMood(), rel: palLv(r.xp), last: r.topic || '', mine: persOf(S.skin, S.name), theirs: persOf(PL.d.skin, PL.d.name),
+          pool: function (type, who, level) { return window.rwPetVoicePool ? window.rwPetVoicePool('bt_' + type, who === 0 ? S.sex : PL.d.sex, level) : []; } }); PL.war = war; r.topic = war.topic; if (!war.peace) r.fight++; save();
         const stopBtn = document.createElement('button'); stopBtn.id = 'rwPlStop'; stopBtn.type = 'button'; stopBtn.textContent = '✋ ห้ามน้อง!'; document.body.appendChild(stopBtn); PL.stopBtn = stopBtn;
         const cx = Math.max(60, Math.min(innerWidth - 120, PL.el.__x || innerWidth / 2)), cy = PL.el.__y || innerHeight / 2;
         palMove(PL.el, cx + 34, cy); palMove(PL.el2, cx - 34, cy);
-        const end = function (stopped) {
-          if (!PL.fighting) return; PL.fighting = 0; palNow = null; clearInterval(PL.fightI); clearTimeout(PL.fightT); if (PL.stopBtn) { PL.stopBtn.remove(); PL.stopBtn = null; }
-          if (!stopped) {
-            const dmg = Math.max(2, 6 + Math.floor(Math.random() * 10) - Math.floor(totalStats().def * 0.8));
-            S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); injHit(dmg >= 12 ? 2 : 1, 'ตีกันตอนไปเยี่ยมบ้าน', 0.2); try { PL.act && PL.act.push('fight'); } catch (e) {} save(); try { render(); } catch (e) {}
-            toast('น้องตีกัน HP −' + dmg + ' 🤕 ใช้ยาในกระเป๋าฟื้นฟูได้'); palAdd(-4);
-          }
-          plT(function () { palPlay(palPool('makeup'), function () { palAdd(6); palFx(PL.el, ['💗', '✨', '🤝'], 5); }); }, 900);
+        const over = function () { PL.fighting = 0; PL.tok = null; if (PL.stopBtn) { PL.stopBtn.remove(); PL.stopBtn = null; } };
+        const makeup = function () { palQueue(war.makeup, 1900, null, function () { over(); palAdd(6); palFx(PL.el, ['💗', '✨', '🤝'], 5); }); };
+        const hurt = function () {
+          const dmg = Math.max(2, 4 + war.level * 2 + Math.floor(Math.random() * 6) - Math.floor(totalStats().def * 0.8));
+          S.health = Math.max(3, S.health - dmg); S.mood = clamp(S.mood - 8); S.hurtAt = Date.now(); injHit(dmg >= 12 ? 2 : 1, 'ตีกันตอนไปเยี่ยมบ้าน', 0.2); try { PL.act && PL.act.push('fight'); } catch (e) {} save(); try { render(); } catch (e) {}
+          toast('น้องตีกัน HP −' + dmg + ' 🤕 ใช้ยาในกระเป๋าฟื้นฟูได้'); palAdd(-4);
         };
-        stopBtn.onclick = function () { const p = 0.45 + Math.min(0.35, palRel().xp / 600) + Math.min(0.1, (S.bond || 0) / 1000); if (Math.random() < p) { toast('ห้ามได้สำเร็จ ✋'); palBub(PL.el2, 'โอเคๆ หยุดก็ได้'); palBub(PL.el, 'ฮึ! ไว้หน้าเจ้าของนะ'); end(true); } else { palBub(PL.el2, 'ไม่ฟังหรอก!', 1); toast('น้องไม่ฟัง!'); } };
-        palPlay(palPool('fight'), function () {
-          let n = 0; PL.fightI = setInterval(function () {
-            if (!PL.el || !PL.el2) return clearInterval(PL.fightI);
-            const who = n % 2 ? PL.el : PL.el2, other = n % 2 ? PL.el2 : PL.el; who.style.setProperty('--lx', who.__x > other.__x ? '-20px' : '20px'); palAct(who, 'lunge', 170); palAct(other, 'hop', 300);
-            palBub(who, Math.random() < 0.6 ? pick(PAL_SC.blow) : pick(PAL_SC.angry), 1); palFx(other, ['💢', '💥', '😵', '⭐'], 4); beep(130, 60); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
-            if (++n >= 7) { clearInterval(PL.fightI); PL.fightT = setTimeout(function () { end(false); }, 700); }
-          }, 850);
+        stopBtn.onclick = function () {
+          const p = 0.45 + Math.min(0.35, palRel().xp / 600) + Math.min(0.1, (S.bond || 0) / 1000);
+          if (Math.random() < p) { toast('ห้ามได้สำเร็จ ✋'); PL.tok = null; stopBtn.remove(); PL.stopBtn = null; palBub(PL.el2, 'โอเคๆ หยุดก็ได้'); palBub(PL.el, 'ฮึ! ไว้หน้าเจ้าของนะ'); plT(makeup, 2300); } else { palBub(PL.el2, 'ไม่ฟังหรอก!', 1); toast('น้องไม่ฟัง!'); }
+        };
+        palQueue(war.talk, 2100, null, function () {
+          if (war.peace) return makeup();
+          palQueue([].concat.apply([], war.blows), 1050, function (o) {
+            if (o.type !== 'hit') return; const who = o.who === 0 ? PL.el2 : PL.el, other = o.who === 0 ? PL.el : PL.el2;
+            who.style.setProperty('--lx', who.__x > other.__x ? '-20px' : '20px'); palAct(who, 'lunge', 170); palFx(other, ['💢', '💥', '😵', '⭐'], 2 + war.level); beep(130, 60); try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+          }, function () { hurt(); palQueue(war.end, 1900, null, makeup); });
         });
       }
       function palChoose() {
@@ -173,7 +189,7 @@
           '<div class="ls">' + (list.length ? list.map(function (r) { const lv = palLv(r.xp), nx = PAL_RL[lv + 1], pc = nx ? Math.round((r.xp - PAL_RL[lv][0]) / (nx[0] - PAL_RL[lv][0]) * 100) : 100; return '<div class="r"><b>' + (r.lover ? '💞 ' : '🐾 ') + esc(r.name) + '</b><small>เจ้าของ: ' + esc(r.owner) + ' • ' + (r.lover ? 'คู่รัก' : PAL_RL[lv][1]) + ' • ' + r.xp + ' แต้ม • เจอกัน ' + r.n + ' วัน • ตีกัน ' + r.fight + ' ครั้ง</small><i><u style="width:' + pc + '%"></u></i></div>'; }).join('') : '<p>ยังไม่รู้จักใคร ลองไปเยี่ยมบ้านเพื่อนดูสิ</p>') + '</div></div>';
         el.addEventListener('click', function (e) {
           if (e.target === el) return el.remove();
-          const x = e.target.closest('[data-sex]'); if (x) { S.sex = x.getAttribute('data-sex'); save(); pubSig = ''; pushPub(); return palPanel(); }
+          const x = e.target.closest('[data-sex]'); if (x) { setSex(S.skin, x.getAttribute('data-sex')); return palPanel(); }
           const b = e.target.closest('[data-rl]'); if (!b) return; const k = b.getAttribute('data-rl'); el.remove(); if (k !== 'x') palLoveDo(k).then(palPanel);
         });
         document.body.appendChild(el);
