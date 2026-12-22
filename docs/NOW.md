@@ -11,10 +11,13 @@
 
 ## ทำเสร็จ รอ merge
 - **v2.442** branch Claude: ปุ่ม ⋯ + แก้ไขโพสต์ + ประวัติ (`tools/postedit_v1.js`), แก้บั๊กโพสต์เกิน 50 ถูกลบจาก Cloud • ยังไม่ได้ทดสอบกับ Cloud จริง • โพสต์เฉพาะเพื่อนที่เก่ากว่า 3 วัน การแก้ไขอาจไม่ถึงเพื่อน (อาจต้องมี index `viewers`+`eday`)
+- **v2.443** ต่อจาก v2.442: ศูนย์กิจกรรม (`tools/events_v1.js`) + แก้ Story/โพสต์คนอื่นว่างเปล่า • ยังไม่ได้ทดสอบกับ Cloud จริง
 
 ## กำลังทำ / ค้าง (เรียงตามลำดับ)
 1. **แถบกรอคลิป** (Story, ฟีด, ไทม์ไลน์) ลากเลื่อนได้ + แอนิเมชันตอนปัดไป Story คนอื่น
-2. รออนุมัติ/รอคำตอบ: `PLAN_STABILITY.md` (S1–S4), `PLAN_GIFT_PERMS_SYNC.md` (ของขวัญ/สิทธิ์), `PLAN_LIQUID_GLASS.md`, `DESIGN_BG_UPLOAD.md` (หลอดอัปโหลด), `PLAN_PET_TALK.md`
+2. **โทรเสียง/วิดีโอ**: ขึ้นว่าโทรไม่ได้เพราะไม่ใช่เพื่อน (เช็คกฎ friendships) • สายเข้าต้องเด้งเต็มจอ + แจ้งเตือนตอนอยู่เบื้องหลัง • เลือกเสียงแจ้งเตือน/เสียงเรียกเข้าจากคลังเสียง OFFICIAL
+3. **คลังเพลง** ให้ใช้งานได้ตามที่เคยสั่งไว้กับ ChatGPT (ค้นใน docs/โค้ด/branch `realworld/*`)
+4. รออนุมัติ/รอคำตอบ: `PLAN_STABILITY.md` (S1–S4), `PLAN_GIFT_PERMS_SYNC.md` (ของขวัญ/สิทธิ์), `PLAN_LIQUID_GLASS.md`, `DESIGN_BG_UPLOAD.md` (หลอดอัปโหลด), `PLAN_PET_TALK.md`
 
 ## รอเจ้าของทำเอง
 - Cloudflare Worker `yuko-media-app`: `CLD_KEY`/`CLD_SECRET` ไม่ตรง Cloudinary (อัปโหลดเจอ Invalid Signature → ตอนนี้แอปใช้ preset สำรอง ซึ่งไม่บีบอัดวิดีโอ)

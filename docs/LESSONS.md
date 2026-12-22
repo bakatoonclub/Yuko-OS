@@ -191,3 +191,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - **MutationObserver + classList (v2.440)**: `classList.remove/add` สร้าง mutation แม้ค่าไม่เปลี่ยน ถ้าเรียกใน observer ของ class เดียวกันจะวนไม่จบจนหน้าค้าง — เช็ค `contains` ก่อนเสมอ
 
 - v2.442: ห้ามลบเอกสาร Cloud เพราะ "ไม่อยู่ในรายการในเครื่อง" (เครื่องตัด/จำกัดจำนวนได้) ลบเฉพาะที่ผู้ใช้สั่งลบจริง
+
+- v2.443: ตัดสื่อออกจาก localStorage ได้เฉพาะ data: และต้องมีทางดึงกลับเสมอ • รายการ have ที่ส่งให้แคชฟีดต้องมีเฉพาะเอกสารที่ข้อมูลครบ
