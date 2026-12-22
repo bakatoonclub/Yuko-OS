@@ -64,6 +64,7 @@
       f('album', 'อัลบั้ม', 'ชื่ออัลบั้ม', 80) + '<div style="display:flex;gap:8px"><div style="flex:1">' + f('year', 'ปี', 'เช่น 2026', 4) + '</div><div style="flex:1"><label>หมวดอารมณ์<select data-f="mood">' + opt(moods, x.mood || '') + '</select></label></div></div>' +
       f('copyright', 'เจ้าของลิขสิทธิ์', '℗ ปี ค่ายหรือเจ้าของ', 160) + '<label>สิทธิ์การใช้งานของเรา *<select data-f="license"><option value="">— เลือก —</option>' + opt(LICENSE, x.license || '') + '</select></label>' + f('link', 'ลิงก์แหล่งที่มา', 'https://…', 300, 'url') +
       '<label>เนื้อเพลง (วางเองเฉพาะที่มีสิทธิ์เผยแพร่)<textarea data-f="lyrics" maxlength="4000" rows="5" style="width:100%;margin-top:4px;background:#0f0d18;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:16px;color:#fff">' + E(x.lyrics) + '</textarea></label>' +
+      '<div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);font-size:11.5px;color:#fde68a;line-height:1.5">⚖️ ลงได้เฉพาะเพลงที่เราแต่งเอง ได้รับอนุญาตเป็นหลักฐาน หรือเป็นเพลงปลอดค่าลิขสิทธิ์/Creative Commons • เพลงของคนอื่นจาก Spotify, Apple Music, YouTube ใช้ไม่ได้ แม้ให้เครดิตแล้ว<label style="display:flex;gap:8px;align-items:flex-start;color:#fff;margin-top:8px"><input type="checkbox" data-f="attest" style="flex:none;width:18px;height:18px"> ฉันยืนยันว่ามีสิทธิ์เผยแพร่เพลง ปก และเนื้อเพลงนี้</label></div>' +
       '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="hidden"' + (x.hidden ? ' checked' : '') + '> ซ่อนจากผู้ใช้ (ยังไม่ให้เลือก)</label>' +
       '<div data-st style="font-size:12px;color:#fde68a;margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px">' + (song ? '<button type="button" class="bt bad" data-a="del">ลบ</button>' : '') + '<span style="flex:1"></span><button type="button" class="bt pri" data-a="save">' + (isOwn ? 'บันทึก' : 'ส่งให้เจ้าของอนุมัติ') + '</button></div></div>';
     document.body.appendChild(el);
@@ -128,6 +129,10 @@
       if (!val('title') || !val('artist')) return st('กรอกชื่อเพลงและศิลปินก่อนค่ะ');
       if (!val('license')) return st('เลือกสิทธิ์การใช้งานก่อนค่ะ');
       if (!song && !audio) return st('เลือกไฟล์เสียงก่อนค่ะ');
+      var lic = val('license');
+      if (lic !== 'own' && !val('copyright') && !val('link')) return st('สิทธิ์แบบนี้ต้องระบุเจ้าของลิขสิทธิ์ หรือลิงก์หลักฐาน/ที่มา');
+      if (lic === 'cc' && !val('copyright')) return st('Creative Commons ต้องใส่ชื่อเจ้าของเพื่อให้เครดิต');
+      if (!q('attest').checked) return st('ติ๊กยืนยันสิทธิ์ก่อนบันทึกค่ะ');
       var link = val('link'); if (link && !/^https:\/\//.test(link)) return st('ลิงก์ต้องขึ้นต้นด้วย https://');
       busy = true; b.disabled = true;
       try {

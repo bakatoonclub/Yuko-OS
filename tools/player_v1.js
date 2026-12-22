@@ -42,7 +42,7 @@
     a.play().catch(function () {}); draw();
   }
   function toggle(t) { if (cur && t && cur.url === t.url && au && !au.paused) au.pause(); else if (t) play(t); }
-  function list() { return lib.filter(function (x) { return owner() || !x.hidden; }); }
+  function list() { return lib.filter(function (x) { return owner() || (!x.hidden && x.license); }); }
   function step(d) { var l = list(); if (!l.length || !cur) return; var i = l.findIndex(function (x) { return x.url === cur.url; }); play(l[(i + d + l.length) % l.length]); }
   var mm = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
   function note(m) { var n = document.querySelector('#rwMplay [data-note]'); if (n) n.textContent = m; }
@@ -87,7 +87,7 @@
     if (artist && !(t && same(t.artist, artist))) { var f = rows[0], fc = f && cover(f); s.querySelector('.disc').style.backgroundImage = fc ? 'url("' + fc + '")' : ''; s.querySelector('.disc').textContent = fc ? '' : '🎤'; s.querySelector('[data-title]').textContent = artist; s.querySelector('[data-artist]').textContent = 'ศิลปินในคลัง OFFICIAL'; }
     s.querySelector('.ls').innerHTML = err ? '<p class="em">' + E(err) + '</p>' : rows.length ? rows.map(function (x) {
       var cv = cover(x);
-      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
+      return '<div class="tr" data-u="' + E(x.url) + '"><button type="button" class="go" data-a="tr">▶</button><span class="cv"' + (cv ? ' style="background-image:url(&quot;' + E(cv) + '&quot;)"' : '') + '>' + (cv ? '' : '🎵') + '</span><span class="n"><b>' + E(x.title) + '</b><small>' + E((x.artist || '') + (x.hidden ? ' • ซ่อนอยู่' : '') + (x.license ? '' : ' • ⚠️ ยังไม่ระบุสิทธิ์')) + '</small></span>' + (x.id ? '<button type="button" class="mi" data-a="use" title="ใช้ในโพสต์">✍️</button>' : '') + (owner() && x.id ? '<button type="button" class="mi" data-a="ed" title="แก้ไข">✏️</button>' : '') + '</div>';
     }).join('') : '<p class="em">ยังไม่มีเพลงในคลัง</p>';
     sync(); time();
   }
@@ -105,7 +105,7 @@
         '<div class="card"><div class="top"><div class="disc">🎵</div><div class="meta"><b data-title></b><small data-artist data-a="artist"></small></div></div><canvas width="600" height="90"></canvas>' +
         '<input type="range" data-seek min="0" max="1000" value="0" aria-label="กรอเพลง"><div class="tm"><span data-t>0:00</span><span data-d>0:00</span></div>' +
         '<div class="ctl"><button type="button" data-a="prev" aria-label="เพลงก่อนหน้า">⏮</button><button type="button" data-a="pp" class="pp" aria-label="เล่นหรือหยุด">▶</button><button type="button" data-a="next" aria-label="เพลงถัดไป">⏭</button></div>' +
-        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details></div>' +
+        '<div class="ql">' + Q.map(function (q) { return '<button type="button" data-a="q" data-q="' + q[0] + '"' + (quality() === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div><small data-note class="cr"></small><details data-ly hidden><summary>📝 เนื้อเพลง</summary><div></div></details><button type="button" class="rep" data-a="rep">⚖️ แจ้งเพลงละเมิดลิขสิทธิ์</button></div>' +
         '<input type="text" data-k placeholder="ค้นหาเพลง ศิลปิน อัลบั้ม"><div class="ls"></div></div>';
       s.addEventListener('input', function (e) {
         if (e.target.hasAttribute('data-k')) return draw();
@@ -117,6 +117,7 @@
         var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, row = b.closest('.tr'), x = row && lib.concat(cur ? [cur] : []).find(function (m) { return m.url === row.dataset.u; });
         if (a === 'x') close();
         else if (a === 'back') { artist = ''; draw(); }
+        else if (a === 'rep') { if (!cur || !cur.id) return note('เลือกเพลงที่ต้องการแจ้งก่อนค่ะ'); if (au) au.pause(); window.openReport({ type: 'song', id: cur.id, uid: '', label: 'เพลง “' + cur.title + '” — ' + (cur.artist || '') }); var d = document.getElementById('repDlg'); if (d) { d.style.zIndex = '9800'; var w = d.querySelector('#repWhy'); [].forEach.call(w.options, function (o) { if (o.text.indexOf('ลิขสิทธิ์') >= 0) o.selected = true; }); } }
         else if (a === 'artist') { if (cur && cur.artist) { artist = cur.artist; s.querySelector('[data-k]').value = ''; draw(); } }
         else if (a === 'tr') toggle(x);
         else if (a === 'pp') { if (cur) toggle(cur); else if (list()[0]) play(list()[0]); }
@@ -179,6 +180,7 @@
     '#rwMplay details{margin-top:6px;font-size:12px}#rwMplay details div{max-height:22dvh;overflow-y:auto;white-space:pre-wrap;color:#e2e8f0;line-height:1.6;margin-top:4px}' +
     '#rwMplay .sh.art .top{flex-direction:column;text-align:center}#rwMplay .sh.art .disc{width:128px;height:128px;font-size:46px;box-shadow:0 0 34px rgba(167,139,250,.55)}#rwMplay .sh.art .meta{align-items:center;max-width:100%}#rwMplay .sh.art .meta b{font-size:19px}#rwMplay [data-artist]{cursor:pointer}#rwMplay [hidden]{display:none}' +
     '.rwCr{display:flex;align-items:center;gap:8px;margin-top:5px;max-width:100%}.rwCr .d{flex:none;width:30px;height:30px;border-radius:99px;background:repeating-radial-gradient(circle,#171427 0 1.5px,#3b3361 1.5px 3px) center/cover;border:2px solid #a78bfa}.rwCr.pl .d{animation:rwMplaySpin 4s linear infinite}.rwCr .c{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.rwCr button{font-size:12px;font-weight:800;color:#c4b5fd;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}.rwCr small{font-size:10px;color:#94a3b8;line-height:1.35}.rwCr a{color:#7dd3fc;text-decoration:underline}#svCredit{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 108px);z-index:20;text-shadow:0 1px 3px #000}' +
+    '#rwMplay .rep{display:block;margin-top:6px;font-size:10.5px;color:#94a3b8;text-decoration:underline;min-height:0!important;padding:0!important;background:transparent!important;border:0!important}' +
     '#rwMplay .top{display:flex;gap:12px;align-items:center}#rwMplay .disc{flex:none;width:68px;height:68px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:26px;background:repeating-radial-gradient(circle,#171427 0 2px,#2b2546 2px 4px) center/cover;border:3px solid rgba(196,181,253,.7)}#rwMplay .disc.spin{animation:rwMplaySpin 6s linear infinite}@keyframes rwMplaySpin{to{rotate:360deg}}' +
     '#rwMplay .meta{min-width:0;display:flex;flex-direction:column}#rwMplay .meta b,#rwMplay .meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rwMplay .meta b{font-size:16px}#rwMplay .meta small{color:#c4b5fd;font-size:12px}' +
     '#rwMplay canvas{width:100%;height:54px;display:block;margin-top:8px}#rwMplay input[type=range]{width:100%;accent-color:#a78bfa;margin-top:4px;-webkit-appearance:auto!important;appearance:auto!important}#rwMplay .tm{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8}' +
