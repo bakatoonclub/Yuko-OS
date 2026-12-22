@@ -277,3 +277,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - v2.581 เสียงพากย์ฟังทึบเพราะ polish() ย่อเหลือ 22,050 Hz แบบหยิบจุดเว้นจุด → ห้ามลด sample rate เอง ให้คลาวด์แปลงตอนส่ง
 
 - v2.582 ช่อง grid ที่มีแถวเลื่อนแนวนอนข้างใน ต้องใช้ minmax(0,1fr) ไม่งั้นแถวดันหน้าให้กว้างล้นจอมือถือ
+
+- v2.584: MutationObserver ที่หยุดสื่อเมื่อ node ถูก "ลบ" ต้องเช็ค `n.isConnected` เพราะการห่อกล่องใหม่ (insertBefore+appendChild) ก็ขึ้นเป็น removedNodes • ตัวแต่งการ์ดห้ามใช้ debounce แบบเลื่อนเวลาออกไปเรื่อยๆ (หน้าที่ขยับตลอดจะไม่ได้แต่งเลย) ใช้ throttle • วิดีโอที่ src ถูกพักไว้ใน `data-rwsrc` ยังต้องแต่งการ์ดได้
