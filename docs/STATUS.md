@@ -473,3 +473,5 @@
 - v2.367 โลกเปิด W1 (เบต้า): ฉาก 2D เดินกับน้อง เก็บอาหาร/RW (เพดาน 20 ชิ้น/30 RW ต่อวัน) + ตลาดในโลก — tools/world_v1.js, window.rwWorld; ดู docs/PLAN_OPENWORLD.md
 - v2.366 ปาร์ตี้: ตัวบอกคนพูด (parties/{pid}/talk presence), แชตส่งรูป (img) + รีแอคชัน (rx) — rules test 161/0
 - 2026-12-21 เพิ่ม docs/HANDOFF.md + .claude/skills/yuko-os/yuko-os.skillknowledge + ชี้จาก INDEX.md/CLAUDE.md (เริ่ม session ใหม่ประหยัดโควตา)
+- v2.434 (บน main v2.433 ของ Codex) Cosplay Hub Invalid Signature fallback + เลขแชตค้าง + น้องหลบมุม
+- v2.435 ปุ่ม ✦ ผู้ช่วยลอยเหนือแถบเมนู (rwOrbV2) + ปุ่มแถบล่างเท่ากัน
