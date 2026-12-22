@@ -1,5 +1,8 @@
 # BACKLOG — งานใหญ่ที่ค้าง / งานที่เสร็จแล้ว (ห้ามทำซ้ำ)
 
+## 🏡 บ้าน/สวน 3 มิติ + เยี่ยมบ้าน (รอพี่อนุมัติ)
+- แผน: `docs/PLAN_HOME.md` • งานค้างรวมล่าสุด: `docs/AI_RELAY.md` ข้อ 3
+
 ## ความปลอดภัย (รอพี่แบงค์)
 - Firebase Console → App Check → Cloud Firestore → ดู metrics ให้คำขอ verified เกือบทั้งหมดก่อน แล้วกด Enforce
 - repo bakatoonclub/yuko-os เป็น public: ถ้าจะซ่อนซอร์สต้องทำ private (GitHub Pages ของ private repo ต้องใช้แผนเสียเงิน) หรือย้ายโฮสต์
