@@ -38,6 +38,7 @@
         ['🎨', 'ทีมนักวาด', 'ให้สิทธิ์ส่งชุด', 'rgba(45,212,191,.4)', o, 0, 'artteam'],
         ['🗂️', 'จัดการคลังเพลง', 'ฟัง ซ่อน ลบ', 'rgba(148,163,184,.35)', o, 0, 'musman']]],
       ['🎙️ Creator นักพากย์ (ได้รับอนุญาตเท่านั้น)', [
+        ['<img src="icons/realtake.svg" alt="" width="34" height="34">', 'RealTake', 'อัดและมิกซ์หลายแทร็ก', 'rgba(167,139,250,.5)', vo, 0, 'rtk'],
         ['🎙️', 'พากย์เสียง', 'อัดเสียงให้น้องพูด', 'rgba(236,72,153,.45)', vo, 0, 'new'],
         ['📂', 'เสียงของฉัน', 'สถานะและลบที่รออนุมัติ', 'rgba(139,92,246,.45)', vo, 0, 'mine']]],
       ['🎼 ทีมเพลง (ได้รับอนุญาตเท่านั้น)', [
@@ -84,7 +85,7 @@
       else if (k === 'play') { try { SOUNDS[b.dataset.i][3](); } catch (er) { showToast('เล่นเสียงนี้ไม่ได้ในเครื่องนี้', 'warn'); } }
       else if (k === 'tg') { var s = SOUNDS[b.dataset.i]; if (s[2] === 'voice') { try { localStorage.setItem('rw_pv_off', voiceOn() ? '1' : '0'); } catch (er) {} } else setFx(s[2], !fx(s[2])); setTimeout(draw, 80); }
       else if (k === 'go') {
-        var GO = { review: function () { window.rwVoiceStudio('review'); }, actors: function () { window.rwVoiceStudio('actors'); }, new: function () { window.rwVoiceStudio('new'); }, mine: function () { window.rwVoiceStudio('mine'); },
+        var GO = { review: function () { window.rwVoiceStudio('review'); }, actors: function () { window.rwVoiceStudio('actors'); }, rtk: function () { window.rwRealTake.open(); }, new: function () { window.rwVoiceStudio('new'); }, mine: function () { window.rwVoiceStudio('mine'); },
           appr: function () { window.rwApprovals(); }, artnew: function () { window.rwArtStudio.open('new'); }, artmy: function () { window.rwArtStudio.open('my'); }, artrev: function () { window.rwArtStudio.open('rev'); }, artteam: function () { window.rwArtStudio.open('team'); }, grant: function () { window.rwMusicGrants(); }, musman: function () { window.rwMusicManage(); }, song: function () { window.rwSongEditor(null); },
           meme: function () { window.rwStickers.open(null, 'sys'); }, market: function () { window.rwPetCore && window.rwPetCore.market(); }, pet: function () { window.rwPetHub && window.rwPetHub(); } };
         var f = GO[b.dataset.k]; if (!f) return showToast('กำลังวางแผนอยู่ เร็ว ๆ นี้ค่ะ', 'info'); close(); setTimeout(f, 60);
