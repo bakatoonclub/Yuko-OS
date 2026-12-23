@@ -62,7 +62,7 @@
     var t = (M.join(', ') + (F.length ? ' feat. ' + F.join(', ') : '')).slice(0, 60); if (!a.value.trim() || a.value === a.dataset.auto || (M.length + F.length > 1 && window.rwArtistMain(a.value) === M[0])) a.value = t; a.dataset.auto = t;
   }
   document.addEventListener('click', function (e) {
-    if (!e.target.closest) return; var p = e.target.closest('[data-cp]'), x = e.target.closest('[data-cx]'); if (!p && !x) return; e.preventDefault(); var g = (p || x).closest('.rwCrG'), root = g.closest('.sh');
+    if (!e.target.closest) return; var p = e.target.closest('[data-cp]'), x = e.target.closest('[data-cx]'); if (!p && !x) return; var g = (p || x).closest('.rwCrG'); if (!g) return; /* v2.624 ปุ่มอื่นที่ใช้ data-cp ไม่ใช่ของเรา */ e.preventDefault(); var root = g.closest('.sh');
     if (p) { if (g.querySelectorAll('.rwCrR').length >= 10) return showToast('ใส่ได้สูงสุด 10 คน', 'info'); var k = p.dataset.cp; g.insertAdjacentHTML('beforeend', rowHtml(k, '', k === 'sing' && g.querySelectorAll('.rwCrR').length > 0)); var i = g.lastElementChild.querySelector('input'); i.focus(); }
     else { x.closest('.rwCrR').remove(); if (window.rwPolish && window.rwPolish.snd) try { window.rwPolish.snd('close'); } catch (er) {} autoName(root); }
   });

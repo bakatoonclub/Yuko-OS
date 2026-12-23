@@ -53,7 +53,8 @@
   function closeBm() { if (!bm) return; const m = bm; bm = null; m.classList.remove('on'); sfx('down'); if (fab) { fab.classList.remove('open'); const d = fab.querySelector('.dd'); d && d.setAttribute('aria-expanded', 'false'); } setTimeout(function () { m.remove(); }, 260); document.removeEventListener('pointerdown', outBm, true); document.removeEventListener('keydown', keyBm, true); }
   function outBm(e) { if (bm && !bm.contains(e.target) && !(fab && fab.contains(e.target))) closeBm(); }
   function keyBm(e) { if (e.key === 'Escape') closeBm(); }
-  function toggleBm() { if (bm) return closeBm(); if (!fab) return; wake(); clearTimeout(idleTm);
+  function toggleBm() { if (typeof openLeftDrawer === 'function' && document.getElementById('fbLeftDrawer')) { var d0 = document.getElementById('fbLeftDrawer'); return d0.classList.contains('hidden') ? openLeftDrawer() : closeLeftDrawer(); } /* v2.624 คอมใช้เมนูเดียวกับมือถือ/แท็บเล็ต ทุกปุ่มจึงครบและหน้าตาเดียวกัน (เมนูลอยเดิมด้านล่างเป็นตัวสำรอง) */
+    if (bm) return closeBm(); if (!fab) return; wake(); clearTimeout(idleTm);
     const nav = document.querySelector('aside nav'); let n = 0, h = '';
     let q = 0, dm = 0; try { q = window.rwQuest && window.rwQuest.ready ? window.rwQuest.ready() : 0; } catch (e) {} try { const u = state.dmUnread || {}; dm = Object.keys(u).reduce(function (a, k) { return a + (Number(u[k]) || 0); }, 0); } catch (e) {}
     h += '<div class="wr"><div><b>' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }) + '</b>เวลา</div><div class="' + (q ? 'hot' : '') + '"><b>' + q + '</b>📜 ภารกิจรอรับ</div><div class="' + (dm ? 'hot' : '') + '"><b>' + dm + '</b>💌 ข้อความใหม่</div></div>';
@@ -71,7 +72,7 @@
     if (fab || !desk()) return; fab = document.createElement('div'); fab.id = 'rwLogoFab'; fab.className = 'rw-logo'; fab.setAttribute('role', 'button'); fab.setAttribute('aria-label', 'RealWorld โลโก้ — กดรีเฟรชฟีด ลากย้ายได้'); fab.innerHTML = '<img src="icons/ghost.svg" alt=""><span class="tx">RealWorld</span><button type="button" class="dd" aria-label="เปิดเมนู" aria-expanded="false">▾</button>'; document.body.appendChild(fab);
     const p = placed(); place(p.c, p.ox, p.oy);
     let dr = null, moved = false;
-    fab.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.dd')) { wake(); return; } wake(); dr = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; try { fab.setPointerCapture(e.pointerId); } catch (er) {} });
+    fab.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.dd,.rwBl')) { wake(); return; } wake(); dr = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; try { fab.setPointerCapture(e.pointerId); } catch (er) {} });
     fab.addEventListener('pointermove', function (e) { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (!moved && Math.hypot(dx, dy) > 6) { moved = true; fab.classList.add('drg'); } if (moved) { fab.style.left = Math.max(0, Math.min(innerWidth - fab.offsetWidth, dr.l + dx)) + 'px'; fab.style.top = Math.max(0, Math.min(innerHeight - fab.offsetHeight, dr.t + dy)) + 'px'; } });
     fab.addEventListener('pointerup', function () {
       if (!dr) return; dr = null; fab.classList.remove('drg');
@@ -79,7 +80,8 @@
       else { burst(); try { window.rwRefreshFeed && window.rwRefreshFeed(); } catch (e) {} }
       wake();
     });
-    fab.querySelector('.dd').addEventListener('click', function (e) { e.stopPropagation(); toggleBm(); }); fab.addEventListener('mouseenter', wake); fab.addEventListener('mouseleave', wake); window.addEventListener('resize', function () { const q = placed(); place(q.c, q.ox, q.oy); }); wake();
+    fab.querySelector('.dd').addEventListener('click', function (e) { e.stopPropagation(); toggleBm(); });
+    if (window.rwBell) { const bl = document.createElement('button'); bl.type = 'button'; bl.className = 'rwBl'; bl.innerHTML = window.rwBell.html(); fab.appendChild(bl); bl.addEventListener('click', function (e) { e.stopPropagation(); window.rwBell.open(bl); }); window.rwBell.badge(); } fab.addEventListener('mouseenter', wake); fab.addEventListener('mouseleave', wake); window.addEventListener('resize', function () { const q = placed(); place(q.c, q.ox, q.oy); }); wake();
   }
   function tick() { try { applySb(); if (desk()) buildFab(); else if (fab) { fab.remove(); fab = null; } const cu = typeof getCurrentUser === 'function' ? getCurrentUser() : null; } catch (e) {} }
   setTimeout(tick, 1200); setInterval(tick, 4000);
