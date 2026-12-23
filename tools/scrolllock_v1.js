@@ -6,7 +6,7 @@
   /* ชั้นลอยที่คลุมจอของจุดนี้ */
   function layer(n) { var hit = null; for (; n && n !== document.body && n !== H; n = n.parentElement) { if (n.nodeType !== 1) continue; if (getComputedStyle(n).position === 'fixed') { var r = n.getBoundingClientRect(); if (r.width >= innerWidth * .9 && r.height >= innerHeight * .7) hit = n; } } return hit; }
   function look() {
-    t = 0; var w = innerWidth, h = innerHeight, L = null, P = [[.5, .5], [.04, .3], [.96, .3], [.5, .2]]; for (var i = 0; i < P.length && !L; i++) { L = layer(document.elementFromPoint(w * P[i][0], h * P[i][1])); }
+    t = 0; if (on && window.__rwGm && H.classList.contains('rwInWorld') && !H.classList.contains('rwInW')) return; /* v2.634 กำลังเล่นเกม: ล็อกไว้แล้ว ไม่ต้องตรวจซ้ำทุกครั้งที่จอเปลี่ยน */ var w = innerWidth, h = innerHeight, L = null, P = [[.5, .5], [.04, .3], [.96, .3], [.5, .2]]; for (var i = 0; i < P.length && !L; i++) { L = layer(document.elementFromPoint(w * P[i][0], h * P[i][1])); }
     cur = L; if (!!L === on) return; on = !!L; if (on) { var mn = document.querySelector('main'), mo2 = mn && /auto|scroll/.test(getComputedStyle(mn).overflowY); H.classList.toggle('rwLockM', !!mo2); /* คอม: หน้าเลื่อนอยู่ใน <main> */ H.classList.toggle('rwLockG', innerWidth - H.clientWidth > 0); H.classList.add('rwLock'); document.addEventListener('touchmove', move, { passive: false, capture: true }); } else { H.classList.remove('rwLock', 'rwLockG', 'rwLockM'); document.removeEventListener('touchmove', move, { capture: true }); }
   }
   var ask = function () { if (!t) t = setTimeout(look, 60); };

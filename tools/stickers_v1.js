@@ -193,15 +193,7 @@
     var b = e.target.closest && e.target.closest('[data-stk-lib],#btnDmStk'); if (!b) return; e.preventDefault(); e.stopPropagation();
     open(b.id === 'btnDmStk' ? { dm: true } : { pid: b.getAttribute('data-stk-lib') });
   }, true);
-  /* แตะสติกเกอร์ของเพื่อนค้างไว้ = เก็บเข้าคลัง */
-  var t = 0;
-  document.addEventListener('pointerdown', function (e) {
-    var i = e.target; if (!i || i.tagName !== 'IMG' || i.closest('#rwStk') || !(i.classList.contains('stk') || (i.getAttribute('src') || '').indexOf('#stk') > 0)) return;
-    var x = e.clientX, y = e.clientY;
-    var stop = function (ev) { if (ev && ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 10) return; clearTimeout(t); ['pointerup', 'pointercancel', 'pointermove'].forEach(function (n) { document.removeEventListener(n, stop, true); }); };
-    ['pointerup', 'pointercancel', 'pointermove'].forEach(function (n) { document.addEventListener(n, stop, true); });
-    t = setTimeout(function () { stop(); if (keep(i.getAttribute('src'))) showToast('เก็บสติกเกอร์เข้าคลังแล้ว 🖼️', 'success'); }, 550);
-  }, true);
+  /* แตะสติกเกอร์ค้าง = เล่นภาพพร้อมเสียง + ปุ่มเก็บเข้าคลัง (ย้ายไป memesound_v1 ตั้งแต่ v2.634) */
   var dm = $('btnSendDm');
   if (dm && !$('btnDmStk')) { var b = document.createElement('button'); b.type = 'button'; b.id = 'btnDmStk'; b.className = 'rwStkBtn'; b.title = 'สติกเกอร์ของฉัน'; b.textContent = '🖼️'; dm.parentNode.insertBefore(b, dm); }
   setTimeout(loadMemes, 7000);
