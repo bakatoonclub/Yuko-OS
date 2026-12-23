@@ -54,7 +54,7 @@
     if (an || noCors) return;
     try {
       var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      AC = AC || new A(); var s = AC.createMediaElementSource(el()); gn = AC.createGain(); an = AC.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.78; ln = AC.createGain(); ln.gain.value = luGain(cur && cur.url); s.connect(an); an.connect(gn); gn.connect(ln); ln.connect(AC.destination); /* เบาเสียงด้วย gain เพราะ iOS ไม่ให้ปรับ volume */
+      AC = AC || new A(); var s = AC.createMediaElementSource(el()); gn = AC.createGain(); an = AC.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.78; ln = AC.createGain(); ln.gain.value = luGain(cur && cur.url); s.connect(an); an.connect(gn); gn.connect(ln); ln.connect((window.rwMix ? window.rwMix.bus(AC, 'music') : AC.destination)); el().__mxB = 1; /* เบาเสียงด้วย gain เพราะ iOS ไม่ให้ปรับ volume */
     } catch (e) { an = null; }
   }
   /* v2.561 ลำโพงกลางถูกเปลี่ยน: ตัวเล่นผูกกับลำโพงเก่า ต้องสร้างใหม่แล้วเล่นต่อที่เดิม */

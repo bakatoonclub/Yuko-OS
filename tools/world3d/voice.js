@@ -30,7 +30,7 @@ export function voice(X) {
   function leave() { [...P.keys()].forEach(shut); stopMic(); v = 0; send(); if (ac) ac.suspend().catch(() => {}); btn.style.setProperty('--l', 0); face(); }
   async function join() {
     if (wait) return; const n = N(); if (!can) return tip('เครื่องหรือเบราว์เซอร์นี้ยังใช้ไมค์ไม่ได้'); if (!n || !n.live()) return tip(n && !n.on() ? 'เปิดเล่นออนไลน์ในหน้าตั้งค่าก่อน' : 'กำลังต่อโลกออนไลน์ รอสักครู่'); wait = 1; btn.classList.add('wt');
-    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); bus = ac.createDynamicsCompressor(); bus.threshold.value = -14; bus.ratio.value = 4; bus.connect(ac.destination); } ac.resume().catch(() => {}); await take(); if (dead) return stopMic(); v = 2; set('vok', 1); send(); sfx('ok'); tip('ไมค์เปิดแล้ว คนใกล้ตัวที่เปิดเสียงจะได้ยินคุณ'); }
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); bus = ac.createDynamicsCompressor(); bus.threshold.value = -14; bus.ratio.value = 4; bus.connect(window.rwMix ? window.rwMix.bus(ac, 'talk') : ac.destination); } ac.resume().catch(() => {}); await take(); if (dead) return stopMic(); v = 2; set('vok', 1); send(); sfx('ok'); tip('ไมค์เปิดแล้ว คนใกล้ตัวที่เปิดเสียงจะได้ยินคุณ'); }
     catch (e) { stopMic(); tip(e && e.name === 'NotAllowedError' ? 'ยังไม่ได้อนุญาตไมค์ เปิดสิทธิ์ไมโครโฟนให้เว็บนี้ในตั้งค่าเครื่องก่อน' : e && e.name === 'NotFoundError' ? 'ไม่พบไมค์ในเครื่องนี้' : 'เปิดไมค์ไม่สำเร็จ ลองใหม่อีกครั้ง'); } finally { wait = 0; btn.classList.remove('wt'); face(); }
   }
   const live = () => { if (mic) mic.getAudioTracks().forEach(t => { t.enabled = v === 2 && !document.hidden; }); };

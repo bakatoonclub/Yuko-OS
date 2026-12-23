@@ -7,7 +7,7 @@
   var appMute = function () { try { return !!window.__rwMute || localStorage.getItem('rw_fx_sound') === '0'; } catch (e) { return false; } };
   function make(url) {
     var a = new Audio(), g = null; a.crossOrigin = 'anonymous'; a.loop = true; a.preload = 'auto';
-    try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = AC || new A(); g = AC.createGain(); g.gain.value = 0; AC.createMediaElementSource(a).connect(g); g.connect(AC.destination); } } catch (e) { g = null; }
+    try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = AC || new A(); g = AC.createGain(); g.gain.value = 0; AC.createMediaElementSource(a).connect(g); g.connect((window.rwMix ? window.rwMix.bus(AC, 'music') : AC.destination)); a.__mxB = 1; } } catch (e) { g = null; }
     a.src = url; return { a: a, g: g, t: 0 };
   }
   window.addEventListener('rwaudioreset', function () { var p = now; if (!p || !p.g) return; try { var o = p.a, on = !o.paused, t = o.currentTime; o.pause(); if (p.re) p.re(on, t); } catch (e) {} });

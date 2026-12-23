@@ -17,7 +17,7 @@
   var target = function (x) { var it = x.g && item(String(x.g).replace(/^desc_/, '')); return it ? { t: it.n, chr: it.g === 'chr' ? it.id : '', ic: it.ic || '🐾' } : /^bt_/.test(x.g) ? { t: 'ตอนเยี่ยมบ้าน', ic: '🏠' } : /^fx_|^menu_/.test(x.g) ? { t: 'เสียงประกอบ', ic: '✨' } : { t: 'ใช้ได้ทุกตัว', ic: '🐾' }; };
   var pic = function (t, m) { return t.chr && W.rwPetMini ? '<div class="mn">' + W.rwPetMini({ skin: t.chr, mood: m }) + '</div>' : '<div class="mn em">' + ((MD[m] || [])[0] || t.ic) + '</div>'; };
   var au = null, pl = null; function hush() { if (au) { au.pause(); au = null; } if (pl) { pl.innerHTML = ic('play'); pl.classList.remove('on'); pl = null; } }
-  function listen(b, u) { if (pl === b) return hush(); hush(); try { W.rwPetTalk.stop(); } catch (e) {} pl = b; b.innerHTML = ic('pause'); b.classList.add('on'); au = new Audio(u); au.__rwK = 'fx'; au.onended = au.onerror = hush; au.play().catch(function () { hush(); showToast('เล่นเสียงนี้ไม่ได้ตอนนี้', 'warn'); }); }
+  function listen(b, u) { if (pl === b) return hush(); hush(); try { W.rwPetTalk.stop(); } catch (e) {} pl = b; b.innerHTML = ic('pause'); b.classList.add('on'); au = new Audio(u); au.__rwK = 'fx'; au.__mxK = 'voice'; au.onended = au.onerror = hush; au.play().catch(function () { hush(); showToast('เล่นเสียงนี้ไม่ได้ตอนนี้', 'warn'); }); }
   var sheet = function (id, t, h) { return W.rwCoin && W.rwCoin.sheet ? W.rwCoin.sheet(id, t, h) : null; };
   function watchShut(o) { new MutationObserver(function (_, m) { if (!o.isConnected) { m.disconnect(); hush(); } }).observe(document.body, { childList: true }); }
   /* ---------- หน้าผลงานของคนหนึ่ง ---------- */

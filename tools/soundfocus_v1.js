@@ -12,7 +12,7 @@
     var s = el.currentSrc || el.src; if (!s || s.indexOf('data:audio/wav;base64,UklGRiQAAABXQVZF') === 0) return true;
     return el.tagName === 'VIDEO' && el.readyState >= 2 && (el.mozHasAudio === false || (!!el.audioTracks && el.audioTracks.length === 0) || ('webkitAudioDecodedByteCount' in el && el.currentTime > .6 && el.webkitAudioDecodedByteCount === 0));
   }
-  function aud(el) { return !el.paused && !el.ended && !el.muted && !el.__rwOut && (el.__rwIn || !canVol || el.volume > .01) && !silent(el); }
+  function aud(el) { return !el.paused && !el.ended && !el.muted && !(window.rwMix && window.rwMix.of(el) === 0) && !el.__rwOut && (el.__rwIn || !canVol || el.volume > .01) && !silent(el); }
   function ramp(el, to, ms, done) {
     clearInterval(el.__rwT); if (!canVol) { if (done) done(); return; } var a = el.volume, t0 = Date.now();
     el.__rwT = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); try { el.volume = Math.max(0, Math.min(1, a + (to - a) * k)); } catch (e) {} if (k >= 1) { clearInterval(el.__rwT); if (done) done(); } }, 25);
