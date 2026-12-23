@@ -11,7 +11,7 @@ export function net(X) {
   const count = () => { const n = ws && my ? P.size + 1 : 0; chip.textContent = n ? n + ' คนออนไลน์' : ''; chip.classList.toggle('on', !!n); el.classList.toggle('oln', !!n); };
   function add(f, a, quiet) { if (!f || f.i === my) return; drop(f.i, 1); P.set(f.i, { f, x: a[0] / 10, z: a[1] / 10, y: a[2] / 10, r: a[3] / 100, s: a[4] | 0, sp: 0, g: null, t: Math.random() * 9, at: 0 }); if (!quiet) tell(f.n, 1); count(); }
   const free = o => { if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); } };
-  function drop(i, quiet) { const u = P.get(i); if (!u) return; free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f.n, 0); count(); }
+  function drop(i, quiet) { const u = P.get(i); if (!u) return; X.vo().gone(i); free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f.n, 0); count(); }
   /* v2.627 สร้างคนใหม่ทีละส่วน เฟรมละชิ้น: ตัว → น้อง → ป้ายชื่อ คนเข้าพร้อมกันหลายคนจึงไม่สะดุด */
   function body(u) {
     const k = u.bs = (u.bs || 0) + 1; if (k === 1) { const w = unpack(u.f.w); u.g0 = deck(person({ sex: u.f.g, skin: u.f.k, hair: u.f.h, cloth: w.o ? IT[w.o].c : u.f.c, cloth2: '#fff', wand: 1 }), w); return; }
@@ -21,12 +21,13 @@ export function net(X) {
   function msg(e) {
     let o; try { o = JSON.parse(e.data); } catch (x) { return; } if (!Array.isArray(o)) return; const t = o[0];
     if (t === 1) { const u = P.get(o[1]); if (u) { u.x = o[2] / 10; u.z = o[3] / 10; u.y = o[4] / 10; u.r = o[5] / 100; u.s = o[6] | 0; } }
-    else if (t === 2) { my = o[1]; [...P.keys()].forEach(i => drop(i, 1)); (o[2] || []).forEach(x => add(x[0], x[1], 1)); count(); if (first) { first = 0; if (P.size) tell('', 1, 'มีผู้เล่นอื่นอยู่ในโลก ' + P.size + ' คน'); } }
+    else if (t === 2) { my = o[1]; [...P.keys()].forEach(i => drop(i, 1)); (o[2] || []).forEach(x => add(x[0], x[1], 1)); count(); X.vo().hello(); if (first) { first = 0; if (P.size) tell('', 1, 'มีผู้เล่นอื่นอยู่ในโลก ' + P.size + ' คน'); } }
     else if (t === 3) add(o[1], o[2]); else if (t === 4) drop(o[1]);
     else if (t === 10) { const u = o[1] && P.get(o[1].i); if (u) { u.f = o[1]; free(u.g); free(u.q); u.g = u.q = u.g0 = u.q0 = null; u.bs = 0; } }
     else if (t === 11) { if (!o[1]) X.tip({ party: 'คนนี้มีปาร์ตี้อยู่แล้ว', full: 'ปาร์ตี้เต็มแล้ว (5 คน)', gone: 'คำชวนหมดอายุหรือเขาออกไปแล้ว' }[o[2]] || 'ชวนไม่สำเร็จ'); else { const u = P.get(o[1]); if (u) X.asked(o[1], u.f); } }
     else if (t === 12) { const was = pty.size; pty.clear(); (o[1] || []).forEach(i => { if (i !== my) pty.set(i, hpP.get(i) || 100); }); if (pty.size && !was) X.tip('เข้าปาร์ตี้แล้ว'); else if (!pty.size && was) X.tip('ออกจากปาร์ตี้แล้ว'); lastH = -1; X.party(); }
     else if (t === 16 || (t === 6 && o[1])) { const u = P.get(o[1]), me = o[1] === my; X.heard(t === 6 ? 'all' : 'near', me ? 'คุณ' : u ? u.f.n : esc(o[3]) || 'ผู้เล่น', String(o[2] || ''), me, u); }
+    else if (t === 20) { const u = P.get(o[1]); if (u) u.f.v = o[2] | 0; } else if (t === 21) X.vo().got(o[1], String(o[2] || '')); else if (t === 22) X.vo().ice(o[1]);
     else if (t === 14) { const u = P.get(o[1]); X.said(u ? u.f.n : 'คุณ', String(o[2] || '')); }
     else if (t === 15) { hpP.set(o[1], o[2]); more.set(o[1], o.slice(3)); if (pty.has(o[1])) { pty.set(o[1], o[2]); X.party(); } }
     else if (t === 6 && !o[1]) X.refused(o[2]);
@@ -50,5 +51,5 @@ export function net(X) {
       if (u.q.visible) { const a = Math.atan2(u.gx - u.qx, u.gz - u.qz), D = Math.hypot(u.gx - u.qx, u.gz - u.qz), m = D > 1.7 ? Math.min(1, dt * 3.2) * (D - 1.5) : 0; u.qx += Math.sin(a) * m; u.qz += Math.cos(a) * m; u.q.position.set(u.qx, Math.max(X.H(u.qx, u.qz), -1.9), u.qz); u.q.rotation.y = a; u.q.userData.pose(tm + u.t, m / Math.max(.001, dt), 0, 0); }
     });
   }
-  setTimeout(join, 900); return { pty, more, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), say: (k, t) => out([k, t]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
+  setTimeout(join, 900); return { pty, more, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), say: (k, t) => out([k, t]), sig: (i, s) => out([21, i, s]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
 }

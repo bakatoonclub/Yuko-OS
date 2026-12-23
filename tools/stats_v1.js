@@ -154,13 +154,15 @@
   /* ---------- เสียงของชิ้นในตลาด/เมนูโลกน้อง ---------- */
   var MENUS = { rwBag: 'menu_bag', rwMk: 'menu_market', rwPh: 'menu_hub', rwPlay: 'menu_play', rwPf: 'menu_profile' };
   new MutationObserver(function (ms) {
-    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.id && MENUS[n.id] && window.rwVoicePlayTg) window.rwVoicePlayTg(MENUS[n.id]); if (n.id === 'rwMkPv') previewVoice(n); }); });
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.id && MENUS[n.id] && window.rwVoicePlayTg) window.rwVoicePlayTg(MENUS[n.id]); if (n.id === 'rwMkPv') previewVoice(n); }); if (window.rwItemVoice) m.removedNodes.forEach(function (n) { if (n.id === 'rwMkPv' && !document.getElementById('rwMkPv')) window.rwItemVoice.stop(); }); });
   }).observe(document.body, { childList: true });
+  /* v2.628 เจ้าของอนุมัติหรือบันทึกเสียงไอเท็มแล้ว: การ์ดที่เปิดอยู่เล่นเสียงใหม่ให้ฟังทันที */
+  window.addEventListener('rwitemvoice', function (e) { var n = document.getElementById('rwMkPv'); if (!n || window.__rwPvId !== e.detail) return; var b = document.getElementById('rwPvVo'); if (b) b.remove(); previewVoice(n); });
   function previewVoice(n) {
-    var id = window.__rwPvId; if (!id) return; if (window.rwVoicePlayTg) window.rwVoicePlayTg(id);
+    var id = window.__rwPvId; if (!id) return; if (window.rwVoicePlayTg) window.rwVoicePlayTg(id); var iv = !!(window.rwItemVoice && window.rwItemVoice.of(id));
     var C = CU(), o = C && C.myRole === 'owner', actor = o || window.rwVoiceActor;
     var has = window.rwVoiceHas && window.rwVoiceHas(id); if (!actor && !has) return;
-    var bar = document.createElement('div'); bar.id = 'rwPvVo'; bar.innerHTML = (has ? '<button type="button" data-pv="play">🔊 ฟังเสียง</button>' : '') + (actor ? '<button type="button" data-pv="rec">🎙️ อัดเสียงให้ชิ้นนี้</button>' : '') + (o ? '<button type="button" data-pv="pick">📂 เลือกจากเสียงที่มี</button>' : '');
+    var bar = document.createElement('div'); bar.id = 'rwPvVo'; bar.innerHTML = (has ? '<button type="button" data-pv="play">🔊 ฟังเสียง</button>' : '') + (actor ? '<button type="button" data-pv="rec">🎙️ ' + (!iv ? 'อัดเสียงให้ชิ้นนี้' : has ? 'อัดเสียงใหม่' : 'อัดเสียงไอเท็มนี้') + '</button>' : '') + (o ? '<button type="button" data-pv="pick">📂 เลือกจากเสียงที่มี</button>' : '');
     var host = n.firstElementChild || n; host.insertBefore(bar, host.children[1] || null);
     bar.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-pv]'); if (!b) return; if (b.dataset.pv === 'play') window.rwVoicePlayTg(id); else if (b.dataset.pv === 'rec') window.rwVoiceStudio('new', id); else pickVoiceFor(id); });
   }

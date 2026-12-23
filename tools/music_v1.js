@@ -101,7 +101,7 @@
     document.querySelectorAll('#rwMusPick .dv').forEach(function (d) { var on = d.getAttribute('data-u') === cur && !au.paused; d.classList.toggle('pl', on); d.textContent = on ? '❚❚' : '▶'; });
   }
   window.rwMusicChip = function (m, cls) { if (!safe(m)) return ''; return '<button type="button" class="rwMc ' + (cls || '') + '" data-mc="' + E(m.url) + '"><i>▶</i><span>🎵 ' + E(m.title || 'เพลง OFFICIAL') + '</span></button>'; };
-  document.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-mc]'); if (!c) return; e.preventDefault(); e.stopPropagation(); play(c.getAttribute('data-mc')); }, true);
+  document.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-mc]'); if (!c || c.closest('#rwWld')) return; e.preventDefault(); e.stopPropagation(); play(c.getAttribute('data-mc')); }, true);
 
   /* หน้าเลือกเพลง: คืน {url,title} เมื่อเลือก • null = ไม่ใส่เพลง • undefined = ปิด */
   /* เลือกท่อน (ฮุก/ท่อนโปรด): ตัดที่ Cloudinary ด้วย so_/du_ จึงใช้ได้ทั้งโพสต์ โน้ต และ Story */
