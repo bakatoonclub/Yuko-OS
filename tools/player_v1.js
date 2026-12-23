@@ -27,7 +27,7 @@
   }
   function el() {
     if (au) return au;
-    au = new Audio(); if (!noCors) au.crossOrigin = 'anonymous'; au.preload = 'metadata';
+    au = new Audio(); au.__rwLn = 1; if (!noCors) au.crossOrigin = 'anonymous'; au.preload = 'metadata';
     au.addEventListener('timeupdate', time); au.addEventListener('loadedmetadata', time); au.addEventListener('loadedmetadata', function () { if (cur && !/du_/.test(cur.url)) origKbps(cur, au.duration); });
     au.addEventListener('play', sync); au.addEventListener('pause', sync); au.addEventListener('play', function () { boxKick(); }); au.addEventListener('pause', function () { boxKick(); document.querySelectorAll('.rwBox').forEach(function (b) { paintBox(b); }); }); au.addEventListener('ended', function () { if (cur && /du[_]/.test(cur.url)) { try { au.currentTime = 0; } catch (e) {} au.pause(); return; } if ($('rwMplay')) step(1); else sync(); }); /* v2.560 เพลงถัดไปเล่นต่อเองเฉพาะตอนเปิดเครื่องเล่นอยู่ */
     au.addEventListener('error', function () {
@@ -39,7 +39,7 @@
   /* v2.586 ความดังคงที่ -14 LUFS (มาตรฐานแพลตฟอร์มโซเชียล/สตรีมมิง) วัดจากไฟล์จริงตาม ITU-R BS.1770 ครั้งเดียวแล้วจำไว้ • ไม่แก้ไฟล์ต้นฉบับ กดฟังความดังเดิมได้ทุกเมื่อ */
   var LK = 'rw_lufs_v1', LU = {}, ln = null; try { LU = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) {}
   var even = function () { try { return localStorage.getItem('rw_pl_lu') !== '0'; } catch (e) { return true; } };
-  function luGain(u) { var x = LU[u]; if (!even() || !x || !(x[0] > -60)) return 1; var g = Math.pow(10, (-14 - x[0]) / 20), cap = .97 / Math.max(.02, x[1]); return Math.max(.1, Math.min(g, g > 1 ? Math.max(1, cap) : g, 4)); }
+  function luGain(u) { var x = LU[u] || (window.rwLoud && window.rwLoud.get(u)); if (!even() || !x || !(x[0] > -60)) return 1; var g = Math.pow(10, (-14 - x[0]) / 20), cap = .97 / Math.max(.02, x[1]); return Math.max(.1, Math.min(g, g > 1 ? Math.max(1, cap) : g, 4)); }
   function luSet(sec) { if (!ln || !AC) return; var v = luGain(cur && cur.url), n = AC.currentTime; ln.gain.cancelScheduledValues(n); ln.gain.setValueAtTime(ln.gain.value, n); ln.gain.linearRampToValueAtTime(v, n + (sec || .02)); luDraw(); }
   function luDraw() { var b = document.querySelector('#rwMplay .lu'); if (!b) return; var on = even(), x = cur && LU[cur.url]; b.querySelectorAll('button').forEach(function (z) { var y = (z.dataset.l === '1') === on; z.classList.toggle('on', y); z.setAttribute('aria-pressed', y); }); b.querySelector('small').textContent = !cur ? '' : !x ? 'กำลังวัด' : x[0].toFixed(1) + ' LUFS'; }
   async function loud(buf) {
@@ -49,7 +49,7 @@
     if (C === 1) for (b = 0; b < nb; b++) E[b] *= 2; /* โมโนออกสองลำโพง */
     var B = []; for (b = 0; b + 3 < nb; b++) B.push((E[b] + E[b + 1] + E[b + 2] + E[b + 3]) / 4); var L = function (v) { return -.691 + 10 * Math.log10(v + 1e-12); }, avg = function (A) { return A.reduce(function (p, q) { return p + q; }, 0) / (A.length || 1); }, G = B.filter(function (v) { return L(v) > -70; }); if (!G.length) return [-99, pk]; var th = L(avg(G)) - 10; G = G.filter(function (v) { return L(v) > th; }); return [Math.round(L(avg(G)) * 10) / 10, Math.round(pk * 1000) / 1000];
   }
-  function luKeep(u, v) { LU[u] = v; var K = Object.keys(LU); if (K.length > 400) K.slice(0, 100).forEach(function (k) { delete LU[k]; }); try { localStorage.setItem(LK, JSON.stringify(LU)); } catch (e) {} if (cur && cur.url === u) luSet(.8); }
+  function luKeep(u, v) { LU[u] = v; if (window.rwLoud) window.rwLoud.put(u, v); var K = Object.keys(LU); if (K.length > 400) K.slice(0, 100).forEach(function (k) { delete LU[k]; }); try { localStorage.setItem(LK, JSON.stringify(LU)); } catch (e) {} if (cur && cur.url === u) luSet(.8); }
   function graph() {
     if (an || noCors) return;
     try {
@@ -324,7 +324,7 @@
     mp.style.background = 'transparent'; mp.style.transition = 'background .3s'; var go = function () { if (play1) carry = { id: u.id, t: Date.now() }; if ($('rwMplay')) { if (play1) closeKeep(); else close(); } openMemberProfile(u.id); nowBar(); }; if (window.rwExit) window.rwExit(mp.querySelector('.sh'), go); else go();
   }
   function openArtist(name) { artist = (window.rwArtistMain && window.rwArtistMain(name)) || name; open(); draw(); }
-  window.rwPlayer = { open: function (u, t, at) { artist = ''; open(u, t, at); }, close: close, now: function () { return cur && au ? { url: cur.url, playing: !au.paused && !pauseT, carry: !!carry, at: au.currentTime } : null; }, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); }, gain: function () { return ln ? ln.gain.value : null; } };
+  window.rwPlayer = { open: function (u, t, at) { artist = ''; open(u, t, at); }, close: close, now: function () { return cur && au ? { url: cur.url, playing: !au.paused && !pauseT, carry: !!carry, at: au.currentTime } : null; }, artist: openArtist, pause: function () { pauseSoft(); }, analyze: function (t) { return analyze(t); }, lufs: function (b) { return loud(b); }, gain: function () { return ln ? ln.gain.value : null; } };
 
   /* เพลงที่ถูกใช้: แผ่นดิสก์ + ศิลปิน + เครดิตที่มา ตามข้อมูลที่ลงไว้ในคลัง */
   var loadedAt = 0;

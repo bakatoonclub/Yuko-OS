@@ -311,6 +311,8 @@ export class Room {
       const s = {}; for (let i = 0; i < q.ask.length; i += 50) { const a = q.ask.slice(i, i + 50); for (const x of D.exec('SELECT u,t FROM p WHERE u IN (' + a.map(() => '?').join(',') + ')', ...a)) s[x.u] = x.t; }
       return { ok: true, s, on: D.exec('SELECT COUNT(*) AS n FROM p WHERE t>?', Date.now() - 240000).one().n };
     }
+    /* v2.596 ความดังของไฟล์เสียง (LUFS, ยอดคลื่น): วัดครั้งเดียวใช้ทุกเครื่อง ค่าแรกชนะ */
+    if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }
     if (op === 'mkt') return this.mkt(q);
     return { error: 'op' };
   }
@@ -436,6 +438,7 @@ export default {
     if (op === 'pack') return packOp(body, tok, uid, env); /* v2.565 */
     if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
     if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
+    if (op === 'lufs') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('lufs:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const K = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/, p = body.put; if (Array.isArray(p)) { const l = Number(p[1]), k = Number(p[2]); if (!K.test(p[0]) || !(l >= -60 && l <= 0) || !(k >= 0 && k <= 2)) return J({ error: 'bad' }, 400); return J(await room(env, 'meter', 'lufs', { put: [p[0], l, k] })); } return J(await room(env, 'meter', 'lufs', { get: (Array.isArray(body.get) ? body.get : []).map(String).filter(x => K.test(x)).slice(0, 100) })); }
     if (op === 'mkt') return mktOp(body, u, tok, env); /* v2.587 */
     if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
     if (op === 'feed') return feedOp(body, tok, env); /* ไม่ใช้ rl: แคช 60 วิกันถล่มอยู่แล้ว */
