@@ -3,7 +3,7 @@
    ใช้: rwPack.get(ชื่อ, () => query) → snapshot • rwPack.on(ชื่อ, () => query, cb, err) → เลิกฟัง • เพิ่มชุดใหม่: เติมที่ PACKQ ใน tools/worker/delete-video.js และ T ที่นี่ */
 (function () {
   if (window.rwPack) return;
-  var T = { staff: 300, banned: 900, verified: 1800, supporters: 3600, perks: 3600, stats: 14400, memes: 1800, voice: 1800, vlines: 21600, voice13: 1800, voice18: 1800, catO: 600, catC: 600, music: 900, wc: 45 }, COL = { staff: 'roles', banned: 'roles', voice: 'petVoice', voice13: 'petVoice', voice18: 'petVoice', vlines: 'voiceLines', catO: 'catalogOverrides', catC: 'catalogCustom', music: 'musicLib', wc: 'worldChat' };
+  var T = { staff: 300, banned: 900, verified: 1800, supporters: 3600, perks: 3600, stats: 14400, memes: 1800, voice: 1800, vlines: 21600, voice13: 1800, voice18: 1800, catO: 600, catC: 600, music: 900, wc: 45, wcr: 120 }, COL = { staff: 'roles', banned: 'roles', voice: 'petVoice', voice13: 'petVoice', voice18: 'petVoice', vlines: 'voiceLines', catO: 'catalogOverrides', catC: 'catalogCustom', music: 'musicLib', wc: 'worldChat', wcr: 'wcRx' };
   var mem = {}, wait = null, box = null, down = 0, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev';
   var CU = function () { var C = window.YukoCloud; return C && C.user && C.db ? C : null; };
   var store = function () { return box || (box = 'caches' in window ? caches.open('rw-pack').catch(function () { return null; }) : Promise.resolve(null)); };
@@ -27,12 +27,14 @@
   function on(k, q, cb, err) {
     var off = false, un = null, last = 0, sig = '', tm = 0; function direct() { if (off || un) return; un = q().onSnapshot(cb, function (e) { un = null; if (err) err(e); }); }
     var give = function (p) { last = p.at; var z = JSON.stringify(p.docs); if (z === sig) return; sig = z; cb(snap(k, p)); }; /* เนื้อหาเท่าเดิม ไม่ปลุกหน้าจอ */
-    var inFlight = false, refreshAgain = false, next = 0;
+    var inFlight = false, refreshAgain = false, next = 0, lp = 0;
     async function tick(reason) {
       if (off || un) return;
       if (inFlight) { if (reason === 'update') refreshAgain = true; return; }
       if (reason !== 'update' && last && window.rwLive && !window.rwLive(300000)) return;
       if (reason === 'timer' && last && window.rwSave && Date.now() < next) return;
+      if (reason === 'timer' && last && window.rwWcUp && (k === 'wc' || k === 'wcr') && Date.now() - lp < 9e5) return; /* v2.625 สายสดทำงานอยู่ ไม่ต้องถามซ้ำ */
+      lp = Date.now();
       inFlight = true;
       next = Date.now() + T[k] * 3000;
       try {

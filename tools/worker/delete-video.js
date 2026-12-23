@@ -202,11 +202,14 @@ async function shared(env, tok, k, q) {
 async function used(env, c) { if (env.ROOM) try { await room(env, 'meter', 'use', { c }); } catch (e) {} }
 /* แจ้งว่าเอกสารเปลี่ยน: Worker อ่านเองด้วยสิทธิ์คนแจ้ง (เชื่อข้อมูลจากเครื่องไม่ได้) แล้วแก้เฉพาะชิ้นนั้นในสำเนา */
 const BUMP = () => { const m = {}; for (const k in FEEDQ) { const q = FEEDQ[k](); (m[q.c] = m[q.c] || []).push(['f:' + k, q]); } for (const k in PACKQ) { const q = packSpec(k); if (k !== 'stats') (m[q.c] = m[q.c] || []).push(['p:' + k, q]); } return m; };
+/* v2.625 กระจายสดให้ทุกเครื่องที่เปิดอยู่ (ห้อง 'live'): อ่าน Firestore ครั้งเดียวต่อข้อความ ไม่ว่าจะมีคนดูกี่คน */
+const CAST = { worldChat: 'wc', wcRx: 'rx' };
 async function bumpOp(body, tok, uid, env) {
   { const g = await hit('bump:' + uid, 120, 600); if (!g.ok) return TOO(g.retry); } if (!env.ROOM) return J({ ok: false });
   const M = BUMP(), L = (Array.isArray(body.L) ? body.L : []).filter(x => x && M[x.c] && /^[A-Za-z0-9_.~-]{1,180}$/.test(String(x.id || ''))).slice(0, 12), miss = []; let n = 0;
   for (const x of L) {
     let doc = null; try { const r = await fetch(FS + '/' + x.c + '/' + encodeURIComponent(x.id), { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 403) { if (!/^(posts|stories|notes)$/.test(x.c)) continue; } else if (r.status !== 404) { if (!r.ok) { miss.push(x.c + '/' + x.id); continue; } doc = fsDoc(await r.json()); } } catch (e) { miss.push(x.c + '/' + x.id); continue; } n++;
+    if (CAST[x.c]) try { await room(env, 'live', 'cast', { m: [CAST[x.c], String(x.id), doc ? doc.d : null] }); } catch (e) {}
     for (const [k, q] of M[x.c]) { const inn = !!doc && passes(doc.d, q.w), d = inn ? (q.f ? Object.fromEntries(q.f.filter(f => f in doc.d).map(f => [f, doc.d[f]])) : doc.d) : null; try { const z = await room(env, 'copy', 'patch', { k, id: String(x.id), d, n: q.n, desc: q.desc ? 1 : 0 }); if (z.hit || !z.ok) await caches.default.delete(new Request('https://copy.cache/v2/' + k)); } catch (e) {} }
   }
   if (n) await used(env, { '~bump': n }); return J(miss.length ? { ok: true, n, miss } : { ok: true, n });
@@ -236,9 +239,9 @@ const PACKQ = {
   stats: ['stats', 21600, 1500], memes: ['memes', 10800, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 43200, 150, null, 1],
   /* เสียงจำกัดอายุ: ส่งสำเนาได้เฉพาะคนที่กฎ Firestore ยอมให้อ่าน (ลองอ่าน 1 ชิ้นด้วยสิทธิ์ของคนนั้น จำผล 6 ชม.) */
   voice13: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live13')], 0, null, 1], voice18: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live18')], 0, null, 1],
-  catO: ['catalogOverrides', 7200, 500], catC: ['catalogCustom', 7200, 500], music: ['musicLib', 10800, 100, null, 1], wc: ['worldChat', 3600, 40, null, 1]
+  catO: ['catalogOverrides', 7200, 500], catC: ['catalogCustom', 7200, 500], music: ['musicLib', 10800, 100, null, 1], wc: ['worldChat', 3600, 40, null, 1], wcr: ['wcRx', 7200, 60, null, 1]
 };
-const packSpec = (k) => { const Q = PACKQ[k]; return { c: Q[0], ttl: Q[1], n: Q[2], w: Q[3] ? [Q[3]] : null, desc: !!Q[4], f: Q[5] || null, soft: k === 'wc' ? 20 : 90 }; };
+const packSpec = (k) => { const Q = PACKQ[k]; return { c: Q[0], ttl: Q[1], n: Q[2], w: Q[3] ? [Q[3]] : null, desc: !!Q[4], f: Q[5] || null, soft: k === 'wc' || k === 'wcr' ? 20 : 90 }; };
 async function gate(k, uid, tok, env) { const ck = new Request('https://gate.cache/' + k + '/' + uid), c = caches.default; try { const h = await c.match(ck); if (h) return (await h.text()) === '1'; } catch (e) {} let ok = false; try { const q = packSpec(k); await fsRun(tok, { from: [{ collectionId: q.c }], where: whereOf(q.w), limit: 1 }); ok = true; } catch (e) { if (!/fs 40[13]/.test(String(e))) return false; } await used(env, { '~gate': 1 }); try { await c.put(ck, new Response(ok ? '1' : '0', { headers: { 'Cache-Control': 'max-age=21600' } })); } catch (e) {} return ok; }
 async function packOne(k, tok, have, uid, env) {
   if (!PACKQ[k]) return null; if (PACKQ[k][6] && !(await gate(k, uid, tok, env))) return null; const z = await shared(env, tok, 'p:' + k, packSpec(k)); if (!z) return null; const cur = z.cur;
@@ -339,6 +342,7 @@ export class Room {
       if (q.d) { if (i >= 0) { if (JSON.stringify(cur.docs[i].d) === JSON.stringify(q.d)) return { ok: 1 }; cur.docs[i] = { id: q.id, d: q.d }; } else cur.docs.unshift({ id: q.id, d: q.d }); if (q.desc) cur.docs.sort((a, b) => (b.d.ts || 0) - (a.d.ts || 0)); cur.docs = cur.docs.slice(0, q.n); } else cur.docs.splice(i, 1);
       cur.at = Math.max(Date.now(), cur.at + 1); await st.put('c:' + q.k, cur); return { ok: 1, hit: 1 };
     }
+    if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'use') {
       let m = await st.get('m'); if (!m || m.day !== day) { if (m) await st.put('m0', m); m = { day, n: 0, c: {} }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; } if (ch) await st.put('m', m); return m;
     }
@@ -438,18 +442,30 @@ export class Room {
     if (req.headers.get('x-heat')) return this.heat(req);
     const uid = req.headers.get('x-uid') || ''; if (!uid) return new Response('auth', { status: 401 });
     if (req.headers.get('x-w3')) return this.w3in(req, uid);
+    if (req.headers.get('x-live')) return this.livein(uid);
     const all = this.ctx.getWebSockets(), mine = this.ctx.getWebSockets(uid); if (all.length >= 12) { try { (mine[0] || all[0]).close(4000, 'busy'); } catch (e) {} }
     const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ u: uid, t: 0, n: 0, w: 0 });
     if (all.some(w => { const a = w.deserializeAttachment() || {}; return a.u !== uid && a.t; })) pr[1].send('1');
     return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
+  /* v2.625 ห้อง live: แชตโลก รีแอค และ "อ่านถึงไหน" ของทุกคน • คนละไม่เกิน 5 เครื่อง • รับจากเครื่องแค่ 's' + เวลาที่อ่านถึง */
+  seenTb() { const D = this.ctx.storage.sql; if (!this.sn) { D.exec('CREATE TABLE IF NOT EXISTS sn(u TEXT PRIMARY KEY, t INTEGER, at INTEGER) WITHOUT ROWID'); this.sn = 1; } return D; }
+  livein(uid) {
+    const mine = this.ctx.getWebSockets(uid); if (mine.length >= 5) try { mine[0].close(4000, 'busy'); } catch (e) {} if (this.ctx.getWebSockets().length >= 5000) return new Response('full', { status: 503 });
+    const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ lv: 1, u: uid, t: 0, n: 0, w: 0 }); const D = this.seenTb(), L = [...D.exec('SELECT u,t,at FROM sn WHERE at>? ORDER BY at DESC LIMIT 40', Date.now() - 864e5)], me = [...D.exec('SELECT u,t,at FROM sn WHERE u=?', uid)]; if (me[0] && !L.some(x => x.u === uid)) L.push(me[0]);
+    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+  }
+  livemsg(ws, m, a) {
+    const now = Date.now(); if (now - a.w > 60000) { a.w = now; a.n = 0; } if (++a.n > 40) { try { ws.close(4008, 'rate'); } catch (e) {} return; } const x = /^s(\d{13})$/.exec(String(m)), t = x ? Math.min(+x[1], now + 60000) : 0; if (!t || t <= (a.t || 0)) return ws.serializeAttachment(a);
+    a.t = t; ws.serializeAttachment(a); const D = this.seenTb(), o = [...D.exec('SELECT t FROM sn WHERE u=?', a.u)][0]; if (o && o.t >= t) return; D.exec('INSERT INTO sn(u,t,at) VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET t=excluded.t, at=excluded.at', a.u, t, now); const s = JSON.stringify(['sn', a.u, t, now]); for (const w of this.ctx.getWebSockets()) try { w.send(s); } catch (e) {}
+  }
   tell(uid, skip) { const on = this.ctx.getWebSockets(uid).some(w => w !== skip && (w.deserializeAttachment() || {}).t) ? '1' : '0'; for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment() || {}; if (a.u !== uid) try { w.send(on); } catch (e) {} } }
   webSocketMessage(ws, m) {
-    { const a = ws.deserializeAttachment(); if (a && a.w3) return this.w3msg(ws, m, a); }
+    { const a = ws.deserializeAttachment(); if (a && a.w3) return this.w3msg(ws, m, a); if (a && a.lv) return this.livemsg(ws, m, a); }
     if (m !== '1' && m !== '0') return; const a = ws.deserializeAttachment() || {}, now = Date.now(); if (now - a.w > 10000) { a.w = now; a.n = 0; } if (++a.n > 60) { try { ws.close(4008, 'rate'); } catch (e) {} return; }
     const t = m === '1' ? 1 : 0, ch = a.t !== t; a.t = t; ws.serializeAttachment(a); if (ch) this.tell(a.u);
   }
-  webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.w3) { if (a.on) this.w3all([4, a.i], ws); if (a.pt) { const M = this.ctx.getWebSockets().filter(w => w !== ws && (w.deserializeAttachment() || {}).pt === a.pt), I = M.map(w => w.deserializeAttachment().i); M.forEach(w => { try { if (M.length === 1) { const z = w.deserializeAttachment(); z.pt = 0; w.serializeAttachment(z); } w.send(JSON.stringify([12, M.length === 1 ? [] : I])); } catch (e) {} }); } if (this.pos) this.pos.delete(a.i); try { ws.close(); } catch (e) {} return; } if (a.t) this.tell(a.u, ws); try { ws.close(); } catch (e) {} }
+  webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.lv) { try { ws.close(); } catch (e) {} return; } if (a.w3) { if (a.on) this.w3all([4, a.i], ws); if (a.pt) { const M = this.ctx.getWebSockets().filter(w => w !== ws && (w.deserializeAttachment() || {}).pt === a.pt), I = M.map(w => w.deserializeAttachment().i); M.forEach(w => { try { if (M.length === 1) { const z = w.deserializeAttachment(); z.pt = 0; w.serializeAttachment(z); } w.send(JSON.stringify([12, M.length === 1 ? [] : I])); } catch (e) {} }); } if (this.pos) this.pos.delete(a.i); try { ws.close(); } catch (e) {} return; } if (a.t) this.tell(a.u, ws); try { ws.close(); } catch (e) {} }
   webSocketError(ws) { this.webSocketClose(ws); }
 }
 /* แชตในโลก: ไม่ให้แปะลิงก์ เบอร์ ไอดีติดต่อ และคำทางเพศ/เหยียด (มีเด็กเล่นด้วย) */
@@ -457,11 +473,12 @@ const W3BAD = /(https?:|www\.|\.(com|net|org|me|gg|io|co|th|link)\b|line\s*id|�
 async function rtOpen(req, env) {
   if (req.headers.get('Origin') !== ORIGIN) return J({ error: 'origin' }, 403); if (!env.ROOM) return J({ error: 'off' }, 503);
   { const g = await hit('rt:' + (req.headers.get('CF-Connecting-IP') || 'x'), 40, 60); if (!g.ok) return TOO(g.retry); }
-  const room = new URL(req.url).searchParams.get('room') || '', w3 = room === 'w3', m = /^([A-Za-z0-9]{2,128})_([A-Za-z0-9]{2,128})$/.exec(room); if (!w3 && (!m || !(m[1] < m[2]))) return J({ error: 'room' }, 400);
+  const room = new URL(req.url).searchParams.get('room') || '', w3 = room === 'w3', lv = room === 'live', m = /^([A-Za-z0-9]{2,128})_([A-Za-z0-9]{2,128})$/.exec(room); if (!w3 && !lv && (!m || !(m[1] < m[2]))) return J({ error: 'room' }, 400);
   /* token อยู่ใน Sec-WebSocket-Protocol ไม่อยู่ใน URL จะได้ไม่ติดไปใน log */
   const tok = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(x => x.trim()).filter(x => x && x !== 'rw1')[0] || ''; if (!tok) return J({ error: 'auth' }, 401);
   const lk = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.WEB_API_KEY || WEB_API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: ORIGIN + '/' }, body: JSON.stringify({ idToken: tok }) });
   const u = lk.ok && ((await lk.json()).users || [])[0]; if (!u) return J({ error: 'auth' }, 401);
+  if (lv) return env.ROOM.get(env.ROOM.idFromName('live')).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId, 'x-live': '1' } }));
   if (w3) {
     /* ชื่อเอาจากโปรไฟล์จริง กันแอบอ้าง • บัญชีที่ถูกระงับเข้าไม่ได้ */
     let nm = ''; try { const [p, b] = await Promise.all([fsGet('users/' + u.localId, tok), fsGet('roles/' + u.localId, tok)]); if (p.ok) { const d = fsDoc(await p.json()).d; nm = mTxt(d.displayName || d.username, 24); } if (b.ok && fsDoc(await b.json()).d.role === 'banned') return J({ error: 'banned' }, 403); } catch (e) {}
