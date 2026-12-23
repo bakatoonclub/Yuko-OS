@@ -6,9 +6,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
   var C = function () { return window.rwPetCore; };
-  var SUB = ['rwPmkW', 'rwForgeEd', 'rwPetPnl', 'rwBag', 'rwPf', 'rwMk', 'rwPlay', 'rwMg', 'rwQs', 'rwArena', 'rwAr', 'rwVo', 'rwStd'];
   var EXP = { cheer: 'joy', tsun: 'sulk', yan: 'happy', kuu: 'ok', dere: 'happy', intro: 'ok', sweet: 'joy', teen: 'joy', chuu: 'angry' };
-  var el = null, ret = false, retAt = 0, showPer = false;
+  var el = null, showPer = false;
 
   var css = document.createElement('style'); css.id = 'rwPhCss';
   css.textContent = '#rwPh{position:fixed;inset:0;z-index:9620;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;animation:rwPhF .25s both}@keyframes rwPhF{from{opacity:0}}@media(min-width:768px){#rwPh{align-items:center}}'
@@ -71,10 +70,10 @@
     if (!el) return; var m = el; el = null;
     if (now) { m.remove(); return; } m.classList.add('out'); setTimeout(function () { m.remove(); }, 200);
   }
-  function go(fn) { ret = true; retAt = Date.now(); close(true); setTimeout(fn, 30); }
+  function go(fn) { close(true); setTimeout(fn, 0); /* หลังคลิกจบ แผงแชตจะได้ไม่คิดว่าแตะนอกแผง */ }
   function open() {
     var c = C(); if (!c || !c.S()) { try { showToast('ต้องเปิดน้องก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
-    ret = false; c.closePanel(); if (el) el.remove(); showPer = false;
+    c.closePanel(); if (el) el.remove(); showPer = false;
     el = document.createElement('div'); el.id = 'rwPh'; el.innerHTML = '<div class="sh"></div>'; document.body.appendChild(el); draw(); c.beep(520, 880);
     el.addEventListener('click', function (e) {
       if (e.target === el) return close();
@@ -91,17 +90,6 @@
       else if (k === 'voice') go(function () { window.rwStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
     });
   }
-  /* ปิดหน้าต่างย่อยทั้งหมดแล้ว → กลับเมนูหลัก */
-  var chk = 0;
-  new MutationObserver(function () {
-    if (!ret || el || chk) return;
-    chk = setTimeout(function () {
-      chk = 0;
-      if (!ret || el || Date.now() - retAt < 400) return; if (Date.now() - retAt > 15 * 60000) { ret = false; return; }
-      var any = SUB.some(function (id) { var n = $(id); return n && !n.classList.contains('cl'); }) || document.querySelector('#rwPetPnl:not(.cl)');
-      if (!any) { ret = false; open(); }
-    }, 320);
-  }).observe(document.body, { childList: true });
+  /* กลับเมนูหลักเมื่อปิดหน้าย่อย: ดูแลโดย tools/petnav_v1.js */
   window.rwPetHub = open;
-  window.rwPetHubCancel = function () { ret = false; };
 })();

@@ -50,10 +50,10 @@
     if (b.dataset.del !== undefined) { d.h = d.h.filter(function (x) { return x !== b.dataset.del; }); save(d); return show(cur); }
     if (b.dataset.h !== undefined) { setVal(cur, b.dataset.h); return show(cur); }
     var u = (state.users || []).find(function (x) { return x.id === b.dataset.u; }); if (!u) return;
-    var inp = cur, name = u.displayName || u.username; remember(name); seen(u.id);
+    var inp = cur, name = u.displayName || u.username; remember(name);
     setVal(inp, name); hide(); inp.blur();
     /* ช่องที่ใช้กรองรายการ (แอดมิน/เลือกเพื่อน) คงชื่อไว้ • ช่องหาคนทั่วไปเปิดโปรไฟล์เลย */
-    if (inp.id !== 'cloudAdminSearch' && !inp.hasAttribute('data-find') && !/Tag/i.test(inp.id)) openMemberProfile(u.id, true);
+    if (inp.id !== 'cloudAdminSearch' && !inp.hasAttribute('data-find') && !/Tag/i.test(inp.id)) openMemberProfile(u.id); /* ห้ามส่ง true: ค่านั้นแปลว่าอัปเดตเฉพาะตอนโปรไฟล์เปิดอยู่แล้ว */
   }
   /* ปุ่มล้างคำค้น (ปุ่มเดียวลอยตามช่องที่กำลังพิมพ์) */
   var xb = document.createElement('button'); xb.type = 'button'; xb.id = 'rwSfX'; xb.textContent = '✕'; xb.setAttribute('aria-label', 'ล้างคำค้นหา'); xb.hidden = true; document.body.appendChild(xb);
