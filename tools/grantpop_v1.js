@@ -3,8 +3,8 @@
 (function () {
   if (window.__rwGrant) return; window.__rwGrant = 1;
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
-  var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', voiceStudio: 'ใช้สตูดิโอนักพากย์และ RealTake', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ', viewDonations: 'ดูรายการสนับสนุน' };
-  var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง ออกแบบชุด และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
+  var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', voiceStudio: 'ใช้สตูดิโอนักพากย์และ RealTake', submitMusic: 'ส่งเพลง OFFICIAL', submitArt: 'ส่งชุดและไอเท็มที่วาด', welcomeMembers: 'รับป๊อปอัปสมาชิกใหม่', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ', viewDonations: 'ดูรายการสนับสนุน' };
+  var RANK = { welcomer: ['👋', 'ทีมต้อนรับสมาชิก', 'การ์ดจะเด้งขึ้นเมื่อมีสมาชิกสมัครสำเร็จ'], admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง ออกแบบชุด และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
   /* [คอลเลกชัน, แปลงเอกสารเป็นรายการสิทธิ์ {คีย์: [ไอคอน, ชื่อ, คำอธิบาย]}] */
   var SOURCES = [
     ['roles', function (d) {
@@ -48,12 +48,21 @@
     if (!uid || !C.ready) return false;
     if (C.myRole === 'owner') return true;
     if (C.confirmedRoleUid !== uid || /^(banned|suspended)$/.test(C.myRole)) return false;
-    var perms = C.__lastRoleData && C.__lastRoleData.perms;
-    if (perms && typeof perms.voiceStudio === 'boolean') return perms.voiceStudio;
-    return C.myRole === 'creator' || C.myRole === 'voice' || (forUid === uid && G.voice);
+    return featureGrant(C, 'voiceStudio', 'voice', ['creator', 'voice']);
   }
   window.rwCanVoiceStudio = canVoiceStudio;
-  function sync() { var C = window.YukoCloud, r = (C && C.myRole) || '', off = r === 'suspended' || r === 'banned'; window.rwMusicEditor = !off && (G.music || r === 'creator'); window.rwVoiceActor = canVoiceStudio() && r !== 'owner'; window.rwArtist = !off && (G.art || r === 'creator'); }
+  function featureGrant(C, key, grant, roles) {
+    var uid = C?.user?.uid;
+    if (!C?.ready || !uid || C.confirmedRoleUid !== uid || /^(suspended|banned)$/.test(C.myRole)) return false;
+    var override = C.__lastRoleData?.perms?.[key];
+    return typeof override === 'boolean' ? override : roles.includes(C.myRole) || (forUid === uid && G[grant]);
+  }
+  function sync() {
+    var C = window.YukoCloud;
+    window.rwMusicEditor = featureGrant(C, 'submitMusic', 'music', ['creator']);
+    window.rwVoiceActor = canVoiceStudio() && C?.myRole !== 'owner';
+    window.rwArtist = featureGrant(C, 'submitArt', 'art', ['creator']);
+  }
   window.addEventListener('yukocloud:role', sync, true); window.rwCreatorSet = function (k, v) { G[k] = !!v; sync(); };
   var LIVE = { musicEditors: function (i) { window.rwCreatorSet('music', i.music); }, voiceActors: function (i) { window.rwCreatorSet('voice', i.voice); }, drawers: function (i) { window.rwCreatorSet('art', i.art); } };
   function live(col, items) { try { if (LIVE[col]) LIVE[col](items); window.dispatchEvent(new CustomEvent('rwgrant', { detail: { col: col, keys: Object.keys(items) } })); window.dispatchEvent(new CustomEvent('yukocloud:role')); } catch (e) {} }

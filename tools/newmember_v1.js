@@ -2,21 +2,57 @@
    หลายคนพร้อมกัน = การ์ดเดียวเลื่อนดูได้ • กำลังพิมพ์/อัด/สู้/โทรอยู่ = รอให้ว่างก่อน • เปลี่ยนชื่อผู้ใช้ไม่นับเป็นคนใหม่ • ตรวจ: newmember_check */
 (function () {
   if (window.rwNewMember) return; var C = function () { return window.YukoCloud; }, E = function (s) { return escapeHtml(String(s == null ? '' : s)); }, KEY = 'rw_nm_at', who = '', Q = [], el = null, tm = 0;
-  var own = function () { var c = C(); return !!(c && c.ready && c.user && c.db && c.myRole === 'owner' && c.confirmedRoleUid === c.user.uid); }, seen = function () { return +(localStorage.getItem(KEY) || 0); }, ic = function (n) { return window.rwGlass ? window.rwGlass.svg(n) : ''; };
+  var own = function () { var c = C(); return !!(c && c.ready && c.user && c.db && c.myRole === 'owner' && c.confirmedRoleUid === c.user.uid); }, seen = function () { return +(localStorage.getItem(KEY + ':' + who) || 0); }, ic = function (n) { return window.rwGlass ? window.rwGlass.svg(n) : ''; };
   function busy() { var a = document.activeElement; return document.hidden || !!el || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) || !!document.querySelector('[data-rw-busy],#rwAr,#rwWld,#rwDp,#rwEvPop,#rwNmPop') || ['callOverlay', 'liveStreamModal', 'incomingAlertModal'].some(function (i) { var e = document.getElementById(i); return e && e.offsetWidth; }); }
   /* v2.635 ข่าวมาทางสายสด (rwnm) จากเซิร์ฟเวอร์ ไม่ฟังฐานข้อมูลเองแล้ว • คนที่เจ้าของให้สิทธิ์ก็ได้รับ เปิดปิดเองได้ ค่าอยู่ที่บัญชี ใช้เหมือนกันทุกเครื่อง */
-  var ST = { can: 0, own: 0, on: 0 }, uidOf = function () { var c = C(); return c && c.ready && c.user && !window.__rwViewAs ? c.user.uid : ''; }, api = async function (b) { var r = await cldWorker(Object.assign({ op: 'nm' }, b)).catch(function () { return null; }); return (r && r.ok && r.j) || null; }, polled = 0;
+  var ST = { can: 0, own: 0, on: 0 }, uidOf = function () { var c = C(); return c && c.ready && c.user && !window.__rwViewAs ? c.user.uid : ''; }, api = async function (b) { var r = await cldWorker(Object.assign({ op: 'nm' }, b)).catch(function () { return null; }); return (r && r.ok && r.j) || null; }, polled = 0, request = null, refreshTimer = 0, lastRoleKey = '';
   function add(L) { L.forEach(function (d) { if (d && d.u && d.u !== who && +d.t > seen() && !Q.some(function (x) { return x.uid === d.u; })) Q.push({ uid: d.u, un: d.un || '', n: d.n || '', av: d.av || '', ts: +d.t }); }); if (Q.length) { clearTimeout(tm); tm = setTimeout(show, 3000); } }
-  function state9(r) { if (!r) return; var u = uidOf(), k = 'rw_nm_can', was = localStorage.getItem(k) === u; ST = { can: r.can ? 1 : 0, own: r.own ? 1 : 0, on: r.on ? 1 : 0 }; if (ST.can) { localStorage.setItem(k, u); if (!was && !ST.own) granted(); if (ST.on) add(r.L || []); if (ST.own && r.dg && !dgTold) { dgTold = 1; window.dispatchEvent(new CustomEvent('rwbox', { detail: { s: 'มีรายงานเครื่องที่ยังไม่ปิดงาน ' + r.dg + ' ใบ' } })); } } else if (was) localStorage.removeItem(k); row(); }
+  function state9(r) { if (!r) return; var u = uidOf(), k = 'rw_nm_can', was = localStorage.getItem(k) === u; ST = { can: r.can ? 1 : 0, own: r.own ? 1 : 0, on: r.on ? 1 : 0 }; if (ST.can) { localStorage.setItem(k, u); if (!was && !ST.own && C()?.myPerms?.welcomeMembers !== true) granted(); if (ST.on) add(r.L || []); if (ST.own && r.dg && !dgTold) { dgTold = 1; window.dispatchEvent(new CustomEvent('rwbox', { detail: { s: 'มีรายงานเครื่องที่ยังไม่ปิดงาน ' + r.dg + ' ใบ' } })); } } else if (was) localStorage.removeItem(k); row(); }
   var dgTold = 0; function granted() { if (window.rwGrantPop) window.rwGrantPop('👋', 'รับแจ้งเตือนสมาชิกใหม่ได้แล้ว', 'เมื่อมีคนสมัครเข้ามาใหม่ จะมีการ์ดต้อนรับเด้งให้คุณทักทาย ปิดหรือเปิดได้ในหน้าการแจ้งเตือน'); }
-  window.addEventListener('rwnm', function (e) { var o = e.detail; if (!uidOf()) return; if (o[0] === 'nms') state9(o[1]); else if (o[0] === 'nmg') { if (o[1]) api({ a: 'mine' }).then(state9); else { Q = []; clearTimeout(tm); state9({ can: 0 }); } } else if (o[0] === 'nm' && ST.can && ST.on) add([o[1]]); });
+  function reset() {
+    Q = []; clearTimeout(tm);
+    if (el) el.remove();
+    el = null; ST = { can: 0, own: 0, on: 0 }; row();
+  }
+  function refresh() {
+    const uid = uidOf();
+    if (!uid || request?.uid === uid) return;
+    const task = request = { uid };
+    polled = Date.now();
+    api({ a: 'mine' }).then(r => {
+      if (request !== task || uidOf() !== uid) return;
+      if (r && !r.can) reset();
+      state9(r);
+    }).finally(() => { if (request === task) request = null; });
+  }
+  window.addEventListener('rwnm', function (e) {
+    const o = e.detail;
+    if (!uidOf()) return;
+    if (o[0] === 'nmg') {
+      if (o[1]) { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 400); }
+      else {
+        request = null; clearTimeout(refreshTimer); reset(); state9({ can: 0 });
+        if (own() || C()?.myPerms?.welcomeMembers === true) refresh();
+      }
+    }
+  });
   /* บัญชีที่เพิ่งสมัคร บอกเซิร์ฟเวอร์ครั้งเดียว ไม่ว่าสมัครทางไหน (เซิร์ฟเวอร์ตรวจอายุบัญชีเอง) */
   var hiT = 0; async function hello(u) { var c = C(), md = c.user.metadata || {}, t = Date.parse(md.creationTime || '') || 0; if (!t || Date.now() - t > 1728e5 || localStorage.getItem('rw_nm_hi') === u || Date.now() - hiT < 6e4) return; var m = typeof getCurrentUser === 'function' && getCurrentUser(); if (!m || m.cloudUid && m.cloudUid !== u || !(m.displayName || m.username)) return; if (!hiT) { hiT = Date.now() - 45e3; return; } hiT = Date.now(); var r = await api({ a: 'hi', n: m.displayName || m.username, un: m.username || '', av: /^https:/.test(m.avatar || '') ? m.avatar : '' }); if (r && r.ok) localStorage.setItem('rw_nm_hi', u); }
   function watch() {
-    var u = uidOf(); if (!u) { who = ''; return; } hello(u); if (who !== u) { who = u; polled = 0; ST = { can: 0, own: 0, on: 0 }; row(); } if (own() && !ST.own && Date.now() - polled > 6e4) { polled = Date.now(); api({ a: 'own' }).then(state9); return; }
-    if (!window.rwWcUp && localStorage.getItem('rw_nm_can') === u && !document.hidden && Date.now() - polled > (polled ? 6e5 : 0)) { polled = Date.now(); api({ a: 'mine' }).then(state9); } /* สายสดหลุดนาน: ถามเองทุก 10 นาที เฉพาะคนที่มีสิทธิ์ */
+    const u = uidOf(), c = C();
+    if (who !== u) { who = u; polled = 0; hiT = 0; lastRoleKey = ''; dgTold = 0; request = null; reset(); }
+    if (!u) return;
+    hello(u);
+    if (c.confirmedRoleUid !== u) return;
+    const roleKey = [u, c.myRole, c.__lastRoleData?.perms?.welcomeMembers].join(':');
+    const changed = lastRoleKey !== roleKey;
+    lastRoleKey = roleKey;
+    if (changed && (['suspended','banned'].includes(c.myRole) || c.__lastRoleData?.perms?.welcomeMembers === false)) reset();
+    const eligible = own() || c.myPerms?.welcomeMembers === true || localStorage.getItem('rw_nm_can') === u;
+    if ((changed && (eligible || ST.can)) || (eligible && !window.rwWcUp && !document.hidden && Date.now() - polled > (polled ? 6e5 : 0))) refresh();
   }
-  async function mute(v) { ST.on = v ? 0 : 1; row(); var r = await api({ a: 'mute', v: v ? 1 : 0 }); if (r) { if (v) Q = []; state9(r); try { showToast(v ? 'ปิดแจ้งเตือนสมาชิกใหม่แล้ว' : 'เปิดแจ้งเตือนสมาชิกใหม่แล้ว', 'success'); } catch (e) {} } else { ST.on = v ? 1 : 0; row(); try { showToast('ยังบันทึกไม่ได้ ลองอีกครั้ง', 'warn'); } catch (e) {} } }
+  ['yukocloud:role','yukocloud:auth','yukocloud:linked'].forEach(evt => window.addEventListener(evt, watch));
+  async function mute(v) { var uid = uidOf(); ST.on = v ? 0 : 1; row(); var r = await api({ a: 'mute', v: v ? 1 : 0 }); if (uid !== uidOf()) return; if (r) { if (v) Q = []; state9(r); try { showToast(v ? 'ปิดแจ้งเตือนสมาชิกใหม่แล้ว' : 'เปิดแจ้งเตือนสมาชิกใหม่แล้ว', 'success'); } catch (e) {} } else { ST.on = v ? 1 : 0; row(); try { showToast('ยังบันทึกไม่ได้ ลองอีกครั้ง', 'warn'); } catch (e) {} } }
   var sw = function (on, at, lb) { return '<button type="button" class="nmSw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + E(lb) + '" ' + at + '><i></i></button>'; };
   function row() { var t = document.getElementById('tab-notifications'), r = document.getElementById('rwNmRow'); if (!ST.can || !t) { if (r) r.remove(); return; } if (!r) { r = document.createElement('div'); r.id = 'rwNmRow'; t.insertBefore(r, t.children[1] || null); r.addEventListener('click', function (e) { if (e.target.closest('.nmSw')) mute(ST.on); }); } r.innerHTML = '<span><b>แจ้งเตือนสมาชิกใหม่</b><small>' + (ST.on ? 'เปิดอยู่ มีคนสมัครใหม่จะเด้งบอกทันที' : 'ปิดอยู่ จะไม่เด้งบอก') + '</small></span>' + sw(ST.on, '', 'แจ้งเตือนสมาชิกใหม่'); }
   /* เจ้าของเลือกว่าใครได้รับแจ้งเตือนบ้าง */
@@ -28,17 +64,20 @@
     var r = await api({ a: 'who' }); if (!r) { box.innerHTML = '<p class="nt">โหลดไม่ได้ในตอนนี้ ลองเปิดใหม่อีกครั้ง</p>'; return; } G = {}; r.L.forEach(function (x) { G[x.u] = x; }); draw();
   }
   async function show() {
-    clearTimeout(tm); if (!Q.length || !ST.can || !ST.on) return; if (busy()) { tm = setTimeout(show, 5000); return; } var L = Q.splice(0, 20), P = [], mx = 0;
+    clearTimeout(tm); if (!Q.length || !ST.can || !ST.on) return; if (busy()) { tm = setTimeout(show, 5000); return; } var recipient = who, L = Q.splice(0, 20), P = [], mx = 0;
     for (var i = 0; i < L.length; i++) { var x = L[i], k = (state.users || []).find(function (u) { return u.cloudUid === x.uid; }), old = k && k.createdAt && +k.createdAt < x.ts - 36e5; mx = Math.max(mx, x.ts); if (old) continue; var u = null; try { u = await C().localUser(x.uid, true); } catch (e) {} P.push({ u: u || { id: '', displayName: x.n || 'สมาชิกใหม่', username: x.un || 'new', avatar: x.av, bio: '' }, uid: x.uid, ts: x.ts }); }
-    if (P.length) card(P.reverse(), mx); else localStorage.setItem(KEY, mx);
+    if (recipient !== uidOf() || !ST.can || !ST.on) return;
+    if (P.length) card(P.reverse(), mx); else localStorage.setItem(KEY + ':' + who, mx);
   }
   var ago = function (t) { var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 2 ? 'เมื่อสักครู่นี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชั่วโมงที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว'; };
   function card(P, mx) {
-    if (el) return; var i = 0, o = el = document.createElement('div'); o.id = 'rwNmPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'สมาชิกใหม่'); o.innerHTML = '<div class="bx"><div class="sky" aria-hidden="true">' + Array.from({ length: 16 }, function (_, k) { return '<i style="--x:' + (k * 61 % 100) + '%;--d:' + (k * 37 % 24) / 10 + 's;--s:' + (4 + k * 7 % 7) + 'px;--c:' + ['#ffd166', '#7fe0bd', '#79b6ff', '#f59fd0'][k % 4] + '"></i>'; }).join('') + '</div><button type="button" class="x" data-n="x" aria-label="ปิด">' + ic('x') + '</button><div class="mv"></div><div class="dt"></div><div class="bt"><button type="button" data-n="hi">ทักทาย</button><button type="button" class="pri" data-n="go">ดูโปรไฟล์</button></div>' + (ST.can ? '<button type="button" class="mu" data-n="mu">ปิดแจ้งเตือนนี้</button>' : '') + '</div>'; document.body.appendChild(o);
+    if (el) return; var recipient = uidOf(); var i = 0, o = el = document.createElement('div'); o.id = 'rwNmPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'สมาชิกใหม่'); o.innerHTML = '<div class="bx"><div class="sky" aria-hidden="true">' + Array.from({ length: 16 }, function (_, k) { return '<i style="--x:' + (k * 61 % 100) + '%;--d:' + (k * 37 % 24) / 10 + 's;--s:' + (4 + k * 7 % 7) + 'px;--c:' + ['#ffd166', '#7fe0bd', '#79b6ff', '#f59fd0'][k % 4] + '"></i>'; }).join('') + '</div><button type="button" class="x" data-n="x" aria-label="ปิด">' + ic('x') + '</button><div class="mv"></div><div class="dt"></div><div class="bt"><button type="button" data-n="hi">ทักทาย</button><button type="button" class="pri" data-n="go">ดูโปรไฟล์</button></div>' + (ST.can ? '<button type="button" class="mu" data-n="mu">ปิดแจ้งเตือนนี้</button>' : '') + '</div>'; document.body.appendChild(o);
     var draw = function (d) { var p = P[i], u = p.u, nm = u.displayName || u.username, av = u.avatar && /^(https?:|data:image|blob:)/.test(u.avatar) ? u.avatar : makeInitialsAvatar(nm), m = o.querySelector('.mv'); m.innerHTML = '<div class="av"><s></s><s></s><img alt="" src="' + E(av) + '"><em>' + ic('sparkles') + '</em></div><p class="k">สมาชิกใหม่ของ RealWorld</p><h3>' + E(nm) + '</h3><p class="u">@' + E(u.username) + ' • ' + ago(p.ts) + '</p>' + (u.bio ? '<p class="b">' + E(String(u.bio).slice(0, 90)) + '</p>' : ''); m.querySelector('img').onerror = function () { this.onerror = null; this.src = makeInitialsAvatar(nm); }; if (d && m.animate) m.animate([{ transform: 'translateX(' + d * 70 + 'px) scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,1.1,.3,1)' }); o.querySelector('.dt').innerHTML = P.length > 1 ? '<button type="button" data-n="p" aria-label="คนก่อนหน้า">' + ic('chevron-left') + '</button><span>' + (i + 1) + ' จาก ' + P.length + ' คน</span><button type="button" data-n="n" aria-label="คนถัดไป">' + ic('chevron-right') + '</button>' : ''; }; draw();
     try { if (window.rwPolish) window.rwPolish.snd('win'); navigator.vibrate && navigator.vibrate([12, 60, 18]); } catch (e) {}
-    var bye = function (f) { localStorage.setItem(KEY, Math.max(seen(), mx)); if (ST.can) api({ a: 'ack', t: mx }); o.classList.add('out'); setTimeout(function () { o.remove(); el = null; if (f) f(); if (Q.length) tm = setTimeout(show, 1500); }, 230); }, step = function (d) { i = (i + d + P.length) % P.length; draw(d); };
+    var bye = function (f) { if (uidOf() !== recipient || el !== o) return; localStorage.setItem(KEY + ':' + recipient, Math.max(seen(), mx)); if (ST.can) api({ a: 'ack', t: mx }); o.classList.add('out'); setTimeout(function () { o.remove(); if (el !== o || recipient !== uidOf()) return; el = null; if (f) f(); if (Q.length) tm = setTimeout(show, 1500); }, 230); }, step = function (d) { i = (i + d + P.length) % P.length; draw(d); };
     o.addEventListener('click', function (e) { if (e.target === o) return bye(); var b = e.target.closest('[data-n]'), k = b && b.dataset.n; if (!k) { if (e.target.closest('.av')) k = 'go'; else return; } if (k === 'n') return step(1); if (k === 'p') return step(-1); if (k === 'x') return bye(); if (k === 'mu') { bye(); return mute(1); } var pi = P[i]; bye(async function () { var id = pi.u.id; if (!id) try { id = (await C().localUser(pi.uid, true)).id; } catch (e) {} if (!id) { try { showToast('ยังเปิดโปรไฟล์ไม่ได้ ลองอีกสักครู่', 'warn'); } catch (e) {} return; } if (k === 'go') openMemberProfile(id); else openPrivateChat(id); }); });
+    o.querySelector('button')?.focus();
+    o.addEventListener('keydown', e => { if (e.key === 'Escape') bye(); });
     var x0 = null; o.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true }); o.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientX - x0; if (P.length > 1 && Math.abs(d) > 50) step(d < 0 ? 1 : -1); }, { passive: true });
   }
   var c = document.createElement('style'); c.id = 'rwNmCss'; c.textContent = '#rwNmPop .mu{min-height:44px;margin:8px auto -8px;padding:0 18px;border-radius:99px;background:none;font-size:14.5px;color:#b9c0cc}#rwNmRow{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:26px;background:rgba(127,140,165,.16)}#rwNmRow span,.nmR span{flex:1;min-width:0}#rwNmRow b,.nmR b{display:block;font-size:16px;overflow-wrap:anywhere}#rwNmRow small,.nmR small{display:block;font-size:13.5px;opacity:.78}.nmSw{position:relative;flex:none;width:58px;height:44px;border:0;background:none;cursor:pointer}.nmSw:before{content:"";position:absolute;inset:6px 0;border-radius:99px;background:rgba(140,150,170,.45);transition:background .2s}.nmSw i{position:absolute;left:4px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:left .24s cubic-bezier(.3,1.4,.5,1)}.nmSw[aria-checked=true]:before{background:var(--rwA1,#2f7bf0)}.nmSw[aria-checked=true] i{left:30px}.nmR{display:flex;align-items:center;gap:13px;min-height:64px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)}.nmR img{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover}.nmQ{width:100%;box-sizing:border-box;min-height:50px;padding:0 18px;margin-bottom:8px;border:0;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px}#rwNmPop{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;padding:18px;color:#fff;background:rgba(6,7,10,.68);transition:opacity .22s}#rwNmPop.out{opacity:0}#rwNmPop.out .bx{transform:translateY(40px) scale(.94);transition:transform .22s}#rwNmPop .bx{position:relative;overflow:hidden;width:min(100%,370px);padding:30px 20px 20px;border-radius:40px;text-align:center;background:radial-gradient(320px 220px at 50% 0,#34507f,transparent 74%),#1b1d22;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 34px 90px -20px #000;animation:rwNmI .6s cubic-bezier(.2,1.35,.35,1)}@keyframes rwNmI{from{opacity:0;transform:translateY(70px) scale(.8)}}#rwNmPop button{font:inherit;color:#fff;border:0}#rwNmPop .x{position:absolute;z-index:3;right:14px;top:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.13)}#rwNmPop svg{width:22px;height:22px}'
