@@ -13,9 +13,50 @@
   function end() { on = false; rec = false; uncap(); moodNow = ''; window.__rwPetTalk = false; cancelAnimationFrame(raf); clearTimeout(endT); document.querySelectorAll('.talk').forEach(function (el) { el.classList.remove('talk'); el.style.removeProperty('--mo'); }); document.querySelectorAll('.tkw').forEach(function (x) { x.remove(); }); }
   /* ความดังทุก 50 มิลลิวินาที: อ่านแยกจากตัวเล่น เสียงจึงไม่มีทางหายเพราะการวัด */
   /* v2.610 ประหยัดทราฟฟิก: เสียงที่ฟังซ้ำเก็บไว้ในเครื่อง (ไม่เกิน 80 เสียง) ครั้งต่อไปไม่ดาวน์โหลดอีก • ครั้งแรกโหลดทางเดียว (เดิมโหลดสองรอบ: เล่น + วัดความดังทำปากขยับ) */
-  var V = {}, CN = 'rw-voice-v1', MAXV = 80, seen = {}; try { seen = JSON.parse(localStorage.getItem('rw_vc_n') || '{}'); } catch (e) {}
-  (async function () { try { var c = await caches.open(CN), K = await c.keys(); if (K.length > MAXV) { for (var j = 0; j < K.length - MAXV; j++) await c.delete(K[j]); K = K.slice(-MAXV); } for (var i = 0; i < K.length; i++) { var r = await c.match(K[i]); if (r) V[K[i].url] = URL.createObjectURL(await r.blob()); } } catch (e) {} })();
-  async function store(url) { if (V[url] || !window.caches) return; seen[url] = (seen[url] || 0) + 1; var K = Object.keys(seen); if (K.length > 300) delete seen[K[0]]; try { localStorage.setItem('rw_vc_n', JSON.stringify(seen)); } catch (e) {} if (seen[url] < 2) return; try { var r = await fetch(url); if (!r.ok) return; var b = await r.clone().blob(); if (b.size > 1500000) return; V[url] = URL.createObjectURL(b); (await caches.open(CN)).put(url, r); } catch (e) {} }
+  var V = {}, CN = 'rw-voice-v1', MAXV = 80, seen = {}, saving = new Set(), generation = 0; try { seen = JSON.parse(localStorage.getItem('rw_vc_n') || '{}'); } catch (e) {}
+  (async function () { try { var c = await caches.open(CN), K = await c.keys(); if (K.length > MAXV) { for (var j = 0; j < K.length - MAXV; j++) await c.delete(K[j]); K = K.slice(-MAXV); } for (var request of K.slice(-6)) { var version = generation, r = await c.match(request); if (!r) continue; var blob = await r.blob(); if (version === generation) V[request.url] = URL.createObjectURL(blob); } } catch (e) {} })();
+  window.addEventListener('rwcacheclear', function () {
+    generation++;
+    Object.values(V).forEach(function (url) {
+      if (au && au.src === url && !au.paused) {
+        var release = function () { URL.revokeObjectURL(url); };
+        au.addEventListener('ended', release, { once: true });
+        au.addEventListener('pause', release, { once: true });
+      } else URL.revokeObjectURL(url);
+    });
+    V = {}; seen = {};
+  });
+  async function store(url) {
+    if (V[url] || !window.caches || saving.has(url)) return;
+    saving.add(url);
+    var version = generation;
+    try {
+      var cache = await caches.open(CN), hit = await cache.match(url);
+      if (!hit) {
+        seen[url] = (seen[url] || 0) + 1;
+        var history = Object.keys(seen);
+        if (history.length > 300) delete seen[history[0]];
+        try { localStorage.setItem('rw_vc_n', JSON.stringify(seen)); } catch (e) {}
+        if (seen[url] < 2 || thrifty() || document.hidden) return;
+      }
+      var response = hit || await fetch(url);
+      if (!response.ok) return;
+      var blob = await response.clone().blob();
+      if (blob.size > 1500000 || version !== generation) return;
+      V[url] = URL.createObjectURL(blob);
+      if (!hit) {
+        await cache.put(url, response);
+        var keys = await cache.keys();
+        await Promise.all(keys.slice(0, Math.max(0, keys.length - MAXV)).map(function (key) { return cache.delete(key); }));
+      }
+      var memory = Object.keys(V);
+      while (memory.length > 12) {
+        var first = memory.shift();
+        if (au && au.src === V[first] && !au.paused) continue;
+        URL.revokeObjectURL(V[first]); delete V[first];
+      }
+    } catch (e) {} finally { saving.delete(url); }
+  }
   var thrifty = function () { return !!(window.rwSave || (navigator.connection && navigator.connection.saveData)); };
   async function envelope(url) {
     if (env[url]) return env[url]; try { var A = window.rwAudio && window.rwAudio(), b = await (await fetch(url)).arrayBuffer(), d = await A.decodeAudioData(b), ch = d.getChannelData(0), n = Math.floor(d.sampleRate * .05), o = [], mx = .01; for (var i = 0; i < ch.length; i += n) { var s = 0; for (var j = i; j < Math.min(ch.length, i + n); j += 8) s = Math.max(s, Math.abs(ch[j])); o.push(s); mx = Math.max(mx, s); } var ks = Object.keys(env); if (ks.length > 20) delete env[ks[0]]; return env[url] = o.map(function (v) { return v / mx; }); } catch (e) { return null; }

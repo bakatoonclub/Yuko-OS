@@ -298,6 +298,7 @@
   var mem = {}, wait = null, box = null, down = 0, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev';
   var CU = function () { var C = window.YukoCloud; return C && C.user && C.db ? C : null; };
   var store = function () { return box || (box = 'caches' in window ? caches.open('rw-pack').catch(function () { return null; }) : Promise.resolve(null)); };
+  window.addEventListener('rwcacheclear', function () { mem = {}; box = null; });
   async function disk(k) { if (mem[k]) return mem[k]; try { var c = await store(), r = c && await c.match('https://pack.local/' + k); if (r) mem[k] = await r.json(); } catch (e) {} return mem[k] || null; }
   async function keep(k, p) { mem[k] = p; if (k === 'wc') return; try { var c = await store(); if (c) await c.put('https://pack.local/' + k, new Response(JSON.stringify(p))); } catch (e) {} }
   function snap(k, p) { var col = COL[k] || k, docs = p.docs.map(function (x) { return { id: x.id, exists: true, data: function () { return JSON.parse(JSON.stringify(x.d)); }, get ref() { return CU().db.collection(col).doc(x.id); } }; }); return { docs: docs, size: docs.length, empty: !docs.length, pack: true, metadata: { fromCache: false }, forEach: function (f) { docs.forEach(f); }, docChanges: function () { return docs.map(function (d) { return { type: 'added', doc: d }; }); } }; }
@@ -317,9 +318,40 @@
   function on(k, q, cb, err) {
     var off = false, un = null, last = 0, sig = '', tm = 0; function direct() { if (off || un) return; un = q().onSnapshot(cb, function (e) { un = null; if (err) err(e); }); }
     var give = function (p) { last = p.at; var z = JSON.stringify(p.docs); if (z === sig) return; sig = z; cb(snap(k, p)); }; /* เนื้อหาเท่าเดิม ไม่ปลุกหน้าจอ */
-    var tick = async function () { if (off || un) return; if (last && window.rwLive && !window.rwLive(300000)) return; try { var p = await pull(k); if (off || un) return; if (p.at !== last) give(p); } catch (e) { if (!last && !(window.rwQuota && window.rwQuota.full()) && e && e.message !== 'pack-auth') direct(); } };
-    disk(k).then(function (p) { if (off) return; if (p && !last) give(p); tick(); }); tm = setInterval(tick, T[k] * 1000); var role = function (e) { if (e.detail && e.detail.indexOf(k) >= 0) { if (window.rwBump.down() && !(window.rwQuota && window.rwQuota.full())) direct(); else tick(); } }; window.addEventListener('rwbump', role); window.addEventListener('rwquota', tick);
-    return function () { off = true; clearInterval(tm); window.removeEventListener('rwbump', role); window.removeEventListener('rwquota', tick); if (un) try { un(); } catch (e) {} };
+    var inFlight = false, refreshAgain = false, next = 0;
+    async function tick(reason) {
+      if (off || un) return;
+      if (inFlight) { if (reason === 'update') refreshAgain = true; return; }
+      if (reason !== 'update' && last && window.rwLive && !window.rwLive(300000)) return;
+      if (reason === 'timer' && last && window.rwSave && Date.now() < next) return;
+      inFlight = true;
+      next = Date.now() + T[k] * 3000;
+      try {
+        var data = await pull(k);
+        if (!off && !un && data.at !== last) give(data);
+      } catch (e) {
+        if (!last && !(window.rwQuota && window.rwQuota.full()) && e?.message !== 'pack-auth' && !(reason === 'timer' && window.rwSave)) direct();
+      } finally {
+        inFlight = false;
+        if (refreshAgain) { refreshAgain = false; tick('update'); }
+      }
+    }
+    disk(k).then(function (data) { if (off) return; if (data && !last) give(data); tick('start'); });
+    tm = setInterval(function () { tick('timer'); }, T[k] * 1000);
+    var change = function (event) {
+      if (!event.detail?.includes(k)) return;
+      if (window.rwBump?.down() && !window.rwQuota?.full() && !window.rwSave) direct();
+      else tick('update');
+    };
+    var recover = function () { tick('update'); };
+    window.addEventListener('rwbump', change);
+    window.addEventListener('rwquotaok', recover);
+    return function () {
+      off = true; clearInterval(tm);
+      window.removeEventListener('rwbump', change);
+      window.removeEventListener('rwquotaok', recover);
+      if (un) try { un(); } catch (e) {}
+    };
   }
   window.rwPack = { get: get, on: on };
 })();
@@ -2880,6 +2912,9 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               โหลดเวอร์ชันล่าสุด (ล้างแคช)
             </button>
+            <button id="btnClearReadingCache" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-sky-200 text-xs font-medium">
+              ล้างแคชในเครื่อง
+            </button>
             <button id="btnOpenChangelog" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-200 text-xs font-medium flex items-center gap-1.5 transition">
               <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
               ประวัติการอัปเดต
@@ -4481,7 +4516,7 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.615.0';
+    const APP_VERSION = '2.618.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4500,6 +4535,7 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.618.0', date: '2026-12-23', at: '2026-12-23T15:20:51+07:00', pub: ['เตือนโควตาใกล้เต็มและตอนกลับมาปกติด้วยการ์ดเล็ก พร้อมหมวดที่ใช้มากที่สุด', 'เก็บแคชไว้เปิดซ้ำและล้างแคชได้จากตั้งค่า', 'คอมเมนต์ใต้โพสต์แสดงหลังส่งสำเร็จ พร้อมโปรไฟล์ ตอบกลับ และรูปแนบ'], dev: ['Authenticated quota recovery, deduplicated alerts and cache-aware background requests', 'Inline comment image upload uses the shared image uploader and paints confirmed writes locally'] },
       { v: '2.615.0', date: '2026-12-23', at: '2026-12-23T14:30:38+07:00', pub: ['📱 มือถือ Android ที่ตัวหนังสือเล็กจิ๋วหรือหน้าจอกระตุก ปรับให้พอดีจอและเบาลงเองแล้ว รวมถึงตอนเปิดจากไอคอนบนหน้าจอหลัก'], dev: ['deskfit_v1 (head) เปิดแอปใน iframe rwfit กว้างเท่าจอจริงเมื่อเจอ innerWidth มากกว่า screen', 'devof_v1 ปุ่มเครื่องที่ใช้ในโปรไฟล์ เฉพาะเจ้าของ', 'devices.live เก็บ iw rds', 'rwGfx จำกัดระดับ 2 ในโหมดนี้'] },
       { v: '2.614.0', date: '2026-12-23', at: '2026-12-23T14:16:06+07:00', pub: ['✅ ติ๊กถูกและยศขึ้นครบทุกที่ ไม่หายไปเองแล้ว ทั้งฟีด คอมเมนต์ แชต และโปรไฟล์'], dev: ['bump_v1 hold/over: ค่าที่เพิ่งเขียนไม่ถูกสำเนาเก่าทับ แจ้งซ้ำทุก 3 นาที', 'Worker bump คืน miss เมื่ออ่านเอกสารไม่ได้ รายชื่อติ๊กรีเฟรชทุกชั่วโมง', 'initNameDecorator: ผู้ใช้โหลดช้า ป้าย Creator มีไอคอน และชื่อที่มียศ ได้ติ๊กครบ', 'tick_check 13 ข้อ copy_test 16 ข้อ'] },
       { v: '2.613.0', date: '2026-12-23', at: '2026-12-23T14:08:30+07:00', pub: ['🎙️ เลือกเสียงให้น้องได้แล้ว ว่าจะใช้เสียงของนักพากย์คนไหน ตั้งเป็นค่าเริ่มต้นหรือแยกแต่ละตัวได้ ฟังตัวอย่างก่อนเลือก', '💜 น้องพูดด้วยเสียงใคร ขึ้นชื่อคนพากย์ให้ทุกครั้ง แตะไปดูผลงานได้', '🖼️ หน้าผลงานของนักพากย์ นักวาด และคนทำเพลง เปิดได้จากโปรไฟล์และป้าย Creator', '🌟 สมัครร่วมทีมได้ที่เมนูซ้าย: นักพากย์ Creator Streamer วีทูปเบอร์ นักวาด และทีมเพลง ดูสถานะและถอนใบสมัครได้'], dev: ['works_v1 (rwWorks) แพ็กจาก petVoice.by ไม่อ่านฐานข้อมูลเพิ่ม S.vp = {d, k}', 'petvoice_v1 เก็บ b bn และเลือกเสียงตามแพ็กก่อน', 'apply_v1 (rwApply) ใช้ approvals เดิม type apply อนุมัติแล้วให้สิทธิ์ทันที', 'firestore.rules เพิ่ม okApply ทดสอบ 555 ผ่าน ต้องวางเอง'] },
@@ -7993,6 +8029,31 @@ ${memLines}
       } catch (e) {}
     }
 
+    const mediaCacheNames = ['rw-media-v1', 'rw-voice-v1', 'rw-pack'];
+    async function clearReadingCache() {
+      if (!window.caches) return;
+      await Promise.all(mediaCacheNames.map(name => caches.delete(name)));
+      try { localStorage.removeItem('rw_vc_n'); } catch (e) {}
+      window.dispatchEvent(new Event('rwcacheclear'));
+    }
+    document.getElementById('btnClearReadingCache')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try { await clearReadingCache(); showToast('ล้างแคชรูป เสียง และข้อมูลสำรองแล้ว', 'success'); }
+      catch (e) { showToast('ล้างแคชไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); }
+      finally { button.disabled = false; }
+    });
+    async function touchReadingCache() {
+      const key = 'rw_media_last_active', now = Date.now();
+      try {
+        const previous = Number(localStorage.getItem(key));
+        if (previous && now - previous > 14 * 86400000) await clearReadingCache();
+        if (now - previous > 3600000) localStorage.setItem(key, String(now));
+      } catch (e) {}
+    }
+    touchReadingCache();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) touchReadingCache(); });
+
     async function reloadLatestVersion(ev) {
       // v2.202 กดอัปเดตเอง แต่ยังมีงานค้าง → ถามก่อน ไม่รีโหลดทับเงียบ ๆ
       try { if (ev && ev.type === 'click') { const w = getActiveWorkItems().filter(x => x !== 'กำลังพิมพ์อยู่'); if (w.length && !window.confirm('ยังมีงานที่ไม่เสร็จ:\n• ' + w.join('\n• ') + '\n\nอัปเดตตอนนี้อาจทำให้ข้อความ/คลิปที่ค้างอยู่หาย\nกด "ตกลง" เพื่ออัปเดตเลย หรือ "ยกเลิก" เพื่อทำต่อให้เสร็จก่อน')) return; } } catch (e) {}
@@ -8208,6 +8269,7 @@ ${memLines}
     /* v2.481 ผู้ใช้ทั่วไป: ใช้ข้อความ pub ของเวอร์ชันใหม่ด้วย (เดิมหยุดที่ 2.433 เพราะต้องกรอกแยกใน USER_RELEASE_NOTES) */
     /* ข้อความสำหรับผู้ใช้ทั่วไป: ภาษาง่าย ไม่พูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล • [] = ไม่แสดง */
     const USER_NOTES_PLAIN = {
+      '2.618.0': ['เตือนโควตาเฉพาะช่วงสำคัญ ลดการโหลดซ้ำ และแก้ส่งคอมเมนต์ใต้โพสต์'],
       '2.615.0': ['ตัวหนังสือพอดีจอบน Android ที่เปิดโหมดเว็บเดสก์ท็อป'],
       '2.614.0': ['แก้ติ๊กถูกและยศที่หายหรือไม่ขึ้น'],
       '2.613.0': ['แพ็กเสียงของนักพากย์ หน้าผลงาน และสมัครร่วมทีม'],
@@ -20777,19 +20839,26 @@ ${viewUrl}`,
         fmW.q[kind] = ver; const p = fmW.p; return p.then(o => o[kind] || null);
       }
       C.feedPull = function (kind, handler, haveFn, fallback) {
-        let stopped = false, fails = 0, okOnce = false, fbUn = null, timer = null, at = 0, ver = 0; const seen = new Set();
+        let stopped = false, fails = 0, okOnce = false, fbUn = null, timer = null, at = 0, ver = 0, pulling = false; const seen = new Set();
         async function pull() {
-          if (stopped || fbUn || !C.user) return; at = Date.now();
+          if (stopped || fbUn || !C.user || pulling) return;
+          pulling = true; at = Date.now();
           try {
-            const j = await feedMany(kind, ver); if (!j) throw new Error('feed'); /* v2.585 รวมโพสต์+สตอรี่+โน้ตเป็นคำขอเดียว ไม่เปลี่ยน = ไม่ส่งข้อมูล */
+            const j = await feedMany(kind, ver);
+            if (stopped) return; if (!j) throw new Error('feed'); /* v2.585 รวมโพสต์+สตอรี่+โน้ตเป็นคำขอเดียว ไม่เปลี่ยน = ไม่ส่งข้อมูล */
             fails = 0; okOnce = true; if (j.same) return; ver = j.at; const have = new Set((haveFn() || []).concat(Array.from(seen)));
             const ch = (j.docs || []).filter(x => !have.has(x.id)).map(x => { if (!(kind === 'stories' && x.d && x.d.mtype === 'video' && !x.d.vurl)) seen.add(x.id); /* v2.543 คลิปยังอัปไม่เสร็จ ต้องดึงซ้ำ */ return { type: 'added', doc: { id: x.id, exists: true, data: () => x.d } }; });
             if (ch.length) handler({ docChanges: () => ch });
-          } catch (e) { if ((++fails >= 2 || !okOnce) && !stopped) { try { fbUn = fallback(); } catch (e2) {} } }
+          } catch (e) {
+            const hasCache = (haveFn() || []).length > 0;
+            if ((++fails >= 2 || !okOnce) && !stopped && !window.rwQuota?.full() && !(window.rwSave && hasCache)) {
+              try { fbUn = fallback(); } catch (e2) {}
+            }
+          } finally { pulling = false; }
         }
-        const vis = () => { if (document.visibilityState === 'visible' && Date.now() - at > 45000) pull(); };
+        const vis = () => { if (document.visibilityState === 'visible' && Date.now() - at > (window.rwSave ? 120000 : 45000)) pull(); };
         document.addEventListener('visibilitychange', vis);
-        pull(); timer = setInterval(() => { if (document.visibilityState !== 'visible') return; const idle = window.rwIdle ? window.rwIdle() : 0; if (idle > 180000 && Date.now() - at < (idle > 900000 ? 900000 : 240000)) return; pull(); }, 60000); /* วางมือถือทิ้งไว้: ห่างเป็น 4 แล้ว 15 นาที แตะจอเมื่อไหร่กลับมาปกติ */
+        pull(); timer = setInterval(() => { if (document.visibilityState !== 'visible') return; const idle = window.rwIdle ? window.rwIdle() : 0; if (window.rwSave && Date.now() - at < 120000) return; if (idle > 180000 && Date.now() - at < (idle > 900000 ? 900000 : 240000)) return; pull(); }, 60000); /* วางมือถือทิ้งไว้: ห่างเป็น 4 แล้ว 15 นาที แตะจอเมื่อไหร่กลับมาปกติ */
         return function () { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (fbUn) { try { fbUn(); } catch (e) {} } };
       };
       C.pullStories = async function () { /* v2.543 ดึง Story ใหม่ทันที (ไม่ผ่านสำเนาแคช 60 วิ) */
@@ -29046,6 +29115,7 @@ ${viewUrl}`,
         const ctx = { admin: !!(window.yukoEngageAdmin && window.yukoEngageAdmin(b.dataset.ek, b.dataset.ep)) };
         const st = { docs: [], reacts: {} };
         const draw = () => {
+          box.__commentAuthors = st.docs.map(d => d.data().authorUid);
           const ids = new Set(st.docs.map(d => d.id)); const kids = {}; const tops = [];
           st.docs.forEach(d => { const pa = d.data().parent; if (pa && ids.has(pa)) (kids[pa] = kids[pa] || []).push(d); else tops.push(d); });
           let h = ''; tops.forEach(d => { h += cmtHtml(d, ctx, st, false); (kids[d.id] || []).forEach(k => { h += cmtHtml(k, ctx, st, true); }); });
@@ -29054,7 +29124,7 @@ ${viewUrl}`,
           keepOpen.forEach(i => { const r = list.querySelector('[data-cpick-row="' + i + '"]'); if (r) r.classList.remove('hidden'); });
           const n = b.querySelector('[data-ecc]'); if (n) n.textContent = st.docs.length ? st.docs.length + ' ' : '';
         };
-        const un1 = ref.collection('comments').orderBy('ts', 'asc').limit(80).onSnapshot(sn => { st.docs = sn.docs; draw(); }, er => { if (b.dataset.ek === 'a') list.innerHTML = '<div class="text-[13px] text-slate-400 text-center py-6">' + (er && er.code === 'permission-denied' ? 'ระบบคุยใต้รูปกำลังเปิดใช้งาน ลองใหม่อีกครั้งภายหลังนะคะ' : 'โหลดคอมเมนต์ไม่ได้ตอนนี้ ลองใหม่อีกครั้ง') + '</div>'; });
+        const un1 = ref.collection('comments').orderBy('ts', 'desc').limit(80).onSnapshot(sn => { st.docs = sn.docs.slice().reverse(); draw(); }, er => { if (b.dataset.ek === 'a') list.innerHTML = '<div class="text-[13px] text-slate-400 text-center py-6">' + (er && er.code === 'permission-denied' ? 'ระบบคุยใต้รูปกำลังเปิดใช้งาน ลองใหม่อีกครั้งภายหลังนะคะ' : 'โหลดคอมเมนต์ไม่ได้ตอนนี้ ลองใหม่อีกครั้ง') + '</div>'; });
         const un2 = ref.collection('creacts').limit(1000).onSnapshot(sn => {
           const r = {}; sn.docs.forEach(d => { const i = d.id.lastIndexOf('_'); const cid = d.id.slice(0, i), u = d.id.slice(i + 1), e = (d.data() || {}).e; if (!RX[e]) return; const o = r[cid] = r[cid] || { counts: {}, mine: '' }; o.counts[e] = (o.counts[e] || 0) + 1; (o.who = o.who || []).push({ c: u, e: RX[e], ts: (d.data() || {}).ts }); if (u === uid()) o.mine = e; }); box.__rx = r;
           st.reacts = r; draw();
@@ -29082,15 +29152,37 @@ ${viewUrl}`,
           else if (act === 'creply') { bar0.dataset.replyTo = b.dataset.cid; bar0.dataset.replyEu = b.dataset.eu || ''; const rb = bar0.querySelector('[data-ereply]'); if (rb) { rb.classList.remove('hidden'); rb.querySelector('[data-ername]').textContent = b.dataset.name || 'สมาชิก'; } const inp = bar0.querySelector('[data-ein]'); if (inp) { inp.placeholder = 'ตอบ ' + (b.dataset.name || '') + '…'; inp.focus(); } }
           else if (act === 'ccancel') { delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb = bar0.querySelector('[data-ereply]'); if (rb) rb.classList.add('hidden'); const inp = bar0.querySelector('[data-ein]'); if (inp) inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'rep') { window.openReport && window.openReport({ type: 'gpost', id: rpath(b.dataset.ek, b.dataset.ep, b.dataset.eid), uid: b.dataset.eu, label: b.dataset.ek === 'a' ? window.rwPhotoName(b.dataset.eid) : 'โพสต์' + (b.dataset.ek === 'g' ? 'ในกลุ่ม' : b.dataset.ek === 'p' ? 'ในเพจ' : '') }); }
-          else if (act === 'csend') { const inp = bar0.querySelector('[data-ein]'); let tx = (inp.value || '').trim(); if (bar0.__pm) { const mu = await window.rwCmtUploadMedia(bar0.__pm); if (!mu) return; tx = (tx + '\n' + mu).trim(); bar0.__pm = null; const pv0 = bar0.querySelector('[data-epv]'); if (pv0) { pv0.classList.add('hidden'); pv0.innerHTML = ''; } } tx = tx.replace(/\s*(https:\/\/res\.cloudinary\.com\/\S+#stk)\s*/g, '\n$1\n').trim(); if (!tx) return; const a = anchor.dataset; const me = (state.users || []).find(x => x.id === state.currentUserId) || {};
-            inp.value = ''; const rto = bar0.dataset.replyTo || '', rEu = bar0.dataset.replyEu || '';
-              try { await pref(a.ek, a.ep, a.eid).collection('comments').add(Object.assign({ authorUid: uid(), authorName: me.displayName || me.username || '', ts: Date.now(), text: tx.slice(0, 500) }, rto ? { parent: rto } : {})); } catch (e3) { inp.value = tx; throw e3; }
+          else if (act === 'csend') {
+              if (bar0.__sendingComment) return;
+              const inp = bar0.querySelector('[data-ein]'), draft = inp.value, attachment = bar0.__pm;
+              const rto = bar0.dataset.replyTo || '', rEu = bar0.dataset.replyEu || '';
+              let tx = draft.trim();
+              if (!tx && !attachment) return;
+              bar0.__sendingComment = true; b.disabled = true;
+              try {
+                if (attachment) {
+                  const url = attachment.uploaded || await window.rwCmtUploadMedia(attachment);
+                  if (!url) return;
+                  attachment.uploaded = url;
+                  tx = (tx + '\n' + url).trim();
+                }
+                tx = tx.replace(/\s*(https:\/\/res\.cloudinary\.com\/\S+#stk)\s*/g, '\n$1\n').trim();
+                if (tx.length > 500) { showToast('คอมเมนต์และลิงก์แนบรวมกันได้ไม่เกิน 500 ตัวอักษร', 'warn'); return; }
+                const a = anchor.dataset, me = (state.users || []).find(x => x.id === state.currentUserId) || {};
+                await pref(a.ek, a.ep, a.eid).collection('comments').add(Object.assign({ authorUid: uid(), authorName: me.displayName || me.username || 'สมาชิก', ts: Date.now(), text: tx }, rto ? { parent: rto } : {}));
+                if (inp.value === draft) inp.value = '';
+                if (attachment && bar0.__pm === attachment) {
+                  bar0.__pm = null;
+                  const preview = bar0.querySelector('[data-epv]');
+                  if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
+                }
+              } finally { bar0.__sendingComment = false; b.disabled = false; }
               const sent = new Set();
               const postOwner = b.closest('[data-ebox]') && anchor.dataset.eu;
               const pidF = 'fa'.includes(anchor.dataset.ek) ? anchor.dataset.eid : '';
               if (rto && rEu) { sendInbox(rEu, 'reply', tx, pidF); sent.add(rEu); }
               if (postOwner && !sent.has(postOwner)) { sendInbox(postOwner, 'comment', tx, pidF); sent.add(postOwner); }
-              if (pidF && window.rwNotifyThread) pref(a.ek, a.ep, a.eid).collection('comments').limit(80).get().then(s0 => window.rwNotifyThread(pidF, s0.docs.map(d => d.data().authorUid), tx, Array.from(sent))).catch(() => {});
+              if (pidF && window.rwNotifyThread) window.rwNotifyThread(pidF, bar0.__commentAuthors || [], tx, Array.from(sent));
               (tx.match(/(^|\s)@([a-zA-Z0-9_.]{2,30})/g) || []).forEach(m0 => { const un0 = m0.trim().slice(1).toLowerCase(); const tu = (state.users || []).find(x => String(x.username || '').toLowerCase() === un0 && x.cloudUid); if (tu && !sent.has(tu.cloudUid)) { sent.add(tu.cloudUid); sendInbox(tu.cloudUid, 'mention', 'fa'.includes(anchor.dataset.ek) ? JSON.stringify({ p: String(anchor.dataset.eid).slice(0, 90), t: tx.slice(0, 20) }) : tx); try { rwTagBump([tu.id]); window.rwUiNotice?.({ key: 'mytag-' + tu.id + Date.now(), kind: 'tag', title: 'คุณแท็ก ' + (tu.displayName || tu.username) + ' แล้ว', body: tx.slice(0, 80) }); } catch (e) {} } });
               delete bar0.dataset.replyTo; delete bar0.dataset.replyEu; const rb0 = bar0.querySelector('[data-ereply]'); if (rb0) rb0.classList.add('hidden'); inp.placeholder = 'เขียนคอมเมนต์...'; }
           else if (act === 'cdel') { if (!await yukoConfirm('ลบคอมเมนต์นี้?', 'ลบ', true)) return; const a = anchor.dataset; try { const cd = await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).get(); const cx = cd.exists ? cd.data() : null; if (cx && cx.authorUid !== uid() && window.yukoAdminLog) window.yukoAdminLog('delcmt', 'ลบคอมเมนต์: ' + String(cx.text || '').slice(0, 80), cx.authorUid || '', cx.authorName || ''); } catch (e4) {} await pref(a.ek, a.ep, a.eid).collection('comments').doc(b.dataset.cid).delete(); }
@@ -33736,7 +33828,7 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
   var docId = function (p) { var C = CU(); return C && shared(p) ? (p.cloud ? p.id : C.user.uid + '_' + p.id) : ''; };
   var ownerUid = function (p) { var C = CU(); if (!p.cloud) return C.user.uid; var u = (state.users || []).find(function (x) { return x.id === p.authorId; }); return (u && u.cloudUid) || String(p.id).split('_')[0]; };
   var col = function (id) { return CU().db.collection('posts').doc(id).collection('comments'); };
-  var cache = {}, busy = {};
+  var cache = {}, busy = {}, loads = {}, sentRows = {};
 
   var css = document.createElement('style'); css.id = 'rwCmtCss'; css.textContent =
     '.rwCp .mr{display:flex;gap:6px;margin-top:5px}.rwCp .mr img{flex:1 1 0;min-width:0;width:0;max-width:120px!important;max-height:none!important;aspect-ratio:3/4;object-fit:cover;margin:0!important}.rwCp img,.rwCp video{display:block;margin-top:5px;max-width:min(100%,220px);max-height:180px;border-radius:12px;object-fit:cover}article:has(:not(.hidden)>[data-elist]) :is(.rwCp,.rw-comp){display:none}' +
@@ -33748,14 +33840,15 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
 
   async function add(id, text, ts) {
     var u = me();
-    await col(id).add({ authorUid: CU().user.uid, authorName: u.displayName || u.username || '', ts: ts || Date.now(), text: String(text).slice(0, 500) });
-    delete cache[id];
+    var row = { authorUid: CU().user.uid, authorName: u.displayName || u.username || 'สมาชิก', ts: ts || Date.now(), text: text };
+    var saved = await col(id).add(row);
+    return Object.assign({ id: saved.id }, row);
   }
   /* คอมเมนต์ของเราที่เคยค้างในเครื่อง → ส่งตามขึ้น Cloud */
   async function migrate(p, id) {
     var mineId = me().id, left = (p.comments || []).filter(function (c) { return c && !c.cl && c.authorId === mineId && (c.text || c.sticker); });
     if (!left.length || busy[id]) return; busy[id] = 1;
-    try { for (var i = 0; i < left.length; i++) { await add(id, left[i].text || left[i].sticker, left[i].ts); left[i].cl = 1; saveState(); } } catch (e) {}
+    try { for (var i = 0; i < left.length; i++) { await add(id, String(left[i].text || left[i].sticker).slice(0, 500), left[i].ts); left[i].cl = 1; saveState(); } } catch (e) {}
     busy[id] = 0;
   }
   /* v2.523 พรีวิวคอมเมนต์: รูปโปรไฟล์ + รูป/คลิป/เสียง/ลิงก์ที่แนบ สูงสุด 5 รายการ */
@@ -33768,8 +33861,8 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
   function setAv(el, url) { if (!url || !/^(https:|data:image\/)/.test(url)) return; var i = new Image(); i.alt = ''; var put = function () { avOk[url] = 1; el.textContent = ''; el.appendChild(i); }; i.onload = put; i.src = url; if (avOk[url]) put(); } /* v2.543 รูปที่โหลดแล้วใส่ทันที ไม่กลับไปเป็นตัวอักษร */
   function avatar(el) {
     var uid = el.dataset.uid, url = knownAvatar(uid) || avUrl[uid]; if (url) return setAv(el, url);
-    if (!uid || !CU()) return;
-    if (!avCache[uid]) avCache[uid] = CU().db.collection('users').doc(uid).get().then(function (d) { return (d.exists && d.data().avatar) || ''; }).catch(function () { return ''; });
+    if (!uid || !CU() || window.rwSave) return;
+    if (!avCache[uid]) avCache[uid] = Promise.resolve().then(function () { return CU().db.collection('users').doc(uid).get(); }).then(function (d) { return (d.exists && d.data().avatar) || ''; }).catch(function () { return ''; });
     avCache[uid].then(function (a) { avUrl[uid] = a; setAv(el, a); });
   }
   var MEDIA = /https:\/\/res\.cloudinary\.com\/v2kacv7m\/(image|video)\/upload\/[A-Za-z0-9_,:.\/-]+(#stk)?/g;
@@ -33778,12 +33871,15 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
     var only = !media.length && /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,8}$/u.test(txt);
     var name = String(c.authorName || 'สมาชิก');
     var pics = media.filter(function (m) { return m[0] === 'image'; }).length;
-    return '<div class="cr" data-cp-all><span class="av" data-uid="' + E(c.authorUid || '') + '">' + E(Array.from(name.replace(/^[เแโใไ]/, ''))[0] || '?') + '</span><div class="bb"><b>' + E(name) + '</b>' + (only ? '<span class="big">' + E(txt) + '</span>' : E(txt)) +
+    var member = (state.users || []).find(function (u) { return u.cloudUid === c.authorUid; });
+    var profile = member ? ' data-view-member="' + E(member.id) + '"' : '';
+    var reply = c.id ? '<button type="button" data-cp-reply="' + E(c.parent || c.id) + '" data-name="' + E(name) + '" data-uid="' + E(c.authorUid || '') + '">ตอบกลับ</button>' : '';
+    return '<div class="cr"><span class="av" data-uid="' + E(c.authorUid || '') + '"' + profile + '>' + E(Array.from(name.replace(/^[เแโใไ]/, ''))[0] || '?') + '</span><div class="bb"><b' + profile + '>' + E(name) + '</b>' + (only ? '<span class="big">' + E(txt) + '</span>' : E(txt)) +
       (pics > 1 ? '<div class="mr">' : '') + media.map(function (m) {
-        if (m[0] === 'image') return '<img' + (m[2] ? ' class="stk"' : '') + ' src="' + E(m[1]) + '" alt="' + (m[2] ? 'สติกเกอร์' : 'รูปแนบ') + '" loading="lazy">';
+        if (m[0] === 'image') return '<img' + (m[2] ? ' class="stk"' : '') + ' src="' + E(m[1]) + '" data-lightbox-src="' + E(m[1]) + '" alt="' + (m[2] ? 'สติกเกอร์' : 'รูปแนบ') + '" loading="lazy">';
         if (/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(m[1])) return '<audio src="' + E(m[1]) + '" controls preload="none"></audio>';
         return '<video src="' + E(m[1]) + '" controls playsinline preload="metadata"></video>';
-      }).join('') + (pics > 1 ? '</div>' : '') + '</div></div>';
+      }).join('') + (pics > 1 ? '</div>' : '') + (reply ? '<div>' + reply + '</div>' : '') + '</div></div>';
   }
   function paint(art, id, rows) {
     var p = post(art.dataset.pid); var old = art.querySelector('.rwCp');
@@ -33805,10 +33901,19 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
     if (cache[id] && !art.querySelector('.rwCp')) paint(art, id, cache[id].rows); /* การ์ดเพิ่งถูกสร้างใหม่ → วาดจากแคชทันที ไม่ให้กล่องหายแล้วโผล่ */
     await migrate(p, id);
     var c = cache[id];
-    if (force || !c || (Date.now() - c.t > 300000 && (!window.rwLive || window.rwLive()))) { /* v2.563 เดิม 30 วิ กินโควตาอ่านหมดวัน */
-      try { var s = await col(id).orderBy('ts', 'desc').limit(80).get(); c = cache[id] = { t: Date.now(), rows: s.docs.map(function (d) { return d.data(); }).reverse() }; } catch (e) { return; }
+    if (force || (!window.rwSave && (!c || (Date.now() - c.t > 300000 && (!window.rwLive || window.rwLive()))))) {
+      if (!loads[id]) {
+        loads[id] = col(id).orderBy('ts', 'desc').limit(80).get().then(function (snapshot) {
+          var rows = snapshot.docs.map(function (doc) { return Object.assign({ id: doc.id }, doc.data()); }).reverse();
+          var ids = new Set(rows.map(function (row) { return row.id; }));
+          var pending = sentRows[id] || [];
+          sentRows[id] = pending.filter(function (row) { return !ids.has(row.id) && Date.now() - row.ts < 60000; });
+          return cache[id] = { t: Date.now(), rows: rows.concat(sentRows[id]).sort(function (a, b) { return a.ts - b.ts; }) };
+        }).catch(function () { return cache[id]; }).finally(function () { delete loads[id]; });
+      }
+      c = await loads[id];
     }
-    if (art.isConnected) paint(art, id, c.rows);
+    if (c && art.isConnected) paint(art, id, c.rows);
   }
   function scan(root) { Array.prototype.slice.call((root || document).querySelectorAll('article[data-pid]'), 0, 20).forEach(function (a) { load(a); }); }
   if (window.yukoEngage) { var hy = window.yukoEngage.hydrate; window.yukoEngage.hydrate = function (root) { var r = hy.apply(this, arguments); try { scan(root); } catch (e) {} return r; }; }
@@ -33819,23 +33924,55 @@ html.yuko-low-spec .fb-floating-nav #yukoOrb .orb,html.rw-lite .fb-floating-nav 
     text = String(text).replace(/\s*(https:\/\/res\.cloudinary\.com\/\S+#stk)\s*/g, '\n$1\n').trim(); /* ช่องพิมพ์บรรทัดเดียวตัด \n ทิ้ง */
     if (!id) return showToast('ต้องเข้าสู่ระบบ Cloud ก่อนจึงจะคอมเมนต์ได้ค่ะ', 'warn');
     if (busy['s' + id]) return; busy['s' + id] = 1;
+    var draft = inp && inp.value, confirmed = false;
     try {
       var img = imgKey && typeof pendingCmtImages !== 'undefined' ? pendingCmtImages[imgKey] : '';
-      if (img) { var blob = await (await fetch(img)).blob(); var url = await window.rwCmtUploadMedia(new File([blob], 'c.jpg', { type: blob.type || 'image/jpeg' })); if (!url) return; text = (text + '\n' + url).trim(); }
-      await add(id, text);
-      if (inp) inp.value = '';
-      if (img) delete pendingCmtImages[imgKey];
+      if (img) {
+        var blob = await (await fetch(img)).blob();
+        var url = await window.rwCmtUploadMedia({ file: new File([blob], 'comment.jpg', { type: blob.type || 'image/jpeg' }), kind: 'image' });
+        if (!url) return;
+        text = (text + '\n' + url).trim();
+      }
+      if (text.length > 500) return showToast('คอมเมนต์และลิงก์รูปแนบรวมกันได้ไม่เกิน 500 ตัวอักษร', 'warn');
+      var saved = await add(id, text);
+      confirmed = true;
+      var existing = cache[id] || { t: 0, rows: [] };
+      sentRows[id] = (sentRows[id] || []).slice(-9).concat(saved);
+      cache[id] = { t: existing.t, rows: existing.rows.concat(saved).slice(-80) };
+      if (inp && inp.value === draft) inp.value = '';
+      if (img && pendingCmtImages[imgKey] === img) delete pendingCmtImages[imgKey];
+      document.querySelectorAll('article[data-pid="' + CSS.escape(String(p.id)) + '"]').forEach(function (current) {
+        var input = inp?.id && current.querySelector('#' + CSS.escape(inp.id));
+        if (input && input.value === draft) input.value = '';
+        paint(current, id, cache[id].rows);
+      });
       try { var to = ownerUid(p); if (to && to !== CU().user.uid && window.yukoInboxSend) window.yukoInboxSend(to, 'comment', text.replace(/https:\/\/\S+/g, '🖼️').trim(), id); } catch (e) {}
       try { notifyMentions(text, p.id, [], 'c' + Date.now()); } catch (e) {}
-      await load(art, true);
       try { var rows = (cache[id] && cache[id].rows) || []; if (window.rwNotifyThread) window.rwNotifyThread(id, rows.map(function (r) { return r.authorUid; }), text, [ownerUid(p)]); } catch (e) {}
-    } catch (e) { showToast('ส่งคอมเมนต์ไม่สำเร็จ ข้อความยังอยู่ กดส่งอีกครั้งได้ค่ะ' + (e && e.code === 'permission-denied' ? ' (โพสต์นี้ไม่เปิดให้คอมเมนต์)' : ''), 'warn'); }
+    } catch (e) { if (!confirmed) showToast('ส่งคอมเมนต์ไม่สำเร็จ ข้อความยังอยู่ กดส่งอีกครั้งได้ค่ะ' + (e && e.code === 'permission-denied' ? ' (โพสต์นี้ไม่เปิดให้คอมเมนต์)' : ''), 'warn'); }
     finally { busy['s' + id] = 0; }
   }
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest && e.target.closest('[data-add-cmt],[data-send-sticker],[data-mpsend],[data-cp-all]'); if (!t) return;
+    var t = e.target && e.target.closest && e.target.closest('[data-add-cmt],[data-send-sticker],[data-mpsend],[data-cp-all],[data-cp-reply],.rwCp [data-view-member]'); if (!t) return;
     var art = t.closest('article'); if (!art) return;
-    if (t.hasAttribute('data-cp-all')) { var b = art.querySelector('[data-eng="cmt"]'); if (b) b.click(); return; }
+    if (t.hasAttribute('data-view-member')) { e.preventDefault(); e.stopPropagation(); openMemberProfile(t.dataset.viewMember); return; }
+    if (t.hasAttribute('data-cp-all') || t.hasAttribute('data-cp-reply')) {
+      var button = art.querySelector('[data-eng="cmt"]');
+      var box = button?.closest('[data-ebar]')?.nextElementSibling;
+      if (!box) return;
+      if (box.classList.contains('hidden') || !box.querySelector('[data-ein]')) button.click();
+      if (t.hasAttribute('data-cp-reply')) {
+        var replyBanner = box.querySelector('[data-ereply]'), replyInput = box.querySelector('[data-ein]');
+        if (!replyBanner || !replyInput) return;
+        box.dataset.replyTo = t.dataset.cpReply;
+        box.dataset.replyEu = t.dataset.uid || '';
+        replyBanner.classList.remove('hidden');
+        replyBanner.querySelector('[data-ername]').textContent = t.dataset.name || 'สมาชิก';
+        replyInput.placeholder = 'ตอบ ' + (t.dataset.name || 'สมาชิก') + '…';
+        replyInput.focus();
+      }
+      return;
+    }
     var pid, text, inp = null, imgKey = '';
     if (t.hasAttribute('data-add-cmt')) { pid = t.dataset.addCmt; inp = art.querySelector('input[id^="cmt_in_"]'); text = ((inp && inp.value) || '').trim(); imgKey = pid; }
     else if (t.hasAttribute('data-mpsend')) { pid = t.dataset.mpsend; inp = art.querySelector('#mpc_' + CSS.escape(pid)); text = ((inp && inp.value) || '').trim(); }
@@ -38345,7 +38482,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   var live = ls('rw_pv_live', { t: 0, all: [] }); if (live.all && live.all.length && live.all[0].b === undefined) live.t = 0; /* v2.613 แคชรุ่นเก่าไม่มีชื่อเจ้าของเสียง */ vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
   var loading = false, au = null, recent = [];
   async function refresh(force) {
-    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 30 * 60000)) return; loading = true;
+    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < (window.rwSave ? 90 : 30) * 60000)) return; loading = true;
     try {
       var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
       (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return window.rwPack.get('voice' + x.slice(4), q0).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all', b: v.by || '', bn: String(v.byName || '').slice(0, 60) }); }); });
@@ -38354,7 +38491,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     catch (e) { live.t = Date.now() - 27 * 60000; }
     loading = false;
   }
-  setInterval(refresh, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
+  setInterval(function () { if (!document.hidden) refresh(false); }, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
   var lastTap = 0; document.addEventListener('pointerdown', function () { lastTap = Date.now(); }, true);
   var off = function () { try { return localStorage.getItem('rw_pv_off') === '1' || localStorage.getItem('rw_pet_quiet') === '1'; } catch (e) { return false; } };
   var skinNow = function () { try { return window.rwPetCore.S().skin; } catch (e) { return ''; } };
@@ -39695,9 +39832,50 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   function end() { on = false; rec = false; uncap(); moodNow = ''; window.__rwPetTalk = false; cancelAnimationFrame(raf); clearTimeout(endT); document.querySelectorAll('.talk').forEach(function (el) { el.classList.remove('talk'); el.style.removeProperty('--mo'); }); document.querySelectorAll('.tkw').forEach(function (x) { x.remove(); }); }
   /* ความดังทุก 50 มิลลิวินาที: อ่านแยกจากตัวเล่น เสียงจึงไม่มีทางหายเพราะการวัด */
   /* v2.610 ประหยัดทราฟฟิก: เสียงที่ฟังซ้ำเก็บไว้ในเครื่อง (ไม่เกิน 80 เสียง) ครั้งต่อไปไม่ดาวน์โหลดอีก • ครั้งแรกโหลดทางเดียว (เดิมโหลดสองรอบ: เล่น + วัดความดังทำปากขยับ) */
-  var V = {}, CN = 'rw-voice-v1', MAXV = 80, seen = {}; try { seen = JSON.parse(localStorage.getItem('rw_vc_n') || '{}'); } catch (e) {}
-  (async function () { try { var c = await caches.open(CN), K = await c.keys(); if (K.length > MAXV) { for (var j = 0; j < K.length - MAXV; j++) await c.delete(K[j]); K = K.slice(-MAXV); } for (var i = 0; i < K.length; i++) { var r = await c.match(K[i]); if (r) V[K[i].url] = URL.createObjectURL(await r.blob()); } } catch (e) {} })();
-  async function store(url) { if (V[url] || !window.caches) return; seen[url] = (seen[url] || 0) + 1; var K = Object.keys(seen); if (K.length > 300) delete seen[K[0]]; try { localStorage.setItem('rw_vc_n', JSON.stringify(seen)); } catch (e) {} if (seen[url] < 2) return; try { var r = await fetch(url); if (!r.ok) return; var b = await r.clone().blob(); if (b.size > 1500000) return; V[url] = URL.createObjectURL(b); (await caches.open(CN)).put(url, r); } catch (e) {} }
+  var V = {}, CN = 'rw-voice-v1', MAXV = 80, seen = {}, saving = new Set(), generation = 0; try { seen = JSON.parse(localStorage.getItem('rw_vc_n') || '{}'); } catch (e) {}
+  (async function () { try { var c = await caches.open(CN), K = await c.keys(); if (K.length > MAXV) { for (var j = 0; j < K.length - MAXV; j++) await c.delete(K[j]); K = K.slice(-MAXV); } for (var request of K.slice(-6)) { var version = generation, r = await c.match(request); if (!r) continue; var blob = await r.blob(); if (version === generation) V[request.url] = URL.createObjectURL(blob); } } catch (e) {} })();
+  window.addEventListener('rwcacheclear', function () {
+    generation++;
+    Object.values(V).forEach(function (url) {
+      if (au && au.src === url && !au.paused) {
+        var release = function () { URL.revokeObjectURL(url); };
+        au.addEventListener('ended', release, { once: true });
+        au.addEventListener('pause', release, { once: true });
+      } else URL.revokeObjectURL(url);
+    });
+    V = {}; seen = {};
+  });
+  async function store(url) {
+    if (V[url] || !window.caches || saving.has(url)) return;
+    saving.add(url);
+    var version = generation;
+    try {
+      var cache = await caches.open(CN), hit = await cache.match(url);
+      if (!hit) {
+        seen[url] = (seen[url] || 0) + 1;
+        var history = Object.keys(seen);
+        if (history.length > 300) delete seen[history[0]];
+        try { localStorage.setItem('rw_vc_n', JSON.stringify(seen)); } catch (e) {}
+        if (seen[url] < 2 || thrifty() || document.hidden) return;
+      }
+      var response = hit || await fetch(url);
+      if (!response.ok) return;
+      var blob = await response.clone().blob();
+      if (blob.size > 1500000 || version !== generation) return;
+      V[url] = URL.createObjectURL(blob);
+      if (!hit) {
+        await cache.put(url, response);
+        var keys = await cache.keys();
+        await Promise.all(keys.slice(0, Math.max(0, keys.length - MAXV)).map(function (key) { return cache.delete(key); }));
+      }
+      var memory = Object.keys(V);
+      while (memory.length > 12) {
+        var first = memory.shift();
+        if (au && au.src === V[first] && !au.paused) continue;
+        URL.revokeObjectURL(V[first]); delete V[first];
+      }
+    } catch (e) {} finally { saving.delete(url); }
+  }
   var thrifty = function () { return !!(window.rwSave || (navigator.connection && navigator.connection.saveData)); };
   async function envelope(url) {
     if (env[url]) return env[url]; try { var A = window.rwAudio && window.rwAudio(), b = await (await fetch(url)).arrayBuffer(), d = await A.decodeAudioData(b), ch = d.getChannelData(0), n = Math.floor(d.sampleRate * .05), o = [], mx = .01; for (var i = 0; i < ch.length; i += n) { var s = 0; for (var j = i; j < Math.min(ch.length, i + n); j += 8) s = Math.max(s, Math.abs(ch[j])); o.push(s); mx = Math.max(mx, s); } var ks = Object.keys(env); if (ks.length > 20) delete env[ks[0]]; return env[url] = o.map(function (v) { return v / mx; }); } catch (e) { return null; }
@@ -40762,7 +40940,13 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   window.rwLive = function (ms) { return !document.hidden && !full && !window.rwBrake() && Date.now() - used < (ms || 180000) / (window.rwSave ? 3 : 1); };
   /* มิเตอร์รวมทั้งแอป: ทุกเครื่องส่งยอดอ่านไปกับคำขอสำเนา Worker รวมให้ • ใช้เกิน 70% ของวัน = โหมดประหยัดทุกเครื่อง (window.rwSave) ก่อนที่จะเต็ม */
   function take() { var c = unsent; unsent = {}; return c; }
-  function meter(m) { M = m; brkAt = 0; window.rwSave = !!m.save || window.rwBrake() > 0; }
+  function meter(m) {
+    if (!m || !Number.isFinite(m.n) || !Number.isFinite(m.lim) || m.n < 0 || m.lim <= 0) return;
+    var previous = M;
+    M = m; brkAt = 0;
+    window.rwSave = m.n >= m.lim * .75 || (window.rwSave && m.n > m.lim * .65) || window.rwBrake() > 0;
+    if (!previous || previous.n !== m.n || previous.lim !== m.lim) window.dispatchEvent(new Event('rwquotameter'));
+  }
   var day = function () { return new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); }; try { D = JSON.parse(localStorage.getItem('rw_reads') || 'null') || D; } catch (e) {}
   function count(p, n) { var k = String(p || '?').replace(/^.*\/(\w+)$/, '$1').slice(0, 24); if (D.d !== day()) D = { d: day(), c: {} }; D.c[k] = (D.c[k] || 0) + Math.max(1, n || 0); unsent[k] = (unsent[k] || 0) + Math.max(1, n || 0); dirty = 1; }
   setInterval(function () { if (!dirty) return; dirty = 0; try { localStorage.setItem('rw_reads', JSON.stringify(D)); } catch (e) {} }, 8000);
@@ -40776,19 +40960,44 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   var n = 0, pt = setInterval(function () { if (patch() || ++n > 200) clearInterval(pt); }, 60);
   /* โควตาฟรีรีเซ็ตเที่ยงคืนเวลาแปซิฟิก */
   function back() { var t = Date.now(), d = new Date(new Date(t).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })), m = new Date(d); m.setHours(24, 0, 0, 0); return new Date(t + (m - d)); }
-  function hit() { if (full) return; full = Date.now(); window.dispatchEvent(new Event('rwquota')); bar(); clearInterval(tm); tm = setInterval(probe, 240000); }
-  function bar() {
-    var b = document.getElementById('rwQtB'); var own = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner'); if (!full || !own) { if (b) b.remove(); return; } try { if (localStorage.getItem('rw_qt_bar') === day()) return; } catch (e) {} /* v2.572 ปิดแล้ววันนี้: เหลือปุ่มสถานะลอยแทน */ if (b) return; /* v2.565 แถบนี้เจ้าของเห็นคนเดียว */ b = document.createElement('div'); b.id = 'rwQtB'; b.setAttribute('role', 'status'); var h = back().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    b.innerHTML = '<i>🌙</i><span><b>ฐานข้อมูลพักชั่วคราว ข้อมูลไม่ได้หาย</b><small>วันนี้มีคนใช้เยอะจนเต็มโควตา แชต สตอรี่ และโพสต์จะกลับมาประมาณ ' + h + ' น. • สมาชิกคนอื่นไม่เห็นข้อความนี้</small></span><button type="button" aria-label="ปิด">✕</button>'; b.querySelector('button').addEventListener('click', function () { b.remove(); try { localStorage.setItem('rw_qt_bar', day()); } catch (e) {} if (window.rwQuotaOrb) window.rwQuotaOrb.draw(); }); document.body.appendChild(b);
+  function hit() {
+    if (full) return;
+    full = Date.now();
+    window.dispatchEvent(new Event('rwquota'));
+    clearInterval(tm);
+    tm = setInterval(probe, 240000);
   }
-  async function probe() {
-    try { var p = window.firebase && window.firebase.apps && window.firebase.apps[0] && window.firebase.apps[0].options.projectId; if (!p) return null; var r = await fetch('https://firestore.googleapis.com/v1/projects/' + p + '/databases/(default)/documents/config/team', { cache: 'no-store' }); if (r.status === 429) { hit(); return true; }
-      if (full) { full = 0; clearInterval(tm); bar(); if (window.YukoCloud && window.YukoCloud.myRole === 'owner') showToast('ฐานข้อมูลกลับมาแล้ว กำลังโหลดข้อมูลล่าสุด', 'success'); window.dispatchEvent(new Event('rwquotaok')); } return false; } catch (e) { return null; }
+  var checking = null, nextProbe = 0;
+  function probe() {
+    if (checking) return checking;
+    if (document.hidden || Date.now() < nextProbe) return Promise.resolve(null);
+    var project = window.firebase?.apps?.[0]?.options?.projectId;
+    var user = window.YukoCloud?.user;
+    if (!project || !user?.getIdToken) return Promise.resolve(null);
+    nextProbe = Date.now() + 240000;
+    checking = (async function () {
+      var token = await user.getIdToken();
+      var response = await fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(project) + '/databases/(default)/documents/config/team', {
+        cache: 'no-store', headers: { Authorization: 'Bearer ' + token }
+      });
+      if (window.YukoCloud?.user !== user) return null;
+      if (response.status === 429) {
+        var error = await response.json().catch(function () { return null; });
+        if (error?.error?.status === 'RESOURCE_EXHAUSTED') { hit(); return true; }
+        return null;
+      }
+      if (!response.ok) return null;
+      if (full) {
+        full = 0;
+        clearInterval(tm);
+        window.dispatchEvent(new Event('rwquotaok'));
+      }
+      return false;
+    })().catch(function () { return null; }).finally(function () { checking = null; });
+    return checking;
   }
-  window.addEventListener('yukocloud:role', bar);
-  setTimeout(function first() { if (document.hidden || !window.YukoCloud || !window.YukoCloud.user) return setTimeout(first, 9000); probe(); }, 9000);
-  window.rwQuota = { full: function () { return !!full; }, probe: probe, hit: hit, back: back, reads: function () { return D; }, take: take, meter: meter, total: function () { return M; } };
-  var c = document.createElement('style'); c.id = 'rwQtCss'; c.textContent = '#rwQtB{position:fixed;z-index:9480;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top,0px) + 62px);width:min(94vw,470px);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:26px;color:#fff;background:linear-gradient(120deg,#312e81,#4a1d5f);border:1px solid rgba(196,181,253,.5);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:rwQtI .4s cubic-bezier(.2,1.3,.4,1)}@keyframes rwQtI{from{opacity:0;transform:translateY(-24px)}}#rwQtB i{font-style:normal;font-size:27px}#rwQtB span{flex:1;min-width:0}#rwQtB b{display:block;font-size:15px}#rwQtB small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#ddd6fe}#rwQtB button{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14)}'; document.head.appendChild(c);
+  window.rwQuota = { full: function () { return !!full; }, probe: probe, hit: hit, back: back, day: day, reads: function () { return D; }, take: take, meter: meter, total: function () { return M; } };
+  /* สถานะเต็มแสดงในปุ่มโควตาโดยไม่บังหน้าจอ */
 })();
 </script>
 <script>
@@ -41133,39 +41342,109 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
 })();
 </script>
 <script>
-/* v2.572 ปุ่มสถานะโควตาฐานข้อมูล (เจ้าของเห็นคนเดียว): เขียว <60% • เหลือง 60-85% • แดง ≥85% หรือเต็ม • เสียงคนละแบบ ดังครั้งเดียวต่อสถานะต่อรอบโควตา • กลับมาปกติ = ป๊อปอัป + บันทึกลง users/{เจ้าของ}/private/qlog */
+/* สถานะและการแจ้งเตือนโควตาสำหรับเจ้าของ */
 (function () {
   if (window.rwQuotaOrb) return;
   var $ = function (i) { return document.getElementById(i); }, get = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }, put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  var own = function () { var C = window.YukoCloud; return !!(C && C.user && C.myRole === 'owner') && !window.__rwViewAs; }, Q = function () { return window.rwQuota; }, day = function () { return new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); };
+  var own = function () { var C = window.YukoCloud; return !!(C && C.user && C.myRole === 'owner') && !window.__rwViewAs; }, Q = function () { return window.rwQuota; }, day = function () { return Q().day(); };
   var NM = { g: 'ปกติ', y: 'เริ่มใกล้เต็ม', r: 'ใกล้เต็มมาก', f: 'เต็มแล้ว' }, COL = { g: ['#34d399', '#10b981'], y: ['#fde047', '#f59e0b'], r: ['#fb7185', '#e11d48'], f: ['#fb7185', '#e11d48'] };
   function info() { var q = Q(), m = q && q.total(), full = !!(q && q.full()), p = full ? 100 : m && m.lim ? Math.min(100, Math.round(m.n / m.lim * 100)) : null; return { p: p, n: m ? m.n : null, lim: m ? m.lim : 50000, s: full ? 'f' : p == null ? '' : p >= 85 ? 'r' : p >= 60 ? 'y' : 'g', save: !!(m && m.save) }; }
-  /* เสียงต่อสถานะ: เขียว = กริ๊งใส • เหลือง = สองจังหวะ • แดง/เต็ม = ต่ำลง • กลับมาปกติ = ไล่ขึ้น */
-  var T = { g: [[784, 0], [1175, .12]], y: [[659, 0], [659, .18], [784, .36]], r: [[523, 0], [415, .2], [330, .4]], f: [[440, 0], [330, .22], [220, .44]], ok: [[523, 0], [659, .1], [784, .2], [1047, .32]] };
-  function play(k) { try { if (window.__rwMute || (window.rwFx && !window.rwFx.on('sfx', true))) return; var A = window.rwAudio && window.rwAudio(); if (!A || A.state !== 'running') return false; var t = A.currentTime; T[k].forEach(function (n) { var o = A.createOscillator(), g = A.createGain(); o.type = k === 'r' || k === 'f' ? 'triangle' : 'sine'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(.09, t + n[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, t + n[1] + .3); o.connect(g); g.connect(A.destination); o.start(t + n[1]); o.stop(t + n[1] + .34); }); return true; } catch (e) {} }
-  function once(s) { var o = get('rw_qt_snd', {}); if (o.d !== day()) o = { d: day() }; if (o[s]) return; if (play(s) === false) return; /* ยังไม่ได้แตะจอ: รอรอบหน้า */ o[s] = 1; put('rw_qt_snd', o); var b = $('rwQtO'); if (b && b.animate) b.animate([{ scale: 1 }, { scale: 1.35 }, { scale: .9 }, { scale: 1 }], { duration: 520, easing: 'ease-out' }); }
-  /* ---- บันทึก ---- */
-  var L = get('rw_qt_log', []), ref = function () { var C = window.YukoCloud; return own() && C.db ? C.db.collection('users').doc(C.user.uid).collection('private').doc('qlog') : null; };
-  function log(k, x) { L.push(Object.assign({ k: k, t: Date.now() }, x || {})); L = L.slice(-120); put('rw_qt_log', L); push(); }
-  function push() { var r = ref(); if (r) try { Promise.resolve(r.set({ L: L.slice(-120), at: Date.now() })).then(function () { put('rw_qt_up', 0); }, function () { put('rw_qt_up', 1); }); } catch (e) {} }
-  var pulled = 0; async function pull() { if (pulled || !own()) return; pulled = 1; try { var d = await ref().get(); if (d.exists) { var s = {}; L = (d.data().L || []).concat(L).filter(function (x) { var k = x && x.k + x.t; if (!x || s[k]) return false; s[k] = 1; return true; }).sort(function (a, b) { return a.t - b.t; }).slice(-120); put('rw_qt_log', L); } } catch (e) { pulled = 0; } }
-  var tm = function (t) { return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }, dur = function (ms) { var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม. ' + (m % 60 ? m % 60 + ' นาที' : ''); };
-  /* ---- เต็ม / กลับมา (จำข้ามการปิดแอป) ---- */
-  function onFull() { if (!own()) return; var f = get('rw_qt_full', 0); if (!f) { put('rw_qt_full', Date.now()); log('full', { n: info().n || 0 }); } draw(); }
-  function onOk() { if (!own()) return; var f = get('rw_qt_full', 0); if (!f) return; put('rw_qt_full', 0); log('ok', { d: Date.now() - f }); draw(); back(f); }
-  function back(f) {
-    if ($('rwQtK')) return; var d = document.createElement('div'); d.id = 'rwQtK'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'ฐานข้อมูลกลับมาปกติ'); d.innerHTML = '<div><span class="ic">💚</span><b>ฐานข้อมูลกลับมาปกติแล้ว</b><p>แชต สตอรี่ และโพสต์โหลดได้ตามเดิม</p><dl><dt>เต็มเมื่อ</dt><dd>' + tm(f) + '</dd><dt>กลับมาเมื่อ</dt><dd>' + tm(Date.now()) + '</dd><dt>รวมเวลา</dt><dd>' + dur(Date.now() - f) + '</dd></dl><button type="button" data-x>รับทราบ</button></div>'; document.body.appendChild(d); play('ok');
-    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.remove(); });
+  var logKey = 'rw_qt_log', alertKey = 'rw_qt_notice_v2';
+  var L = get(logKey, []);
+  var pulled = false;
+  async function pull() {
+    var C = window.YukoCloud;
+    if (pulled || !own() || !C.db || Q().full() || window.rwSave) return;
+    pulled = true;
+    try {
+      var snap = await C.db.collection('users').doc(C.user.uid).collection('private').doc('qlog').get();
+      if (snap.exists) {
+        var seen = new Set();
+        L = (snap.data().L || []).concat(get(logKey, L)).filter(function (entry) {
+          var key = entry && entry.k + entry.t;
+          if (!entry || seen.has(key)) return false;
+          seen.add(key); return true;
+        }).sort(function (a, b) { return a.t - b.t; }).slice(-120);
+        put(logKey, L);
+      }
+    } catch (e) {}
   }
-  window.addEventListener('rwquota', onFull); window.addEventListener('rwquotaok', onOk);
-  /* เปิดแอปมาหลังรีเซ็ต: ตรวจว่ากลับมาแล้วจริงก่อนแจ้ง */
-  var chk = 0; function recheck() { if (!own() || !get('rw_qt_full', 0) || !Q() || Q().full() || Date.now() - chk < 60000) return; chk = Date.now(); Q().probe().then(function (r) { if (r === false) onOk(); }); }
+  function log(k, fields) {
+    L = get(logKey, L).concat(Object.assign({ k: k, t: Date.now() }, fields)).slice(-120);
+    put(logKey, L);
+  }
+  var tm = function (t) { return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }, dur = function (ms) { var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม. ' + (m % 60 ? m % 60 + ' นาที' : ''); };
+  var pending = get(alertKey, {}), timer = 0, nextCheck = 0;
+  function alertState() {
+    return get(alertKey, pending) || {};
+  }
+  function notify(kind, current) {
+    var total = Q().total();
+    var buckets = new Map();
+    Object.entries(total?.c || {}).forEach(function (entry) {
+      var key = entry[0].replace(/^~/, ''), count = Number(entry[1]);
+      if (Number.isFinite(count) && count > 0) buckets.set(key, (buckets.get(key) || 0) + count);
+    });
+    var top = Array.from(buckets).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+    var shown = top.reduce(function (sum, entry) { return sum + entry[1]; }, 0);
+    var count = Math.max(total?.n || 0, shown);
+    var lines = top.map(function (entry) {
+      var name = { old: 'เครื่องที่ใช้แอปรุ่นเก่า', bump: 'อัปเดตสำเนาข้อมูล', gate: 'ตรวจสิทธิ์เข้าถึงเสียง' }[entry[0]] || CN[entry[0]] || entry[0];
+      return escapeHtml(name) + ' ' + Math.round(entry[1] / count * 100) + '%';
+    });
+    var previous = $('rwQtK');
+    if (previous) previous.remove();
+    clearTimeout(timer);
+    var card = document.createElement('div');
+    card.id = 'rwQtK'; card.setAttribute('role', 'status');
+    card.dataset.s = kind;
+    card.innerHTML = '<div><b></b><p></p><small></small></div><button type="button" aria-label="ปิดแจ้งเตือน">✕</button>';
+    card.querySelector('b').textContent = kind === 'near' ? 'โควตาอ่านใกล้เต็ม' : 'ฐานข้อมูลกลับมาปกติ';
+    card.querySelector('p').textContent = current.n == null ? 'โหมดประหยัดพักงานเบื้องหลัง' : 'ใช้โควตาอ่านประมาณ ' + Math.min(100, Math.round(current.n / current.lim * 100)) + '%';
+    card.querySelector('small').innerHTML = lines.length ? 'อ่านมากที่สุด · ' + lines.join(' · ') : '';
+    card.querySelector('button').addEventListener('click', function () { card.remove(); });
+    document.body.appendChild(card);
+    timer = setTimeout(function () { card.remove(); }, 9000);
+  }
+  function check(reachable) {
+    if (!own() || !Q() || document.hidden) return;
+    var i = info(), state = alertState(), today = day(), pct = i.n == null ? null : i.n / i.lim;
+    var legacyFull = get('rw_qt_full', 0);
+    if (i.s === 'f' || state.active === 'full' || legacyFull) {
+      if (!reachable) {
+        if (i.s === 'f' && state.active !== 'full') {
+          state.active = 'full'; pending = state; put(alertKey, state); log('full', { p: i.p });
+        }
+        return;
+      }
+    } else if (pct != null && pct >= .75) {
+      if (state.near !== today) {
+        state.near = today; state.active = 'near'; pending = state; put(alertKey, state);
+        log('near', { p: i.p }); notify('near', i);
+      }
+      return;
+    } else if (state.active !== 'near' || pct == null || pct > .65) return;
+    state.active = ''; put('rw_qt_full', 0);
+    if (state.ok !== today) {
+      state.ok = today; pending = state; put(alertKey, state);
+      log('ok', { p: i.n == null ? null : Math.round(pct * 100) }); notify('ok', i);
+    } else { pending = state; put(alertKey, state); }
+  }
+  function update() { draw(); check(false); }
+  function recheck() {
+    if (!own() || !Q() || document.hidden || Date.now() < nextCheck || Q().full() ||
+        (!get('rw_qt_full', 0) && alertState().active !== 'full')) return;
+    nextCheck = Date.now() + 60000;
+    Q().probe().then(function (result) { if (result === false) check(true); });
+  }
+  window.addEventListener('rwquota', update);
+  window.addEventListener('rwquotaok', function () { draw(); check(true); });
+  window.addEventListener('rwquotameter', update);
   /* ---- ปุ่มลอย ---- */
   var pos = get('rw_qt_pos', null), drag = null;
   function draw() {
     var b = $('rwQtO'), i = info(); if (!own() || !i.s || $('rwQtB')) { if (b) b.remove(); return; } if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'rwQtO'; b.dataset.rwFloat = '1'; b.innerHTML = '<i class="au"></i><span><b></b><small>โควตา</small></span>'; document.body.appendChild(b); place(b); hook(b); }
-    b.dataset.s = i.s; b.style.setProperty('--p', i.p + '%'); b.style.setProperty('--a', COL[i.s][0]); b.style.setProperty('--b', COL[i.s][1]); var t = i.s === 'f' ? 'เต็ม' : i.p + '%', q = b.querySelector('b'); if (q.textContent !== t) q.textContent = t; b.setAttribute('aria-label', 'โควตาฐานข้อมูล ' + t + ' ' + NM[i.s]); once(i.s);
-    var ls = get('rw_qt_st', {}); if (ls.d !== day()) ls = { d: day() }; if ((i.s === 'y' || i.s === 'r') && !ls[i.s]) { ls[i.s] = 1; put('rw_qt_st', ls); log(i.s, { p: i.p }); }
+    b.dataset.s = i.s; b.style.setProperty('--p', i.p + '%'); b.style.setProperty('--a', COL[i.s][0]); b.style.setProperty('--b', COL[i.s][1]); var t = i.s === 'f' ? 'เต็ม' : i.p + '%', q = b.querySelector('b'); if (q.textContent !== t) q.textContent = t; b.setAttribute('aria-label', 'โควตาฐานข้อมูล ' + t + ' ' + NM[i.s]);
   }
   function place(b) { var x = pos ? pos.x : 0, y = pos ? pos.y : .3, W = innerWidth, H = innerHeight; b.style.left = Math.max(8, Math.min(W - 60, x * W + (pos ? 0 : 8))) + 'px'; b.style.top = Math.max(64, Math.min(H - 150, y * H)) + 'px'; }
   function hook(b) {
@@ -41184,21 +41463,21 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
       + (function () { var T = (Q().total() || {}).c || {}, A = Object.keys(T).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 10), mx = A.length ? T[A[0]] : 1; return A.length ? box('ทั้งแอปใช้ไปกับอะไร', A.map(function (x) { var s = x[0] === '~', k = x.replace('~', ''), nm = x === 'old' ? 'เครื่องที่ยังไม่อัปเดต' : k === 'bump' ? 'อัปเดตสำเนาทีละชิ้น' : k === 'gate' ? 'ตรวจอายุผู้ฟังเสียง' : CN[k] || k; return '<div class="cb"><span>' + escapeHtml(nm + (s ? ' (เซิร์ฟเวอร์)' : '')) + '</span><b>' + N(T[x]) + '</b><i style="width:' + Math.max(3, Math.round(T[x] / mx * 100)) + '%"></i></div>'; }).join(''), true) : ''; })()
       + box('เครื่องนี้อ่านไป ' + N(sum) + ' ครั้งวันนี้', top.length ? top.map(function (x) { return '<div class="cb"><span>' + escapeHtml(CN[x] || x) + '</span><b>' + N(c[x]) + '</b><i style="width:' + Math.max(3, Math.round(c[x] / mx * 100)) + '%"></i></div>'; }).join('') : row('🌙', 'ยังไม่มีการอ่านจากเครื่องนี้ในรอบนี้'))
       + box('โควตาคืออะไร', '<p>ทุกครั้งที่แอปดึงข้อมูล 1 ชิ้นจากคลาวด์ (เช่น โพสต์ 1 โพสต์ หรือข้อความ 1 ข้อความ) นับเป็น 1 ครั้ง ถ้ามีคน 20 คนเปิดฟีดที่มี 50 โพสต์ จะเท่ากับ 1,000 ครั้ง</p><p>แพ็กเกจฟรีของ Firebase ให้ต่อวัน:</p><dl><dt>อ่าน</dt><dd>50,000 ครั้ง</dd><dt>เขียน</dt><dd>20,000 ครั้ง</dd><dt>ลบ</dt><dd>20,000 ครั้ง</dd><dt>พื้นที่เก็บ</dt><dd>1 GB (รวมทั้งหมด)</dd></dl><p>เริ่มนับใหม่ตอนเที่ยงคืนเวลาแปซิฟิกของสหรัฐฯ ตรงกับบ่าย 3 ของไทยในหน้าหนาว และบ่าย 2 ในหน้าร้อน</p>')
-      + box('สีของปุ่มบอกอะไร', row('🟢', 'ใช้ไม่ถึง 60% สบายๆ') + row('🟡', 'ใช้ 60–84% เริ่มเยอะ พอเกิน 70% ทุกเครื่องจะเข้าโหมดประหยัดเอง') + row('🔴', 'ใช้ 85% ขึ้นไป หรือเต็มแล้ว'))
-      + box('แอปช่วยประหยัดอย่างไร', row('📦', 'ข้อมูลที่ทุกคนใช้เหมือนกันอ่านครั้งเดียวแล้วแจกทุกเครื่อง') + row('💤', 'ปิดจอหรือไม่ได้แตะนานๆ แอปหยุดดึงข้อมูล') + row('🔋', 'ใช้เกิน 70% ทุกเครื่องดึงข้อมูลห่างขึ้น') + row('🛑', 'เกิน 88% หรือเครื่องเดียวอ่านเกิน 5,000 ครั้ง ระบบเบรกการดึงเบื้องหลังเอง') + row('✏️', 'มีคนโพสต์ ระบบอ่านแค่ชิ้นที่เปลี่ยน ไม่อ่านใหม่ทั้งชุด') + row('⌨️', 'สถานะ “กำลังพิมพ์” ไม่ใช้โควตาเลย'))
+      + box('สีของปุ่มบอกอะไร', row('🟢', 'ใช้ไม่ถึง 60% สบายๆ') + row('🟡', 'ใช้ 60–84% เริ่มเยอะ ถึง 75% ระบบจะลดการดึงข้อมูลเบื้องหลัง') + row('🔴', 'ใช้ 85% ขึ้นไป หรือเต็มแล้ว'))
+      + box('แอปช่วยประหยัดอย่างไร', row('📦', 'ข้อมูลที่ทุกคนใช้เหมือนกันอ่านครั้งเดียวแล้วแจกทุกเครื่อง') + row('💤', 'ปิดจอหรือไม่ได้แตะนานๆ แอปหยุดดึงข้อมูล') + row('🔋', 'ใช้ตั้งแต่ 75% ระบบดึงข้อมูลสำรองเบื้องหลังห่างขึ้น') + row('🛑', 'เกิน 88% หรือเครื่องเดียวอ่านเกิน 5,000 ครั้ง ระบบเบรกการดึงเบื้องหลังเอง') + row('✏️', 'มีคนโพสต์ ระบบอ่านแค่ชิ้นที่เปลี่ยน ไม่อ่านใหม่ทั้งชุด') + row('⌨️', 'สถานะ “กำลังพิมพ์” ไม่ใช้โควตาเลย'))
       + box('อยากให้ไม่เต็มอีก', row('1️⃣', 'ให้สมาชิกเปิดแอปใหม่เพื่ออัปเดต เวอร์ชันเก่ากินโควตามากกว่า') + row('2️⃣', 'เปิดแพ็กเกจ Blaze ใน Firebase: โควตาฟรีเท่าเดิม ส่วนที่เกินคิดเงินตามใช้จริง แนะนำให้ตั้งแจ้งเตือนงบไว้ด้วย'));
   }
   function open() {
-    if ($('rwQtP')) return; pull(); var i = info(), d = document.createElement('div'); d.id = 'rwQtP'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'สถานะโควตาฐานข้อมูล'); var LK = { full: ['🔴', 'โควตาเต็ม'], ok: ['💚', 'กลับมาปกติ'], y: ['🟡', 'ใช้เกิน 60%'], r: ['🟠', 'ใช้เกิน 85%'] };
+    if ($('rwQtP')) return; pull(); var i = info(), d = document.createElement('div'); d.id = 'rwQtP'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'สถานะโควตาฐานข้อมูล'); var LK = { near: ['🟡', 'โควตาใกล้เต็ม'], full: ['🔴', 'โควตาเต็ม'], ok: ['💚', 'กลับมาปกติ'], y: ['🟡', 'ใช้เกิน 60%'], r: ['🟠', 'ใช้เกิน 85%'] };
     var body = function () { return L.length ? L.slice().reverse().slice(0, 40).map(function (x) { var k = LK[x.k] || ['•', x.k]; return '<li><i>' + k[0] + '</i><span><b>' + k[1] + (x.p ? ' (' + x.p + '%)' : '') + '</b><small>' + tm(x.t) + (x.d ? ' • ใช้เวลา ' + dur(x.d) : '') + '</small></span></li>'; }).join('') : '<li class="no">ยังไม่มีเหตุการณ์</li>'; };
     d.innerHTML = '<div class="sh" style="--a:' + COL[i.s || 'g'][0] + ';--b:' + COL[i.s || 'g'][1] + ';--p:' + (i.p || 0) + '%"><div class="hd"><b>🗄️ โควตาฐานข้อมูล</b><button type="button" data-x aria-label="ปิด">✕</button></div><div class="mt"><b>' + (i.s === 'f' ? 'เต็ม' : (i.p == null ? '–' : i.p + '%')) + '</b><span>' + (NM[i.s] || 'กำลังตรวจ') + '</span></div><div class="br"><i></i></div><div class="bd"><p>' + (i.s === 'f' ? 'ฐานข้อมูลตอบว่าเต็ม แปลว่าวันนี้อ่านครบ ' + N(i.lim) + ' ครั้งแล้ว' + (i.n != null && i.n < i.lim ? '<br><small>ตัวนับของแอปเห็นแค่ ' + N(i.n) + ' ครั้ง เพราะนับได้เฉพาะเครื่องที่อัปเดตเวอร์ชันใหม่แล้ว และเพิ่งเริ่มนับ ตัวเลขนี้จะใกล้ความจริงขึ้นเรื่อยๆ</small>' : '') + '<br>' : i.n != null ? 'ทั้งแอปอ่านไปแล้วประมาณ ' + N(i.n) + ' จาก ' + N(i.lim) + ' ครั้ง<br>' : '') + 'เริ่มรอบใหม่ ' + tm(Q().back()) + ' (อีก ' + dur(Q().back() - Date.now()) + ')' + (i.save ? '<br>🔋 เปิดโหมดประหยัดให้ทุกเครื่องแล้ว' : '') + '</p>' + more(i) + '<h5>บันทึกของระบบ (เห็นเฉพาะคุณ)</h5><ul>' + body() + '</ul></div></div>'; document.body.appendChild(d); if (window.rwPolish) window.rwPolish.snd('open');
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.remove(); }); setTimeout(function () { if (d.isConnected) d.querySelector('ul').innerHTML = body(); }, 1500);
   }
-  setInterval(function () { draw(); recheck(); if (own() && get('rw_qt_up', 0)) push(); }, 3000); window.addEventListener('yukocloud:role', draw);
+  setInterval(function () { update(); recheck(); }, 15000); window.addEventListener('yukocloud:role', update);
   var c = document.createElement('style'); c.id = 'rwQtOCss';
   c.textContent = '#rwQtO{position:fixed;z-index:9150;width:52px;height:52px;padding:0;border-radius:50%;touch-action:none;color:#fff;background:conic-gradient(var(--a) var(--p),rgba(255,255,255,.13) 0);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px color-mix(in srgb,var(--b) 65%,transparent)}#rwQtO .au{position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle,transparent 52%,var(--a) 58%,transparent 72%);opacity:.55;animation:rwQtA 2.6s ease-in-out infinite;pointer-events:none}#rwQtO[data-s=y] .au{animation-duration:1.7s}#rwQtO[data-s=r] .au,#rwQtO[data-s=f] .au{animation-duration:1s;opacity:.85}@keyframes rwQtA{50%{transform:scale(1.13);opacity:.2}}#rwQtO span{position:absolute;inset:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#12101f}#rwQtO b{font-size:13.5px;line-height:1.1;color:var(--a)}#rwQtO small{font-size:9.5px;color:#cbd5e1}'
-    + '#rwQtP,#rwQtK{position:fixed;inset:0;z-index:9730;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;background:rgba(4,5,14,.66)}#rwQtP .sh{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:min(620px,88dvh);padding:16px 18px;border-radius:30px;background:#15132a;box-shadow:0 0 40px color-mix(in srgb,var(--b) 40%,transparent)}#rwQtP .hd{display:flex;align-items:center;justify-content:space-between}#rwQtP .hd b{font-size:17px}#rwQtP .hd button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1)}#rwQtP .mt{display:flex;align-items:baseline;gap:10px;margin-top:4px}#rwQtP .mt b{font-size:38px;color:var(--a)}#rwQtP .mt span{font-size:15px;font-weight:700}#rwQtP .br{height:12px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}#rwQtP .br i{display:block;width:var(--p);height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--a))}#rwQtP p{margin-top:10px;font-size:13.5px;line-height:1.7;color:#d6d3f0}#rwQtP h5{margin:12px 0 4px;font-size:13.5px;font-weight:800;color:#c4b5fd}#rwQtP .bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}#rwQtP small{font-size:12.5px;color:#b4b0d6}#rwQtP details{margin-top:8px;border-radius:20px;background:rgba(255,255,255,.055)}#rwQtP summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;list-style:none}#rwQtP summary::-webkit-details-marker{display:none}#rwQtP summary::after{content:"";flex:none;width:8px;height:8px;border:solid #c4b5fd;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}#rwQtP details[open] summary::after{transform:rotate(225deg)}#rwQtP details>div{padding:0 16px 14px;font-size:13.5px;line-height:1.6;color:#d6d3f0}#rwQtP details p{margin:0 0 8px}#rwQtP .rw{display:flex;gap:10px;padding:4px 0}#rwQtP .rw i{flex:none;width:22px;font-style:normal}#rwQtP dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06)}#rwQtP dd{margin:0;font-weight:700;color:#fff}#rwQtP .cb{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:5px 0}#rwQtP .cb b{color:#fff}#rwQtP .cb i{grid-column:1/-1;height:6px;border-radius:99px;background:linear-gradient(90deg,#818cf8,#c084fc)}#rwQtP ul{margin:0;padding:0;list-style:none}#rwQtP li{display:flex;align-items:center;gap:11px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.07)}#rwQtP li i{font-style:normal;font-size:17px}#rwQtP li b{display:block;font-size:14px}#rwQtP li small{font-size:12.5px;color:#b8b3d6}#rwQtP .no{color:#9a95bb;font-size:13.5px}'
-    + '#rwQtK>div{width:100%;max-width:350px;padding:24px 22px;border-radius:32px;text-align:center;background:radial-gradient(260px 160px at 50% 0,rgba(16,185,129,.5),transparent 75%),#0f1c1a;box-shadow:0 0 60px rgba(16,185,129,.4);animation:rwQtK .5s cubic-bezier(.2,1.4,.4,1)}@keyframes rwQtK{from{opacity:0;transform:scale(.7) translateY(30px)}}#rwQtK .ic{display:block;font-size:50px}#rwQtK b{display:block;margin-top:4px;font-size:19px}#rwQtK p{margin-top:4px;font-size:14px;color:#c7f0e0}#rwQtK dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0;padding:12px 16px;border-radius:20px;font-size:13.5px;text-align:left;background:rgba(255,255,255,.07)}#rwQtK dt{color:#9fd8c4}#rwQtK dd{margin:0;text-align:right;font-weight:700}#rwQtK button{width:100%;min-height:50px;border-radius:99px;font-size:15px;font-weight:800;color:#052e1f;background:#34d399}'; document.head.appendChild(c);
+    + '#rwQtP{position:fixed;inset:0;z-index:9730;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;background:rgba(4,5,14,.66)}#rwQtP .sh{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:min(620px,88dvh);padding:16px 18px;border-radius:30px;background:#15132a;box-shadow:0 0 40px color-mix(in srgb,var(--b) 40%,transparent)}#rwQtP .hd{display:flex;align-items:center;justify-content:space-between}#rwQtP .hd b{font-size:17px}#rwQtP .hd button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1)}#rwQtP .mt{display:flex;align-items:baseline;gap:10px;margin-top:4px}#rwQtP .mt b{font-size:38px;color:var(--a)}#rwQtP .mt span{font-size:15px;font-weight:700}#rwQtP .br{height:12px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}#rwQtP .br i{display:block;width:var(--p);height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--a))}#rwQtP p{margin-top:10px;font-size:13.5px;line-height:1.7;color:#d6d3f0}#rwQtP h5{margin:12px 0 4px;font-size:13.5px;font-weight:800;color:#c4b5fd}#rwQtP .bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}#rwQtP small{font-size:12.5px;color:#b4b0d6}#rwQtP details{margin-top:8px;border-radius:20px;background:rgba(255,255,255,.055)}#rwQtP summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;list-style:none}#rwQtP summary::-webkit-details-marker{display:none}#rwQtP summary::after{content:"";flex:none;width:8px;height:8px;border:solid #c4b5fd;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}#rwQtP details[open] summary::after{transform:rotate(225deg)}#rwQtP details>div{padding:0 16px 14px;font-size:13.5px;line-height:1.6;color:#d6d3f0}#rwQtP details p{margin:0 0 8px}#rwQtP .rw{display:flex;gap:10px;padding:4px 0}#rwQtP .rw i{flex:none;width:22px;font-style:normal}#rwQtP dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06)}#rwQtP dd{margin:0;font-weight:700;color:#fff}#rwQtP .cb{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:5px 0}#rwQtP .cb b{color:#fff}#rwQtP .cb i{grid-column:1/-1;height:6px;border-radius:99px;background:linear-gradient(90deg,#818cf8,#c084fc)}#rwQtP ul{margin:0;padding:0;list-style:none}#rwQtP li{display:flex;align-items:center;gap:11px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.07)}#rwQtP li i{font-style:normal;font-size:17px}#rwQtP li b{display:block;font-size:14px}#rwQtP li small{font-size:12.5px;color:#b8b3d6}#rwQtP .no{color:#9a95bb;font-size:13.5px}'
+    + '#rwQtK{position:fixed;z-index:9740;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),400px);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:#182620;color:#fff;box-shadow:0 8px 28px #0005;border:1px solid #3d785c}#rwQtK[data-s=near]{background:#2c2519;border-color:#876628}#rwQtK>div{min-width:0;flex:1}#rwQtK b{display:block;font-size:14px}#rwQtK p,#rwQtK small{font-size:12px;color:#e2e8f0;line-height:1.4;margin:3px 0 0}#rwQtK button{flex:none;width:44px;height:44px;border-radius:12px;background:#ffffff15}' ; document.head.appendChild(c);
   window.rwQuotaOrb = { draw: draw, open: open, info: info, log: function () { return L; } };
 })();
 </script>
