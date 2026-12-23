@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.646
+- v2.646 PVP + แก้ทำอาหาร + เมนูเล็งผู้เล่น + ไม่ทะลุ • ต่อไป: EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.645
 - v2.645 ท่าย่อ/หมอบ/นั่ง + อัปเดตแล้วกลับที่เดิม + ย้ายเมนูพรีเซ็ต • ต่อไป: PVP → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN
 
