@@ -12,7 +12,7 @@ export function roster(X) {
   }
   function open() { on = 1; sig = ''; draw(1); w.classList.add('on'); el.classList.add('whoo'); X.held(); sfx('bub'); clearInterval(tid); tid = setInterval(() => draw(), 500); }
   function close() { if (!on) return; on = 0; clearInterval(tid); w.classList.remove('on'); el.classList.remove('whoo'); sfx('tap'); }
-  w.addEventListener('click', e => { e.stopPropagation(); if (e.target === w) return close(); const b = e.target.closest('button'); if (!b) return; if ('wx' in b.dataset) return close(); if (b.dataset.wf) { f = b.dataset.wf; sfx('tap'); sig = ''; return draw(); } if (b.dataset.pt) { const q = b.dataset.pt[0]; X.PY().press(b); if (q === 'w') close(); else { const pan = el.querySelector('.pan.on [data-ptp]'); if (pan) X.shut && X.shut(); sig = ''; draw(); } } });
+  w.addEventListener('click', e => { e.stopPropagation(); if (e.target === w) return close(); const b = e.target.closest('button'); if (!b) return; if ('wx' in b.dataset) return close(); if (b.dataset.wf) { f = b.dataset.wf; sfx('tap'); sig = ''; return draw(); } if (b.dataset.pt) { const q = b.dataset.pt[0]; X.PY().press(b, 1); if (q === 'w') close(); else { sig = ''; draw(); } } });
   return { open, close, toggle: () => on ? close() : open(), get on() { return !!on; } };
 }
 export const WHCSS = '#rwWld .who{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:calc(12px + var(--t)) calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));background:radial-gradient(60% 60% at 50% 45%,rgba(24,30,70,.62),rgba(6,8,18,.72));opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#rwWld .who.on{opacity:1;visibility:visible;transition:opacity .2s}'
