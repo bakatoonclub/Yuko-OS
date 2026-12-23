@@ -125,6 +125,13 @@ async function coinOp(u, tok, env, body) {
     if (await isStaff(u, tok, env, false) !== 'owner') return J({ error: 'forbidden' }, 403); const id = String(body.id || ''), to = id.split('_')[0], n = mInt(body.n, 0, 100000); if (!/^[A-Za-z0-9]{1,128}_\d{1,16}$/.test(id) || !n) return J({ error: 'bad' }, 400);
     return J(await room(env, 'coin', 'coin', { uid: to, L: [[id, n, Date.now()]], give: 1 }));
   }
+  /* v2.629 เจ้าของให้ RW / คอยน์ / ไอเท็ม: คอยน์เข้าสมุดทันที RW กับไอเท็มเข้าทาง Firestore แล้วมาจดที่นี่ • ประวัติอยู่เซิร์ฟเวอร์ ดูได้ทุกเครื่อง • เลขรายการเดิมจดครั้งเดียว */
+  if (body && (body.a === 'gift' || body.a === 'gifts')) {
+    if (await isStaff(u, tok, env, false) !== 'owner') return J({ error: 'forbidden' }, 403); const to = String(body.to || ''); if (to && !/^[A-Za-z0-9]{1,128}$/.test(to)) return J({ error: 'bad' }, 400);
+    if (body.a === 'gifts') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], gifts: 1, to }));
+    const id = String(body.id || ''), k = String(body.k || ''), n = Math.trunc(Number(body.n)), lim = k === 'coin' ? 100000 : k === 'item' ? 99 : 1e8; if (!to || !/^[a-z0-9]{10,30}$/.test(id) || !['rw', 'rwset', 'coin', 'item'].includes(k) || !Number.isFinite(n) || Math.abs(n) > lim || (k !== 'rwset' && !n) || (k === 'item' && n < 1) || (k === 'rwset' && n < 0)) return J({ error: 'bad' }, 400);
+    const g = await room(env, 'coin', 'coin', { uid: to, L: [], gift: { id, k, n, it: mTxt(body.it, 40), note: mTxt(body.note, 120) } }); if (g.ok && !g.dup && k === 'coin') try { await room(env, 'live', 'to', { u: to, m: ['gf', 'coin'] }); } catch (e) {} return J(g);
+  }
   if (body && body.a === 'buy') { const id = String(body.id || ''); if (!Object.prototype.hasOwnProperty.call(PREM, id)) return J({ error: 'bad' }, 400); return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L: [], buy: [id, PREM[id]] }), { P: PREM })); }
   /* v2.608 อันดับผู้สนับสนุน: ส่งแค่ระดับ ไม่ส่งยอดเงินของใคร • ซ่อนชื่อตัวเองได้ */
   if (body && body.a === 'top') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], top: 1 }));
@@ -345,6 +352,7 @@ export class Room {
       cur.at = Math.max(Date.now(), cur.at + 1); await st.put('c:' + q.k, cur); return { ok: 1, hit: 1 };
     }
     if (op === 'w3say') { this.wide = Date.now(); const s = JSON.stringify([6, -1, q.x, q.n, q.u]); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.on) try { w.send(s); } catch (e) {} } return { ok: 1 }; }
+    if (op === 'to') { let n = 0; for (const w of this.ctx.getWebSockets(String(q.u))) try { w.send(JSON.stringify(q.m)); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'use') {
       let m = await st.get('m'); if (!m || m.day !== day) { if (m) await st.put('m0', m); m = { day, n: 0, c: {} }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; } if (ch) await st.put('m', m); return m;
@@ -360,13 +368,22 @@ export class Room {
       const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS cl(id TEXT PRIMARY KEY, u TEXT, n INTEGER, k TEXT, t TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS clu ON cl(u, at)'); D.exec('CREATE TABLE IF NOT EXISTS cw(id TEXT PRIMARY KEY, u TEXT, n INTEGER, at INTEGER) WITHOUT ROWID'); const news = [];
       for (const x of q.L) { const c = D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING n', 'don:' + x[0], q.uid, x[1], 'don', '', x[2]).toArray(); if (c.length) { if (q.give) D.exec('INSERT OR IGNORE INTO cw(id,u,n,at) VALUES(?,?,?,?)', x[0], q.uid, x[1], x[2]); else news.push({ n: x[1], at: x[2] }); } }
       const bal = () => Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.uid).one().s); if (q.give) return { ok: true, b: bal() };
+      if (q.gift || q.gifts) {
+        D.exec('CREATE TABLE IF NOT EXISTS gf(id TEXT PRIMARY KEY, u TEXT, k TEXT, n INTEGER, t TEXT, m TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS gfu ON gf(u, at)'); const g = q.gift, now = Date.now();
+        if (g) {
+          if (D.exec('SELECT id FROM gf WHERE id=?', g.id).toArray().length) return { ok: true, dup: 1, b: bal() }; if (g.k === 'coin' && g.n < 0 && bal() + g.n < 0) return { ok: false, error: 'low', b: bal() };
+          D.exec('INSERT INTO gf(id,u,k,n,t,m,at) VALUES(?,?,?,?,?,?,?)', g.id, q.uid, g.k, g.n, g.it, g.note, now); if (g.k === 'coin') { D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?)', 'gift:' + g.id, q.uid, g.n, 'gift', g.note, now); if (g.n > 0) D.exec('INSERT OR IGNORE INTO cw(id,u,n,at) VALUES(?,?,?,?)', 'gift:' + g.id, q.uid, g.n, now); } return { ok: true, b: bal() };
+        }
+        if (q.to) return { ok: true, L: D.exec('SELECT id,k,n,t,m,at FROM gf WHERE u=? ORDER BY at DESC LIMIT 200', q.to).toArray(), b: Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.to).one().s) };
+        return { ok: true, P: D.exec("SELECT u, COUNT(*) AS c, SUM(CASE WHEN k='rw' THEN n ELSE 0 END) AS rw, SUM(CASE WHEN k='coin' THEN n ELSE 0 END) AS co, SUM(CASE WHEN k='item' THEN n ELSE 0 END) AS it, MAX(at) AS at FROM gf GROUP BY u ORDER BY at DESC LIMIT 500").toArray() };
+      }
       if (q.top || q.hide !== undefined) {
         D.exec('CREATE TABLE IF NOT EXISTS chd(u TEXT PRIMARY KEY) WITHOUT ROWID'); if (q.hide === 1) D.exec('INSERT OR IGNORE INTO chd(u) VALUES(?)', q.uid); else if (q.hide === 0) D.exec('DELETE FROM chd WHERE u=?', q.uid);
         const A = D.exec("SELECT u, SUM(n) AS s, MIN(at) AS a, COUNT(*) AS c FROM cl WHERE k='don' GROUP BY u ORDER BY s DESC, a ASC LIMIT 300").toArray(), hid = new Set(D.exec('SELECT u FROM chd').toArray().map(x => x.u)), T = [0, 100, 300, 1000, 3000], tier = n => T.filter(x => n >= x).length - 1, i = A.findIndex(x => x.u === q.uid), me = i < 0 ? null : { r: i + 1, n: A[i].s, t: tier(A[i].s), next: T[tier(A[i].s) + 1] || 0, hide: hid.has(q.uid) ? 1 : 0 };
         return { ok: true, L: A.slice(0, 100).map((x, j) => hid.has(x.u) ? { r: j + 1, t: tier(x.s) } : { r: j + 1, u: x.u, t: tier(x.s), at: x.a, c: x.c }), all: A.length, me };
       }
       if (q.buy) { const id = 'buy:' + q.uid + ':' + q.buy[0]; if (D.exec('SELECT id FROM cl WHERE id=?', id).toArray().length) return { ok: false, error: 'own', b: bal() }; if (bal() < q.buy[1]) return { ok: false, error: 'coin', b: bal(), need: q.buy[1] }; D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?)', id, q.uid, -q.buy[1], 'buy', q.buy[0], Date.now()); }
-      for (const x of D.exec('SELECT n,at FROM cw WHERE u=?', q.uid).toArray()) news.push({ n: x.n, at: x.at }); if (news.length) D.exec('DELETE FROM cw WHERE u=?', q.uid); /* เจ้าของเติมให้ตอนเราไม่อยู่ → แจ้งครั้งเดียว */
+      for (const x of D.exec('SELECT id,n,at FROM cw WHERE u=?', q.uid).toArray()) news.push(x.id.startsWith('gift:') ? { n: x.n, at: x.at, g: 1, m: (D.exec('SELECT t FROM cl WHERE id=?', x.id).toArray()[0] || {}).t || '' } : { n: x.n, at: x.at }); if (news.length) D.exec('DELETE FROM cw WHERE u=?', q.uid); /* เจ้าของเติมให้ตอนเราไม่อยู่ → แจ้งครั้งเดียว */
       return { ok: true, b: bal(), news, own: D.exec("SELECT t FROM cl WHERE u=? AND k='buy'", q.uid).toArray().map(x => x.t), sum: D.exec('SELECT COALESCE(SUM(CASE WHEN n>0 THEN n END),0) AS i, COALESCE(-SUM(CASE WHEN n<0 THEN n END),0) AS o FROM cl WHERE u=?', q.uid).one(), log: D.exec('SELECT id,n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 100', q.uid).toArray() };
     }
     if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }

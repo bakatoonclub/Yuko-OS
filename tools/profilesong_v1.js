@@ -24,7 +24,7 @@
   function node() {
     if (au) return au;
     au = new Audio(); au.__rwK = 'bg'; au.crossOrigin = 'anonymous'; au.loop = true;
-    try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = new A(); gn = AC.createGain(); AC.createMediaElementSource(au).connect(gn); gn.connect(AC.destination); } } catch (e) { gn = null; }
+    try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = new A(); gn = AC.createGain(); AC.createMediaElementSource(au).connect(gn); gn.connect((window.rwMix ? window.rwMix.bus(AC, 'music') : AC.destination)); au.__mxB = 1; } } catch (e) { gn = null; }
     ['play', 'pause'].forEach(function (k) { au.addEventListener(k, function () { paintDisc(); }); });
     return au;
   }
@@ -214,11 +214,11 @@
   function pvSet(sec) { var v = PV; if (!v) return; var n = v.ac.currentTime; v.g.gain.cancelScheduledValues(n); v.g.gain.setValueAtTime(v.g.gain.value, n); v.g.gain.linearRampToValueAtTime(prefs().vol / 100, n + sec); }
   function pvTouch(ms) { if (!PV) return; clearTimeout(PV.t); PV.t = setTimeout(function () { pvStop(); }, ms || 5000); }
   async function pvPlay(el, ms) {
-    if (PV) { pvSet(.08); return pvTouch(ms); } var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ac = new A(), g = ac.createGain(), an = ac.createAnalyser(), bars = el.querySelectorAll('.pvm i'), b = el.querySelector('[data-pv]'); g.gain.value = 0; g.connect(an); an.connect(ac.destination); an.fftSize = 512; ac.resume().catch(function () {});
+    if (PV) { pvSet(.08); return pvTouch(ms); } var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var ac = new A(), g = ac.createGain(), an = ac.createAnalyser(), bars = el.querySelectorAll('.pvm i'), b = el.querySelector('[data-pv]'); g.gain.value = 0; g.connect(an); an.connect(window.rwMix ? window.rwMix.bus(ac, 'music') : ac.destination); an.fftSize = 512; ac.resume().catch(function () {});
     var v = PV = { ac: ac, g: g, ui: function (on) { b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'หยุดตัวอย่าง' : 'ฟังตัวอย่าง'); if (!on) bars.forEach(function (x) { x.classList.remove('on'); }); } }; v.ui(true); if (window.rwFocus) window.rwFocus.clear(); pvSet(prefs().fade ? 1.1 : .02); pvTouch(ms);
     var D = new Uint8Array(512), pk = 0; (function f() { if (PV !== v) return; v.raf = requestAnimationFrame(f); an.getByteTimeDomainData(D); var m = 0; for (var i = 0; i < 512; i++) m = Math.max(m, Math.abs(D[i] - 128) / 128); pk = Math.max(m, pk * .93); var n = pk < .004 ? 0 : Math.max(1, Math.round((1 + Math.log10(Math.min(1, pk)) / 1.7) * bars.length)); bars.forEach(function (x, j) { x.classList.toggle('on', j < n); }); })();
     var s = await pvSong(); if (PV !== v) return; var tune = function () { if (PV !== v || v.i) return; var k = 0, N = [0, 4, 7, 12, 11, 7, 4, 7], hit = function () { if (PV !== v || ac.state === 'closed') return; var t = ac.currentTime, f = function (h, d, a) { var o = ac.createOscillator(), e = ac.createGain(); window.rwPetSnd && window.rwPetSnd(); o.type = 'triangle'; o.frequency.value = 261.6 * Math.pow(2, h / 12); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a, t + .015); e.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(e); e.connect(g); o.start(t); o.stop(t + d); }; f(N[k % 8], .7, .42); if (k % 4 === 0) f(-12, 1.6, .34); k++; }; hit(); v.i = setInterval(hit, 260); };
-    if (!s) return tune(); var a = v.a = new Audio(); a.__rwK = 'fx'; a.crossOrigin = 'anonymous'; a.src = window.rwHQ ? window.rwHQ(s.url) : s.url; try { ac.createMediaElementSource(a).connect(g); } catch (e) { return tune(); } var h = s.hl && s.hl[0] && +s.hl[0].a; if (h > 0) a.addEventListener('loadedmetadata', function () { try { a.currentTime = h; } catch (e) {} }, { once: true }); a.addEventListener('error', tune, { once: true }); a.play().catch(tune);
+    if (!s) return tune(); var a = v.a = new Audio(); a.__rwK = 'fx'; a.__mxB = 1; a.crossOrigin = 'anonymous'; a.src = window.rwHQ ? window.rwHQ(s.url) : s.url; try { ac.createMediaElementSource(a).connect(g); } catch (e) { return tune(); } var h = s.hl && s.hl[0] && +s.hl[0].a; if (h > 0) a.addEventListener('loadedmetadata', function () { try { a.currentTime = h; } catch (e) {} }, { once: true }); a.addEventListener('error', tune, { once: true }); a.play().catch(tune);
   }
   /* ตั้งค่าเสียงและเอฟเฟกต์ (เฉพาะเครื่องนี้) */
   function settings() {

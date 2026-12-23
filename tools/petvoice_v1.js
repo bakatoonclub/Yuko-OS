@@ -69,7 +69,7 @@
   function itemText(x) { return (x.n + ' ' + String(x.story || x.d || '')).replace(/\[[^\]]*\]/g, ' ').replace(/([^\s•+]+)\s*\+\s*(\d+%?)/g, 'เพิ่ม$1 $2').replace(/[•+]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
   var iau = null; window.rwItemVoice = {
     of: itemOf, text: itemText, has: function (k) { var x = itemOf(k); return !!(x && itemRows(x).length); }, on: function () { return !!(iau && !iau.paused); }, stop: function () { if (iau) iau.pause(); },
-    play: function (k) { var x = itemOf(k), L = x ? fresh(itemRows(x)) : []; if (!L.length || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('sfx', true))) return false; var v = L[Math.floor(Math.random() * L.length)]; recent.push(v.u); if (recent.length > 4) recent.shift(); try { if (window.rwPetTalk) window.rwPetTalk.stop(); if (!iau) { iau = new Audio(); iau.__rwK = 'fx'; } iau.src = v.u; iau.volume = .95; iau.play().catch(function () {}); } catch (e) { return false; } return true; }
+    play: function (k) { var x = itemOf(k), L = x ? fresh(itemRows(x)) : []; if (!L.length || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('sfx', true))) return false; var v = L[Math.floor(Math.random() * L.length)]; recent.push(v.u); if (recent.length > 4) recent.shift(); try { if (window.rwPetTalk) window.rwPetTalk.stop(); if (!iau) { iau = new Audio(); iau.__rwK = 'fx'; iau.__mxK = 'voice'; } iau.src = v.u; iau.volume = .95; iau.play().catch(function () {}); } catch (e) { return false; } return true; }
   };
   window.rwVoiceRefresh = function () { return refresh(true); };
   window.rwVoiceHas = function (tg) { return itemOf(tg) ? window.rwItemVoice.has(tg) : live.rows.some(function (x) { return x.g === tg; }); };

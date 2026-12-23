@@ -125,7 +125,7 @@ function serve() {
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = 'ไลฟ์'; i.dispatchEvent(new Event('input')); });
   ok('ค้นหาเมนู "ไลฟ์" เหลือการ์ดไลฟ์', await B.evaluate(() => { const v = [...document.querySelectorAll('#tab-menu .menu-card')].filter(e => !e.classList.contains('hidden') && !e.hasAttribute('data-menu-filtered')).map(e => e.dataset.menuGo); return document.getElementById('menuDirectory').open && v.length === 1 && v[0] === 'live'; }));
   await B.evaluate(() => { const i = document.getElementById('menuSearch'); i.value = ''; i.dispatchEvent(new Event('input')); document.querySelector('[data-menu-go="memory"]').click(); });
-  ok('การ์ด "ความจำ" พาไปหน้าความจำ', await B.evaluate(() => !document.getElementById('tab-memory').classList.contains('hidden')));
+  ok('หน้าความจำเดิมเลิกใช้ พาไปยูโกะนำทางแทน', await B.evaluate(() => { const y = !!document.getElementById('rwYk'); if (y) rwYuko.shut(); return y; }));
   await B.evaluate(() => { switchTab('menu'); document.querySelector('[data-menu-go="qr"]').click(); });
   ok('การ์ด "QR เพิ่มเพื่อน" เปิดหน้าต่าง QR', await B.evaluate(() => !document.getElementById('qrFriendModal').classList.contains('hidden')));
   await B.evaluate(() => { if (typeof stopQrScanner === 'function') stopQrScanner(); document.getElementById('qrFriendModal').classList.add('hidden'); });

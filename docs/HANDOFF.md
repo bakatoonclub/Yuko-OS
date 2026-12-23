@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.629 | 21:13 | ปุ่มปรับเสียง บอสดุขึ้น และแก้เควสต์ที่นับไม่ขึ้น | adminhub_v1, boss, chars, coin_v1, combat, delete-video, dungeon, game, give_v1, icons.py, items, life, notesong_v1, pettalk_v1, petvoice_v1, player_v1, profilesong_v1, quest, sidemenu_v1, smoke_test, soundfocus_v1, soundmix_v1, voice, voicedrop_v1, w3vox_v1, works_v1, worldchat_v1, yukonav_v1 |
 | 2.628 | 2026-12-23 19:28 | แก้ปุ่มพากย์กดไม่ได้ เสียงไอเท็ม ไมค์ใกล้ตัว และโลกผจญภัยชุดใหญ่ | accounts_v1, arena_v3, chars, chat, combat, delete-video, deskdrop_v1, deskkeys_v1, deskshell_v1, early_v1, game, gear, icons.py, items, land, life, market_test.mjs, more, music_v1, net, party, petmarket_v1, petvoice_v1, pftabs_v1, place, quest, roster, sky, stats_v1, tame, voice, voicedrop_v1, world3d_perf, world_v1, worldchat_v1 |
 | 2.627 | 2026-12-23 17:59 | โลกผจญภัยลื่นขึ้นตอนคนเยอะ เมาส์หันได้เลย | aireport_v1, game, land, net, world3d_perf, world_v1 |
 | 2.626 | 2026-12-23 17:52 | แบนเนอร์แจ้งเตือนไม่เด้งซ้ำ กดแล้วไปโพสต์ต้นทาง | osnotif_v1 |
