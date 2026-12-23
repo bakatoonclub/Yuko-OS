@@ -20,8 +20,11 @@ const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: 
 const sha1 = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const fsGet = (path, tok) => fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: 'Bearer ' + tok } });
 const basic = (env) => 'Basic ' + btoa(env.CLD_KEY + ':' + env.CLD_SECRET);
+function isVerifiedOwner(u, env) {
+  return u.emailVerified === true && !!env.OWNER_EMAIL && String(u.email || '').toLowerCase() === String(env.OWNER_EMAIL).toLowerCase();
+}
 async function isStaff(u, tok, env, needDelete) {
-  if (u.emailVerified && env.OWNER_EMAIL && String(u.email || '').toLowerCase() === String(env.OWNER_EMAIL).toLowerCase()) return 'owner';
+  if (isVerifiedOwner(u, env)) return 'owner';
   const rr = await fsGet('roles/' + u.localId, tok);
   if (!rr.ok) return '';
   const rf = ((await rr.json()).fields) || {}; const role = rf.role && rf.role.stringValue;
@@ -689,7 +692,17 @@ export default {
       if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('vp:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); } const a = String(body.a || ''), q = { a, uid, id: String(body.id || '') }; if (!['list', 'put', 'use', 'del'].includes(a) || (a !== 'list' && !/^[a-z0-9]{4,24}$/.test(q.id))) return J({ error: 'bad' }, 400);
       if (a === 'put') {
         q.n = mTxt(body.n, 24); q.b = mTxt(body.b, 40); if (q.n.length < 2 || W3BAD.test(q.n)) return J({ error: 'name' }, 400); const c = {}; for (const [k, v] of Object.entries(body.p && typeof body.p === 'object' ? body.p : {}).slice(0, 14)) if (/^[a-z]{2,4}$/.test(k) && v && typeof v === 'object') { c[k] = {}; for (const [x, y] of Object.entries(v).slice(0, 48)) if (/^[a-z]{1,2}$/.test(x) && ((typeof y === 'number' && Number.isFinite(y) && Math.abs(y) < 1e5) || (typeof y === 'string' && /^[a-z]{1,8}$/.test(y)))) c[k][x] = y; } { const B = body.p && body.p.eq && body.p.eq.B; if (Array.isArray(B)) { c.eq = c.eq || {}; c.eq.B = B.slice(0, 12).filter(x => x && typeof x === 'object').map(x => { const o = {}; for (const [k, v] of Object.entries(x).slice(0, 14)) if (/^[a-z]{1,2}$/.test(k) && ((typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5) || (typeof v === 'string' && /^[a-z]{1,3}$/.test(v)))) o[k] = v; return o; }); } } if (!Object.keys(c).length) return J({ error: 'bad' }, 400); q.j = JSON.stringify(c);
-        let ok = await mOwn(u, tok, env); if (!ok) { const r = await fsGet('roles/' + uid, tok), f = r.ok ? (await r.json()).fields || {} : {}; ok = ['creator', 'voice'].includes(f.role && f.role.stringValue) || (await fsGet('voiceActors/' + uid, tok)).ok; } if (!ok) return J({ error: 'forbidden' }, 403);
+        let ok = isVerifiedOwner(u, env);
+        if (!ok) {
+          const r = await fsGet('roles/' + uid, tok);
+          if (!r.ok && r.status !== 404) return J({ error: 'role_unavailable' }, 503);
+          const f = r.ok ? (await r.json()).fields || {} : {};
+          const role = f.role?.stringValue;
+          const grant = f.perms?.mapValue?.fields?.voiceStudio?.booleanValue;
+          ok = !['suspended', 'banned'].includes(role) && (typeof grant === 'boolean' ? grant
+            : ['creator', 'voice'].includes(role) || (await fsGet('voiceActors/' + uid, tok)).ok);
+        }
+        if (!ok) return J({ error: 'forbidden' }, 403);
       }
       if (a === 'del' && body.mod) q.mod = ['owner', 'admin'].includes(await isStaff(u, tok, env, false)) || await mOwn(u, tok, env) ? 1 : 0; return J(await room(env, 'meter', 'vp', q));
     }

@@ -122,7 +122,12 @@ service cloud.firestore {
     // v2.548 ห้ามลิงก์อันตรายแม้ดัดแปลงแอป: ไม่เข้ารหัส • ซ่อนชื่อผู้ใช้ • เลข IP • ไฟล์โปรแกรม • โดเมนเลียนแบบ • เกิน 2 ลิงก์
     function wcClean(t) { return !t.matches('(?is).*(http://|javascript:|data:text|https://[^ /]*@|https://[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+|https://[^ /]*xn--|https://[^ ]*[.](apk|exe|scr|bat|cmd|msi|jar|vbs|ps1)([?# ]|$)|https://.*https://.*https://).*'); }
     // v2.548 สิทธิ์ครีเอเตอร์: เจ้าของให้รายคน หรือได้มากับยศ
-    function canVoice() { return ownerAcct() || myRole() in ['creator', 'voice'] || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)); }
+    function canVoice() {
+      let path = /databases/$(database)/documents/roles/$(request.auth.uid);
+      let override = exists(path) ? get(path).data.get('perms', {}).get('voiceStudio', null) : null;
+      return ownerAcct() || (!blocked() && (override is bool ? override
+        : (myRole() in ['creator', 'voice'] || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)))));
+    }
     function canSong() { return ownerAcct() || myRole() == 'creator' || exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)); }
     match /roles/{uid} {
       allow read: if signedIn();

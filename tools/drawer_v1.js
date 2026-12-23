@@ -27,10 +27,10 @@
   }
   var sig = '';
   function paint() {
-    var C = window.YukoCloud, isOwner = !!(C && C.myRole === 'owner'), isEd = !isOwner && !!window.rwMusicEditor, isVo = !isOwner && !!window.rwVoiceActor, r = rows(), s = JSON.stringify([r, isOwner, isEd, isVo]);
+    var C = window.YukoCloud, isOwner = !!(C && C.myRole === 'owner'), isEd = !isOwner && !!window.rwMusicEditor, isVo = !isOwner && !!window.rwCanVoiceStudio?.(), r = rows(), s = JSON.stringify([r, isOwner, isEd, isVo]);
     if (s === sig) return; sig = s;
     now.innerHTML = r.length ? '<div class="h">วันนี้</div>' + r.map(function (x) { return '<button type="button" data-now="' + x[0] + '"' + (x[4] ? ' class="hot"' : '') + '><i>' + x[1] + '</i><span><b>' + E(x[2]) + '</b><small>' + E(x[3]) + '</small></span><em>›</em></button>'; }).join('') : '';
-    var voBtn = '<button type="button" data-own="rtk"><i><img src="icons/realtake.svg" alt=""></i><span><b>RealTake Studio Pro</b><small>อัดเสียงและมิกซ์หลายแทร็ก</small></span><em>›</em></button><button type="button" data-own="voice"><i>🎙️</i><span><b>สตูดิโอ RealWorld</b><small>เสียงพากย์ ตัวละคร และงานของทีม</small></span><em>›</em></button>';
+    var voBtn = (window.rwRealTake?.can() ? '<button type="button" data-own="rtk"><i><img src="icons/realtake.svg" alt=""></i><span><b>RealTake Studio Pro</b><small>อัดเสียงและมิกซ์หลายแทร็ก</small></span><em>›</em></button>' : '') + '<button type="button" data-own="voice"><i>🎙️</i><span><b>สตูดิโอ RealWorld</b><small>เสียงพากย์ ตัวละคร และงานของทีม</small></span><em>›</em></button>';
     own.innerHTML = isVo && !isEd ? '<div class="h">🎙️ ทีมพากย์</div>' + voBtn : isEd ? '<div class="h">🎼 ทีมงาน</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลง OFFICIAL</b><small>ส่งแล้วรอเจ้าของอนุมัติก่อนเผยแพร่</small></span><em>›</em></button>' + voBtn : isOwner ? voBtn + '<button type="button" data-own="grant"><i>🔑</i><span><b>ให้สิทธิ์ลงเพลง</b><small>เลือกสมาชิกคนไหนก็ได้</small></span><em>›</em></button><div class="h">👑 เฉพาะเจ้าของ</div><button type="button" data-own="add"><i>➕</i><span><b>ลงเพลง OFFICIAL</b><small>MP3 • WAV • FLAC ใช้ได้ทั้งระบบ</small></span><em>›</em></button><button type="button" data-own="lib"><i>🎼</i><span><b>จัดการคลังเพลง</b><small>กรองตามสิทธิ์ ซ่อน ลบทีเดียว</small></span><em>›</em></button>' : '';
   }
   now.addEventListener('click', function (e) {
@@ -42,6 +42,7 @@
     if (b.dataset.own === 'rtk') window.rwRealTake.open(); else if (b.dataset.own === 'voice') window.rwStudio(); else if (b.dataset.own === 'add') window.rwSongEditor(null, function () { window.rwPlayer.open(); }); else if (b.dataset.own === 'grant') window.rwMusicGrants(); else window.rwMusicManage();
   });
   new MutationObserver(function () { if (!wrap.classList.contains('hidden')) paint(); }).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('yukocloud:role', function () { if (!wrap.classList.contains('hidden')) paint(); });
   setInterval(function () { if (!wrap.classList.contains('hidden')) paint(); }, 3000);
 
   var P = '#fbLeftDrawerPanel ', css = document.createElement('style'); css.id = 'rwDrwCss';
