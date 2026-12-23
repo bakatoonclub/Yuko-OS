@@ -12,6 +12,11 @@
   }
   function end() { on = false; rec = false; uncap(); moodNow = ''; window.__rwPetTalk = false; cancelAnimationFrame(raf); clearTimeout(endT); document.querySelectorAll('.talk').forEach(function (el) { el.classList.remove('talk'); el.style.removeProperty('--mo'); }); document.querySelectorAll('.tkw').forEach(function (x) { x.remove(); }); }
   /* ความดังทุก 50 มิลลิวินาที: อ่านแยกจากตัวเล่น เสียงจึงไม่มีทางหายเพราะการวัด */
+  /* v2.610 ประหยัดทราฟฟิก: เสียงที่ฟังซ้ำเก็บไว้ในเครื่อง (ไม่เกิน 80 เสียง) ครั้งต่อไปไม่ดาวน์โหลดอีก • ครั้งแรกโหลดทางเดียว (เดิมโหลดสองรอบ: เล่น + วัดความดังทำปากขยับ) */
+  var V = {}, CN = 'rw-voice-v1', MAXV = 80, seen = {}; try { seen = JSON.parse(localStorage.getItem('rw_vc_n') || '{}'); } catch (e) {}
+  (async function () { try { var c = await caches.open(CN), K = await c.keys(); if (K.length > MAXV) { for (var j = 0; j < K.length - MAXV; j++) await c.delete(K[j]); K = K.slice(-MAXV); } for (var i = 0; i < K.length; i++) { var r = await c.match(K[i]); if (r) V[K[i].url] = URL.createObjectURL(await r.blob()); } } catch (e) {} })();
+  async function store(url) { if (V[url] || !window.caches) return; seen[url] = (seen[url] || 0) + 1; var K = Object.keys(seen); if (K.length > 300) delete seen[K[0]]; try { localStorage.setItem('rw_vc_n', JSON.stringify(seen)); } catch (e) {} if (seen[url] < 2) return; try { var r = await fetch(url); if (!r.ok) return; var b = await r.clone().blob(); if (b.size > 1500000) return; V[url] = URL.createObjectURL(b); (await caches.open(CN)).put(url, r); } catch (e) {} }
+  var thrifty = function () { return !!(window.rwSave || (navigator.connection && navigator.connection.saveData)); };
   async function envelope(url) {
     if (env[url]) return env[url]; try { var A = window.rwAudio && window.rwAudio(), b = await (await fetch(url)).arrayBuffer(), d = await A.decodeAudioData(b), ch = d.getChannelData(0), n = Math.floor(d.sampleRate * .05), o = [], mx = .01; for (var i = 0; i < ch.length; i += n) { var s = 0; for (var j = i; j < Math.min(ch.length, i + n); j += 8) s = Math.max(s, Math.abs(ch[j])); o.push(s); mx = Math.max(mx, s); } var ks = Object.keys(env); if (ks.length > 20) delete env[ks[0]]; return env[url] = o.map(function (v) { return v / mx; }); } catch (e) { return null; }
   }
@@ -30,8 +35,9 @@
   function uncap() { var c = document.getElementById('rwPetCap'); if (c) c.remove(); }
   function play(v, mood, own) {
     if (window.rwPetHush()) { if (on) window.rwPetTalk.stop(); return false; } if (on) return true; /* กำลังพูดอยู่ รอให้จบก่อน */ if (!au) { au = new Audio(); au.__rwK = 'fx'; au.addEventListener('ended', end); au.addEventListener('pause', function () { if (on && !au.__syn) end(); }); au.addEventListener('error', function () { if (on) end(); }); }
-    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; rec = true; if (!own) cap(v.t); envelope(v.u).then(function (x) { E = x; }); au.src = v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
-    au.play().then(function () { begin(m, isFinite(au.duration) && au.duration ? au.duration : 3); (function tick() { if (!on) return; var t = au.currentTime, k = E ? E[Math.floor(t / .05)] || 0 : .35 + .65 * Math.abs(Math.sin(t * 13)) * Math.abs(Math.sin(t * 5.3)); mouth(Math.min(1, k)); raf = requestAnimationFrame(tick); })(); }).catch(end); return true;
+    if (!V[v.u] && own && thrifty()) return false; /* โหมดประหยัด: น้องพูดเองใช้เฉพาะเสียงที่มีในเครื่อง ผู้ใช้กดเองยังฟังได้ทุกเสียง */
+    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; rec = true; if (!own) cap(v.t); var loc = V[v.u]; if (loc) envelope(loc).then(function (x) { E = x; }); au.src = loc || v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
+    au.play().then(function () { if (!loc) setTimeout(function () { store(v.u); }, 1500); begin(m, isFinite(au.duration) && au.duration ? au.duration : 3); (function tick() { if (!on) return; var t = au.currentTime, k = E ? E[Math.floor(t / .05)] || 0 : .35 + .65 * Math.abs(Math.sin(t * 13)) * Math.abs(Math.sin(t * 5.3)); mouth(Math.min(1, k)); raf = requestAnimationFrame(tick); })(); }).catch(end); return true;
   }
   function babble(text, mood) {
     if (on || window.rwPetHush()) return; try {
