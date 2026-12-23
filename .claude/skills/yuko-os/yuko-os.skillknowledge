@@ -2,7 +2,7 @@
 # เลขบรรทัดโดยประมาณ ณ v2.366 — ให้ grep "ข้อความ anchor" ซ้ำเสมอ (บรรทัดเลื่อนทุกเวอร์ชัน)
 
 [ไฟล์หลัก]
-index.html            แอปไฟล์เดียว (~1MB) • localStorage + Firestore (project yuko-os-601b1)
+index.html            แอปไฟล์เดียว (~5MB ห้ามอ่านทั้งไฟล์) • localStorage + Firestore (project yuko-os-601b1)
 firestore.rules       กฎความปลอดภัย • แก้แล้วต้อง: เพิ่มเคสใน tools/rules_test_loyalty.js + ส่งไฟล์ให้พี่ด้วย SendUserFile
 tools/lint.py         ต้องได้ UNDEFINED_CALLS: [] / NODE_CHECK: OK (MISSING_IDS known 7 ตัวไม่ต้องสน)
 tools/smoke_test.js   ต้อง 29/29
@@ -46,7 +46,11 @@ visits(+hu,end,act) pranks codes(+claims) parties(+messages,+talk) partyInvites 
 - ฟังก์ชันที่ลบ/ล้างช่อง input ต้องเรียก rwDrafts.clear(id)
 - rules: ฟีเจอร์ที่ transaction/get ก่อนเขียน ต้องมีเคสทดสอบ get ด้วย (ไม่ใช่แค่ update)
 - element ที่ inject เอง ต้องมี ensure() สร้างซ้ำ
-- ห้ามเปิด PR/merge เอง • commit trailer: Co-Authored-By + Claude-Session ตาม system reminder
+- เสร็จและตรวจแล้วรวม main ได้เลย (พี่อนุญาตถาวร) ผ่าน tools/dev/ship.sh • commit trailer: Co-Authored-By + Claude-Session ตาม system reminder
 
 [ข้อห้ามด้านความลับ]
 ห้ามขอ/พิมพ์/commit คีย์ใดๆ • Firebase Service Account (ถ้าจำเป็นภายหลัง): ส่งลิงก์+ขั้นตอนก่อน แล้วค่อย request_credential เมื่อพี่พร้อม • token "yuko os build token" ห้ามลบ
+
+[โมดูลหลัก v2.580–2.590 — ไฟล์ใน tools/ ตรงกับบล็อกใน index.html ทั้งก้อน]
+menufx_v1 (rwPop) • sidemenu_v1 • capsule_v1 • notice_v1 • fxkit_v1 (rwRef rwExit) • petforge_v1 (rwForge การ์ดน้อง S.pcs) • petmarket_v1 (rwPmk, Worker op mkt) • gacha_v1 • petvoice_v1/pettalk_v1/voicedrop_v1 (เสียงน้อง) • videocard_v1/videoplayer_v1/reels_v1/vheat_v1 (คลิป) • rxglass_v1 (รีแอค) • bump_v1/pack_v1/quota_v1 (โควตา) • artstudio_v1 (นักวาด) • adminhub_v1 (ศูนย์จัดการ)
+โมดูลที่ไฟล์ใน tools/ ไม่ตรง index (แก้ที่ index ตรงๆ): catedit deskui deskwidget diag fbai feedfx groups musicman sounds vbar_storymusic worldchat worldmedia storytimer drawer
