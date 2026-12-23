@@ -3,12 +3,12 @@
 import * as T from 'three';
 import { person, pet as mkPet } from './chars.js'; import { deck, pack, unpack } from './gear.js'; import { IT } from './items.js';
 export function net(X) {
-  const { A, S, el, $, p, scene, label, cam, max, far } = X, P = new Map(); let hi = null, ws = null, my = 0, tries = 0, tmr = 0, hb = 0, dead = false, sT = 0, last = '', idle = 0, first = 1, on = A.net !== undefined && A.netOn !== false;
+  const { A, S, el, $, p, scene, label, cam, max, far } = X, P = new Map(); let hi = null, ws = null, my = 0, tries = 0, tmr = 0, hb = 0, dead = false, sT = 0, last = '', idle = 0, first = 1, jn = 0, why = 'กำลังต่อโลกออนไลน์', on = A.net !== undefined && A.netOn !== false;
   const box = $('.jn'), chip = $('.ol'), esc = s => String(s || '').slice(0, 24); let q = [], showing = 0; const pty = new Map(), hpP = new Map(), more = new Map(); let lastH = -1, lastP = -1, reT = 0; const out = m => { if (ws && ws.readyState === 1 && my) { ws.send(JSON.stringify(m)); return true; } return false; };
   /* แจ้งคนเข้า-ออก: หลายคนพร้อมกันรวมเป็นใบเดียว ไม่บังการเล่น */
   function tell(n, inn, more) { if (A.netTell && !A.netTell()) return; q.push([n, inn, more]); pump(); }
   function pump() { if (showing || !q.length || dead) return; const inn = q[0][1], same = q.filter(x => x[1] === inn), x = same[0]; q = same.length > 2 ? q.filter(y => y[1] !== inn) : (q.shift(), q); const d = document.createElement('div'); d.className = inn ? 'in' : 'out'; d.innerHTML = '<i></i><b></b><span></span>'; d.children[1].textContent = x[2] || esc(x[0]); d.children[2].textContent = x[2] ? '' : (same.length > 2 ? 'กับอีก ' + (same.length - 1) + ' คน ' : '') + (inn ? 'เข้ามาในโลก' : 'ออกจากโลกแล้ว'); box.appendChild(d); showing = 1; if (inn) A.sfx2 && A.sfx2('join'); setTimeout(() => d.classList.add('bye'), 2900); setTimeout(() => { d.remove(); showing = 0; pump(); }, 3250); }
-  const count = () => { const n = ws && my ? P.size + 1 : 0; chip.textContent = n ? n + ' คนออนไลน์' : ''; chip.classList.toggle('on', !!n); el.classList.toggle('oln', !!n); };
+  const count = () => { const n = ws && my ? P.size + 1 : 0; chip.textContent = n ? n + ' คนออนไลน์' : tries > 1 || !on ? 'ออฟไลน์' : ''; chip.classList.toggle('on', !!chip.textContent); el.classList.toggle('oln', !!n); };
   function add(f, a, quiet) { if (!f || f.i === my) return; drop(f.i, 1); P.set(f.i, { f, x: a[0] / 10, z: a[1] / 10, y: a[2] / 10, r: a[3] / 100, s: a[4] | 0, sp: 0, g: null, t: Math.random() * 9, at: 0 }); if (!quiet) tell(f.n, 1); count(); }
   const free = o => { if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); } };
   function drop(i, quiet) { const u = P.get(i); if (!u) return; X.vo().gone(i); free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f.n, 0); count(); }
@@ -33,12 +33,12 @@ export function net(X) {
     else if (t === 6 && !o[1]) X.refused(o[2]);
   }
   async function join() {
-    clearTimeout(tmr); if (dead || ws || !on || document.hidden || !S.ch0) return; ws = 0; let c = null; try { c = await A.net(); } catch (e) {} if (!c || dead) { ws = null; return c === false ? 0 : later(); }
+    clearTimeout(tmr); if (dead || ws || jn || !on || document.hidden || !S.ch0) return; jn = 1; /* กันต่อซ้อนสองสาย: สายหลังเตะสายแรกหลุดแล้วเกมคิดว่าเปิดจากอีกเครื่อง */ let c = null; try { c = await Promise.race([A.net(), new Promise(r => setTimeout(r, 9000))]); } catch (e) {} jn = 0; if (!c || dead || ws || !on) { if (dead || ws || !on) return; ws = null; why = navigator.onLine === false ? 'เครื่องนี้ไม่มีเน็ต' : 'เข้าสู่ระบบบัญชี RealWorld ก่อน ถึงจะเห็นผู้เล่นคนอื่น'; return c === false ? 0 : later(); }
     let w; try { w = new WebSocket(c[0], c[1]); } catch (e) { ws = null; return later(); } ws = w;
     const inf = () => ({ w: pack(S.eq), n: A.me.name, l: S.lv, h: A.me.hair, c: A.me.cloth, k: A.me.skin, g: A.me.sex, j: S.cls, p: A.pet.id, pc: A.pet.col, pn: A.pet.name, x: Math.round(p.x * 10), z: Math.round(p.z * 10) }); hi = () => { if (w.readyState === 1) w.send(JSON.stringify([0, inf()])); }; w.onopen = () => { tries = 0; last = ''; hi(); clearInterval(hb); hb = setInterval(() => { if (w.readyState === 1) w.send('p'); }, 40000); };
-    w.onmessage = msg; w.onclose = e => { if (ws !== w) return; ws = null; my = 0; clearInterval(hb); [...P.keys()].forEach(i => drop(i, 1)); if (pty.size) { pty.clear(); X.party(); } count(); if (e.code === 4001) { on = false; X.tip('เปิดโลกนี้จากอีกเครื่องแล้ว เครื่องนี้เล่นคนเดียวต่อ'); return; } later(); };
+    w.onmessage = msg; w.onclose = e => { if (ws !== w) return; ws = null; my = 0; clearInterval(hb); [...P.keys()].forEach(i => drop(i, 1)); if (pty.size) { pty.clear(); X.party(); } count(); if (e.code === 4001) { on = false; why = 'บัญชีนี้กำลังเล่นอยู่ที่อีกเครื่อง ออนไลน์ได้ทีละเครื่อง'; count(); X.tip('เปิดโลกนี้จากอีกเครื่องแล้ว เครื่องนี้เล่นคนเดียวต่อ'); return; } why = navigator.onLine === false ? 'เครื่องนี้ไม่มีเน็ต' : 'เซิร์ฟเวอร์ออนไลน์ยังไม่ตอบ (รหัส ' + e.code + ') กำลังลองใหม่ให้เอง'; later(); };
   }
-  function later() { if (dead || !on) return; tmr = setTimeout(join, [3000, 7000, 15000, 40000, 90000][Math.min(4, tries++)]); }
+  function later() { if (dead || !on) return; tmr = setTimeout(join, [3000, 7000, 15000, 40000, 90000][Math.min(4, tries++)]); count(); }
   const off = () => { clearInterval(hb); clearTimeout(tmr); const w = ws; ws = null; my = 0; if (w) try { w.close(); } catch (e) {} [...P.keys()].forEach(i => drop(i, 1)); count(); };
   let hidT = 0; const vis = () => { clearTimeout(hidT); if (document.hidden) hidT = setTimeout(off, 25000); else if (!ws) { tries = 0; join(); } }; document.addEventListener('visibilitychange', vis);
   let hT = 0; function step(dt, tm) {
@@ -51,5 +51,5 @@ export function net(X) {
       if (u.q.visible) { const a = Math.atan2(u.gx - u.qx, u.gz - u.qz), D = Math.hypot(u.gx - u.qx, u.gz - u.qz), m = D > 1.7 ? Math.min(1, dt * 3.2) * (D - 1.5) : 0; u.qx += Math.sin(a) * m; u.qz += Math.cos(a) * m; u.q.position.set(u.qx, Math.max(X.H(u.qx, u.qz), -1.9), u.qz); u.q.rotation.y = a; u.q.userData.pose(tm + u.t, m / Math.max(.001, dt), 0, 0); }
     });
   }
-  setTimeout(join, 900); return { pty, more, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), say: (k, t) => out([k, t]), sig: (i, s) => out([21, i, s]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
+  if (!on) why = 'ปิดเล่นออนไลน์อยู่ เปิดแล้วจะเห็นผู้เล่นคนอื่น'; setTimeout(join, 900); return { pty, more, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), say: (k, t) => out([k, t]), sig: (i, s) => out([21, i, s]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; why = on ? 'กำลังต่อโลกออนไลน์' : 'ปิดเล่นออนไลน์อยู่ เปิดแล้วจะเห็นผู้เล่นคนอื่น'; if (on) join(); else off(); }, on: () => on, why: () => why, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
 }
