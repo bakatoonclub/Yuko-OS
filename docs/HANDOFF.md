@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.654 | 2026-12-24 03:45 | หน้าต่างมีอะไรใหม่ในเกม และบีบไฟล์เสียงใหญ่ให้เอง | audiozip_v1, bgm_v1, game, news, upbubble_v1, world_v1 |
 | 2.653 | 2026-12-24 03:38 | ลงเพลงในเกมได้แล้ว หลอดอัปโหลดฟอง และราคาใหม่ในต่างโลก | bgm_v1, coin_v1, combat, copy_test.mjs, delete-video, econ, game, items, life, upbubble_v1, wdmerge_v1, world_v1 |
 | 2.652 | 2026-12-24 03:31 | แก้ของที่ซื้อหาย เควสต์หาย และจานบินหายวับ | bgm, bgm_v1, game, net, share, sky, wdmerge_v1, world_v1 |
 | 2.651 | 2026-12-24 03:23 | แก้เพลงโปรไฟล์และเสียงน้องเงียบบนบางเครื่อง | bgm, game, profilesong_v1, soundmix_v1 |
@@ -84,4 +85,3 @@
 | 2.617 | 2026-12-23 14:57 | เข้าโลกผจญภัยบน Android ด้วยกราฟิกเบาลง และเลือกฉากเดินเล่น 2 มิติได้ | gate_v1, world_v1 |
 | 2.615 | 2026-12-23 14:30 | ตัวหนังสือพอดีจอบน Android ที่เปิดโหมดเว็บเดสก์ท็อป | chars, deskfit_v1, land, loadguard_v1, w3cast_v1 |
 | 2.614 | 2026-12-23 14:16 | แก้ติ๊กถูกและยศที่หายหรือไม่ขึ้น | bump_v1, copy_test.mjs, delete-video, verify_v1 |
-| 2.613 | 2026-12-23 14:08 | แพ็กเสียงของนักพากย์ หน้าผลงาน และสมัครร่วมทีม | apply_v1, approve_v1, creator_v1, glass_v1, pethub_v1, pettalk_v1, petvoice_v1, rules_test_loyalty, works_v1 |
