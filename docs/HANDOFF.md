@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.648 | 2026-12-24 02:50 | เพลงและเสียงบรรยากาศในต่างโลก เปลี่ยนตามสถานที่ อารมณ์ และเวลา | adminhub_v1, bgm, bgm_v1, copy_test.mjs, delete-video, game, land, world_v1, worldchat_v1 |
 | 2.647 | 2026-12-24 02:40 | มอนสเตอร์และบอสตรงกันทุกเครื่อง ปาร์ตี้ได้ EXP ด้วยกัน | delete-video, game, net, share, tame |
 | 2.646 | 2026-12-24 02:34 | PVP กันเกรียน แก้ทำอาหารเด้ง ชวนปาร์ตี้จากตัวผู้เล่น ไม่ทะลุสิ่งของ | chars, chip, combat, delete-video, dock, game, icons.py, land, net, pick, pvp, roster |
 | 2.645 | 2026-12-24 02:21 | ท่าย่อ หมอบ นั่ง อัปเดตแล้วกลับที่เดิม ย้ายเมนูได้พร้อมพรีเซ็ต | chars, delete-video, dock, game, hud, net, world_v1 |
