@@ -34,7 +34,7 @@
   /* v2.602 ไอคอนบน ชื่อล่าง ชื่อสั้นคงที่ (ไม่ต่อชื่อน้อง กันตกบรรทัด) จำนวนคอลัมน์ตามความกว้างหน้าต่างจริง */
   function tiles() {
     window.rwOwnerNow = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner'); var g = function (n) { return window.rwGlass ? window.rwGlass.svg(n) : ''; };
-    var T = [['chat', 'message-circle', 'คุยกับน้อง', '#8db8ff'], ['play', 'gamepad-2', 'ลานเล่น', '#f59fd0'], ['arena', 'swords', 'สนามฝึก', '#ff9d8a'], ['quest', 'list-checks', 'ภารกิจ', '#7fd4ff'], ['profile', 'paw-print', 'โปรไฟล์น้อง', '#c3b1ff'], ['bag', 'backpack', 'กระเป๋า', '#7fe0bd'], ['market', 'shopping-bag', 'ตลาด', '#ffcf70'], ['pmk', 'store', 'ตลาดผู้เล่น', '#7be0d2'], ['forge', 'wand-sparkles', 'สร้างสัตว์เลี้ยง', '#ff93b8'], ['world', 'globe', 'โลกผจญภัย', '#9fe08a'], ['gacha', 'ticket', 'วงล้อ', '#f8b06a'], ['guide', 'book-open', 'คู่มือเลี้ยง', '#c9ced8']].concat(window.rwVoiceActor || window.rwMusicEditor || window.rwOwnerNow ? [['voice', 'mic', 'สตูดิโอเสียง', '#ff9fb0']] : []);
+    var T = [['chat', 'message-circle', 'คุยกับน้อง', '#8db8ff'], ['play', 'gamepad-2', 'ลานเล่น', '#f59fd0'], ['arena', 'swords', 'สนามฝึก', '#ff9d8a'], ['power', 'zap', 'อัปพลัง', '#8ff0dc'], ['quest', 'list-checks', 'ภารกิจ', '#7fd4ff'], ['profile', 'paw-print', 'โปรไฟล์น้อง', '#c3b1ff'], ['bag', 'backpack', 'กระเป๋า', '#7fe0bd'], ['market', 'shopping-bag', 'ตลาด', '#ffcf70'], ['pmk', 'store', 'ตลาดผู้เล่น', '#7be0d2'], ['forge', 'wand-sparkles', 'สร้างสัตว์เลี้ยง', '#ff93b8'], ['world', 'globe', 'โลกผจญภัย', '#9fe08a'], ['gacha', 'ticket', 'วงล้อ', '#f8b06a'], ['guide', 'book-open', 'คู่มือเลี้ยง', '#c9ced8']].concat(window.rwVoiceActor || window.rwMusicEditor || window.rwOwnerNow ? [['voice', 'mic', 'สตูดิโอเสียง', '#ff9fb0']] : []);
     return T.map(function (t) { return '<button type="button" class="t" data-h="' + t[0] + '"><i style="color:' + t[3] + '">' + g(t[1]) + '</i><b>' + E(t[2]) + '</b></button>'; }).join('');
   }
   /* เรื่องด่วนของน้อง ทำได้จากตรงนี้เลย (ข้อมูลชุดเดียวกับกระดิ่ง) */
@@ -82,7 +82,7 @@
       else if (k === 'play') go(function () { window.rwPetPlay && window.rwPetPlay(); }); else if (k === 'bag') go(function () { window.rwPetBag && window.rwPetBag(); });
       else if (k === 'profile') go(function () { c.profile(); }); else if (k === 'market') go(function () { c.market(); });
       else if (k === 'forge') go(function () { window.rwPmk.open('cards'); }); else if (k === 'pmk') go(function () { window.rwPmk.open(); });
-      else if (k === 'voice') go(function () { window.rwStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
+      else if (k === 'voice') go(function () { window.rwStudio(); }); else if (k === 'quest') go(function () { window.rwQuest && window.rwQuest.open(); }); else if (k === 'power') window.rwPetPow && window.rwPetPow.open(); else if (k === 'arena') go(function () { window.rwArenaTrain && window.rwArenaTrain(); });
     });
   }
   /* กลับเมนูหลักเมื่อปิดหน้าย่อย: ดูแลโดย tools/petnav_v1.js */
