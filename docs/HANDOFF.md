@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.625 | 2026-12-23 17:47 | แชตโลกสดผ่าน Worker ลดโควตา แก้กระดิ่งตอนปิด จำกัดขนาดไฟล์ | bell_v1, bump_v1, delete-video, filecap_v1, menufx_v1, pack_v1, worldchat_v1 |
 | 2.624 | 2026-12-23 17:35 | แก้ตัวการทำหน้าเว็บสะดุดทุกเครื่อง สลับบัญชีได้ กระดิ่งแจ้งเตือนบนคอม เมนูเดียวกันทุกจอ และไม่ต้องเข้าสู่ระบบซ้ำ | accounts_v1, bell_v1, credits_v1, deskshell_v1, glass_v1, jank_desk, sidemenu_v1, worldchat_v1 |
 | 2.623 | 2026-12-23 17:10 | ชวนเพื่อนได้รางวัลจริงอัตโนมัติ แจ้งเตือนคนแชร์ลิงก์ ยศในแชตโลกแตะดูการ์ดได้ และแก้หน้าตั้งชื่อน้องบังตอนสมัคร | refer_v1, rxglass_v1, social4_v1, worldchat_v1 |
 | 2.622 | 2026-12-23 16:58 | แก้เมาส์หายและโลกผจญภัยกระตุกบนคอม ฟีดเลื่อนลื่นขึ้น iPad ดูโพสต์พอดีจอและล็อกทีละการ์ด ปุ่มชวนเพื่อนใหม่ | adminhub_v1, apply_v1, drawer_v1, game, gfxui_v1, musicman_v1, perf_desk, pethub_v1, phototalk_v1, polish_v1, profilesong_v1, scrollcalm_v1, tabfeed_v1, uistate_v1, webkit_run, world_v1 |

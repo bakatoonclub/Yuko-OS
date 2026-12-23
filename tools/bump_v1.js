@@ -2,7 +2,7 @@
    + ออนไลน์/เห็นล่าสุดผ่าน op pres (ไม่ใช้โควตา Firestore) • เพิ่มคอลเลกชันสาธารณะใหม่: เติม PACKQ/FEEDQ ใน Worker แล้วเติม COL ที่นี่ */
 (function () {
   if (window.rwBump) return;
-  var COL = { posts: [], stories: [], notes: [], worldChat: ['wc'], roles: ['staff', 'banned'], verified: ['verified'], supporters: ['supporters'], perks: ['perks'], memes: ['memes'], petVoice: ['voice', 'voice13', 'voice18'], voiceLines: ['vlines'], catalogOverrides: ['catO'], catalogCustom: ['catC'], musicLib: ['music'] };
+  var COL = { posts: [], stories: [], notes: [], worldChat: ['wc'], wcRx: ['wcr'], roles: ['staff', 'banned'], verified: ['verified'], supporters: ['supporters'], perks: ['perks'], memes: ['memes'], petVoice: ['voice', 'voice13', 'voice18'], voiceLines: ['vlines'], catalogOverrides: ['catO'], catalogCustom: ['catC'], musicLib: ['music'] };
   var q = {}, tm = 0, run = null, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev', dirty = {}, down = 0;
   var CU = function () { var C = window.YukoCloud; return C && C.user && C.user.getIdToken ? C : null; };
   async function post(b, keep) { var C = CU(); if (!C) throw new Error('auth'); var t = await C.user.getIdToken(), r = await fetch(URL0, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(b) }); if (!r.ok) throw new Error('w' + r.status); return r.json(); }
