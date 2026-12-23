@@ -1,8 +1,9 @@
-/* v2.367 โลกเปิด W1: ฉาก 2D เดินเล่นกับน้อง เก็บของเข้ากระเป๋า (ใช้ API เดิม rwPetGrant/rwPetArena.info/rwPetPool) */
+/* v2.594 แดนพเนจร 3 มิติ: กดประตู = โหลด world/game.js (ต้นฉบับ tools/world3d) • แมพที่ผู้เล่นสร้างและเครื่องที่ไม่มี WebGL ใช้ฉาก 2D เดิมด้านล่าง
+   v2.367 โลกเปิด W1: ฉาก 2D เดินเล่นกับน้อง เก็บของเข้ากระเป๋า (ใช้ API เดิม rwPetGrant/rwPetArena.info/rwPetPool) */
 (function () {
   let W = null;
   const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  const SZ = 1800, CAP_IT = 20, CAP_RW = 30, KEY = 'rw_world_d';
+  const SZ = 1800, CAP_IT = 20, CAP_RW = 60, KEY = 'rw_world_d';
   function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function daily() { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o.d === today() ? o : { d: today(), it: 0, rw: 0 }; } catch (e) { return { d: today(), it: 0, rw: 0 }; } }
   function saveDaily(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -20,7 +21,31 @@
   }
   const GRD = [['0', 'หญ้า', '#3a8a45'], ['1', 'ทราย', '#d9c58a'], ['2', 'หิมะ', '#e8f1f8'], ['3', 'น้ำ (เดินไม่ได้)', '#2b6cb0'], ['4', 'หิน', '#7b8794']];
   const OBJ = [['a', '🌳', 'ต้นไม้', 1], ['b', '🌲', 'สน', 1], ['c', '🏠', 'บ้าน', 1], ['d', '🪨', 'ก้อนหิน', 1], ['e', '🌸', 'ดอกไม้', 0], ['f', '🪧', 'ป้าย', 0], ['g', '⛲', 'น้ำพุ', 1], ['h', '🔥', 'กองไฟ', 0], ['i', '🌾', 'ข้าวสาลี', 0], ['j', '🏕️', 'เต็นท์', 0]];
+  const GH = { k_ghost: '#cdbcff', k_pink: '#ffb3d9', k_mint: '#a9f0d6', k_sun: '#ffd98a', k_night: '#7f86d6', k_lava: '#ff8a5c' };
+  function core() { return window.rwPetCore && window.rwPetCore.S(); }
+  function day3() { const P = core(), a = daily(), b = P && P.wd && P.wd.dd; if (b && b.d === a.d) { a.it = Math.max(a.it, b.it || 0); a.rw = Math.max(a.rw, b.rw || 0); } return a; }
+  function keep(d) { saveDaily(d); const P = core(); if (P && P.wd) P.wd.dd = d; }
+  /* พักโลกไว้แล้วเปิดหน้าต่างเดิมของแอป ปิดหน้าต่างเมื่อไหร่กลับเข้าโลกต่อ */
+  function side(fn, id) { return function (back) { try { fn(); } catch (e) { back(); return; } let n = 0; const t = setInterval(function () { n++; if (!document.getElementById(id) && n > 2) { clearInterval(t); back(); } }, 300); }; }
+  let busy = 0;
+  async function open3(info) {
+    if (busy || document.getElementById('rwWld')) return; busy = 1; const P = core() || {}, cu = typeof getCurrentUser === 'function' ? getCurrentUser() || {} : {}, id = P.skin || 'k_ghost', it = window.rwPetItem && window.rwPetItem(id); let h = 0; String(cu.id || 'x').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
+    const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
+    try {
+      const mod = await import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), D = window.rwDev || {}, H0 = document.documentElement.classList;
+      const run = mod.start({
+        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
+        pet: { id: id, col: GH[id] || (it && it.col) || '#cdbcff', name: String(info.name || 'น้อง').slice(0, 20), atk: Math.min(8, Math.round((info.plv || 1) / 3)) },
+        load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
+        room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
+        item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
+        market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function () {}, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; }
+      });
+      window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
+    } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
+  }
   function open(opts) {
+    if (!(opts && opts.g) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
     const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
     if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
@@ -101,9 +126,9 @@
   function card() {
     const ref = document.getElementById('rwArCard') || document.getElementById('rwVlCard'); if (!ref || document.getElementById('rwWdCard')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'rwWdCard'; b.className = ref.className;
-    b.innerHTML = '<span style="font-size:22px;line-height:1">🌀</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ประตูข้ามมิติ</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ก้าวสู่ต่างโลก “อีเทอเรีย” (เบต้า)</span></span>';
+    b.innerHTML = '<span style="font-size:22px;line-height:1">🌀</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">ประตูข้ามมิติ</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ผจญภัยแดนพเนจร 3 มิติกับน้อง</span></span>';
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); } };
+  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
 })();

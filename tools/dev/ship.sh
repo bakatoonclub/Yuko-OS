@@ -4,7 +4,7 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1; L=$(mktemp); B=$(git branch --show-current); [ "$B" = main ] && { echo "ห้ามอยู่บน main"; exit 1; }
 python3 tools/lint.py index.html > $L; tail -2 $L
 grep -q "UNDEFINED_CALLS: \[\]" $L && grep -q "NODE_CHECK: OK" $L && python3 tools/check_ids.py | grep -q "ID_COLLISIONS: \[\]" || { echo LINT_FAIL; exit 1; }
-git add -A index.html version.json icons tools docs firestore.rules CLAUDE.md .claude && git commit -q -m "$1
+git add -A index.html version.json icons world tools docs firestore.rules CLAUDE.md .claude && git commit -q -m "$1
 
 $TRAILER" && git push -q -u origin $B && n=$(gh api repos/bakatoonclub/yuko-os/pulls -f title="$1" -f head=$B -f base=main -f body="$2
 
