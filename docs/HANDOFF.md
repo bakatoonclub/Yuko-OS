@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.650 | 2026-12-24 03:18 | แก้เสียงหายบน iPhone สกิลธาตุ 4 ธาตุ และจอเตี้ยเล่นสบายขึ้น | blackbox_v1, chip, combat, elem, game, hud, profilesong_v1, tame, voice |
 | 2.649 | 2026-12-24 02:56 | ป้ายชื่อแคปซูลมีออร่า แท่งเสียงเด้งตามที่พูดจริง | delete-video, game, net, tags, voice |
 | 2.648 | 2026-12-24 02:50 | เพลงและเสียงบรรยากาศในต่างโลก เปลี่ยนตามสถานที่ อารมณ์ และเวลา | adminhub_v1, bgm, bgm_v1, copy_test.mjs, delete-video, game, land, world_v1, worldchat_v1 |
 | 2.647 | 2026-12-24 02:40 | มอนสเตอร์และบอสตรงกันทุกเครื่อง ปาร์ตี้ได้ EXP ด้วยกัน | delete-video, game, net, share, tame |
@@ -84,4 +85,3 @@
 | 2.612 | 2026-12-23 13:53 | หน้าโหลดใหม่ การ์ดออร่า ล็อกฉากหลัง จับน้องลื่น ประตูโลก แก้อีเมลยืนยันไม่ถูกส่งตอนโควตาเต็ม | vermail_v1, arena_v3, aura_v1, coin_v1, creator_v1, dodge_v1, drawer_v1, gate_v1, gfxui_v1, glass_v1, loadguard_v1, lyrics_v1, newmember_v1, petbell_v1, petfling_v1, petforge_v1, pethub_v1, petpow_v1, pettalk_v1, profilesong_v1, scrolllock_v1, sidemenu_v1, supporter_v1, team_v1, thaiwrap_v1 |
 | 2.611 | 2026-12-23 | หน้าอุปกรณ์ผู้ใช้ แก้ดึงฟีดซ้ำตอนเลื่อนในหน้าต่าง กระทบยอดผู้สนับสนุน | devstat_v1, coin_v1 |
 | 2.610 | 2026-12-23 | ลดโควตาอ่าน Firestore จำไฟล์เสียงในเครื่อง | petvoice_v1, index.html |
-| 2.609 | 2026-12-23 | แท็กเพื่อนในโพสต์ | tagpick_v1 |
