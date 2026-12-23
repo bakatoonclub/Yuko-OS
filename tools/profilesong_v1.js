@@ -91,12 +91,12 @@
     document.body.classList.toggle('rwPsHome', !pos);
   }
   var dragging = false;
-  function tapDisc() { if (au && !au.paused && cur === (song && song.url)) return sheet(); if (!song) return; setOff(false); muted = false; if (au) au.muted = false; force(); start(song.url); }
+  function tapDisc() { if (window.rwMix && window.rwMix.wake('music')) { paintDisc(); if (au && !au.paused) return; } if (au && !au.paused && cur === (song && song.url)) return sheet(); if (!song) return; setOff(false); muted = false; if (au) au.muted = false; force(); start(song.url); }
   function disc() {
     var d = $('rwPsDisc'); if (d) return d;
     d = document.createElement('button'); d.type = 'button'; d.id = 'rwPsDisc'; d.setAttribute('aria-label', 'เพลงของโปรไฟล์');
     d.innerHTML = '<span class="au"></span><span class="wv"></span><span class="wv w2"></span><span class="pl"><i></i></span><b></b><span class="nt" aria-hidden="true"><u>♪</u><u>♫</u><u>♪</u></span><span class="spk" role="button" aria-label="ปิดหรือเปิดเสียงเพลง">🔊</span>'; d.classList.add('rw-nofx');
-    d.querySelector('.spk').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); var on = want && au && !au.paused && !au.muted; if (on) quiet(); else if (song) { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } setTimeout(paintDisc, 60); });
+    d.querySelector('.spk').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); var on = want && au && !au.paused && !au.muted && !(window.rwMix && window.rwMix.wake('music')); if (on) quiet(); else if (song) { muted = false; setOff(false); if (au) au.muted = false; force(); start(song.url); } setTimeout(paintDisc, 60); });
     var g = null;
     d.addEventListener('pointerdown', function (e) { e.stopPropagation(); var r = d.getBoundingClientRect(); g = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; try { d.setPointerCapture(e.pointerId); } catch (er) {} });
     d.addEventListener('pointermove', function (e) {
@@ -115,7 +115,7 @@
   }
   window.addEventListener('resize', function () { var d = $('rwPsDisc'); if (d) place(d); });
   function paintDisc() {
-    var d = $('rwPsDisc'), on = !!(want && au && !au.paused && !au.muted && song && cur === song.url);
+    var d = $('rwPsDisc'), on = !!(want && au && !au.paused && !au.muted && song && cur === song.url && !(window.rwMix && window.rwMix.lv('music') < .02));
     if (d) { var k0 = d.querySelector('.spk'); if (k0) k0.textContent = on ? '🔊' : '🔇'; d.classList.toggle('on', on); d.setAttribute('aria-label', on ? 'เปิดเครื่องเล่นเพลง' : 'แตะเพื่อเปิดเสียงเพลง'); var pic = picOf(), i = d.querySelector('i'); if (i.dataset.p !== pic) { i.dataset.p = pic; i.style.backgroundImage = pic ? 'url("' + pic + '")' : ''; } d.querySelector('b').textContent = on ? '♫' : held && want ? '⏸' : '🔇'; if (!dragging) place(d); }
     var sh = $('rwPsSheet'); if (sh) { sh.querySelector('.ds').classList.toggle('on', on); sh.querySelector('[data-a="pp"]').textContent = on ? '⏸' : '▶'; sh.querySelector('[data-a="mu"]').textContent = au && au.muted ? '🔇' : '🔊'; }
   }
