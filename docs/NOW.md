@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.650
+- v2.650 เสียง iPhone + ธาตุ + จอเตี้ย + log เฉพาะผิดปกติ • ต่อไป: ECON → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.649
 - v2.649 ป้ายชื่อแคปซูล+สเปกตรัม • ต่อไป: ELEM → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 

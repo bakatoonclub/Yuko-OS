@@ -18,22 +18,27 @@
   }
   setInterval(applyLite, 3000); applyLite();
 
-  var held = false, ducked = false, au = null, AC = null, gn = null, cur = '', offT = 0, muted = false, want = false;
+  var held = false, ducked = false, au = null, AC = null, gn = null, cur = '', offT = 0, muted = false, want = false, direct = false, anl = null, zero = 0, seek = 0;
   /* v2.509 เคารพการตั้งค่า: ปิดเสียงแอป หรือปิดเล่นเพลงโปรไฟล์ = ไม่ดังเอง */
   function appMuted() { try { return !!window.__rwMute || localStorage.getItem('rw_fx_sound') === '0'; } catch (e) { return !!window.__rwMute; } }
   function node() {
     if (au) return au;
-    au = new Audio(); au.__rwK = 'bg'; au.crossOrigin = 'anonymous'; au.loop = true;
-    try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = new A(); gn = AC.createGain(); AC.createMediaElementSource(au).connect(gn); gn.connect((window.rwMix ? window.rwMix.bus(AC, 'music') : AC.destination)); au.__mxB = 1; } } catch (e) { gn = null; }
+    au = new Audio(); au.__rwK = 'bg'; if (!direct) au.crossOrigin = 'anonymous'; au.loop = true; au.addEventListener('error', function () { var a = this; if (a !== au || !cur || !want || a.__fb) return; a.__fb = 1; a.src = cur; if (!held) { var g = a.play(); if (g && g.catch) g.catch(function () {}); } }); /* ไฟล์คุณภาพสูงโหลดไม่ได้ = ใช้ไฟล์ปกติ */
+    if (!direct) try { var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = new A(); gn = AC.createGain(); AC.createMediaElementSource(au).connect(gn); anl = AC.createAnalyser(); anl.fftSize = 256; gn.connect(anl); gn.connect((window.rwMix ? window.rwMix.bus(AC, 'music') : AC.destination)); au.__mxB = 1; } } catch (e) { gn = null; }
     ['play', 'pause'].forEach(function (k) { au.addEventListener(k, function () { paintDisc(); }); });
     return au;
   }
   function ramp(to, sec) {
     if (!au) return;
     if (gn) { var g = gn.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + (prefs().fade ? sec : 0.02)); }
-    else au.volume = to;
+    else { var k = window.rwMix ? window.rwMix.lv('music') : 1; try { au.volume = Math.max(0, Math.min(1, to * (au.__mxB ? k : 1))); } catch (e) {} }
   }
-  window.addEventListener('rwaudioreset', function () { if (!au || !gn) return; var o = au, on = !o.paused, t = o.currentTime, u = cur; au = null; gn = null; o.pause(); if (!u || !want || held) { cur = null; return; } cur = null; if (on) { start(u); var a = au; a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); } });
+  window.addEventListener('rwaudioreset', function () { if (!au || !gn) return; rebuild(); });
+  /* v2.650 สร้างตัวเล่นใหม่โดยไม่ลืมเพลง: เดิมถ้าลำโพงเปลี่ยนตอนเพลงกำลังหลบเสียงอื่นหรือรอนิ้วแตะ เพลงถูกลืมแล้วเงียบตลอด */
+  function rebuild() { var o = au, t = o.currentTime || seek, u = cur; au = null; gn = null; anl = null; zero = 0; o.pause(); cur = ''; if (!u || !want) return; if (held) { cur = u; seek = t; var b = node(); b.src = window.rwHQ(u); at(b, t); return; } start(u); at(au, t); }
+  function at(a, t) { if (t > 1) a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); }
+  /* เพลงเดินแต่ลำโพงไม่มีเสียงออกเลย 4 วิ (มือถือบางรุ่นหลังสลับแอป) = เลิกผ่านเครื่องผสม เล่นตรงแทน */
+  setInterval(function () { if (!au || !gn || !anl || au.paused || held || !want || au.muted || document.hidden || au.readyState < 3 || (window.rwMix && window.rwMix.lv('music') === 0) || !prefs().vol) { zero = 0; return; } var ok = false; if (AC.state === 'running') { var b = new Float32Array(256); anl.getFloatTimeDomainData(b); for (var i = 0; i < 256; i++) if (b[i] !== 0) { ok = true; break; } } if (ok) { zero = 0; return; } if (++zero >= 8) { direct = true; window.__rwPsDirect = 1; rebuild(); } }, 500);
   function start(url) {
     var a = node(); want = true; clearTimeout(offT); if (AC && AC.state !== 'running') AC.resume().catch(function () {});
     if (cur !== url) { cur = url; a.src = window.rwHQ(url); if (gn) gn.gain.value = 0; }
