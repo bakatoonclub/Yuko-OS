@@ -31119,10 +31119,10 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       put(HB, 'n', !HU || cds.hu > 0, function (e, v) { e.classList.toggle('no', v); }); put(HB.querySelector('small'), 't', !HU ? 'ไม่มีอาชีพ' : cds.hu > 0 ? Math.ceil(cds.hu) + ' วิ' : 'ซัปพอร์ต', tcx); put(DG, 'n', me.st < 25, function (e, v) { e.style.opacity = v ? .45 : 1; });
     }
     /* เฟรมตกต่อเนื่อง → ลดความคม/จำนวนประกายทีละขั้น */
-    let fs = 0, fn = 0; function pace(ms) { if (ms > 200) return; fs += ms; if (++fn < 50) return; const av = fs / fn; fs = fn = 0; if (av > 21 && q > 0) { q--; fit(); hud(); } A && (A.ms = av); }
+    let errN = 0, fs = 0, fn = 0; function pace(ms) { if (ms > 200) return; fs += ms; if (++fn < 50) return; const av = fs / fn; fs = fn = 0; if (av > 21 && q > 0) { q--; fit(); hud(); } A && (A.ms = av); }
     function loop(t) {
       if (!w.isConnected) return; if (paused) { last = t; raf = requestAnimationFrame(loop); return; } pace(t - last); let dt = Math.min(.05, (t - last) / 1000); last = t; if (slow > 0) { slow -= dt; dt *= .35; }
-      step(dt); draw(dt); hudT -= dt; if (hudT <= 0) { hudT = .1; hud(); } raf = requestAnimationFrame(loop);
+      try { step(dt); draw(dt); hudT -= dt; if (hudT <= 0) { hudT = .1; hud(); } errN = 0; } catch (e) { parts.length = texts.length = 0; TX.clear(); if (++errN > 30) { close(true); showToast('สนามสะดุด ออกมาให้แล้ว ลองเข้าใหม่ได้เลย', 'warn'); throw e; } } raf = requestAnimationFrame(loop);
     }
     function end(win, why) {
       if (over) return; over = true; snd(win ? 'win' : 'lose'); hud(); const hpP = me.hp / me.hpM, gd = win ? (hpP >= .7 || S0.perfect >= 3 ? 'S' : hpP >= .35 ? 'A' : 'B') : bt.hp / bt.hpM < .5 ? 'C' : 'D', r = window.rwPetArena.finish({ win: win, hits: S0.hits, dmg: S0.dmg, qp: !!QP, gr: gd, diff: diff, prog: opts && opts.prog || PROG(), sec: Math.round(90 - time) }) || {};
@@ -31149,9 +31149,13 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     const ku = function (e) { const k = KM[e.code]; if (k) keys[k] = 0; if (e.code === 'KeyJ' || e.code === 'Enter') keys.atk = 0; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const cnt = document.createElement('div'); cnt.className = 'cnt'; cnt.textContent = '3'; w.appendChild(cnt); snd('tick');
-    A = { w: w, me: me, bt: bt, act: act, keys: keys, sim: function (n) { for (let i = 0; i < n && !over; i++) step(1 / 60); }, stop: function () { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); } };
+    A = { w: w, me: me, bt: bt, act: act, fit: fit, keys: keys, sim: function (n) { for (let i = 0; i < n && !over; i++) step(1 / 60); }, stop: function () { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); } };
     hud(); raf = requestAnimationFrame(function (t) { last = t; loop(t); });
   }
+  /* v2.628 กันจอว่าง: เปิดสนามไม่สำเร็จ หรือสนามหายไปโดยไม่ได้ปิด → คืนหน้าเดิมเสมอ */
+  const start0 = start; start = function (d, o) { try { return start0(d, o); } catch (e) { heal(1); try { showToast('เปิดสนามไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); } catch (x) {} console.warn('arena', e); } };
+  function heal(force) { const w = document.getElementById('rwAr'), H = document.documentElement; if (!force && (w || !H.classList.contains('rw-ar'))) return; H.classList.remove('rw-ar'); if (A) { const a = A; A = null; try { a.stop(); a.w.remove(); } catch (e) {} } if (w) w.remove(); }
+  setInterval(heal, 1500); document.addEventListener('visibilitychange', function () { if (!document.hidden) { heal(); if (A && A.fit) A.fit(); } });
   function close(now) { if (!A) return; document.documentElement.classList.remove('rw-ar'); const a = A; A = null; a.stop(); if (now) { a.w.remove(); return; } a.w.classList.remove('on'); setTimeout(function () { a.w.remove(); }, 360); }
   const PRG = [['atk', 'พลังหมัด', 'swords', '#ff8a8a', 'โจมตี'], ['def', 'เกราะใจ', 'shield-check', '#79b6ff', 'ป้องกัน'], ['cha', 'ลีลา', 'heart', '#f59fd0', 'เสน่ห์ มานา'], ['luk', 'ดวงดี', 'dices', '#8fe08a', 'โชค คริติคอล']], MX = { easy: '80%', normal: '100%', hard: '130%', boss: '160%' };
   const lsg = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
@@ -31543,7 +31547,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   async function pull() {
     if (document.hidden || bridgeOff || !CU()) return; const j = await bridge('wcpull'); if (!j || !j.msgs) return;
-    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx);
+    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx); if (window.__rwGm) setTimeout(function () { window.dispatchEvent(new CustomEvent('rwwc')); }, 0);
     DCM = [].concat.apply([], j.msgs.map(function (m) { const b = { src: 'dc', from: 'dc', fn: m.fn, av: /^https:\/\/cdn\.discordapp\.com\/(avatars|embed)\/[\w\/.?=-]+$/.test(m.av || '') ? m.av : '', ts: m.ts }, L = (m.att || []).filter(function (a) { return a && /^(video|audio|image)$/.test(a.k) && /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\//.test(a.u || ''); }).map(function (a, i) { const id = 'dc' + m.id + '_' + i; DCU[id] = DCU[id] || a.u; return Object.assign({}, b, { id: id, text: a.k === 'audio' && !a.p && a.n ? '🎵 ' + a.n : '', mtype: a.k, url: DCU[id], dur: a.d || 0, peaks: a.p || '' }); }); return (m.text ? [Object.assign({ id: 'dc' + m.id, text: m.text }, b)] : []).concat(L); })); /* v2.584 คลิป เพลง เสียง รูปจาก Discord • ลิงก์ Discord เปลี่ยนลายเซ็นทุกครั้ง จำลิงก์แรกไว้ คลิปจะได้ไม่เริ่มใหม่ */
     if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(DCM[DCM.length - 1]); } paintOrb();
   }
@@ -31574,13 +31578,16 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       const me = C.user.uid, oldMax = M.length ? M[M.length - 1].ts : 0; /* v2.563 ฐานข้อมูลตอบไม่ได้ = ได้ชุดว่างจากแคช ห้ามลบข้อความที่มีอยู่ */ if (sn.pack && M.length && arr.length && arr[arr.length - 1].ts < M[M.length - 1].ts) return; /* สำเนาเก่ากว่าที่เห็นอยู่ */ if (!arr.length && cached) { if (win) paint(); if (window.rwQuota) setTimeout(window.rwQuota.probe, 5000); return; } M = arr; try { localStorage.setItem('rw_wc_last', JSON.stringify(arr.slice(-40))); } catch (e) {}
       const fresh = !first && arr.some(function (m) { return m.ts > oldMax && m.from !== me; }); first = false;
       if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(arr[arr.length - 1]); }
-      paintOrb();
+      paintOrb(); if (window.__rwGm) window.dispatchEvent(new CustomEvent('rwwc'));
     }, bad = function () { unsub = null; }; unsub = deep ? q0().onSnapshot(got, bad) : window.rwPack.on('wc', q0, got, bad);
     window.addEventListener('yukocloud:auth', function () { const C2 = window.YukoCloud; if (!(C2 && C2.user) && unsub) { try { unsub(); } catch (e) {} unsub = null; first = true; M = []; } }, { once: true });
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); if (!sock && !retryT) wire(); if (win) relisten(); paintOrb(); } catch (e) {} }
   setInterval(boot, 3000); setInterval(function () { tickN++; if (win ? tickN % 2 === 0 : tickN % 10 === 0 && (!window.rwLive || window.rwLive(600000))) pull(); }, 6000); /* v2.586 เปิดอยู่ 12 วิ • พับอยู่ 60 วิ (เดิม 6/18 วิ กินคำขอ Cloudflare มากสุด) */ setTimeout(boot, 1500);
-  window.rwWorldChat = { head: head, open: open, close: close };
+  /* v2.628 ให้เกมใช้แชตโลกห้องเดียวกันโดยไม่ต้องออกจากเกม (tools/world3d/chat.js) • กันถี่และกฎเดียวกับหน้าแชต */
+  const tail = function () { const me = CU() ? CU().user.uid : ''; return ALL().slice(-40).map(function (m) { return { id: m.id, ts: m.ts, n: m.fn || 'ผู้เล่น', t: String(m.text || (m.mtype === 'audio' ? 'ส่งข้อความเสียง' : m.mtype === 'video' ? 'ส่งวิดีโอ' : 'ส่งรูป')).replace(/^> [^\n]*\n/, '').slice(0, 300), me: m.from === me, dc: m.src === 'dc' }; }); };
+  async function sayIn(t) { t = String(t || '').trim().slice(0, 300); if (!t || !CU()) return 'off'; if (/https?:\/\/|www\./i.test(t)) return 'link'; if (left() || Q.length || !window.rwWcGate(t)) return 'slow'; try { await window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: t, ts: Date.now() }); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} atTell(t); bridge('wcsend', { text: t, fn: meName() }); return true; } catch (e) { return 'err'; } }
+  window.rwWorldChat = { head: head, open: open, close: close, last: tail, say: sayIn, pull: pull };
 })();
 </script>
 <script>
@@ -32026,7 +32033,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   function closeBm() { if (!bm) return; const m = bm; bm = null; m.classList.remove('on'); sfx('down'); if (fab) { fab.classList.remove('open'); const d = fab.querySelector('.dd'); d && d.setAttribute('aria-expanded', 'false'); } setTimeout(function () { m.remove(); }, 260); document.removeEventListener('pointerdown', outBm, true); document.removeEventListener('keydown', keyBm, true); }
   function outBm(e) { if (bm && !bm.contains(e.target) && !(fab && fab.contains(e.target))) closeBm(); }
   function keyBm(e) { if (e.key === 'Escape') closeBm(); }
-  function toggleBm() { if (typeof openLeftDrawer === 'function' && document.getElementById('fbLeftDrawer')) { var d0 = document.getElementById('fbLeftDrawer'); return d0.classList.contains('hidden') ? openLeftDrawer() : closeLeftDrawer(); } /* v2.624 คอมใช้เมนูเดียวกับมือถือ/แท็บเล็ต ทุกปุ่มจึงครบและหน้าตาเดียวกัน (เมนูลอยเดิมด้านล่างเป็นตัวสำรอง) */
+  function toggleBm() { if (typeof openLeftDrawer === 'function' && document.getElementById('fbLeftDrawer')) { var d0 = document.getElementById('fbLeftDrawer'); if (window.rwDeskDrop) window.rwDeskDrop.put(); return d0.classList.contains('hidden') ? openLeftDrawer() : closeLeftDrawer(); } /* v2.624 คอมใช้เมนูเดียวกับมือถือ/แท็บเล็ต ทุกปุ่มจึงครบและหน้าตาเดียวกัน (เมนูลอยเดิมด้านล่างเป็นตัวสำรอง) */
     if (bm) return closeBm(); if (!fab) return; wake(); clearTimeout(idleTm);
     const nav = document.querySelector('aside nav'); let n = 0, h = '';
     let q = 0, dm = 0; try { q = window.rwQuest && window.rwQuest.ready ? window.rwQuest.ready() : 0; } catch (e) {} try { const u = state.dmUnread || {}; dm = Object.keys(u).reduce(function (a, k) { return a + (Number(u[k]) || 0); }, 0); } catch (e) {}
@@ -32782,7 +32789,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
       #rwWd .rwWorldGfxButton { pointer-events: auto; flex: none; min-width: 44px; min-height: 44px; border-radius: 12px; background: #142024; color: #fff; font-size: 17px; }
       #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }`; /* v2.621 ขนาดปุ่มและแถบในโลก 3 มิติอยู่ใน tools/world3d/game.js ที่เดียว */
     /* อยู่ในโลก = หน้าหลักข้างหลังหยุดวาดและหยุดแอนิเมชันทั้งหมด (จำตำแหน่งเลื่อนไว้) เครื่องทุ่มให้เกมอย่างเดียว */
-    style.textContent += 'html.rwInWorld main,html.rwInWorld aside{visibility:hidden!important}html.rwInWorld :is(#rwPet,#rwPetBub,#rwWcOrb,#rwQOrb,#rwEvBub,#rwFanD,#rwLogoFab,#rwFcBtn,#rwPsDisc,.fb-floating-nav,#mobileHeader,body>header,body>canvas){display:none!important}html.rwInWorld:not(.rwInW) body>*:not(#rwWld):not(#rwWld *),html.rwInWorld:not(.rwInW) body>*:not(#rwWld) *{animation-play-state:paused!important}html.rwInW :is(#rwMk,#rwBag,#rwPmkW,#rwPf){background:rgba(8,10,20,.42)!important;animation:rwInWi .3s cubic-bezier(.2,1.1,.4,1)}@keyframes rwInWi{from{opacity:0;transform:translateY(26px)}}';
+    style.textContent += 'html.rwInWorld main,html.rwInWorld aside{visibility:hidden!important}html.rwInWorld #rwWld:not(#_):not(#_) :is(header,nav,aside,main,footer){visibility:inherit!important}html.rwInWorld :is(#rwPet,#rwPetBub,#rwWcOrb,#rwQOrb,#rwEvBub,#rwFanD,#rwLogoFab,#rwFcBtn,#rwPsDisc,.fb-floating-nav,#mobileHeader,body>header,body>canvas){display:none!important}html.rwInWorld:not(.rwInW) body>*:not(#rwWld):not(#rwWld *),html.rwInWorld:not(.rwInW) body>*:not(#rwWld) *{animation-play-state:paused!important}html.rwInW :is(#rwMk,#rwBag,#rwPmkW,#rwPf){background:rgba(8,10,20,.42)!important;animation:rwInWi .3s cubic-bezier(.2,1.1,.4,1)}@keyframes rwInWi{from{opacity:0;transform:translateY(26px)}}';
     document.head.appendChild(style);
   }
   /* ระดับภาพ: อัตโนมัติ = ให้เกมเลือกจากชิปแล้ววัดจริง (tools/world3d/chip.js) • รอบก่อนเปิดแล้วเด้ง/ค้าง = เริ่มเบาสุด */
@@ -32871,14 +32878,15 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     window.__rwGm = 1; const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
     try {
       const got = await Promise.all([import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), Promise.race([fetch(new URL('world/data.json?v=' + APP_VERSION, location.href).href).then(function (r) { return r.ok ? r.json() : null; }), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () { return null; })]), DT = got[1] || undefined, mod = got[0], D = window.rwDev || {}, H0 = document.documentElement.classList;
-      try { localStorage.setItem('rw_w3_open', '1'); } catch (e) {}
+      /* v2.628 ต้องอ่านค่ากราฟิกก่อนตั้งธงกันค้าง ไม่งั้นทุกครั้งที่เข้าเกมกลายเป็นโหมดปลอดภัย (ภาพต่ำสุด ปิดเงา ล็อก 30 เฟรม) ทุกเครื่อง */ const gfx0 = worldGraphics(); try { localStorage.setItem('rw_w3_open', '1'); } catch (e) {}
       const run = mod.start({
-        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: worldGraphics(), gpu: gpuName(),
+        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: gfx0, gpu: gpuName(),
         gset: function (k, v) { const M = { lv: 'w3', shadow: 'w3s', fps: 'w3f', res: 'w3r', far: 'w3d' }; if (M[k]) window.rwGfx.gx(M[k], v); else try { localStorage.setItem('rw_w3_' + k, v); } catch (e) {} }, gget: function (k) { try { return localStorage.getItem('rw_w3_' + k); } catch (e) { return null; } }, netOn: flag('net'), netTell: function () { return flag('tell'); },
         net: async function () { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.user.getIdToken || window.__rwViewAs) return null; return ['wss://yuko-media-app.tetsuyatabasa.workers.dev/?room=w3', ['rw1', await C.user.getIdToken()]]; },
         perf: function (o) { try { localStorage.setItem('rw_w3_pf', JSON.stringify(o)); } catch (e) {} }, me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
         pet: { id: id, col: GH[id] || (it && it.col) || '#cdbcff', name: String(info.name || 'น้อง').slice(0, 20), atk: Math.min(8, Math.round((info.plv || 1) / 3)) },
         load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const dx = p.wd && p.wd.v === s.v ? (+s.tx || 0) - (+p.wd.tx || 0) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
+        wc: window.rwWorldChat && window.rwWorldChat.last ? { last: window.rwWorldChat.last, say: window.rwWorldChat.say, pull: window.rwWorldChat.pull } : null, cure: function (f) { try { const s = window.rwPetCore.S(); if (!s || s.dead) return; s.health = Math.min(100, (+s.health || 0) + 15 + 15 * f); if (f >= 1) s.sick = false; window.rwPetCore.save(); } catch (e) {} },
         room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
         market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function (k) { return window.rwW3Vox && window.rwW3Vox.fx ? window.rwW3Vox.fx(k) : 0; }, petStat: petStat, pets: petsOwn, data: DT, zoom: window.__rwFit ? Math.max(1, (window.parent.innerWidth || innerWidth) / innerWidth) : 1,
@@ -41595,7 +41603,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     out(e, function () { if (e.id === 'privateChatModal' && b) { b.__go = 1; b.click(); return; } if (b && b.isConnected) b.click(); else if (/Modal$|Drawer$|Sheet$/.test(e.id) && e.classList.contains('fixed')) e.classList.add('hidden'); else e.click(); }); return true;
   }
   window.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || e.isComposing || !desk() || document.fullscreenElement) return; if (e.repeat || Date.now() < busy) { e.preventDefault(); e.stopImmediatePropagation(); return; } var r = esc(); if (r) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.key !== 'Escape' || e.isComposing || !desk() || document.fullscreenElement) return; { var g = document.getElementById('rwWld'); if (g && !g.classList.contains('sub')) return; } /* v2.628 อยู่ในเกม: Esc เป็นของเกม */ if (e.repeat || Date.now() < busy) { e.preventDefault(); e.stopImmediatePropagation(); return; } var r = esc(); if (r) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 
   /* ---------- คลิกขวา ---------- */
@@ -44958,6 +44966,27 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); wake();
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { const d = e.data || {}; if (d.type === 'rw-open') { take(); go(d); } });
   window.rwOsNotif = { go: go, take: take, front: front };
+})();
+</script>
+<script>
+/* v2.628 คอม: เมนูเลื่อนลงมาจากปุ่มโลโก้ที่มีลูกศร (หน้าตาและรายการเดียวกับลิ้นชักมือถือ/แท็บเล็ต แค่เปลี่ยนที่เปิด)
+   ใช้ตัวลิ้นชักเดิม #fbLeftDrawer ใส่คลาส dkDrop • จอสัมผัส/จอแคบไม่เปลี่ยน */
+(function () {
+  var W = window, w = document.getElementById('fbLeftDrawer'), p = document.getElementById('fbLeftDrawerPanel'); if (!w || !p || W.rwDeskDrop) return;
+  var desk = function () { return innerWidth >= 1024 && matchMedia('(pointer:fine)').matches; }, fab = function () { return document.getElementById('rwLogoFab'); };
+  var A = '#fbLeftDrawer.dkDrop:not(#_)', B = A + ' #fbLeftDrawerPanel:not(#_)', c = document.createElement('style'); c.id = 'rwDkCss';
+  c.textContent = A + '{background:transparent!important;transition:none!important}' + B + '{position:fixed!important;left:var(--dx);top:var(--dy);bottom:auto!important;width:384px!important;max-width:calc(100vw - 24px)!important;height:auto!important;max-height:var(--dh)!important;border-radius:34px!important;padding-bottom:6px!important;transform-origin:44px 0;transform:none!important;opacity:1;box-shadow:0 30px 80px -18px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.13)!important;transition:transform .42s cubic-bezier(.25,1.35,.4,1),opacity .16s!important}'
+    + A + ' #fbLeftDrawerPanel.-translate-x-full:not(#_){transform:translateY(-22px) scale(.94,.8)!important;opacity:0;pointer-events:none;transition:transform .2s ease-in,opacity .18s!important}' + A + ' #fbLeftDrawerPanel>div:first-child{flex:none!important;padding-top:12px!important}'
+    + 'html.dkOpen #rwLogoFab:not(#_){visibility:visible!important}#rwLogoFab .dd{transition:rotate .3s cubic-bezier(.3,1.5,.5,1)}@media(prefers-reduced-motion:reduce){' + B + '{transition:opacity .12s!important}}';
+  document.head.appendChild(c);
+  function put() {
+    var on = desk() && !!fab(); w.classList.toggle('dkDrop', on); if (!on) return; var r = fab().getBoundingClientRect(), g = 12, pw = Math.min(384, innerWidth - 24), low = r.top > innerHeight * .55, x = Math.max(12, Math.min(innerWidth - pw - 12, r.left)), y = low ? 12 : Math.min(r.bottom + 10, innerHeight - 220);
+    p.style.setProperty('--dx', Math.round(x) + 'px'); p.style.setProperty('--dy', Math.round(y) + 'px'); p.style.setProperty('--dh', Math.round((low ? r.top - 22 : innerHeight - y) - g) + 'px');
+  }
+  var sync = function () { var o = !w.classList.contains('hidden') && !p.classList.contains('-translate-x-full'), f = fab(); document.documentElement.classList.toggle('dkOpen', o && w.classList.contains('dkDrop')); if (f && desk() && f.classList.contains('open') !== o) { f.classList.toggle('open', o); var d = f.querySelector('.dd'); if (d) d.setAttribute('aria-expanded', String(o)); } };
+  new MutationObserver(sync).observe(w, { attributes: true, attributeFilter: ['class'] }); new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', put, { passive: true }); W.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('dkOpen')) { e.stopPropagation(); closeLeftDrawer(); } }, true);
+  var o0 = W.openLeftDrawer; if (typeof o0 === 'function') { W.openLeftDrawer = function () { put(); return o0.apply(this, arguments); }; } W.rwDeskDrop = { put: put }; put();
 })();
 </script>
 </body>

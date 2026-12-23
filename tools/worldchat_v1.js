@@ -337,7 +337,7 @@
   }
   async function pull() {
     if (document.hidden || bridgeOff || !CU()) return; const j = await bridge('wcpull'); if (!j || !j.msgs) return;
-    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx);
+    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx); if (window.__rwGm) setTimeout(function () { window.dispatchEvent(new CustomEvent('rwwc')); }, 0);
     DCM = j.msgs.map(function (m) { return { src: 'dc', id: 'dc' + m.id, from: 'dc', fn: m.fn, av: /^https:\/\/cdn\.discordapp\.com\/(avatars|embed)\/[\w\/.?=-]+$/.test(m.av || '') ? m.av : '', text: m.text, ts: m.ts }; });
     if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(DCM[DCM.length - 1]); } paintOrb();
   }
@@ -368,11 +368,14 @@
       const me = C.user.uid, oldMax = M.length ? M[M.length - 1].ts : 0; /* v2.563 ฐานข้อมูลตอบไม่ได้ = ได้ชุดว่างจากแคช ห้ามลบข้อความที่มีอยู่ */ if (sn.pack && M.length && arr.length && arr[arr.length - 1].ts < M[M.length - 1].ts) return; /* สำเนาเก่ากว่าที่เห็นอยู่ */ if (!arr.length && cached) { if (win) paint(); if (window.rwQuota) setTimeout(window.rwQuota.probe, 5000); return; } M = arr; try { localStorage.setItem('rw_wc_last', JSON.stringify(arr.slice(-40))); } catch (e) {}
       const fresh = !first && arr.some(function (m) { return m.ts > oldMax && m.from !== me; }); first = false;
       if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(arr[arr.length - 1]); }
-      paintOrb();
+      paintOrb(); if (window.__rwGm) window.dispatchEvent(new CustomEvent('rwwc'));
     }, bad = function () { unsub = null; }; unsub = deep ? q0().onSnapshot(got, bad) : window.rwPack.on('wc', q0, got, bad);
     window.addEventListener('yukocloud:auth', function () { const C2 = window.YukoCloud; if (!(C2 && C2.user) && unsub) { try { unsub(); } catch (e) {} unsub = null; first = true; M = []; } }, { once: true });
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); if (!sock && !retryT) wire(); if (win) relisten(); paintOrb(); } catch (e) {} }
   setInterval(boot, 3000); setInterval(function () { tickN++; if (win || tickN % 3 === 0) pull(); }, 6000); setTimeout(boot, 1500);
-  window.rwWorldChat = { head: head, open: open, close: close };
+  /* v2.628 ให้เกมใช้แชตโลกห้องเดียวกันโดยไม่ต้องออกจากเกม (tools/world3d/chat.js) • กันถี่และกฎเดียวกับหน้าแชต */
+  const tail = function () { const me = CU() ? CU().user.uid : ''; return ALL().slice(-40).map(function (m) { return { id: m.id, ts: m.ts, n: m.fn || 'ผู้เล่น', t: String(m.text || (m.mtype === 'audio' ? 'ส่งข้อความเสียง' : m.mtype === 'video' ? 'ส่งวิดีโอ' : 'ส่งรูป')).replace(/^> [^\n]*\n/, '').slice(0, 300), me: m.from === me, dc: m.src === 'dc' }; }); };
+  async function sayIn(t) { t = String(t || '').trim().slice(0, 300); if (!t || !CU()) return 'off'; if (/https?:\/\/|www\./i.test(t)) return 'link'; if (left() || Q.length || !window.rwWcGate(t)) return 'slow'; try { await window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: t, ts: Date.now() }); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} atTell(t); bridge('wcsend', { text: t, fn: meName() }); return true; } catch (e) { return 'err'; } }
+  window.rwWorldChat = { head: head, open: open, close: close, last: tail, say: sayIn, pull: pull };
 })();

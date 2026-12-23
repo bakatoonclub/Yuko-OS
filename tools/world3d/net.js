@@ -26,9 +26,10 @@ export function net(X) {
     else if (t === 10) { const u = o[1] && P.get(o[1].i); if (u) { u.f = o[1]; free(u.g); free(u.q); u.g = u.q = u.g0 = u.q0 = null; u.bs = 0; } }
     else if (t === 11) { if (!o[1]) X.tip({ party: 'คนนี้มีปาร์ตี้อยู่แล้ว', full: 'ปาร์ตี้เต็มแล้ว (5 คน)', gone: 'คำชวนหมดอายุหรือเขาออกไปแล้ว' }[o[2]] || 'ชวนไม่สำเร็จ'); else { const u = P.get(o[1]); if (u) X.asked(o[1], u.f); } }
     else if (t === 12) { const was = pty.size; pty.clear(); (o[1] || []).forEach(i => { if (i !== my) pty.set(i, hpP.get(i) || 100); }); if (pty.size && !was) X.tip('เข้าปาร์ตี้แล้ว'); else if (!pty.size && was) X.tip('ออกจากปาร์ตี้แล้ว'); lastH = -1; X.party(); }
+    else if (t === 16 || (t === 6 && o[1])) { const u = P.get(o[1]), me = o[1] === my; X.heard(t === 6 ? 'all' : 'near', me ? 'คุณ' : u ? u.f.n : esc(o[3]) || 'ผู้เล่น', String(o[2] || ''), me, u); }
     else if (t === 14) { const u = P.get(o[1]); X.said(u ? u.f.n : 'คุณ', String(o[2] || '')); }
     else if (t === 15) { hpP.set(o[1], o[2]); if (pty.has(o[1])) { pty.set(o[1], o[2]); X.party(); } }
-    else if (t === 6 && !o[1]) X.tip('ข้อความนี้ส่งไม่ได้');
+    else if (t === 6 && !o[1]) X.refused(o[2]);
   }
   async function join() {
     clearTimeout(tmr); if (dead || ws || !on || document.hidden || !S.ch0) return; ws = 0; let c = null; try { c = await A.net(); } catch (e) {} if (!c || dead) { ws = null; return c === false ? 0 : later(); }
@@ -49,5 +50,5 @@ export function net(X) {
       if (u.q.visible) { const a = Math.atan2(u.gx - u.qx, u.gz - u.qz), D = Math.hypot(u.gx - u.qx, u.gz - u.qz), m = D > 1.7 ? Math.min(1, dt * 3.2) * (D - 1.5) : 0; u.qx += Math.sin(a) * m; u.qz += Math.cos(a) * m; u.q.position.set(u.qx, Math.max(X.H(u.qx, u.qz), -1.9), u.qz); u.q.rotation.y = a; u.q.userData.pose(tm + u.t, m / Math.max(.001, dt), 0, 0); }
     });
   }
-  setTimeout(join, 900); return { pty, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
+  setTimeout(join, 900); return { pty, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), say: (k, t) => out([k, t]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
 }

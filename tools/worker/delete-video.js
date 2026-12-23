@@ -325,7 +325,7 @@ async function wcLoad(env) {
 /* ===== v2.572 ห้องสด (Durable Object แบบ WebSocket หลับได้ ใช้แผนฟรี): บอกว่าอีกฝ่ายกำลังพิมพ์ในแชตส่วนตัว ไม่ผ่าน Firestore จึงไม่กินโควตา
    ห้อง = uidเล็ก_uidใหญ่ เข้าได้เฉพาะสองคนนั้น (ตรวจ token กับ Firebase ก่อน) • ส่งได้แค่ '1' (มีข้อความในช่อง) / '0' (ว่าง) ไม่ส่งและไม่เก็บเนื้อหาข้อความ */
 export class Room {
-  constructor(ctx) { this.ctx = ctx; try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q')); } catch (e) {} }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q')); } catch (e) {} }
   /* v2.584 กราฟช่วงที่คนดูมากสุด: หนึ่งคลิป = หนึ่งห้องเก็บ เก็บแค่ยอดรวม 40 ช่องกับจำนวนครั้ง ไม่เก็บว่าใครดู */
   async heat(req) {
     const q = await req.json(), st = this.ctx.storage; let h = (await st.get('heat')) || { n: 0, b: new Array(40).fill(0) };
@@ -342,6 +342,7 @@ export class Room {
       if (q.d) { if (i >= 0) { if (JSON.stringify(cur.docs[i].d) === JSON.stringify(q.d)) return { ok: 1 }; cur.docs[i] = { id: q.id, d: q.d }; } else cur.docs.unshift({ id: q.id, d: q.d }); if (q.desc) cur.docs.sort((a, b) => (b.d.ts || 0) - (a.d.ts || 0)); cur.docs = cur.docs.slice(0, q.n); } else cur.docs.splice(i, 1);
       cur.at = Math.max(Date.now(), cur.at + 1); await st.put('c:' + q.k, cur); return { ok: 1, hit: 1 };
     }
+    if (op === 'w3say') { this.wide = Date.now(); const s = JSON.stringify([6, -1, q.x, q.n, q.u]); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.on) try { w.send(s); } catch (e) {} } return { ok: 1 }; }
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'use') {
       let m = await st.get('m'); if (!m || m.day !== day) { if (m) await st.put('m0', m); m = { day, n: 0, c: {} }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; } if (ch) await st.put('m', m); return m;
@@ -408,12 +409,14 @@ export class Room {
   async w3in(req, uid) {
     const all = this.ctx.getWebSockets(), old = this.ctx.getWebSockets(uid); if (all.length - old.length >= 24) return new Response('full', { status: 409 });
     old.forEach(w => { const a = w.deserializeAttachment() || {}; if (a.on) { this.w3all([4, a.i], w); a.on = 0; w.serializeAttachment(a); } try { w.close(4001, 'other'); } catch (e) {} });
-    const ids = new Set(all.map(w => (w.deserializeAttachment() || {}).i)); let i = 1; while (ids.has(i)) i++; const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ w3: 1, u: uid, i, on: 0, nm: decodeURIComponent(req.headers.get('x-nm') || ''), n: 0, w: 0, c: 0 });
+    const ids = new Set(all.map(w => (w.deserializeAttachment() || {}).i)); let i = 1; while (ids.has(i)) i++; const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ w3: 1, u: uid, i, on: 0, ix: +req.headers.get('x-ix') || 1, nm: decodeURIComponent(req.headers.get('x-nm') || ''), n: 0, w: 0, c: 0 });
     return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   w3all(o, skip) { const t = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { if (w === skip) continue; const a = w.deserializeAttachment(); if (a && a.on) try { w.send(t); } catch (e) {} } }
   w3king(n) { const now = Date.now(); let k = this.kg; if (!k) k = this.kg = { hp: 0, mx: 0, at: 0, by: {} }; if (k.at && now >= k.at) { k.at = 0; k.hp = k.mx = 0; k.by = {}; } if (!k.at && (!k.mx || k.hp === k.mx)) k.mx = k.hp = 420 + 240 * Math.max(1, n); return k; }
-  w3msg(ws, m, a) {
+  /* โลกมีหลายใบเมื่อคนเกิน 24: ส่งข้อความต่อให้ใบข้างเคียง เฉพาะตอนที่น่าจะมีใบอื่นจริง (ใบแรกยังไม่เคยเต็ม = ไม่เรียก) */
+  async w3far(a, x) { const n = a.ix || 1, L = this.ctx.getWebSockets().length; if (n > 1 || L >= 20) this.wide = Date.now(); if (!this.env || !(this.wide > Date.now() - 1200000)) return; await Promise.all(Array.from({ length: Math.min(12, n + 2) }, (_, i) => i + 1).filter(i => i !== n).map(i => this.env.ROOM.get(this.env.ROOM.idFromName('w3:' + i)).fetch('https://room/', { method: 'POST', headers: { 'x-op': 'w3say' }, body: JSON.stringify({ n: a.f.n, u: a.u, x }) }).catch(() => 0))); }
+  async w3msg(ws, m, a) {
     const now = Date.now(); if (typeof m !== 'string' || m.length > 400) return; if (now - a.w > 10000) { a.w = now; a.n = 0; a.d = 0; ws.serializeAttachment(a); } if (++a.n > 170) { try { ws.close(4008, 'rate'); } catch (e) {} return; }
     let o; try { o = JSON.parse(m); } catch (e) { return; } if (!Array.isArray(o)) return; const t = o[0], pos = this.pos || (this.pos = new Map()), num = (v, l) => Math.max(-l, Math.min(l, Math.round(Number(v) || 0)));
     if (t === 0) {
@@ -423,7 +426,12 @@ export class Room {
     if (!a.on) { ws.serializeAttachment(a); return; }
     if (t === 1) { const p = [num(o[1], 1300), num(o[2], 1300), num(o[3], 600), num(o[4], 700), num(o[5], 63)]; pos.set(a.i, p); if (now - (a.s || 0) > 4000) { a.s = now; a.p = p; } ws.serializeAttachment(a); this.w3all([1, a.i, ...p], ws); return; }
     if (t === 5) { this.w3all([5, a.i, mInt(o[1], 0, 9), mInt(o[2], 0, 99)], ws); ws.serializeAttachment(a); return; }
-    if (t === 6) { if (now - (a.c || 0) < 1100) return ws.serializeAttachment(a); a.c = now; ws.serializeAttachment(a); const x = mTxt(o[1], 80).replace(/\s+/g, ' '); if (!x || W3BAD.test(x)) { ws.send(JSON.stringify([6, 0, 'bad'])); return; } this.w3all([6, a.i, x], ws); return; }
+    /* v2.628 6 = คุยทั้งต่างโลก (ทุกโลกถึงกัน) • 16 = คุยใกล้ตัว: ในเมืองได้ยินไกล 45 ม. นอกเมือง 30 ม. */
+    if (t === 6 || t === 16) {
+      if (now - (a.c || 0) < 1100) { ws.serializeAttachment(a); try { ws.send(JSON.stringify([6, 0, 'fast'])); } catch (e) {} return; } const x = mTxt(o[1], 120).replace(/\s+/g, ' ').trim(); if (!x) return; if (W3BAD.test(x) || /https?:|www\./i.test(x)) { ws.send(JSON.stringify([6, 0, 'bad'])); return; } a.c = now; ws.serializeAttachment(a);
+      if (t === 6) { this.w3all([6, a.i, x]); await this.w3far(a, x); return; }
+      const P = pos.get(a.i) || a.p, far = Math.hypot(P[0], P[1]) < 260 ? 450 : 300; for (const w of this.ctx.getWebSockets()) { const b = w === ws ? a : w.deserializeAttachment(); if (!b || !b.on) continue; const q = pos.get(b.i) || b.p; if (w === ws || Math.hypot(q[0] - P[0], q[1] - P[1]) <= far) try { w.send(JSON.stringify([16, a.i, x])); } catch (e) {} } return;
+    }
     /* v2.621 ปาร์ตี้ในโลก: 11 ชวน [11, รหัส] • 12 ตอบรับ [12, รหัสคนชวน] • 13 ออก • 14 คุยในปาร์ตี้ • 15 พลังชีวิต % (ส่งเฉพาะคนในปาร์ตี้) */
     if (t >= 11 && t <= 15) {
       const all = this.ctx.getWebSockets().map(w => [w, w === ws ? a : w.deserializeAttachment()]).filter(x => x[1] && x[1].on), by = i => all.find(x => x[1].i === i), mem = id => all.filter(x => x[1].pt === id), snd = (w, m) => { try { w.send(JSON.stringify(m)); } catch (e) {} }, list = id => { const M = mem(id); if (M.length === 1) { M[0][1].pt = 0; M[0][0].serializeAttachment(M[0][1]); snd(M[0][0], [12, []]); return; } M.forEach(x => snd(x[0], [12, M.map(y => y[1].i)])); };
@@ -482,7 +490,7 @@ async function rtOpen(req, env) {
   if (w3) {
     /* ชื่อเอาจากโปรไฟล์จริง กันแอบอ้าง • บัญชีที่ถูกระงับเข้าไม่ได้ */
     let nm = ''; try { const [p, b] = await Promise.all([fsGet('users/' + u.localId, tok), fsGet('roles/' + u.localId, tok)]); if (p.ok) { const d = fsDoc(await p.json()).d; nm = mTxt(d.displayName || d.username, 24); } if (b.ok && fsDoc(await b.json()).d.role === 'banned') return J({ error: 'banned' }, 403); } catch (e) {}
-    for (let i = 1; i <= 12; i++) { const r = await env.ROOM.get(env.ROOM.idFromName('w3:' + i)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId, 'x-w3': '1', 'x-nm': encodeURIComponent(nm) } })); if (r.status !== 409) return r; } return J({ error: 'full' }, 503);
+    for (let i = 1; i <= 12; i++) { const r = await env.ROOM.get(env.ROOM.idFromName('w3:' + i)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId, 'x-w3': '1', 'x-ix': String(i), 'x-nm': encodeURIComponent(nm) } })); if (r.status !== 409) return r; } return J({ error: 'full' }, 503);
   }
   if (u.localId !== m[1] && u.localId !== m[2]) return J({ error: 'room' }, 403);
   return env.ROOM.get(env.ROOM.idFromName(room)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId } }));

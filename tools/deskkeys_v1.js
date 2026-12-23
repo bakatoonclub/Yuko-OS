@@ -42,7 +42,7 @@
     out(e, function () { if (e.id === 'privateChatModal' && b) { b.__go = 1; b.click(); return; } if (b && b.isConnected) b.click(); else if (/Modal$|Drawer$|Sheet$/.test(e.id) && e.classList.contains('fixed')) e.classList.add('hidden'); else e.click(); }); return true;
   }
   window.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || e.isComposing || !desk() || document.fullscreenElement) return; if (e.repeat || Date.now() < busy) { e.preventDefault(); e.stopImmediatePropagation(); return; } var r = esc(); if (r) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.key !== 'Escape' || e.isComposing || !desk() || document.fullscreenElement) return; { var g = document.getElementById('rwWld'); if (g && !g.classList.contains('sub')) return; } /* v2.628 อยู่ในเกม: Esc เป็นของเกม */ if (e.repeat || Date.now() < busy) { e.preventDefault(); e.stopImmediatePropagation(); return; } var r = esc(); if (r) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 
   /* ---------- คลิกขวา ---------- */

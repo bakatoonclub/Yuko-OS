@@ -158,10 +158,10 @@
       put(HB, 'n', !HU || cds.hu > 0, function (e, v) { e.classList.toggle('no', v); }); put(HB.querySelector('small'), 't', !HU ? 'ไม่มีอาชีพ' : cds.hu > 0 ? Math.ceil(cds.hu) + ' วิ' : 'ซัปพอร์ต', tcx); put(DG, 'n', me.st < 25, function (e, v) { e.style.opacity = v ? .45 : 1; });
     }
     /* เฟรมตกต่อเนื่อง → ลดความคม/จำนวนประกายทีละขั้น */
-    let fs = 0, fn = 0; function pace(ms) { if (ms > 200) return; fs += ms; if (++fn < 50) return; const av = fs / fn; fs = fn = 0; if (av > 21 && q > 0) { q--; fit(); hud(); } A && (A.ms = av); }
+    let errN = 0, fs = 0, fn = 0; function pace(ms) { if (ms > 200) return; fs += ms; if (++fn < 50) return; const av = fs / fn; fs = fn = 0; if (av > 21 && q > 0) { q--; fit(); hud(); } A && (A.ms = av); }
     function loop(t) {
       if (!w.isConnected) return; if (paused) { last = t; raf = requestAnimationFrame(loop); return; } pace(t - last); let dt = Math.min(.05, (t - last) / 1000); last = t; if (slow > 0) { slow -= dt; dt *= .35; }
-      step(dt); draw(dt); hudT -= dt; if (hudT <= 0) { hudT = .1; hud(); } raf = requestAnimationFrame(loop);
+      try { step(dt); draw(dt); hudT -= dt; if (hudT <= 0) { hudT = .1; hud(); } errN = 0; } catch (e) { parts.length = texts.length = 0; TX.clear(); if (++errN > 30) { close(true); showToast('สนามสะดุด ออกมาให้แล้ว ลองเข้าใหม่ได้เลย', 'warn'); throw e; } } raf = requestAnimationFrame(loop);
     }
     function end(win, why) {
       if (over) return; over = true; snd(win ? 'win' : 'lose'); hud(); const hpP = me.hp / me.hpM, gd = win ? (hpP >= .7 || S0.perfect >= 3 ? 'S' : hpP >= .35 ? 'A' : 'B') : bt.hp / bt.hpM < .5 ? 'C' : 'D', r = window.rwPetArena.finish({ win: win, hits: S0.hits, dmg: S0.dmg, qp: !!QP, gr: gd, diff: diff, prog: opts && opts.prog || PROG(), sec: Math.round(90 - time) }) || {};
@@ -188,9 +188,13 @@
     const ku = function (e) { const k = KM[e.code]; if (k) keys[k] = 0; if (e.code === 'KeyJ' || e.code === 'Enter') keys.atk = 0; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const cnt = document.createElement('div'); cnt.className = 'cnt'; cnt.textContent = '3'; w.appendChild(cnt); snd('tick');
-    A = { w: w, me: me, bt: bt, act: act, keys: keys, sim: function (n) { for (let i = 0; i < n && !over; i++) step(1 / 60); }, stop: function () { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); } };
+    A = { w: w, me: me, bt: bt, act: act, fit: fit, keys: keys, sim: function (n) { for (let i = 0; i < n && !over; i++) step(1 / 60); }, stop: function () { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', fit); } };
     hud(); raf = requestAnimationFrame(function (t) { last = t; loop(t); });
   }
+  /* v2.628 กันจอว่าง: เปิดสนามไม่สำเร็จ หรือสนามหายไปโดยไม่ได้ปิด → คืนหน้าเดิมเสมอ */
+  const start0 = start; start = function (d, o) { try { return start0(d, o); } catch (e) { heal(1); try { showToast('เปิดสนามไม่สำเร็จ ลองใหม่อีกครั้ง', 'warn'); } catch (x) {} console.warn('arena', e); } };
+  function heal(force) { const w = document.getElementById('rwAr'), H = document.documentElement; if (!force && (w || !H.classList.contains('rw-ar'))) return; H.classList.remove('rw-ar'); if (A) { const a = A; A = null; try { a.stop(); a.w.remove(); } catch (e) {} } if (w) w.remove(); }
+  setInterval(heal, 1500); document.addEventListener('visibilitychange', function () { if (!document.hidden) { heal(); if (A && A.fit) A.fit(); } });
   function close(now) { if (!A) return; document.documentElement.classList.remove('rw-ar'); const a = A; A = null; a.stop(); if (now) { a.w.remove(); return; } a.w.classList.remove('on'); setTimeout(function () { a.w.remove(); }, 360); }
   const PRG = [['atk', 'พลังหมัด', 'swords', '#ff8a8a', 'โจมตี'], ['def', 'เกราะใจ', 'shield-check', '#79b6ff', 'ป้องกัน'], ['cha', 'ลีลา', 'heart', '#f59fd0', 'เสน่ห์ มานา'], ['luk', 'ดวงดี', 'dices', '#8fe08a', 'โชค คริติคอล']], MX = { easy: '80%', normal: '100%', hard: '130%', boss: '160%' };
   const lsg = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
