@@ -124,6 +124,9 @@ async function coinOp(u, tok, env, body) {
     return J(await room(env, 'coin', 'coin', { uid: to, L: [[id, n, Date.now()]], give: 1 }));
   }
   if (body && body.a === 'buy') { const id = String(body.id || ''); if (!Object.prototype.hasOwnProperty.call(PREM, id)) return J({ error: 'bad' }, 400); return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L: [], buy: [id, PREM[id]] }), { P: PREM })); }
+  /* v2.608 อันดับผู้สนับสนุน: ส่งแค่ระดับ ไม่ส่งยอดเงินของใคร • ซ่อนชื่อตัวเองได้ */
+  if (body && body.a === 'top') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], top: 1 }));
+  if (body && body.a === 'hide') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], hide: body.v ? 1 : 0 }));
   /* อ่านรายการสนับสนุนไม่ได้ (โควตาเต็ม) ก็ยังต้องเห็นยอดเดิมจากสมุดบัญชี */
   let D = [], late = 0; try { D = await fsRun(tok, { from: [{ collectionId: 'donations' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: u.localId } } }, limit: 200 }); } catch (e) { late = 1; }
   const L = D.filter(x => x.d.status === 'approved' && x.d.uid === u.localId && x.id.startsWith(u.localId + '_')).map(x => [x.id, Math.floor(Math.max(0, Math.min(100000, Number(x.d.amount) || 0))), Number(x.d.decidedAt) || Date.now()]).filter(x => x[1] > 0);
@@ -350,9 +353,14 @@ export class Room {
       const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS cl(id TEXT PRIMARY KEY, u TEXT, n INTEGER, k TEXT, t TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS clu ON cl(u, at)'); D.exec('CREATE TABLE IF NOT EXISTS cw(id TEXT PRIMARY KEY, u TEXT, n INTEGER, at INTEGER) WITHOUT ROWID'); const news = [];
       for (const x of q.L) { const c = D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING n', 'don:' + x[0], q.uid, x[1], 'don', '', x[2]).toArray(); if (c.length) { if (q.give) D.exec('INSERT OR IGNORE INTO cw(id,u,n,at) VALUES(?,?,?,?)', x[0], q.uid, x[1], x[2]); else news.push({ n: x[1], at: x[2] }); } }
       const bal = () => Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.uid).one().s); if (q.give) return { ok: true, b: bal() };
+      if (q.top || q.hide !== undefined) {
+        D.exec('CREATE TABLE IF NOT EXISTS chd(u TEXT PRIMARY KEY) WITHOUT ROWID'); if (q.hide === 1) D.exec('INSERT OR IGNORE INTO chd(u) VALUES(?)', q.uid); else if (q.hide === 0) D.exec('DELETE FROM chd WHERE u=?', q.uid);
+        const A = D.exec("SELECT u, SUM(n) AS s, MIN(at) AS a, COUNT(*) AS c FROM cl WHERE k='don' GROUP BY u ORDER BY s DESC, a ASC LIMIT 300").toArray(), hid = new Set(D.exec('SELECT u FROM chd').toArray().map(x => x.u)), T = [0, 100, 300, 1000, 3000], tier = n => T.filter(x => n >= x).length - 1, i = A.findIndex(x => x.u === q.uid), me = i < 0 ? null : { r: i + 1, n: A[i].s, t: tier(A[i].s), next: T[tier(A[i].s) + 1] || 0, hide: hid.has(q.uid) ? 1 : 0 };
+        return { ok: true, L: A.slice(0, 100).map((x, j) => hid.has(x.u) ? { r: j + 1, t: tier(x.s) } : { r: j + 1, u: x.u, t: tier(x.s), at: x.a, c: x.c }), all: A.length, me };
+      }
       if (q.buy) { const id = 'buy:' + q.uid + ':' + q.buy[0]; if (D.exec('SELECT id FROM cl WHERE id=?', id).toArray().length) return { ok: false, error: 'own', b: bal() }; if (bal() < q.buy[1]) return { ok: false, error: 'coin', b: bal(), need: q.buy[1] }; D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?)', id, q.uid, -q.buy[1], 'buy', q.buy[0], Date.now()); }
       for (const x of D.exec('SELECT n,at FROM cw WHERE u=?', q.uid).toArray()) news.push({ n: x.n, at: x.at }); if (news.length) D.exec('DELETE FROM cw WHERE u=?', q.uid); /* เจ้าของเติมให้ตอนเราไม่อยู่ → แจ้งครั้งเดียว */
-      return { ok: true, b: bal(), news, own: D.exec("SELECT t FROM cl WHERE u=? AND k='buy'", q.uid).toArray().map(x => x.t), log: D.exec('SELECT n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 40', q.uid).toArray() };
+      return { ok: true, b: bal(), news, own: D.exec("SELECT t FROM cl WHERE u=? AND k='buy'", q.uid).toArray().map(x => x.t), sum: D.exec('SELECT COALESCE(SUM(CASE WHEN n>0 THEN n END),0) AS i, COALESCE(-SUM(CASE WHEN n<0 THEN n END),0) AS o FROM cl WHERE u=?', q.uid).one(), log: D.exec('SELECT id,n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 100', q.uid).toArray() };
     }
     if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }
     if (op === 'mkt') return this.mkt(q);
