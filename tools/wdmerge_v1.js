@@ -1,0 +1,26 @@
+/* v2.652 รวมเซฟต่างโลกจากสองเครื่องแบบไม่ทับกัน: ของที่ซื้อ ลูมิ วัตถุดิบ เควสต์ ได้จากเครื่องไหนก็อยู่ครบ ของที่ใช้หรือขายไปแล้วไม่กลับมา
+   cl = คลาวด์ • me = เครื่องนี้ • b = ฐานล่าสุดที่ตรงกัน (rwWdBase) • mn = เครื่องนี้ใหม่กว่า */
+(function () {
+  if (window.rwWdMerge) return; var N = function (x) { x = Math.floor(Number(x)); return isFinite(x) ? x : 0; }, C = function (o) { return JSON.parse(JSON.stringify(o)); };
+  function cnt(w) { var c = {}; [w.inv, w.bx].forEach(function (L) { (Array.isArray(L) ? L : []).forEach(function (s) { if (s && s.i) c[s.i] = (c[s.i] || 0) + Math.max(1, N(s.n)); }); }); var e = w.eq || {}; Object.keys(e).forEach(function (k) { if (typeof e[k] === 'string' && e[k] && e[k] !== 'w0') c[e[k]] = (c[e[k]] || 0) + 1; }); return c; }
+  window.rwWdBase = function (w) { return w ? { gl: N(w.gl), k: N(w.k), tx: N(w.tx), m: Object.assign({}, w.m), c: cnt(w) } : null; };
+  window.rwWdSig = function (w) { if (!w) return ''; var o = {}; Object.keys(w).sort().forEach(function (k) { if (!/^(rv|dd|at|way|x|z|pos)$/.test(k)) o[k] = w[k]; }); return JSON.stringify(o); };
+  var keys = function () { var o = {}; [].slice.call(arguments).forEach(function (a) { Object.keys(a || {}).forEach(function (k) { o[k] = 1; }); }); return Object.keys(o); }, uni = function (a, b) { a = Array.isArray(a) ? a : []; return a.concat((Array.isArray(b) ? b : []).filter(function (x) { return a.indexOf(x) < 0; })); };
+  window.rwWdMerge = function (cl, me, b, mn) {
+    if (!cl || !(cl.lv > 0)) return me; if (!me || !(me.lv > 0)) return cl; if (window.rwWdSig(cl) === window.rwWdSig(me)) return me; var nw = mn ? me : cl, ot = mn ? cl : me, o = C(nw), d3 = function (k) { return b ? Math.max(0, N(cl[k]) + N(me[k]) - N(b[k])) : Math.max(N(cl[k]), N(me[k])); };
+    ['gl', 'k', 'tx'].forEach(function (k) { if (cl[k] !== undefined || me[k] !== undefined) o[k] = d3(k); });
+    o.m = {}; keys(cl.m, me.m).forEach(function (k) { var a = N((cl.m || {})[k]), c = N((me.m || {})[k]), v = b ? a + c - N((b.m || {})[k]) : Math.max(a, c); if (v > 0) o.m[k] = Math.min(999, v); });
+    /* เลเวลและแต้ม: ใช้ชุดของเครื่องที่ไปไกลกว่า */ var hi = N(cl.lv) !== N(me.lv) ? (N(cl.lv) > N(me.lv) ? cl : me) : N(cl.xp) > N(me.xp) ? cl : N(cl.xp) < N(me.xp) ? me : nw; ['lv', 'xp'].forEach(function (k) { o[k] = hi[k]; }); if (N(cl.lv) !== N(me.lv)) ['st', 'sk', 'cls', 'el'].forEach(function (k) { if (hi[k] !== undefined) o[k] = C(hi[k]); });
+    ['wp', 'pg', 'bp', 'sq'].forEach(function (k) { if (typeof cl[k] === 'number' && typeof me[k] === 'number') o[k] = Math.max(cl[k], me[k]); });
+    ['qd2', 'seen', 'fs', 'pl', 'dgb'].forEach(function (k) { if (!cl[k] && !me[k]) return; if (Array.isArray(cl[k]) || Array.isArray(me[k])) { o[k] = uni(nw[k], ot[k]); return; } o[k] = Object.assign({}, ot[k], nw[k]); Object.keys(o[k]).forEach(function (q) { var x = (cl[k] || {})[q], y = (me[k] || {})[q]; if (typeof x === 'number' && typeof y === 'number') o[k][q] = Math.max(x, y); }); });
+    ['tm', 'pil'].forEach(function (k) { if (cl[k] || me[k]) o[k] = uni(nw[k], ot[k]); });
+    /* เควสต์: จบแล้วเครื่องใดเครื่องหนึ่ง = จบ • กำลังทำ = เอาความคืบหน้าที่มากกว่า */ var Q = {}, done = o.qd2 || {}; keys(cl.qs, me.qs).forEach(function (k) { if (done[k]) return; var x = (cl.qs || {})[k], y = (me.qs || {})[k]; if (!x || !y) { Q[k] = C(x || y); return; } var z = C(y), a = x.n || [], c = y.n || []; z.n = (a.length > c.length ? a : c).map(function (_, i) { return Math.max(N(a[i]), N(c[i])); }); Q[k] = z; }); o.qs = Q;
+    if (cl.dq && me.dq) { if (cl.dq.d === me.dq.d && (cl.dq.l || []).length === (me.dq.l || []).length) { o.dq = C(nw.dq); o.dq.l.forEach(function (q, i) { var x = ot.dq.l[i]; if (x && x.do === q.do && x.k === q.k) { q.c = Math.max(N(q.c), N(x.c)); q.r = q.r || x.r ? 1 : 0; } }); } else o.dq = C(cl.dq.d > me.dq.d ? cl.dq : me.dq); }
+    ['ch', 'td'].forEach(function (k) { var x = cl[k], y = me[k]; if (x && y && x.d) o[k] = x.d === y.d ? { d: x.d, o: uni(x.o, y.o) } : C(x.d > y.d ? x : y); });
+    /* ของในกระเป๋า กล่อง และที่สวมอยู่ */ var A = cnt(cl), B = cnt(me), now = cnt(o); o.inv = Array.isArray(o.inv) ? o.inv : []; o.bx = Array.isArray(o.bx) ? o.bx : []; o.eq = o.eq || {};
+    keys(A, B).forEach(function (id) { var t = b && b.c ? Math.max(0, (A[id] || 0) + (B[id] || 0) - (b.c[id] || 0)) : Math.max(A[id] || 0, B[id] || 0), d = t - (now[id] || 0), one = /^[wahobgtdr]\d/.test(id); if (one && t > 1) d = 1 - (now[id] || 0);
+      if (d > 0) [[o.inv, N(o.pg || 1) * 20], [o.bx, 1e3]].forEach(function (z) { var L = z[0]; if (!one) L.forEach(function (s) { if (d > 0 && s && s.i === id && s.n < 99) { var k = Math.min(99 - s.n, d); s.n += k; d -= k; } }); for (var i = 0; i < z[1] && d > 0; i++) if (!L[i]) { var q = one ? 1 : Math.min(99, d); L[i] = { i: id, n: q }; d -= q; } for (i = 0; i < L.length; i++) if (L[i] === undefined) L[i] = null; });
+      else if (d < 0 && !(one && t > 0)) { d = -d; [o.inv, o.bx].forEach(function (L) { L.forEach(function (s, i) { if (d > 0 && s && s.i === id) { var k = Math.min(d, N(s.n) || 1); d -= k; s.n -= k; if (!(s.n > 0)) L[i] = null; } }); }); if (d > 0) Object.keys(o.eq).forEach(function (k) { if (o.eq[k] === id) o.eq[k] = k === 'w' ? 'w0' : ''; }); } });
+    o.rv = Math.max(N(cl.rv), N(me.rv)) + 1; return o;
+  };
+})();
