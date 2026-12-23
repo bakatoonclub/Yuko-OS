@@ -114,6 +114,24 @@ async function mktOp(body, u, tok, env) {
   }
   return J({ error: 'op' }, 400);
 }
+/* ===== v2.597 เนื้อเพลงร้องตาม: lyr อ่าน/บันทึกเวลารายคำ (เก็บใน Durable Object) • lyrai ให้ AI ฟังเพลงของเราเป็นช่วง ≤60 วิ คืนคำพร้อมเวลา • เขียน/AI เฉพาะเจ้าของ แอดมิน และคนที่ได้สิทธิ์ลงเพลง ===== */
+const LYID = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/;
+async function lyrCan(u, tok, env) { if (await mOwn(u, tok, env)) return true; if (await isStaff(u, tok, env, false) === 'admin') return true; const r = await fsGet('musicEditors/' + u.localId, tok); return r.ok; }
+function lyrOk(d) {
+  if (!d || !Array.isArray(d.L) || d.L.length > 260) return null; const T = (x) => mInt(x, 0, 360000), L = [];
+  for (const l of d.L) { if (!l || typeof l !== 'object') return null; if (l.b) { L.push({ b: 1 }); continue; } if (l.g) { L.push({ g: mTxt(l.g, 40) }); continue; } if (!Array.isArray(l.w) || !l.w.length || l.w.length > 90) return null; const w = l.w.map(x => [String((x && x[0]) || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 60), T(x && x[1]), T(x && x[2])]); L.push({ s: T(l.s), e: T(l.e), w }); }
+  return { v: 1, m: d.m === 'l' ? 'l' : 'w', L };
+}
+async function lyrOp(op, body, u, tok, env) {
+  const id = String(body.id || ''); if (!LYID.test(id)) return J({ error: 'bad' }, 400); if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit(op + ':' + u.localId, op === 'lyr' ? 150 : 40, 600); if (!g.ok) return TOO(g.retry); }
+  if (op === 'lyr' && !body.put) return J(await room(env, 'lyr', 'lyr', { id })); if (!(await lyrCan(u, tok, env))) return J({ error: 'forbidden' }, 403);
+  if (op === 'lyr') { const d = lyrOk(body.put); if (!d) return J({ error: 'bad' }, 400); return J(await room(env, 'lyr', 'lyr', { id, uid: u.localId, put: d })); }
+  if (!env.AI) return J({ error: 'noai' }, 501); const o = Math.max(0, Math.min(3600, Number(body.o) || 0)), n = Math.max(2, Math.min(60, Number(body.d) || 30)), lang = ['th', 'en', 'ja', 'ko', 'zh'].includes(body.lang) ? body.lang : undefined;
+  const r = await fetch(`https://res.cloudinary.com/v2kacv7m/video/upload/so_${o},du_${n},br_48k/${id}.mp3`); if (!r.ok) return J({ error: 'audio', s: r.status }, 502);
+  let a; try { a = await env.AI.run('@cf/openai/whisper-large-v3-turbo', Object.assign({ audio: b64(await r.arrayBuffer()), task: 'transcribe', vad_filter: false, condition_on_previous_text: false }, lang ? { language: lang } : {}, body.hint ? { initial_prompt: mTxt(body.hint, 220) } : {})); } catch (e) { return J({ error: /quota|limit|neuron/i.test(String(e && e.message)) ? 'quota' : 'ai' }, 502); }
+  const W = []; for (const g of (a && a.segments) || []) { const ws = Array.isArray(g.words) ? g.words : []; if (ws.length) for (const w of ws) W.push([String(w.word || w.text || ''), +(o + (+w.start || 0)).toFixed(2), +(o + (+w.end || 0)).toFixed(2)]); else if (g.text) W.push([String(g.text), +(o + (+g.start || 0)).toFixed(2), +(o + (+g.end || 0)).toFixed(2), 1]); }
+  if (!W.length && Array.isArray(a && a.words)) for (const w of a.words) W.push([String(w.word || ''), +(o + (+w.start || 0)).toFixed(2), +(o + (+w.end || 0)).toFixed(2)]); return J({ ok: true, w: W.slice(0, 600), text: mTxt(a && a.text, 3000) });
+}
 async function hit(key, limit, win) {
   const slot = Math.floor(Date.now() / (win * 1000)); const ck = new Request('https://rl.cache/' + encodeURIComponent(key) + '/' + slot); const c = caches.default; let n = 0;
   try { const h = await c.match(ck); if (h) n = Number(await h.text()) || 0; } catch (e) {}
@@ -312,6 +330,7 @@ export class Room {
       return { ok: true, s, on: D.exec('SELECT COUNT(*) AS n FROM p WHERE t>?', Date.now() - 240000).one().n };
     }
     /* v2.596 ความดังของไฟล์เสียง (LUFS, ยอดคลื่น): วัดครั้งเดียวใช้ทุกเครื่อง ค่าแรกชนะ */
+    if (op === 'lyr') { if (q.put) { const o = { d: q.put, at: Date.now(), by: q.uid }; await st.put('l:' + q.id, o); return { ok: true, at: o.at }; } const o = await st.get('l:' + q.id); return { ok: true, d: o ? o.d : null, at: o ? o.at : 0 }; }
     if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }
     if (op === 'mkt') return this.mkt(q);
     return { error: 'op' };
@@ -438,6 +457,7 @@ export default {
     if (op === 'pack') return packOp(body, tok, uid, env); /* v2.565 */
     if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
     if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
+    if (op === 'lyr' || op === 'lyrai') return lyrOp(op, body, u, tok, env);
     if (op === 'lufs') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('lufs:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const K = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/, p = body.put; if (Array.isArray(p)) { const l = Number(p[1]), k = Number(p[2]); if (!K.test(p[0]) || !(l >= -60 && l <= 0) || !(k >= 0 && k <= 2)) return J({ error: 'bad' }, 400); return J(await room(env, 'meter', 'lufs', { put: [p[0], l, k] })); } return J(await room(env, 'meter', 'lufs', { get: (Array.isArray(body.get) ? body.get : []).map(String).filter(x => K.test(x)).slice(0, 100) })); }
     if (op === 'mkt') return mktOp(body, u, tok, env); /* v2.587 */
     if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
