@@ -14,13 +14,13 @@
   /* ---------- เล่นเสียง ---------- */
   /* live.rows = เฉพาะเสียงที่คนนี้ฟังได้ตามอายุ (กรองซ้ำในเครื่อง กันแคชของบัญชีอื่น) */
   function vis() { live.all = live.all || []; live.rows = live.all.filter(function (x) { return !x.r || x.r === 'all' || !!(window.rwVoiceAge && window.rwVoiceAge.ok(x.r)); }); }
-  var live = ls('rw_pv_live', { t: 0, all: [] }); vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
+  var live = ls('rw_pv_live', { t: 0, all: [] }); if (live.all && live.all.length && live.all[0].b === undefined) live.t = 0; /* v2.613 แคชรุ่นเก่าไม่มีชื่อเจ้าของเสียง */ vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
   var loading = false, au = null, recent = [];
   async function refresh(force) {
     var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 30 * 60000)) return; loading = true;
     try {
       var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
-      (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return window.rwPack.get('voice' + x.slice(4), q0).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all' }); }); });
+      (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return window.rwPack.get('voice' + x.slice(4), q0).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all', b: v.by || '', bn: String(v.byName || '').slice(0, 60) }); }); });
       live = { t: Date.now(), all: out }; vis(); put('rw_pv_live', { t: live.t, all: out });
     }
     catch (e) { live.t = Date.now() - 27 * 60000; }
@@ -33,10 +33,14 @@
   /* v2.555 เสียงตามเพศของน้อง: มีเสียงเพศตรงกันใช้ก่อน ไม่มีใช้เสียงที่ไม่ระบุเพศ ไม่ใช้เสียงเพศตรงข้าม */
   var sexNow = function () { try { var v = window.rwPetCore.S().sex; return v === 'm' || v === 'f' ? v : ''; } catch (e) { return ''; } };
   function bySex(list, sex) { var same = sex ? list.filter(function (x) { return x.s === sex; }) : []; if (same.length) return same; var any = list.filter(function (x) { return !x.s; }); return any.length || sex ? any : list; }
+  /* v2.613 แพ็กเสียงที่เจ้าของน้องเลือก (rwWorks): มีเสียงของคนนั้นใช้ก่อน ไม่มีใช้ตามปกติ */
+  var packOf = function (skin) { try { return window.rwWorks ? window.rwWorks.pref(skin) : ''; } catch (e) { return ''; } };
+  function pk(L, skin) { var u = packOf(skin); if (!u) return null; var a = L.filter(function (x) { return x.b === u; }); return a.length ? a : null; }
+  window.rwVoiceAll = function () { return live.rows || []; };
   function pickVoice(text, mood, persona) {
     var n = norm(text); if (!n) return null;
     var fit = live.rows.filter(function (x) { return (!x.g || x.g === skinNow()) && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
-    fit = bySex(fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }), sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
+    fit = fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }); var near = function (F) { return F.filter(function (x) { return x.n === n || (x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0)); }); }, mineP = pk(near(fit), skinNow()); fit = mineP || bySex(fit, sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
     if (!hit.length) hit = fit.filter(function (x) { return x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0); }); /* เดิมคำสั้นๆ ที่ซ้อนอยู่ในประโยคก็นับ จึงได้เสียงคนละเรื่องกับข้อความ */
     if (!hit.length){refresh(false);return null;}
     var own = hit.filter(function (x) { return x.g; }); if (own.length) hit = own; /* เสียงที่พากย์ให้ตัวนี้โดยเฉพาะมาก่อน */
@@ -55,14 +59,14 @@
   /* v2.543 เสียงประจำตัวละคร: เสียงที่ผูกกับตัวนั้นก่อน แล้วค่อยเสียงตามนิสัย+อารมณ์ */
   window.rwVoiceOf = function (skin, persona, mood) {
     if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var R = live.rows, l = R.filter(function (x) { return x.g && x.g === skin; });
-    if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); l = bySex(l, skin === skinNow() ? sexNow() : ''); if (!l.length){refresh(false);return false;}
+    if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); l = pk(l, skin) || bySex(l, skin === skinNow() ? sexNow() : ''); if (!l.length){refresh(false);return false;}
     var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; l = fresh(byLv(l, lvNow(mood))); var v = l[Math.floor(Math.random() * l.length)];
     return window.rwPetTalk.play(v, mood);
   };
   window.rwVoiceRefresh = function () { return refresh(true); };
   window.rwVoiceHas = function (tg) { return live.rows.some(function (x) { return x.g === tg; }); };
   window.rwVoicePlayTg = function (tg, mood) { /* true = มีเสียงพากย์และเล่นแล้ว • เลือกเสียงที่ตรงอารมณ์ก่อน */
-    try { if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var list = bySex(live.rows.filter(function (x) { return x.g === tg; }), sexNow()); if (!list.length) return false; var md = list.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (md.length) list = md; list = fresh(list); var v = list[Math.floor(Math.random() * list.length)]; return window.rwPetTalk.play(v, mood || '') !== false; } catch (e) { return false; }
+    try { if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var list = live.rows.filter(function (x) { return x.g === tg; }); list = pk(list, skinNow()) || bySex(list, sexNow()); if (!list.length) return false; var md = list.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (md.length) list = md; list = fresh(list); var v = list[Math.floor(Math.random() * list.length)]; return window.rwPetTalk.play(v, mood || '') !== false; } catch (e) { return false; }
   };
 
   /* v2.557 ระดับอารมณ์: ตรงระดับก่อน → ไม่ระบุระดับ → ใกล้ที่สุด */
@@ -75,7 +79,7 @@
   /* ประโยคเยี่ยมบ้าน: ใช้เพศและตัวของน้องที่พูด • หลายเทคสุ่มไม่ให้ซ้ำติดกัน */
   window.rwPetVoiceLine = function (text, mood, sex, skin, level, own) {
     if (muted() || (window.rwPetTalk && window.rwPetTalk.on())) return false;
-    var v = own || null; if (!v) { var n = norm(text), L = fresh(byLv(bySex(live.rows.filter(function (x) { return x.n === n && (!x.g || x.g === skin || /^bt_/.test(x.g)); }), sex === 'm' || sex === 'f' ? sex : ''), level)); v = L[Math.floor(Math.random() * L.length)]; }
+    var v = own || null; if (!v) { var n = norm(text), L0 = live.rows.filter(function (x) { return x.n === n && (!x.g || x.g === skin || /^bt_/.test(x.g)); }), L = fresh(byLv((skin === skinNow() && pk(L0, skin)) || bySex(L0, sex === 'm' || sex === 'f' ? sex : ''), level)); v = L[Math.floor(Math.random() * L.length)]; }
     if (!v) return false; recent.push(v.u); if (recent.length > 4) recent.shift(); return window.rwPetTalk.play({ u: v.u, m: [mood] }, mood) !== false;
   };
 

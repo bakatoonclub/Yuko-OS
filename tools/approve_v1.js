@@ -49,6 +49,7 @@
     var C = CU();
     if (x.type === 'about') await C.db.collection('config').doc('about').set({ logo: safeImg(x.data.logo), tagline: String(x.data.tagline || '').slice(0, 160), by: x.by, ts: Date.now() });
     else if (x.type === 'other' && x.data && x.data.songId) await C.db.collection('musicLib').doc(String(x.data.songId)).update({ hidden: true });
+    else if (x.type === 'apply') await window.rwApply.grant(x);
     else if (x.type === 'song') await C.db.collection('musicLib').doc().set(Object.assign({}, x.data, { by: C.user.uid, ts: Date.now() }));
     else if (x.type === 'delpost') { await C.db.collection('posts').doc(String(x.data.id)).delete(); state.feedPosts = (state.feedPosts || []).filter(function (p) { return p.id !== x.data.id; }); saveState(); try { renderFeedPosts(); } catch (e) {} }
   }
@@ -72,10 +73,10 @@
     });
   }
 
-  var TYPE = { about: '🎨 แก้โลโก้/คำโปรย', delpost: '🗑️ ขอลบโพสต์', other: '📝 คำขออื่น', song: '🎵 ส่งเพลงเข้าคลัง' };
+  var TYPE = { about: '🎨 แก้โลโก้/คำโปรย', delpost: '🗑️ ขอลบโพสต์', other: '📝 คำขออื่น', song: '🎵 ส่งเพลงเข้าคลัง', apply: '🌟 ใบสมัครร่วมทีม' };
   function row(x) {
     var d = x.data || {};
-    var body = x.type === 'about' ? (safeImg(d.logo) ? '<img src="' + d.logo + '" style="width:54px;height:54px;border-radius:14px;margin-top:6px">' : '') + '<div>' + E(d.tagline) + '</div>' : x.type === 'delpost' ? '<div style="color:#cbd5e1">โพสต์ของ ' + E(d.author) + ': “' + E(d.preview) + '”</div>' : x.type === 'song' ? '<div><b>' + E(d.title) + '</b> — ' + E(d.artist) + '<br><small>สิทธิ์: ' + E(d.license) + (d.link ? ' • ' + E(d.link) : '') + (d.copyright ? ' • ' + E(d.copyright) : '') + '</small></div>' + (/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(d.url || '') ? '<audio controls preload="none" src="' + E(d.url) + '" style="width:100%;margin-top:6px"></audio>' : '') + (d.lyrics ? '<details><summary>เนื้อเพลง</summary><div style="white-space:pre-wrap">' + E(d.lyrics) + '</div></details>' : '') : '';
+    var body = x.type === 'apply' ? window.rwApply.html(x) : x.type === 'about' ? (safeImg(d.logo) ? '<img src="' + d.logo + '" style="width:54px;height:54px;border-radius:14px;margin-top:6px">' : '') + '<div>' + E(d.tagline) + '</div>' : x.type === 'delpost' ? '<div style="color:#cbd5e1">โพสต์ของ ' + E(d.author) + ': “' + E(d.preview) + '”</div>' : x.type === 'song' ? '<div><b>' + E(d.title) + '</b> — ' + E(d.artist) + '<br><small>สิทธิ์: ' + E(d.license) + (d.link ? ' • ' + E(d.link) : '') + (d.copyright ? ' • ' + E(d.copyright) : '') + '</small></div>' + (/^https:\/\/res\.cloudinary\.com\/v2kacv7m\/video\/upload\/[A-Za-z0-9_,:.\/-]+$/.test(d.url || '') ? '<audio controls preload="none" src="' + E(d.url) + '" style="width:100%;margin-top:6px"></audio>' : '') + (d.lyrics ? '<details><summary>เนื้อเพลง</summary><div style="white-space:pre-wrap">' + E(d.lyrics) + '</div></details>' : '') : '';
     var when = new Date(x.ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
     return '<div class="it"><b>' + (TYPE[x.type] || x.type) + '</b> <span style="color:#94a3b8">• ' + E(x.byName) + ' • ' + when + '</span>' + body + (x.reason ? '<div style="margin-top:4px">เหตุผล: ' + E(x.reason) + '</div>' : '') +
       (isOwner() ? '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="bt pri" data-ap="yes" data-id="' + E(x.id) + '">อนุมัติ</button><button type="button" class="bt bad" data-ap="no" data-id="' + E(x.id) + '">ไม่อนุมัติ</button></div>' : '<div style="margin-top:4px;font-weight:800;color:' + (x.status === 'approved' ? '#86efac' : x.status === 'rejected' ? '#fca5a5' : '#fde68a') + '">' + (x.status === 'approved' ? '✅ อนุมัติแล้ว' : x.status === 'rejected' ? '✖ ไม่อนุมัติ' : '⏳ รออนุมัติ') + '</div>') + '</div>';
@@ -93,8 +94,8 @@
         if (k === 'x') return close();
         if (k === 'send') { var t = el.querySelector('textarea').value.trim(); if (!t) return; b.disabled = true; if (await request('other', {}, t)) { close(); list(); } else b.disabled = false; return; }
         var x = pending.find(function (p) { return p.id === b.dataset.id; }); if (!x) return; b.disabled = true;
-        try { if (k === 'yes') await apply(x); await CU().db.collection('approvals').doc(x.id).update({ status: k === 'yes' ? 'approved' : 'rejected', decidedAt: Date.now() }); if (window.rwTellTeam) window.rwTellTeam(x.by, (k === 'yes' ? '🎉 อนุมัติแล้ว: ' : 'คำขอยังไม่ผ่าน: ') + (x.type === 'song' ? 'เพลง “' + String((x.data || {}).title || '').slice(0, 50) + '”' : (TYPE[x.type] || 'คำขอของคุณ'))); pending = pending.filter(function (p) { return p.id !== x.id; }); loadedAbout = 0; load(); close(); list(); }
-        catch (er) { b.disabled = false; showToast('ทำรายการไม่สำเร็จ' + (er && er.code === 'permission-denied' ? ' (ต้องวางกฎ Firestore ใหม่)' : ''), 'warn'); }
+        try { if (k === 'yes') await apply(x); await CU().db.collection('approvals').doc(x.id).update({ status: k === 'yes' ? 'approved' : 'rejected', decidedAt: Date.now() }); if (window.rwTellTeam) window.rwTellTeam(x.by, (k === 'yes' ? '🎉 อนุมัติแล้ว: ' : 'คำขอยังไม่ผ่าน: ') + (x.type === 'song' ? 'เพลง “' + String((x.data || {}).title || '').slice(0, 50) + '”' : (x.type === 'apply' ? 'สมัครเป็น' + ((window.rwApply.roles[(x.data || {}).role] || [])[0] || 'ทีมงาน') : TYPE[x.type] || 'คำขอของคุณ'))); pending = pending.filter(function (p) { return p.id !== x.id; }); loadedAbout = 0; load(); close(); list(); }
+        catch (er) { b.disabled = false; showToast(er && er.say ? er.say : 'ทำรายการไม่สำเร็จ' + (er && er.code === 'permission-denied' ? ' (ต้องวางกฎ Firestore ใหม่)' : ''), 'warn'); }
       });
   }
 
@@ -105,7 +106,7 @@
       unUid = C.user.uid; if (un) { try { un(); } catch (e) {} }
       un = C.db.collection('approvals').where('status', '==', 'pending').limit(50).onSnapshot(function (s) {
         pending = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).sort(function (a, b) { return b.ts - a.ts; });
-        if (pending.length && window.rwUiNotice) window.rwUiNotice({ key: 'apr-' + pending[0].id, kind: 'tag', title: 'มีคำขอรออนุมัติ ' + pending.length + ' รายการ', body: pending[0].byName + ' • ' + (TYPE[pending[0].type] || ''), action: list, hold: 6000 });
+        if (pending.length && window.rwUiNotice) window.rwUiNotice({ key: 'apr-' + pending[0].id, kind: 'tag', title: 'มีคำขอรออนุมัติ ' + pending.length + ' รายการ', body: pending[0].byName + ' • ' + (pending[0].type === 'apply' ? 'สมัครเป็น' + ((window.rwApply.roles[(pending[0].data || {}).role] || [])[0] || 'ทีมงาน') : TYPE[pending[0].type] || ''), action: list, hold: 6000 });
         paintAbout();
       }, function () { unUid = ''; });
     }

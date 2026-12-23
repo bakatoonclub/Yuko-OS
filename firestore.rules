@@ -845,6 +845,21 @@ service cloud.firestore {
         && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status'])
         && inc().type in ['about', 'delpost', 'other', 'song'] && inc().data is map && inc().status == 'pending' && inc().by == request.auth.uid
         && inc().reason is string && inc().reason.size() <= 300 && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int;
+      // v2.613 ใบสมัครร่วมทีม: สมาชิกที่ยืนยันอีเมลแล้วส่งได้บทบาทละ 1 ใบ • ไม่ผ่านส่งใหม่ได้หลัง 1 วัน • ถอนใบที่ยังรออยู่ได้
+      function okApply() {
+        return !blocked() && emailOk() && inc().type == 'apply' && inc().by == request.auth.uid && inc().status == 'pending'
+          && inc().keys().hasOnly(['type', 'data', 'reason', 'by', 'byName', 'ts', 'status']) && inc().reason == ''
+          && inc().byName is string && inc().byName.size() <= 60 && inc().ts is int && inc().ts <= request.time.toMillis() + 60000 && inc().ts >= request.time.toMillis() - 600000
+          && inc().data is map && inc().data.keys().hasOnly(['role', 'why', 'link', 'exp'])
+          && inc().data.role in ['voice', 'creator', 'streamer', 'vtuber', 'art', 'music'] && aid == 'ap_' + request.auth.uid + '_' + inc().data.role
+          && inc().data.why is string && inc().data.why.size() >= 15 && inc().data.why.size() <= 500
+          && inc().data.link is string && inc().data.link.size() <= 200 && (inc().data.link == '' || inc().data.link.matches('^https://.*'))
+          && inc().data.exp is string && inc().data.exp.size() <= 200;
+      }
+      allow create: if signedIn() && okApply();
+      allow update: if signedIn() && okApply() && resource.data.type == 'apply' && resource.data.by == request.auth.uid
+        && resource.data.status == 'rejected' && resource.data.get('decidedAt', 0) < request.time.toMillis() - 86400000;
+      allow delete: if signedIn() && resource.data.type == 'apply' && resource.data.by == request.auth.uid && resource.data.status == 'pending';
       allow update, delete: if ownerAcct();
     }
     // v2.459 สิทธิ์ผู้สนับสนุน: ทุกคนอ่าน • เจ้าของ/แอดมิน/ผู้ดูแลจัดการได้ (การให้สถานะผู้สนับสนุนยังเป็นของเจ้าของ)
