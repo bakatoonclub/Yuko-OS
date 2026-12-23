@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.641 | 2026-12-24 00:29 | RW Phantom แชนเนลสตริป + มิเตอร์เข็มอนาล็อก | delete-video, realtake_v1, vrack_v1 |
 | 2.640 | 2026-12-24 00:20 | RealTake Studio Pro โปรแกรมอัดและมิกซ์เสียงในแอป | drawer_v1, lint.py, realtake_v1, sidemenu_v1, studio_v1, vrack_v1 |
 | 2.639 | 2026-12-24 00:02 | ปลั๊กอินชุด RealWorld Audio รีเวิร์บ 9 แบบ พรีเซ็ตแยกทุกปลั๊กอิน | vrack_v1 |
 | 2.638 | 2026-12-23 23:58 | อีคิวลากด้วยมือ มีไดนามิก พรีเซ็ตแบ่งกันใช้ ดาวน์โหลดเสียงคุณภาพเต็ม | copy_test.mjs, delete-video, petvoice_v1, voicedraft_v1, vrack_v1 |
