@@ -32,11 +32,39 @@
       /Android/i.test(navigator.userAgent) ||
       (window.__rwFit && /Linux/i.test(navigator.userAgent));
   }
+  function touchWorld() {
+    var ipad = /iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+    var tablet = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 600;
+    return android() || ipad || tablet;
+  }
+  function touchWorldStyle() {
+    if (document.getElementById('rwWorldTouchCss')) return;
+    const style = document.createElement('style');
+    style.id = 'rwWorldTouchCss';
+    style.textContent = `
+      #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      #rwWld.rwWorldTouch .nm { font-size: 12px; max-width: min(28vw, 140px); }
+      #rwWld.rwWorldTouch .zone b { font-size: clamp(19px, 3.8vmin, 26px); }
+      #rwWld.rwWorldTouch .zone span, #rwWld.rwWorldTouch .wh small { font-size: 12px; }
+      #rwWld.rwWorldTouch .wh b { font-size: 15px; }
+      #rwWld.rwWorldTouch .bx p { font-size: 14px; overflow-wrap: anywhere; }
+      #rwWld.rwWorldTouch .op button { font-size: 13px; min-height: 44px; padding-inline: 12px; }
+      #rwWld.rwWorldTouch .gr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+      #rwWld.rwWorldTouch .map { width: clamp(64px, 12vmin, 104px); height: auto; aspect-ratio: 1; }
+      @media (min-height: 481px) {
+        #rwWld.rwWorldTouch .side { top: calc(clamp(84px, 15vmin, 124px) + var(--t)); }
+      }
+      @media (max-height: 480px) {
+        #rwWld.rwWorldTouch .side { right: calc(clamp(80px, 15vmin, 124px) + var(--r)); }
+        #rwWld.rwWorldTouch .bx { max-height: 68dvh; padding: 12px; }
+      }`;
+    document.head.appendChild(style);
+  }
   function worldGraphics() {
     const graphics = window.rwGfx;
     const detail = graphics?.gx('w3') ?? 'auto';
     const shadow = graphics?.gx('w3s') ?? 'auto';
-    const mobile = android();
+    const mobile = touchWorld();
     let fps = Number(graphics?.gx('w3f')) || 0;
     if (mobile && fps === 0) {
       try { if (localStorage.getItem('rw_gx_w3f') === null) fps = 30; }
@@ -62,6 +90,10 @@
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
         market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function () {}, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; }
       });
+      if (touchWorld()) {
+        touchWorldStyle();
+        document.getElementById('rwWld')?.classList.add('rwWorldTouch');
+      }
       window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
     } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
   }
@@ -74,7 +106,7 @@
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
     el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
-    const mobile = android();
+    const mobile = touchWorld();
     if (mobile || opts?.light) el.querySelector('.pt').remove();
     document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
     const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
@@ -158,5 +190,5 @@
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, isAndroid: android, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
+  window.rwWorld = { open: open, isAndroid: android, isTouchWorld: touchWorld, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
 })();
