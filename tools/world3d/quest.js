@@ -3,7 +3,7 @@
 import { MON } from './chars.js'; import { MATS, IT } from './items.js'; import { PLACE, rng } from './land.js'; import { TAME } from './tame.js';
 export function questDB(D) {
   const db = { quest: [], daily: [], unlock: {}, by: {} }; const okS = s => s && typeof s.do === 'string' && +s.n > 0; (D && Array.isArray(D.quest) ? D.quest : []).forEach(q => { if (q && q.id && q.by && Array.isArray(q.steps) && q.steps.every(okS)) { q.rew = q.rew || {}; db.quest.push(q); db.by[q.id] = q; } }); (D && Array.isArray(D.daily) ? D.daily : []).forEach(q => { if (okS(q)) db.daily.push(q); }); db.unlock = (D && D.unlock) || {};
-  /* มอนใหม่: { as: 'golem', tint: '#ff8866', ...ค่าของมอน } */ const M = (D && D.mon) || {}; for (const k in M) if (!MON[k] && MON[M[k].as]) MON[k] = Object.assign({}, MON[M[k].as], M[k]); return db;
+  /* มอนใหม่: { as: 'golem', tint: '#ff8866', ...ค่าของมอน } */ const M = (D && D.mon) || {}; for (const k in M) if (!MON[k] && MON[M[k].as]) { MON[k] = Object.assign({}, MON[M[k].as], M[k]); /* v2.658 นิสัยออกกลางคืนไม่สืบทอด: เคยทำให้มอนดันเจี้ยนล่องหนตอนกลางวัน */ if (!M[k].night) delete MON[k].night; } return db;
 }
 export function quest(X) {
   const { S, db, ic, tip, sfx, save, W, npc, mon, p } = X; S.qs = S.qs || {}; S.qd2 = S.qd2 || {}; S.dq = S.dq || { d: '', l: [] };
