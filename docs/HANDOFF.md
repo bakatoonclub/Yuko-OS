@@ -5,10 +5,10 @@
 
 <!-- WIP:START -->
 ## 1. กำลังทำอยู่ตอนนี้
-- **เวลา:** 2026-12-23 14:37 น. (ไทย) • **branch:** `claude/funny-knuth-di09ci` • ฐานรุ่น 2.615.0
-- **ทำอะไร:** โลก 3 มิติ v2.616: ต่อ life.js เข้า game.js แล้ว
-- **ไฟล์ที่แตะ:** tools/world3d/*, world/game.js
-- **เหลือ:** ต่อฝั่งแอป world_v1.js (cast/voice/party/mart/studio/listings), รูปตัวละคร, แกลเลอรีพากย์, ป๊อปอัปอนุมัติเสียง, ทดสอบ, ปล่อย
+- **เวลา:** 2026-12-23 15:42 น. (ไทย) • **branch:** `claude/funny-knuth-di09ci` • ฐานรุ่น 2.615.0
+- **ทำอะไร:** โลก 3 มิติ v2.616 (ยังไม่ปล่อย): ต่อ life.js/net.js/chip.js เข้า game.js แล้ว, ป้ายชื่อ/กล้อง/กราฟิกอัตโนมัติ/ป้ายคนเข้าออก, ตั้งค่าโลกในเกม, รูปตัวละคร world/cast, แกนนัดหมายเสียง w3vox_v1.js, กันรีเฟรชผิดที่ pullguard_v1.js, จัดวางของน้อง (ตาซ้อน เบาะ) + ปุ่มจัดวางในเมนู
+- **ไฟล์ที่แตะ:** tools/world3d/*, world/game.js, world/cast/, tools/w3vox_v1.js, tools/w3cast_v1.js, tools/pullguard_v1.js, tools/petvoice_v1.js, tools/world_v1.js, tools/gate_v1.js, tools/devof_v1.js, tools/pethub_v1.js, tools/glass_v1.js, index.html (ยังไม่ได้ใส่ w3vox/pullguard ลง index.html จริง ดู mod.py)
+- **เหลือ:** เหลือ: แก้ชุดทดสอบ world3d_life_check (ร้านเปิดปาร์ตี้/กลับโลก/แผงไม่เจอ + เรียก shot ที่ไม่มีในไฟล์ pullguard_check), ตรวจของน้องใน pullguard_check (เบาะ/ตาซ้อน/บีบ), แก้ iPad ดึงรีเฟรชผิดที่ (pullguard), ทดสอบ phone/ipad/desk, lint+smoke, ปล่อย v2.616 และอัปเดตเอกสาร; ค้างด้วย: ระบบ perf ให้ลื่นทุกรุ่น Snapdragon/MediaTek/iOS, เสียงเซิร์ฟเวอร์ w3 ยังไม่ทดสอบจริง
 - โค้ดใน branch นี้อาจยังไม่ผ่านการทดสอบ รันชุดตรวจก่อนรวมเข้า main
 <!-- WIP:END -->
 
