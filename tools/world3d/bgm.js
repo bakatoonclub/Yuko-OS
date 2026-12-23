@@ -1,7 +1,7 @@
 /* v2.648 ตัวเล่นเพลงในต่างโลก: อ่านสถานการณ์ (สถานที่ อารมณ์ ช่วงเวลา) → ขอเพลงที่เข้ากันจาก rwBgm.pick → ค่อยๆ สลับ 2.5 วิ
    เข้าสู้เปลี่ยนใน 1.5 วิ เลิกสู้หรือย้ายที่รอ 7 วิ กันเพลงกระตุก • ไม่มีเพลงที่ตรง = ใช้เพลงเดิมของเกม • บรรยากาศเล่นวนซ้อนเบาๆ แยกแถบเสียงเอฟเฟกต์ */
 export function bgm(X) {
-  const { A } = X, B = A.bgm; if (!B) return { step() {}, stop() {}, now: () => null }; let ck = '', want = '', wT = 0, T = 0, dead = 0, on = 1; const D = { m: { bus: 'music', cur: null, last: '' }, a: { bus: 'fx', cur: null, last: '' } };
+  const { A } = X, B = A.bgm; if (!B) return { step() {}, stop() {}, now: () => null }; let ck = '', want = '', wT = 0, T = 0, dead = 0, on = 1; const D = { m: { bus: 'gm', cur: null, last: '' }, a: { bus: 'fx', cur: null, last: '' } };
   const ctx = () => { const s = X.scene(), t = s.tod, tm = t < .24 || t > .78 ? 'night' : t < .37 ? 'morning' : t < .66 ? 'day' : 'evening', p = s.dg ? 'dungeon' : s.uw ? 'uw' : s.zone || 'road', m = s.boss ? ['boss', 'battle'] : s.fight ? ['battle'] : s.dg ? ['scary', 'adv', 'calm'] : /town|v\d/.test(p) ? (tm === 'night' ? ['calm', 'happy'] : ['happy', 'calm']) : tm === 'night' ? ['calm', 'scary', 'sad', 'adv'] : ['adv', 'calm', 'happy']; return { p, m, t: tm }; };
   const fade = (n, v, s) => { if (!n) return; if (n.g) { const t = n.c.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(v, t, s / 3); } else n.e.volume = Math.max(0, Math.min(1, v)); };
   const drop = (n, s = 2.5) => { if (!n) return; n.off = 1; fade(n, 0, s); setTimeout(() => { try { n.e.pause(); n.e.src = ''; if (n.g) n.g.disconnect(); } catch (e) {} }, s * 1000 + 200); };
