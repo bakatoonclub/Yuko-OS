@@ -34,7 +34,7 @@
   /* v2.602 ไอคอนบน ชื่อล่าง ชื่อสั้นคงที่ (ไม่ต่อชื่อน้อง กันตกบรรทัด) จำนวนคอลัมน์ตามความกว้างหน้าต่างจริง */
   function tiles() {
     window.rwOwnerNow = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner'); var g = function (n) { return window.rwGlass ? window.rwGlass.svg(n) : ''; };
-    var T = [['chat', 'message-circle', 'คุยกับน้อง', '#8db8ff'], ['play', 'gamepad-2', 'ลานเล่น', '#f59fd0'], ['arena', 'swords', 'สนามฝึก', '#ff9d8a'], ['power', 'zap', 'อัปพลัง', '#8ff0dc'], ['quest', 'list-checks', 'ภารกิจ', '#7fd4ff'], ['profile', 'paw-print', 'โปรไฟล์น้อง', '#c3b1ff'], ['bag', 'backpack', 'กระเป๋า', '#7fe0bd'], ['market', 'shopping-bag', 'ตลาด', '#ffcf70'], ['pmk', 'store', 'ตลาดผู้เล่น', '#7be0d2'], ['forge', 'wand-sparkles', 'สร้างสัตว์เลี้ยง', '#ff93b8'], ['world', 'globe', 'โลกผจญภัย', '#9fe08a'], ['gacha', 'ticket', 'วงล้อ', '#f8b06a'], ['guide', 'book-open', 'คู่มือเลี้ยง', '#c9ced8']].concat(window.rwVoiceActor || window.rwMusicEditor || window.rwOwnerNow ? [['voice', 'mic', 'สตูดิโอเสียง', '#ff9fb0']] : []);
+    var T = [['chat', 'message-circle', 'คุยกับน้อง', '#8db8ff'], ['play', 'gamepad-2', 'ลานเล่น', '#f59fd0'], ['arena', 'swords', 'สนามฝึก', '#ff9d8a'], ['power', 'zap', 'อัปพลัง', '#8ff0dc'], ['quest', 'list-checks', 'ภารกิจ', '#7fd4ff'], ['profile', 'paw-print', 'โปรไฟล์น้อง', '#c3b1ff'], ['bag', 'backpack', 'กระเป๋า', '#7fe0bd'], ['market', 'shopping-bag', 'ตลาด', '#ffcf70'], ['pmk', 'store', 'ตลาดผู้เล่น', '#7be0d2'], ['forge', 'wand-sparkles', 'สร้างสัตว์เลี้ยง', '#ff93b8'], ['voices', 'mic-vocal', 'เลือกเสียงน้อง', '#ffb0dc'], ['world', 'globe', 'โลกผจญภัย', '#9fe08a'], ['gacha', 'ticket', 'วงล้อ', '#f8b06a'], ['guide', 'book-open', 'คู่มือเลี้ยง', '#c9ced8']].concat(window.rwVoiceActor || window.rwMusicEditor || window.rwOwnerNow ? [['voice', 'mic', 'สตูดิโอเสียง', '#ff9fb0']] : []);
     return T.map(function (t) { return '<button type="button" class="t" data-h="' + t[0] + '"><i style="color:' + t[3] + '">' + g(t[1]) + '</i><b>' + E(t[2]) + '</b></button>'; }).join('');
   }
   /* เรื่องด่วนของน้อง ทำได้จากตรงนี้เลย (ข้อมูลชุดเดียวกับกระดิ่ง) */
@@ -72,6 +72,7 @@
       if (e.target === el) return close();
       var b = e.target.closest('[data-h]'); if (!b) return; var k = b.dataset.h, S = c.S();
       if (k === 'x') close();
+      else if (k === 'voices') go(function () { window.rwWorks.choose(); });
       else if (k === 'ug') { var ux = window.rwPetBell.list().find(function (q) { return q.id === b.dataset.id; }); if (!ux) return draw(); if (ux.now) { ux.f(); draw(); } else go(ux.f); }
       else if (k === 'world') go(function () { window.rwWorld.open(); }); else if (k === 'gacha') go(function () { window.rwGacha.open(); });
       else if (k === 'poke') { var nw = Date.now(); pk = pk.filter(function (t) { return nw - t < 2600; }); pk.push(nw); if (pk.length >= 4 && window.rwPetFrolic) { pk = []; c.pat(); window.rwPetFrolic(b.querySelector('.mi'), function () { return el && el.querySelector('.pv .mi'); }); return; } window.rwPetReact && window.rwPetReact(b.querySelector('.mi'), e.clientX, e.clientY); if (!voice()) c.beep(600 + Math.random() * 300, 1000); c.pat(); setTimeout(draw, 700); }

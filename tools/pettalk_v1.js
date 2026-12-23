@@ -32,11 +32,11 @@
     uncap(); if (!t) return; var L = targets().concat(Array.from(document.querySelectorAll('#rwPlay .me .in,#rwBag .doll .me'))).filter(function (e) { var r = e.getBoundingClientRect(); return r.width > 20 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; }), e = L[L.length - 1]; if (!e) return; var b = document.getElementById('rwPetBub'); if (b && b.classList.contains('on')) b.className = '';
     var c = document.createElement('div'); c.id = 'rwPetCap'; c.setAttribute('role', 'status'); c.textContent = t; document.body.appendChild(c); var r = e.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight, y = r.top - h - 8; if (y < 54) y = Math.min(innerHeight - h - 12, r.bottom + 8); c.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; c.style.top = y + 'px';
   }
-  function uncap() { var c = document.getElementById('rwPetCap'); if (c) c.remove(); }
+  function uncap() { if (window.rwWorks) window.rwWorks.uncredit(); var c = document.getElementById('rwPetCap'); if (c) c.remove(); }
   function play(v, mood, own) {
     if (window.rwPetHush()) { if (on) window.rwPetTalk.stop(); return false; } if (on) return true; /* กำลังพูดอยู่ รอให้จบก่อน */ if (!au) { au = new Audio(); au.__rwK = 'fx'; au.addEventListener('ended', end); au.addEventListener('pause', function () { if (on && !au.__syn) end(); }); au.addEventListener('error', function () { if (on) end(); }); }
     if (!V[v.u] && own && thrifty()) return false; /* โหมดประหยัด: น้องพูดเองใช้เฉพาะเสียงที่มีในเครื่อง ผู้ใช้กดเองยังฟังได้ทุกเสียง */
-    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; rec = true; if (!own) cap(v.t); var loc = V[v.u]; if (loc) envelope(loc).then(function (x) { E = x; }); au.src = loc || v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
+    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; rec = true; if (!own) cap(v.t); if (window.rwWorks) window.rwWorks.credit(v); var loc = V[v.u]; if (loc) envelope(loc).then(function (x) { E = x; }); au.src = loc || v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
     au.play().then(function () { if (!loc) setTimeout(function () { store(v.u); }, 1500); begin(m, isFinite(au.duration) && au.duration ? au.duration : 3); (function tick() { if (!on) return; var t = au.currentTime, k = E ? E[Math.floor(t / .05)] || 0 : .35 + .65 * Math.abs(Math.sin(t * 13)) * Math.abs(Math.sin(t * 5.3)); mouth(Math.min(1, k)); raf = requestAnimationFrame(tick); })(); }).catch(end); return true;
   }
   function babble(text, mood) {

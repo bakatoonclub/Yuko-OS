@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.613 | 2026-12-23 14:08 | แพ็กเสียงของนักพากย์ หน้าผลงาน และสมัครร่วมทีม | apply_v1, approve_v1, creator_v1, glass_v1, pethub_v1, pettalk_v1, petvoice_v1, rules_test_loyalty, works_v1 |
 | 2.612 | 2026-12-23 13:53 | หน้าโหลดใหม่ การ์ดออร่า ล็อกฉากหลัง จับน้องลื่น ประตูโลก แก้อีเมลยืนยันไม่ถูกส่งตอนโควตาเต็ม | vermail_v1, arena_v3, aura_v1, coin_v1, creator_v1, dodge_v1, drawer_v1, gate_v1, gfxui_v1, glass_v1, loadguard_v1, lyrics_v1, newmember_v1, petbell_v1, petfling_v1, petforge_v1, pethub_v1, petpow_v1, pettalk_v1, profilesong_v1, scrolllock_v1, sidemenu_v1, supporter_v1, team_v1, thaiwrap_v1 |
 | 2.611 | 2026-12-23 | หน้าอุปกรณ์ผู้ใช้ แก้ดึงฟีดซ้ำตอนเลื่อนในหน้าต่าง กระทบยอดผู้สนับสนุน | devstat_v1, coin_v1 |
 | 2.610 | 2026-12-23 | ลดโควตาอ่าน Firestore จำไฟล์เสียงในเครื่อง | petvoice_v1, index.html |

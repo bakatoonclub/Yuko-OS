@@ -6,7 +6,7 @@
   css.textContent = '.rwCr8{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:9.5px;font-weight:900;line-height:1.5;white-space:nowrap;color:#fff;background:linear-gradient(90deg,#0ea5e9,#8b5cf6,#ec4899)}';
   document.head.appendChild(css);
   window.rwCreatorBadge = function (who) {
-    try { var u = typeof who === 'string' ? (state.users || []).find(function (x) { return x.id === who; }) : who; if (!u) return ''; var C = window.YukoCloud; var id = u.cloudUid || (u.id === state.currentUserId && C && C.user ? C.user.uid : ''); var t = id && ids[id]; return t ? ' <span class="rwCr8" title="ทีมครีเอเตอร์ของ RealWorld">' + (t === 'v' ? '🎙️' : '🎼') + ' Creator</span>' : ''; } catch (e) { return ''; }
+    try { var u = typeof who === 'string' ? (state.users || []).find(function (x) { return x.id === who; }) : who; if (!u) return ''; var C = window.YukoCloud; var id = u.cloudUid || (u.id === state.currentUserId && C && C.user ? C.user.uid : ''); var t = id && ids[id]; return t ? ' <span class="rwCr8" data-wk="' + escapeHtml(id) + '" role="button" tabindex="0" title="ทีมครีเอเตอร์ของ RealWorld">' + (t === 'v' ? '🎙️' : '🎼') + ' Creator</span>' : ''; } catch (e) { return ''; }
   };
   /* v2.612 ชนิดของทีมสำหรับการ์ดออร่า (ไม่ใส่ uid = ลายเซ็นไว้เช็คว่าเปลี่ยน) */
   window.rwCreatorKind = function (uid) { return uid === undefined ? JSON.stringify([ids, arts]) : ids[uid] === 'v' ? 'voice' : ids[uid] ? 'music' : arts[uid] ? 'art' : ''; };
