@@ -13,7 +13,7 @@
     if (!m || !Number.isFinite(m.n) || !Number.isFinite(m.lim) || m.n < 0 || m.lim <= 0) return;
     var previous = M;
     M = m; brkAt = 0;
-    window.rwSave = m.n >= m.lim * .75 || (window.rwSave && m.n > m.lim * .65) || window.rwBrake() > 0;
+    window.rwSave = m.save || m.n >= m.lim * .70 || (window.rwSave && m.n > m.lim * .65) || window.rwBrake() > 0;
     if (!previous || previous.n !== m.n || previous.lim !== m.lim) window.dispatchEvent(new Event('rwquotameter'));
   }
   var day = function () { return new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); }; try { D = JSON.parse(localStorage.getItem('rw_reads') || 'null') || D; } catch (e) {}
@@ -24,7 +24,30 @@
     var path = function (q) { try { return q.path || (q._delegate && q._delegate._query && q._delegate._query.path && q._delegate._query.path.toString()) || '?'; } catch (e) { return '?'; } }, note = function (e) { if (e && e.code === 'resource-exhausted' && e.message !== 'rate-limited') hit(); throw e; };
     var g = F.Query.prototype.get, w = function () { var p = path(this); return g.apply(this, arguments).then(function (s) { if (!(s.metadata && s.metadata.fromCache)) count(p, s.size); return s; }, note); }; w.__q = 1; F.Query.prototype.get = w;
     var dg = F.DocumentReference.prototype.get; F.DocumentReference.prototype.get = function () { var p = this.parent && this.parent.path; return dg.apply(this, arguments).then(function (s) { if (!(s.metadata && s.metadata.fromCache)) count(p, 1); return s; }, note); };
-    var on = F.Query.prototype.onSnapshot; F.Query.prototype.onSnapshot = function () { var p = path(this), a = [].slice.call(arguments), i = a.findIndex(function (f) { return typeof f === 'function'; }); if (i >= 0) { var h = a[i]; a[i] = function (s) { try { if (!(s.metadata && s.metadata.fromCache)) count(p, s.docChanges().length); } catch (e) {} return h.apply(this, arguments); }; } return on.apply(this, a); }; return true;
+    var on = F.Query.prototype.onSnapshot;
+    F.Query.prototype.onSnapshot = function () {
+      var p = path(this), args = Array.from(arguments);
+      var index = args.findIndex(function (value) { return typeof value === 'function'; });
+      if (index >= 0) {
+        var success = args[index], failure = args[index + 1], counted = false;
+        args[index] = function (snap) {
+          try {
+            if (!snap.metadata?.fromCache) {
+              var changes = snap.docChanges().length;
+              if (changes || !counted) count(p, changes);
+              counted = true;
+            }
+          } catch (e) {}
+          return success.apply(this, arguments);
+        };
+        if (typeof failure === 'function') args[index + 1] = function (error) {
+          if (error?.code === 'resource-exhausted' && error.message !== 'rate-limited') hit();
+          return failure.apply(this, arguments);
+        };
+      }
+      return on.apply(this, args);
+    };
+    return true;
   }
   var n = 0, pt = setInterval(function () { if (patch() || ++n > 200) clearInterval(pt); }, 60);
   /* โควตาฟรีรีเซ็ตเที่ยงคืนเวลาแปซิฟิก */
@@ -40,29 +63,22 @@
   function probe() {
     if (checking) return checking;
     if (document.hidden || Date.now() < nextProbe) return Promise.resolve(null);
-    var project = window.firebase?.apps?.[0]?.options?.projectId;
-    var user = window.YukoCloud?.user;
-    if (!project || !user?.getIdToken) return Promise.resolve(null);
+    var cloud = window.YukoCloud, user = cloud?.user;
+    if (!user || !cloud.db) return Promise.resolve(null);
     nextProbe = Date.now() + 240000;
     checking = (async function () {
-      var token = await user.getIdToken();
-      var response = await fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(project) + '/databases/(default)/documents/config/team', {
-        cache: 'no-store', headers: { Authorization: 'Bearer ' + token }
-      });
+      await cloud.db.collection('config').doc('team').get({ source: 'server' });
       if (window.YukoCloud?.user !== user) return null;
-      if (response.status === 429) {
-        var error = await response.json().catch(function () { return null; });
-        if (error?.error?.status === 'RESOURCE_EXHAUSTED') { hit(); return true; }
-        return null;
-      }
-      if (!response.ok) return null;
       if (full) {
         full = 0;
         clearInterval(tm);
         window.dispatchEvent(new Event('rwquotaok'));
       }
       return false;
-    })().catch(function () { return null; }).finally(function () { checking = null; });
+    })().catch(function (error) {
+      if (window.YukoCloud?.user === user && error?.code === 'resource-exhausted' && error.message !== 'rate-limited') { hit(); return true; }
+      return null;
+    }).finally(function () { checking = null; });
     return checking;
   }
   window.rwQuota = { full: function () { return !!full; }, probe: probe, hit: hit, back: back, day: day, reads: function () { return D; }, take: take, meter: meter, total: function () { return M; } };
