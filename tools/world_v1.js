@@ -27,6 +27,27 @@
   function keep(d) { saveDaily(d); const P = core(); if (P && P.wd) P.wd.dd = d; }
   /* พักโลกไว้แล้วเปิดหน้าต่างเดิมของแอป ปิดหน้าต่างเมื่อไหร่กลับเข้าโลกต่อ */
   function side(fn, id) { return function (back) { try { fn(); } catch (e) { back(); return; } let n = 0; const t = setInterval(function () { n++; if (!document.getElementById(id) && n > 2) { clearInterval(t); back(); } }, 300); }; }
+  function android() {
+    return /Android/i.test(navigator.userAgentData?.platform || '') ||
+      /Android/i.test(navigator.userAgent) ||
+      (window.__rwFit && /Linux/i.test(navigator.userAgent));
+  }
+  function worldGraphics() {
+    const graphics = window.rwGfx;
+    const detail = graphics?.gx('w3') ?? 'auto';
+    const shadow = graphics?.gx('w3s') ?? 'auto';
+    const mobile = android();
+    let fps = Number(graphics?.gx('w3f')) || 0;
+    if (mobile && fps === 0) {
+      try { if (localStorage.getItem('rw_gx_w3f') === null) fps = 30; }
+      catch (e) { fps = 30; }
+    }
+    return {
+      lv: detail === 'auto' ? (mobile ? 0 : graphics?.test()?.safe?.w3 ?? null) : Number(detail),
+      shadow: shadow === 'auto' ? (mobile ? false : null) : Boolean(Number(shadow)),
+      fps: fps
+    };
+  }
   let busy = 0;
   async function open3(info) {
     if (busy || document.getElementById('rwWld')) return; busy = 1; const P = core() || {}, cu = typeof getCurrentUser === 'function' ? getCurrentUser() || {} : {}, id = P.skin || 'k_ghost', it = window.rwPetItem && window.rwPetItem(id); let h = 0; String(cu.id || 'x').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
@@ -34,7 +55,7 @@
     try {
       const mod = await import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), D = window.rwDev || {}, H0 = document.documentElement.classList;
       const run = mod.start({
-        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: (function () { const g = window.rwGfx, w = g.gx('w3'), s = g.gx('w3s'), t = g.test(); return { lv: w !== 'auto' ? +w : t && t.safe ? t.safe.w3 : null, shadow: s === 'auto' ? null : !!+s, fps: +g.gx('w3f') || 0 }; })(), me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
+        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: worldGraphics(), me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
         pet: { id: id, col: GH[id] || (it && it.col) || '#cdbcff', name: String(info.name || 'น้อง').slice(0, 20), atk: Math.min(8, Math.round((info.plv || 1) / 3)) },
         load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const TT = function (x) { let t = +x.xp || 0; for (let i = 1; i < (+x.lv || 1); i++) t += 40 + i * i * 14; return t; }, dx = p.wd ? TT(s) - TT(p.wd) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
         room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
@@ -45,15 +66,18 @@
     } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
   }
   function open(opts) {
-    if (!(opts && opts.g) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
+    if (busy || W || document.getElementById('rwWld')) return;
+    if (!(opts && (opts.g || opts.light)) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
     const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
-    if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
+    let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
     el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
+    const mobile = android();
+    if (mobile || opts?.light) el.querySelector('.pt').remove();
     document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
-    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
     const r = rng(367), trees = [], bushes = [], flowers = [];
     for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
     for (let i = 0; i < 60; i++) bushes.push({ x: r() * SZ, y: r() * SZ }); for (let i = 0; i < 160; i++) flowers.push({ x: r() * SZ, y: r() * SZ, c: ['#fda4af', '#fde68a', '#bae6fd', '#ddd6fe'][i % 4] });
@@ -65,22 +89,22 @@
     function pushObjs(ents) { for (let ty = 0; ty < 24; ty++) for (let tx = 0; tx < 24; tx++) { const c = MAP.o[ty * 24 + tx]; if (c === '0' || !OE[c]) continue; (function (c, px, py) { ents.push({ y: py + 18, f: function () { cx.font = '54px serif'; cx.fillText(OE[c], px, py); } }); })(c, tx * TS + TS / 2, ty * TS + TS / 2); } }
     let pool = []; try { pool = (window.rwPetPool && window.rwPetPool()) || []; } catch (e) {}
     let avImg = null; try { const cu = (typeof getCurrentUser === 'function') ? getCurrentUser() : null; if (cu && cu.avatar) { avImg = new Image(); avImg.src = cu.avatar; } } catch (e) {}
-    const D = daily(); const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
+    const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
     W = { el: el, raf: 0, stop: 0 };
     function toast(t) { const q = el.querySelector('.toast'); q.textContent = t; q.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { q.classList.remove('on'); }, 1600); }
     function spawn() {
-      if (picks.length >= 8) return; const D2 = daily(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
+      if (picks.length >= 8) return; const D2 = day3(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
       const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return; if (MAP && tb(x, y)) return;
       if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
     }
     for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
-    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    function hud() { const d = day3(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
     hud();
     function collect(p) {
-      const d = daily(); let ok = false;
+      const d = day3(); let ok = false;
       if (p.k === 'rw' && d.rw < CAP_RW) { const a = Math.min(p.a, CAP_RW - d.rw); ok = window.rwPetGrant && window.rwPetGrant({ t: 'rw', amt: a }); if (ok) { d.rw += a; toast('🪙 +' + a + ' RW'); } }
       else if (p.k === 'it' && d.it < CAP_IT) { ok = window.rwPetGrant && window.rwPetGrant({ t: 'item', item: p.id, n: 1 }); if (ok) { d.it++; toast(p.ic + ' ' + p.n + ' เข้ากระเป๋า'); } }
-      if (ok) { try { window.rwQuest && window.rwQuest.add('wd'); } catch (e) {} saveDaily(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
+      if (ok) { try { window.rwQuest && window.rwQuest.add('wd'); } catch (e) {} keep(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
     }
     function solid(x, y) { if (MAP && tb(x, y)) return true; for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
     const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
@@ -113,13 +137,17 @@
       if (joy.on) { cx.globalAlpha = .35; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(joy.ox, joy.oy, 56, 0, 6.3); cx.fill(); cx.globalAlpha = .6; cx.beginPath(); cx.arc(joy.ox + joy.dx * 56, joy.oy + joy.dy * 56, 24, 0, 6.3); cx.fill(); cx.globalAlpha = 1; }
     }
     function loop(now) {
-      if (!W || W.stop) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
+      if (!W || W.stop) return;
+      W.raf = requestAnimationFrame(loop);
+      if (document.hidden) { last = now; return; }
+      if (mobile && now - last < 1000 / 30 - 2) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
       let ix = joy.dx, iy = joy.dy; if (keys.a || keys.arrowleft) ix -= 1; if (keys.d || keys.arrowright) ix += 1; if (keys.w || keys.arrowup) iy -= 1; if (keys.s || keys.arrowdown) iy += 1; const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
       const sp2 = 160; me.vx = ix * sp2; me.vy = iy * sp2; const nx = me.x + me.vx * dt, ny = me.y + me.vy * dt; if (!solid(nx, me.y)) me.x = Math.max(20, Math.min(SZ - 20, nx)); if (!solid(me.x, ny)) me.y = Math.max(20, Math.min(SZ - 20, ny)); if (ix) me.face = ix > 0 ? 1 : -1;
       const tx = me.x - me.face * 44, ty = me.y + 18, dd = Math.hypot(tx - pet.x, ty - pet.y); if (dd > 6) { const k = Math.min(1, dt * 4.5); pet.x += (tx - pet.x) * k; pet.y += (ty - pet.y) * k; pet.ph += dt * Math.min(14, dd / 8); }
       for (let i = picks.length - 1; i >= 0; i--) { const p = picks[i]; if (Math.hypot(p.x - me.x, p.y - me.y) < 30 || Math.hypot(p.x - pet.x, p.y - pet.y) < 26) { const was = collect(p); picks.splice(i, 1); if (was) setTimeout(spawn, 1500); } }
       actB.classList.toggle('on', Math.hypot(SIGN.x - me.x, SIGN.y - me.y) < 70);
-      draw({ x: Math.max(0, Math.min(SZ - innerWidth, me.x - innerWidth / 2)) + (SZ < innerWidth ? (SZ - innerWidth) / 2 : 0), y: Math.max(0, Math.min(SZ - innerHeight, me.y - innerHeight / 2)) }); W.raf = requestAnimationFrame(loop);
+      draw({ x: Math.max(0, Math.min(SZ - innerWidth, me.x - innerWidth / 2)) + (SZ < innerWidth ? (SZ - innerWidth) / 2 : 0), y: Math.max(0, Math.min(SZ - innerHeight, me.y - innerHeight / 2)) });
     }
     W.raf = requestAnimationFrame(loop); W.close = close;
   }
@@ -130,5 +158,5 @@
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
+  window.rwWorld = { open: open, isAndroid: android, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
 })();
