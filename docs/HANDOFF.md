@@ -5,11 +5,7 @@
 
 <!-- WIP:START -->
 ## 1. กำลังทำอยู่ตอนนี้
-- **เวลา:** 2026-12-23 18:24 น. (ไทย) • **branch:** `claude/funny-knuth-di09ci` • ฐานรุ่น 2.627.0
-- **ทำอะไร:** patch ใหญ่ v2.628 (ดู docs/BACKLOG.md หัวข้อ PATCH ใหญ่)
-- **ไฟล์ที่แตะ:** tools/world3d/* tools/world_v1.js worker deskdrop
-- **เหลือ:** ชุดคราฟต์ ขี่น้อง ดำน้ำ UFO และอื่นๆ ตามรายการ
-- โค้ดใน branch นี้อาจยังไม่ผ่านการทดสอบ รันชุดตรวจก่อนรวมเข้า main
+ไม่มีงานค้างกลางทาง เริ่มจากคิวในหัวข้อ 3 ได้เลย
 <!-- WIP:END -->
 
 ## 2. เริ่มงานใน 5 ขั้น
@@ -49,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.628 | 2026-12-23 19:28 | แก้ปุ่มพากย์กดไม่ได้ เสียงไอเท็ม ไมค์ใกล้ตัว และโลกผจญภัยชุดใหญ่ | accounts_v1, arena_v3, chars, chat, combat, delete-video, deskdrop_v1, deskkeys_v1, deskshell_v1, early_v1, game, gear, icons.py, items, land, life, market_test.mjs, more, music_v1, net, party, petmarket_v1, petvoice_v1, pftabs_v1, place, quest, roster, sky, stats_v1, tame, voice, voicedrop_v1, world3d_perf, world_v1, worldchat_v1 |
 | 2.627 | 2026-12-23 17:59 | โลกผจญภัยลื่นขึ้นตอนคนเยอะ เมาส์หันได้เลย | aireport_v1, game, land, net, world3d_perf, world_v1 |
 | 2.626 | 2026-12-23 17:52 | แบนเนอร์แจ้งเตือนไม่เด้งซ้ำ กดแล้วไปโพสต์ต้นทาง | osnotif_v1 |
 | 2.625 | 2026-12-23 17:47 | แชตโลกสดผ่าน Worker ลดโควตา แก้กระดิ่งตอนปิด จำกัดขนาดไฟล์ | bell_v1, bump_v1, delete-video, filecap_v1, menufx_v1, pack_v1, worldchat_v1 |

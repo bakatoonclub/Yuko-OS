@@ -72,7 +72,7 @@
     if (fab || !desk()) return; fab = document.createElement('div'); fab.id = 'rwLogoFab'; fab.className = 'rw-logo'; fab.setAttribute('role', 'button'); fab.setAttribute('aria-label', 'RealWorld โลโก้ — กดรีเฟรชฟีด ลากย้ายได้'); fab.innerHTML = '<img src="icons/ghost.svg" alt=""><span class="tx">RealWorld</span><button type="button" class="dd" aria-label="เปิดเมนู" aria-expanded="false">▾</button>'; document.body.appendChild(fab);
     const p = placed(); place(p.c, p.ox, p.oy);
     let dr = null, moved = false;
-    fab.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.dd,.rwBl')) { wake(); return; } wake(); dr = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; try { fab.setPointerCapture(e.pointerId); } catch (er) {} });
+    fab.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.dd,.rwBl')) { setTimeout(wake, 600); return; } wake(); dr = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; try { fab.setPointerCapture(e.pointerId); } catch (er) {} });
     fab.addEventListener('pointermove', function (e) { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (!moved && Math.hypot(dx, dy) > 6) { moved = true; fab.classList.add('drg'); } if (moved) { fab.style.left = Math.max(0, Math.min(innerWidth - fab.offsetWidth, dr.l + dx)) + 'px'; fab.style.top = Math.max(0, Math.min(innerHeight - fab.offsetHeight, dr.t + dy)) + 'px'; } });
     fab.addEventListener('pointerup', function () {
       if (!dr) return; dr = null; fab.classList.remove('drg');
@@ -81,7 +81,7 @@
       wake();
     });
     fab.querySelector('.dd').addEventListener('click', function (e) { e.stopPropagation(); toggleBm(); });
-    if (window.rwBell) { const bl = document.createElement('button'); bl.type = 'button'; bl.className = 'rwBl'; bl.innerHTML = window.rwBell.html(); fab.appendChild(bl); bl.addEventListener('click', function (e) { e.stopPropagation(); window.rwBell.open(bl); }); window.rwBell.badge(); } fab.addEventListener('mouseenter', wake); fab.addEventListener('mouseleave', wake); window.addEventListener('resize', function () { const q = placed(); place(q.c, q.ox, q.oy); }); wake();
+    if (window.rwBell) { const bl = document.createElement('button'); bl.type = 'button'; bl.className = 'rwBl'; bl.innerHTML = window.rwBell.html(); fab.appendChild(bl); bl.addEventListener('click', function (e) { e.stopPropagation(); window.rwBell.open(bl); }); window.rwBell.badge(); } fab.addEventListener('mouseenter', function (e) { /* v2.628 โลโก้ย่ออยู่แล้วเมาส์มาที่กระดิ่ง/ลูกศร: อย่าขยาย ไม่งั้นปุ่มเลื่อนหนีเมาส์ก่อนกดทัน */ const t = document.elementFromPoint(e.clientX, e.clientY); if (fab.classList.contains('min') && t && t.closest('.dd,.rwBl')) return; wake(); }); fab.addEventListener('mouseleave', wake); window.addEventListener('resize', function () { const q = placed(); place(q.c, q.ox, q.oy); }); wake();
   }
   function tick() { try { applySb(); if (desk()) buildFab(); else if (fab) { fab.remove(); fab = null; } const cu = typeof getCurrentUser === 'function' ? getCurrentUser() : null; } catch (e) {} }
   setTimeout(tick, 1200); setInterval(tick, 4000);

@@ -5,12 +5,13 @@ self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (er) { d = { title: 'RealWorld', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'RealWorld', { body: d.body || '', icon: d.icon || undefined, tag: d.tag || undefined, renotify: !!(d.tag && d.renotify), requireInteraction: !!d.requireInteraction, vibrate: d.vibrate || undefined, data: d.data || {} }));
 });
+/* v2.628 กดแล้วไปต้นทาง: ฝากปลายทางในแคช rw-nf ก่อน (iPhone อาจปิดแอปไปแล้ว ข้อความส่งไม่ถึง) แล้วค่อยเรียกหน้าต่าง • ฝั่งแอปรับที่ tools/osnotif_v1.js */
 self.addEventListener('notificationclick', (e) => {
-  e.notification.close(); const d = e.notification.data || {};
+  e.notification.close(); const d = e.notification.data || {}, go = { nf: d.nf || null, peerId: d.peerId || '', pid: d.pid || '', at: Date.now() };
   e.waitUntil((async () => {
-    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const c = all[0];
-    if (c) { try { await c.focus(); } catch (er) {} c.postMessage({ type: 'rw-open', peerId: d.peerId || '', pid: d.pid || '' }); }
+    if (go.nf || go.peerId) try { const c = await caches.open('rw-nf'); await c.put(new URL('__rwnf', self.registration.scope).href, new Response(JSON.stringify(go))); } catch (er) {}
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }), c = all.find((x) => x.focused) || all.find((x) => x.visibilityState === 'visible') || all[0];
+    if (c) { try { await c.focus(); } catch (er) {} c.postMessage(Object.assign({ type: 'rw-open' }, go)); }
     else await self.clients.openWindow(self.registration.scope);
   })());
 });
