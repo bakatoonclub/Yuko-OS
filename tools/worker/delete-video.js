@@ -365,6 +365,7 @@ export class Room {
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'toy') return this.toy(q);
     if (op === 'vp') return this.vp(q);
+    if (op === 'bgm') return this.bgm(q);
     if (op === 'nm') return this.nm(q);
     if (op === 'dg') return this.dg(q);
     if (op === 'qdays') { const D = this.qtb(), m0 = await st.get('m0'), m = await st.get('m'); for (const x of [m0, m]) if (x && x.day !== day) this.qday(x); const L = [...D.exec('SELECT d, n, j FROM qd ORDER BY d DESC LIMIT 60')].map(x => ({ d: x.d, n: x.n, ...JSON.parse(x.j) })); if (m && m.day === day) L.unshift({ d: day, n: m.n, c: m.c, h: m.h || [] }); return { ok: true, day, lim: 50000, L }; }
@@ -583,6 +584,18 @@ export class Room {
     return { error: 'bad' };
   }
   /* v2.638 พรีเซ็ตเสียงของนักพากย์ที่แบ่งให้ทุกคน: vp = พรีเซ็ต • vu = ใครใช้วันไหน (นับ 1 ครั้งต่อคนต่อวัน เจ้าของใช้เองไม่นับ) ยอดนิยม = คะแนน 30 วัน */
+  /* v2.648 เพลง/บรรยากาศของต่างโลก + สิทธิ์ Sound Design (เจ้าของให้รายคน) เก็บห้อง live เพื่อแจ้งคนได้สิทธิ์ทันที */
+  bgt() { const D = this.ctx.storage.sql; if (!this.bt) { D.exec('CREATE TABLE IF NOT EXISTS bg(id TEXT PRIMARY KEY, u TEXT, n TEXT, k TEXT, f TEXT, j TEXT, t INTEGER, ok INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS sd(u TEXT PRIMARY KEY, at INTEGER) WITHOUT ROWID'); this.bt = 1; } return D; }
+  bgm(q) {
+    const D = this.bgt(), now = Date.now(), sd = !!q.own || !![...D.exec('SELECT u FROM sd WHERE u=?', q.uid)].length;
+    if (q.a === 'list') return { ok: true, can: sd ? 1 : 0, own: q.own ? 1 : 0, L: [...D.exec('SELECT id,u,n,k,f,j,ok FROM bg ORDER BY t DESC LIMIT 300')].filter(x => x.ok || q.own || (sd && x.u === q.uid)).map(x => ({ id: x.id, u: x.u, n: x.n, k: x.k, url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_192k/' + x.f + '.mp3', ok: x.ok, ...JSON.parse(x.j) })), T: q.own ? [...D.exec('SELECT u FROM sd')].map(x => x.u) : [] };
+    if (q.a === 'grant') { if (!q.own) return { error: 'forbidden' }; if (q.v) D.exec('INSERT OR IGNORE INTO sd(u,at) VALUES(?,?)', q.to, now); else D.exec('DELETE FROM sd WHERE u=?', q.to); this.psh(q.to, ['sd', { can: q.v ? 1 : 0 }]); return { ok: true }; }
+    if (!sd) return { error: 'forbidden' }; const x = [...D.exec('SELECT u,j FROM bg WHERE id=?', q.id)][0];
+    if (q.a === 'put') { if (x) return { error: 'bad' }; if ([...D.exec('SELECT COUNT(*) AS c FROM bg')][0].c >= 200) return { error: 'full' }; D.exec('INSERT INTO bg(id,u,n,k,f,j,t,ok) VALUES(?,?,?,?,?,?,?,?)', q.id, q.uid, q.n, q.k, q.f, JSON.stringify(q.x), now, q.own ? 1 : 0); return { ok: true, live: q.own ? 1 : 0 }; }
+    if (!x) return { error: 'gone' }; if (q.a === 'ok') { if (!q.own) return { error: 'forbidden' }; D.exec('UPDATE bg SET ok=1 WHERE id=?', q.id); return { ok: true }; }
+    if (!q.own && x.u !== q.uid) return { error: 'forbidden' }; if (q.a === 'del') { D.exec('DELETE FROM bg WHERE id=?', q.id); return { ok: true }; }
+    if (q.a === 'set') { D.exec('UPDATE bg SET n=?, j=? WHERE id=?', q.n, JSON.stringify(Object.assign({}, q.x, { d: JSON.parse(x.j).d })), q.id); return { ok: true }; } return { error: 'bad' };
+  }
   vp(q) {
     const D = this.ctx.storage.sql, now = Date.now(), day = Math.floor((now + 252e5) / 864e5); if (!this.vt) { D.exec('CREATE TABLE IF NOT EXISTS vp(id TEXT PRIMARY KEY, u TEXT, n TEXT, b TEXT, j TEXT, t INTEGER, c INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS vu(id TEXT, u TEXT, d INTEGER, PRIMARY KEY(id,u,d)) WITHOUT ROWID'); this.vt = 1; }
     if (q.a === 'list') { const H = new Map([...D.exec('SELECT id, COUNT(*) AS c, COUNT(DISTINCT u) AS k FROM vu WHERE d>? GROUP BY id', day - 30)].map(x => [x.id, x])); return { ok: true, L: [...D.exec('SELECT id,u,n,b,j,t,c FROM vp ORDER BY t DESC LIMIT 300')].map(x => ({ id: x.id, u: x.u, n: x.n, b: x.b, p: JSON.parse(x.j), t: x.t, c: x.c, h: (H.get(x.id) || {}).c || 0, k: (H.get(x.id) || {}).k || 0 })) }; }
@@ -599,7 +612,7 @@ export class Room {
   livein(uid) {
     const mine = this.ctx.getWebSockets(uid); if (mine.length >= 5) try { mine[0].close(4000, 'busy'); } catch (e) {} if (this.ctx.getWebSockets().length >= 5000) return new Response('full', { status: 503 });
     const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ lv: 1, u: uid, t: 0, n: 0, w: 0 }); const D = this.seenTb(), L = [...D.exec('SELECT u,t,at FROM sn WHERE at>? ORDER BY at DESC LIMIT 40', Date.now() - 864e5)], me = [...D.exec('SELECT u,t,at FROM sn WHERE u=?', uid)]; if (me[0] && !L.some(x => x.u === uid)) L.push(me[0]);
-    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); try { const g = this.nmst(uid); if (g.can) pr[1].send(JSON.stringify(['nms', g])); } catch (e) {} return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); try { const g = this.nmst(uid); if (g.can) pr[1].send(JSON.stringify(['nms', g])); if ([...this.bgt().exec('SELECT u FROM sd WHERE u=?', uid)].length) pr[1].send(JSON.stringify(['sd', { can: 1 }])); } catch (e) {} return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   livemsg(ws, m, a) {
     const now = Date.now(); if (now - a.w > 60000) { a.w = now; a.n = 0; } if (++a.n > 40) { try { ws.close(4008, 'rate'); } catch (e) {} return; } const x = /^s(\d{13})$/.exec(String(m)), t = x ? Math.min(+x[1], now + 60000) : 0; if (!t || t <= (a.t || 0)) return ws.serializeAttachment(a);
@@ -738,6 +751,12 @@ export default {
         let ok = await mOwn(u, tok, env); if (!ok) { const r = await fsGet('roles/' + uid, tok), f = r.ok ? (await r.json()).fields || {} : {}; ok = ['creator', 'voice'].includes(f.role && f.role.stringValue) || (await fsGet('voiceActors/' + uid, tok)).ok; } if (!ok) return J({ error: 'forbidden' }, 403);
       }
       if (a === 'del' && body.mod) q.mod = ['owner', 'admin'].includes(await isStaff(u, tok, env, false)) || await mOwn(u, tok, env) ? 1 : 0; return J(await room(env, 'meter', 'vp', q));
+    }
+    if (op === 'bgm') { /* v2.648 เพลงต่างโลก: ฟังได้ทุกคน จัดการได้เฉพาะเจ้าของกับคนที่ได้สิทธิ์ Sound Design */
+      if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('bgm:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const a = String(body.a || ''), q = { a, uid, id: String(body.id || ''), own: await mOwn(u, tok, env) ? 1 : 0 }; if (!['list', 'put', 'set', 'ok', 'del', 'grant'].includes(a)) return J({ error: 'bad' }, 400);
+      if (a === 'grant') { q.to = String(body.to || ''); q.v = body.v ? 1 : 0; if (!/^[A-Za-z0-9_-]{2,128}$/.test(q.to)) return J({ error: 'bad' }, 400); } else if (a !== 'list' && !/^[a-z0-9]{6,24}$/.test(q.id)) return J({ error: 'bad' }, 400);
+      if (a === 'put' || a === 'set') { const tg = (v, L) => [...new Set((Array.isArray(v) ? v : []).filter(x => L.includes(x)))]; q.n = mTxt(body.n, 50).trim(); if (q.n.length < 2 || W3BAD.test(q.n)) return J({ error: 'name' }, 400); q.k = body.k === 'a' ? 'a' : 'm'; q.x = { pl: tg(body.pl, ['town', 'meadow', 'forest', 'lake', 'peak', 'king', 'camp', 'ruin', 'v1', 'v2', 'v3', 'uw', 'dungeon', 'road']), md: tg(body.md, ['calm', 'happy', 'adv', 'battle', 'boss', 'sad', 'scary']), tm: tg(body.tm, ['morning', 'day', 'evening', 'night']), v: mInt(body.v, 10, 100) || 80, d: mInt(body.d, 0, 660) }; if (a === 'put') { q.f = String(body.f || ''); if (!/^yuko\/bgm\/[A-Za-z0-9_-]{4,80}$/.test(q.f)) return J({ error: 'file' }, 400); } }
+      const r = await room(env, 'live', 'bgm', q); return J(r, r.error === 'forbidden' ? 403 : 200);
     }
     if (op === 'diag') { /* v2.635 กล่องดำ: ใครก็ส่งของตัวเองได้ อ่านได้เฉพาะเจ้าของ */
       if (!env.ROOM) return J({ error: 'off' }, 503); const a = String(body.a || '');
