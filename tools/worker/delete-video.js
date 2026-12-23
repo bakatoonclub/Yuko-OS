@@ -115,11 +115,19 @@ async function mktOp(body, u, tok, env) {
   return J({ error: 'op' }, 400);
 }
 /* ===== v2.603 คอยน์: สมุดบัญชีบนเซิร์ฟเวอร์ (Durable Object) 1 บาท = 1 คอยน์ • ที่มาเดียวคือเอกสาร donations ของเจ้าตัวที่สถานะ approved (กฎ Firestore ให้เจ้าของแพลตฟอร์มเปลี่ยนสถานะได้คนเดียว) • เลขรายการเดิมเข้าได้ครั้งเดียว ===== */
-async function coinOp(u, tok, env) {
+/* v2.606 ของพรีเมียมที่ซื้อด้วยคอยน์: ราคาอยู่ที่นี่ที่เดียว (เครื่องส่งมาแค่รหัส) • เป็นเอฟเฟกต์สวยงาม ไม่เพิ่มพลัง • ซื้อครั้งเดียวเป็นของเราตลอด */
+const PREM = { fx_phoenix: 39, fx_tide: 39, fx_gale: 39, fx_crystal: 39, fx_snow: 29, fx_thunder: 49, fx_holo: 59, fx_galaxy: 79 };
+async function coinOp(u, tok, env, body) {
   if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('coin:' + u.localId, 40, 600); if (!g.ok) return TOO(g.retry); }
-  let D; try { D = await fsRun(tok, { from: [{ collectionId: 'donations' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: u.localId } } }, limit: 200 }); } catch (e) { return J({ error: 'fs' }, 502); }
+  if (body && body.a === 'give') { /* เจ้าของกดอนุมัติแล้วเติมให้ทันที ไม่ต้องรออ่านเอกสาร (เลขเดียวกับทางปกติ จึงไม่เข้าซ้ำ) */
+    if (await isStaff(u, tok, env, false) !== 'owner') return J({ error: 'forbidden' }, 403); const id = String(body.id || ''), to = id.split('_')[0], n = mInt(body.n, 0, 100000); if (!/^[A-Za-z0-9]{1,128}_\d{1,16}$/.test(id) || !n) return J({ error: 'bad' }, 400);
+    return J(await room(env, 'coin', 'coin', { uid: to, L: [[id, n, Date.now()]], give: 1 }));
+  }
+  if (body && body.a === 'buy') { const id = String(body.id || ''); if (!Object.prototype.hasOwnProperty.call(PREM, id)) return J({ error: 'bad' }, 400); return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L: [], buy: [id, PREM[id]] }), { P: PREM })); }
+  /* อ่านรายการสนับสนุนไม่ได้ (โควตาเต็ม) ก็ยังต้องเห็นยอดเดิมจากสมุดบัญชี */
+  let D = [], late = 0; try { D = await fsRun(tok, { from: [{ collectionId: 'donations' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: u.localId } } }, limit: 200 }); } catch (e) { late = 1; }
   const L = D.filter(x => x.d.status === 'approved' && x.d.uid === u.localId && x.id.startsWith(u.localId + '_')).map(x => [x.id, Math.floor(Math.max(0, Math.min(100000, Number(x.d.amount) || 0))), Number(x.d.decidedAt) || Date.now()]).filter(x => x[1] > 0);
-  return J(await room(env, 'coin', 'coin', { uid: u.localId, L }));
+  return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L }), { late, P: PREM }));
 }
 /* ===== v2.597 เนื้อเพลงร้องตาม: lyr อ่าน/บันทึกเวลารายคำ (เก็บใน Durable Object) • lyrai ให้ AI ฟังเพลงของเราเป็นช่วง ≤60 วิ คืนคำพร้อมเวลา • เขียน/AI เฉพาะเจ้าของ แอดมิน และคนที่ได้สิทธิ์ลงเพลง ===== */
 const LYID = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/;
@@ -339,9 +347,12 @@ export class Room {
     /* v2.596 ความดังของไฟล์เสียง (LUFS, ยอดคลื่น): วัดครั้งเดียวใช้ทุกเครื่อง ค่าแรกชนะ */
     if (op === 'lyr') { if (q.put) { const o = { d: q.put, at: Date.now(), by: q.uid }; await st.put('l:' + q.id, o); return { ok: true, at: o.at }; } const o = await st.get('l:' + q.id); return { ok: true, d: o ? o.d : null, at: o ? o.at : 0 }; }
     if (op === 'coin') {
-      const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS cl(id TEXT PRIMARY KEY, u TEXT, n INTEGER, k TEXT, t TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS clu ON cl(u, at)'); const news = [];
-      for (const x of q.L) { const c = D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING n', 'don:' + x[0], q.uid, x[1], 'don', '', x[2]).toArray(); if (c.length) news.push({ n: x[1], at: x[2] }); }
-      return { ok: true, b: Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.uid).one().s), news, log: D.exec('SELECT n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 40', q.uid).toArray() };
+      const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS cl(id TEXT PRIMARY KEY, u TEXT, n INTEGER, k TEXT, t TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS clu ON cl(u, at)'); D.exec('CREATE TABLE IF NOT EXISTS cw(id TEXT PRIMARY KEY, u TEXT, n INTEGER, at INTEGER) WITHOUT ROWID'); const news = [];
+      for (const x of q.L) { const c = D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING n', 'don:' + x[0], q.uid, x[1], 'don', '', x[2]).toArray(); if (c.length) { if (q.give) D.exec('INSERT OR IGNORE INTO cw(id,u,n,at) VALUES(?,?,?,?)', x[0], q.uid, x[1], x[2]); else news.push({ n: x[1], at: x[2] }); } }
+      const bal = () => Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.uid).one().s); if (q.give) return { ok: true, b: bal() };
+      if (q.buy) { const id = 'buy:' + q.uid + ':' + q.buy[0]; if (D.exec('SELECT id FROM cl WHERE id=?', id).toArray().length) return { ok: false, error: 'own', b: bal() }; if (bal() < q.buy[1]) return { ok: false, error: 'coin', b: bal(), need: q.buy[1] }; D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?)', id, q.uid, -q.buy[1], 'buy', q.buy[0], Date.now()); }
+      for (const x of D.exec('SELECT n,at FROM cw WHERE u=?', q.uid).toArray()) news.push({ n: x.n, at: x.at }); if (news.length) D.exec('DELETE FROM cw WHERE u=?', q.uid); /* เจ้าของเติมให้ตอนเราไม่อยู่ → แจ้งครั้งเดียว */
+      return { ok: true, b: bal(), news, own: D.exec("SELECT t FROM cl WHERE u=? AND k='buy'", q.uid).toArray().map(x => x.t), log: D.exec('SELECT n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 40', q.uid).toArray() };
     }
     if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }
     if (op === 'mkt') return this.mkt(q);
@@ -470,7 +481,7 @@ export default {
     if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
     if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
     if (op === 'lyr' || op === 'lyrai') return lyrOp(op, body, u, tok, env);
-    if (op === 'coin') return coinOp(u, tok, env); /* v2.603 */
+    if (op === 'coin') return coinOp(u, tok, env, body); /* v2.603 */
     if (op === 'lufs') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('lufs:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const K = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/, p = body.put; if (Array.isArray(p)) { const l = Number(p[1]), k = Number(p[2]); if (!K.test(p[0]) || !(l >= -60 && l <= 0) || !(k >= 0 && k <= 2)) return J({ error: 'bad' }, 400); return J(await room(env, 'meter', 'lufs', { put: [p[0], l, k] })); } return J(await room(env, 'meter', 'lufs', { get: (Array.isArray(body.get) ? body.get : []).map(String).filter(x => K.test(x)).slice(0, 100) })); }
     if (op === 'mkt') return mktOp(body, u, tok, env); /* v2.587 */
     if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
