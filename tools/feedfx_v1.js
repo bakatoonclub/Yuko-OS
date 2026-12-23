@@ -5,13 +5,7 @@
   const get = function (k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const day = function () { return new Date().toDateString(); };
   const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
-  /* ผลท้าตีสาธารณะ: arenaFeed/{uid_บล็อก10นาที} — เขียนโดยผู้ที่ท้าเสร็จ (จำกัด 1 ข้อความ/10 นาที/คน ด้วย id) */
-  const AF = { list: [], t: 0 }; let FBOX = null;
-  async function loadAF() { const C = CU(); if (!C || Date.now() - AF.t < 300000) return; AF.t = Date.now(); try { const sn = await C.db.collection('arenaFeed').orderBy('ts', 'desc').limit(8).get(); const a = []; sn.forEach(function (d) { a.push(d.data()); }); AF.list = a; if (FBOX && a.length) { FBOX.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); run(FBOX); } } catch (e) {} }
-  window.rwArenaFeedPush = function (rec, oppUid) {
-    try { const C = CU(); if (!C || !rec) return; const ts = Date.now(); const d = { k: 'duel', a: C.user.uid, an: String(rec.me.n || 'ผู้เล่น').slice(0, 40), ap: String(rec.me.pet || '').slice(0, 30), ai: String(rec.me.pi || '🐾').slice(0, 8), b: String(oppUid || '').slice(0, 40), bn: String(rec.op.n || 'คู่ต่อสู้').slice(0, 40), bp: String(rec.op.pet || '').slice(0, 30), w: rec.win ? 'a' : 'b', ts: ts };
-      C.db.collection('arenaFeed').doc(C.user.uid + '_' + (ts - ts % 600000)).set(d).catch(function () {}); } catch (e) {}
-  };
+  /* v2.633 ถอดข่าวสนามประลอง (arenaFeed) */ const AF = { list: [], t: 0 }; let FBOX = null;
   const st = document.createElement('style'); st.id = 'rwFeedFxCss';
   st.textContent = 'article[data-pid] .y-media1.rwWide img{width:100%;height:auto;max-height:56vw;object-fit:cover;aspect-ratio:var(--ar)}'
     + 'article[data-pid] .y-media1.rwPortrait{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;background:transparent!important;box-shadow:none!important;overflow:visible;align-items:stretch}article[data-pid] .y-media1.rwPortrait>img{width:100%;height:100%;max-height:62vh;object-fit:cover;border-radius:22px;aspect-ratio:var(--ar)}'
@@ -58,6 +52,6 @@
     box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
     try { cards(box); } catch (e) {}
   }
-  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; loadAF(); setInterval(loadAF, 60000); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
+  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
   boot();
 })();

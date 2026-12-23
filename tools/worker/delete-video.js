@@ -188,6 +188,10 @@ function fsVal(v) {
    ตอนนี้ใครเขียนอะไร แอปแจ้ง op bump → อ่านเฉพาะเอกสารนั้น 1 ครั้งแล้วแก้ในสำเนา ทุกคนเห็นทันทีเท่าเดิม • อ่านทั้งชุดใหม่เฉพาะเมื่อครบ ttl กันพลาด ===== */
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 const fsDoc = (x) => { const d = {}, f = x.fields || {}; for (const k in f) d[k] = fsVal(f[k]); return { id: x.name.split('/').pop(), d }; };
+/* v2.633 รางวัลโลโก้ของเล่น: [น้ำหนัก, 'rw', จำนวน] หรือ [น้ำหนัก, 'item', [รหัสของ], ชื่อที่โชว์] • ฟรีวันละครั้ง เฉลี่ยราว 14 RW สูงสุด 300
+   กิจกรรมในอนาคต: เติม TOY_EV = [{ from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', n: 'ชื่อกิจกรรม', P: [...] }] (เวลาไทย) ช่วงนั้นใช้ตารางนี้แทนเอง */
+const TOY = [[340, 'rw', 5], [230, 'rw', 10], [130, 'rw', 20], [50, 'rw', 40], [110, 'item', ['f_bread', 'f_fruit', 'f_rice', 'f_noodle', 'f_soup'], 'อาหารน้อง'], [90, 'item', ['y_candy', 'y_carrot', 'y_cookie', 'y_pudding', 'y_star'], 'ขนมน้อง'], [35, 'item', ['t_ball', 't_bell', 't_yarn', 't_bubble'], 'ของเล่นน้อง'], [12, 'rw', 100], [3, 'rw', 300]], TOY_EV = [];
+const toyNow = (ms) => { const d = new Date(ms + 252e5).toISOString().slice(0, 10); return TOY_EV.find(e => d >= e.from && d <= e.to) || { P: TOY }; };
 const room = (env, name, path, body) => env.ROOM.get(env.ROOM.idFromName(name)).fetch(new Request('https://room/' + path, { method: 'POST', headers: { 'x-op': path }, body: JSON.stringify(body) })).then(r => r.json());
 async function fsRun(tok, sq) { const r = await fetch(FS + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) }); if (!r.ok) throw new Error('fs ' + r.status); return (await r.json()).filter(x => x.document).map(x => fsDoc(x.document)); }
 const wVal = (v) => 'arrayValue' in v ? ((v.arrayValue.values) || []).map(fsVal) : fsVal(v);
@@ -359,6 +363,7 @@ export class Room {
     if (op === 'w3say') { this.wide = Date.now(); const s = JSON.stringify([6, -1, q.x, q.n, q.u]); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.on) try { w.send(s); } catch (e) {} } return { ok: 1 }; }
     if (op === 'to') { let n = 0; for (const w of this.ctx.getWebSockets(String(q.u))) try { w.send(JSON.stringify(q.m)); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
+    if (op === 'toy') return this.toy(q);
     if (op === 'qdays') { const D = this.qtb(), m0 = await st.get('m0'), m = await st.get('m'); for (const x of [m0, m]) if (x && x.day !== day) this.qday(x); const L = [...D.exec('SELECT d, n, j FROM qd ORDER BY d DESC LIMIT 60')].map(x => ({ d: x.d, n: x.n, ...JSON.parse(x.j) })); if (m && m.day === day) L.unshift({ d: day, n: m.n, c: m.c, h: m.h || [] }); return { ok: true, day, lim: 50000, L }; }
     if (op === 'use') {
       let m = await st.get('m'); if (!m || m.day !== day) { if (m) { await st.put('m0', m); this.qday(m); } m = { day, n: 0, c: {}, h: [] }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; const hi = Math.floor((Date.now() - 8 * 36e5) % 864e5 / 36e5); m.h = m.h || []; while (m.h.length <= hi) m.h.push(0); m.h[hi] += q.c[k]; } if (ch) await st.put('m', m); return m;
@@ -497,6 +502,13 @@ export class Room {
     return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   /* v2.625 ห้อง live: แชตโลก รีแอค และ "อ่านถึงไหน" ของทุกคน • คนละไม่เกิน 5 เครื่อง • รับจากเครื่องแค่ 's' + เวลาที่อ่านถึง */
+  /* v2.633 รางวัลวันละครั้งต่อบัญชี เปิดซ้ำได้ของเดิม (กันเน็ตหลุดแล้วของหาย) */
+  toy(q) {
+    const D = this.ctx.storage.sql, now = Date.now(), day = new Date(now + 252e5).toISOString().slice(0, 10); if (!this.ty) { D.exec('CREATE TABLE IF NOT EXISTS toy(u TEXT PRIMARY KEY, d TEXT, p TEXT) WITHOUT ROWID'); this.ty = 1; }
+    const T = toyNow(now), sum = T.P.reduce((a, x) => a + x[0], 0), h = [...D.exec('SELECT d, p FROM toy WHERE u=?', q.uid)][0], base = { ok: true, day, ev: T.n || '', odds: T.P.map(x => [x[1] === 'rw' ? x[2] + ' RW' : x[3], +(x[0] / sum * 100).toFixed(1)]) }; if (h && h.d === day) return Object.assign(base, { p: JSON.parse(h.p), dup: 1 }); if (!q.open) return base;
+    let r = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * sum, x = T.P[T.P.length - 1]; for (const z of T.P) { r -= z[0]; if (r < 0) { x = z; break; } } const p = x[1] === 'rw' ? { t: 'rw', n: Math.min(300, x[2]) } : { t: 'item', id: x[2][crypto.getRandomValues(new Uint32Array(1))[0] % x[2].length], n: 1 };
+    D.exec('INSERT INTO toy(u,d,p) VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET d=excluded.d, p=excluded.p', q.uid, day, JSON.stringify(p)); return Object.assign(base, { p });
+  }
   /* v2.632 สถิติโควตารายวัน เก็บ 400 วัน */
   qtb() { const D = this.ctx.storage.sql; if (!this.qt) { D.exec('CREATE TABLE IF NOT EXISTS qd(d TEXT PRIMARY KEY, n INTEGER, j TEXT) WITHOUT ROWID'); this.qt = 1; } return D; }
   qday(m) { const D = this.qtb(); D.exec('INSERT INTO qd(d,n,j) VALUES(?,?,?) ON CONFLICT(d) DO UPDATE SET n=excluded.n, j=excluded.j WHERE excluded.n>=qd.n', m.day, m.n, JSON.stringify({ c: m.c, h: m.h || [] })); D.exec('DELETE FROM qd WHERE d<?', new Date(Date.parse(m.day) - 400 * 864e5).toISOString().slice(0, 10)); }
@@ -628,6 +640,7 @@ export default {
       return J({ ok: true, fields: { ...params, api_key: env.CLD_KEY, signature: await sha1(sigStr) } });
     }
 
+    if (op === 'toy') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('toy:' + uid, 40, 600); if (!g.ok) return TOO(g.retry); } return J(await room(env, 'meter', 'toy', { uid, open: body.a === 'open' ? 1 : 0 })); } /* v2.633 โลโก้ของเล่น */
     if (op === 'quotalog') { if (!env.ROOM) return J({ error: 'off' }, 503); if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); return J(await room(env, 'meter', 'qdays', {})); }
 
     if (op === 'usage') {
