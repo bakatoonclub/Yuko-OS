@@ -2,7 +2,7 @@
    ไม่มีเสียงพากย์ = เสียงสังเคราะห์ภาษาน้องตามอารมณ์ • ทุกเสียงของน้องต้องผ่าน rwPetTalk.play/babble */
 (function () {
   if (window.rwPetTalk) return;
-  var au = null, on = false, raf = 0, env = {}, moodNow = '', endT = 0;
+  var au = null, on = false, rec = false, raf = 0, env = {}, moodNow = '', endT = 0;
   var NOTES = { joy: [620, 940, .075, 'triangle', .055], happy: [520, 760, .085, 'triangle', .05], ok: [440, 600, .095, 'sine', .055], eat: [480, 700, .09, 'triangle', .05], sad: [400, 250, .16, 'sine', .055], sulk: [330, 270, .11, 'triangle', .05], angry: [210, 330, .07, 'sawtooth', .032], sick: [300, 360, .15, 'sine', .045], sleep: [230, 190, .24, 'sine', .035] };
   var targets = function () { return Array.from(document.querySelectorAll('#rwPet,#rwPh .pv .rwpv,#rwPf .st .rwpv')); };
   function mouth(v) { targets().forEach(function (el) { el.style.setProperty('--mo', v.toFixed(2)); }); }
@@ -10,7 +10,7 @@
     on = true; moodNow = mood || ''; window.__rwPetTalk = true; var c = window.rwPetCore; if (mood && c && c.S && c.S() && c.express) c.express(mood, Math.max(900, dur * 1000 + 250));
     targets().forEach(function (el) { el.classList.add('talk'); if (!el.querySelector(':scope>.tkw')) el.insertAdjacentHTML('beforeend', '<span class="tkw" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'); });
   }
-  function end() { on = false; moodNow = ''; window.__rwPetTalk = false; cancelAnimationFrame(raf); clearTimeout(endT); document.querySelectorAll('.talk').forEach(function (el) { el.classList.remove('talk'); el.style.removeProperty('--mo'); }); document.querySelectorAll('.tkw').forEach(function (x) { x.remove(); }); }
+  function end() { on = false; rec = false; uncap(); moodNow = ''; window.__rwPetTalk = false; cancelAnimationFrame(raf); clearTimeout(endT); document.querySelectorAll('.talk').forEach(function (el) { el.classList.remove('talk'); el.style.removeProperty('--mo'); }); document.querySelectorAll('.tkw').forEach(function (x) { x.remove(); }); }
   /* ความดังทุก 50 มิลลิวินาที: อ่านแยกจากตัวเล่น เสียงจึงไม่มีทางหายเพราะการวัด */
   async function envelope(url) {
     if (env[url]) return env[url]; try { var A = window.rwAudio && window.rwAudio(), b = await (await fetch(url)).arrayBuffer(), d = await A.decodeAudioData(b), ch = d.getChannelData(0), n = Math.floor(d.sampleRate * .05), o = [], mx = .01; for (var i = 0; i < ch.length; i += n) { var s = 0; for (var j = i; j < Math.min(ch.length, i + n); j += 8) s = Math.max(s, Math.abs(ch[j])); o.push(s); mx = Math.max(mx, s); } var ks = Object.keys(env); if (ks.length > 20) delete env[ks[0]]; return env[url] = o.map(function (v) { return v / mx; }); } catch (e) { return null; }
@@ -22,9 +22,15 @@
   document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#rwPetQ')) return; var q = !quiet(); try { localStorage.setItem('rw_pet_quiet', q ? '1' : '0'); } catch (er) {} if (q) window.rwPetTalk.stop(); qBtn(); showToast(q ? 'ปิดเสียงน้องแล้ว จนกว่าจะกดเปิดอีกครั้ง' : 'เปิดเสียงน้องแล้ว 🐾', 'info'); });
   function qMount() { if (document.getElementById('rwPetQ')) return; var r = document.getElementById('btnOpenCreateNote'); if (!r) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'rwPetQ'; b.className = 'rw-nofx'; r.parentNode.insertBefore(b, r); qBtn(); }
   setInterval(qMount, 2500); setTimeout(qMount, 600); setInterval(function () { if (on && window.rwPetHush()) window.rwPetTalk.stop(); qBtn(); }, 400);
-  function play(v, mood) {
+  /* ข้อความของเสียงที่กำลังพูด: ลอยเหนือน้องตัวที่เห็นอยู่ จนเสียงจบ (ใช้เมื่อเสียงไม่ได้มาจากบับเบิล) */
+  function cap(t) {
+    uncap(); if (!t) return; var L = targets().concat(Array.from(document.querySelectorAll('#rwPlay .me .in,#rwBag .doll .me'))).filter(function (e) { var r = e.getBoundingClientRect(); return r.width > 20 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; }), e = L[L.length - 1]; if (!e) return; var b = document.getElementById('rwPetBub'); if (b && b.classList.contains('on')) b.className = '';
+    var c = document.createElement('div'); c.id = 'rwPetCap'; c.setAttribute('role', 'status'); c.textContent = t; document.body.appendChild(c); var r = e.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight, y = r.top - h - 8; if (y < 54) y = Math.min(innerHeight - h - 12, r.bottom + 8); c.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; c.style.top = y + 'px';
+  }
+  function uncap() { var c = document.getElementById('rwPetCap'); if (c) c.remove(); }
+  function play(v, mood, own) {
     if (window.rwPetHush()) { if (on) window.rwPetTalk.stop(); return false; } if (on) return true; /* กำลังพูดอยู่ รอให้จบก่อน */ if (!au) { au = new Audio(); au.__rwK = 'fx'; au.addEventListener('ended', end); au.addEventListener('pause', function () { if (on && !au.__syn) end(); }); au.addEventListener('error', function () { if (on) end(); }); }
-    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; envelope(v.u).then(function (x) { E = x; }); au.src = v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
+    var m = v.m && v.m.length ? (v.m.indexOf(mood) >= 0 ? mood : v.m[0]) : mood, E = null; on = true; rec = true; if (!own) cap(v.t); envelope(v.u).then(function (x) { E = x; }); au.src = v.u; au.volume = .9; clearTimeout(endT); endT = setTimeout(end, 17000);
     au.play().then(function () { begin(m, isFinite(au.duration) && au.duration ? au.duration : 3); (function tick() { if (!on) return; var t = au.currentTime, k = E ? E[Math.floor(t / .05)] || 0 : .35 + .65 * Math.abs(Math.sin(t * 13)) * Math.abs(Math.sin(t * 5.3)); mouth(Math.min(1, k)); raf = requestAnimationFrame(tick); })(); }).catch(end); return true;
   }
   function babble(text, mood) {
@@ -37,8 +43,8 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden && on) { if (au) au.pause(); end(); } });
   var css = document.createElement('style'); css.id = 'rwTalkCss';
-  css.textContent = '#rwPetQ{flex:none;min-width:42px;min-height:42px;height:42px;border-radius:99px;font-size:12px;line-height:1.2;text-align:center;padding:0 8px;background:rgba(139,92,246,.32);border:1px solid rgba(196,181,253,.5)}#rwPetQ.off{background:rgba(71,85,105,.5);border-color:rgba(148,163,184,.4)}.tkm{display:none}.talk .m{display:none!important}.talk .tkm{display:block!important;transform-box:fill-box;transform-origin:50% 30%;transform:scale(calc(.75 + var(--mo,0)*.35),calc(.18 + var(--mo,0)*1.05))}'
+  css.textContent = '#rwPetCap{position:fixed;z-index:2147482600;width:max-content;max-width:min(270px,calc(100vw - 24px));padding:10px 16px;border-radius:22px;font-size:15px;line-height:1.5;text-align:center;color:#fff;background:#2b2e35;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 34px -12px #000;pointer-events:none;overflow-wrap:anywhere;animation:rwCapI .24s cubic-bezier(.2,1.4,.4,1)}@keyframes rwCapI{from{opacity:0;transform:translateY(10px) scale(.85)}}#rwPetQ{flex:none;min-width:42px;min-height:42px;height:42px;border-radius:99px;font-size:12px;line-height:1.2;text-align:center;padding:0 8px;background:rgba(139,92,246,.32);border:1px solid rgba(196,181,253,.5)}#rwPetQ.off{background:rgba(71,85,105,.5);border-color:rgba(148,163,184,.4)}.tkm{display:none}.talk .m{display:none!important}.talk .tkm{display:block!important;transform-box:fill-box;transform-origin:50% 30%;transform:scale(calc(.75 + var(--mo,0)*.35),calc(.18 + var(--mo,0)*1.05))}'
     + '.tkw{position:absolute;right:-2px;top:14%;z-index:6;display:flex;align-items:center;gap:2.5px;height:24px;padding:0 7px;border-radius:99px;background:rgba(15,23,42,.88);border:1px solid rgba(196,181,253,.6);box-shadow:0 0 14px rgba(167,139,250,.6);animation:rwTkIn .22s cubic-bezier(.2,1.5,.4,1)}@keyframes rwTkIn{from{transform:scale(.3);opacity:0}}.tkw i{width:3px;height:16px;border-radius:9px;background:linear-gradient(#67e8f9,#f0abfc);transform:scaleY(calc(.2 + var(--mo,0)*.8));transition:transform .06s linear}.tkw i:nth-child(2){transform:scaleY(calc(.3 + var(--mo,0)*.55))}.tkw i:nth-child(3){transform:scaleY(calc(.15 + var(--mo,0)*.85))}.tkw i:nth-child(4){transform:scaleY(calc(.25 + var(--mo,0)*.4))}';
   document.head.appendChild(css);
-  window.rwPetTalk = { play: play, babble: babble, on: function () { return on; }, mood: function () { return on ? moodNow : ''; }, stop: function () { if (au) au.pause(); end(); } };
+  window.rwPetTalk = { real: function () { return on && rec; }, play: play, babble: babble, on: function () { return on; }, mood: function () { return on ? moodNow : ''; }, stop: function () { if (au) au.pause(); end(); } };
 })();

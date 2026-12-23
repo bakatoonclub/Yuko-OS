@@ -27,6 +27,7 @@
     loading = false;
   }
   setInterval(refresh, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
+  var lastTap = 0; document.addEventListener('pointerdown', function () { lastTap = Date.now(); }, true);
   var off = function () { try { return localStorage.getItem('rw_pv_off') === '1' || localStorage.getItem('rw_pet_quiet') === '1'; } catch (e) { return false; } };
   var skinNow = function () { try { return window.rwPetCore.S().skin; } catch (e) { return ''; } };
   /* v2.555 เสียงตามเพศของน้อง: มีเสียงเพศตรงกันใช้ก่อน ไม่มีใช้เสียงที่ไม่ระบุเพศ ไม่ใช้เสียงเพศตรงข้าม */
@@ -36,17 +37,18 @@
     var n = norm(text); if (!n) return null;
     var fit = live.rows.filter(function (x) { return (!x.g || x.g === skinNow()) && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
     fit = bySex(fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }), sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
-    if (!hit.length) hit = fit.filter(function (x) { return x.n.length >= 4 && (n.indexOf(x.n) >= 0 || (n.length >= 4 && x.n.indexOf(n) >= 0)); });
+    if (!hit.length) hit = fit.filter(function (x) { return x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0); }); /* เดิมคำสั้นๆ ที่ซ้อนอยู่ในประโยคก็นับ จึงได้เสียงคนละเรื่องกับข้อความ */
     if (!hit.length){refresh(false);return null;}
     var own = hit.filter(function (x) { return x.g; }); if (own.length) hit = own; /* เสียงที่พากย์ให้ตัวนี้โดยเฉพาะมาก่อน */
     hit = byLv(hit, lvNow(mood)); var pool = fresh(hit), v = pool[Math.floor(Math.random() * pool.length)];
     recent.push(v.u); if (recent.length > 3) recent.shift(); return v;
   }
+  /* v2.604 กฎ: ข้อความที่เห็น = เสียงที่ได้ยินเสมอ • คืนข้อความของเสียงที่เล่นจริง ให้บับเบิลใช้คำนั้น • เสียงพากย์กำลังพูดอยู่ คืน false = รอให้จบก่อน */
   window.rwPetSay = function (text, mood, persona) {
     try {
       var said = ls('rw_pv_said', {}), t = String(text || '').slice(0, 120); if (t.length > 1) { said[t] = (said[t] || 0) + 1; var ks = Object.keys(said); if (ks.length > 120) ks.sort(function (a, b) { return said[a] - said[b]; }).slice(0, 30).forEach(function (k) { delete said[k]; }); put('rw_pv_said', said); }
       if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return;
-      if (window.rwPetTalk.on()) return; var v = pickVoice(t, mood, persona); if (v) window.rwPetTalk.play(v, mood); else if (t.length > 1) window.rwPetTalk.babble(t, mood);
+      if (window.rwPetTalk.on()) { if (window.rwPetTalk.real() && Date.now() - lastTap > 500) return false; window.rwPetTalk.stop(); } var v = pickVoice(t, mood, persona); if (v) { if (window.rwPetTalk.play(v, mood, 1) !== false) return v.t || text; } else if (t.length > 1) window.rwPetTalk.babble(t, mood);
     } catch (e) {}
   };
 
