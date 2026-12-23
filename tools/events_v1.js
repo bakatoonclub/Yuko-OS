@@ -40,7 +40,7 @@
   var css = document.createElement('style'); css.id = 'rwEvCss'; css.textContent =
     '#rwGiftBox{margin-bottom:10px}#rwGiftBox:empty{display:none}' +
     '.rwEvCard{position:relative;display:block;width:100%;text-align:left;color:#fff;border-radius:20px;padding:12px 14px;border:1px solid rgba(253,224,71,.45);background:radial-gradient(320px 120px at 0% 0%,rgba(236,72,153,.35),transparent 60%),radial-gradient(300px 120px at 100% 100%,rgba(251,191,36,.28),transparent 60%),#1a1326;box-shadow:0 0 18px rgba(251,191,36,.22)}' +
-    '.rwEvCard.new{animation:rwEvGlow 1.8s ease-in-out infinite}@keyframes rwEvGlow{50%{box-shadow:0 0 28px rgba(251,191,36,.6)}}' +
+    '.rwEvCard.new{animation:rwEvGlow 1.8s ease-in-out infinite}@keyframes rwEvGlow{50%{scale:1.012}}' +
     '.rwEvCard .hd{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:900}.rwEvCard .hd i{font-style:normal;font-size:11px;color:#fde68a}' +
     '.rwEvRow{display:flex;align-items:center;gap:10px;margin-top:8px}.rwEvRow .ic{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(255,255,255,.1)}.rwEvRow .tx{flex:1;min-width:0}.rwEvRow b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rwEvRow small{font-size:10.5px;color:#cbd5e1}' +
     '.rwEvTag{flex:none;font-size:10px;font-weight:900;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.12)}.rwEvTag.go{background:linear-gradient(90deg,#fde047,#fb923c);color:#1c1004}.rwEvTag.ok{background:rgba(34,197,94,.22);color:#86efac}' +

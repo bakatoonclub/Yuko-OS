@@ -3,8 +3,8 @@
 import * as T from 'three';
 import { person, pet as mkPet } from './chars.js';
 export function net(X) {
-  const { A, S, el, $, p, scene, label, cam, max, far } = X, P = new Map(); let ws = null, my = 0, tries = 0, tmr = 0, hb = 0, dead = false, sT = 0, last = '', idle = 0, first = 1, on = A.net !== undefined && A.netOn !== false;
-  const box = $('.jn'), chip = $('.ol'), esc = s => String(s || '').slice(0, 24); let q = [], showing = 0;
+  const { A, S, el, $, p, scene, label, cam, max, far } = X, P = new Map(); let hi = null, ws = null, my = 0, tries = 0, tmr = 0, hb = 0, dead = false, sT = 0, last = '', idle = 0, first = 1, on = A.net !== undefined && A.netOn !== false;
+  const box = $('.jn'), chip = $('.ol'), esc = s => String(s || '').slice(0, 24); let q = [], showing = 0; const pty = new Map(), hpP = new Map(); let lastH = -1; const out = m => { if (ws && ws.readyState === 1 && my) { ws.send(JSON.stringify(m)); return true; } return false; };
   /* แจ้งคนเข้า-ออก: หลายคนพร้อมกันรวมเป็นใบเดียว ไม่บังการเล่น */
   function tell(n, inn, more) { if (A.netTell && !A.netTell()) return; q.push([n, inn, more]); pump(); }
   function pump() { if (showing || !q.length || dead) return; const inn = q[0][1], same = q.filter(x => x[1] === inn), x = same[0]; q = same.length > 2 ? q.filter(y => y[1] !== inn) : (q.shift(), q); const d = document.createElement('div'); d.className = inn ? 'in' : 'out'; d.innerHTML = '<i></i><b></b><span></span>'; d.children[1].textContent = x[2] || esc(x[0]); d.children[2].textContent = x[2] ? '' : (same.length > 2 ? 'กับอีก ' + (same.length - 1) + ' คน ' : '') + (inn ? 'เข้ามาในโลก' : 'ออกจากโลกแล้ว'); box.appendChild(d); showing = 1; if (inn) A.sfx2 && A.sfx2('join'); setTimeout(() => d.classList.add('bye'), 2900); setTimeout(() => { d.remove(); showing = 0; pump(); }, 3250); }
@@ -12,25 +12,31 @@ export function net(X) {
   function add(f, a, quiet) { if (!f || f.i === my) return; drop(f.i, 1); P.set(f.i, { f, x: a[0] / 10, z: a[1] / 10, y: a[2] / 10, r: a[3] / 100, s: a[4] | 0, sp: 0, g: null, t: Math.random() * 9, at: 0 }); if (!quiet) tell(f.n, 1); count(); }
   const free = o => { if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); } };
   function drop(i, quiet) { const u = P.get(i); if (!u) return; free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f.n, 0); count(); }
-  function body(u) { u.g = person({ hair: u.f.h, cloth: u.f.c, cloth2: '#fff', wand: 1 }); const l = label(u.f.n + '  ' + u.f.l, { s: .0052, c: '#bfe6ff' }); l.position.y = 1.82; u.g.add(l); try { u.q = mkPet(u.f.p, u.f.pc); } catch (e) { u.q = mkPet('k_ghost', u.f.pc); } for (const g of [u.g, u.q]) g.traverse(m => { if (m.isMesh) m.castShadow = false; }); scene.add(u.g, u.q); u.gx = u.x; u.gy = u.y; u.gz = u.z; u.gr = u.r; u.qx = u.x + 1; u.qz = u.z + 1; }
+  function body(u) { u.g = person({ sex: u.f.g, skin: u.f.k, hair: u.f.h, cloth: u.f.c, cloth2: '#fff', wand: 1 }); const l = label(u.f.n + '  ' + u.f.l, { s: .0052, c: '#bfe6ff' }); l.position.y = 1.82; u.g.add(l); try { u.q = mkPet(u.f.p, u.f.pc); } catch (e) { u.q = mkPet('k_ghost', u.f.pc); } for (const g of [u.g, u.q]) g.traverse(m => { if (m.isMesh) m.castShadow = false; }); scene.add(u.g, u.q); u.gx = u.x; u.gy = u.y; u.gz = u.z; u.gr = u.r; u.qx = u.x + 1; u.qz = u.z + 1; }
   function msg(e) {
     let o; try { o = JSON.parse(e.data); } catch (x) { return; } if (!Array.isArray(o)) return; const t = o[0];
     if (t === 1) { const u = P.get(o[1]); if (u) { u.x = o[2] / 10; u.z = o[3] / 10; u.y = o[4] / 10; u.r = o[5] / 100; u.s = o[6] | 0; } }
     else if (t === 2) { my = o[1]; [...P.keys()].forEach(i => drop(i, 1)); (o[2] || []).forEach(x => add(x[0], x[1], 1)); count(); if (first) { first = 0; if (P.size) tell('', 1, 'มีผู้เล่นอื่นอยู่ในโลก ' + P.size + ' คน'); } }
     else if (t === 3) add(o[1], o[2]); else if (t === 4) drop(o[1]);
+    else if (t === 10) { const u = o[1] && P.get(o[1].i); if (u) { u.f = o[1]; free(u.g); free(u.q); u.g = u.q = null; } }
+    else if (t === 11) { if (!o[1]) X.tip({ party: 'คนนี้มีปาร์ตี้อยู่แล้ว', full: 'ปาร์ตี้เต็มแล้ว (5 คน)', gone: 'คำชวนหมดอายุหรือเขาออกไปแล้ว' }[o[2]] || 'ชวนไม่สำเร็จ'); else { const u = P.get(o[1]); if (u) X.asked(o[1], u.f); } }
+    else if (t === 12) { const was = pty.size; pty.clear(); (o[1] || []).forEach(i => { if (i !== my) pty.set(i, hpP.get(i) || 100); }); if (pty.size && !was) X.tip('เข้าปาร์ตี้แล้ว'); else if (!pty.size && was) X.tip('ออกจากปาร์ตี้แล้ว'); lastH = -1; X.party(); }
+    else if (t === 14) { const u = P.get(o[1]); X.said(u ? u.f.n : 'คุณ', String(o[2] || '')); }
+    else if (t === 15) { hpP.set(o[1], o[2]); if (pty.has(o[1])) { pty.set(o[1], o[2]); X.party(); } }
+    else if (t === 6 && !o[1]) X.tip('ข้อความนี้ส่งไม่ได้');
   }
   async function join() {
-    clearTimeout(tmr); if (dead || ws || !on || document.hidden) return; ws = 0; let c = null; try { c = await A.net(); } catch (e) {} if (!c || dead) { ws = null; return c === false ? 0 : later(); }
+    clearTimeout(tmr); if (dead || ws || !on || document.hidden || !S.ch0) return; ws = 0; let c = null; try { c = await A.net(); } catch (e) {} if (!c || dead) { ws = null; return c === false ? 0 : later(); }
     let w; try { w = new WebSocket(c[0], c[1]); } catch (e) { ws = null; return later(); } ws = w;
-    w.onopen = () => { tries = 0; last = ''; w.send(JSON.stringify([0, { n: A.me.name, l: S.lv, h: A.me.hair, c: A.me.cloth, p: A.pet.id, pc: A.pet.col, pn: A.pet.name, x: Math.round(p.x * 10), z: Math.round(p.z * 10) }])); clearInterval(hb); hb = setInterval(() => { if (w.readyState === 1) w.send('p'); }, 40000); };
-    w.onmessage = msg; w.onclose = e => { if (ws !== w) return; ws = null; my = 0; clearInterval(hb); [...P.keys()].forEach(i => drop(i, 1)); count(); if (e.code === 4001) { on = false; X.tip('เปิดโลกนี้จากอีกเครื่องแล้ว เครื่องนี้เล่นคนเดียวต่อ'); return; } later(); };
+    const inf = () => ({ n: A.me.name, l: S.lv, h: A.me.hair, c: A.me.cloth, k: A.me.skin, g: A.me.sex, j: S.cls, p: A.pet.id, pc: A.pet.col, pn: A.pet.name, x: Math.round(p.x * 10), z: Math.round(p.z * 10) }); hi = () => { if (w.readyState === 1) w.send(JSON.stringify([0, inf()])); }; w.onopen = () => { tries = 0; last = ''; hi(); clearInterval(hb); hb = setInterval(() => { if (w.readyState === 1) w.send('p'); }, 40000); };
+    w.onmessage = msg; w.onclose = e => { if (ws !== w) return; ws = null; my = 0; clearInterval(hb); [...P.keys()].forEach(i => drop(i, 1)); if (pty.size) { pty.clear(); X.party(); } count(); if (e.code === 4001) { on = false; X.tip('เปิดโลกนี้จากอีกเครื่องแล้ว เครื่องนี้เล่นคนเดียวต่อ'); return; } later(); };
   }
   function later() { if (dead || !on) return; tmr = setTimeout(join, [3000, 7000, 15000, 40000, 90000][Math.min(4, tries++)]); }
   const off = () => { clearInterval(hb); clearTimeout(tmr); const w = ws; ws = null; my = 0; if (w) try { w.close(); } catch (e) {} [...P.keys()].forEach(i => drop(i, 1)); count(); };
   let hidT = 0; const vis = () => { clearTimeout(hidT); if (document.hidden) hidT = setTimeout(off, 25000); else if (!ws) { tries = 0; join(); } }; document.addEventListener('visibilitychange', vis);
-  function step(dt, tm) {
+  let hT = 0; function step(dt, tm) {
     if (ws && ws.readyState === 1 && my && (sT -= dt) <= 0) { const m = JSON.stringify([1, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(p.y * 10), Math.round(Math.atan2(Math.sin(p.ry), Math.cos(p.ry)) * 100), (p.swim ? 1 : 0) | (p.air ? 2 : 0) | (p.atk > 0 ? 8 : 0)]); if (m !== last || (idle += .125) > 6) { ws.send(m); last = m; idle = 0; } sT = .125; }
-    if (!P.size) return; const L = [...P.values()]; for (const u of L) u.d = Math.hypot(u.x - p.x, u.z - p.z); if (L.length > max()) L.sort((a, b) => a.d - b.d); let mk = 1;
+    if (pty.size) { const h = Math.max(0, Math.round(p.hp / X.mhp() * 100)); if (Math.abs(h - lastH) >= 4 && (hT -= dt) <= 0) { hT = 1; lastH = h; out([15, h]); } } if (!P.size) return; const L = [...P.values()]; for (const u of L) u.d = Math.hypot(u.x - p.x, u.z - p.z); if (L.length > max()) L.sort((a, b) => a.d - b.d); let mk = 1;
     L.forEach((u, j) => {
       const see = j < max() && u.d < far(); if (!see) { if (u.g) u.g.visible = u.q.visible = false; return; } if (!u.g) { if (!mk) return; mk = 0; body(u); } u.g.visible = true; u.q.visible = j < max() / 2;
       const k = Math.min(1, dt * 9), jump = Math.hypot(u.x - u.gx, u.z - u.gz) > 14; const ox = u.gx, oz = u.gz; if (jump) { u.gx = u.x; u.gz = u.z; u.gy = u.y; u.qx = u.x + 1; u.qz = u.z + 1; } else { u.gx += (u.x - u.gx) * k; u.gz += (u.z - u.gz) * k; u.gy += (u.y - u.gy) * k; } const v = jump ? 0 : Math.hypot(u.gx - ox, u.gz - oz) / Math.max(.001, dt); u.sp += (v - u.sp) * Math.min(1, dt * 8); u.gr += Math.atan2(Math.sin(u.r - u.gr), Math.cos(u.r - u.gr)) * k; u.at = u.s & 8 ? Math.max(.05, u.at > 0 ? u.at - dt * 3 : 1) : 0;
@@ -38,5 +44,5 @@ export function net(X) {
       if (u.q.visible) { const a = Math.atan2(u.gx - u.qx, u.gz - u.qz), D = Math.hypot(u.gx - u.qx, u.gz - u.qz), m = D > 1.7 ? Math.min(1, dt * 3.2) * (D - 1.5) : 0; u.qx += Math.sin(a) * m; u.qz += Math.cos(a) * m; u.q.position.set(u.qx, Math.max(X.H(u.qx, u.qz), -1.9), u.qz); u.q.rotation.y = a; u.q.userData.pose(tm + u.t, m / Math.max(.001, dt), 0, 0); }
     });
   }
-  setTimeout(join, 900); return { step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
+  setTimeout(join, 900); return { pty, my: () => my, invite: i => out([11, i]), accept: i => out([12, i]), quit: () => out([13]), chat: t => out([14, t]), hello() { if (hi) hi(); else if (!ws) join(); }, step, P, set(v) { on = v && !!A.net; tries = 0; if (on) join(); else off(); }, on: () => on, live: () => !!my, stop() { dead = true; document.removeEventListener('visibilitychange', vis); clearTimeout(hidT); off(); } };
 }

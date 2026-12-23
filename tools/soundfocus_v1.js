@@ -59,7 +59,7 @@
     if (ps()) ps().duck(fx);
     if (canVol) live.forEach(function (o) { if (kind(o) || o.srcObject || o.__rwIn || o.__rwOut) return; if (fx && o.__rwDk == null && aud(o)) { o.__rwDk = o.volume; ramp(o, o.volume * .3, 200); } else if (!fx && o.__rwDk != null) { var v = o.__rwDk; o.__rwDk = null; ramp(o, v, 350); } }); /* น้องพูด: เสียงหลักเบาลง */
   }, 300);
-  var zc = document.createElement('style'); zc.id = 'rwStZ'; zc.textContent = '#memberProfileModal:not(.hidden)~#storyViewerModal,body:has(#memberProfileModal:not(.hidden)) #storyViewerModal{z-index:9400}'; document.head.appendChild(zc); /* Story เปิดจากโปรไฟล์ต้องอยู่เหนือโปรไฟล์ */
+  var zc = document.createElement('style'); zc.id = 'rwStZ'; zc.textContent = '#memberProfileModal:not(.hidden)~#storyViewerModal,html.uiMember #storyViewerModal{z-index:9400}'; document.head.appendChild(zc); /* Story เปิดจากโปรไฟล์ต้องอยู่เหนือโปรไฟล์ */
   /* มีเพลง/คลิปหลักเล่นอยู่ → เสียงเอฟเฟกต์สังเคราะห์ทุกตัวเงียบ (ปุ่ม แจ้งเตือน) • ยกเว้นเสียงของน้อง สายเรียกเข้าและตอนลองเสียงในหน้าตั้งค่า */
   var ringing = false, petAt = false, PETUI = '#rwPh,#rwPlay,#rwPf,#rwBag,#rwMk,#rwMkPv,#rwPetPnl,#rwArena,#rwAr,#rwMg,.rwMg,#rwWd';
   window.rwPetSnd = function () { petAt = true; setTimeout(function () { petAt = false; }, 0); }; /* เสียงของน้องดังได้เสมอ: เรียกก่อนสร้างเสียง */

@@ -42,38 +42,10 @@
     const style = document.createElement('style');
     style.id = 'rwWorldTouchCss';
     style.textContent = `
-      #rwWld .rt { display: flex; gap: 5px; }
       #rwWd .rwWorldGfxButton { pointer-events: auto; flex: none; min-width: 44px; min-height: 44px; border-radius: 12px; background: #142024; color: #fff; font-size: 17px; }
-      @media (max-height: 480px) {
-        #rwWld:not(.rwWorldTouch) .side { right: calc(138px + var(--r)); }
-      }
-      #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-      #rwWld.rwWorldTouch .top { gap: 5px; }
-      #rwWld.rwWorldTouch .me { gap: 5px; padding: 4px 8px 4px 4px; }
-      #rwWld.rwWorldTouch .me > div { min-width: 0; max-width: min(30vw, 128px); }
-      #rwWld.rwWorldTouch .me .br { width: 100%; height: 7px; }
-      #rwWld.rwWorldTouch .lv { width: 25px; height: 25px; font-size: 11px; }
-      #rwWld.rwWorldTouch .nm { font-size: 12.5px; }
-      #rwWld.rwWorldTouch .top .ib, #rwWld.rwWorldTouch .side .ib { width: 44px; height: 44px; }
-      #rwWld.rwWorldTouch .ib svg { width: 17px; height: 17px; }
-      #rwWld.rwWorldTouch .qs { top: calc(54px + var(--t)); }
-      #rwWld.rwWorldTouch .qs div { font-size: 12.5px; padding: 4px 10px; }
-      #rwWld.rwWorldTouch .arw, #rwWld.rwWorldTouch .boss, #rwWld.rwWorldTouch .tips { font-size: 12px; }
-      #rwWld.rwWorldTouch .zone b { font-size: clamp(16px, 3vmin, 21px); }
-      #rwWld.rwWorldTouch .zone span, #rwWld.rwWorldTouch .wh small { font-size: 12px; }
-      #rwWld.rwWorldTouch .wh b { font-size: 13px; }
-      #rwWld.rwWorldTouch .bx p { font-size: 13px; overflow-wrap: anywhere; }
-      #rwWld.rwWorldTouch .op button { font-size: 13px; min-height: 44px; padding-inline: 12px; }
-      #rwWld.rwWorldTouch .gr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
-      #rwWld.rwWorldTouch .map { width: clamp(52px, 10vmin, 84px); height: auto; aspect-ratio: 1; }
-      @media (min-height: 481px) {
-        #rwWld.rwWorldTouch .side { top: calc(clamp(77px, 13vmin, 105px) + var(--t)); }
-      }
-      @media (max-height: 480px) {
-        #rwWld.rwWorldTouch .side { top: calc(60px + var(--t)); right: calc(10px + var(--r)); gap: 4px; }
-        #rwWld.rwWorldTouch .bx { max-height: 68dvh; padding: 12px; }
-      }`;
-    style.textContent += 'html.rwInW :is(#rwMk,#rwBag,#rwPmkW,#rwPf){background:rgba(8,10,20,.42)!important;animation:rwInWi .3s cubic-bezier(.2,1.1,.4,1)}@keyframes rwInWi{from{opacity:0;transform:translateY(26px)}}';
+      #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }`; /* v2.621 ขนาดปุ่มและแถบในโลก 3 มิติอยู่ใน tools/world3d/game.js ที่เดียว */
+    /* อยู่ในโลก = หน้าหลักข้างหลังหยุดวาดและหยุดแอนิเมชันทั้งหมด (จำตำแหน่งเลื่อนไว้) เครื่องทุ่มให้เกมอย่างเดียว */
+    style.textContent += 'html.rwInWorld main,html.rwInWorld aside{content-visibility:hidden;visibility:hidden!important}html.rwInWorld :is(#rwPet,#rwPetBub,#rwWcOrb,#rwQOrb,#rwEvBub,#rwFanD,#rwLogoFab,#rwFcBtn,#rwPsDisc,.fb-floating-nav,#mobileHeader,body>header,body>canvas){display:none!important}html.rwInWorld:not(.rwInW) body>*:not(#rwWld):not(#rwWld *),html.rwInWorld:not(.rwInW) body>*:not(#rwWld) *{animation-play-state:paused!important}html.rwInW :is(#rwMk,#rwBag,#rwPmkW,#rwPf){background:rgba(8,10,20,.42)!important;animation:rwInWi .3s cubic-bezier(.2,1.1,.4,1)}@keyframes rwInWi{from{opacity:0;transform:translateY(26px)}}';
     document.head.appendChild(style);
   }
   /* ระดับภาพ: อัตโนมัติ = ให้เกมเลือกจากชิปแล้ววัดจริง (tools/world3d/chip.js) • รอบก่อนเปิดแล้วเด้ง/ค้าง = เริ่มเบาสุด */
@@ -144,7 +116,9 @@
     bar.appendChild(button);
   }
   /* พลังน้องจากหน้าหลัก (เลเวล ชุด การ์ด ตีบวก) อ่านสดทุก 3 วิ */
-  let psT = 0, psV = null; function petStat() { if (Date.now() - psT > 3000 || !psV) { psT = Date.now(); let i = null; try { i = window.rwPetArena.info(); } catch (e) {} const t = (i && i.st) || {}; psV = { lv: (i && i.plv) || 1, atk: +t.atk || 0, def: +t.def || 0, luk: +t.luk || 0 }; } return psV; }
+  let psT = 0, psV = null, psM = ''; function petStat(id) { if (Date.now() - psT > 3000 || !psV) { psT = Date.now(); let i = null; try { i = window.rwPetArena.info(); } catch (e) {} const t = (i && i.st) || {}; psM = (i && i.skin) || ''; psV = { lv: (i && i.plv) || 1, atk: +t.atk || 0, def: +t.def || 0, luk: +t.luk || 0 }; } if (!id || id === psM) return psV; return { lv: psV.lv, atk: Math.round(psV.atk * .8), def: Math.round(psV.def * .8), luk: Math.round(psV.luk * .8) }; } /* ตัวที่ไม่ใช่น้องหลักใช้พลัง 80% */
+  function petsOwn() { const P = core(), C = window.rwPetCore; if (!P || !C.pets) return []; return C.pets().map(function (id) { const it = window.rwPetItem(id) || {}; let h = ''; try { h = window.rwPetMini({ skin: id, eq: id === P.skin ? P.eq : (P.eqBy && P.eqBy[id] && P.eqBy[id].eq) || {}, mood: 'happy' }) || ''; } catch (e) {} return { id: id, n: String(id === P.skin ? P.name || it.n || 'น้อง' : it.n || 'น้อง').slice(0, 20), col: GH[id] || it.col || '#cdbcff', main: id === P.skin, html: h }; }); }
+  let verF = null; setInterval(function () { if (verF) try { verF(); } catch (e) {} }, 15000); function newVer() { try { return detectedNewVersion && compareVersions(detectedNewVersion, APP_VERSION) > 0 ? detectedNewVersion : ''; } catch (e) { return ''; } }
   let busy = 0; const flag = function (k) { try { return localStorage.getItem('rw_w3_' + k) !== '0'; } catch (e) { return true; } };
   /* ชื่อชิปกราฟิกของเครื่อง (ใช้เลือกระดับเริ่มต้น ไม่ส่งออกจากตรงนี้) */
   function gpuName() { try { const c = document.createElement('canvas'), g = c.getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n; } catch (e) { return ''; } }
@@ -159,24 +133,26 @@
     if (busy || document.getElementById('rwWld')) return; busy = 1; const P = core() || {}, cu = typeof getCurrentUser === 'function' ? getCurrentUser() || {} : {}, id = P.skin || 'k_ghost', it = window.rwPetItem && window.rwPetItem(id); let h = 0; String(cu.id || 'x').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
     const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
     try {
-      const mod = await import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), D = window.rwDev || {}, H0 = document.documentElement.classList;
+      const got = await Promise.all([import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), Promise.race([fetch(new URL('world/data.json?v=' + APP_VERSION, location.href).href).then(function (r) { return r.ok ? r.json() : null; }), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () { return null; })]), DT = got[1] || undefined, mod = got[0], D = window.rwDev || {}, H0 = document.documentElement.classList;
       try { localStorage.setItem('rw_w3_open', '1'); } catch (e) {}
       const run = mod.start({
         tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: worldGraphics(), gpu: gpuName(),
-        gset: function (k, v) { const M = { lv: 'w3', shadow: 'w3s', fps: 'w3f', res: 'w3r', far: 'w3d' }; if (M[k]) window.rwGfx.gx(M[k], v); else try { localStorage.setItem('rw_w3_' + k, v); } catch (e) {} }, netOn: flag('net'), netTell: function () { return flag('tell'); },
+        gset: function (k, v) { const M = { lv: 'w3', shadow: 'w3s', fps: 'w3f', res: 'w3r', far: 'w3d' }; if (M[k]) window.rwGfx.gx(M[k], v); else try { localStorage.setItem('rw_w3_' + k, v); } catch (e) {} }, gget: function (k) { try { return localStorage.getItem('rw_w3_' + k); } catch (e) { return null; } }, netOn: flag('net'), netTell: function () { return flag('tell'); },
         net: async function () { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.user.getIdToken || window.__rwViewAs) return null; return ['wss://yuko-media-app.tetsuyatabasa.workers.dev/?room=w3', ['rw1', await C.user.getIdToken()]]; },
         perf: function (o) { try { localStorage.setItem('rw_w3_pf', JSON.stringify(o)); } catch (e) {} }, me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
         pet: { id: id, col: GH[id] || (it && it.col) || '#cdbcff', name: String(info.name || 'น้อง').slice(0, 20), atk: Math.min(8, Math.round((info.plv || 1) / 3)) },
-        load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const TT = function (x) { let t = +x.xp || 0; for (let i = 1; i < (+x.lv || 1); i++) t += 40 + i * i * 14; return t; }, dx = p.wd ? TT(s) - TT(p.wd) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
+        load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const dx = p.wd && p.wd.v === s.v ? (+s.tx || 0) - (+p.wd.tx || 0) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
         room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
-        market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function (k) { return window.rwW3Vox && window.rwW3Vox.fx ? window.rwW3Vox.fx(k) : 0; }, petStat: petStat, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
+        market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function (k) { return window.rwW3Vox && window.rwW3Vox.fx ? window.rwW3Vox.fx(k) : 0; }, petStat: petStat, pets: petsOwn, data: DT, zoom: window.__rwFit ? Math.max(1, (window.parent.innerWidth || innerWidth) / innerWidth) : 1,
+        isFriend: function (u) { const o = (state.users || []).find(function (x) { return x.cloudUid === u; }), me = getCurrentUser(); return !!(o && me && getFriendStatus(me, o.id) !== 'none'); }, friend: function (u) { const o = (state.users || []).find(function (x) { return x.cloudUid === u; }); if (!o) return false; try { performFriendAction('add', o.id); return true; } catch (e) { return false; } },
+        newVer: newVer, onVer: function (f) { verF = f; }, update: function () { try { window.rwPetCore.save(); } catch (e) {} reloadLatestVersion(); }, backup: function (o) { const p = core(); if (p && !p.wdOld) p.wdOld = o; }, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
         actor: function () { const C = window.YukoCloud; return !!(C && C.user && (C.myRole === 'owner' || window.rwVoiceActor)); }, studio: function (id, back) { side(function () { if (window.rwW3Vox) window.rwW3Vox.open(id); else window.rwVoiceStudio('new', id); }, ['rwVx', 'rwVo'])(back); },
         party: window.rwPartyOpen ? side(function () { window.rwPartyOpen(); }, 'rwMg') : null, mart: function (t, back) { side(function () { window.rwPmk.open(t === 'sell' ? 'mine' : 'shop'); }, ['rwPmkW', 'rwPmkS'])(back); },
-        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
+        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { document.documentElement.classList.remove('rwInWorld'); window.__rw3d = null; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
       });
       const world = document.getElementById('rwWld');
-      worldStyle(); setTimeout(function () { try { if (window.__rw3d === run) localStorage.setItem('rw_w3_open', '0'); } catch (e) {} }, 9000);
+      document.documentElement.classList.add('rwInWorld'); worldStyle(); setTimeout(function () { try { if (window.__rw3d === run) localStorage.setItem('rw_w3_open', '0'); } catch (e) {} }, 9000);
       if (touchWorld()) world?.classList.add('rwWorldTouch');
       window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
     } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
