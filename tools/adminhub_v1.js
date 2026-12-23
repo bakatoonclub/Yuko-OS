@@ -80,6 +80,6 @@
     '#rwHub h4{font-size:12px;font-weight:900;color:#a5b4fc;margin:14px 2px 7px}#rwHub .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:640px){#rwHub .g{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
     '#rwHub .g button{text-align:left;padding:10px 11px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}#rwHub .g button[hidden],#rwHub section[hidden]{display:none}#rwHub .g i{font-style:normal;font-size:20px}#rwHub .g b{display:block;font-size:12.5px;margin-top:3px}#rwHub .g small{display:block;font-size:10.5px;color:#94a3b8;line-height:1.35}' +
     '#rwHub [data-out]{font-size:11.5px;color:#cbd5e1;margin-top:10px;word-break:break-word}' +
-    'body:has(#rwHub) :is(#rwPetBub,#rwPet,#rwQOrb,#rwWcOrb,#rwEvBub,#rwFcBtn){visibility:hidden!important}';
+    'html.uiCov :is(#rwPetBub,#rwPet,#rwQOrb,#rwWcOrb,#rwEvBub,#rwFcBtn){visibility:hidden!important}';
   document.head.appendChild(css);
 })();
