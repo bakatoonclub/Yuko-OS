@@ -96,11 +96,6 @@
   };
 
   /* ---------- สตูดิโอ ---------- */
-  var actor = false, actorFor = '';
-  setInterval(function () {
-    var C = CU(); if (!C || actorFor === C.user.uid) return; actorFor = C.user.uid; actor = false;
-    C.db.collection('voiceActors').doc(C.user.uid).get().then(function (d) { actor = !!d.exists; if (window.rwCreatorSet) window.rwCreatorSet('voice', actor); }).catch(function () { actorFor = ''; });
-  }, 8000);
   var css = document.createElement('style'); css.id = 'rwVoCss';
   css.textContent = '#rwVo [data-qs]{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.75);border-radius:inherit}#rwVo .qsh{width:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px max(env(safe-area-inset-bottom),16px);border-radius:24px 24px 0 0;background:#1d1736;animation:rwVoQs .25s cubic-bezier(.2,1.1,.4,1)}@keyframes rwVoQs{from{transform:translateY(30px);opacity:0}}@media(min-width:640px){#rwVo [data-qs]{align-items:center;padding:16px}#rwVo .qsh{max-width:480px;border-radius:24px}}#rwVo .qh{margin-top:10px;font-size:12px;color:#c4b5fd;line-height:1.5}#rwVo .qsh .ch button{min-height:40px}#rwVo .qb{display:flex;gap:8px;margin-top:10px}#rwVo .qsh button:not(.qx):not([data-q1=mood]){min-height:48px;border-radius:16px;font-size:14.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.12)}#rwVo .qb button{flex:1}#rwVo .qsh .go1{background:linear-gradient(135deg,#ef4444,#db2777)!important}#rwVo .qsh .on{background:#b91c1c!important}#rwVo .qsh .qsend{width:100%;margin-top:12px;background:linear-gradient(135deg,#10b981,#06b6d4)!important}#rwVo .qsh .qkeep{width:100%;margin-top:8px}#rwVo .qsh .qx{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1)}' + '#rwVo{position:fixed;inset:0;z-index:9760;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}#rwVo .sh{width:100%;max-width:520px;height:min(94dvh,900px);display:flex;flex-direction:column;border-radius:30px 30px 0 0;overflow:hidden;background:radial-gradient(420px 220px at 10% 0,rgba(236,72,153,.3),transparent 70%),radial-gradient(420px 240px at 100% 0,rgba(56,189,248,.22),transparent 70%),#110e22;border:1px solid rgba(196,181,253,.35);animation:rwVoUp .36s cubic-bezier(.2,1.2,.4,1)}@keyframes rwVoUp{from{transform:translateY(46px);opacity:0}}'
     + '@media(min-width:640px){#rwVo{align-items:center}#rwVo .sh{border-radius:30px;height:min(90dvh,820px)}}@media(min-width:900px){#rwVo .sh{max-width:940px}#rwVo .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#rwVo .two>.colB{position:sticky;top:0}}'
@@ -335,6 +330,7 @@
     } catch (e) { var bd = el && el.querySelector('.bd'); if (bd) bd.innerHTML = '<p style="padding:20px;font-size:12px;color:#fda4af">โหลดไม่สำเร็จ (ต้องวางกฎ Firestore ชุดใหม่ก่อน)</p>'; }
   }
   async function record() {
+    if (!window.rwCanVoiceStudio?.()) return showToast('สิทธิ์สตูดิโอพากย์เปลี่ยนไป', 'warn');
     if (recording()) { mr.stop(); return; }
     if (sending) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เบราว์เซอร์นี้อัดเสียงไม่ได้ ใช้ปุ่มอัปโหลดไฟล์แทนค่ะ', 'warn');
@@ -364,8 +360,9 @@
   }
   /* อัปโหลด+บันทึก 1 เสียง (ใช้ทั้งหน้าพากย์และหน้าหลายไฟล์) */
   async function pushVoice(o) {
-    var C = CU(), rate = o.rate || window.rwVoiceRate(o.text), rude = o.rude != null ? o.rude : rate !== 'all', fd = new FormData(); if (!C) throw new Error('ยังไม่ได้เข้าสู่ระบบ'); fd.append('file', o.blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
+    var C = CU(), rate = o.rate || window.rwVoiceRate(o.text), rude = o.rude != null ? o.rude : rate !== 'all', fd = new FormData(); if (!C || !window.rwCanVoiceStudio?.()) throw new Error('ไม่มีสิทธิ์ส่งเสียงพากย์'); var uid = C.user.uid; fd.append('file', o.blob, 'voice'); fd.append('upload_preset', 'yuko_unsigned'); fd.append('folder', 'yuko/voice/' + C.user.uid);
     var r = await fetch('https://api.cloudinary.com/v1_1/v2kacv7m/video/upload', { method: 'POST', body: fd }), j = await r.json(); if (!r.ok || !j.public_id) throw new Error((j.error && j.error.message) || 'อัปโหลดไม่สำเร็จ'); if (j.duration && j.duration > 15.5) throw new Error('เสียงยาวเกิน 15 วินาที');
+    if (C.user?.uid !== uid || !window.rwCanVoiceStudio?.()) throw new Error('สิทธิ์ส่งเสียงพากย์เปลี่ยนไป');
     var me = (state.users || []).find(function (u) { return u.id === state.currentUserId; }) || {};
     var nd = { text: o.text.slice(0, 120), norm: norm(o.text), moods: o.moods || [], persona: o.persona || '', ...(o.sex ? { sex: o.sex } : {}), ...(o.lv ? { lv: o.lv } : {}), ...(rate !== 'all' ? { rate: rate } : {}), ...(rude ? { rude: true } : {}), ...(o.tg ? { tg: o.tg } : {}), url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_256k/' + j.public_id + '.mp3', ...(o.rep ? { rep: o.rep } : {}), status: isOwner() ? stOf(rate) : 'pending', by: C.user.uid, byName: String(me.displayName || me.username || 'ทีมงาน').slice(0, 60), ts: Date.now() }; var rf = await C.db.collection('petVoice').add(nd); if (!isOwner() && rf && typeof rwNotifyUser === 'function') { var ow = (state.users || []).find(function (u) { return u.cloudUid && window.rwRankOf && window.rwRankOf(u.cloudUid) === 'owner'; }); if (ow) rwNotifyUser(ow.id, 'voice', 'vox_' + rf.id, nd.text); } if (mineC) mineC.docs.unshift({ id: rf && rf.id, data: function () { return nd; } });
   }
@@ -388,8 +385,11 @@
   var solo = false; /* เปิดมาเพื่อไอเท็มชิ้นเดียว ปิดแล้วกลับไปที่การ์ด */
   async function open(startTab, target, preset, mood) {
     var C = CU(); if (!C) return showToast('เข้าสู่ระบบ Cloud ก่อนค่ะ', 'warn');
-    if (!isOwner() && !window.rwVoiceActor) { actor = false; if (!window.__rwViewAs) try { var d = await C.db.collection('voiceActors').doc(C.user.uid).get(); actor = d.exists; if (actor && window.rwCreatorSet) window.rwCreatorSet('voice', true); } catch (e) {} if (!actor) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn'); }
-    if (el) await close(true); solo = false; qs = null; redo = null; find = ''; lf = 'todo'; vdocs = []; tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
+    var uid = C.user.uid;
+    if (!window.rwCanVoiceStudio?.()) return showToast('เฉพาะนักพากย์ที่เจ้าของให้สิทธิ์ค่ะ', 'warn');
+    if (el) await close(true);
+    if (!window.rwCanVoiceStudio?.() || C.user?.uid !== uid) return;
+    solo = false; qs = null; redo = null; find = ''; lf = 'todo'; vdocs = []; tab = startTab || 'new'; tgSel = target || ''; setBlob(null); sending = false; el = document.createElement('div'); el.id = 'rwVo';
     el.innerHTML = '<div class="sh"><div class="hd"><span class="logo">🎙️</span><div><b>สตูดิโอพากย์น้อง</b><small></small></div><button type="button" data-v="mute" title="เปิด/ปิดเสียงพากย์ในเครื่องนี้" aria-label="เปิดปิดเสียงพากย์">' + (off() ? '🔇' : '🔊') + '</button><button type="button" data-v="x">✕</button></div><div class="tb"></div><div class="bd"></div><input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac,.caf,.aif,.aiff" hidden></div>';
     if (window.rwPetLines) window.rwPetLines.load(true).then(function () { if (el && tab === 'new' && !recording() && !blob) draw(); });
     document.body.appendChild(el); draw(); if (tab !== 'new') load(); else try { if (window.rwPetLines && Date.now() - (+localStorage.getItem('rw_vl_auto') || 0) > 864e5 && lines('').filter(function (x) { return !x.h; }).length < 25) { localStorage.setItem('rw_vl_auto', String(Date.now())); moreLines(null); } } catch (e) {} /* ประโยคเหลือน้อย = แต่งเพิ่มให้เองวันละครั้ง */ document.addEventListener('keydown', key, true); refresh(true).then(function () { if (el && tab === 'new') { head(); redrawLines(); } }); loadDocs();

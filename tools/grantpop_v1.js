@@ -3,7 +3,7 @@
 (function () {
   if (window.__rwGrant) return; window.__rwGrant = 1;
   var E = function (s) { return escapeHtml(String(s == null ? '' : s)); };
-  var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ', viewDonations: 'ดูรายการสนับสนุน' };
+  var PN = { post: 'โพสต์ฟีด', comment: 'คอมเมนต์', chat: 'แชต', media: 'ส่งรูปและเสียง', call: 'โทร', createGroup: 'สร้างกลุ่ม', createPage: 'สร้างเพจ', live: 'ไลฟ์สด', ai: 'ใช้ยูโกะ AI', voiceStudio: 'ใช้สตูดิโอนักพากย์และ RealTake', editCatalog: 'จัดการไอเท็มและสัตว์', manageUsers: 'จัดการสมาชิก', deleteOthersPosts: 'ลบโพสต์คนอื่น', viewReports: 'ดูรายงาน', announce: 'โพสต์ประกาศทางการ', viewDonations: 'ดูรายการสนับสนุน' };
   var RANK = { admin: ['🛡️', 'แอดมิน'], moderator: ['🧹', 'ผู้ดูแล'], manager: ['📋', 'ผู้จัดการ'], streamer: ['🎥', 'สตรีมเมอร์'], vtuber: ['🎭', 'วีทูปเบอร์'], creator: ['✨', 'Creator', 'พากย์เสียง ลงเพลง ออกแบบชุด และส่งมีมได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], voice: ['🎙️', 'นักพากย์', 'อัดเสียงให้น้องได้แล้ว เริ่มงานในสตูดิโอได้เลย', 'studio'], helper: ['🐞', 'ผู้ช่วยแจ้งบั๊ก', 'เปิดโต๊ะแจ้งบั๊ก ช่วยลองและยืนยันบั๊กให้ทีมงานได้แล้ว', 'bugdesk'] };
   /* [คอลเลกชัน, แปลงเอกสารเป็นรายการสิทธิ์ {คีย์: [ไอคอน, ชื่อ, คำอธิบาย]}] */
   var SOURCES = [
@@ -11,7 +11,7 @@
       var o = {}; if (!d) return o; var r = RANK[d.role];
       if (r) o['role:' + d.role] = [r[0], 'ได้รับยศ ' + r[1], r[2] || 'เปิดเมนูดูสิทธิ์ใหม่ของคุณได้เลย', r[3]];
       var p = d.perms || {}; if (d.role === 'suspended' || d.role === 'banned') return {};
-      Object.keys(p).forEach(function (k) { if (p[k] === true && PN[k] && ['post', 'comment', 'chat', 'media', 'call', 'createGroup', 'createPage', 'ai'].indexOf(k) < 0) o['perm:' + k] = ['🔓', PN[k], 'สิทธิ์ใหม่จากเจ้าของแพลตฟอร์ม']; });
+      Object.keys(p).forEach(function (k) { if (p[k] === true && PN[k] && ['post', 'comment', 'chat', 'media', 'call', 'createGroup', 'createPage', 'ai'].indexOf(k) < 0) o['perm:' + k] = ['🔓', PN[k], 'สิทธิ์ใหม่จากเจ้าของแพลตฟอร์ม', k === 'voiceStudio' ? 'studio' : '']; });
       return o;
     }],
     ['musicEditors', function (d) { return d ? { music: ['🎼', 'ลงเพลง OFFICIAL ได้แล้ว', 'เริ่มลงเพลงในสตูดิโอได้เลย', 'studio'] } : {}; }],
@@ -43,7 +43,17 @@
   /* v2.541 สิทธิ์ต้องใช้ได้ทันที ไม่ต้องปิดเปิดแอป: อัปเดตธงให้ทุกฟีเจอร์ + แจ้ง event 'rwgrant' (ฟีเจอร์ใหม่ฟัง event นี้) */
   /* v2.548 แหล่งเดียวของสิทธิ์ครีเอเตอร์ = เอกสารรายคน หรือยศ (creator: พากย์+เพลง+มีม • voice: พากย์) โมดูลอื่นห้ามตั้งค่าเอง */
   var G = { music: false, voice: false, art: false };
-  function sync() { var C = window.YukoCloud, r = (C && C.myRole) || '', off = r === 'suspended' || r === 'banned'; window.rwMusicEditor = !off && (G.music || r === 'creator'); window.rwVoiceActor = !off && (G.voice || r === 'creator' || r === 'voice'); window.rwArtist = !off && (G.art || r === 'creator'); }
+  function canVoiceStudio() {
+    var C = window.YukoCloud, uid = C && C.user && C.user.uid;
+    if (!uid || !C.ready) return false;
+    if (C.myRole === 'owner') return true;
+    if (C.confirmedRoleUid !== uid || /^(banned|suspended)$/.test(C.myRole)) return false;
+    var perms = C.__lastRoleData && C.__lastRoleData.perms;
+    if (perms && typeof perms.voiceStudio === 'boolean') return perms.voiceStudio;
+    return C.myRole === 'creator' || C.myRole === 'voice' || (forUid === uid && G.voice);
+  }
+  window.rwCanVoiceStudio = canVoiceStudio;
+  function sync() { var C = window.YukoCloud, r = (C && C.myRole) || '', off = r === 'suspended' || r === 'banned'; window.rwMusicEditor = !off && (G.music || r === 'creator'); window.rwVoiceActor = canVoiceStudio() && r !== 'owner'; window.rwArtist = !off && (G.art || r === 'creator'); }
   window.addEventListener('yukocloud:role', sync, true); window.rwCreatorSet = function (k, v) { G[k] = !!v; sync(); };
   var LIVE = { musicEditors: function (i) { window.rwCreatorSet('music', i.music); }, voiceActors: function (i) { window.rwCreatorSet('voice', i.voice); }, drawers: function (i) { window.rwCreatorSet('art', i.art); } };
   function live(col, items) { try { if (LIVE[col]) LIVE[col](items); window.dispatchEvent(new CustomEvent('rwgrant', { detail: { col: col, keys: Object.keys(items) } })); window.dispatchEvent(new CustomEvent('yukocloud:role')); } catch (e) {} }
@@ -63,7 +73,7 @@
     if (u === forUid) return; subs.forEach(function (f) { try { f(); } catch (e) {} }); subs = []; forUid = u; queue = []; G = { music: false, voice: false, art: false }; sync();
     if (!u || C.myRole === 'owner' || window.__rwViewAs) return;
     SOURCES.forEach(function (src) {
-      try { subs.push(C.db.collection(src[0]).doc(u).onSnapshot(function (d) { if (d.metadata && d.metadata.fromCache) return; apply(u, src[0], src[1](d.exists ? d.data() : null)); }, function () {})); } catch (e) {}
+      try { subs.push(C.db.collection(src[0]).doc(u).onSnapshot(function (d) { if (forUid !== u || !C.user || C.user.uid !== u || (d.metadata && d.metadata.fromCache)) return; apply(u, src[0], src[1](d.exists ? d.data() : null)); }, function () {})); } catch (e) {}
     });
   }
   setInterval(watch, 3000);

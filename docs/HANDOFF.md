@@ -5,7 +5,11 @@
 
 <!-- WIP:START -->
 ## 1. กำลังทำอยู่ตอนนี้
-ไม่มีงานค้างกลางทาง เริ่มจากคิวในหัวข้อ 3 ได้เลย
+- **เวลา:** 2026-12-24 00:51 น. (ไทย) • **branch:** `realworld/realtake-studio-permissions` • ฐานรุ่น 2.642.0
+- **ทำอะไร:** RealTake v2.642 สิทธิ์สตูดิโอ ลากและตัดไทม์ไลน์ พรีเซ็ตกับเสียงบรรยากาศ
+- **ไฟล์ที่แตะ:** index.html, tools/realtake_v1.js, firestore.rules, tools/worker/delete-video.js
+- **เหลือ:** รอเผยแพร่ Firestore Rules และ Worker ชุดเดียวกันก่อนทดสอบบัญชีจริง • ภาษาอังกฤษของ RealTake (RTEN) ยังอยู่ในคิว
+- โค้ดใน branch นี้อาจยังไม่ผ่านการทดสอบ รันชุดตรวจก่อนรวมเข้า main
 <!-- WIP:END -->
 
 ## 2. เริ่มงานใน 5 ขั้น
@@ -45,6 +49,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.642 | 2026-12-24 00:50 | RealTake ให้สิทธิ์สตูดิโอ ลากไทม์ไลน์ ตัดคลิป และแต่งเสียง | copy_test.mjs, delete-video, drawer_v1, grantpop_v1, petvoice_v1, realtake_v1, sidemenu_v1, studio_v1, test_role_rules.mjs |
 | 2.641 | 2026-12-24 00:29 | RW Phantom แชนเนลสตริป + มิเตอร์เข็มอนาล็อก | delete-video, realtake_v1, vrack_v1 |
 | 2.640 | 2026-12-24 00:20 | RealTake Studio Pro โปรแกรมอัดและมิกซ์เสียงในแอป | drawer_v1, lint.py, realtake_v1, sidemenu_v1, studio_v1, vrack_v1 |
 | 2.639 | 2026-12-24 00:02 | ปลั๊กอินชุด RealWorld Audio รีเวิร์บ 9 แบบ พรีเซ็ตแยกทุกปลั๊กอิน | vrack_v1 |

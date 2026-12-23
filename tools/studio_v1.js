@@ -26,7 +26,7 @@
   var voiceOn = function () { try { return localStorage.getItem('rw_pv_off') !== '1'; } catch (e) { return true; } };
   var isOn = function (k) { return k === 'voice' ? voiceOn() : fx(k); };
   function tiles() {
-    var o = owner(), C = CU(), staff = !!(C && /^(admin|moderator)$/.test(C.myRole || '')), vo = o || !!window.rwVoiceActor, mu = o || !!window.rwMusicEditor;
+    var o = owner(), C = CU(), staff = !!(C && /^(admin|moderator)$/.test(C.myRole || '')), vo = !!window.rwCanVoiceStudio?.(), mu = o || !!window.rwMusicEditor;
     /* [หมวดตามสิทธิ์, รายการ] รายการ: [ไอคอน, ชื่อ, คำอธิบาย, สี, มีสิทธิ์ไหม, ตัวเลขค้าง, คีย์] */
     var T = [
       ['👑 เฉพาะเจ้าของ (อนุมัติและให้สิทธิ์)', [
@@ -38,7 +38,7 @@
         ['🎨', 'ทีมนักวาด', 'ให้สิทธิ์ส่งชุด', 'rgba(45,212,191,.4)', o, 0, 'artteam'],
         ['🗂️', 'จัดการคลังเพลง', 'ฟัง ซ่อน ลบ', 'rgba(148,163,184,.35)', o, 0, 'musman']]],
       ['🎙️ Creator นักพากย์ (ได้รับอนุญาตเท่านั้น)', [
-        ['<img src="icons/realtake.svg" alt="" width="34" height="34">', 'RealTake', 'อัดและมิกซ์หลายแทร็ก', 'rgba(167,139,250,.5)', vo, 0, 'rtk'],
+        ['<img src="icons/realtake.svg" alt="" width="34" height="34">', 'RealTake Studio Pro', 'อัดและมิกซ์หลายแทร็ก', 'rgba(167,139,250,.5)', !!window.rwRealTake?.can(), 0, 'rtk'],
         ['🎙️', 'พากย์เสียง', 'อัดเสียงให้น้องพูด', 'rgba(236,72,153,.45)', vo, 0, 'new'],
         ['📂', 'เสียงของฉัน', 'สถานะและลบที่รออนุมัติ', 'rgba(139,92,246,.45)', vo, 0, 'mine']]],
       ['🎼 ทีมเพลง (ได้รับอนุญาตเท่านั้น)', [
@@ -94,5 +94,10 @@
   }
   /* แจ้งผลอนุมัติให้คนส่ง (งานทุกชนิดในสตูดิโอเรียกตัวนี้) */
   window.rwTellTeam = function (uid, text) { var C = CU(); if (!C || !uid || uid === C.user.uid || !window.yukoInboxSend) return; try { window.yukoInboxSend(uid, 'mod', String(text).slice(0, 138)); } catch (e) {} };
+  window.addEventListener('yukocloud:role', function () {
+    if (!el) return;
+    if (allowed()) draw();
+    else close();
+  });
   window.rwStudio = open;
 })();
