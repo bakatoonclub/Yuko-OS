@@ -75,6 +75,7 @@ def main(path):
     defined = set(re.findall(r'function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(', js))
     defined |= set(re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=', js))
     defined |= set(re.findall(r'(?:window\.)([A-Za-z_$][\w$]*)\s*=', js))
+    defined |= set(re.findall(r',\s*([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\b', js)) # var a = 1, b = function () {}
     defined |= set(re.findall(r'(?:const|let|var)\s*\{([^}]*)\}', js) and
                    [n.strip().split(':')[-1].strip() for grp in re.findall(r'(?:const|let|var)\s*\{([^}]*)\}', js) for n in grp.split(',')])
     params = set()
