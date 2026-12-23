@@ -53,7 +53,7 @@
       const data = clip?.x || clip?.file;
       const size = data instanceof ArrayBuffer ? data.byteLength : data instanceof Blob ? data.size : 0;
       if (!size || size % 4 !== 0 || !Number.isInteger(clip.sr) || clip.sr < 8000 || clip.sr > 384000) throw new Error('missing-audio');
-      pieces.push(data);
+      pieces.push(data instanceof Blob ? data : new Blob([data]));
       tracks.push({ key, sr: clip.sr, size });
       bytes += size;
       if (bytes > maxBytes) throw new Error('too-large');
