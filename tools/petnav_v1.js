@@ -5,7 +5,7 @@
   var WIN = {
     rwPh: function () { return function () { W.rwPetHub(); }; }, rwBag: function () { return function () { W.rwPetBag(); }; }, rwMk: function () { return function () { W.rwPetMarket(); }; }, rwPf: function () { return function () { core().profile(); }; },
     rwPetPnl: function () { var t = core().tabNow(); return function () { core().tab(t); }; }, rwPlay: function () { return function () { W.rwPetPlay(); }; }, rwQs: function () { return function () { W.rwQuest.open(); }; }, rwStd: function () { return function () { W.rwStudio(); }; },
-    rwPmkW: function (e) { var b = e.querySelector('[data-t][aria-selected="true"]'), t = b ? b.dataset.t : 'shop'; return function () { W.rwPmk.open(t); }; }, rwForgeEd: null, rwArena: null, rwAr: null, rwVo: null,
+    rwPmkW: function (e) { var b = e.querySelector('[data-t][aria-selected="true"]'), t = b ? b.dataset.t : 'shop'; return function () { W.rwPmk.open(t); }; }, rwForgeEd: null, rwTr: function () { return function () { W.rwArenaTrain(); }; }, rwArena: null, rwAr: null, rwVo: null,
     rwMg: function (e) { var o = e.__o; return e.querySelector('[data-stbox]') ? function () { W.rwPetStatus(); } : o ? function () { W.rwMagic.open(o); } : null; }
   };
   var ST = [], cur = null, click = null, back = null, wait = 0, calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('rw-g0'); };
