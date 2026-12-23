@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.657
+- v2.657 แก้ลงเพลงในเกม • ต่อไป: DGM → ONRW → RTK2 → CHT2 → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.656
 - v2.656 โพสต์ 20 รูป 8 สไตล์ • ต่อไป: RTK2 → CHT2 → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 
