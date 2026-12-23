@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.649
+- v2.649 ป้ายชื่อแคปซูล+สเปกตรัม • ต่อไป: ELEM → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.648
 - v2.648 เพลง/บรรยากาศต่างโลก + สิทธิ์ Sound Design • ต่อไป: TAGS → ELEM → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 
