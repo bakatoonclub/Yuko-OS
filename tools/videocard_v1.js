@@ -97,11 +97,11 @@
     };
     sk.addEventListener('pointerdown', function (e) {
       e.stopPropagation(); e.preventDefault(); if (!dur()) { v.preload = 'auto'; v.load(); return; }
-      drag = { t: v.currentTime, x: e.clientX, was: !v.paused }; try { sk.setPointerCapture(e.pointerId); } catch (x) {} sk.classList.add('drag'); host.classList.add('scrub'); clearTimeout(idleT); v.pause(); at(e);
+      drag = { t: v.currentTime, x: e.clientX, was: !v.paused }; window.__rwHand = Date.now() + 15000; try { sk.setPointerCapture(e.pointerId); } catch (x) {} sk.classList.add('drag'); host.classList.add('scrub'); clearTimeout(idleT); v.pause(); at(e);
     });
     sk.addEventListener('pointermove', function (e) { if (drag) at(e); });
     var end = function (cancel) {
-      if (!drag) return; var g = drag; drag = null; sk.classList.remove('drag'); host.classList.remove('scrub'); sk.classList.add('pop'); setTimeout(function () { sk.classList.remove('pop'); }, 520); prev.hide();
+      if (!drag) return; var g = drag; drag = null; window.__rwHand = 0; sk.classList.remove('drag'); host.classList.remove('scrub'); sk.classList.add('pop'); setTimeout(function () { sk.classList.remove('pop'); }, 520); prev.hide();
       if (!cancel) { try { v.currentTime = g.t; } catch (x) {} }
       if (!cancel || g.was) { delete v.dataset.userPaused; v.dataset.userplay = '1'; v.play().catch(function () {}); }
       paint(); wake();
