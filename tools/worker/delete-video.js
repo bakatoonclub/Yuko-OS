@@ -347,10 +347,36 @@ export class Room {
     }
     return { error: 'op' };
   }
+  /* v2.595 แดนพเนจรออนไลน์: หนึ่งห้อง = โลกหนึ่งใบ ไม่เกิน 24 คน • ส่งต่อตำแหน่ง/ท่าทาง/ข้อความสั้น ไม่เก็บลงที่ไหน • ราชาปุกปุยเลือดเดียวกันทั้งห้อง (เซิร์ฟเวอร์นับ)
+     ข้อความ [ชนิด, …]: 1 ตำแหน่ง • 2 เข้าโลก • 3 คนใหม่ • 4 ออก • 5 ท่าทาง • 6 แชต • 7 ตีราชา • 8 ราชาแพ้ • 9 ตำแหน่งราชา • 0 สวัสดี */
+  async w3in(req, uid) {
+    const all = this.ctx.getWebSockets(), old = this.ctx.getWebSockets(uid); if (all.length - old.length >= 24) return new Response('full', { status: 409 });
+    old.forEach(w => { const a = w.deserializeAttachment() || {}; if (a.on) { this.w3all([4, a.i], w); a.on = 0; w.serializeAttachment(a); } try { w.close(4001, 'other'); } catch (e) {} });
+    const ids = new Set(all.map(w => (w.deserializeAttachment() || {}).i)); let i = 1; while (ids.has(i)) i++; const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ w3: 1, u: uid, i, on: 0, nm: decodeURIComponent(req.headers.get('x-nm') || ''), n: 0, w: 0, c: 0 });
+    return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+  }
+  w3all(o, skip) { const t = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { if (w === skip) continue; const a = w.deserializeAttachment(); if (a && a.on) try { w.send(t); } catch (e) {} } }
+  w3king(n) { const now = Date.now(); let k = this.kg; if (!k) k = this.kg = { hp: 0, mx: 0, at: 0, by: {} }; if (k.at && now >= k.at) { k.at = 0; k.hp = k.mx = 0; k.by = {}; } if (!k.at && (!k.mx || k.hp === k.mx)) k.mx = k.hp = 420 + 240 * Math.max(1, n); return k; }
+  w3msg(ws, m, a) {
+    const now = Date.now(); if (typeof m !== 'string' || m.length > 400) return; if (now - a.w > 10000) { a.w = now; a.n = 0; a.d = 0; ws.serializeAttachment(a); } if (++a.n > 170) { try { ws.close(4008, 'rate'); } catch (e) {} return; }
+    let o; try { o = JSON.parse(m); } catch (e) { return; } if (!Array.isArray(o)) return; const t = o[0], pos = this.pos || (this.pos = new Map()), num = (v, l) => Math.max(-l, Math.min(l, Math.round(Number(v) || 0)));
+    if (t === 0) {
+      if (a.on) return; const q = o[1] || {}, cat = mCat()[q.p], col = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d; a.on = 1; a.f = { i: a.i, u: a.u, n: a.nm || mTxt(q.n, 24) || 'นักเดินทาง', l: mInt(q.l, 1, 60), h: col(q.h, '#5b4a8a'), c: col(q.c, '#5f8bff'), p: cat && cat.g === 'chr' ? q.p : 'k_ghost', pc: col(q.pc, '#cdbcff'), pn: mTxt(q.pn, 20) || 'น้อง' }; a.p = [num(q.x, 1300), num(q.z, 1300), 0, 0, 0]; ws.serializeAttachment(a);
+      const P = []; for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (b && b.on && w !== ws) P.push([b.f, pos.get(b.i) || b.p]); } const k = this.w3king(P.length + 1); ws.send(JSON.stringify([2, a.i, P, [k.hp, k.mx, k.at ? k.at - now : 0]])); this.w3all([3, a.f, a.p], ws); return;
+    }
+    if (!a.on) { ws.serializeAttachment(a); return; }
+    if (t === 1) { const p = [num(o[1], 1300), num(o[2], 1300), num(o[3], 600), num(o[4], 700), num(o[5], 63)]; pos.set(a.i, p); if (now - (a.s || 0) > 4000) { a.s = now; a.p = p; } ws.serializeAttachment(a); this.w3all([1, a.i, ...p], ws); return; }
+    if (t === 5) { this.w3all([5, a.i, mInt(o[1], 0, 9), mInt(o[2], 0, 99)], ws); ws.serializeAttachment(a); return; }
+    if (t === 6) { if (now - (a.c || 0) < 1100) return ws.serializeAttachment(a); a.c = now; ws.serializeAttachment(a); const x = mTxt(o[1], 80).replace(/\s+/g, ' '); if (!x || W3BAD.test(x)) { ws.send(JSON.stringify([6, 0, 'bad'])); return; } this.w3all([6, a.i, x], ws); return; }
+    if (t === 9) { this.w3all([9, a.i, num(o[1], 1300), num(o[2], 1300), num(o[3], 700), mInt(o[4], 0, 5)], ws); ws.serializeAttachment(a); return; }
+    if (t === 7) { const n = this.ctx.getWebSockets().length, k = this.w3king(n), p = pos.get(a.i) || a.p; let d = mInt(o[1], 1, 520); a.d = (a.d || 0) + d; ws.serializeAttachment(a); if (k.at || a.d > 2600 || Math.hypot(p[0] - 440, p[1] - 820) > 300) return; d = Math.min(d, k.hp); k.hp -= d; k.by[a.i] = (k.by[a.i] || 0) + d; if (k.hp > 0) return this.w3all([7, a.i, d, k.hp, k.mx]); k.at = now + 480000; const by = Object.entries(k.by).filter(x => x[1] >= k.mx * .03).sort((x, y) => y[1] - x[1]).map(x => +x[0]); this.w3all([8, by, k.at - now]); return; }
+    ws.serializeAttachment(a);
+  }
   async fetch(req) {
     if (req.headers.get('x-op')) return new Response(JSON.stringify(await this.data(req.headers.get('x-op'), await req.json())));
     if (req.headers.get('x-heat')) return this.heat(req);
     const uid = req.headers.get('x-uid') || ''; if (!uid) return new Response('auth', { status: 401 });
+    if (req.headers.get('x-w3')) return this.w3in(req, uid);
     const all = this.ctx.getWebSockets(), mine = this.ctx.getWebSockets(uid); if (all.length >= 12) { try { (mine[0] || all[0]).close(4000, 'busy'); } catch (e) {} }
     const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ u: uid, t: 0, n: 0, w: 0 });
     if (all.some(w => { const a = w.deserializeAttachment() || {}; return a.u !== uid && a.t; })) pr[1].send('1');
@@ -358,20 +384,29 @@ export class Room {
   }
   tell(uid, skip) { const on = this.ctx.getWebSockets(uid).some(w => w !== skip && (w.deserializeAttachment() || {}).t) ? '1' : '0'; for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment() || {}; if (a.u !== uid) try { w.send(on); } catch (e) {} } }
   webSocketMessage(ws, m) {
+    { const a = ws.deserializeAttachment(); if (a && a.w3) return this.w3msg(ws, m, a); }
     if (m !== '1' && m !== '0') return; const a = ws.deserializeAttachment() || {}, now = Date.now(); if (now - a.w > 10000) { a.w = now; a.n = 0; } if (++a.n > 60) { try { ws.close(4008, 'rate'); } catch (e) {} return; }
     const t = m === '1' ? 1 : 0, ch = a.t !== t; a.t = t; ws.serializeAttachment(a); if (ch) this.tell(a.u);
   }
-  webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.t) this.tell(a.u, ws); try { ws.close(); } catch (e) {} }
+  webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.w3) { if (a.on) this.w3all([4, a.i], ws); if (this.pos) this.pos.delete(a.i); try { ws.close(); } catch (e) {} return; } if (a.t) this.tell(a.u, ws); try { ws.close(); } catch (e) {} }
   webSocketError(ws) { this.webSocketClose(ws); }
 }
+/* แชตในโลก: ไม่ให้แปะลิงก์ เบอร์ ไอดีติดต่อ และคำทางเพศ/เหยียด (มีเด็กเล่นด้วย) */
+const W3BAD = /(https?:|www\.|\.(com|net|org|me|gg|io|co|th|link)\b|line\s*id|ไอดีไลน์|แอดไลน์|(\d[\s.-]?){8,}|porn|sex|hentai|nude|fuck|nigg|เปลือย|โป๊|เย็ด|ควย|หีสวย|เซ็กส์|ลามก|ขายตัว|นัดเยส)/i;
 async function rtOpen(req, env) {
   if (req.headers.get('Origin') !== ORIGIN) return J({ error: 'origin' }, 403); if (!env.ROOM) return J({ error: 'off' }, 503);
   { const g = await hit('rt:' + (req.headers.get('CF-Connecting-IP') || 'x'), 40, 60); if (!g.ok) return TOO(g.retry); }
-  const room = new URL(req.url).searchParams.get('room') || '', m = /^([A-Za-z0-9]{2,128})_([A-Za-z0-9]{2,128})$/.exec(room); if (!m || !(m[1] < m[2])) return J({ error: 'room' }, 400);
+  const room = new URL(req.url).searchParams.get('room') || '', w3 = room === 'w3', m = /^([A-Za-z0-9]{2,128})_([A-Za-z0-9]{2,128})$/.exec(room); if (!w3 && (!m || !(m[1] < m[2]))) return J({ error: 'room' }, 400);
   /* token อยู่ใน Sec-WebSocket-Protocol ไม่อยู่ใน URL จะได้ไม่ติดไปใน log */
   const tok = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(x => x.trim()).filter(x => x && x !== 'rw1')[0] || ''; if (!tok) return J({ error: 'auth' }, 401);
   const lk = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.WEB_API_KEY || WEB_API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: ORIGIN + '/' }, body: JSON.stringify({ idToken: tok }) });
-  const u = lk.ok && ((await lk.json()).users || [])[0]; if (!u) return J({ error: 'auth' }, 401); if (u.localId !== m[1] && u.localId !== m[2]) return J({ error: 'room' }, 403);
+  const u = lk.ok && ((await lk.json()).users || [])[0]; if (!u) return J({ error: 'auth' }, 401);
+  if (w3) {
+    /* ชื่อเอาจากโปรไฟล์จริง กันแอบอ้าง • บัญชีที่ถูกระงับเข้าไม่ได้ */
+    let nm = ''; try { const [p, b] = await Promise.all([fsGet('users/' + u.localId, tok), fsGet('roles/' + u.localId, tok)]); if (p.ok) { const d = fsDoc(await p.json()).d; nm = mTxt(d.displayName || d.username, 24); } if (b.ok && fsDoc(await b.json()).d.role === 'banned') return J({ error: 'banned' }, 403); } catch (e) {}
+    for (let i = 1; i <= 12; i++) { const r = await env.ROOM.get(env.ROOM.idFromName('w3:' + i)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId, 'x-w3': '1', 'x-nm': encodeURIComponent(nm) } })); if (r.status !== 409) return r; } return J({ error: 'full' }, 503);
+  }
+  if (u.localId !== m[1] && u.localId !== m[2]) return J({ error: 'room' }, 403);
   return env.ROOM.get(env.ROOM.idFromName(room)).fetch(new Request('https://room/', { headers: { Upgrade: 'websocket', 'x-uid': u.localId } }));
 }
 export default {
