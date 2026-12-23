@@ -73,6 +73,7 @@
         #rwWld.rwWorldTouch .side { top: calc(60px + var(--t)); right: calc(10px + var(--r)); gap: 4px; }
         #rwWld.rwWorldTouch .bx { max-height: 68dvh; padding: 12px; }
       }`;
+    style.textContent += 'html.rwInW :is(#rwMk,#rwBag,#rwPmkW,#rwPf){background:rgba(8,10,20,.42)!important;animation:rwInWi .3s cubic-bezier(.2,1.1,.4,1)}@keyframes rwInWi{from{opacity:0;transform:translateY(26px)}}';
     document.head.appendChild(style);
   }
   /* ระดับภาพ: อัตโนมัติ = ให้เกมเลือกจากชิปแล้ววัดจริง (tools/world3d/chip.js) • รอบก่อนเปิดแล้วเด้ง/ค้าง = เริ่มเบาสุด */
@@ -142,6 +143,8 @@
     });
     bar.appendChild(button);
   }
+  /* พลังน้องจากหน้าหลัก (เลเวล ชุด การ์ด ตีบวก) อ่านสดทุก 3 วิ */
+  let psT = 0, psV = null; function petStat() { if (Date.now() - psT > 3000 || !psV) { psT = Date.now(); let i = null; try { i = window.rwPetArena.info(); } catch (e) {} const t = (i && i.st) || {}; psV = { lv: (i && i.plv) || 1, atk: +t.atk || 0, def: +t.def || 0, luk: +t.luk || 0 }; } return psV; }
   let busy = 0; const flag = function (k) { try { return localStorage.getItem('rw_w3_' + k) !== '0'; } catch (e) { return true; } };
   /* ชื่อชิปกราฟิกของเครื่อง (ใช้เลือกระดับเริ่มต้น ไม่ส่งออกจากตรงนี้) */
   function gpuName() { try { const c = document.createElement('canvas'), g = c.getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n; } catch (e) { return ''; } }
@@ -167,7 +170,7 @@
         load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const TT = function (x) { let t = +x.xp || 0; for (let i = 1; i < (+x.lv || 1); i++) t += 40 + i * i * 14; return t; }, dx = p.wd ? TT(s) - TT(p.wd) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
         room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
-        market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function () {}, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
+        market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function (k) { return window.rwW3Vox && window.rwW3Vox.fx ? window.rwW3Vox.fx(k) : 0; }, petStat: petStat, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
         actor: function () { const C = window.YukoCloud; return !!(C && C.user && (C.myRole === 'owner' || window.rwVoiceActor)); }, studio: function (id, back) { side(function () { if (window.rwW3Vox) window.rwW3Vox.open(id); else window.rwVoiceStudio('new', id); }, ['rwVx', 'rwVo'])(back); },
         party: window.rwPartyOpen ? side(function () { window.rwPartyOpen(); }, 'rwMg') : null, mart: function (t, back) { side(function () { window.rwPmk.open(t === 'sell' ? 'mine' : 'shop'); }, ['rwPmkW', 'rwPmkS'])(back); },
         listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
