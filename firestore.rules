@@ -534,8 +534,10 @@ service cloud.firestore {
       allow write: if ownerAcct();
     }
     // v2.207 สนับสนุนนักพัฒนา: ผู้ใช้ส่งสลิปได้ของตัวเอง, เจ้าของระบบตรวจ/ให้สิทธิ์
+    // v2.604 ผู้ที่เจ้าของติ๊กสิทธิ์ viewDonations ดูได้เฉพาะรายการที่ตรวจแล้ว (ไม่มีรูปสลิปเหลือ) แก้ไม่ได้
+    function canDonView() { return exists(/databases/$(database)/documents/roles/$(request.auth.uid)) && !(myRole() in ['suspended', 'banned']) && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('perms', {}).get('viewDonations', false) == true; }
     match /donations/{id} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || ownerAcct());
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || ownerAcct() || (resource.data.decidedAt > 0 && canDonView()));
       allow create: if signedIn() && !blocked() && emailOk() && inc().uid == request.auth.uid && id.split('_')[0] == request.auth.uid
         && inc().status == 'pending' && inc().amount is number && inc().amount >= 1 && inc().amount <= 100000
         && inc().slip is string && inc().slip.size() < 400000 && inc().hash is string && inc().hash.size() == 64
