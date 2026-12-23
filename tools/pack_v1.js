@@ -7,6 +7,7 @@
   var mem = {}, wait = null, box = null, down = 0, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev';
   var CU = function () { var C = window.YukoCloud; return C && C.user && C.db ? C : null; };
   var store = function () { return box || (box = 'caches' in window ? caches.open('rw-pack').catch(function () { return null; }) : Promise.resolve(null)); };
+  window.addEventListener('rwcacheclear', function () { mem = {}; box = null; });
   async function disk(k) { if (mem[k]) return mem[k]; try { var c = await store(), r = c && await c.match('https://pack.local/' + k); if (r) mem[k] = await r.json(); } catch (e) {} return mem[k] || null; }
   async function keep(k, p) { mem[k] = p; if (k === 'wc') return; try { var c = await store(); if (c) await c.put('https://pack.local/' + k, new Response(JSON.stringify(p))); } catch (e) {} }
   function snap(k, p) { var col = COL[k] || k, docs = p.docs.map(function (x) { return { id: x.id, exists: true, data: function () { return JSON.parse(JSON.stringify(x.d)); }, get ref() { return CU().db.collection(col).doc(x.id); } }; }); return { docs: docs, size: docs.length, empty: !docs.length, pack: true, metadata: { fromCache: false }, forEach: function (f) { docs.forEach(f); }, docChanges: function () { return docs.map(function (d) { return { type: 'added', doc: d }; }); } }; }
@@ -26,9 +27,40 @@
   function on(k, q, cb, err) {
     var off = false, un = null, last = 0, sig = '', tm = 0; function direct() { if (off || un) return; un = q().onSnapshot(cb, function (e) { un = null; if (err) err(e); }); }
     var give = function (p) { last = p.at; var z = JSON.stringify(p.docs); if (z === sig) return; sig = z; cb(snap(k, p)); }; /* เนื้อหาเท่าเดิม ไม่ปลุกหน้าจอ */
-    var tick = async function () { if (off || un) return; if (last && window.rwLive && !window.rwLive(300000)) return; try { var p = await pull(k); if (off || un) return; if (p.at !== last) give(p); } catch (e) { if (!last && !(window.rwQuota && window.rwQuota.full()) && e && e.message !== 'pack-auth') direct(); } };
-    disk(k).then(function (p) { if (off) return; if (p && !last) give(p); tick(); }); tm = setInterval(tick, T[k] * 1000); var role = function (e) { if (e.detail && e.detail.indexOf(k) >= 0) { if (window.rwBump.down() && !(window.rwQuota && window.rwQuota.full())) direct(); else tick(); } }; window.addEventListener('rwbump', role); window.addEventListener('rwquota', tick);
-    return function () { off = true; clearInterval(tm); window.removeEventListener('rwbump', role); window.removeEventListener('rwquota', tick); if (un) try { un(); } catch (e) {} };
+    var inFlight = false, refreshAgain = false, next = 0;
+    async function tick(reason) {
+      if (off || un) return;
+      if (inFlight) { if (reason === 'update') refreshAgain = true; return; }
+      if (reason !== 'update' && last && window.rwLive && !window.rwLive(300000)) return;
+      if (reason === 'timer' && last && window.rwSave && Date.now() < next) return;
+      inFlight = true;
+      next = Date.now() + T[k] * 3000;
+      try {
+        var data = await pull(k);
+        if (!off && !un && data.at !== last) give(data);
+      } catch (e) {
+        if (!last && !(window.rwQuota && window.rwQuota.full()) && e?.message !== 'pack-auth' && !(reason === 'timer' && window.rwSave)) direct();
+      } finally {
+        inFlight = false;
+        if (refreshAgain) { refreshAgain = false; tick('update'); }
+      }
+    }
+    disk(k).then(function (data) { if (off) return; if (data && !last) give(data); tick('start'); });
+    tm = setInterval(function () { tick('timer'); }, T[k] * 1000);
+    var change = function (event) {
+      if (!event.detail?.includes(k)) return;
+      if (window.rwBump?.down() && !window.rwQuota?.full() && !window.rwSave) direct();
+      else tick('update');
+    };
+    var recover = function () { tick('update'); };
+    window.addEventListener('rwbump', change);
+    window.addEventListener('rwquotaok', recover);
+    return function () {
+      off = true; clearInterval(tm);
+      window.removeEventListener('rwbump', change);
+      window.removeEventListener('rwquotaok', recover);
+      if (un) try { un(); } catch (e) {}
+    };
   }
   window.rwPack = { get: get, on: on };
 })();
