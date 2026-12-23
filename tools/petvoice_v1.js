@@ -17,7 +17,7 @@
   var live = ls('rw_pv_live', { t: 0, all: [] }); if (live.all && live.all.length && live.all[0].b === undefined) live.t = 0; /* v2.613 แคชรุ่นเก่าไม่มีชื่อเจ้าของเสียง */ vis(); window.addEventListener('rwvoiceage', function () { vis(); live.t = 0; refresh(true); });
   var loading = false, au = null, recent = [];
   async function refresh(force) {
-    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < 30 * 60000)) return; loading = true;
+    var C = CU(); if (!C || loading || (!force && Date.now() - live.t < (window.rwSave ? 90 : 30) * 60000)) return; loading = true;
     try {
       var sts = ['live'].concat(window.rwVoiceAge ? await window.rwVoiceAge.levels() : []), out = [];
       (await Promise.all(sts.map(function (x) { var q0 = function () { return C.db.collection('petVoice').where('status', '==', x).limit(500); }; return window.rwPack.get('voice' + x.slice(4), q0).catch(function (e) { if (x === 'live') throw e; return { docs: [] }; }); }))).forEach(function (s) { s.docs.forEach(function (d) { var v = d.data(); if (URL_OK.test(v.url || '')) out.push({ n: v.norm, t: v.text, m: v.moods || [], p: v.persona || '', u: v.url, g: v.tg || '', s: v.sex || '', l: v.lv || 0, r: v.rate || 'all', b: v.by || '', bn: String(v.byName || '').slice(0, 60) }); }); });
@@ -26,7 +26,7 @@
     catch (e) { live.t = Date.now() - 27 * 60000; }
     loading = false;
   }
-  setInterval(refresh, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
+  setInterval(function () { if (!document.hidden) refresh(false); }, 60000); setTimeout(function(){refresh(true);}, 1500); window.addEventListener('yukocloud:auth',function(){live.t=0;refresh(true);}); document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false);});
   var lastTap = 0; document.addEventListener('pointerdown', function () { lastTap = Date.now(); }, true);
   var off = function () { try { return localStorage.getItem('rw_pv_off') === '1' || localStorage.getItem('rw_pet_quiet') === '1'; } catch (e) { return false; } };
   var skinNow = function () { try { return window.rwPetCore.S().skin; } catch (e) { return ''; } };
