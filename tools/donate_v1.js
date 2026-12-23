@@ -71,16 +71,16 @@
           const cp = await compressImageToMedia(f, 1000, 0.72, 300000); const uid = C2.user.uid, now = Date.now(); const cu0 = (state.users || []).find(function (x) { return x.id === state.currentUserId; });
           const bt = C2.db.batch(); bt.set(C2.db.collection('slips').doc(h), { uid: uid, ts: now });
           bt.set(C2.db.collection('donations').doc(uid + '_' + now), { uid: uid, amount: a, slip: cp.dataUrl, status: 'pending', ts: now, hash: h, name: String((cu0 && (cu0.displayName || cu0.username)) || '').slice(0, 60) });
-          await bt.commit(); const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); chord([659, 784, 988, 1319, 1568], .07);
-          showToast('ส่งแล้วค่ะ ทีมงานจะตรวจแล้วให้ป้าย 💎 Supporter ขอบคุณมาก!', 'success'); b.textContent = '✅ ส่งแล้ว'; loadMine(el);
+          await bt.commit(); window.dispatchEvent(new Event('rwdonsent')); /* v2.603 เริ่มฟังผลตรวจ (เดิมหน้านี้ไม่ได้แจ้ง จึงไม่เคยได้รางวัลหลังอนุมัติ) */ const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); chord([659, 784, 988, 1319, 1568], .07);
+          showToast('ส่งแล้วค่ะ ทีมงานตรวจแล้วจะได้คอยน์ตามยอดบาท พร้อมป้ายผู้สนับสนุนทันที ขอบคุณมาก!', 'success'); b.textContent = '✅ ส่งแล้ว'; loadMine(el);
         } catch (er) { b.disabled = false; b.textContent = '✨ ส่งแจ้งโดเนท'; showToast(/permission|PERMISSION/.test(String(er && (er.code || er.message))) ? 'ส่งไม่ได้: ภาพนี้อาจเคยใช้แจ้งแล้ว หรือยังไม่ได้ล็อกอิน Cloud' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ', 'warn'); }
       }
     });
     loadMine(el);
   }
   async function loadMine(el) {
-    try { const C = window.YukoCloud; if (!C || !C.user || !C.db) return; const sn = await C.db.collection('donations').where('uid', '==', C.user.uid).limit(20).get(); const rows = sn.docs.map(function (x) { return x.data(); }).sort(function (a, b) { return b.ts - a.ts; }); const st = { pending: '⏳ รอตรวจ', approved: '✅ ได้ป้ายแล้ว', rejected: '❌ ไม่ผ่าน' };
-      const m = el.querySelector('[data-dn="mine"]'); if (m && rows.length) m.innerHTML = '<b style="color:#fde68a">รายการของฉัน</b><br>' + rows.slice(0, 6).map(function (r) { return '฿' + Number(r.amount || 0).toLocaleString() + ' • ' + (st[r.status] || r.status) + ' • ' + new Date(r.ts).toLocaleDateString('th-TH'); }).join('<br>'); } catch (e) {}
+    try { const C = window.YukoCloud; if (!C || !C.user || !C.db) return; const sn = await C.db.collection('donations').where('uid', '==', C.user.uid).limit(20).get(); const rows = sn.docs.map(function (x) { return x.data(); }).sort(function (a, b) { return b.ts - a.ts; }); const st = { pending: '⏳ รอตรวจ', approved: '✅ ผ่านแล้ว', rejected: '❌ ไม่ผ่าน' };
+      const m = el.querySelector('[data-dn="mine"]'); if (m && rows.length) m.innerHTML = '<b style="color:#fde68a">รายการของฉัน</b><br>' + rows.slice(0, 6).map(function (r) { return '฿' + Number(r.amount || 0).toLocaleString() + ' • ' + (st[r.status] || r.status) + ' • ' + new Date(r.ts).toLocaleDateString('th-TH') + (r.status === 'approved' ? ' • +' + Math.floor(r.amount || 0).toLocaleString() + ' คอยน์' : r.status === 'rejected' && r.note ? '<br><span style="color:#ffd9a8">' + E(r.note) + '</span>' : ''); }).join('<br>'); } catch (e) {}
   }
   function hook() { if (!window.rwDonate || window.rwDonate.open === open) return; if (!window.__rwDonOld) window.__rwDonOld = window.rwDonate.open; window.rwDonate.open = open; }
   hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
