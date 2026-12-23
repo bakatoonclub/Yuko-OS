@@ -118,6 +118,8 @@ async function mktOp(body, u, tok, env) {
 }
 /* ===== v2.603 คอยน์: สมุดบัญชีบนเซิร์ฟเวอร์ (Durable Object) 1 บาท = 1 คอยน์ • ที่มาเดียวคือเอกสาร donations ของเจ้าตัวที่สถานะ approved (กฎ Firestore ให้เจ้าของแพลตฟอร์มเปลี่ยนสถานะได้คนเดียว) • เลขรายการเดิมเข้าได้ครั้งเดียว ===== */
 /* v2.606 ของพรีเมียมที่ซื้อด้วยคอยน์: ราคาอยู่ที่นี่ที่เดียว (เครื่องส่งมาแค่รหัส) • เป็นเอฟเฟกต์สวยงาม ไม่เพิ่มพลัง • ซื้อครั้งเดียวเป็นของเราตลอด */
+/* v2.653 ร้านคอยน์ในต่างโลก: ของแต่งตัวไม่มีค่าพลัง (ต้องตรงกับ COINS ใน tools/world3d/econ.js) */
+const W3C = { kc1: 29, kc2: 29, kc3: 49, kc4: 59, kc5: 69, kc6: 69, kc7: 29, kc8: 49 };
 const PREM = { fx_phoenix: 39, fx_tide: 39, fx_gale: 39, fx_crystal: 39, fx_snow: 29, fx_thunder: 49, fx_holo: 59, fx_galaxy: 79 };
 async function coinOp(u, tok, env, body) {
   if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('coin:' + u.localId, 40, 600); if (!g.ok) return TOO(g.retry); }
@@ -132,7 +134,7 @@ async function coinOp(u, tok, env, body) {
     const id = String(body.id || ''), k = String(body.k || ''), n = Math.trunc(Number(body.n)), lim = k === 'coin' ? 100000 : k === 'item' ? 99 : 1e8; if (!to || !/^[a-z0-9]{10,30}$/.test(id) || !['rw', 'rwset', 'coin', 'item'].includes(k) || !Number.isFinite(n) || Math.abs(n) > lim || (k !== 'rwset' && !n) || (k === 'item' && n < 1) || (k === 'rwset' && n < 0)) return J({ error: 'bad' }, 400);
     const g = await room(env, 'coin', 'coin', { uid: to, L: [], gift: { id, k, n, it: mTxt(body.it, 40), note: mTxt(body.note, 120) } }); if (g.ok && !g.dup && k === 'coin') try { await room(env, 'live', 'to', { u: to, m: ['gf', 'coin'] }); } catch (e) {} return J(g);
   }
-  if (body && body.a === 'buy') { const id = String(body.id || ''); if (!Object.prototype.hasOwnProperty.call(PREM, id)) return J({ error: 'bad' }, 400); return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L: [], buy: [id, PREM[id]] }), { P: PREM })); }
+  if (body && body.a === 'buy') { const id = String(body.id || ''); const T9 = [PREM, W3C].find(t => Object.prototype.hasOwnProperty.call(t, id)); if (!T9) return J({ error: 'bad' }, 400); return J(Object.assign(await room(env, 'coin', 'coin', { uid: u.localId, L: [], buy: [id, T9[id]] }), { P: PREM })); }
   /* v2.608 อันดับผู้สนับสนุน: ส่งแค่ระดับ ไม่ส่งยอดเงินของใคร • ซ่อนชื่อตัวเองได้ */
   if (body && body.a === 'top') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], top: 1 }));
   if (body && body.a === 'hide') return J(await room(env, 'coin', 'coin', { uid: u.localId, L: [], hide: body.v ? 1 : 0 }));
@@ -590,11 +592,11 @@ export class Room {
     const D = this.bgt(), now = Date.now(), sd = !!q.own || !![...D.exec('SELECT u FROM sd WHERE u=?', q.uid)].length;
     if (q.a === 'list') return { ok: true, can: sd ? 1 : 0, own: q.own ? 1 : 0, L: [...D.exec('SELECT id,u,n,k,f,j,ok FROM bg ORDER BY t DESC LIMIT 300')].filter(x => x.ok || q.own || (sd && x.u === q.uid)).map(x => ({ id: x.id, u: x.u, n: x.n, k: x.k, url: 'https://res.cloudinary.com/v2kacv7m/video/upload/f_mp3,br_192k/' + x.f + '.mp3', ok: x.ok, ...JSON.parse(x.j) })), T: q.own ? [...D.exec('SELECT u FROM sd')].map(x => x.u) : [] };
     if (q.a === 'grant') { if (!q.own) return { error: 'forbidden' }; if (q.v) D.exec('INSERT OR IGNORE INTO sd(u,at) VALUES(?,?)', q.to, now); else D.exec('DELETE FROM sd WHERE u=?', q.to); this.psh(q.to, ['sd', { can: q.v ? 1 : 0 }]); return { ok: true }; }
-    if (!sd) return { error: 'forbidden' }; const x = [...D.exec('SELECT u,j FROM bg WHERE id=?', q.id)][0];
+    if (!sd) return { error: 'forbidden' }; const x = [...D.exec('SELECT u,j,f FROM bg WHERE id=?', q.id)][0];
     if (q.a === 'put') { if (x) return { error: 'bad' }; if ([...D.exec('SELECT COUNT(*) AS c FROM bg')][0].c >= 200) return { error: 'full' }; D.exec('INSERT INTO bg(id,u,n,k,f,j,t,ok) VALUES(?,?,?,?,?,?,?,?)', q.id, q.uid, q.n, q.k, q.f, JSON.stringify(q.x), now, q.own ? 1 : 0); return { ok: true, live: q.own ? 1 : 0 }; }
     if (!x) return { error: 'gone' }; if (q.a === 'ok') { if (!q.own) return { error: 'forbidden' }; D.exec('UPDATE bg SET ok=1 WHERE id=?', q.id); return { ok: true }; }
     if (!q.own && x.u !== q.uid) return { error: 'forbidden' }; if (q.a === 'del') { D.exec('DELETE FROM bg WHERE id=?', q.id); return { ok: true }; }
-    if (q.a === 'set') { D.exec('UPDATE bg SET n=?, j=? WHERE id=?', q.n, JSON.stringify(Object.assign({}, q.x, { d: JSON.parse(x.j).d })), q.id); return { ok: true }; } return { error: 'bad' };
+    if (q.a === 'set') { if (q.f === x.f) q.f = ''; D.exec('UPDATE bg SET n=?, j=? WHERE id=?', q.n, JSON.stringify(q.f ? q.x : Object.assign({}, q.x, { d: JSON.parse(x.j).d })), q.id); if (q.f) { D.exec('UPDATE bg SET f=? WHERE id=?', q.f, q.id); if (!q.own) { /* เปลี่ยนไฟล์เอง = ต้องอนุมัติใหม่ กันสลับไฟล์หลังผ่านแล้ว */ D.exec('UPDATE bg SET ok=0 WHERE id=?', q.id); return { ok: true, live: 0 }; } } return { ok: true }; } return { error: 'bad' };
   }
   vp(q) {
     const D = this.ctx.storage.sql, now = Date.now(), day = Math.floor((now + 252e5) / 864e5); if (!this.vt) { D.exec('CREATE TABLE IF NOT EXISTS vp(id TEXT PRIMARY KEY, u TEXT, n TEXT, b TEXT, j TEXT, t INTEGER, c INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS vu(id TEXT, u TEXT, d INTEGER, PRIMARY KEY(id,u,d)) WITHOUT ROWID'); this.vt = 1; }
@@ -729,9 +731,9 @@ export default {
       if (!env.CLD_KEY || !env.CLD_SECRET) return J({ error: 'nokey' }, 501);
       { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       const kind = String(body.kind || 'video'); const rt = body.rt === 'image' ? 'image' : 'video';
-      if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos'].includes(kind)) return J({ error: 'kind' }, 400);
+      if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos', 'bgm'].includes(kind)) return J({ error: 'kind' }, 400);
       const params = { folder: 'yuko/' + kind + '/' + uid, timestamp: String(Math.floor(Date.now() / 1000)) };
-      if (rt === 'video' && kind !== 'audio') { params.eager = 'vc_h264,ac_aac,q_auto:good,w_720,c_limit,f_mp4'; params.eager_async = 'true'; }
+      if (rt === 'video' && kind !== 'audio' && kind !== 'bgm') { params.eager = 'vc_h264,ac_aac,q_auto:good,w_720,c_limit,f_mp4'; params.eager_async = 'true'; }
       const sigStr = Object.keys(params).sort().map(k => k + '=' + params[k]).join('&') + env.CLD_SECRET;
       return J({ ok: true, fields: { ...params, api_key: env.CLD_KEY, signature: await sha1(sigStr) } });
     }
@@ -755,7 +757,7 @@ export default {
     if (op === 'bgm') { /* v2.648 เพลงต่างโลก: ฟังได้ทุกคน จัดการได้เฉพาะเจ้าของกับคนที่ได้สิทธิ์ Sound Design */
       if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('bgm:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const a = String(body.a || ''), q = { a, uid, id: String(body.id || ''), own: await mOwn(u, tok, env) ? 1 : 0 }; if (!['list', 'put', 'set', 'ok', 'del', 'grant'].includes(a)) return J({ error: 'bad' }, 400);
       if (a === 'grant') { q.to = String(body.to || ''); q.v = body.v ? 1 : 0; if (!/^[A-Za-z0-9_-]{2,128}$/.test(q.to)) return J({ error: 'bad' }, 400); } else if (a !== 'list' && !/^[a-z0-9]{6,24}$/.test(q.id)) return J({ error: 'bad' }, 400);
-      if (a === 'put' || a === 'set') { const tg = (v, L) => [...new Set((Array.isArray(v) ? v : []).filter(x => L.includes(x)))]; q.n = mTxt(body.n, 50).trim(); if (q.n.length < 2 || W3BAD.test(q.n)) return J({ error: 'name' }, 400); q.k = body.k === 'a' ? 'a' : 'm'; q.x = { pl: tg(body.pl, ['town', 'meadow', 'forest', 'lake', 'peak', 'king', 'camp', 'ruin', 'v1', 'v2', 'v3', 'uw', 'dungeon', 'road']), md: tg(body.md, ['calm', 'happy', 'adv', 'battle', 'boss', 'sad', 'scary']), tm: tg(body.tm, ['morning', 'day', 'evening', 'night']), v: mInt(body.v, 10, 100) || 80, d: mInt(body.d, 0, 660) }; if (a === 'put') { q.f = String(body.f || ''); if (!/^yuko\/bgm\/[A-Za-z0-9_-]{4,80}$/.test(q.f)) return J({ error: 'file' }, 400); } }
+      if (a === 'put' || a === 'set') { const tg = (v, L) => [...new Set((Array.isArray(v) ? v : []).filter(x => L.includes(x)))]; q.n = mTxt(body.n, 50).trim(); if (q.n.length < 2 || W3BAD.test(q.n)) return J({ error: 'name' }, 400); q.k = body.k === 'a' ? 'a' : 'm'; q.x = { pl: tg(body.pl, ['town', 'meadow', 'forest', 'lake', 'peak', 'king', 'camp', 'ruin', 'v1', 'v2', 'v3', 'uw', 'dungeon', 'road']), md: tg(body.md, ['calm', 'happy', 'adv', 'battle', 'boss', 'sad', 'scary']), tm: tg(body.tm, ['morning', 'day', 'evening', 'night']), v: mInt(body.v, 10, 100) || 80, d: mInt(body.d, 0, 660) }; if (a === 'put' || body.f) { q.f = String(body.f || ''); if (!/^yuko\/bgm\/(?:[A-Za-z0-9_-]{4,128}\/)?[A-Za-z0-9_-]{4,80}$/.test(q.f)) return J({ error: 'file' }, 400); } }
       const r = await room(env, 'live', 'bgm', q); return J(r, r.error === 'forbidden' ? 403 : 200);
     }
     if (op === 'diag') { /* v2.635 กล่องดำ: ใครก็ส่งของตัวเองได้ อ่านได้เฉพาะเจ้าของ */
