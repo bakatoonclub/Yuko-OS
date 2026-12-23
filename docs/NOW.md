@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.644
+- v2.644 เกมลื่นขึ้น + ปุ่มแนวนอน + NPC ทักเอง • ต่อไป: POSE → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN
+
 ## v2.643
 - v2.643 ไมค์ในเกมทางสำรอง + เสียงรอบทิศ + ภารกิจยอดเขา • ต่อไป: ANDUI → POSE → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → RTEN
 
