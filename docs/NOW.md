@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.655
+- v2.655 แลกคอยน์เป็นลูมิ • ต่อไป: MPIC โพสต์หลายรูป → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.654
 - v2.654 หน้าต่างอัปเดตในเกม + บีบเสียง • ต่อไป: EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT + แลกคอยน์เป็นลูมิ
 
