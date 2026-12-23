@@ -1,0 +1,33 @@
+/* v2.649 ป้ายชื่อแคปซูล + ออร่า + แท่งสเปกตรัมเด้งตามเสียงพูดจริง
+   ตัวป้ายวาดครั้งเดียวเป็นภาพ • ออร่ากับแท่งเสียงเป็นเชเดอร์แผ่นเดียว ส่งแค่เลข 6 ตัวต่อคน ไม่อัปโหลดภาพซ้ำ
+   ชิปอ่อน: ไม่มีออร่าตอนเงียบ แท่งน้อยลง ขยับ 11 ครั้ง/วิ */
+import * as T from 'three';
+const H = 76, PAD = 46, F = '"Noto Sans Thai",system-ui,sans-serif';
+const mix = (c, k, d) => '#' + new T.Color(c).lerp(new T.Color(d), k).getHexString();
+/* o: {c สี, lv เลเวล, img รูป, s ขนาด, pet} */
+export function plate(name, o = {}) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), P = o.pet, f = (P ? 600 : 700) + ' ' + (P ? 34 : 38) + 'px ' + F; x.font = f; let n = [...String(name || '')].slice(0, 20).join(''), tw = Math.ceil(x.measureText(n).width); const L = o.lv ? String(o.lv) : '', d = P ? 24 : L || o.img ? H - 4 : 26, w = tw + d + 30 + (o.img && L ? 58 : 0); c.width = w; c.height = H; x.font = f; x.textBaseline = 'middle';
+  const C = o.c || '#8fb4ff', g = x.createLinearGradient(0, 0, w, H); g.addColorStop(0, mix(C, .38, '#141230')); g.addColorStop(.55, mix(C, .72, '#141230')); g.addColorStop(1, mix(C, .56, '#1b1440')); x.globalAlpha = .93; x.fillStyle = g; x.beginPath(); x.roundRect(3, 3, w - 6, H - 6, H / 2); x.fill(); x.globalAlpha = 1;
+  x.save(); x.clip(); const s = x.createLinearGradient(0, 3, 0, H * .52); s.addColorStop(0, 'rgba(255,255,255,.42)'); s.addColorStop(1, 'rgba(255,255,255,.03)'); x.fillStyle = s; x.beginPath(); x.roundRect(9, 5, w - 18, H * .42, H * .21); x.fill(); x.restore();
+  const e = x.createLinearGradient(0, 0, w, 0); e.addColorStop(0, '#fff'); e.addColorStop(.5, mix(C, .25, '#ffffff')); e.addColorStop(1, 'rgba(255,255,255,.55)'); x.strokeStyle = e; x.lineWidth = 3; x.beginPath(); x.roundRect(3, 3, w - 6, H - 6, H / 2); x.stroke();
+  let px = P ? 27 : d + 10; const coin = (cx, r) => { const q = x.createRadialGradient(cx - r * .35, H / 2 - r * .45, 2, cx, H / 2, r); q.addColorStop(0, '#fffbe6'); q.addColorStop(.45, '#ffd978'); q.addColorStop(1, '#d98a2b'); x.fillStyle = q; x.beginPath(); x.arc(cx, H / 2, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#3a1f00'; x.textAlign = 'center'; x.font = '800 ' + (L.length > 2 ? 23 : 29) + 'px ' + F; x.fillText(L, cx, H / 2 + 2); x.textAlign = 'left'; x.font = f; };
+  if (o.img) { x.save(); x.beginPath(); x.arc(H / 2, H / 2, H / 2 - 7, 0, 7); x.clip(); try { x.drawImage(o.img, 7, 7, H - 14, H - 14); } catch (er) {} x.restore(); if (L) coin(w - 34, 24); } else if (L) coin(H / 2, H / 2 - 9);
+  x.lineJoin = 'round'; x.strokeStyle = 'rgba(10,8,30,.72)'; x.lineWidth = 6; x.strokeText(n, px, H / 2 + 3); x.fillStyle = P ? '#ffeeb8' : '#fff'; x.fillText(n, px, H / 2 + 3);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, fog: false })), k = o.s || .0045; m.scale.set(w * k, H * k, 1); m.center.set(.5, 0); m.renderOrder = 6; m.userData.b = [w * k, H * k]; m.userData.w = w; return m;
+}
+const geo = new T.PlaneGeometry(1, 1), VS = 'uniform vec2 uS,uP;varying vec2 v;void main(){v=position.xy*uP;vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.);m.xy+=(position.xy*uP+vec2(0.,' + (H / 2).toFixed(1) + '))*uS;gl_Position=projectionMatrix*m;}';
+/* v = พิกเซลของป้าย ศูนย์กลางป้าย = 0,0 • แท่งงอกจากขอบบนของแคปซูล กระจกซ้ายขวา เสียงทุ้มอยู่กลาง */
+const FS = 'uniform vec3 uC;uniform float uB[6];uniform float uL,uT,uR,uN,uW;varying vec2 v;float cap(vec2 p,vec2 a,vec2 b,float r){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/max(dot(d,d),1e-4),0.,1.))-r;}'
+  + 'void main(){float hw=uW*.5-' + (H / 2).toFixed(1) + ';float d=cap(v,vec2(-hw,0.),vec2(hw,0.),' + (H / 2 - 3).toFixed(1) + ');float an=.5+.5*sin(v.x*.03-uT*2.6);float gl=exp(-max(d,0.)/(9.+15.*uL))*(uR+.95*uL)*(.7+.3*an)*smoothstep(' + (PAD - 5).toFixed(1) + ',6.,d);float ring=smoothstep(3.2,0.,abs(d-6.-9.*uL))*uL*.75;vec3 c=mix(uC,vec3(1.),.04+.16*an*uL);float a=step(0.,d)*(gl+ring);'
+  + 'float st=(uW-' + (H * .55).toFixed(1) + ')/uN;float k=floor(v.x/st+uN*.5);if(uL>.02&&k>=0.&&k<uN){float m=abs(k-(uN-1.)*.5)/((uN-1.)*.5)*5.;int i=int(m);float q=fract(m);float b=0.;for(int j=0;j<6;j++){if(j==i)b+=uB[j]*(1.-q);if(j==i+1)b+=uB[j]*q;}b*=.82+.18*sin(uT*9.+k*1.7);float h=b*' + (PAD - 6).toFixed(1) + ';vec2 p=vec2(v.x-(k+.5-uN*.5)*st,v.y);float r=min(st*.3,5.5);float e=cap(p,vec2(0.,' + (H / 2 - 2).toFixed(1) + '),vec2(0.,' + (H / 2 - 2).toFixed(1) + '+h),r);float f=smoothstep(1.2,-1.2,e)*step(0.,d)*smoothstep(0.,.12,uL);c=mix(c,mix(uC,vec3(1.),.35+.6*clamp((v.y-' + (H / 2).toFixed(1) + ')/' + PAD.toFixed(1) + ',0.,1.)),f);a=max(a,f);}'
+  + 'if(a<.01)discard;gl_FragColor=vec4(c,min(a,1.));\n#include <colorspace_fragment>\n}';
+export function aura(sp, c, weak) {
+  const W = sp.userData.w, U = { uC: { value: new T.Color(c).offsetHSL(0, .25, -.06) }, uB: { value: [0, 0, 0, 0, 0, 0] }, uL: { value: 0 }, uT: { value: 0 }, uR: { value: weak ? 0 : .34 }, uN: { value: weak ? 7 : Math.max(9, Math.min(17, Math.round(W / 24) | 1)) }, uW: { value: W }, uS: { value: new T.Vector2(1, 1) }, uP: { value: new T.Vector2(W + PAD * 2, H + PAD * 2) } };
+  const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 5; m.userData.ta = 1; m.position.copy(sp.position); m.visible = !weak; const Z = [0, 0, 0, 0, 0, 0]; let at = 0, lv = 0, tk = 0, ac = 0;
+  return { m, get on() { return performance.now() - at < 500; }, get lv() { return U.uL.value; }, B: U.uB.value,
+    /* b = แถบเสียง 6 ช่วง 0-1 • ไม่มี = รู้แค่ว่ากำลังพูด (เรายังไม่ได้เปิดฟัง) */
+    talk(l, b) { at = performance.now(); lv = l; for (let i = 0; i < 6; i++) Z[i] = b ? b[i] : .3 + .25 * Math.sin(at / 170 + i * 2.1); },
+    step(dt, tm) { const on = this.on; if (weak && !on && !m.visible) return; ac += dt; if (weak && ac < .09) return; const e = ac; ac = 0; tk += ((on ? Math.min(1, .35 + lv) : 0) - tk) * Math.min(1, e * (on ? 14 : 5)); U.uL.value = tk; U.uT.value = tm % 1000; for (let i = 0; i < 6; i++) { const z = on ? Z[i] : 0, q = U.uB.value[i]; U.uB.value[i] = q + (z - q) * Math.min(1, e * (z > q ? 26 : 9)); } m.visible = sp.visible && (!weak || tk > .03); const M = sp.matrixWorld.elements; U.uS.value.set(Math.hypot(M[0], M[1], M[2]) / W, Math.hypot(M[4], M[5], M[6]) / H); } };
+}
+/* แบ่งเสียงเป็น 6 ช่วงของเสียงคน (~190 Hz ต่อช่อง) */
+const Q8 = new Uint8Array(128), CUT = [1, 2, 3, 5, 8, 14, 26]; export function bands(an, o) { an.getByteFrequencyData(Q8); for (let i = 0; i < 6; i++) { let s = 0; for (let j = CUT[i]; j < CUT[i + 1]; j++) s = Math.max(s, Q8[j]); o[i] = Math.max(0, Math.min(1, (s - 70 + i * 9) / 150)); } return o; }
