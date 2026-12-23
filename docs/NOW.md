@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.659
+- v2.659 มิเตอร์ LUFS + ทุกชนิดไฟล์ • ต่อไป: NOWP แคปซูลเพลง + สุ่มเพลง/เฟดทันที → ONRW → RTK2 → CHT2 → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.658
 - v2.658 ดันเจี้ยน + ลงเพลง • ต่อไป: BGLU → ONRW → RTK2 → CHT2 → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 
