@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.653
+- v2.653 อัปโหลด BGM ใช้ได้ หลอดฟอง ราคาใหม่ ร้านคอยน์ • ต่อไป: บีบไฟล์เสียงในเครื่อง → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT + แลกคอยน์เป็นลูมิ
+
 ## v2.652
 - v2.652 ซื้อของ/เควสต์หาย จานบิน แก้แล้ว • ต่อไป: ECON → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 

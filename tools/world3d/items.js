@@ -12,7 +12,7 @@ export const IT = {
   fticket: { n: 'ตั๋ววาร์ปหาเพื่อน', i: 'users-round', k: 'u', r: 1, p: 60, auto: 1, c: '#7fd4ff', d: 'ใช้วาร์ปไปหาเพื่อนในปาร์ตี้ กดจากหน้าปาร์ตี้' },
   f1: { n: 'ปลาซิวฟ้า', i: 'fish', k: 's', r: 0, v: 7, c: '#8fd0ff', cm: [4, 11] }, f2: { n: 'ปลาคราฟส้ม', i: 'fish', k: 's', r: 0, v: 11, c: '#ffa56b', cm: [18, 42] }, f3: { n: 'ปลาใบไม้', i: 'fish', k: 's', r: 0, v: 9, c: '#8be28b', cm: [8, 20] }, f4: { n: 'ปลาปักเป้าลูกโป่ง', i: 'fish', k: 's', r: 1, v: 20, c: '#ffd98a', cm: [10, 26] }, f5: { n: 'ปลาพระจันทร์', i: 'fish', k: 's', r: 1, v: 32, night: 1, c: '#e9ecff', cm: [20, 48] }, f6: { n: 'ปลาแก้วคริสตัล', i: 'fish', k: 's', r: 2, v: 55, c: '#8ff0d8', cm: [24, 55] }, f7: { n: 'ปลาทองราชวงศ์', i: 'fish', k: 's', r: 2, v: 90, c: '#ffc24d', cm: [30, 70] }, f8: { n: 'ปลาดาวตก', i: 'fish', k: 's', r: 3, v: 180, c: '#c4a1ff', cm: [50, 120] }
 };
-export const COST = [0, 200, 500, 1000, 2000];
+export const COST = [0, 600, 1800, 4500, 9000];
 export const MATS = { fluff: ['ปุยนุ่ม', 2, '#ffc2dc'], spore: ['สปอร์เรืองแสง', 3, '#a99bff'], glass: ['หนามแก้ว', 5, '#8ff0d8'], light: ['แสงโคม', 4, '#ffe08a'], crown: ['มงกุฎราชา', 25, '#ffd166'], flower: ['ดอกลมพลิ้ว', 1, '#ff8fbf'], mush: ['เห็ดแดงหวาน', 2, '#ff7b7b'], berry: ['เบอร์รี่ทะเลสาบ', 1, '#8d9bff'], ore: ['แร่คริสตัล', 3, '#86dcff'], honey: ['น้ำผึ้งลมพลิ้ว', 3, '#ffcf5e'], shell: ['เปลือกปูเงา', 3, '#ff9a80'], dust: ['ผงเงา', 4, '#8a7be0'], core: ['แก่นหินโบราณ', 6, '#a8f0a0'], relic: ['เศษดวงดาว', 30, '#ffe08a'] };
 /* ราคาขายให้ร้าน (ลูมิ) */
-export const val = id => Math.max(1, IT[id].v || Math.floor((IT[id].p || 4) * .4));
+export const val = id => Math.max(1, IT[id].v || Math.floor((IT[id].p || 4) * (/[wahobgtdr]/.test(IT[id].k) ? .12 : .2)));
