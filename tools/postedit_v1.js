@@ -86,7 +86,8 @@
       lock(true);
       try {
         if (inp.dataset.up === 'img') {
-          for (var i = 0; i < files.length && imgs.length < 10; i++) { status('กำลังเตรียมรูป ' + (i + 1) + '/' + files.length); var c = await compressImageToMedia(files[i], 1280, 0.78); imgs.push({ type: 'image', src: c.dataUrl, compressed: true }); }
+          for (var i = 0; i < files.length && imgs.length < 20; i++) { status('กำลังเตรียมรูป ' + (i + 1) + '/' + files.length); var c = await compressImageToMedia(files[i], 1280, 0.78); imgs.push({ type: 'image', src: c.dataUrl, width: c.width, height: c.height, compressed: true }); }
+          if (window.rwPics) await window.rwPics.fix(imgs, function (a9, b9) { status('กำลังอัปโหลดรูป ' + a9 + '/' + b9); });
           vid = null; changed = true; status('');
         } else {
           var C = window.YukoCloud, f = files[0];
@@ -110,7 +111,7 @@
       cur.history = h; cur.edits = Number(cur.edits || 0) + 1; cur.editedAt = Date.now(); cur.text = text;
       if (changed) {
         delete cur.mediaPruned;
-        cur.media = vid ? vid : !imgs.length ? null : imgs.length === 1 ? { type: 'image', src: imgs[0].src, compressed: true } : { type: 'album', items: imgs, count: imgs.length, src: imgs[0].src, compressed: true, layout: (m && m.layout) || 'grid' };
+        cur.media = vid ? vid : !imgs.length ? null : imgs.length === 1 ? { type: 'image', src: imgs[0].src, compressed: true } : { type: 'album', items: imgs, count: imgs.length, src: imgs[0].src, compressed: true, layout: (m && m.layout) || 'auto' };
       }
       try { saveState(); } catch (e) {}
       close(); redraw();
