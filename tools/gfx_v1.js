@@ -12,7 +12,7 @@
   var dev = function () { return window.rwDev || json('rw_dev_v1') || {}; };
   var modelKey = function (m) { return String(m || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60); };
   /* v2.598 ตัวเลือกละเอียด: rw_gx_<ชื่อ> • part 0-100 • anim/glow/blur 0 ปิด 1 น้อย 2 เต็ม • w3 โลก 3 มิติ auto/0-3 • w3s เงา • w3f เฟรมสูงสุด */
-  var GD = { part: 100, anim: 2, glow: 2, blur: 2, w3: 'auto', w3s: 'auto', w3f: 0 }, gx = function (k) { var v = get('rw_gx_' + k, null); return v == null ? GD[k] : isNaN(+v) || v === '' ? v : +v; }; function TEST() { var t = json('rw_gfx_test'); return t && Date.now() - t.ts < 90 * 864e5 ? t : null; }
+  var GD = { part: 100, anim: 2, glow: 2, blur: 2, w3: 'auto', w3s: 'auto', w3f: 'auto' }, gx = function (k) { var v = get('rw_gx_' + k, null); return v == null ? GD[k] : isNaN(+v) || v === '' ? v : +v; }; function TEST() { var t = json('rw_gfx_test'); return t && Date.now() - t.ts < 90 * 864e5 ? t : null; }
   function base() {
     var d = dev(), t = TEST(); if (t && t.rec >= 0) return Math.max(1, t.rec);
     var m = cfg.models && cfg.models[modelKey(d.model)]; if (typeof m !== 'number' && cfg.models && d.base) m = cfg.models[modelKey(d.base)]; if (typeof m === 'number' && m >= 0 && m <= 4) return m;

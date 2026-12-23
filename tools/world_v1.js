@@ -37,25 +37,40 @@
     var tablet = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 600;
     return android() || ipad || tablet;
   }
-  function touchWorldStyle() {
+  function worldStyle() {
     if (document.getElementById('rwWorldTouchCss')) return;
     const style = document.createElement('style');
     style.id = 'rwWorldTouchCss';
     style.textContent = `
+      #rwWld .rt { display: flex; gap: 5px; }
+      #rwWd .rwWorldGfxButton { pointer-events: auto; flex: none; min-width: 44px; min-height: 44px; border-radius: 12px; background: #142024; color: #fff; font-size: 17px; }
+      @media (max-height: 480px) {
+        #rwWld:not(.rwWorldTouch) .side { right: calc(138px + var(--r)); }
+      }
       #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-      #rwWld.rwWorldTouch .nm { font-size: 12px; max-width: min(28vw, 140px); }
-      #rwWld.rwWorldTouch .zone b { font-size: clamp(19px, 3.8vmin, 26px); }
+      #rwWld.rwWorldTouch .top { gap: 5px; }
+      #rwWld.rwWorldTouch .me { gap: 5px; padding: 4px 8px 4px 4px; }
+      #rwWld.rwWorldTouch .me > div { min-width: 0; max-width: min(21vw, 104px); }
+      #rwWld.rwWorldTouch .me .br { width: 100%; height: 7px; }
+      #rwWld.rwWorldTouch .lv { width: 25px; height: 25px; font-size: 11px; }
+      #rwWld.rwWorldTouch .nm { font-size: 11px; }
+      #rwWld.rwWorldTouch .top .ib, #rwWld.rwWorldTouch .side .ib { width: 44px; height: 44px; }
+      #rwWld.rwWorldTouch .ib svg { width: 17px; height: 17px; }
+      #rwWld.rwWorldTouch .qs { top: calc(54px + var(--t)); }
+      #rwWld.rwWorldTouch .qs div { font-size: 11px; padding: 4px 8px; }
+      #rwWld.rwWorldTouch .arw, #rwWld.rwWorldTouch .boss, #rwWld.rwWorldTouch .tips { font-size: 12px; }
+      #rwWld.rwWorldTouch .zone b { font-size: clamp(16px, 3vmin, 21px); }
       #rwWld.rwWorldTouch .zone span, #rwWld.rwWorldTouch .wh small { font-size: 12px; }
-      #rwWld.rwWorldTouch .wh b { font-size: 15px; }
-      #rwWld.rwWorldTouch .bx p { font-size: 14px; overflow-wrap: anywhere; }
+      #rwWld.rwWorldTouch .wh b { font-size: 13px; }
+      #rwWld.rwWorldTouch .bx p { font-size: 13px; overflow-wrap: anywhere; }
       #rwWld.rwWorldTouch .op button { font-size: 13px; min-height: 44px; padding-inline: 12px; }
       #rwWld.rwWorldTouch .gr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
-      #rwWld.rwWorldTouch .map { width: clamp(64px, 12vmin, 104px); height: auto; aspect-ratio: 1; }
+      #rwWld.rwWorldTouch .map { width: clamp(52px, 10vmin, 84px); height: auto; aspect-ratio: 1; }
       @media (min-height: 481px) {
-        #rwWld.rwWorldTouch .side { top: calc(clamp(84px, 15vmin, 124px) + var(--t)); }
+        #rwWld.rwWorldTouch .side { top: calc(clamp(77px, 13vmin, 105px) + var(--t)); }
       }
       @media (max-height: 480px) {
-        #rwWld.rwWorldTouch .side { right: calc(clamp(80px, 15vmin, 124px) + var(--r)); }
+        #rwWld.rwWorldTouch .side { top: calc(60px + var(--t)); right: calc(10px + var(--r)); gap: 4px; }
         #rwWld.rwWorldTouch .bx { max-height: 68dvh; padding: 12px; }
       }`;
     document.head.appendChild(style);
@@ -65,16 +80,75 @@
     const detail = graphics?.gx('w3') ?? 'auto';
     const shadow = graphics?.gx('w3s') ?? 'auto';
     const mobile = touchWorld();
-    let fps = Number(graphics?.gx('w3f')) || 0;
-    if (mobile && fps === 0) {
-      try { if (localStorage.getItem('rw_gx_w3f') === null) fps = 30; }
-      catch (e) { fps = 30; }
-    }
+    const frameLimit = graphics?.gx('w3f') ?? 'auto';
+    const fps = frameLimit === 'auto' ? (mobile ? 30 : 0) : Number(frameLimit) || 0;
     return {
       lv: detail === 'auto' ? (mobile ? 0 : graphics?.test()?.safe?.w3 ?? null) : Number(detail),
       shadow: shadow === 'auto' ? (mobile ? false : null) : Boolean(Number(shadow)),
       fps: fps
     };
+  }
+  const worldOptions = [
+    ['w3', 'รายละเอียด', [['auto', 'อัตโนมัติ'], [0, 'ต่ำ'], [1, 'กลาง'], [2, 'สูง'], [3, 'สูงสุด']]],
+    ['w3s', 'เงา', [['auto', 'อัตโนมัติ'], [0, 'ปิด'], [1, 'เปิด']]],
+    ['w3f', 'เฟรมต่อวินาที', [['auto', 'อัตโนมัติ'], [30, '30'], [60, '60'], [0, 'ไม่จำกัด']]]
+  ];
+  function settings(trigger, onClose) {
+    if (!window.rwGfx || document.getElementById('rwWorldGfx')) { onClose?.(); return; }
+    const dialog = document.createElement('dialog');
+    dialog.id = 'rwWorldGfx';
+    dialog.setAttribute('aria-labelledby', 'rwWorldGfxTitle');
+    dialog.innerHTML = '<form method="dialog"><h2 id="rwWorldGfxTitle">กราฟิกโลกผจญภัย</h2>' +
+      worldOptions.map(([key, label, options]) =>
+        '<label><span>' + label + '</span><select name="' + key + '">' +
+        options.map(([value, name]) => '<option value="' + value + '">' + name + '</option>').join('') +
+        '</select></label>').join('') +
+      '<p>ค่าที่บันทึกจะใช้เมื่อเข้าโลก 3 มิติครั้งถัดไป</p>' +
+      '<footer><button value="cancel">ยกเลิก</button><button value="save">บันทึก</button></footer></form>';
+    const form = dialog.querySelector('form');
+    for (const [key] of worldOptions) form.elements.namedItem(key).value = String(window.rwGfx.gx(key) ?? 'auto');
+    form.addEventListener('submit', function (event) {
+      if (event.submitter?.value !== 'save') return;
+      for (const [key, , options] of worldOptions) {
+        const value = form.elements.namedItem(key).value;
+        if (options.some(option => String(option[0]) === value)) window.rwGfx.gx(key, value);
+      }
+    });
+    dialog.addEventListener('close', function () {
+      dialog.remove();
+      onClose?.();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    }, { once: true });
+    if (!document.getElementById('rwWorldGfxCss')) {
+      const style = document.createElement('style');
+      style.id = 'rwWorldGfxCss';
+      style.textContent = `
+        #rwWorldGfx{box-sizing:border-box;width:min(340px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:15px;border:1px solid #555c79;border-radius:18px;color:#f5f6ff;background:#202337;color-scheme:dark}
+        #rwWorldGfx::backdrop{background:#050713a8}
+        #rwWorldGfx h2{margin:0 0 8px;font-size:16px;font-weight:700}
+        #rwWorldGfx label{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,1fr);align-items:center;gap:8px;margin:4px 0;font-size:13px}
+        #rwWorldGfx select,#rwWorldGfx button{min-height:44px;padding:0 10px;border:1px solid #555c79;border-radius:9px;background:#30364e;font-size:13px;color:inherit}
+        #rwWorldGfx p{margin:8px 0;color:#c4cbe5;font-size:12px}
+        #rwWorldGfx footer{display:flex;justify-content:flex-end;gap:8px}
+        #rwWorldGfx button[value=save]{background:#345cc0}
+      `;
+      document.head.appendChild(style);
+    }
+    document.body.appendChild(dialog);
+    try { dialog.showModal(); } catch (error) { dialog.remove(); onClose?.(); }
+  }
+  function mountSettings(bar, pauseFor) {
+    if (!bar) return;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'ib rwWorldGfxButton';
+    button.setAttribute('aria-label', 'ปรับกราฟิก');
+    button.title = 'ปรับกราฟิก';
+    button.textContent = '⚙';
+    button.addEventListener('click', function () {
+      if (pauseFor) pauseFor(resume => settings(button, resume));
+      else settings(button);
+    });
+    bar.appendChild(button);
   }
   let busy = 0;
   async function open3(info) {
@@ -90,10 +164,10 @@
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
         market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function () {}, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; }
       });
-      if (touchWorld()) {
-        touchWorldStyle();
-        document.getElementById('rwWld')?.classList.add('rwWorldTouch');
-      }
+      const world = document.getElementById('rwWld');
+      worldStyle();
+      if (touchWorld()) world?.classList.add('rwWorldTouch');
+      mountSettings(world?.querySelector('.rt'), run.pauseFor);
       window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
     } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
   }
@@ -108,6 +182,8 @@
     el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
     const mobile = touchWorld();
     if (mobile || opts?.light) el.querySelector('.pt').remove();
+    worldStyle();
+    mountSettings(el.querySelector('.hud'));
     document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
     const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
     const r = rng(367), trees = [], bushes = [], flowers = [];
@@ -141,7 +217,7 @@
     function solid(x, y) { if (MAP && tb(x, y)) return true; for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
     const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
     actB.addEventListener('click', goMarket); el.querySelector('.x').addEventListener('click', function () { close(); });
-    function kd(e) { const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
+    function kd(e) { if (document.getElementById('rwWorldGfx')) return; const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     el.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; if (!joy.on) { joy.on = 1; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} } });
     el.addEventListener('pointermove', function (e) { if (joy.on && e.pointerId === joy.id) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; joy.ox = e.clientX - dx; joy.oy = e.clientY - dy; } joy.dx = dx / R; joy.dy = dy / R; } });
@@ -171,7 +247,7 @@
     function loop(now) {
       if (!W || W.stop) return;
       W.raf = requestAnimationFrame(loop);
-      if (document.hidden) { last = now; return; }
+      if (document.hidden || document.getElementById('rwWorldGfx')) { last = now; return; }
       if (mobile && now - last < 1000 / 30 - 2) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
       let ix = joy.dx, iy = joy.dy; if (keys.a || keys.arrowleft) ix -= 1; if (keys.d || keys.arrowright) ix += 1; if (keys.w || keys.arrowup) iy -= 1; if (keys.s || keys.arrowdown) iy += 1; const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
@@ -190,5 +266,5 @@
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, isAndroid: android, isTouchWorld: touchWorld, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
+  window.rwWorld = { open: open, isAndroid: android, isTouchWorld: touchWorld, settings: settings, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
 })();
