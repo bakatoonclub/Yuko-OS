@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.647 | 2026-12-24 02:40 | มอนสเตอร์และบอสตรงกันทุกเครื่อง ปาร์ตี้ได้ EXP ด้วยกัน | delete-video, game, net, share, tame |
 | 2.646 | 2026-12-24 02:34 | PVP กันเกรียน แก้ทำอาหารเด้ง ชวนปาร์ตี้จากตัวผู้เล่น ไม่ทะลุสิ่งของ | chars, chip, combat, delete-video, dock, game, icons.py, land, net, pick, pvp, roster |
 | 2.645 | 2026-12-24 02:21 | ท่าย่อ หมอบ นั่ง อัปเดตแล้วกลับที่เดิม ย้ายเมนูได้พร้อมพรีเซ็ต | chars, delete-video, dock, game, hud, net, world_v1 |
 | 2.644 | 2026-12-24 02:13 | เกมลื่นขึ้น หน้าจอแนวนอนใหม่ย่อย้ายได้ ชาวเมืองพูดตามระยะจริง | blackbox_v1, combat, dock, game, hud, icons.py, life, roster, ui, voice, w3vox_v1, world_v1 |
