@@ -22,6 +22,7 @@
     var s = '', i; for (i = 0; i < 26; i++) s += '<u style="left:' + (i * 37 + 9) % 100 + '%;top:' + (i * 61 + 7) % 100 + '%;--d:' + (2 + i % 5 * .6) + 's;--w:-' + i * .4 + 's"></u>';
     return '<div id="rwBoot" role="status" aria-label="กำลังเปิด RealWorld"><style>' + CSS + '</style><div class="bk">' + s + '</div><div class="sg"><i class="hl"></i><i class="rp"></i><i class="rp"></i><i class="ar"></i><i class="ob"></i><i class="sd"></i><button type="button" class="gh" aria-label="ทักทาย">' + GH + '</button></div><div class="nm" aria-hidden="true">' + 'RealWorld'.split('').map(function (c, n) { return '<span style="--i:' + n + '">' + c + '</span>'; }).join('') + '</div><div class="br"><s></s><em></em></div><p><i></i><span>' + t + '</span></p></div>';
   };
+  if (window.__rwShell) return;
   try {
     var K = 'rw_loads', now = Date.now(), a = JSON.parse(localStorage.getItem(K) || '[]').filter(function (t) { return now - t < 30000 && t <= now; }); a.push(now); localStorage.setItem(K, JSON.stringify(a.slice(-30)));
     window.__rwBootMin = a.length < 4 ? 1300 : Math.min(5000, 1300 + (a.length - 3) * 800);
