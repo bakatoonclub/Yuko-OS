@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.643 | 2026-12-24 01:56 | ไมค์ในเกมมีทางสำรองผ่านเซิร์ฟเวอร์ เสียงรอบทิศ และแก้ภารกิจยอดเขา | delete-video, game, net, quest, voice |
 | 2.642 | 2026-12-24 01:48 | แก้อัดแล้วเงียบบนมือถือ ต่อออดิโออินเตอร์เฟส กล่องดำไม่เด้งซ้ำ | blackbox_v1, copy_test.mjs, delete-video, realtake_v1, vrack_v1 |
 | 2.641 | 2026-12-24 00:29 | RW Phantom แชนเนลสตริป + มิเตอร์เข็มอนาล็อก | delete-video, realtake_v1, vrack_v1 |
 | 2.640 | 2026-12-24 00:20 | RealTake Studio Pro โปรแกรมอัดและมิกซ์เสียงในแอป | drawer_v1, lint.py, realtake_v1, sidemenu_v1, studio_v1, vrack_v1 |
