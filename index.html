@@ -153,6 +153,15 @@
   [['rwMusicEditor', 'music'], ['rwVoiceActor', 'voice']].forEach(function (a) { Object.defineProperty(window, a[0], { configurable: true, get: function () { return !!gr[a[1]] || V.role === 'creator' || (V.role === 'voice' && a[1] === 'voice'); }, set: function () {} }); });
 })();
 </script>
+  <script id="rwCutJs">
+/* v2.633 ฟีเจอร์ที่พักไว้ (พี่ยืนยัน 2026-12-23): ซ่อนทางเข้า + ไม่อ่าน/ไม่ฟังฐานข้อมูล • ข้อมูลเดิมไม่ลบ • เปิดกลับ = เปลี่ยน 1 เป็น 0 ตรวจ: cut_check
+   page = เพจ, cos = Cosplay Hub (รวมตลาดในนั้น), live = ไลฟ์สด • ตัวสร้างแมพ 2 มิติ: ถอดออก ต้นฉบับ tools/mapmaker_v1.js • ข่าวสนามประลองในฟีด: ถอดออก */
+window.rwCut = { page: 1, cos: 1, live: 1 };
+(function () {
+  var Q = { page: '#btnOpenPages,#feedPagePosts', cos: '#btnOpenCosplay,#ldCosplayBtn,[data-hashtag-cos]', live: '#btnOpenLiveStream,#btnOpenVdoPush,#btnLivePrimaryStart,#btnStartLiveCam,[data-pf-tool=live],[data-menu-go=live],[data-feed-filter=live],[data-home-act=live],#rwLiveStrip,#pfLiveChip,#mpLiveChip' }, L = Object.keys(Q).filter(function (k) { return window.rwCut[k]; }).map(function (k) { return Q[k]; }).join(',');
+  if (!L) return; var s = document.createElement('style'); s.id = 'rwCutCss'; s.textContent = ':is(' + L + ',#z#z#z#z){display:none!important}' /* #z ยกความแรงให้ชนะทุกกฎ */; document.head.appendChild(s);
+})();
+  </script>
   <script id="rwMixJs">
 /* v2.629 เสียงกลางทั้งแอป: ปิดเปิดและปรับระดับแยกหมวด (ทั้งหมด เพลง เอฟเฟกต์ คลิป พากย์ คนคุย) จำค่าในเครื่อง
    อยู่ใต้ชั้นอื่นทั้งหมด: ครอบ volume/muted ของตัวเล่น โค้ดเดิมจึงอ่านและตั้งค่าได้ตามปกติ • เสียงสังเคราะห์วิ่งผ่านลำโพงกลาง = หมวดเอฟเฟกต์เอง
@@ -3696,10 +3705,10 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
         <div>
           <div class="font-bold text-sky-300 mb-0.5">10ก. ข้อมูลอุปกรณ์และประสิทธิภาพ (ขอความยินยอมแยกต่างหาก)</div>
           <p class="text-slate-300 mb-1"><b>เราเก็บอะไร:</b> ระบบปฏิบัติการและเวอร์ชัน รุ่น/โมเดลเครื่อง (เท่าที่เบราว์เซอร์เปิดเผย) ชนิดเบราว์เซอร์ จำนวนแกน CPU ขนาดหน่วยความจำ (RAM) โดยประมาณ ขนาดหน้าจอและความละเอียด ชื่อชิปกราฟิก ค่าความลื่น (เฟรมต่อวินาที) ชนิดการเชื่อมต่อเครือข่าย และระดับสเป็กที่ระบบประเมิน (ต่ำ/กลาง/สูง) <b>เราไม่เก็บ</b> ตำแหน่งที่อยู่ รายชื่อผู้ติดต่อ เนื้อหาข้อความ รูป หรือหมายเลขประจำเครื่อง (IMEI/Serial)</p>
-          <p class="text-slate-300 mb-1"><b>เพื่ออะไร:</b> ปรับคุณภาพไลฟ์สด วิดีโอ รูปภาพ และแอนิเมชันให้เหมาะกับเครื่อง (ทั้ง Android และ iOS ทุกรุ่น สเป็กต่ำ กลาง สูง) ให้ภาพคมและเสถียรในเครื่องแรง และไม่กระตุกในเครื่องเก่า รวมถึงใช้เป็นสถิติรวมเพื่อพัฒนาและแก้บั๊กของระบบ</p>
+          <p class="text-slate-300 mb-1"><b>เพื่ออะไร:</b> ปรับคุณภาพวิดีโอ รูปภาพ และแอนิเมชันให้เหมาะกับเครื่อง (ทั้ง Android และ iOS ทุกรุ่น สเป็กต่ำ กลาง สูง) ให้ภาพคมและเสถียรในเครื่องแรง และไม่กระตุกในเครื่องเก่า รวมถึงใช้เป็นสถิติรวมเพื่อพัฒนาและแก้บั๊กของระบบ</p>
           <p class="text-slate-300 mb-1"><b>ใครเห็น:</b> เก็บไว้ในฐานข้อมูลของเราและเจ้าของ/แอดมินเท่านั้นที่เห็น ไม่ขาย ไม่ส่งต่อให้บุคคลภายนอก ไม่ใช้โฆษณา เก็บเท่าที่จำเป็น และคุณลบ/ถอนความยินยอมได้ทุกเมื่อที่ เมนู › ข้อมูลเครื่องของฉัน (ข้อมูลที่เก็บบน Cloud จะถูกลบทันที)</p>
-          <p class="text-emerald-300 mb-1"><b>ถ้ายินยอม คุณจะได้:</b> ไลฟ์สดและวิดีโอที่ปรับคุณภาพ/บิตเรตให้เหมาะกับเครื่องอัตโนมัติ (ภาพคมสุดเท่าที่เครื่องไหว) แอปลื่นขึ้นบนเครื่องสเป็กต่ำ และปุ่มเลือก 720p/1080p ที่ใช้งานได้เต็มที่</p>
-          <p class="text-amber-300"><b>ถ้าไม่ยินยอม คุณจะเสีย:</b> สิทธิ์ใช้งานไลฟ์สด (เพราะต้องรู้ความแรงของเครื่องก่อนจึงจะไลฟ์ได้เสถียร) และการปรับประสิทธิภาพอัตโนมัติตามเครื่อง แอปจะใช้ค่ามาตรฐานปลอดภัยแทน ฟีเจอร์อื่นยังใช้ได้ตามปกติ</p>
+          <p class="text-emerald-300 mb-1"><b>ถ้ายินยอม คุณจะได้:</b> วิดีโอที่ปรับคุณภาพ/บิตเรตให้เหมาะกับเครื่องอัตโนมัติ (ภาพคมสุดเท่าที่เครื่องไหว) แอปลื่นขึ้นบนเครื่องสเป็กต่ำ และปุ่มเลือก 720p/1080p ที่ใช้งานได้เต็มที่</p>
+          <p class="text-amber-300"><b>ถ้าไม่ยินยอม คุณจะเสีย:</b> การปรับประสิทธิภาพอัตโนมัติตามเครื่อง แอปจะใช้ค่ามาตรฐานปลอดภัยแทน ฟีเจอร์อื่นยังใช้ได้ตามปกติ</p>
         </div>
 
         <div>
@@ -4569,7 +4578,7 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
         return iso(this, o, wd, wt && !(o.dateStyle && !o.timeStyle), !Object.keys(o).length || !!o.second || o.timeStyle === 'medium');
       };
     })();
-    const APP_VERSION = '2.632.0';
+    const APP_VERSION = '2.633.0';
     // v2.105.0 จดที่มาของการเข้าครั้งแรก + รหัสเครื่อง (ใช้ตอนสมัครบัญชี Cloud)
     const YUKO_ORIGIN = (function () {
       try {
@@ -4588,6 +4597,7 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
     /* v2.412 เวลาที่อัปเดตจริง (จากประวัติ git เวลาไทย) ของเวอร์ชันเก่า — เวอร์ชันใหม่ใส่ at: ในแถวเองทุกครั้ง */
     const APP_CL_AT = {"2.409.0":"2026-12-22T00:50:37+07:00","2.407.0":"2026-12-22T00:42:45+07:00","2.403.0":"2026-12-22T00:17:11+07:00","2.402.0":"2026-12-22T00:12:26+07:00","2.401.0":"2026-12-22T00:04:02+07:00","2.400.0":"2026-12-21T23:54:48+07:00","2.399.0":"2026-12-21T23:22:15+07:00","2.397.0":"2026-12-21T23:08:36+07:00","2.396.0":"2026-12-21T22:57:45+07:00","2.392.0":"2026-12-21T22:34:58+07:00","2.390.0":"2026-12-21T22:26:05+07:00","2.387.0":"2026-12-21T22:12:56+07:00","2.385.0":"2026-12-21T21:57:41+07:00","2.374.0":"2026-12-21T20:56:38+07:00","2.372.0":"2026-12-21T20:46:55+07:00","2.371.0":"2026-12-21T20:13:32+07:00","2.367.0":"2026-12-21T19:43:25+07:00","2.366.0":"2026-12-21T19:36:07+07:00","2.365.0":"2026-12-21T18:23:11+07:00","2.364.0":"2026-12-21T15:35:57+07:00","2.363.0":"2026-12-21T15:19:45+07:00","2.362.0":"2026-12-21T14:31:49+07:00","2.360.0":"2026-12-21T14:17:32+07:00","2.358.0":"2026-12-21T14:10:20+07:00","2.357.0":"2026-12-21T14:06:07+07:00","2.356.0":"2026-12-21T14:00:23+07:00","2.355.0":"2026-12-21T13:53:11+07:00","2.354.0":"2026-12-21T13:49:59+07:00","2.353.0":"2026-12-21T13:46:03+07:00","2.352.0":"2026-12-21T13:40:19+07:00","2.351.0":"2026-12-21T13:35:43+07:00","2.350.0":"2026-12-21T13:30:25+07:00","2.347.0":"2026-12-21T13:21:10+07:00","2.344.0":"2026-12-21T13:06:20+07:00","2.342.0":"2026-12-21T12:55:04+07:00","2.338.0":"2026-12-21T12:43:13+07:00","2.337.0":"2026-12-21T12:38:07+07:00","2.334.0":"2026-12-21T12:24:10+07:00","2.329.0":"2026-12-21T12:12:28+07:00","2.325.0":"2026-12-21T12:05:26+07:00","2.322.0":"2026-12-21T11:10:23+07:00","2.321.0":"2026-12-21T11:05:41+07:00","2.320.0":"2026-12-21T10:57:15+07:00","2.317.0":"2026-12-21T10:46:59+07:00","2.316.0":"2026-12-21T10:37:21+07:00","2.315.0":"2026-12-21T10:34:14+07:00","2.314.0":"2026-12-21T10:24:21+07:00","2.311.0":"2026-12-21T10:10:06+07:00","2.310.0":"2026-12-21T10:02:42+07:00","2.309.0":"2026-12-21T09:52:49+07:00","2.305.0":"2026-12-21T09:30:37+07:00","2.301.0":"2026-12-21T09:14:52+07:00","2.300.0":"2026-12-21T09:08:28+07:00","2.299.0":"2026-12-21T08:57:04+07:00","2.276.0":"2026-12-21T00:16:17+00:00","2.275.2":"2026-12-21T00:08:54+00:00","2.275.1":"2026-12-21T00:05:58+00:00","2.275.0":"2026-12-21T00:03:57+00:00","2.274.1":"2026-12-20T23:53:22+00:00","2.274.0":"2026-12-20T23:51:48+00:00","2.273.1":"2026-12-20T21:40:31+00:00","2.273.0":"2026-12-20T21:37:00+00:00","2.272.2":"2026-12-20T21:34:07+00:00","2.271.4":"2026-12-20T21:23:01+00:00","2.270.2":"2026-12-20T21:16:21+00:00","2.433.0":"2026-12-22T14:24:47+07:00","2.426.0":"2026-12-22T13:29:57+07:00","2.424.0":"2026-12-22T03:36:57+07:00","2.415.0":"2026-12-22T03:08:18+07:00"};
     const APP_CHANGELOG = [
+      { v: '2.633.0', date: '2026-12-23', at: '2026-12-23T22:43:11+07:00', pub: ['🖱️ บนคอม ลูกกลิ้งเมาส์เลื่อนแถบเมนูแนวนอนได้แล้ว ลากด้วยเมาส์ก็ได้ ขอบที่ยังมีของซ่อนจะไล่จางพร้อมลูกศรเรืองแสงให้กด', '👻 โลโก้ RealWorld กลายเป็นลูกแก้วเล่นได้ ในหน้า Early Access จิ้ม ดึงยืด ปล่อยดีด เล่นจนเต็มพลังรับของรางวัลฟรีวันละครั้ง สูงสุด 300 RW', '🤒 น้องป่วยก็เข้าประตูสู่ต่างโลกได้แล้ว เที่ยวได้ตามปกติแต่น้องยังไม่ช่วยสู้ มีปุ่มรักษาและปุ่มสลับน้องตัวอื่นมาแทน', '🐾 แก้น้องที่พักอยู่แต่ยังแอบตีมอนสเตอร์', '🧹 พักฟีเจอร์ที่ใช้น้อยเพื่อให้แอปเบาและลื่นขึ้น ได้แก่ เพจ คอสเพลย์ ไลฟ์สด และตัวสร้างแมพรุ่นเก่า ข้อมูลเดิมยังอยู่ครบ'], dev: ['rwCut (หัวไฟล์): page cos live ซ่อนทางเข้าและไม่อ่านฐานข้อมูล เปิดกลับโดยเปลี่ยนเป็น 0 • ถอด mapmaker_v1 และ arenaFeed • ตรวจ cut_check', 'hscroll_v1: แถบแนวนอนทุกที่บนเมาส์ สแกนไม่เกิน 3 วิครั้ง ใช้ left/top เพราะกฎ hover กลางทับ transform • ตรวจ hscroll_check', 'logotoy_v1 + Worker op toy (ตาราง TOY, TOY_EV สำหรับกิจกรรม) สุ่มที่เซิร์ฟเวอร์ วันละครั้งต่อบัญชี เฉลี่ยราว 14 RW • ตรวจ logotoy_check', 'โลก: A.unfit A.treat แถบ .puf ปุ่ม .psw น้องที่ล้มหรือป่วยไม่ตี • ตรวจ world3d_sick_check'] },
       { v: '2.632.0', date: '2026-12-23', at: '2026-12-23T22:23:48+07:00', pub: ['👆 กดปุ่มติดทุกครั้ง: นิ้วขยับนิดเดียวไม่ถูกนับเป็นการลาก แผ่นเมนูไม่หลุดหายเอง และข้อความแจ้งด้านล่างไม่บังปุ่มอีก', '🎙️ เลือกเสียงให้น้องแล้วได้ยินเสียงคนนั้นจริงทันที หน้าเลือกเสียงโฉมใหม่เป็นแคปซูลแก้ว มีออราและดาว ปิดแล้วกลับเมนูน้อง ไม่หลุดออก', '🎮 โลกผจญภัย: เมนูและตั้งค่าใหม่แบ่งเป็นหมวด เล็กลง เลื่อนได้ทั้งมือถือและคอม เล่นแนวนอนเต็มจอเอง', '🗺️ แผนที่ใหม่: กรองสิ่งที่อยากเห็น แตะเสาวาร์ปดูข้อมูลก่อนไป ป้ายมอนสเตอร์หลบตัวเราและปุ่มให้เอง', '👥 รายชื่อผู้เล่นบอกค่าการเชื่อมต่อ แตะดูการ์ดผู้เล่น กระซิบ ชวน วาร์ปหา เพิ่มเพื่อนได้ • มีป้ายไมค์เด้งบนหัวคนที่กำลังพูด', '❄️ เครื่องร้อนน้อยลง ลดภาพเองเมื่อพักหรือเปิดเมนู', '🌀 เปลี่ยนชื่อประตูมิติเป็นประตูสู่ต่างโลก', '📖 บันทึกอัปเดตแยกตามหมวดและประเภท กรองดูได้ • ป้าย Early Access เล็กลงไม่ตกขอบ'], dev: ['sheetfx_v1: เริ่มลากบนปุ่มที่ 26px (เดิม 9) ลากจากเนื้อหาต้องเกิน 42% ตัดการสะบัดปิด มี nudge กดแทนเมื่อเบราว์เซอร์ไม่ส่ง click • #toast แตะทะลุ', 'petvoice_v1: pk() คืนเฉพาะเสียงแพ็กที่เลือก ไม่ตกไปเสียงคนอื่น ประโยคที่ไม่ได้อัดใช้ alt() อารมณ์เดียวกัน • petnav รู้จัก rwWk rwGc', 'สถิติโควตารายวัน: Worker ตาราง qd 400 วัน op quotalog เฉพาะเจ้าของ • quotastat_v1 กราฟ 7/14/30 วัน แยกชั่วโมงและชนิด', 'ให้ติ๊กถูก: ทางเดียว rwVerCard.give ขึ้นทันที ลองโทเคนใหม่เมื่อโดนปฏิเสธ คิว SDK ค้างส่งผ่าน rwFs (REST) และบอกสาเหตุ', 'เครื่องที่ใช้: อ่านทางตรง จำผล 1 ชม. ต่อคน บอกเมื่อโควตาเต็ม • ปุ่มไม่บวม', 'ลดการอ่าน: arenaFeed ทุก 30 นาที (เดิม 5) feedback ของผู้ใช้ทุก 6 ชม. (เดิมทุกครั้งที่เปิดแอป)', 'โลก: ui.js ใหม่ (rail flip dodge talkers heat) roster chat กระซิบ msg 23 24 25 • ตรวจ world3d_v632_check hubtap_check quotastat_check tick_check'] },
       { v: '2.631.0', date: '2026-12-23', at: '2026-12-23T21:36:00+07:00', pub: ['โลกผจญภัย: แก้แล้ว ผู้เล่นที่มีเซฟเดิมไม่เคยเข้าโลกออนไลน์ได้เลย เพราะเกมรอข้อมูลตัวละครแบบใหม่ ตอนนี้ทุกคนต่อออนไลน์เองเมื่อเข้าเกม จึงเห็นกัน แชต ชวนปาร์ตี้ และใช้ไมค์ใกล้ตัวได้', 'โลกผจญภัย: มีคนเข้ามาจะมีการ์ดเด้งด้านบนพร้อมเสียง บอกหน้า ชื่อ สายอาชีพ และเลเวล มือถือแตะ ชวน เพื่อชวนปาร์ตี้ได้เลย', 'โลกผจญภัย: หน้ารายชื่อคนออนไลน์โฉมใหม่แบบแคปซูลแก้ว คอมกด Tab มือถือแตะข้อความ คนออนไลน์ ใต้ชื่อตัวเอง', 'โลกผจญภัย: เงยหน้ามองท้องฟ้าได้แล้ว ลากนิ้วขึ้นหรือเลื่อนเมาส์ขึ้น หัวตัวละครเงยตาม', 'สตอรี่: แก้อาการลงแล้วเพื่อนไม่เห็น เกิดเมื่อมีสตอรี่รูปในระบบพร้อมกันหลายอัน ตอนนี้ขึ้นให้ทุกคนทันที', 'สตอรี่: หลังลงจะบอกตามจริงว่าเพื่อนเห็นได้แล้วหรือยังส่งไม่ถึง และลองส่งใหม่ให้เอง ประหยัดเน็ตขึ้นเพราะไม่โหลดสตอรี่เดิมซ้ำ'], dev: ['net.js: เงื่อนไข !S.ch0 กันผู้เล่นเซฟ v2 เดิมไม่ให้ join ตลอดไป → ใช้ X.making() แทน', 'Worker: สำเนา f:stories เกิน 2 MB/ค่า ของ Durable Object บันทึกพังเงียบ → หั่น 1.5 MB, ตัดที่หมดอายุ, ส่งเฉพาะที่ยังไม่มี (h), แคช v3', 'index: feedPull ไม่นับ seen จนกว่าจะขึ้นจอจริง, rwStoryProof', 'เทสต์ storyworker 9/9, storypost 4/4, w3duo 16/16 (เครื่องหนึ่งเป็นเซฟเก่า)'] },
       { v: '2.630.0', date: '2026-12-23', at: '2026-12-23T21:28:00+07:00', pub: ['โลกผจญภัย: แก้อาการเข้าเกมแล้วสายออนไลน์หลุดเอง จนมองไม่เห็นผู้เล่นคนอื่น รายชื่อว่าง และไมค์คุยกันไม่ได้', 'โลกผจญภัย: ถ้าออนไลน์ไม่ติด ป้ายใต้ชื่อจะขึ้นว่า ออฟไลน์ แตะแล้วบอกสาเหตุ พร้อมปุ่มลองต่อใหม่ (คอมกด Tab) หนึ่งบัญชีออนไลน์ได้ทีละเครื่อง', 'นักพากย์: เสียงที่อัดหรือเลือกไฟล์ไว้แต่ยังไม่ส่ง ถูกเก็บในเครื่องทันที แอปปิดหรืออัปเดตก็กลับมาทำต่อได้ จะมีป้าย งานพากย์ค้างไว้ ให้แตะ', 'นักพากย์: ระหว่างอัดหรือมีเสียงรอส่ง แอปจะไม่อัปเดตทับเอง'], dev: ['net.js: join ซ้อนระหว่างรอ token ได้ 2 สาย uid เดียวกัน สายหลังทำให้เซิร์ฟเวอร์ปิดสายแรก 4001 → เพิ่มตัวล็อก jn + เหตุผล why()', 'voicedraft_v1 (IndexedDB rwVoiceDraft แยกบัญชี) + data-rw-busy บน rwVo/rwVD', 'เทสต์ใหม่ w3duo_check สองเบราว์เซอร์กับ Worker จำลอง 14/14 • voicedraft_check 14/14 • password_check 14/14 (รายงานช่องรหัสผ่านไม่รับอักขระพิเศษ: ทำซ้ำไม่ได้)'] },
@@ -7575,6 +7585,7 @@ document.write(window.__rwBootUI('กำลังเปิดโลกของ�
     /* v2.481 ผู้ใช้ทั่วไป: ใช้ข้อความ pub ของเวอร์ชันใหม่ด้วย (เดิมหยุดที่ 2.433 เพราะต้องกรอกแยกใน USER_RELEASE_NOTES) */
     /* ข้อความสำหรับผู้ใช้ทั่วไป: ภาษาง่าย ไม่พูดถึงเครื่องมือของเจ้าของ/ผู้ดูแล • [] = ไม่แสดง */
     const USER_NOTES_PLAIN = {
+      '2.633.0': ['ลูกกลิ้งเมาส์ใช้ได้ทุกแถบ โลโก้แก้วแจกของ น้องป่วยเข้าโลกได้'],
       '2.632.0': ['หน้าจอเกมใหม่ กดปุ่มติดทุกครั้ง เลือกเสียงน้องได้จริง'],
       '2.631.0': ['เจอเพื่อนในโลกผจญภัยแล้ว และสตอรี่ขึ้นทันที'],
       '2.630.0': ['เห็นเพื่อนในโลกผจญภัย และงานพากย์ไม่หาย'],
@@ -9546,16 +9557,6 @@ ${jsonBody}
       saveState();
       updateVoiceReplyUi();
       showToast(state.settings.voiceReplyEnabled ? 'เปิดเสียงยูโกะตอบกลับแล้วค่ะ' : 'ปิดเสียงตอบกลับแล้วค่ะ');
-    });
-
-    // Smooth mouse-wheel horizontal scrolling for chip bars on PC
-    document.querySelectorAll('[data-wheel-x="1"]').forEach(el => {
-      el.addEventListener('wheel', ev => {
-        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
-          ev.preventDefault();
-          el.scrollLeft += ev.deltaY;
-        }
-      }, { passive: false });
     });
 
     // ---- Home Hub Renderer & Live Clock ----
@@ -17845,7 +17846,7 @@ ${viewUrl}`,
       function tabs() { const t = [['gallery', '📸 แกลเลอรี'], ['post', '🎬 ลงผลงาน'], ['market', '🛍️ ตลาด'], ['sell', '➕ ลงขาย']]; $('cpTabs').innerHTML = t.map(([k, l]) => `<button type="button" data-cptab="${k}" class="cp-chip ${CP.tab === k ? 'on' : ''}">${l}</button>`).join(''); }
       function stopSub() { if (CP.unsub) { try { CP.unsub(); } catch (e) {} CP.unsub = null; } }
       function open() {
-        $('cosplayModal').classList.remove('hidden'); CP.tab = 'gallery'; draw();
+        if (window.rwCut.cos) return; $('cosplayModal').classList.remove('hidden'); CP.tab = 'gallery'; draw();
       }
       function close() { stopSub(); if (CP.wunsub) { try { CP.wunsub(); } catch (e) {} CP.wunsub = null; } $('cosplayModal').classList.add('hidden'); }
       function startMarket() {
@@ -18073,7 +18074,7 @@ ${viewUrl}`,
       const C = () => window.YukoCloud; const ok = () => { const c = C(); return c && c.ready && c.user && c.db; };
       let busy = false, last = 0;
       async function loadPagePosts() {
-        if (!ok() || busy) return; busy = true; const c = C();
+        if (window.rwCut.page || !ok() || busy) return; busy = true; const c = C();
         try {
           const list = document.getElementById('feedPostsList'); if (!list) return;
           let box = document.getElementById('feedPagePosts'); if (!box) { box = document.createElement('div'); box.id = 'feedPagePosts'; box.className = 'space-y-2 mb-2'; list.parentNode.insertBefore(box, list); }
@@ -19727,6 +19728,7 @@ ${viewUrl}`,
       };
       /* v2.280 ประตูไลฟ์สด: ทีมงาน/ผู้มีสิทธิ์ canLive เท่านั้น จนกว่าเจ้าของเปิด config/live.open */
       C.liveGate = async function () {
+        if (window.rwCut.live) return false;
         try {
           if (hasPerm('canLive')) return true; if (window.__rwLiveOpen === true) return true; if (!C.db) return false;
           if (Date.now() - (C.__lgAt || 0) > 120000) { const sn = await C.db.collection('config').doc('live').get(); window.__rwLiveOpen = !!(sn.exists && sn.data().open === true); C.__lgAt = Date.now(); }
@@ -19734,6 +19736,7 @@ ${viewUrl}`,
         } catch (e) { return false; }
       };
       C.liveOpenHost = async function () {
+        if (window.rwCut.live) { showToast('ตอนนี้พักไลฟ์สดไว้ก่อน', 'info'); return; }
         const uid = myUid();
         if (!uid || !C.db) { showToast('ต้องเข้าสู่ระบบบัญชี Cloud ก่อนถึงจะไลฟ์ได้ค่ะ', 'warn'); return; }
         if (!(await C.liveGate())) { showToast('🎥 ตอนนี้ไลฟ์สดเปิดให้ทีมงานและผู้ได้รับสิทธิ์ก่อน กำลังทดสอบความเสถียร เร็วๆ นี้จะเปิดให้ทุกคนค่ะ', 'info'); return; }
@@ -19862,7 +19865,7 @@ ${viewUrl}`,
         }, 20000);
       }
       function lvTeardownPeer() { clearTimeout(LV.vTmr); if (LV.pc) { try { LV.pc.close(); } catch (e) {} LV.pc = null; } }
-      C.liveJoin = (hid) => lvJoin(hid, false);
+      C.liveJoin = (hid) => window.rwCut.live ? showToast('ตอนนี้พักไลฟ์สดไว้ก่อน', 'info') : lvJoin(hid, false);
       C.__liveList = () => LV.lastStrip || [];
       // ---------- แถบ "กำลังไลฟ์" บนฟีด ----------
       function lvStripRender() {
@@ -19877,7 +19880,7 @@ ${viewUrl}`,
       }
       setInterval(() => {
         try {
-          if (!(C.ready && C.user && C.db)) return;
+          if (window.rwCut.live || !(C.ready && C.user && C.db)) return;
           if (!LV.stripUn) LV.stripUn = C.db.collection('lives').where('status', '==', 'live').onSnapshot(s => { LV.lastStrip = s.docs.map(d => d.data()); lvStripRender(); }, () => {});
           else lvStripRender();
         } catch (e) {}
@@ -20780,8 +20783,8 @@ ${viewUrl}`,
         banned: '🚫 ถูกแบน'
       };
       const PERMISSION_GROUPS = [
-        ['ชุมชนและสื่อ', [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชต'], ['media', 'ส่งรูปและเสียง'], ['call', 'โทร'], ['createGroup', 'สร้างกลุ่ม'], ['createPage', 'สร้างเพจ']]],
-        ['ครีเอเตอร์และไอเท็ม', [['live', 'ไลฟ์สด'], ['ai', 'ใช้ยูโกะ AI'], ['editCatalog', 'จัดการไอเท็มและสัตว์']]],
+        ['ชุมชนและสื่อ', [['post', 'โพสต์ฟีด'], ['comment', 'คอมเมนต์'], ['chat', 'แชต'], ['media', 'ส่งรูปและเสียง'], ['call', 'โทร'], ['createGroup', 'สร้างกลุ่ม']].concat(window.rwCut.page ? [] : [['createPage', 'สร้างเพจ']])],
+        ['ครีเอเตอร์และไอเท็ม', [...(window.rwCut.live ? [] : [['live', 'ไลฟ์สด']]), ['ai', 'ใช้ยูโกะ AI'], ['editCatalog', 'จัดการไอเท็มและสัตว์']]],
         ['ดูแลระบบ', [['manageUsers', 'จัดการสมาชิก'], ['deleteOthersPosts', 'ลบโพสต์คนอื่น'], ['viewReports', 'ดูรายงาน'], ['announce', 'โพสต์ประกาศทางการ'], ['viewDonations', 'ดูรายการสนับสนุน']]]
       ];
       const PERMS = PERMISSION_GROUPS.flatMap(([, permissions]) => permissions);
@@ -21760,13 +21763,13 @@ ${viewUrl}`,
         return '<div style="text-align:center;font-size:38px">📱</div><div style="text-align:center;font-weight:900;font-size:17px;margin:4px 0 10px">ขออนุญาตอ่านข้อมูลเครื่องของคุณ</div>'
           + '<div style="font-size:12.5px;line-height:1.65;color:#cbd5e1"><b style="color:#fff">ขออะไร:</b> ระบบปฏิบัติการ รุ่น/โมเดลเครื่อง เบราว์เซอร์ จำนวนแกน CPU ขนาด RAM โดยประมาณ ขนาดหน้าจอ ชื่อชิปกราฟิก ความลื่น (FPS) ชนิดเครือข่าย และระดับสเป็ก (ต่ำ/กลาง/สูง)<br><b style="color:#fff">เพื่ออะไร:</b> ปรับภาพไลฟ์/วิดีโอ/แอนิเมชันให้เหมาะกับเครื่องคุณ (Android และ iOS ทุกรุ่น) และเก็บเป็นสถิติรวมเพื่อพัฒนาระบบ<br><b style="color:#fff">ไม่เก็บ:</b> ตำแหน่ง รายชื่อติดต่อ เนื้อหาแชต รูป หรือเลขประจำเครื่อง<br><b style="color:#fff">ใครเห็น:</b> เจ้าของ/แอดมินเท่านั้น ไม่ขาย ไม่ส่งต่อ ลบ/ถอนได้ทุกเมื่อที่ เมนู › ข้อมูลเครื่องของฉัน</div>'
           + '<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(16,185,129,.12);font-size:12.5px;color:#a7f3d0"><b>ถ้ายินยอม ได้:</b><ul style="margin:4px 0 0 16px;list-style:disc">' + li('คุณภาพไลฟ์/วิดีโอปรับตามเครื่องอัตโนมัติ ภาพคมและเสถียร') + li('เลือก 720p / 1080p ได้เต็มที่') + li('แอปลื่นขึ้นบนเครื่องสเป็กต่ำ') + '</ul></div>'
-          + '<div style="margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.12);font-size:12.5px;color:#fde68a"><b>ถ้าไม่ยินยอม เสีย:</b><ul style="margin:4px 0 0 16px;list-style:disc">' + li('ใช้ไลฟ์สดไม่ได้ (ต้องรู้ความแรงเครื่องก่อน)') + li('ไม่มีการปรับประสิทธิภาพอัตโนมัติ ใช้ค่ามาตรฐานแทน') + '</ul>ฟีเจอร์อื่นใช้ได้ตามปกติ เปลี่ยนใจได้ภายหลัง</div>'
+          + '<div style="margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.12);font-size:12.5px;color:#fde68a"><b>ถ้าไม่ยินยอม เสีย:</b><ul style="margin:4px 0 0 16px;list-style:disc">' + li('ไม่มีการปรับประสิทธิภาพอัตโนมัติ ใช้ค่ามาตรฐานแทน') + '</ul>ฟีเจอร์อื่นใช้ได้ตามปกติ เปลี่ยนใจได้ภายหลัง</div>'
           + '<button id="rwDvY" style="width:100%;height:48px;margin-top:14px;border-radius:999px;background:#0866FF;font-weight:800;font-size:15px">ยินยอม</button><button id="rwDvN" style="width:100%;height:44px;margin-top:6px;border-radius:999px;color:#94a3b8;font-weight:600;font-size:14px">ไม่ยินยอม</button>';
       }
       function ask() {
         return new Promise(res => sheet(askHtml(), (d) => {
           d.querySelector('#rwDvY').onclick = async () => { d.remove(); set('rw_dev_ack', '1'); set('rw_dev_ver', VER); await refresh(); showToast('ขอบคุณค่ะ ปรับประสิทธิภาพตามเครื่องให้แล้ว ✨', 'success'); res(window.rwDev); };
-          d.querySelector('#rwDvN').onclick = () => { d.remove(); set('rw_dev_ack', '0'); set('rw_dev_ver', VER); window.rwDev = { tier: 'mid', declined: true }; applyLite(); showToast('ไม่เป็นไรค่ะ ใช้ค่ามาตรฐานแทน (ไลฟ์สดจะใช้ไม่ได้จนกว่าจะยินยอม)', 'info'); res(window.rwDev); };
+          d.querySelector('#rwDvN').onclick = () => { d.remove(); set('rw_dev_ack', '0'); set('rw_dev_ver', VER); window.rwDev = { tier: 'mid', declined: true }; applyLite(); showToast('ไม่เป็นไรค่ะ ใช้ค่ามาตรฐานแทน', 'info'); res(window.rwDev); };
         }));
       }
       window.rwDevAsk = function () { if (get('rw_dev_ver') === VER && get('rw_dev_ack')) return Promise.resolve(window.rwDev); return ask(); };
@@ -23461,7 +23464,7 @@ ${viewUrl}`,
         document.getElementById('rwFxPanel')?.remove();
         const d = document.createElement('div'); d.id = 'rwFxPanel'; d.style.cssText = 'position:fixed;inset:0;z-index:9880;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
         const draw = function () {
-          const rows = (function () { let own = false; try { own = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner'); } catch (e) {} return own ? ROWS.concat([['liveopen', '🎥 เปิดไลฟ์สดให้ทุกคน', 'ปิดอยู่ = เฉพาะผู้ดูแลและผู้ได้รับสิทธิ์ (ประหยัดโควตา) • เปิด = ผู้ใช้ทั่วไปไลฟ์ได้ (เจ้าของเท่านั้นที่เห็นปุ่มนี้)', false]]) : ROWS; })();
+          const rows = (function () { let own = false; try { own = !!(window.YukoCloud && window.YukoCloud.myRole === 'owner'); } catch (e) {} return own && !window.rwCut.live ? ROWS.concat([['liveopen', '🎥 เปิดไลฟ์สดให้ทุกคน', 'ปิดอยู่ = เฉพาะผู้ดูแลและผู้ได้รับสิทธิ์ (ประหยัดโควตา) • เปิด = ผู้ใช้ทั่วไปไลฟ์ได้ (เจ้าของเท่านั้นที่เห็นปุ่มนี้)', false]]) : ROWS; })();
           d.innerHTML = '<div style="width:100%;max-width:520px;max-height:90dvh;overflow:auto;background:#17181d;border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;padding:16px 16px 28px;color:#fff"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🎛️ ลูกเล่น & ประสิทธิภาพ</b><button type="button" id="fxX" style="width:36px;height:36px;border-radius:999px;background:rgba(255,255,255,.1);font-size:18px">✕</button></div>'
             + rows.map(function (r) { const on = r[0] === 'liveopen' ? window.__rwLiveOpen === true : window.rwFx.on(r[0], r[3]); return '<button type="button" data-fx="' + r[0] + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)"><span style="min-width:0"><b style="font-size:14px">' + r[1] + '</b><br><span style="font-size:11px;color:#a8b3c7">' + r[2] + '</span></span><span style="flex:none;width:46px;height:26px;border-radius:999px;background:' + (on ? '#22c55e' : '#475569') + ';position:relative"><i style="position:absolute;top:3px;' + (on ? 'right:3px' : 'left:3px') + ';width:20px;height:20px;border-radius:999px;background:#fff"></i></span></button>'; }).join('')
             + (function () { const r = window.rwPerf && window.rwPerf.report ? window.rwPerf.report() : null; return r ? '<div style="margin-top:12px;font-size:11px;color:#94a3b8;text-align:center">เครื่องนี้: ' + (r.tier ? 'ระดับ ' + r.tier + ' • ' : '') + (r.fps ? r.fps + ' fps • ' : '') + 'ความกระตุกเฉลี่ย ' + r.jankPct + '% (' + r.samples + ' ครั้งที่วัด) • โหมดประหยัด: ' + (r.lite ? 'เปิดอยู่' : 'ปิด') + '</div>' : ''; })()
@@ -26681,7 +26684,7 @@ ${viewUrl}`,
       /* ===== v2.380 ภารกิจผจญภัย: อีเวนต์ประจำวัน + เควสต์หลัก 3 ด่าน (กดเริ่มเอง) + เควสต์ย่อย 5 ข้อสุ่มรายวัน (รับได้ 3) ===== */
       const QEV = [{ id: 'meteor', ic: '🌠', n: 'ฝนดาวตก', d: 'เควสต์สายผจญภัย รางวัล ×1.5', tag: 'world' }, { id: 'feast', ic: '🍰', n: 'เทศกาลขนมของน้อง', d: 'เควสต์สายดูแลน้อง รางวัล ×1.5', tag: 'pet' }, { id: 'arena', ic: '⚔️', n: 'วันประลอง', d: 'เควสต์สายต่อสู้ รางวัล ×1.5', tag: 'fight' }, { id: 'meet', ic: '🎉', n: 'วันพบปะเพื่อน', d: 'เควสต์สายสังคม รางวัล ×1.5', tag: 'social' }, { id: 'lucky', ic: '🍀', n: 'วันดวงดี', d: 'รางวัลเควสต์ผจญภัยทุกข้อ ×1.25', tag: '*' }];
       const QSIDE = [
-        { id: 'a1', ic: '🌲', t: 'เดินเก็บของในอีเทอเรีย 5 ชิ้น', k: 'wd', n: 5, r: 6, g: 'world' }, { id: 'a2', ic: '🌀', t: 'ก้าวเข้าประตูข้ามมิติ 2 ครั้ง', k: 'wdopen', n: 2, r: 4, g: 'world' }, { id: 'a3', ic: '🛠️', t: 'บันทึกแมพของตัวเอง 1 แมพ', k: 'mapsave', n: 1, r: 5, g: 'world' },
+        { id: 'a1', ic: '🌲', t: 'เดินเก็บของในอีเทอเรีย 5 ชิ้น', k: 'wd', n: 5, r: 6, g: 'world' }, { id: 'a2', ic: '🌀', t: 'ก้าวเข้าประตูข้ามมิติ 2 ครั้ง', k: 'wdopen', n: 2, r: 4, g: 'world' }, { id: 'a3', ic: '🌲', t: 'เข้าโลกผจญภัย 3 ครั้ง', k: 'wdopen', n: 3, r: 5, g: 'world' },
         { id: 'b1', ic: '⚔️', t: 'จบสนามฝึกซ้อม 2 รอบ', k: 'arena', n: 2, r: 7, g: 'fight' }, { id: 'b2', ic: '🏆', t: 'จบสนามฝึกซ้อม 4 รอบ', k: 'arena', n: 4, r: 12, g: 'fight' },
         { id: 'c1', ic: '🍙', t: 'ให้อาหารน้อง 3 ครั้ง', k: 'feed', n: 3, r: 5, g: 'pet' }, { id: 'c2', ic: '🎾', t: 'เล่นกับน้อง 4 ครั้ง', k: 'play', n: 4, r: 5, g: 'pet' }, { id: 'c3', ic: '👗', t: 'เปลี่ยนชุดให้น้อง 1 ครั้ง', k: 'outfit', n: 1, r: 4, g: 'pet' }, { id: 'c4', ic: '🛒', t: 'ซื้อของในตลาด 1 ชิ้น', k: 'buy', n: 1, r: 5, g: 'pet' },
         { id: 'd1', ic: '🌍', t: 'ทักทายน้องของเพื่อน 2 คน', k: 'view', n: 2, r: 6, g: 'social' }, { id: 'd2', ic: '💬', t: 'ส่งข้อความในแชตโลก 2 ข้อความ', k: 'wchat', n: 2, r: 5, g: 'social' }, { id: 'd3', ic: '✍️', t: 'คอมเมนต์ 3 โพสต์', k: 'comment', n: 3, r: 6, g: 'social' }
@@ -26690,7 +26693,7 @@ ${viewUrl}`,
         { id: 'm1', ic: '🧭', t: 'เส้นทางนักผจญภัยฝึกหัด', g: 'world', st: [{ t: 'ก้าวเข้าประตูข้ามมิติ 1 ครั้ง', k: 'wdopen', n: 1, r: 4 }, { t: 'เก็บของในอีเทอเรีย 3 ชิ้น', k: 'wd', n: 3, r: 6 }, { t: 'ให้อาหารน้อง 2 ครั้ง', k: 'feed', n: 2, r: 6 }] },
         { id: 'm2', ic: '🥊', t: 'ศึกประลองของน้อง', g: 'fight', st: [{ t: 'ให้อาหารน้อง 2 ครั้งเพื่อเติมพลัง', k: 'feed', n: 2, r: 4 }, { t: 'จบสนามฝึกซ้อม 1 รอบ', k: 'arena', n: 1, r: 7 }, { t: 'จบสนามฝึกซ้อมรวม 3 รอบ', k: 'arena', n: 3, r: 10 }] },
         { id: 'm3', ic: '🤝', t: 'วันของนักสังคม', g: 'social', st: [{ t: 'ทักทายน้องของเพื่อน 1 คน', k: 'view', n: 1, r: 4 }, { t: 'ส่งข้อความในแชตโลก 1 ข้อความ', k: 'wchat', n: 1, r: 5 }, { t: 'คอมเมนต์ 2 โพสต์', k: 'comment', n: 2, r: 8 }] },
-        { id: 'm4', ic: '🏗️', t: 'ช่างสร้างโลก', g: 'world', st: [{ t: 'ก้าวเข้าประตูข้ามมิติ 1 ครั้ง', k: 'wdopen', n: 1, r: 4 }, { t: 'บันทึกแมพของตัวเอง 1 แมพ', k: 'mapsave', n: 1, r: 7 }, { t: 'เก็บของในอีเทอเรีย 4 ชิ้น', k: 'wd', n: 4, r: 8 }] }
+        { id: 'm4', ic: '🏗️', t: 'ช่างสร้างโลก', g: 'world', st: [{ t: 'ก้าวเข้าประตูข้ามมิติ 1 ครั้ง', k: 'wdopen', n: 1, r: 4 }, { t: 'คุยในแชตโลก 2 ข้อความ', k: 'wchat', n: 2, r: 7 }, { t: 'เก็บของในอีเทอเรีย 4 ชิ้น', k: 'wd', n: 4, r: 8 }] }
       ];
       let qTab = 'd';
       /* ===== v2.552 สายอาชีพ: เลือกวันละ 1 สาย ได้ 4 ภารกิจ เนื้อเรื่องจาก AI (จำนวน/รางวัลระบบคุมเอง) มีเลเวลอาชีพสะสม ===== */
@@ -26698,7 +26701,7 @@ ${viewUrl}`,
         { id: 'chef', ic: '👨‍🍳', n: 'เชฟน้อยหน้าเตา', d: 'ดูแลปากท้องของน้อง', c: 28, k: ['feed', 'market', 'buy', 'pat'] }, { id: 'medic', ic: '🩺', n: 'หมอประจำบ้าน', d: 'ดูแลใจและสุขภาพ', c: 160, k: ['pat', 'chat', 'play', 'feed'] },
         { id: 'scout', ic: '🧭', n: 'นักสำรวจมิติ', d: 'ออกเดินทางเก็บของ', c: 200, k: ['wdopen', 'wd', 'view', 'pat'] }, { id: 'fighter', ic: '⚔️', n: 'นักสู้สายฝึก', d: 'ฝึกซ้อมกับน้องทุกวัน', c: 350, k: ['feed', 'arena', 'play', 'outfit'] },
         { id: 'maker', ic: '🎬', n: 'ครีเอเตอร์', d: 'เล่าเรื่องให้โลกดู', c: 285, k: ['react', 'comment', 'story', 'post'] }, { id: 'envoy', ic: '💌', n: 'ทูตมิตรภาพ', d: 'ทักทายผู้คน', c: 320, k: ['wchat', 'view', 'comment', 'chat'] },
-        { id: 'builder', ic: '🏗️', n: 'ช่างสร้างโลก', d: 'สร้างแมพของตัวเอง', c: 45, k: ['wdopen', 'mapsave', 'wd', 'market'] }, { id: 'stylist', ic: '👗', n: 'สไตลิสต์', d: 'แต่งตัวให้น้อง', c: 305, k: ['market', 'outfit', 'profile', 'buy'] }
+        { id: 'builder', ic: '🏗️', n: 'ช่างสร้างโลก', d: 'ออกสำรวจโลกผจญภัย', c: 45, k: ['wdopen', 'wchat', 'wd', 'market'] }, { id: 'stylist', ic: '👗', n: 'สไตลิสต์', d: 'แต่งตัวให้น้อง', c: 305, k: ['market', 'outfit', 'profile', 'buy'] }
       ];
       const QK = { feed: ['🍙', 'ให้อาหารน้อง {n} ครั้ง', 4], market: ['🛍️', 'แวะตลาดสัตว์เลี้ยง', 1], buy: ['🛒', 'ซื้อของในตลาด {n} ชิ้น', 1], pat: ['👆', 'แตะทักทายน้อง {n} ครั้ง', 8], chat: ['💬', 'คุยกับน้อง {n} ข้อความ', 6], play: ['🎾', 'เล่นกับน้อง {n} ครั้ง', 4], wdopen: ['🌀', 'ก้าวเข้าประตูข้ามมิติ {n} ครั้ง', 2], wd: ['🌲', 'เก็บของในอีเทอเรีย {n} ชิ้น', 6], view: ['🐾', 'ทักทายน้องของเพื่อน {n} คน', 2], arena: ['🥊', 'จบสนามฝึกซ้อม {n} รอบ', 3], outfit: ['👗', 'เปลี่ยนชุดให้น้อง {n} ครั้ง', 1], react: ['💖', 'กดรีแอคชั่น {n} โพสต์', 6], comment: ['✍️', 'คอมเมนต์ {n} โพสต์', 3], story: ['📸', 'ลง Story {n} รายการ', 1], post: ['📝', 'โพสต์ลงฟีด {n} โพสต์', 1], wchat: ['🌍', 'คุยในแชตโลก {n} ข้อความ', 3], mapsave: ['🛠️', 'บันทึกแมพของตัวเอง {n} แมพ', 1], profile: ['✨', 'เปิดโปรไฟล์น้อง', 1] };
       const QJR = [3, 5, 7, 10], QJT = ['เริ่มต้น', 'ท้าทาย', 'มืออาชีพ', 'ภารกิจใหญ่'], QJL = ['ฝึกหัด', 'มือใหม่', 'ชำนาญ', 'เชี่ยวชาญ', 'มือโปร', 'ปรมาจารย์'], QJX = [0, 8, 24, 60, 120, 220]; let qjBusy = false;
@@ -26719,7 +26722,7 @@ ${viewUrl}`,
       function qjReady() { const Q = qDay(), J = Q && Q.job; if (!J) return 0; return J.m.filter(function (m, i) { return J.cl.indexOf(i) < 0 && qjV(J, m) >= m.n; }).length; }
       function qjGo(k) {
         const w = document.getElementById('rwQs'); if (w) w.remove(); const f = function (n, a) { try { if (typeof window[n] === 'function') { window[n](a); return true; } } catch (e) {} return false; };
-        if (/^(feed|pat|play|chat)$/.test(k)) f('rwPetHub'); else if (/^(market|buy)$/.test(k)) f('rwPetMarket'); else if (/^(wd|wdopen)$/.test(k)) window.rwWorld && window.rwWorld.open(); else if (k === 'mapsave') window.rwMapMaker && window.rwMapMaker.open(); else if (k === 'arena') f('rwArenaTrain'); else if (/^(outfit|profile)$/.test(k)) window.rwPetCore.profile(); else if (k === 'wchat') window.rwWorldChat && window.rwWorldChat.open(); else { switchTab(k === 'view' ? 'friends-chat' : 'home'); if (k === 'story') setTimeout(function () { const b = document.getElementById('btnOpenCreateStory'); if (b) b.click(); }, 250); if (k === 'post') setTimeout(function () { const i = document.getElementById('feedComposerInput'); if (i) i.focus(); }, 250); }
+        if (/^(feed|pat|play|chat)$/.test(k)) f('rwPetHub'); else if (/^(market|buy)$/.test(k)) f('rwPetMarket'); else if (/^(wd|wdopen)$/.test(k)) window.rwWorld && window.rwWorld.open(); else if (k === 'arena') f('rwArenaTrain'); else if (/^(outfit|profile)$/.test(k)) window.rwPetCore.profile(); else if (k === 'wchat') window.rwWorldChat && window.rwWorldChat.open(); else { switchTab(k === 'view' ? 'friends-chat' : 'home'); if (k === 'story') setTimeout(function () { const b = document.getElementById('btnOpenCreateStory'); if (b) b.click(); }, 250); if (k === 'post') setTimeout(function () { const i = document.getElementById('feedComposerInput'); if (i) i.focus(); }, 250); }
       }
       function qjHtml() {
         const Q = qDay(), J = Q.job; let h = qTabs();
@@ -28476,7 +28479,7 @@ ${viewUrl}`,
       }
       document.addEventListener('click', async (e) => {
         const t = e.target; if (!t.closest) return;
-        if (t.closest('#btnOpenPages')) { P.view = 'list'; $('pagesModal').classList.remove('hidden'); draw(); loadLists(); return; }
+        if (t.closest('#btnOpenPages')) { if (window.rwCut.page) return; P.view = 'list'; $('pagesModal').classList.remove('hidden'); draw(); loadLists(); return; }
         if (!t.closest('#pagesModal')) return;
         if (t.closest('#pgClose')) { stop(); $('pagesModal').classList.add('hidden'); return; }
         if (t.closest('#pgBack')) { if (P.view === 'list') $('pagesModal').classList.add('hidden'); else { P.view = 'list'; stop(); draw(); loadLists(); } return; }
@@ -30664,82 +30667,6 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
 })();
 </script>
 <script>
-/* v2.370 ตัวสร้างแมพ (U1) อีเทอเรีย — กริด 24×24 เลือกพื้น+ของตกแต่งจากแคตตาล็อกของเรา เซฟ aeMaps/{uid_slot} (สูงสุด 5 แมพ/คน) แล้วเล่นผ่าน rwWorld.open(map) */
-(function () {
-  const esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
-  const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
-  const N = 24, SLOTS = 5; let R = null;
-  const meName = function () { try { const cu = getCurrentUser() || {}; return String(cu.displayName || cu.username || 'ผู้เล่น').slice(0, 40); } catch (e) { return 'ผู้เล่น'; } };
-  const T = function () { return (window.rwWorld && window.rwWorld.T) || { G: [['0', 'หญ้า', '#3a8a45']], O: [] }; };
-  function css() {
-    if (document.getElementById('rwMmCss')) return; const c = document.createElement('style'); c.id = 'rwMmCss';
-    c.textContent = '#rwMm{position:fixed;inset:0;z-index:9900;background:linear-gradient(170deg,#1e1b4b,#0f172a);color:#fff;display:flex;flex-direction:column;opacity:0;transform:scale(.97);transition:opacity .3s,transform .3s;padding-top:env(safe-area-inset-top)}#rwMm.on{opacity:1;transform:none}'
-      + '#rwMm .tp{display:flex;gap:8px;align-items:center;padding:10px 12px}#rwMm .tp b{font-size:15px}#rwMm button{color:#fff;border-radius:12px;background:rgba(255,255,255,.12);padding:8px 12px;font-size:13px;font-weight:700}#rwMm button.pri{background:linear-gradient(135deg,#6366f1,#8b5cf6)}#rwMm button.on{outline:2px solid #fbbf24;background:rgba(251,191,36,.25)}'
-      + '#rwMm .cvw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px}#rwMm canvas{touch-action:none;border-radius:10px;box-shadow:0 0 24px rgba(99,102,241,.5);max-width:100%;max-height:100%}'
-      + '#rwMm .pl{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25)}#rwMm .row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}#rwMm .row button{flex:none;min-width:44px;height:44px;padding:0 8px}#rwMm input{height:36px;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.15);outline:0;font-size:14px;min-width:0;flex:1}'
-      + '#rwMm .ls{position:absolute;inset:0;background:rgba(2,6,23,.92);padding:calc(14px + env(safe-area-inset-top)) 14px;overflow:auto}#rwMm .it{display:flex;gap:8px;align-items:center;padding:10px;margin-top:8px;border-radius:14px;background:rgba(255,255,255,.08)}#rwMm .it span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-      + '@media (prefers-reduced-motion:reduce){#rwMm{transition:none}}';
-    document.head.appendChild(c);
-  }
-  function blank() { const g = Array(N * N).fill('0'), o = Array(N * N).fill('0'); return { g: g, o: o, name: 'แมพของฉัน', slot: 0 }; }
-  function load(m) { return { g: m.g.split(''), o: m.o.split(''), name: m.name || 'แมพของฉัน', slot: m.slot || 0 }; }
-  async function myMaps() {
-    const C = CU(); if (!C) return []; const out = [];
-    try { const sn = await C.db.collection('aeMaps').where('uid', '==', C.user.uid).limit(SLOTS).get(); sn.forEach(function (d) { const o = d.data(); o.id = d.id; o.slot = +String(d.id).split('_').pop() || 0; out.push(o); }); } catch (e) {}
-    return out.sort(function (a, b) { return a.slot - b.slot; });
-  }
-  function listView() {
-    const C = CU(); if (!C) { try { showToast('ต้องล็อกอินก่อนถึงจะสร้างแมพได้', 'warn'); } catch (e) {} return; } css(); close(true);
-    const el = document.createElement('div'); el.id = 'rwMm'; el.innerHTML = '<div class="ls"><div class="tp"><b>🛠️ แมพของฉัน</b><button type="button" data-a="x" style="margin-left:auto">✕</button></div><div id="rwMmL" style="color:#94a3b8;margin-top:10px">กำลังโหลด…</div></div>';
-    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); R = { el: el, st: 'list' };
-    el.addEventListener('click', function (e) { const b = e.target.closest('button'); if (b && b.getAttribute('data-a') === 'x') close(); });
-    myMaps().then(function (ms) {
-      if (!R || R.el !== el) return; const by = {}; ms.forEach(function (m) { by[m.slot] = m; });
-      const L = el.querySelector('#rwMmL'); L.style.color = ''; L.innerHTML = '<div style="color:#a5b4fc;font-size:12px">มีได้สูงสุด ' + SLOTS + ' แมพ</div>' + Array.from({ length: SLOTS }).map(function (_, i) { const m = by[i]; return '<div class="it"><span>' + (m ? '🗺️ ' + esc(m.name) : '➕ ช่อง ' + (i + 1) + ' (ว่าง)') + '</span>' + (m ? '<button type="button" data-a="play" data-i="' + i + '">▶ เล่น</button><button type="button" data-a="edit" data-i="' + i + '">แก้</button><button type="button" data-a="del" data-i="' + i + '">🗑</button>' : '<button type="button" class="pri" data-a="new" data-i="' + i + '">สร้าง</button>') + '</div>'; }).join('');
-      L.addEventListener('click', async function (e) {
-        const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'), i = +b.getAttribute('data-i'), m = by[i]; sfx('tap');
-        if (a === 'new') editor(blank(), i); else if (a === 'edit' && m) editor(load(m), i); else if (a === 'play' && m) { close(); setTimeout(function () { window.rwWorld.open(m); }, 350); }
-        else if (a === 'del' && m) { if (!confirm('ลบแมพ “' + m.name + '” ?')) return; try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + i).delete(); } catch (er) { try { showToast('ลบไม่สำเร็จ', 'warn'); } catch (e2) {} } listView(); }
-      });
-    });
-  }
-  function editor(D, slot) {
-    css(); close(true); const C = CU(); if (!C) return; D.slot = slot; const t = T(); let gSel = '0', oSel = null, mode = 'g';
-    const el = document.createElement('div'); el.id = 'rwMm';
-    el.innerHTML = '<div class="tp"><button type="button" data-a="back">‹</button><input maxlength="30" aria-label="ชื่อแมพ" value="' + esc(D.name) + '"><button type="button" class="pri" data-a="save">💾 บันทึก</button></div><div class="cvw"><canvas></canvas></div><div class="pl"><div class="row" id="rwMmG"></div><div class="row" id="rwMmO"></div><div class="row"><button type="button" data-a="clear">🧹 ล้างทั้งหมด</button><button type="button" data-a="play">▶ ลองเล่น</button></div></div>';
-    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add('on'); }); sfx('up'); R = { el: el, st: 'edit' };
-    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const gc = {}; t.G.forEach(function (g) { gc[g[0]] = g[2]; }); const oe = {}; t.O.forEach(function (o) { oe[o[0]] = o[1]; });
-    function size() { const wrap = el.querySelector('.cvw'); const s = Math.max(200, Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8)); cv.style.width = cv.style.height = s + 'px'; cv.width = cv.height = 24 * 24; draw(); }
-    function draw() { const c = 24; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; cx.fillStyle = gc[D.g[i]] || '#3a8a45'; cx.fillRect(x * c, y * c, c, c); cx.strokeStyle = 'rgba(0,0,0,.12)'; cx.strokeRect(x * c + .5, y * c + .5, c, c); if (D.o[i] !== '0' && oe[D.o[i]]) { cx.font = '18px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(oe[D.o[i]], x * c + c / 2, y * c + c / 2 + 1); } } cx.strokeStyle = '#fbbf24'; cx.lineWidth = 2; cx.strokeRect(12 * c + 1, 12 * c + 1, c - 2, c - 2); cx.lineWidth = 1; }
-    function pal() {
-      el.querySelector('#rwMmG').innerHTML = t.G.map(function (g) { return '<button type="button" data-a="g" data-k="' + g[0] + '" class="' + (mode === 'g' && gSel === g[0] ? 'on' : '') + '" style="border-bottom:4px solid ' + g[2] + '">' + esc(g[1]) + '</button>'; }).join('');
-      el.querySelector('#rwMmO').innerHTML = '<button type="button" data-a="o" data-k="0" class="' + (mode === 'o' && oSel === '0' ? 'on' : '') + '">⌫ ลบของ</button>' + t.O.map(function (o) { return '<button type="button" data-a="o" data-k="' + o[0] + '" class="' + (mode === 'o' && oSel === o[0] ? 'on' : '') + '" title="' + esc(o[2]) + '">' + o[1] + '</button>'; }).join('');
-    }
-    function paint(e) { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); if (x < 0 || y < 0 || x >= N || y >= N) return; const i = y * N + x; if (x === 12 && y === 12) { if (mode === 'g' && gSel !== '3') D.g[i] = gSel; D.o[i] = '0'; draw(); return; } if (mode === 'g') D.g[i] = gSel; else if (oSel != null) D.o[i] = oSel; draw(); }
-    let down = 0; cv.addEventListener('pointerdown', function (e) { down = 1; try { cv.setPointerCapture(e.pointerId); } catch (er) {} paint(e); }); cv.addEventListener('pointermove', function (e) { if (down) paint(e); }); cv.addEventListener('pointerup', function () { down = 0; }); cv.addEventListener('pointercancel', function () { down = 0; });
-    function data() { return { uid: C.user.uid, fn: meName(), name: (el.querySelector('input').value || 'แมพของฉัน').trim().slice(0, 30) || 'แมพของฉัน', g: D.g.join(''), o: D.o.join(''), ts: Date.now() }; }
-    el.addEventListener('click', async function (e) {
-      const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'), k = b.getAttribute('data-k');
-      if (a === 'g') { mode = 'g'; gSel = k; pal(); sfx('tap'); } else if (a === 'o') { mode = 'o'; oSel = k; pal(); sfx('tap'); }
-      else if (a === 'back') { listView(); } else if (a === 'clear') { if (confirm('ล้างแมพทั้งหมด?')) { D.g.fill('0'); D.o.fill('0'); draw(); sfx('down'); } }
-      else if (a === 'play') { const d = data(); close(); setTimeout(function () { window.rwWorld.open(d); }, 350); }
-      else if (a === 'save') { const d = data(); try { await C.db.collection('aeMaps').doc(C.user.uid + '_' + slot).set(d); sfx('bloop'); try { window.rwQuest && window.rwQuest.add('mapsave'); } catch (e) {} try { showToast('บันทึกแมพแล้ว ✨'); } catch (er) {} } catch (er) { try { showToast('บันทึกไม่สำเร็จ (ต้องวางกฎ Firestore ใหม่ก่อน)', 'warn'); } catch (e2) {} } }
-    });
-    window.addEventListener('resize', size); R.rs = size; pal(); setTimeout(size, 50);
-  }
-  function close(now) { if (!R) return; const e = R.el; if (R.rs) window.removeEventListener('resize', R.rs); R = null; if (now) { e.remove(); return; } e.classList.remove('on'); sfx('down'); setTimeout(function () { e.remove(); }, 320); }
-  function card() {
-    const ref = document.getElementById('rwWdCard'); if (!ref || document.getElementById('rwMmCard')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.id = 'rwMmCard'; b.className = ref.className;
-    b.innerHTML = '<span style="font-size:22px;line-height:1">🛠️</span><span class="block"><span class="block text-sm font-semibold text-white leading-tight">สร้างแมพของฉัน</span><span class="block text-[11px] text-slate-400 leading-tight mt-0.5">ออกแบบโลกเอง • เล่นในอีเทอเรีย</span></span>';
-    b.addEventListener('click', listView); ref.parentNode.insertBefore(b, ref.nextSibling);
-  }
-  setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 2000);
-  window.rwMapMaker = { open: listView, close: close };
-})();
-</script>
-<script>
 /* v2.376 ปุ่ม “แชตถึงเพื่อน” มุมขวา: พาสเทลน้ำเงิน-ชมพู ซ่อนครึ่งดวงชิดขอบขวา ดึงออกมาได้ ปล่อยแล้วเด้งกลับด้วยฟิสิกส์สปริง • ดึงจนสุดหรือแตะ = เปิดแชตเพื่อน */
 (function () {
   const sfx = function (n) { try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx[n](); } catch (e) {} };
@@ -30958,7 +30885,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   const th = function (d) { return d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   function greet(h) { return h < 5 ? '🌙 ดึกแล้วนะ พักผ่อนบ้าง' : h < 11 ? '🌅 อรุณสวัสดิ์' : h < 14 ? '☀️ สวัสดีตอนเที่ยง' : h < 18 ? '🌤️ สวัสดีตอนบ่าย' : '🌆 สวัสดีตอนเย็น'; }
   function who() { try { const u = getCurrentUser(); return u ? String(u.displayName || u.username || '') : ''; } catch (e) { return ''; } }
-  const SC = [['🆕', 'ประวัติอัปเดต', function () { try { openChangelogModal(); } catch (e) {} }], ['🎛️', 'ตั้งค่าลูกเล่น', function () { window.rwFxOpen && window.rwFxOpen(); }], ['🗞️', 'ฟีดข่าว', function () { switchTab('home'); }], ['💌', 'แชตเพื่อน', function () { tab = 'chat'; draw(1); }], ['🌀', 'ประตูข้ามมิติ', function () { window.rwWorld && window.rwWorld.open(); }], ['📜', 'ภารกิจ', function () { window.rwQuest && window.rwQuest.open(); }], ['🐾', 'น้องสัตว์เลี้ยง', function () { window.rwPet && window.rwPet.open && window.rwPet.open(); }], ['👥', 'ปาร์ตี้', function () { window.rwPartyOpen && window.rwPartyOpen(); }], ['🛍️', 'ตลาดน้อง', function () { window.rwPetMarket && window.rwPetMarket(); }], ['💬', 'แชตโลก', function () { window.rwWorldChat && window.rwWorldChat.open(); }], ['🛠️', 'สร้างแมพ', function () { window.rwMapMaker && window.rwMapMaker.open(); }], ['🎟️', 'โค้ดรับของ', function () { window.rwRedeemOpen && window.rwRedeemOpen(); }], ['⚡', 'ความลื่น/สเปก', function () { window.rwPerfPanel && window.rwPerfPanel(); }], ['🎛️', 'ลูกเล่น & ธีม', function () { window.rwFxOpen && window.rwFxOpen(); }]];
+  const SC = [['🆕', 'ประวัติอัปเดต', function () { try { openChangelogModal(); } catch (e) {} }], ['🎛️', 'ตั้งค่าลูกเล่น', function () { window.rwFxOpen && window.rwFxOpen(); }], ['🗞️', 'ฟีดข่าว', function () { switchTab('home'); }], ['💌', 'แชตเพื่อน', function () { tab = 'chat'; draw(1); }], ['🌀', 'ประตูข้ามมิติ', function () { window.rwWorld && window.rwWorld.open(); }], ['📜', 'ภารกิจ', function () { window.rwQuest && window.rwQuest.open(); }], ['🐾', 'น้องสัตว์เลี้ยง', function () { window.rwPet && window.rwPet.open && window.rwPet.open(); }], ['👥', 'ปาร์ตี้', function () { window.rwPartyOpen && window.rwPartyOpen(); }], ['🛍️', 'ตลาดน้อง', function () { window.rwPetMarket && window.rwPetMarket(); }], ['💬', 'แชตโลก', function () { window.rwWorldChat && window.rwWorldChat.open(); }], ['🎟️', 'โค้ดรับของ', function () { window.rwRedeemOpen && window.rwRedeemOpen(); }], ['⚡', 'ความลื่น/สเปก', function () { window.rwPerfPanel && window.rwPerfPanel(); }], ['🎛️', 'ลูกเล่น & ธีม', function () { window.rwFxOpen && window.rwFxOpen(); }]];
   function widgets() {
     let q = 0, dm = 0, pet = null, on = ''; try { q = window.rwQuest && window.rwQuest.ready ? window.rwQuest.ready() : 0; } catch (e) {} try { const u = state.dmUnread || {}; dm = Object.keys(u).reduce(function (a, k) { return a + (Number(u[k]) || 0); }, 0); } catch (e) {} try { pet = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} try { on = (document.getElementById('deskOnlineCount') || {}).textContent || ''; } catch (e) {}
     return '<div class="wg"><div class="w' + (q ? ' hot' : '') + '">📜 ภารกิจรอรับรางวัล<b>' + q + '</b></div><div class="w' + (dm ? ' hot' : '') + '">💌 ข้อความใหม่<b>' + dm + '</b></div>' + (pet ? '<div class="w">' + esc(pet.icon || '🐾') + ' น้อง ' + esc(pet.name) + '<b>Lv ' + esc(pet.plv || pet.blv || 1) + '</b></div>' : '') + (on && on !== '●' ? '<div class="w">🟢 เพื่อนออนไลน์<b>' + esc(on) + '</b></div>' : '') + '</div>';
@@ -31488,13 +31415,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   const get = function (k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const day = function () { return new Date().toDateString(); };
   const CU = function () { try { const C = window.YukoCloud; return C && C.ready && C.user && C.db ? C : null; } catch (e) { return null; } };
-  /* ผลท้าตีสาธารณะ: arenaFeed/{uid_บล็อก10นาที} — เขียนโดยผู้ที่ท้าเสร็จ (จำกัด 1 ข้อความ/10 นาที/คน ด้วย id) */
-  const AF = { list: [], t: 0 }; let FBOX = null;
-  async function loadAF() { const C = CU(); if (!C || document.hidden || (window.rwLive && !window.rwLive())) return; /* v2.632 อ่านไม่เกินครั้งละ 30 นาทีต่อเครื่อง จำไว้ข้ามการเปิดแอป (เดิมทุก 5 นาที + ทุกครั้งที่เปิด) */ if (!AF.t) try { const z = JSON.parse(localStorage.getItem('rw_afeed') || 'null'); if (z && Array.isArray(z.a)) { AF.t = z.t; AF.list = z.a; if (FBOX && z.a.length) run(FBOX); } } catch (e) {} if (Date.now() - AF.t < 1800000) return; AF.t = Date.now(); try { const sn = await C.db.collection('arenaFeed').orderBy('ts', 'desc').limit(8).get(); const a = []; sn.forEach(function (d) { a.push(d.data()); }); AF.list = a; try { localStorage.setItem('rw_afeed', JSON.stringify({ t: AF.t, a: a })); } catch (e) {} if (FBOX && a.length) { FBOX.querySelectorAll('.rwFc').forEach(function (c) { c.remove(); }); run(FBOX); } } catch (e) {} }
-  window.rwArenaFeedPush = function (rec, oppUid) {
-    try { const C = CU(); if (!C || !rec) return; const ts = Date.now(); const d = { k: 'duel', a: C.user.uid, an: String(rec.me.n || 'ผู้เล่น').slice(0, 40), ap: String(rec.me.pet || '').slice(0, 30), ai: String(rec.me.pi || '🐾').slice(0, 8), b: String(oppUid || '').slice(0, 40), bn: String(rec.op.n || 'คู่ต่อสู้').slice(0, 40), bp: String(rec.op.pet || '').slice(0, 30), w: rec.win ? 'a' : 'b', ts: ts };
-      C.db.collection('arenaFeed').doc(C.user.uid + '_' + (ts - ts % 600000)).set(d).catch(function () {}); } catch (e) {}
-  };
+  /* v2.633 ถอดข่าวสนามประลอง (arenaFeed): ฟีดไม่ได้แสดงการ์ดนี้แล้วแต่ยังอ่านทุก 5 นาที */ const AF = { list: [], t: 0 }; let FBOX = null;
   const st = document.createElement('style'); st.id = 'rwFeedFxCss';
   st.textContent = 'article[data-pid] .y-media1.rwWide img{width:100%;height:auto;max-height:56vw;object-fit:cover;aspect-ratio:var(--ar)}'
     + 'article[data-pid] .y-media1.rwPortrait{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;background:transparent!important;box-shadow:none!important;overflow:visible;align-items:stretch}article[data-pid] .y-media1.rwPortrait>img{width:100%;height:100%;max-height:62vh;object-fit:cover;border-radius:22px;aspect-ratio:var(--ar)}'
@@ -31559,7 +31480,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
     box.querySelectorAll('.y-media1 img').forEach(function (im) { if (im.__rwL) return; im.__rwL = 1; if (AR[im.getAttribute('src')] || im.complete && im.naturalWidth) classify(im); else im.addEventListener('load', function () { classify(im); }, { once: true }); });
     try { cards(box); } catch (e) {}
   }
-  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; loadAF(); setInterval(loadAF, 60000); let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
+  function boot() { const box = document.getElementById('feedPostsList'); if (!box) return setTimeout(boot, 1500); FBOX = box; let busy = 0; const mo = new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { busy = 0; try { run(box); } catch (e) {} }); }); mo.observe(box, { childList: true }); run(box); window.addEventListener('rwfx', function (e) { document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); run(box); }); document.documentElement.classList.toggle('rw-no-fcards', get('rw_fx_fcards', '1') === '0'); setInterval(function () { run(box); }, 30000); }
   boot();
 })();
 </script>
@@ -31935,6 +31856,9 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   /* พลังน้องจากหน้าหลัก (เลเวล ชุด การ์ด ตีบวก) อ่านสดทุก 3 วิ */
   let psT = 0, psV = null, psM = ''; function petStat(id) { if (Date.now() - psT > 3000 || !psV) { psT = Date.now(); let i = null; try { i = window.rwPetArena.info(); } catch (e) {} const t = (i && i.st) || {}; psM = (i && i.skin) || ''; psV = { lv: (i && i.plv) || 1, atk: +t.atk || 0, def: +t.def || 0, luk: +t.luk || 0 }; } if (!id || id === psM) return psV; return { lv: psV.lv, atk: Math.round(psV.atk * .8), def: Math.round(psV.def * .8), luk: Math.round(psV.luk * .8) }; } /* ตัวที่ไม่ใช่น้องหลักใช้พลัง 80% */
   function petsOwn() { const P = core(), C = window.rwPetCore; if (!P || !C.pets) return []; return C.pets().map(function (id) { const it = window.rwPetItem(id) || {}; let h = ''; try { h = window.rwPetMini({ skin: id, eq: id === P.skin ? P.eq : (P.eqBy && P.eqBy[id] && P.eqBy[id].eq) || {}, mood: 'happy' }) || ''; } catch (e) {} return { id: id, n: String(id === P.skin ? P.name || it.n || 'น้อง' : it.n || 'น้อง').slice(0, 20), col: GH[id] || it.col || '#cdbcff', main: id === P.skin, html: h }; }); }
+  /* น้องตัวหลักยังไม่พร้อมสู้เพราะอะไร ('' = พร้อม) • ตัวอื่นในทีมไม่ป่วยตาม สลับมาแทนได้ */
+  let ufT = 0, ufV = ['', '']; function unfit(id) { if (Date.now() - ufT > 700) { ufT = Date.now(); const s = core(); let i = null; try { i = window.rwPetArena.info(); } catch (e) {} ufV = [(s && s.skin) || '', !i || !i.block ? '' : s.dead ? 'ยังไม่ฟื้น' : s.sick ? 'ป่วยอยู่' : 'บาดเจ็บอยู่']; } return id === ufV[0] ? ufV[1] : ''; }
+  function treat() { const C = window.rwPetCore, s = core(); ufT = 0; if (!s) return 'ยังไม่มีน้อง'; if (s.dead) return 'ต้องพาน้องกลับมาจากหน้าน้องก่อน'; if (s.sick) { for (let i = 0; i < 3 && s.food < 25 && C.food() > 0; i++) C.feed(); if (s.food < 25) return 'น้องหิวมาก หาอาหารให้ก่อนนะ'; C.med(); return core().sick ? 'ยังรักษาไม่ได้ ลองอีกครั้ง' : ''; } const i = window.rwPetArena.info(); return i && i.block ? 'น้องบาดเจ็บ ใช้ยาสมุนไพรจากกระเป๋าน้อง' : ''; }
   let verF = null; setInterval(function () { if (verF) try { verF(); } catch (e) {} }, 15000); function newVer() { try { return detectedNewVersion && compareVersions(detectedNewVersion, APP_VERSION) > 0 ? detectedNewVersion : ''; } catch (e) { return ''; } }
   let busy = 0; const flag = function (k) { try { return localStorage.getItem('rw_w3_' + k) !== '0'; } catch (e) { return true; } };
   /* ชื่อชิปกราฟิกของเครื่อง (ใช้เลือกระดับเริ่มต้น ไม่ส่งออกจากตรงนี้) */
@@ -31966,7 +31890,7 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
         perf: function (o) { try { localStorage.setItem('rw_w3_pf', JSON.stringify(o)); } catch (e) {} }, me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
         pet: { id: id, col: GH[id] || (it && it.col) || '#cdbcff', name: String(info.name || 'น้อง').slice(0, 20), atk: Math.min(8, Math.round((info.plv || 1) / 3)) },
         load: function () { const p = core(); return p && p.wd ? JSON.parse(JSON.stringify(p.wd)) : null; }, save: function (s) { const p = core(); if (!p) return; const dd = day3(); try { const dx = p.wd && p.wd.v === s.v ? (+s.tx || 0) - (+p.wd.tx || 0) : 0; if (dx > 0 && window.rwPetArena) window.rwPetArena.gain(dx / 4, 'world'); } catch (e) {} p.wd = Object.assign(s, { dd: dd }); window.rwPetCore.save(); },
-        wc: window.rwWorldChat && window.rwWorldChat.last ? { last: window.rwWorldChat.last, say: window.rwWorldChat.say, pull: window.rwWorldChat.pull } : null, cure: function (f) { try { const s = window.rwPetCore.S(); if (!s || s.dead) return; s.health = Math.min(100, (+s.health || 0) + 15 + 15 * f); if (f >= 1) s.sick = false; window.rwPetCore.save(); } catch (e) {} },
+        wc: window.rwWorldChat && window.rwWorldChat.last ? { last: window.rwWorldChat.last, say: window.rwWorldChat.say, pull: window.rwWorldChat.pull } : null, unfit: unfit, treat: treat, cure: function (f) { try { const s = window.rwPetCore.S(); if (!s || s.dead) return; s.health = Math.min(100, (+s.health || 0) + 15 + 15 * f); if (f >= 1) s.sick = false; window.rwPetCore.save(); } catch (e) {} },
         report: report, terms: function (b) { if (window.rwEarly) window.rwEarly.terms(b, 1); else b(); }, early: !!(window.rwEarly && window.rwEarly.on), ver: APP_VERSION,
         room: function () { return Math.max(0, CAP_RW - day3().rw); }, rw: function (n) { const d = day3(), a = Math.min(n, CAP_RW - d.rw); if (a <= 0 || !window.rwPetGrant({ t: 'rw', amt: a })) return 0; d.rw += a; keep(d); return a; },
         item: function () { const d = day3(); let l = []; try { l = window.rwPetPool() || []; } catch (e) {} if (d.it >= CAP_IT || !l.length) return null; const x = l[Math.random() * l.length | 0]; if (!window.rwPetGrant({ t: 'item', item: x.id, n: 1 })) return null; d.it++; keep(d); return x; },
@@ -31986,11 +31910,10 @@ body.y-guest [data-tab="profile"] img#navProfileMiniAvatar { display: none !impo
   }
   function open(opts) {
     if (busy || W || document.getElementById('rwWld')) return;
-    if (!(opts && (opts.g || opts.light)) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
+    if (!(opts && (opts.g || opts.light)) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} /* v2.633 น้องป่วย/บาดเจ็บก็เข้าโลกได้ แค่ยังไม่ช่วยสู้ (A.unfit) */ if (i3) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
     const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
     let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
-    if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
     el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
     const mobile = touchWorld();
@@ -39711,11 +39634,11 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   /* ---------- ยศ: เพิ่มยศใหม่ เติม 1 บรรทัด [สีหลัก, ความหมาย, ทำอะไรได้บ้าง[]] ---------- */
   var R = {
     owner: [42, 'ผู้สร้างและดูแล RealWorld ทั้งหมด', ['ดูแลทุกระบบในแพลตฟอร์ม', 'มอบยศและสิทธิ์ให้ทีมงาน', 'อนุมัติเพลง เสียงพากย์ และมีม', 'ปักหมุดข้อความในแชตโลก']],
-    admin: [350, 'มือขวาของผู้ก่อตั้ง ช่วยให้ทุกคนใช้งานได้ราบรื่น', ['ช่วยดูแลสมาชิกและรายงานปัญหา', 'ปักหมุดข้อความในแชตโลก', 'เปิดไลฟ์สด', 'ส่งมีมเข้าคลังกลาง']],
+    admin: [350, 'มือขวาของผู้ก่อตั้ง ช่วยให้ทุกคนใช้งานได้ราบรื่น', ['ช่วยดูแลสมาชิกและรายงานปัญหา', 'ปักหมุดข้อความในแชตโลก', 'ส่งมีมเข้าคลังกลาง']],
     moderator: [262, 'ผู้พิทักษ์ความสงบของชุมชน', ['ดูแลโพสต์และคอมเมนต์ให้น่าอยู่', 'รับเรื่องรายงานจากสมาชิก', 'ส่งมีมเข้าคลังกลาง']],
     manager: [205, 'ผู้ดูแลตลาดและไอเท็มของน้องๆ', ['เสนอปรับชื่อ รูป และรายละเอียดไอเท็มให้เจ้าของอนุมัติ', 'เสนอไอเท็มใหม่เข้าตลาด', 'มีป้ายผู้จัดการข้างชื่อ']],
-    streamer: [18, 'คนหน้ากล้องที่พาทุกคนสนุกไปด้วยกัน', ['เปิดไลฟ์สดในแอป', 'มีป้ายสตรีมเมอร์ข้างชื่อทั่วแอป']],
-    vtuber: [312, 'ตัวละครเสมือนที่มีชีวิตจริงใน RealWorld', ['เปิดไลฟ์สดในแอป', 'มีป้ายวีทูปเบอร์ข้างชื่อทั่วแอป']],
+    streamer: [18, 'คนหน้ากล้องที่พาทุกคนสนุกไปด้วยกัน', ['การ์ดออร่าในฟีด', 'มีป้ายสตรีมเมอร์ข้างชื่อทั่วแอป']],
+    vtuber: [312, 'ตัวละครเสมือนที่มีชีวิตจริงใน RealWorld', ['การ์ดออร่าในฟีด', 'มีป้ายวีทูปเบอร์ข้างชื่อทั่วแอป']],
     creator: [225, 'ผู้สร้างเสียง เพลง และความสนุกให้ทั้งแพลตฟอร์ม', ['พากย์เสียงให้น้องๆ ในสตูดิโอ', 'ส่งเพลงเข้าคลัง OFFICIAL', 'ส่งมีมพร้อมเสียงและท่าขยับ', 'มีป้าย Creator ข้างชื่อ']],
     helper: [160, 'ตาวิเศษของทีม ช่วยหาและยืนยันบั๊กก่อนใคร', ['เปิดโต๊ะแจ้งบั๊ก ดูรายงานบั๊กและข้อเสนอแนะ', 'ยืนยันบั๊กพร้อมวิธีทำให้เกิด', 'ตรวจสุขภาพแอปและแจ้งแอดมินทันที', 'มีป้ายผู้ช่วยแจ้งบั๊กข้างชื่อ']],
     voice: [330, 'เจ้าของเสียงที่ทำให้น้องๆ มีชีวิต', ['อัดหรืออัปโหลดเสียงพากย์ในสตูดิโอ', 'เลือกอารมณ์และตัวละครของเสียง', 'มีป้ายนักพากย์ข้างชื่อ']]
@@ -40072,7 +39995,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   if (window.rwAct) return;
   var A = [
     ['pet', 'feed', 5, 3, '🍙', 'ให้อาหารน้อง 5 ครั้ง'], ['pet', 'feed', 15, 5, '🍱', 'พ่อครัวประจำบ้าน ให้อาหาร 15 ครั้ง'], ['pet', 'play', 5, 3, '🎾', 'เล่นกับน้อง 5 ครั้ง'], ['pet', 'play', 12, 5, '🤸', 'เพื่อนซี้สนามเด็กเล่น เล่น 12 ครั้ง'], ['pet', 'pat', 10, 2, '👆', 'ทักทายน้อง 10 ครั้ง'], ['pet', 'chat', 5, 3, '💬', 'คุยกับน้อง 5 ข้อความ'], ['pet', 'chat', 15, 5, '🗨️', 'รู้ใจกันแล้ว คุย 15 ข้อความ'], ['pet', 'outfit', 2, 3, '👗', 'เปลี่ยนชุดน้อง 2 ครั้ง'], ['pet', 'adj', 1, 3, '✋', 'จัดตำแหน่งของที่น้องใส่'], ['pet', 'profile', 3, 2, '🐾', 'เปิดโปรไฟล์น้อง 3 วัน'],
-    ['world', 'wdopen', 3, 3, '🌀', 'ก้าวเข้าประตูข้ามมิติ 3 ครั้ง'], ['world', 'wd', 10, 4, '🌲', 'เก็บของในอีเทอเรีย 10 ชิ้น'], ['world', 'wd', 25, 6, '🧭', 'นักสำรวจตัวจริง เก็บ 25 ชิ้น'], ['world', 'mapsave', 1, 4, '🛠️', 'สร้างและบันทึกแมพของตัวเอง'], ['world', 'arena', 2, 4, '🥊', 'จบสนามฝึกซ้อม 2 รอบ'], ['world', 'arena', 6, 6, '🏆', 'นักสู้ประจำสัปดาห์ จบ 6 รอบ'], ['world', 'market', 3, 2, '🛍️', 'แวะตลาดน้อง 3 ครั้ง'], ['world', 'buy', 2, 3, '🛒', 'ซื้อของในตลาด 2 ชิ้น'], ['world', 'desc', 2, 2, '📖', 'ดูการ์ดไอเท็ม 2 ชิ้น'], ['world', 'online', 60, 4, '⏱️', 'ใช้เวลาในแอปรวม 60 นาที'],
+    ['world', 'wdopen', 3, 3, '🌀', 'ก้าวเข้าประตูข้ามมิติ 3 ครั้ง'], ['world', 'wd', 10, 4, '🌲', 'เก็บของในอีเทอเรีย 10 ชิ้น'], ['world', 'wd', 25, 6, '🧭', 'นักสำรวจตัวจริง เก็บ 25 ชิ้น'], ['world', 'wdopen', 6, 4, '🌀', 'เข้าโลกผจญภัย 6 ครั้ง'], ['world', 'arena', 2, 4, '🥊', 'จบสนามฝึกซ้อม 2 รอบ'], ['world', 'arena', 6, 6, '🏆', 'นักสู้ประจำสัปดาห์ จบ 6 รอบ'], ['world', 'market', 3, 2, '🛍️', 'แวะตลาดน้อง 3 ครั้ง'], ['world', 'buy', 2, 3, '🛒', 'ซื้อของในตลาด 2 ชิ้น'], ['world', 'desc', 2, 2, '📖', 'ดูการ์ดไอเท็ม 2 ชิ้น'], ['world', 'online', 60, 4, '⏱️', 'ใช้เวลาในแอปรวม 60 นาที'],
     ['social', 'react', 10, 3, '👍', 'กดรีแอค 10 โพสต์'], ['social', 'react', 30, 5, '💖', 'กำลังใจล้นเหลือ รีแอค 30 โพสต์'], ['social', 'comment', 5, 4, '✍️', 'คอมเมนต์ 5 โพสต์'], ['social', 'comment', 12, 6, '🗣️', 'นักสนทนา คอมเมนต์ 12 โพสต์'], ['social', 'post', 2, 4, '📝', 'โพสต์ลงฟีด 2 ครั้ง'], ['social', 'story', 1, 3, '📸', 'ลง Story 1 รายการ'], ['social', 'share', 2, 3, '🔗', 'แชร์โพสต์ 2 ครั้ง'], ['social', 'save', 3, 2, '🔖', 'บันทึกโพสต์ที่ชอบ 3 โพสต์'], ['social', 'note', 1, 3, '💭', 'เขียนโน้ตบอกเพื่อน'], ['social', 'noterp', 2, 4, '📬', 'ตอบโน้ตเพื่อน 2 ครั้ง'],
     ['friend', 'view', 3, 4, '🚪', 'เยี่ยมบ้านน้องเพื่อน 3 คน'], ['friend', 'view', 8, 6, '🏘️', 'เพื่อนบ้านที่ดี เยี่ยม 8 คน'], ['friend', 'visit', 5, 3, '🙋', 'เปิดโปรไฟล์คนอื่น 5 คน'], ['friend', 'visit', 12, 5, '🌍', 'รู้จักคนทั้งเมือง เปิด 12 คน'], ['friend', 'sview', 5, 3, '👀', 'ดู Story เพื่อน 5 เรื่อง'], ['friend', 'sview', 15, 5, '🎬', 'แฟนคลับตัวยง ดู 15 เรื่อง'], ['friend', 'dmopen', 2, 3, '💌', 'เปิดแชตทักเพื่อน 2 คน'], ['friend', 'wchat', 5, 3, '🫧', 'คุยในแชตโลก 5 ข้อความ'], ['friend', 'wchat', 15, 5, '📣', 'เสียงของชุมชน คุย 15 ข้อความ'], ['friend', 'wrx', 5, 3, '😂', 'รีแอคในแชตโลก 5 ข้อความ'],
     ['find', 'song', 3, 3, '🎵', 'ฟังเพลง 3 เพลง'], ['find', 'song', 8, 5, '🎧', 'นักฟังเพลง 8 เพลง'], ['find', 'full', 1, 2, '💿', 'เปิดเครื่องเล่นฟังเต็มเพลง'], ['find', 'artist', 2, 3, '🎤', 'รู้จักคนร้อง 2 คน'], ['find', 'rank', 3, 2, '🎖️', 'แตะดูความหมายยศ 3 ยศ'], ['find', 'team', 1, 2, '👥', 'รู้จักทีมงาน RealWorld'], ['find', 'checkin', 4, 5, '📅', 'เช็คอิน 4 วันในสัปดาห์'], ['find', 'job', 4, 5, '🎓', 'จบภารกิจสายอาชีพ 4 ข้อ'], ['find', 'bonus', 2, 6, '🎁', 'ทำภารกิจประจำวันครบ 2 วัน'], ['find', 'online', 120, 6, '🌙', 'ใช้เวลาในแอปรวม 120 นาที']
@@ -43631,7 +43554,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   var R = {
     voice: ['นักพากย์', 'mic', '#ff6fb5', '#a27bff', 'ให้เสียงน้องสัตว์เลี้ยงของทุกคน', ['อัดเสียงในสตูดิโอพากย์ เลือกอารมณ์และตัวละครเอง', 'เสียงรวมเป็นแพ็กของคุณ ผู้ใช้เลือกไปใช้กับน้องได้', 'ขึ้นชื่อเครดิตทุกครั้งที่น้องพูดด้วยเสียงคุณ'], 'เสียงชัด ไม่มีเสียงรบกวน เล่นอารมณ์ได้หลายแบบ', 'ลิงก์เสียงตัวอย่าง เช่น Drive, YouTube, TikTok'],
     creator: ['Creator', 'sparkles', '#4db4ff', '#a27bff', 'สร้างคอนเทนต์และงานพิเศษในแอป', ['เปิดสตูดิโอ RealWorld พากย์เสียง ลงเพลง และส่งมีมได้', 'โพสต์เป็นการ์ดออร่าเด่นในฟีด', 'มีหน้าผลงานและปุ่มติดตามในโปรไฟล์'], 'ทำคอนเทนต์สม่ำเสมอ เป็นงานของตัวเอง', 'ลิงก์ช่องหรือผลงานของคุณ'],
-    streamer: ['Streamer', 'radio', '#ff6a4d', '#ffc14d', 'ไลฟ์สดให้คนใน RealWorld ดู', ['ป้ายสตรีมเมอร์และการ์ดออร่าในฟีด', 'ไลฟ์ของคุณเด่นขึ้นในหน้าไลฟ์สด', 'ร่วมกิจกรรมสตรีมเมอร์ก่อนใคร'], 'ไลฟ์เป็นประจำ พูดคุยกับคนดูสุภาพ', 'ลิงก์ช่องไลฟ์ เช่น Twitch, YouTube, Facebook'],
+    streamer: ['Streamer', 'radio', '#ff6a4d', '#ffc14d', 'สตรีมเมอร์ตัวจริงใน RealWorld', ['ป้ายสตรีมเมอร์และการ์ดออร่าในฟีด', 'ป้ายเด่นทุกที่ที่มีชื่อคุณ', 'ร่วมกิจกรรมสตรีมเมอร์ก่อนใคร'], 'ไลฟ์เป็นประจำ พูดคุยกับคนดูสุภาพ', 'ลิงก์ช่องไลฟ์ เช่น Twitch, YouTube, Facebook'],
     vtuber: ['วีทูปเบอร์', 'drama', '#b07cff', '#4fe3f5', 'ไลฟ์ด้วยตัวละครเสมือนของคุณ', ['ป้ายวีทูปเบอร์สีรุ้งและการ์ดออร่า', 'ไลฟ์ด้วยตัวละครของตัวเอง', 'มีหน้าผลงานในโปรไฟล์'], 'มีตัวละครและสิทธิ์ใช้งานเป็นของตัวเอง', 'ลิงก์ช่องหรือรูปตัวละคร'],
     art: ['นักวาด', 'palette', '#4fe3c8', '#ffd166', 'วาดชุดและไอเท็มขายในตลาดน้อง', ['ส่งชุดและไอเท็มที่วาดเองเข้าตลาด', 'ขึ้นชื่อผู้วาดบนการ์ดไอเท็มทุกชิ้น', 'มีแกลเลอรีผลงานในโปรไฟล์'], 'วาดเอง ไม่ใช้ภาพคนอื่น ส่งไฟล์พื้นหลังใสได้', 'ลิงก์ผลงานวาด'],
     music: ['ทีมเพลง', 'music', '#ffc85c', '#ff74bd', 'ลงเพลง OFFICIAL ให้คนใช้ในโพสต์', ['ลงเพลงและเนื้อเพลงเข้าคลังของแอป', 'ใส่เครดิตผู้ร้อง ผู้แต่ง และดนตรีได้ครบ', 'เพลงของคุณรวมอยู่ในหน้าผลงาน'], 'เป็นเจ้าของเพลงหรือมีสิทธิ์เผยแพร่', 'ลิงก์เพลงตัวอย่าง']
@@ -44191,7 +44114,7 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
   var key = function (e) { var o = D.getElementById('rwEaS'); if (o && e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); o.querySelector('[data-x]').click(); } }; W.addEventListener('keydown', key, true);
   /* ---------- Early Access ---------- */
   /* v2.632 แคปซูลแก้วมีออร่า: อ่านจบในจอเดียว */
-  function about() { var C = function (c, i, t, d) { return '<div class="cp" style="--c:' + c + '"><i>' + i + '</i><span><b>' + t + '</b>' + d + '</span></div>'; }, o = sheet('Early Access', '<div class="hero"><u></u><u></u><b>RW</b></div><h2 class="ht">RealWorld กำลังเติบโต</h2><p class="vr">รุ่น ' + E(APP_VERSION) + '</p><p class="ld">เปิดให้ใช้จริงแล้ว และยังมีของใหม่มาเรื่อยๆ</p>' + C('#7fd4ff', '✨', 'อัปเดตบ่อย', 'หน้าตาและตัวเลขในเกมอาจปรับให้ดีขึ้น') + C('#8bffb9', '💎', 'ของคุณไม่หาย', 'โพสต์ น้อง ไอเท็ม และเหรียญเก็บบนระบบ') + C('#ff9ed2', '🐞', 'เจออะไรแปลก บอกได้เลย', 'ทีมงานเห็นทันที ในเกมก็แจ้งได้'), '<button type="button" data-l>ประวัติอัปเดต</button><button type="button" class="p" data-b>แจ้งบั๊กหรือไอเดีย</button>'); o.classList.add('ea9'); o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-x]')) return shut(o); if (e.target.closest('[data-l]')) { shut(o); setTimeout(function () { try { openChangelogModal(); } catch (x) {} }, 240); } if (e.target.closest('[data-b]')) { shut(o); setTimeout(function () { try { D.getElementById('btnOpenFeedbackModal').click(); } catch (x) {} }, 240); } }); }
+  function about() { var C = function (c, i, t, d) { return '<div class="cp" style="--c:' + c + '"><i>' + i + '</i><span><b>' + t + '</b>' + d + '</span></div>'; }, o = sheet('Early Access', '<div class="hero"></div><h2 class="ht">RealWorld กำลังเติบโต</h2><p class="vr">รุ่น ' + E(APP_VERSION) + '</p><p class="ld">เปิดให้ใช้จริงแล้ว และยังมีของใหม่มาเรื่อยๆ</p>' + C('#7fd4ff', '✨', 'อัปเดตบ่อย', 'หน้าตาและตัวเลขในเกมอาจปรับให้ดีขึ้น') + C('#8bffb9', '💎', 'ของคุณไม่หาย', 'โพสต์ น้อง ไอเท็ม และเหรียญเก็บบนระบบ') + C('#ff9ed2', '🐞', 'เจออะไรแปลก บอกได้เลย', 'ทีมงานเห็นทันที ในเกมก็แจ้งได้'), '<button type="button" data-l>ประวัติอัปเดต</button><button type="button" class="p" data-b>แจ้งบั๊กหรือไอเดีย</button>'); o.classList.add('ea9'); if (W.rwLogoToy) { var hz = o.querySelector('.hero'); hz.addEventListener('rwtoy', function (e) { if (e.detail.odds && !o.querySelector('.od9')) o.querySelector('.s').insertAdjacentHTML('beforeend', W.rwLogoToy.odds(e.detail.odds)); }); W.rwLogoToy.mount(hz); } o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-x]')) return shut(o); if (e.target.closest('[data-l]')) { shut(o); setTimeout(function () { try { openChangelogModal(); } catch (x) {} }, 240); } if (e.target.closest('[data-b]')) { shut(o); setTimeout(function () { try { D.getElementById('btnOpenFeedbackModal').click(); } catch (x) {} }, 240); } }); }
   function badge() { if (!ON) return; css(); [['rwaVer', 0], ['menuVersionLabel', 1]].forEach(function (x) { var n = D.getElementById(x[0]); if (!n || n.__ea) return; n.__ea = 1; var b = D.createElement('button'); b.type = 'button'; b.className = 'rwEa'; b.dataset.ea = 1; b.style.cssText = x[1] ? 'display:flex;margin:6px auto' : 'margin:5px 0 0'; b.innerHTML = '<i></i>Early Access'; n.insertAdjacentElement('afterend', b); }); var p = D.getElementById('ldGoProfile'), q = p && p.closest('#fbLeftDrawerPanel>div'); if (q && !D.getElementById('smEa')) { var m = D.createElement('button'); m.type = 'button'; m.id = 'smEa'; m.className = 'rwEa'; m.dataset.ea = 1; m.innerHTML = '<i></i>Early Access<span>' + E(APP_VERSION) + '</span>'; var nx = q.nextElementSibling; if (nx) nx.insertBefore(m, nx.firstChild); } }
   D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ea]')) { e.preventDefault(); e.stopPropagation(); about(); } }, true); setTimeout(badge, 1200); setTimeout(badge, 5000);
   /* ---------- ข้อตกลง + สเปกก่อนเข้าโลก ---------- */
@@ -44456,6 +44379,114 @@ article[data-pid] [data-report-post],article[data-pid] [data-eng="rep"][data-ek=
     } finally { clearTimeout(t); }
   }
   W.rwFs = { get: async function (p) { var j = await req('GET', p); return j ? obj(j.fields) : null; }, set: function (p, o) { return req('PATCH', p, { fields: enc(o).mapValue.fields }).then(function (r) { if (W.rwBump) W.rwBump.mark(p); return r; }); }, del: function (p) { return req('DELETE', p).then(function (r) { if (W.rwBump) W.rwBump.mark(p); return r; }); } };
+})();
+</script>
+<script>
+/* v2.633 แถบแนวนอนบนคอม (เมาส์): ทุกเมนูที่มีของล้นขอบได้เองโดยไม่ต้องลงทะเบียน
+   ลูกกลิ้งเลื่อนแถบได้ลื่น • ลากด้วยเมาส์ • ขอบที่ยังมีของซ่อนไล่จาง + ลูกศรแก้วมีออรา + เส้นบอกตำแหน่งตอนเลื่อน • ลูกกลิ้งบนหัวหน้าต่าง = เลื่อนเนื้อหาของหน้าต่างนั้น
+   ไม่เอา: ใส่ data-rw-nohs • จอสัมผัสใช้นิ้วปัดอยู่แล้ว ไม่ทำงาน • ตรวจ: hscroll_check */
+(function () {
+  if (window.rwHs || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  var T = new Map(), box = document.createElement('div'), busy = 0, A = null, D = null, eat = 0, lastV = 0; box.id = 'rwHs'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+  var NO = '#rwWld,#rwHs,[data-rw-nohs],.leaflet-container,textarea,select,pre,code', calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches; };
+  function over(e) { return e.scrollWidth - e.clientWidth; }
+  function isH(e) { if (over(e) < 7 || e.clientWidth < 60 || e.clientHeight > 620 || e.closest(NO)) return false; var s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowX) && !(e.scrollHeight > e.clientHeight + 8 && /(auto|scroll)/.test(s.overflowY) && e.clientHeight > 200); }
+  function up(t) { for (var e = t; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (over(e) > 6 && isH(e)) return e; return null; }
+  /* ---------- หาแถบที่เห็นอยู่ ---------- */
+  function scan() {
+    busy = 0; if (document.hidden) return; var L = [], R = [].filter.call(document.body.children, function (e) { return e !== box && e.offsetWidth && e.nodeName === 'DIV' || /^(MAIN|HEADER|ASIDE|SECTION)$/.test(e.nodeName); });
+    R.forEach(function (r) { var q = r.querySelectorAll('div,nav,ul,p,section'); for (var i = 0; i < q.length && i < 6000; i++) { var e = q[i]; if (e.childElementCount > 1 && e.clientWidth > 59 && over(e) > 6 && isH(e)) L.push(e); } });
+    T.forEach(function (o, e) { if (L.indexOf(e) < 0) drop(e); }); L.slice(0, 40).forEach(function (e) { if (!T.has(e)) add(e); }); place();
+  }
+  /* เปิดหน้าต่าง/คลิก = ตรวจใน .15 วิ • DOM ขยับทั่วไป = ไม่เกิน 3 วิครั้ง (กันกินเครื่อง) */
+  var due = 0, later = function (slow) { var at = Date.now() + (slow === 1 ? 3000 : 150); if (busy && due <= at) return; clearTimeout(busy); due = at; busy = setTimeout(function () { (window.requestIdleCallback || setTimeout)(scan, { timeout: 400 }); }, at - Date.now()); };
+  function add(e) { var o = { l: arrow(e, -1), r: arrow(e, 1), b: document.createElement('u') }; o.b.appendChild(document.createElement('i')); box.append(o.l, o.r, o.b); T.set(e, o); e.classList.add('rwHsE'); }
+  function drop(e) { var o = T.get(e); if (!o) return; o.l.remove(); o.r.remove(); o.b.remove(); e.classList.remove('rwHsE', 'hl', 'hr'); T.delete(e); }
+  function arrow(e, d) { var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = d < 0 ? 'l' : 'r'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; b.addEventListener('click', function (ev) { ev.stopPropagation(); go(e, d * Math.max(120, e.clientWidth * .7)); }); b.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); return b; }
+  /* ---------- วางลูกศร: โผล่เฉพาะแถบที่ไม่มีอะไรบัง ---------- */
+  var pf = 0; function place() { if (pf) return; pf = requestAnimationFrame(function () { pf = 0; var W = innerWidth, H = innerHeight, J = [];
+    T.forEach(function (o, e) { var r = e.isConnected ? e.getBoundingClientRect() : null, m = r ? over(e) : 0; if (!r || !r.width || m < 7 || r.bottom < 0 || r.top > H) return J.push([o, e, 0]); var x0 = Math.max(0, r.left), x1 = Math.min(W, r.right), y = r.top + r.height / 2, L = e.scrollLeft > 3, R = e.scrollLeft < m - 3; function see(x) { var t = document.elementFromPoint(x, Math.max(1, Math.min(H - 1, y))); return !!t && (e.contains(t) || box.contains(t) || t.contains(e) && !!t.closest && t !== document.body && t.offsetHeight < r.height * 3); } J.push([o, e, 1, x0, x1, y, r.bottom, L && see(x0 + 12), R && see(x1 - 12), e.clientWidth / e.scrollWidth, e.scrollLeft / m, L, R, r.height]); });
+    J.forEach(function (j) { var o = j[0], e = j[1]; e.classList.toggle('hl', !!j[11]); e.classList.toggle('hr', !!j[12]); o.l.classList.toggle('on', !!j[7]); o.r.classList.toggle('on', !!j[8]); if (!j[2]) { o.b.classList.remove('on'); return; } var s = Math.max(24, Math.min(38, j[13] - 6)); [o.l, o.r].forEach(function (b, i) { b.style.setProperty('--s', s + 'px'); /* ใช้ left/top เพราะมีกฎ hover กลางที่ทับ transform ของปุ่ม */ b.style.left = Math.round(i ? j[4] - s - 2 : j[3] + 2) + 'px'; b.style.top = Math.round(j[5] - s / 2) + 'px'; }); var w = Math.min(150, (j[4] - j[3]) * .4); o.b.style.width = w + 'px'; o.b.style.transform = 'translate(' + Math.round((j[3] + j[4] - w) / 2) + 'px,' + Math.round(Math.min(H - 6, j[6] + 1)) + 'px)'; o.b.firstChild.style.width = Math.max(18, j[9] * 100) + '%'; o.b.firstChild.style.left = j[10] * (100 - Math.max(18, j[9] * 100)) + '%'; }); }); }
+  function glow(e) { var o = T.get(e); if (!o) return; o.b.classList.add('on'); clearTimeout(o.t); o.t = setTimeout(function () { o.b.classList.remove('on'); }, 900); }
+  /* ---------- เลื่อนลื่น ---------- */
+  function set(e, x) { e.scrollTo({ left: x, behavior: 'instant' }); }
+  function go(e, d) { var m = over(e); if (!A || A.e !== e) { if (A) fin(); A = { e: e, x: e.scrollLeft, to: e.scrollLeft, sn: e.style.scrollSnapType }; e.style.scrollSnapType = 'none'; A.f = requestAnimationFrame(step); } A.to = Math.max(0, Math.min(m, A.to + d)); if (calm()) { set(e, A.to); fin(); } glow(e); }
+  function fin() { if (!A) return; cancelAnimationFrame(A.f); A.e.style.scrollSnapType = A.sn; A = null; }
+  function step() { if (!A) return; A.x += (A.to - A.x) * .2; if (Math.abs(A.to - A.x) < .6) { set(A.e, A.to); return fin(); } set(A.e, A.x); A.f = requestAnimationFrame(step); }
+  var canY = function (e, d) { if (e.scrollHeight - e.clientHeight < 3 || !/(auto|scroll)/.test(getComputedStyle(e).overflowY)) return false; return d < 0 ? e.scrollTop > 1 : e.scrollTop < e.scrollHeight - e.clientHeight - 1; };
+  function main(l) { var best = null, a = 0, q = l.querySelectorAll('*'); for (var i = 0; i < q.length && i < 4000; i++) { var e = q[i]; if (e.scrollHeight > e.clientHeight + 8 && e.clientHeight > 90 && e.offsetWidth * e.clientHeight > a && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) { best = e; a = e.offsetWidth * e.clientHeight; } } return best; }
+  document.addEventListener('wheel', function (ev) {
+    if (ev.defaultPrevented || ev.ctrlKey || !ev.target.closest || ev.target.closest('#rwWld,[data-rw-nohs],input[type=number],input[type=range]')) return; var k = ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? innerHeight * .8 : 1, dy = ev.deltaY * k; if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; if (!dy) return;
+    var t = ev.target, h = null; if (box.contains(t)) T.forEach(function (o, e) { if (o.l.contains(t) || o.r.contains(t)) h = e; }); h = h || up(t); var now = Date.now();
+    if (h) { var v = h.parentElement; while (v && v !== document.documentElement && !canY(v, dy)) v = v.parentElement; var page = v || canPage(dy), pos = A && A.e === h ? A.to : h.scrollLeft, room = dy < 0 ? pos > 1 : pos < over(h) - 1;
+      /* แถบเตี้ย (เมนู/แท็บ) เลื่อนทันที • แถบสูง (สตอรี่ รูป) ปล่อยให้หน้าเลื่อนตามปกติ ยกเว้นหน้าไม่มีที่เลื่อนหรือกด Shift • กำลังเลื่อนหน้าผ่านมาไม่แย่ง */
+      if (room && (ev.shiftKey || !page || (h.clientHeight <= 92 && now - lastV > 260))) { ev.preventDefault(); go(h, dy); h.__hsT = now; return; } if (!room && now - (h.__hsT || 0) < 320) { ev.preventDefault(); h.__hsT = now; return; } }
+    lastV = now; var l = t; while (l && l.parentElement !== document.body) { if (canY(l, dy) || canY(l, -dy)) return; l = l.parentElement; } if (!l || canY(l, dy) || canY(l, -dy) || getComputedStyle(l).position !== 'fixed') return;
+    var c = l.__hsM && l.__hsM.isConnected && now - l.__hsA < 4000 ? l.__hsM : (l.__hsA = now, l.__hsM = main(l)); if (c && canY(c, dy)) { ev.preventDefault(); c.scrollBy({ top: dy, behavior: 'instant' }); }
+  }, { passive: false });
+  function canPage(d) { var s = document.scrollingElement; return s.scrollHeight - s.clientHeight > 3 && (d < 0 ? s.scrollTop > 1 : s.scrollTop < s.scrollHeight - s.clientHeight - 1); }
+  /* ---------- ลากด้วยเมาส์ ---------- */
+  document.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' || ev.button || !ev.target.closest || ev.target.closest('input,textarea,select,canvas,[draggable=true],[contenteditable=true],#rwHs,[role=slider]')) return; var h = up(ev.target); if (h && getComputedStyle(ev.target).touchAction !== 'none') D = { e: h, x: ev.clientX, s: h.scrollLeft, on: 0, v: 0, lx: ev.clientX, lt: 0 }; }, true);
+  document.addEventListener('pointermove', function (ev) { if (!D) return; if (!ev.buttons) { D = null; return; } var d = ev.clientX - D.x; if (!D.on) { if (Math.abs(d) < 7) return; D.on = 1; fin(); D.sn = D.e.style.scrollSnapType; D.e.style.scrollSnapType = 'none'; D.e.classList.add('dg'); } ev.preventDefault(); D.v = D.v * .6 + (D.lx - ev.clientX) * .4; D.lx = ev.clientX; D.lt = Date.now(); set(D.e, D.s - d); glow(D.e); }, true);
+  document.addEventListener('pointerup', function () { var d = D; D = null; if (!d || !d.on) return; eat = Date.now(); d.e.classList.remove('dg'); d.e.style.scrollSnapType = d.sn; if (Date.now() - d.lt < 60 && Math.abs(d.v) > 3) go(d.e, d.v * 14); }, true);
+  window.addEventListener('click', function (ev) { if (eat && Date.now() - eat < 250 && ev.isTrusted) { eat = 0; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true); document.addEventListener('dragstart', function (ev) { if (D && ev.target.nodeName === 'IMG') ev.preventDefault(); }, true);
+  /* ---------- ติดตามการเปลี่ยนหน้าจอ ---------- */
+  document.addEventListener('scroll', function (ev) { if (T.has(ev.target)) glow(ev.target); if (T.size) place(); }, { capture: true, passive: true }); window.addEventListener('resize', function () { later(); });
+  new MutationObserver(function (M) { var s = 0; for (var i = 0; i < M.length; i++) { if (M[i].target === document.body) return later(); if (!box.contains(M[i].target)) s = 1; } if (s) later(1); }).observe(document.body, { childList: true, subtree: true }); document.addEventListener('click', function () { later(); setTimeout(place, 420); }, true); setInterval(function () { if (!document.hidden && T.size) place(); }, 1200); later();
+  var c = document.createElement('style'); c.id = 'rwHsCss';
+  c.textContent = '.rwHsE.hr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 54px),rgba(0,0,0,.12))!important;mask-image:linear-gradient(90deg,#000 calc(100% - 54px),rgba(0,0,0,.12))!important}.rwHsE.hl{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 54px)!important;mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 54px)!important}.rwHsE.hl.hr{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 54px,#000 calc(100% - 54px),rgba(0,0,0,.12))!important;mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 54px,#000 calc(100% - 54px),rgba(0,0,0,.12))!important}.rwHsE.dg,.rwHsE.dg *{cursor:grabbing!important;user-select:none!important}'
+    + '#rwHs{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none}#rwHs button{position:fixed;left:0;top:0;display:grid;place-items:center;width:var(--s,34px);height:var(--s,34px);padding:0;border:0;border-radius:50%;color:#fff;opacity:0;visibility:hidden;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 60%),rgba(40,36,74,.92);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 16px 1px color-mix(in srgb,var(--rwA1,#8b7bff) 75%,transparent),0 6px 16px -6px #000;transition:opacity .22s,visibility .22s}#rwHs button.on{opacity:1;visibility:visible;pointer-events:auto}#rwHs svg{width:54%;height:54%;transition:scale .16s}#rwHs button.r svg{animation:rwHsN 1.9s ease-in-out infinite}#rwHs button.l svg{animation:rwHsN 1.9s ease-in-out infinite reverse}#rwHs button:not(.on) svg{animation:none}#rwHs button:hover svg{scale:1.25}#rwHs button:active svg{scale:.8}@keyframes rwHsN{0%,55%,100%{translate:0}72%{translate:3px}86%{translate:-1px}}'
+    + '#rwHs u{position:fixed;left:0;top:0;height:3px;border-radius:9px;background:rgba(255,255,255,.14);opacity:0;transition:opacity .3s;overflow:hidden}#rwHs u.on{opacity:1}#rwHs u i{position:absolute;top:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#7fd4ff,#b79bff,#ff9ad0);box-shadow:0 0 9px #b79bff}@media(prefers-reduced-motion:reduce){#rwHs *{animation:none!important}}html:is(.rw-lite,.rw-g0) #rwHs svg{animation:none!important}';
+  document.head.appendChild(c); window.rwHs = { scan: scan, place: place, list: function () { return Array.from(T.keys()); } };
+})();
+</script>
+<script>
+/* v2.633 โลโก้แก้วของเล่น (น้องผีในลูกแก้ว): ดึงยืด ปล่อยดีด จิ้มแล้วเด้ง เล่นจนพลังเต็มแล้วแตกเป็นของรางวัล วันละ 1 ครั้ง
+   เซิร์ฟเวอร์เป็นคนสุ่มและจำ (op toy) เครื่องส่งแค่คำขอ • ตารางรางวัล/กิจกรรมพิเศษอยู่ใน Worker ที่ TOY จุดเดียว สูงสุด 300 RW • ฟรี ไม่มีการซื้อเพิ่ม บอกโอกาสครบ
+   วางที่ไหนก็ได้: rwLogoToy.mount(กล่อง) • ตรวจ: logotoy_check */
+(function () {
+  if (window.rwLogoToy) return; var W = window, URL0 = 'https://yuko-media-app.tetsuyatabasa.workers.dev', E = function (s) { return escapeHtml(String(s == null ? '' : s)); }, ST = null;
+  var SAY = { tap: ['จั๊กจี้!', 'ฮ่าๆๆ', 'เบาๆ หน่อย', 'อีกๆ!', 'ปุ๊กปุ๊ก', 'ใครจิ้มเราเนี่ย'], pull: ['ยืดดดด', 'โอ๊ยย หลุดแล้ว', 'จะไปไหนเนี่ย', 'ตัวเราเป็นยางหรอ'], fly: ['วู้วว!', 'บินแล้ว!', 'ตึ๋ง!', 'มึนหัวเลย'], full: ['จะ… จาม… แล้ว!'], done: ['พรุ่งนี้มาใหม่นะ', 'วันนี้ให้ไปแล้วน้า', 'เล่นกันเฉยๆ ก็ได้'] };
+  var uid = function () { var C = W.YukoCloud; return C && C.user ? C.user.uid : ''; }, S = function () { return W.rwPetCore && W.rwPetCore.S(); }; function bang(a, b) { try { W.rwPetCore.beep(a, b); } catch (e) {} } function buzz(n) { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} }
+  async function api(a) { var C = W.YukoCloud; if (!uid() || !C.user.getIdToken) throw 'login'; var r = await fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await C.user.getIdToken() }, body: JSON.stringify({ op: 'toy', a: a }) }), j = await r.json().catch(function () { return {}; }); if (!r.ok || !j.ok) throw 'net'; return j; }
+  var label = function (p) { if (p.t === 'rw') return ['🪙', p.n + ' RW']; var x = W.rwPetItem && W.rwPetItem(p.id); return [(x && x.ic) || '🎁', (x && x.n) || 'ของฝากให้น้อง']; };
+  /* ให้ของครั้งเดียวต่อวัน จำไว้ในเซฟน้อง (ซิงก์ทุกเครื่อง) ปิดแอปกลางคันเข้ามาใหม่ก็ยังได้ของเดิม */
+  function grant(j) { var s; try { W.rwPetCredit(0); } catch (e) {} s = S(); if (!s) return false; if (s.toyD === j.day) return true; if (!W.rwPetGrant(j.p.t === 'rw' ? { t: 'rw', amt: j.p.n } : { t: 'item', item: j.p.id, n: j.p.n || 1 })) return false; S().toyD = j.day; W.rwPetCore.save(); return true; }
+  function mount(o) {
+    css(); o.classList.add('lt9'); o.innerHTML = '<div class="ar"><u></u><u></u></div><svg class="tie" viewBox="-150 -110 300 220" aria-hidden="true"><path/></svg><button type="button" class="orb" data-rw-nodrag aria-label="โลโก้ RealWorld จิ้มหรือดึงเล่นได้"><span class="ring"></span><span class="gl"><img alt="" draggable="false" src="icons/ghost.svg"><i></i></span></button><em class="say" aria-live="polite"></em><small class="hint">จิ้มหรือดึงเราเล่นสิ</small>';
+    var b = o.querySelector('.orb'), g = o.querySelector('.gl'), tie = o.querySelector('.tie path'), sy = o.querySelector('.say'), hint = o.querySelector('.hint'), x = 0, y = 0, vx = 0, vy = 0, sq = 0, vs = 0, raf = 0, drag = null, pow = 0, busy = 0, last = 0, pulled = 0, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, done = !!(ST && ST.uid === uid() && ST.p);
+    function say(k) { var L = SAY[k]; sy.textContent = L[Math.floor(Math.random() * L.length)]; sy.classList.remove('on'); void sy.offsetWidth; sy.classList.add('on'); }
+    function paint() { var d = Math.hypot(x, y), a = Math.atan2(y, x) * 180 / Math.PI, k = Math.min(.55, d / 230), w = 1 + k + sq * .5, h = 1 - k * .5 - sq * .55; b.style.setProperty('--x', x.toFixed(1) + 'px'); b.style.setProperty('--y', y.toFixed(1) + 'px'); g.style.transform = d > 3 ? 'rotate(' + a.toFixed(1) + 'deg) scale(' + w.toFixed(3) + ',' + h.toFixed(3) + ') rotate(' + (-a).toFixed(1) + 'deg)' : 'scale(' + (1 + sq * .5).toFixed(3) + ',' + (1 - sq * .55).toFixed(3) + ')'; tie.setAttribute('d', d > 16 ? 'M0 0Q' + (x * .5 - y * .12).toFixed(1) + ' ' + (y * .5 + x * .12).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) : ''); tie.style.strokeWidth = Math.max(3, 17 - d * .09); }
+    function loop(t) { if (!o.isConnected) { raf = 0; return; } var dt = Math.min(.034, (t - last) / 1000 || .016); last = t; if (!drag) { vx += (-x * 210 - vx * 7.5) * dt; vy += (-y * 210 - vy * 7.5) * dt; x += vx * dt; y += vy * dt; } vs += (-sq * 340 - vs * 9) * dt; sq += vs * dt; paint(); if (drag || Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) + Math.abs(sq) * 60 + Math.abs(vs) > .8) raf = requestAnimationFrame(loop); else { x = y = vx = vy = sq = vs = 0; paint(); raf = 0; } }
+    var run = function () { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    function bits(n, L, far) { if (calm) n = 4; for (var i = 0; i < n; i++) { var q = document.createElement('i'), a = Math.random() * 6.28, r = far * (.45 + Math.random() * .6); q.className = 'bt'; q.textContent = L[i % L.length]; q.style.setProperty('--a', Math.cos(a) * r + 'px'); q.style.setProperty('--b', Math.sin(a) * r * .8 + 'px'); q.style.setProperty('--r', (Math.random() * 500 - 250) + 'deg'); o.appendChild(q); setTimeout(function (z) { z.remove(); }, 1000, q); } }
+    function add(n) { if (busy || done) return; pow = Math.min(100, pow + n); b.style.setProperty('--p', pow + '%'); hint.textContent = pow < 100 ? pow < 35 ? 'เล่นต่ออีกนิด มีของข้างในนะ' : pow < 75 ? 'เริ่มสั่นแล้ว!' : 'ใกล้แตกแล้ว!!' : 'เปิดเลย!'; b.classList.toggle('hot', pow >= 60); if (pow >= 100) open(); }
+    function poke() { vs += 9; vx += (Math.random() - .5) * 240; vy -= 160; run(); say(done ? 'done' : 'tap'); bang(520 + pow * 6, 880 + pow * 7); buzz(9); bits(4, ['✨', '💗', '⭐'], 80); add(7); }
+    b.addEventListener('pointerdown', function (e) { if (busy || e.button) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: x, oy: y, m: 0 }; try { b.setPointerCapture(e.pointerId); } catch (er) {} vs += 5; run(); });
+    b.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = Math.hypot(dx, dy); if (d > 8 && !drag.m) { drag.m = 1; say('pull'); b.classList.add('dr'); } var k = 150 * (1 - Math.exp(-d / 130)) / (d || 1); /* ยิ่งดึงยิ่งตึง */ x = drag.ox + dx * k; y = drag.oy + dy * k; drag.d = Math.hypot(x, y); if (drag.d - pulled > 16 || pulled - drag.d > 16) { pulled = drag.d; bang(260 + pulled * 5, 280 + pulled * 5); buzz(4); } run(); });
+    function up(e) { if (!drag || e.pointerId !== drag.id) return; var d = drag; drag = null; b.classList.remove('dr'); pulled = 0; if (!d.m) { d.k = 1; return; } eat = Date.now(); vx = -x * 9; vy = -y * 9; run(); say(done ? 'done' : 'fly'); bang(340, 1250); buzz([12, 30, 8]); bits(Math.round(4 + d.d / 14), ['✨', '💫', '⭐', '🫧'], 70 + d.d * .7); add(6 + d.d * .13); }
+    var eat = 0; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('click', function (e) { e.stopPropagation(); if (busy || Date.now() - eat < 350) return; poke(); }); b.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); }); /* กันท่าปัดย้อนกลับของแอปปิดหน้านี้ตอนดึงเล่น */
+    async function open() {
+      busy = 1; say('full'); b.classList.add('go'); buzz([20, 40, 20, 40, 30]); var i = 0, t = setInterval(function () { bang(400 + i * 70, 500 + i * 90); i++; }, 110), j = null, er = ''; try { j = await Promise.all([api('open'), new Promise(function (r) { setTimeout(r, 1050); })]).then(function (a) { return a[0]; }); } catch (e) { er = e; } clearInterval(t); b.classList.remove('go');
+      if (!o.isConnected) { if (j) grant(j); return; }
+      if (!j || !grant(j)) { busy = 0; pow = 80; b.style.setProperty('--p', '80%'); hint.textContent = er === 'login' ? 'เข้าสู่ระบบก่อน แล้วของรางวัลจะเป็นของคุณ' : j ? 'เปิดน้องก่อนนะ แล้วกลับมารับของ' : 'เน็ตสะดุด พลังยังอยู่ จิ้มอีกทีเพื่อเปิด'; return; }
+      ST = { uid: uid(), p: j.p, day: j.day }; done = true; busy = 0; b.classList.remove('hot'); b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 700); bang(660, 1760); setTimeout(function () { bang(880, 2100); }, 140); buzz([30, 30, 60]); vs += 16; run(); var l = label(j.p), big = j.p.t === 'rw' && j.p.n >= 100; bits(big ? 42 : 24, big ? ['🪙', '💎', '🎉', '⭐', '✨'] : [l[0], '🎉', '✨', '⭐'], big ? 210 : 160);
+      won(l, big, j.dup);
+    }
+    function won(l, big, old) { var w = o.querySelector('.win'); if (w) w.remove(); w = document.createElement('div'); w.className = 'win' + (big ? ' big' : ''); w.innerHTML = '<i>' + l[0] + '</i><span><small>' + (old ? 'วันนี้ได้ไปแล้ว' : big ? 'โชคดีสุดๆ!' : 'ได้รับแล้ว') + '</small><b>' + E(l[1]) + '</b></span>'; o.appendChild(w); hint.textContent = 'พรุ่งนี้มาเล่นรับของใหม่ได้อีก'; b.style.setProperty('--p', '100%'); }
+    if (done) won(label(ST.p), 0, 1); else if (uid()) api('state').then(function (j) { if (!o.isConnected) return; o.__odds = j.odds; o.dispatchEvent(new CustomEvent('rwtoy', { detail: j })); if (j.ev) { var v = document.createElement('small'); v.className = 'ev'; v.textContent = j.ev; hint.before(v); } if (j.p && !busy) { grant(j); ST = { uid: uid(), p: j.p, day: j.day }; done = true; won(label(j.p), 0, 1); } }).catch(function () {});
+    paint(); return { add: add, poke: poke };
+  }
+  function odds(L) { return '<details class="od9"><summary>โอกาสได้ของรางวัล</summary><div>' + L.map(function (r) { return '<p><span>' + E(r[0]) + '</span><b>' + r[1] + '%</b></p>'; }).join('') + '<p class="nt">เล่นฟรีวันละ 1 ครั้ง ไม่มีการซื้อเพิ่ม</p></div></details>'; }
+  function css() { if (document.getElementById('rwLt9')) return; var c = document.createElement('style'); c.id = 'rwLt9'; c.textContent = '#rwEaS .hero.lt9,.lt9{position:relative;display:block;height:236px;overflow:visible;user-select:none;-webkit-user-select:none}.lt9 .ar{position:absolute;left:50%;top:88px;width:0;height:0}#rwEaS .lt9 .ar u,.lt9 .ar u{position:absolute;left:-125px;top:-125px;width:250px;height:250px;border-radius:50%;background:conic-gradient(transparent,rgba(255,170,220,.7),transparent 30%,rgba(130,190,255,.7),transparent 62%,rgba(190,140,255,.75),transparent 92%);filter:blur(20px);animation:lt9R 10s linear infinite}#rwEaS .lt9 .ar u+u,.lt9 .ar u+u{left:-80px;top:-80px;width:160px;height:160px;animation:lt9R 6s linear infinite reverse}@keyframes lt9R{to{transform:rotate(1turn)}}'
+    + '.lt9 .tie{position:absolute;left:50%;top:88px;width:300px;height:220px;margin:-110px 0 0 -150px;overflow:visible;pointer-events:none}.lt9 .tie path{fill:none;stroke:rgba(255,200,240,.55);stroke-linecap:round;filter:drop-shadow(0 0 8px #d9a0ff)}.lt9 .orb{position:absolute;z-index:2;left:50%;top:88px;width:136px;height:136px;margin:-68px 0 0 -68px;padding:0;border:0;border-radius:50%;background:none!important;box-shadow:none!important;translate:var(--x,0) var(--y,0);transform:none!important;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}.lt9 .orb.dr{cursor:grabbing}'
+    + '.lt9 .ring{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(from -90deg,#ff8fd0,#b79bff,#7fd4ff,#ffe08a var(--p,0%),rgba(255,255,255,.13) 0);-webkit-mask:radial-gradient(circle,transparent 70px,#000 71px);mask:radial-gradient(circle,transparent 70px,#000 71px)}.lt9 .gl{position:absolute;inset:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 78%,rgba(190,120,255,.75),transparent 55%),radial-gradient(circle at 50% 45%,rgba(90,70,190,.5),rgba(28,20,74,.82));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 10px 22px rgba(255,255,255,.35),inset 0 -14px 26px rgba(255,130,220,.45),0 10px 34px -6px rgba(180,110,255,.9);will-change:transform}.lt9 .gl img{position:absolute;left:24%;top:16%;width:52%;height:auto;pointer-events:none;animation:lt9F 2.6s ease-in-out infinite}@keyframes lt9F{50%{transform:translateY(-5px) rotate(4deg)}}.lt9 .gl i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 34% 20% at 34% 17%,rgba(255,255,255,.95),transparent 72%),radial-gradient(ellipse 12% 8% at 74% 80%,rgba(255,255,255,.65),transparent 75%)}'
+    + '.lt9 .hot .gl img{animation:lt9H .16s linear infinite}@keyframes lt9H{0%{transform:translate(-2px,1px) rotate(-3deg)}50%{transform:translate(2px,-1px) rotate(3deg)}100%{transform:translate(-1px,0)}}.lt9 .go{animation:lt9G .09s linear infinite}@keyframes lt9G{0%{margin-left:-71px}50%{margin-left:-65px;margin-top:-70px}}.lt9 .go .gl{box-shadow:inset 0 0 40px #fff,0 0 60px 12px #ffd9f6}.lt9 .pop .gl{animation:lt9P .7s cubic-bezier(.2,1.5,.4,1)}@keyframes lt9P{0%{filter:brightness(3);opacity:.3}40%{filter:brightness(1.7)}}'
+    + '.lt9 .say{position:absolute;z-index:3;left:50%;top:0;padding:6px 14px;border-radius:99px 99px 99px 14px;font:700 14px/1.3 inherit;font-style:normal;white-space:nowrap;color:#3b1d5c;background:#fff;opacity:0;pointer-events:none;margin-left:34px}.lt9 .say.on{animation:lt9S 1.5s cubic-bezier(.2,1.5,.4,1)}@keyframes lt9S{0%{opacity:0;transform:scale(.4) translateY(14px)}18%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}.lt9 .hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14.5px;font-weight:600;color:#ffe9f8}.lt9 .ev{position:absolute;left:50%;bottom:30px;translate:-50% 0;padding:3px 13px;border-radius:99px;white-space:nowrap;font-size:13px;font-weight:700;color:#3a1c00;background:linear-gradient(100deg,#ffe9a8,#ff9fc8)}'
+    + '.lt9 .bt{position:absolute;z-index:4;left:50%;top:88px;font-style:normal;font-size:20px;pointer-events:none;animation:lt9B .95s cubic-bezier(.1,.7,.3,1) forwards}@keyframes lt9B{0%{transform:translate(-50%,-50%) scale(.3)}65%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--a)),calc(-50% + var(--b) + 34px)) rotate(var(--r)) scale(1.15)}}.lt9 .win{position:absolute;z-index:3;left:50%;bottom:30px;translate:-50% 0;display:flex;align-items:center;gap:11px;padding:7px 20px 7px 8px;border-radius:99px;white-space:nowrap;text-align:left;background:linear-gradient(120deg,rgba(255,255,255,.38),rgba(255,255,255,.1)),rgba(74,44,130,.92);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 28px -4px #ff9be0;animation:lt9W .6s cubic-bezier(.2,1.6,.4,1)}.lt9 .win.big{background:linear-gradient(120deg,#ffe9a8,#ffb84d);color:#3a1c00}@keyframes lt9W{from{opacity:0;transform:scale(.3) translateY(-60px)}}.lt9 .win i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-size:23px;font-style:normal;background:rgba(255,255,255,.25)}.lt9 .win small{display:block;font-size:13px;line-height:1.25}.lt9 .win b{display:block;font-size:17px;line-height:1.3}#rwEaS .lt9 .win b{all:unset;display:block;font-size:17px;font-weight:800;line-height:1.3}'
+    + '.od9{margin:10px 0 0;border-radius:26px;text-align:left;background:rgba(255,255,255,.08)}.od9 summary{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}.od9 summary::-webkit-details-marker{display:none}.od9 div{padding:0 18px 12px}.od9 p{display:flex;justify-content:space-between;margin:0!important;padding:4px 0;font-size:14px}.od9 .nt{font-size:13px;color:#d6cdf0}@media(prefers-reduced-motion:reduce){.lt9 *{animation-duration:.01ms!important}}'; document.head.appendChild(c); }
+  W.rwLogoToy = { mount: mount, odds: odds, reset: function () { ST = null; } };
 })();
 </script>
 </body>
