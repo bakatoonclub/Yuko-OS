@@ -29,9 +29,13 @@ async function isStaff(u, tok, env, needDelete) {
   if (!rr.ok) return '';
   const rf = ((await rr.json()).fields) || {}; const role = rf.role && rf.role.stringValue;
   const perm = rf.perms && rf.perms.mapValue && rf.perms.mapValue.fields && rf.perms.mapValue.fields.deleteOthersPosts && rf.perms.mapValue.fields.deleteOthersPosts.booleanValue;
-  if (role === 'admin') return 'admin';
-  if (!needDelete && role === 'moderator') return 'moderator';
-  if (role === 'moderator' && perm === true) return 'moderator';
+  if (needDelete) {
+    if (['banned', 'suspended'].includes(role) || perm === false) return '';
+    if (role === 'admin') return 'admin';
+    if (perm === true) return 'moderator';
+    return '';
+  }
+  if (role === 'admin' || role === 'moderator') return role;
   return '';
 }
 async function destroy(env, rtype, pid) {
@@ -252,7 +256,7 @@ async function feedsOp(body, tok, env) {
    ใส่ได้เฉพาะคอลเลกชันที่กฎอนุญาตให้ทุกคนที่ล็อกอินอ่าน และคำถามตายตัวที่นี่ ผู้ใช้เลือกเงื่อนไขเองไม่ได้ • [คอลเลกชัน, อายุวินาที, จำนวน, [ฟิลด์,ตัวเทียบ,ค่า], เรียงล่าสุด, ฟิลด์ที่ส่ง] ===== */
 const S = (v) => ({ stringValue: v });
 const PACKQ = {
-  staff: ['roles', 1800, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper'].map(S) } }], 0, ['role']],
+  staff: ['roles', 1800, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper', 'welcomer'].map(S) } }], 0, ['role']],
   banned: ['roles', 3600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 3600, 300], supporters: ['supporters', 21600, 500], perks: ['perks', 21600, 50, null, 1],
   stats: ['stats', 21600, 1500], memes: ['memes', 10800, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 43200, 150, null, 1],
   /* เสียงจำกัดอายุ: ส่งสำเนาได้เฉพาะคนที่กฎ Firestore ยอมให้อ่าน (ลองอ่าน 1 ชิ้นด้วยสิทธิ์ของคนนั้น จำผล 6 ชม.) */
@@ -519,16 +523,21 @@ export class Room {
      ng = คนที่รับแจ้งเตือนได้ (o=1 เจ้าของ) • nv = สมาชิกใหม่ 30 วัน • dr = รายงานเครื่อง 1 แถวต่อคนต่อเครื่องต่อวัน เก็บ 60 วัน */
   ntb() { const D = this.ctx.storage.sql; if (!this.nt) { D.exec('CREATE TABLE IF NOT EXISTS ng(u TEXT PRIMARY KEY, o INTEGER, mu INTEGER, ack INTEGER, at INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS nv(u TEXT PRIMARY KEY, t INTEGER, j TEXT) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS dr(id TEXT PRIMARY KEY, u TEXT, t INTEGER, n INTEGER, dn INTEGER, h TEXT, j TEXT) WITHOUT ROWID'); this.nt = 1; } return D; }
   psh(u, m) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets(String(u))) try { w.send(s); } catch (e) {} }
-  nmst(uid) { const D = this.ntb(), g = [...D.exec('SELECT o,mu,ack FROM ng WHERE u=?', uid)][0]; if (!g) return { can: 0 }; const L = g.mu ? [] : [...D.exec('SELECT u,t,j FROM nv WHERE t>? AND u<>? ORDER BY t DESC LIMIT 20', g.ack, uid)].map(x => ({ u: x.u, t: x.t, ...JSON.parse(x.j) })); return { can: 1, own: g.o ? 1 : 0, on: g.mu ? 0 : 1, L, dg: g.o ? [...D.exec('SELECT COUNT(*) AS c FROM dr WHERE dn=0')][0].c : 0 }; }
+  nmst(uid) { const D = this.ntb(), g = [...D.exec('SELECT o,mu,ack FROM ng WHERE u=?', uid)][0]; if (!g) return { can: 0 }; const L = g.mu ? [] : [...D.exec('SELECT u,t,j FROM nv WHERE t>? AND u<>? ORDER BY t DESC LIMIT 20', g.ack, uid)].map(x => ({ u: x.u, t: x.t, ...JSON.parse(x.j) })); return { can: 1, own: g.o === 1 ? 1 : 0, on: g.mu ? 0 : 1, L, dg: g.o === 1 ? [...D.exec('SELECT COUNT(*) AS c FROM dr WHERE dn=0')][0].c : 0 }; }
   nm(q) {
     const D = this.ntb(), now = Date.now();
     if (q.a === 'own') { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,1,0,?,?) ON CONFLICT(u) DO UPDATE SET o=1', q.uid, now - 864e5, now); return { ok: true, ...this.nmst(q.uid) }; }
-    if (q.a === 'mine') return { ok: true, ...this.nmst(q.uid) };
-    if (q.a === 'mute') { D.exec('UPDATE ng SET mu=?, ack=? WHERE u=?', q.v ? 1 : 0, now, q.uid); const r = this.nmst(q.uid); this.psh(q.uid, ['nms', r]); return { ok: true, ...r }; }
+    if (['mine', 'mute', 'ack'].includes(q.a)) {
+      const row = [...D.exec('SELECT o FROM ng WHERE u=?', q.uid)][0];
+      if (q.access === false || (q.access !== true && row?.o !== 0)) return { ok: true, can: 0 };
+      if (q.access === true && !row) D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,2,0,?,?)', q.uid, now, now);
+      if (q.a === 'mine') return { ok: true, ...this.nmst(q.uid) };
+    }
+    if (q.a === 'mute') { D.exec('UPDATE ng SET mu=?, ack=? WHERE u=?', q.v ? 1 : 0, now, q.uid); const r = this.nmst(q.uid); return { ok: true, ...r }; }
     if (q.a === 'ack') { D.exec('UPDATE ng SET ack=? WHERE u=? AND ack<?', Math.min(now, q.t), q.uid, Math.min(now, q.t)); return { ok: true }; }
     if (q.a === 'who') return { ok: true, L: [...D.exec('SELECT u,mu,at FROM ng WHERE o=0 ORDER BY at DESC LIMIT 200')].map(x => ({ u: x.u, on: x.mu ? 0 : 1, at: x.at })) };
-    if (q.a === 'set') { const had = [...D.exec('SELECT o FROM ng WHERE u=?', q.to)][0]; if (had && had.o) return { ok: true, own: 1 }; if (q.v) { if (!had) { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,0,0,?,?)', q.to, now, now); this.psh(q.to, ['nmg', 1]); } } else if (had) { D.exec('DELETE FROM ng WHERE u=?', q.to); this.psh(q.to, ['nmg', 0]); } return { ok: true }; }
-    if (q.a === 'hi') { if ([...D.exec('SELECT t FROM nv WHERE u=?', q.uid)][0]) return { ok: true, dup: 1 }; D.exec('INSERT INTO nv(u,t,j) VALUES(?,?,?)', q.uid, now, JSON.stringify(q.d)); D.exec('DELETE FROM nv WHERE t<?', now - 30 * 864e5); for (const g of [...D.exec('SELECT u FROM ng WHERE mu=0')]) if (g.u !== q.uid) this.psh(g.u, ['nm', { u: q.uid, t: now, ...q.d }]); return { ok: true }; }
+    if (q.a === 'set') { const had = [...D.exec('SELECT o FROM ng WHERE u=?', q.to)][0]; if (had?.o === 1) return { ok: true, own: 1 }; if (q.v) { if (had?.o === 2) D.exec('UPDATE ng SET o=0 WHERE u=?', q.to); if (!had) { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,0,0,?,?)', q.to, now, now); this.psh(q.to, ['nmg', 1]); } } else if (had) { D.exec('DELETE FROM ng WHERE u=?', q.to); this.psh(q.to, ['nmg', 0]); } return { ok: true }; }
+    if (q.a === 'hi') { if ([...D.exec('SELECT t FROM nv WHERE u=?', q.uid)][0]) return { ok: true, dup: 1 }; D.exec('INSERT INTO nv(u,t,j) VALUES(?,?,?)', q.uid, now, JSON.stringify(q.d)); D.exec('DELETE FROM nv WHERE t<?', now - 30 * 864e5); for (const g of [...D.exec('SELECT u FROM ng WHERE mu=0')]) if (g.u !== q.uid) this.psh(g.u, ['nmg', 1]); return { ok: true }; }
     return { error: 'bad' };
   }
   dg(q) {
@@ -556,7 +565,7 @@ export class Room {
   livein(uid) {
     const mine = this.ctx.getWebSockets(uid); if (mine.length >= 5) try { mine[0].close(4000, 'busy'); } catch (e) {} if (this.ctx.getWebSockets().length >= 5000) return new Response('full', { status: 503 });
     const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ lv: 1, u: uid, t: 0, n: 0, w: 0 }); const D = this.seenTb(), L = [...D.exec('SELECT u,t,at FROM sn WHERE at>? ORDER BY at DESC LIMIT 40', Date.now() - 864e5)], me = [...D.exec('SELECT u,t,at FROM sn WHERE u=?', uid)]; if (me[0] && !L.some(x => x.u === uid)) L.push(me[0]);
-    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); try { const g = this.nmst(uid); if (g.can) pr[1].send(JSON.stringify(['nms', g])); } catch (e) {} return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); try { if ([...this.ntb().exec('SELECT u FROM ng WHERE u=?', uid)].length) pr[1].send(JSON.stringify(['nmg', 1])); } catch (e) {} return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   livemsg(ws, m, a) {
     const now = Date.now(); if (now - a.w > 60000) { a.w = now; a.n = 0; } if (++a.n > 40) { try { ws.close(4008, 'rate'); } catch (e) {} return; } const x = /^s(\d{13})$/.exec(String(m)), t = x ? Math.min(+x[1], now + 60000) : 0; if (!t || t <= (a.t || 0)) return ws.serializeAttachment(a);
@@ -611,6 +620,13 @@ export default {
       { const g = await hit('catalog:' + uid, 20, 600); if (!g.ok) return TOO(g.retry); }
       if (body.have === CATALOG.v) return J({ ok: true, same: true, v: CATALOG.v });
       return J(Object.assign({ ok: true }, CATALOG));
+    }
+    if (['wcsend', 'ai', 'lyrai'].includes(op) && !isVerifiedOwner(u, env)) {
+      const roleDoc = await fsGet('roles/' + uid, tok);
+      if (!roleDoc.ok && roleDoc.status !== 404) return J({ error: 'role_unavailable' }, 503);
+      const f = roleDoc.ok ? (await roleDoc.json()).fields || {} : {};
+      const key = op === 'wcsend' ? 'chat' : 'ai';
+      if (['banned', 'suspended'].includes(f.role?.stringValue) || f.perms?.mapValue?.fields?.[key]?.booleanValue === false) return J({ error: 'forbidden' }, 403);
     }
     if (op === 'wcsend' || op === 'wcpull') return wcOp(op, body, uid, env); /* v2.372 สะพานแชตโลก ↔ Discord */
     if (op === 'safe') { const g = await hit('safe:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); return safeOp(body, J); } /* v2.548 ตรวจลิงก์อันตราย */
@@ -683,9 +699,34 @@ export default {
     if (op === 'toy') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('toy:' + uid, 40, 600); if (!g.ok) return TOO(g.retry); } return J(await room(env, 'meter', 'toy', { uid, open: body.a === 'open' ? 1 : 0 })); } /* v2.633 โลโก้ของเล่น */
     if (op === 'nm') { /* v2.635 สมาชิกใหม่: อายุบัญชียึดจากระบบล็อกอิน ปลอมจากเครื่องไม่ได้ • ให้/ถอนสิทธิ์ได้เฉพาะเจ้าของ */
       if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('nm:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); } const a = String(body.a || ''), q = { a, uid };
-      if (a === 'hi') { if (!(Date.now() - Number(u.createdAt || 0) < 1728e5)) return J({ ok: true, old: 1 }); const av = String(body.av || ''); q.d = { n: mTxt(body.n, 40) || 'สมาชิกใหม่', un: String(body.un || '').replace(/[^\w.]/g, '').slice(0, 30), av: /^https:\/\/[^\s"'<>]{4,290}$/.test(av) ? av : '' }; }
-      else if (a === 'own' || a === 'who' || a === 'set') { if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); if (a === 'set') { q.to = String(body.to || ''); q.v = body.v ? 1 : 0; if (!/^[A-Za-z0-9]{2,128}$/.test(q.to)) return J({ error: 'bad' }, 400); } }
-      else if (a === 'mute') q.v = body.v ? 1 : 0; else if (a === 'ack') q.t = mInt(body.t, 0, 9e15); else if (a !== 'mine') return J({ error: 'bad' }, 400);
+      if (a === 'hi') {
+        const created = Number(u.createdAt || 0);
+        if (!created || created > Date.now() || Date.now() - created >= 1728e5) return J({ ok: true, old: 1 });
+        const profile = await fsGet('users/' + uid, tok);
+        if (!profile.ok) return J({ error: 'profile_pending' }, profile.status === 404 ? 409 : 503);
+        const fields = (await profile.json()).fields || {};
+        const av = fields.avatar?.stringValue || '';
+        q.d = { n: mTxt(fields.displayName?.stringValue, 40) || 'สมาชิกใหม่', un: (fields.username?.stringValue || '').replace(/[^\w.]/g, '').slice(0, 30), av: /^https:\/\/[^\s"'< >]{4,290}$/.test(av) ? av : '' };
+      } else if (a === 'own' || a === 'who' || a === 'set') {
+        if (!isVerifiedOwner(u, env)) return J({ error: 'forbidden' }, 403);
+        if (a === 'set') { q.to = String(body.to || ''); q.v = body.v ? 1 : 0; if (!/^[A-Za-z0-9]{2,128}$/.test(q.to)) return J({ error: 'bad' }, 400); }
+      } else if (['mine', 'mute', 'ack'].includes(a)) {
+        if (isVerifiedOwner(u, env)) {
+          if (a === 'mine') q.a = 'own';
+          q.access = true;
+        } else {
+          const roles = await fsGet('roles/' + uid, tok);
+          if (!roles.ok && roles.status !== 404) return J({ error: 'role_unavailable' }, 503);
+          const fields = roles.ok ? (await roles.json()).fields || {} : {};
+          const role = fields.role?.stringValue;
+          const permission = fields.perms?.mapValue?.fields?.welcomeMembers?.booleanValue;
+          if (['suspended', 'banned'].includes(role)) q.access = false;
+          else if (typeof permission === 'boolean') q.access = permission;
+          else if (role === 'welcomer') q.access = true;
+        }
+        if (a === 'mute') q.v = body.v ? 1 : 0;
+        if (a === 'ack') q.t = mInt(body.t, 0, 9e15);
+      } else return J({ error: 'bad' }, 400);
       return J(await room(env, 'live', 'nm', q));
     }
     if (op === 'vp') { /* v2.638 พรีเซ็ตเสียงสาธารณะ: แบ่งได้เฉพาะนักพากย์ที่ได้รับสิทธิ์ ใช้ได้ทุกคนที่เข้าสตูดิโอ */
