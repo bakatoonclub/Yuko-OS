@@ -70,7 +70,7 @@
     if (fresh) enter(el); else { var q = Object.keys(R).indexOf(k); tone([[440 + q * 28, 0, .2], [660 + q * 42, .08, .35]]); } try { navigator.vibrate && navigator.vibrate(fresh ? [15, 40, 15, 40, 50] : 12); } catch (e) {}
   }
   /* ป้ายยศบนโปรไฟล์: ของเราใช้วันที่เข้าแอปในเครื่องหรือบนคลาวด์ค่าไหนมากกว่า • ของคนอื่นอ่านจำนวนวันจาก loyalty (แคช 10 นาที) */
-  var DY = {}; function daysOf(uid) { var C = CU(), c = DY[uid]; if (c && Date.now() - c.at < 600000) return c.n; if (!c) c = DY[uid] = { n: null, at: 0 }; if (C && uid) { c.at = Date.now(); C.db.collection('loyalty').doc(uid).get().then(function (d) { c.n = d.exists ? d.data().days || 0 : 0; dress(); }).catch(function () { c.n = 0; }); } return c.n; }
+  var DY = {}; try { DY = JSON.parse(localStorage.getItem('rw_days') || '{}') || {}; } catch (e) {} /* v2.623 จำไว้ 12 ชม. ลดการอ่านฐานข้อมูล */ function daysOf(uid) { var C = CU(), c = DY[uid]; if (c && Date.now() - c.at < 432e5) return c.n; if (!c) c = DY[uid] = { n: null, at: 0 }; if (C && uid) { c.at = Date.now(); C.db.collection('loyalty').doc(uid).get().then(function (d) { c.n = d.exists ? d.data().days || 0 : 0; try { var K = Object.keys(DY).filter(function (x) { return DY[x].n != null; }).slice(-150), o = {}; K.forEach(function (x) { o[x] = DY[x]; }); localStorage.setItem('rw_days', JSON.stringify(o)); } catch (e) {} dress(); clearTimeout(daysOf.t); daysOf.t = setTimeout(function () { window.dispatchEvent(new CustomEvent('rwrank')); }, 300); }).catch(function () { c.n = 0; c.at = Date.now() - 42e6; }); } return c.n; }
   function mine() { var C = CU(), r = window.rwRankOf && C ? window.rwRankOf(C.user.uid) : ''; if (!R[r] && C && R[C.myRole]) r = C.myRole; if (R[r]) return r; var n = 0; try { n = JSON.parse(localStorage.getItem('rw_days_v1') || '[]').length; } catch (e) {} return tier(Math.max(n, (C && daysOf(C.user.uid)) || 0)); }
   function emblem(el, k, own) { if (!el || !k) return; var t = ui(k); el.classList.add('rwRkE'); el.style.setProperty('--h', R[k][0]); if (el.dataset.rke !== k || el.textContent !== t) { el.dataset.rke = k; el.textContent = t; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'ดูความหมายยศ ' + t); } }
   function dress() {
@@ -92,6 +92,7 @@
     if (!e.target.closest) return; var el = e.target.closest('.yuko-rank,#rwHdrRank,[data-rk]'); if (!el) return; var k = kOf(el); if (!R[k]) return; e.preventDefault(); e.stopImmediatePropagation();
     if (el.animate && !low()) el.animate([{ scale: 1 }, { scale: 1.35, rotate: '-6deg' }, { scale: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.6,.4,1)' }); tone([[660, 0, .12]], 'sine'); setTimeout(function () { window.rwRankCard(k); }, low() ? 0 : 130); /* v2.558 แตะครั้งเดียว */
   }, true);
+  window.rwRankFull = function (uid) { try { var k = window.rwRankOf ? window.rwRankOf(uid) : ''; if (!R[k]) { var n = daysOf(uid); if (n == null) return null; k = tier(n); } return R[k] ? [k, R[k][0], ui(k)] : null; } catch (e) { return null; } };
   window.rwRankCard = card; window.rwRankKeys = function () { return Object.keys(R); };
 
   /* ---------- แชร์ ---------- */
