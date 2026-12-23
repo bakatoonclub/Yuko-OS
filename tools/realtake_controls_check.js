@@ -5,7 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const modules = ['grantpop', 'vrack', 'realtake'].map(name => fs.readFileSync(path.join(__dirname, name + '_v1.js'), 'utf8'));
+const modules = ['grantpop', 'vrack', 'realtake', 'realtake_sync'].map(name => fs.readFileSync(path.join(__dirname, name + '_v1.js'), 'utf8'));
 const html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<style>*{box-sizing:border-box}body{margin:0;font:15px system-ui}button{font:inherit}</style><body>' +
   '<script>window.escapeHtml = String; window.showToast = () => {}; window.rwAudio = () => window.audio ||= new AudioContext();' +
@@ -113,6 +113,21 @@ const html = '<!doctype html><meta name="viewport" content="width=device-width,i
       assert.equal(await check('manager', true), true);
       await page.evaluate(() => rwRealTake.open());
       await page.locator('#rwRtk [data-o]').waitFor();
+      const downloadPromise = page.waitForEvent('download');
+      await page.locator('#rwRtk [data-backup]').click();
+      const download = await downloadPromise;
+      assert.ok(download.suggestedFilename().endsWith('.rtake'));
+      const bundle = fs.readFileSync(await download.path());
+      assert.equal(bundle.subarray(0, 4).toString(), 'RTK1');
+      await page.locator('[data-rt-import]').setInputFiles({
+        name: 'restored.rtake',
+        mimeType: 'application/octet-stream',
+        buffer: bundle,
+      });
+      await page.waitForFunction(() => document.querySelectorAll('#rwRtk [data-o]').length === 2);
+      await page.locator('#rwRtk [data-o]').first().click();
+      await page.locator('#rwRtk .tl canvas').waitFor();
+      assert.deepEqual(await clips(), [original]);
       await page.evaluate(() => {
         YukoCloud.user = { uid: 'other' };
         YukoCloud.confirmedRoleUid = 'other';
@@ -123,7 +138,7 @@ const html = '<!doctype html><meta name="viewport" content="width=device-width,i
       await page.evaluate(() => rwRealTake.open());
       await page.locator('#rwRtk [data-g=new]').waitFor();
       assert.equal(await page.locator('#rwRtk [data-o]').count(), 0, 'Projects stay isolated by account');
-      console.log('PASS', width, 'permission, pan, point cut, undo, presets, account isolation');
+      console.log('PASS', width, 'permission, pan, point cut, undo, presets, lossless project roundtrip, account isolation');
       await ctx.close();
     }
   } finally {

@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function canUseRealTake(uid) {
+      let rolePath = /databases/(default)/documents/roles/$(uid);
+      let data = firestore.exists(rolePath) ? firestore.get(rolePath).data : {};
+      let role = data.get('role', 'member');
+      let studio = data.get('perms', {}).get('voiceStudio', null);
+      return !(role in ['suspended', 'banned']) &&
+        (role == 'owner' || (studio is bool ? studio :
+          (role in ['creator', 'voice'] || firestore.exists(/databases/(default)/documents/voiceActors/$(uid)))));
+    }
+    match /realtake/{uid}/{name} {
+      allow get: if request.auth != null && request.auth.uid == uid && canUseRealTake(uid);
+      allow create: if resource == null && request.auth != null && request.auth.uid == uid && canUseRealTake(uid)
+        && name.matches('^[a-zA-Z0-9_-]{1,80}[.]rtake$')
+        && request.resource.size >= 8 && request.resource.size <= 536870912
+        && request.resource.contentType == 'application/octet-stream';
+      allow delete: if request.auth != null && request.auth.uid == uid && canUseRealTake(uid);
+    }
+  }
+}

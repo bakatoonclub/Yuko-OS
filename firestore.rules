@@ -129,6 +129,18 @@ service cloud.firestore {
         : (myRole() in ['creator', 'voice'] || exists(/databases/$(database)/documents/voiceActors/$(request.auth.uid)))));
     }
     function canSong() { return ownerAcct() || myRole() == 'creator' || exists(/databases/$(database)/documents/musicEditors/$(request.auth.uid)); }
+    // Private metadata: audio lives under the same owner's path in Firebase Storage.
+    match /realTakeSync/{uid}/projects/{id} {
+      allow read: if signedIn() && request.auth.uid == uid && canVoice();
+      allow create, update: if signedIn() && request.auth.uid == uid && canVoice()
+        && id.matches('^[A-Za-z0-9_-]{1,80}$')
+        && inc().keys().hasOnly(['name', 'bytes', 'revision', 'previous', 'at', 'updated'])
+        && inc().name is string && inc().name.size() >= 1 && inc().name.size() <= 120
+        && inc().bytes is int && inc().bytes >= 8 && inc().bytes <= 536870912
+        && inc().revision is string && inc().revision.matches('^[A-Za-z0-9_-]{1,80}$')
+        && inc().get('previous', '') is string && inc().get('previous', '').matches('^[A-Za-z0-9_-]{0,80}$')
+        && inc().at is int && inc().at >= 0 && inc().updated == request.time;
+    }
     match /roles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && inc().updatedBy == request.auth.uid

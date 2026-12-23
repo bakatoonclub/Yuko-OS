@@ -119,20 +119,53 @@
   }
 
   /* ================= โปรแกรม ================= */
-  var can = function () { return !!W.rwCanVoiceStudio?.(); };
+  var can = function () { return !!W.rwCanVoiceStudio?.(); }, cloudJob = null;
+  function checkCloudSession() {
+    if (!cloudJob || (W.YukoCloud?.user?.uid === cloudJob.uid && can())) return;
+    cloudJob.sync.stop();
+    cloudJob = null;
+  }
+  ['yukocloud:role', 'yukocloud:linked', 'yukocloud:auth'].forEach(function (evt) {
+    W.addEventListener(evt, checkCloudSession);
+  });
   async function open(q) {
     if (!can()) return toast('RealTake เปิดให้นักพากย์ที่ได้รับสิทธิ์', 'warn'); if (o) return; q = q || {};
     var uid = W.YukoCloud.user.uid, c = W.rwAudio(), SR = c.sampleRate, J = null, B = new Map(), dead = 0, pos = 0, pps = innerWidth < 760 ? 52 : 92, sx = 0, sy = 0, sel = null, st = 0, run = null, rec = null, view = 'tl', snap = 1, spec = 0, met = 0, US = [], RS = [], EN = engine(), ST = new Map(), dirtyT = 0, raf = 0, need = 1, busyN = 0, drag = null, cvs, g, VW = 0, VH = 0, TH = 80, RH = 34, F = {}, side = 'lib', foc = null, tool = 'edit', follow = true, closing = false, recSave = null;
+    var Syn = W.rwRealTakeSync, syncKey = 'rw_rtk_sync_' + uid, sync = null, syncState = { mode: 'off', remote: [] }, transferring = false;
+    var syncEnabled = function () { return !!Syn && localStorage.getItem(syncKey) === '1'; };
     o = document.createElement('div'); o.id = 'rwRtk'; o.dataset.rwBusy = 'กำลังทำงานใน RealTake'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'RealTake Studio Pro'); document.body.appendChild(o); var root = o, $ = function (s) { return root.querySelector(s); }, $$ = function (s) { return root.querySelectorAll(s); };
     if (c.state !== 'running') c.resume().catch(function () {});
     var allCh = function () { return J.T.concat(J.U); }, ch = function (i) { return allCh().find(function (t) { return t.id === i; }); }, isBus = function (t) { return J.U.indexOf(t) >= 0; }, clipOf = function (i) { for (var k = 0; k < J.T.length; k++) { var z = J.T[k].C.find(function (x) { return x.id === i; }); if (z) return [z, J.T[k]]; } return null; }, endT = function () { var m = 0; J.T.forEach(function (t) { t.C.forEach(function (z) { m = Math.max(m, z.t + z.d); }); }); return m; };
     function track(n) { var u = J.T.map(function (t) { return t.c; }), k = COL.findIndex(function (x) { return u.indexOf(x) < 0; }); return { id: id('t'), n: n || 'แทร็ก ' + (J.T.length + 1), c: COL[k < 0 ? J.T.length % 10 : k], v: 0, p: 0, m: 0, s: 0, out: '', S: {}, P: null, C: [] }; }
     function bus(n) { return { id: id('u'), n: n || 'บัส ' + (J.U.length + 1), c: BC[J.U.length % 4], v: 0, p: 0, m: 0, s: 0, out: '', S: {}, P: null, k: null }; }
     /* ---------- บันทึก/ย้อน ---------- */
-    var snapS = function () { return JSON.stringify(J); }, sT = 0; function mark() { US.push(snapS()); if (US.length > 60) US.shift(); RS = []; tools(); } function save() { clearTimeout(sT); sT = setTimeout(saveNow, 700); } async function saveNow() { clearTimeout(sT); if (!J) return; J.at = Date.now(); J.len = endT(); var s = JSON.parse(snapS()); try { await tx('p', 'readwrite', function (z) { return z.put(s, uid + ':' + s.id); }); } catch (e) { toast('พื้นที่ในเครื่องเต็ม ดาวน์โหลดงานเก็บไว้ก่อน', 'warn'); } }
+    var snapS = function () { return JSON.stringify(J); }, sT = 0; function mark() { US.push(snapS()); if (US.length > 60) US.shift(); RS = []; tools(); } function save() { clearTimeout(sT); sT = setTimeout(saveNow, 700); } async function saveNow() {
+      clearTimeout(sT);
+      if (!J) return;
+      J.len = endT();
+      var value = JSON.parse(snapS()), key = uid + ':' + value.id;
+      try {
+        await tx('p', 'readwrite', function (store) {
+          var req = store.get(key);
+          req.onsuccess = function () {
+            var old = req.result;
+            value.cloud = old?.cloud || null;
+            if (Syn?.sameEdit(old, value)) {
+              value.revision = old.revision || Syn.newId();
+              value.at = old.at || Date.now();
+            } else {
+              value.revision = Syn?.newId();
+              value.at = Date.now();
+            }
+            store.put(value, key);
+          };
+        });
+        sync?.changed();
+      } catch (e) { toast('บันทึกในเครื่องไม่สำเร็จ', 'warn'); }
+    }
     function un(a, b) { if (!a.length || rec) return; b.push(snapS()); J = JSON.parse(a.pop()); if (sel && !clipOf(sel)) sel = null; changed(1); full(); }
-    async function putBuf(x, sr) { if (sr !== SR) x = resamp(x, sr / SR); var k = id('b'), key = uid + ':' + J.id + ':' + k; B.set(k, { x: x, pk: peaks(x) }); try { await tx('b', 'readwrite', function (s) { return s.put({ x: x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength), sr: SR }, key); }); } catch (e) { toast('พื้นที่ในเครื่องเต็ม เสียงนี้ยังไม่ถูกเก็บถาวร', 'warn'); } return k; }
-    async function load(p) { var pre = uid + ':' + p.id + ':'; J = p; US = []; RS = []; B.clear(); ST.clear(); sel = null; pos = 0; sx = sy = 0; J.T.concat(J.U).forEach(function (t) { t.S = t.S || {}; t.out = t.out || ''; }); var ks = {}; J.T.forEach(function (t) { t.C.forEach(function (z) { ks[z.b] = 1; }); }); for (var k in ks) { var r = await tx('b', 'readonly', function (s) { return s.get(pre + k); }); var x = r ? new Float32Array(r.x) : new Float32Array(10); if (r && r.sr !== SR) x = resamp(x, r.sr / SR); B.set(k, { x: x, pk: peaks(x) }); }
+    async function putBuf(x, sr) { if (sr !== SR) x = resamp(x, sr / SR); var k = id('b'), key = uid + ':' + J.id + ':' + k; B.set(k, { x: x, pk: peaks(x) }); try { await tx('b', 'readwrite', function (s) { return s.put({ file: new Blob([x]), sr: SR }, key); }); } catch (e) { toast('พื้นที่ในเครื่องเต็ม เสียงนี้ยังไม่ถูกเก็บถาวร', 'warn'); } return k; }
+    async function load(p) { var pre = uid + ':' + p.id + ':'; J = p; US = []; RS = []; B.clear(); ST.clear(); sel = null; pos = 0; sx = sy = 0; J.T.concat(J.U).forEach(function (t) { t.S = t.S || {}; t.out = t.out || ''; }); var ks = {}; J.T.forEach(function (t) { t.C.forEach(function (z) { ks[z.b] = 1; }); }); for (var k in ks) { var r = await tx('b', 'readonly', function (s) { return s.get(pre + k); }); var x = r ? new Float32Array(r.x || await r.file.arrayBuffer()) : new Float32Array(10); if (r && r.sr !== SR) x = resamp(x, r.sr / SR); B.set(k, { x: x, pk: peaks(x) }); }
       /* เก็บกวาดเสียงที่ไม่มีคลิปใช้แล้ว */ tx('b', 'readwrite', function (s) { var r = s.openKeyCursor ? s.openKeyCursor(IDBKeyRange.bound(pre, pre + '\uffff')) : null; if (r) r.onsuccess = function () { var u = r.result; if (!u) return; if (!ks[String(u.key).split(':').pop()]) s.delete(u.key); u.continue(); }; }).catch(function () {}); }
     /* ---------- คำนวณเสียงแต่ละช่อง (stem) ---------- */
     function clipKey(z) { return [z.b, z.t, z.o, z.d, z.fi, z.fo, z.g, z.r].join(','); }
@@ -319,10 +352,138 @@
     function tab(v) { view = v; root.dataset.v = v; $$('.nav button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.n === v); }); if (v === 'fx') { view = root.dataset.v = 'tl'; $$('.nav button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.n === 'tl'); }); fx(foc || J.T[0].id); } size(); }
     function size() { var t = $('.tl'); if (!t || !J) return; VW = t.clientWidth; VH = t.clientHeight; TH = innerHeight < 480 ? 62 : 80; root.style.setProperty('--th', TH + 'px'); sy = cl(sy, 0, maxY()); scrollH(); draw(); }
     function studio() { var B2 = function (k, i, t, c9) { return '<button type="button" class="b' + (t ? '' : ' i') + ' ' + (c9 || '') + '" data-g="' + k + '" aria-label="' + (t || { undo: 'ย้อน', redo: 'ทำซ้ำที่ย้อน', zi: 'ขยาย', zo: 'ย่อ', back: 'ไปต้นเพลง', play: 'เล่น', home: 'ปิดโปรเจกต์' }[k]) + '">' + ic(i) + (t ? '<span>' + t + '</span>' : '') + '</button>'; }; root.innerHTML = '<div class="tb">' + B2('home', 'x') + '<button type="button" class="ti" data-g="name"><b></b><small>RealTake Studio Pro</small></button><div class="tr">' + B2('back', 'back') + B2('play', 'play') + '<button type="button" class="rec" aria-pressed="false" data-g="rec"></button><output class="tm">0:00.00</output>' + B2('met', 'mtr', 'จังหวะ', 'mt9') + '</div><div class="ur">' + B2('undo', 'undo') + B2('redo', 'redo') + '</div><button type="button" class="b p" data-g="fin">จบงาน</button></div><div class="tools">' + B2('snap', 'mag', 'ดูด') + '<button type="button" class="b" data-tool="edit" title="เลือกและย้ายคลิป">เลือก</button><button type="button" class="b" data-tool="hand" title="ลากไทม์ไลน์ได้จากทุกจุด">ลาก</button><button type="button" class="b" data-tool="cut" title="แตะคลิปตรงจุดที่จะตัด">' + ic('cut') + 'กรรไกร</button>' + B2('split', 'cut', 'ตัดที่เส้นเวลา') + '<button type="button" class="b" data-g="preset">พรีเซ็ตเสียง</button>' + B2('trim', 'fin', 'หัวท้าย', 'ed9') + B2('dup', 'dup', 'ทำซ้ำ', 'ed9') + B2('more', 'more', 'ปรับคลิป', 'ed9') + B2('del', 'bin', 'ลบ', 'ed9') + '<i class="sp"></i>' + B2('spec', 'spec', 'สเปกตรัม') + B2('zo', 'zo') + B2('zi', 'zi') + '</div><div class="ed"><div class="hc"><div class="hr9">แทร็ก</div><div class="heads"></div></div><div class="tl"><canvas aria-label="ไทม์ไลน์"></canvas></div></div><div class="rz" aria-hidden="true"><i></i></div><div class="mx"></div><aside class="libx"></aside><div class="nav" role="tablist">' + [['tl', 'tl', 'ไทม์ไลน์'], ['mix', 'mix', 'มิกซ์'], ['lib', 'fold', 'ซาวด์'], ['fx', 'spec', 'ปลั๊กอิน']].map(function (x) { return '<button type="button" role="tab" data-n="' + x[0] + '" aria-selected="' + (x[0] === 'tl') + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div><input type="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aif,.aiff" multiple hidden>'; root.dataset.v = 'tl'; root.classList.add('ws'); mixH(MH || cl(innerHeight * .47, 210, 440)); $('.ti b').textContent = J.n; cvs = $('canvas'); g = cvs.getContext('2d'); foc = J.arm || J.T[0].id; libUI(); bindTl(); full(); size(); if (RO) RO.disconnect(); RO = W.ResizeObserver && new ResizeObserver(size); if (RO) RO.observe($('.tl')); ready(); } var RO = null;
+    /* โปรเจกต์ในเครื่องและรายการจากบัญชีเดียวกัน */
+    function readAsset(project, key) {
+      return tx('b', 'readonly', function (store) { return store.get(uid + ':' + project + ':' + key); });
+    }
+    function markCloud(project, syncInfo) {
+      var key = uid + ':' + project.id;
+      return tx('p', 'readwrite', function (store) {
+        var get = store.get(key);
+        get.onsuccess = function () {
+          if (get.result) store.put(Object.assign(get.result, { cloud: syncInfo }), key);
+        };
+      }).then(function () {
+        if (J?.id === project.id) J.cloud = syncInfo;
+        if (!J) updateSyncList();
+      });
+    }
+    async function restore(data, item, previous) {
+      var project = { ...data.file, id: previous?.id || 'p' + Syn.newId(), at: item?.at || Date.now(),
+        revision: item?.revision || Syn.newId(), cloud: item ? { id: item.id, revision: item.revision } : null };
+      if (item) project.n = item.name;
+      var dbh = await db();
+      if (closing || W.YukoCloud?.user?.uid !== uid) throw new Error('account');
+      await new Promise(function (resolve, reject) {
+        var tran = dbh.transaction(['p', 'b'], 'readwrite'), p = tran.objectStore('p'), b = tran.objectStore('b');
+        var key = uid + ':' + project.id, get = p.get(key);
+        tran.oncomplete = resolve;
+        tran.onabort = function () { reject(tran.error || new Error('local-conflict')); };
+        get.onsuccess = function () {
+          if (get.result?.revision !== previous?.revision) { tran.abort(); return; }
+          for (var [id, raw] of data.audio) b.put(raw, key + ':' + id);
+          p.put(project, key);
+        };
+      });
+      return project;
+    }
+    function localItem(p) {
+      var hit = syncState.remote.find(function (r) { return r.id === (p.cloud?.id || p.id); });
+      var newer = hit && p.cloud?.revision === p.revision && hit.revision !== p.revision;
+      return '<div class="pr9"><button type="button" data-o="' + E(p.id) + '"><i style="background:' + (p.T[0] || {}).c + '">' +
+        ic('tl') + '</i><span><b>' + E(p.n) + '</b><small>' + tS(p.len || 0) + ' • ' + p.T.length + ' แทร็ก' +
+        (newer ? ' • มีฉบับใหม่บนคลาวด์' : (p.cloud?.revision === p.revision && p.cloud ? ' • ซิงก์แล้ว' : ' • ในเครื่อง')) +
+        '</small></span></button>' +
+        (Syn ? '<button type="button" class="b i" data-backup="' + E(p.id) + '" aria-label="ดาวน์โหลดไฟล์โปรเจกต์">' + ic('dl') + '</button>' : '') +
+        '<button type="button" class="b i" data-rm="' + E(p.id) + '" aria-label="ลบโปรเจกต์ ' + E(p.n) + '">' + ic('bin') + '</button></div>';
+    }
+    function updateSyncList() {
+      if (J || closing || !$('.pl9')) return;
+      projects(uid).then(function (list) {
+        if (J || closing || !$('.pl9')) return;
+        root.__L = list;
+        var ids = new Set(list.map(function (p) { return p.cloud?.id || p.id; }));
+        var onlyRemote = syncState.remote.filter(function (r) { return !ids.has(r.id); });
+        var panel = $('.pl9'), before = panel.scrollTop;
+        panel.innerHTML = list.map(localItem).join('') + onlyRemote.map(function (r) {
+          return '<div class="pr9"><button type="button" data-remote="' + E(r.id) + '"><i>' + ic('dl') +
+            '</i><span><b>' + E(r.name) + '</b><small>จากเครื่องอื่น · โหลดเมื่อเปิด</small></span></button></div>';
+        }).join('') || '<p class="hint">โปรเจกต์จะบันทึกในเครื่องโดยอัตโนมัติ</p>';
+        panel.scrollTop = before;
+      }).catch(function () {});
+    }
+    function syncView(state) {
+      syncState = state;
+      var label = $('.rtSyncStatus');
+      if (label) {
+        var words = { off: 'ซิงก์ปิดอยู่', pending: 'รอซิงก์เมื่อกลับมาออนไลน์', ready: 'เชื่อมต่อคลาวด์',
+          error: 'ซิงก์ยังไม่สำเร็จ · จะลองใหม่', 'file-error': 'บางโปรเจกต์ซิงก์ไม่ได้ · ตรวจไฟล์เสียงหรือขนาด', conflict: 'เก็บฉบับจากทั้งสองเครื่องแล้ว', downloading: 'กำลังดาวน์โหลดโปรเจกต์',
+          uploading: 'กำลังสำรอง ' + Math.round(state.percent * 100) + '%' };
+        label.textContent = words[state.mode] || words.off;
+      }
+      if (!['uploading','downloading'].includes(state.mode)) updateSyncList();
+    }
+    function initSync() {
+      if (sync || !Syn || !syncEnabled()) return;
+      checkCloudSession();
+      var idle = function () { return !rec && !run && !transferring; };
+      if (cloudJob) {
+        cloudJob.view = syncView; cloudJob.idle = idle; sync = cloudJob.sync;
+        if (cloudJob.state) syncView(cloudJob.state);
+        return;
+      }
+      var job = cloudJob = { uid: uid, view: syncView, idle: idle };
+      sync = job.sync = Syn.start({ uid: uid, enabled: syncEnabled, local: function () { return projects(uid); },
+        source: readAsset, mark: markCloud, state: function (s) { job.state = s; job.view?.(s); },
+        idle: function () { return job.idle(); }, transport: Syn.cloudTransport(W.YukoCloud, uid) });
+    }
+    async function openProject(local, remoteId) {
+      if (transferring) return;
+      transferring = true;
+      try {
+        var ref = remoteId || (local?.cloud?.id || local?.id);
+        var item = syncEnabled() && syncState.remote.find(function (r) { return r.id === ref; });
+        if (item && (!local || (local.cloud?.revision === local.revision && local.revision !== item.revision))) {
+          try { local = await restore(await sync.pull(item), item, local); }
+          catch (e) { if (!local) throw e; toast('ดึงฉบับล่าสุดไม่ได้ เปิดฉบับในเครื่องแทน', 'warn'); }
+        }
+        if (!local || closing) return;
+        await load(local);
+        if (!closing) studio();
+      } catch (e) { toast('เปิดโปรเจกต์ไม่ได้ ลองใหม่อีกครั้ง', 'warn'); }
+      finally { transferring = false; }
+    }
+    async function exportBundle(project) {
+      try {
+        if (!project) return;
+        var blob = await Syn.pack(project, function (key) { return readAsset(project.id, key); });
+        if (closing) return;
+        var filename = (project.n || 'RealTake').replace(/[\\/:*?"<>|]/g, '').slice(0, 60) + '.rtake';
+        await W.rwRack.save(blob, filename);
+      } catch (e) { toast('ส่งออกไฟล์โปรเจกต์ไม่สำเร็จ', 'warn'); }
+    }
+
     /* หน้าแรก: โปรเจกต์ทั้งหมด */
-    async function home() { if (run) stop(); else if (rec) recSave = recStop(); await recSave; if (J) await saveNow(); J = null; root.classList.remove('ws'); var L = await projects(uid).catch(function () { return []; }); if (closing) return; root.innerHTML = '<div class="hm"><div class="hm1"><button type="button" class="b i cx" data-g="close" aria-label="ปิด">' + ic('x') + '</button><img src="icons/realtake.svg" alt="" width="132" height="132"><h1><span>Real</span>Take</h1><p>Studio Pro โดย RealWorld</p><button type="button" class="b p bigb" data-g="new">' + ic('add') + 'โปรเจกต์ใหม่</button></div><div class="pl9">' + (L.length ? L.map(function (p) { return '<div class="pr9"><button type="button" data-o="' + E(p.id) + '"><i style="background:' + (p.T[0] || {}).c + '">' + ic('tl') + '</i><span><b>' + E(p.n) + '</b><small>' + tS(p.len || 0) + ' • ' + p.T.length + ' แทร็ก • ' + new Date(p.at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + '</small></span></button><button type="button" class="b i" data-rm="' + E(p.id) + '" aria-label="ลบโปรเจกต์ ' + E(p.n) + '">' + ic('bin') + '</button></div>'; }).join('') : '<p class="hint">งานที่ทำจะอยู่ตรงนี้ บันทึกให้อัตโนมัติในเครื่องนี้</p>') + '</div></div>'; root.__L = L; }
+    async function home() {
+      if (run) stop(); else if (rec) recSave = recStop();
+      await recSave;
+      if (J) await saveNow();
+      J = null; root.classList.remove('ws');
+      var list = await projects(uid).catch(function () { return []; });
+      if (closing) return;
+      var controls = Syn ? '<div class="rtSyncControls"><button type="button" class="b" data-g="cloud-toggle" aria-pressed="' + syncEnabled() +
+        '">ซิงก์อัตโนมัติ</button><button type="button" class="b" data-g="cloud-import">นำเข้าไฟล์ .rtake</button><input type="file" data-rt-import accept=".rtake,application/octet-stream" hidden><p class="rtSyncStatus" aria-live="polite"></p></div>' : '';
+      root.innerHTML = '<div class="hm"><div class="hm1"><button type="button" class="b i cx" data-g="close" aria-label="ปิด">' +
+        ic('x') + '</button><img src="icons/realtake.svg" alt="" width="132" height="132"><h1><span>Real</span>Take</h1><p>Studio Pro โดย RealWorld</p>' +
+        '<button type="button" class="b p bigb" data-g="new">' + ic('add') + 'โปรเจกต์ใหม่</button>' + controls + '</div><div class="pl9"></div></div>';
+      root.__L = list;
+      syncView(syncState);
+      initSync();
+    }
     async function fresh() { J = { v: 0, id: id('p'), n: 'เสียงใหม่ ' + (((root.__L || []).length || 0) + 1), at: Date.now(), bpm: 100, nz: 0, T: [], U: [], arm: '' }; J.T.push(track('เสียงพูด')); J.T.push(track('เสียงซ้อน')); J.T.push(track('เอฟเฟกต์')); J.T.push(track('บรรยากาศ')); J.arm = J.T[0].id; B.clear(); ST.clear(); US = []; RS = []; sel = null; pos = sx = sy = 0; await saveNow(); if (!closing) studio(); }
-    async function close() { if (closing) return; closing = true; root.inert = true; if (run) stop(); else if (rec) recSave = recStop(); await recSave; if (J) await saveNow(); dead = 1; EN.stop(); cancelAnimationFrame(raf); clearTimeout(dirtyT); if (RO) RO.disconnect(); W.removeEventListener('keydown', key, true); W.removeEventListener('resize', size); W.removeEventListener('yukocloud:role', roleChange); W.removeEventListener('yukocloud:linked', roleChange); W.removeEventListener('yukocloud:auth', roleChange); delete W.rwRealTake.__; document.removeEventListener('visibilitychange', vis); try { if (MS) MS.m.disconnect(); if (prv) prv.stop(); } catch (e) {} root.classList.add('out'); setTimeout(function () { root.remove(); }, 200); o = null; } var vis = function () { if (document.hidden && J) { if (!rec && run) stop(); saveNow(); } }; document.addEventListener('visibilitychange', vis);
+    async function close() { if (closing) return; closing = true; root.inert = true; if (run) stop(); else if (rec) recSave = recStop(); await recSave; if (J) await saveNow();
+      if (cloudJob && cloudJob.sync === sync) { cloudJob.view = null; cloudJob.idle = function () { return true; }; sync.changed(300); }
+      dead = 1; EN.stop(); cancelAnimationFrame(raf); clearTimeout(dirtyT); if (RO) RO.disconnect(); W.removeEventListener('keydown', key, true); W.removeEventListener('resize', size); W.removeEventListener('yukocloud:role', roleChange); W.removeEventListener('yukocloud:linked', roleChange); W.removeEventListener('yukocloud:auth', roleChange); delete W.rwRealTake.__; document.removeEventListener('visibilitychange', vis); try { if (MS) MS.m.disconnect(); if (prv) prv.stop(); } catch (e) {} root.classList.add('out'); setTimeout(function () { root.remove(); }, 200); o = null; } var vis = function () { if (document.hidden && J) { if (!rec && run) stop(); saveNow(); } }; document.addEventListener('visibilitychange', vis);
     function roleChange() {
       if (W.YukoCloud?.user?.uid !== uid || !can()) close();
     }
@@ -334,12 +495,43 @@
     root.addEventListener('click', async function (e) { var b = e.target.closest('button'); if (!b || b.disabled || e.target.closest('.sheet')) return; var d = b.dataset;
       if (closing) return;
       if (d.tool) return setTool(d.tool);
-      if (d.o) { b.disabled = true; try { await load(root.__L.find(function (p) { return p.id === d.o; })); if (!closing) studio(); } catch (x) { toast('เปิดโปรเจกต์ไม่ได้ ลองอีกครั้ง', 'warn'); b.disabled = false; } return; } if (d.rm) { sheet('ลบโปรเจกต์นี้ไหม', '<p class="hint">เสียงทั้งหมดในโปรเจกต์จะหายถาวร</p><button type="button" class="bt dg" data-a="y">ลบโปรเจกต์</button>', function () { wipe(uid, d.rm).then(home).catch(function () { toast('ลบโปรเจกต์ไม่สำเร็จ ลองอีกครั้ง', 'warn'); }); return 1; }); return; }
+      if (d.o || d.remote) { b.disabled = true; await openProject(root.__L.find(function (p) { return p.id === d.o; }), d.remote); b.disabled = false; return; }
+      if (d.backup) return exportBundle(root.__L.find(function (p) { return p.id === d.backup; })); if (d.rm) { sheet('ลบโปรเจกต์นี้ไหม', '<p class="hint">ลบจากเครื่องนี้เท่านั้น สำเนาที่ซิงก์ไว้ยังอยู่ในคลาวด์</p><button type="button" class="bt dg" data-a="y">ลบโปรเจกต์</button>', function () { wipe(uid, d.rm).then(home).catch(function () { toast('ลบโปรเจกต์ไม่สำเร็จ ลองอีกครั้ง', 'warn'); }); return 1; }); return; }
       if (d.n) return tab(d.n);
-      if (d.g) switch (d.g) { case 'close': return close(); case 'new': return fresh(); case 'home': return home(); case 'play': return play(); case 'rec': return record(); case 'back': return seek(0); case 'undo': return un(US, RS); case 'redo': return un(RS, US); case 'snap': snap = snap ? 0 : 1; return tools(); case 'spec': spec = spec ? 0 : 1; tools(); return draw(); case 'zi': return zoom(1.45); case 'zo': return zoom(1 / 1.45); case 'more': return more(); case 'fin': return fin(); case 'preset': return presetSheet(); case 'split': case 'trim': case 'dup': case 'del': return rec ? 0 : DO[d.g](); case 'met': return sheet('จังหวะและไมค์', sl('bpm', 'ความเร็วจังหวะ', 50, 200, 1, J.bpm, J.bpm + ' BPM') + '<div class="pk"><button type="button" data-a="on" aria-pressed="' + !!met + '">เสียงเคาะจังหวะ</button><button type="button" data-a="nz" aria-pressed="' + !!J.nz + '">ไมค์ตัดเสียงรบกวนเอง</button></div><p class="hint">ใส่หูฟังตอนอัด เสียงแทร็กอื่นจะไม่เข้าไมค์</p>', function (a, el9) { if (a === 'on') met = met ? 0 : 1; else J.nz = J.nz ? 0 : 1; el9.setAttribute('aria-pressed', !!(a === 'on' ? met : J.nz)); tools(); save(); }, function (k, v) { J.bpm = v; save(); return v + ' BPM'; }); case 'name': return sheet('ชื่อโปรเจกต์', '<label class="nmr"><span>ชื่อ</span><input maxlength="40" value="' + E(J.n) + '"></label><button type="button" class="bt p" data-a="ok">บันทึก</button>', function (a, x, q) { J.n = q.querySelector('input').value.trim().slice(0, 40) || J.n; $('.ti b').textContent = J.n; save(); return 1; }); }
+      if (d.g) switch (d.g) {
+        case 'cloud-toggle':
+          localStorage.setItem(syncKey, syncEnabled() ? '0' : '1');
+          b.setAttribute('aria-pressed', syncEnabled());
+          if (syncEnabled()) {
+            try { await tx('p', 'readwrite', function (store) {
+              var cursor = store.openCursor(IDBKeyRange.bound(uid + ':', uid + ':\uffff'));
+              cursor.onsuccess = function () {
+                var row = cursor.result;
+                if (!row) return;
+                var p = row.value;
+                if (!p.revision) row.update({ ...p, revision: Syn.newId() });
+                row.continue();
+              };
+            }); } catch (e) { toast('อ่านคิวโปรเจกต์ในเครื่องไม่ได้', 'warn'); }
+            initSync();
+          }
+          sync?.refresh();
+          return;
+        case 'cloud-import': return $('[data-rt-import]').click();
+        case 'close': return close(); case 'new': return fresh(); case 'home': return home(); case 'play': return play(); case 'rec': return record(); case 'back': return seek(0); case 'undo': return un(US, RS); case 'redo': return un(RS, US); case 'snap': snap = snap ? 0 : 1; return tools(); case 'spec': spec = spec ? 0 : 1; tools(); return draw(); case 'zi': return zoom(1.45); case 'zo': return zoom(1 / 1.45); case 'more': return more(); case 'fin': return fin(); case 'preset': return presetSheet(); case 'split': case 'trim': case 'dup': case 'del': return rec ? 0 : DO[d.g](); case 'met': return sheet('จังหวะและไมค์', sl('bpm', 'ความเร็วจังหวะ', 50, 200, 1, J.bpm, J.bpm + ' BPM') + '<div class="pk"><button type="button" data-a="on" aria-pressed="' + !!met + '">เสียงเคาะจังหวะ</button><button type="button" data-a="nz" aria-pressed="' + !!J.nz + '">ไมค์ตัดเสียงรบกวนเอง</button></div><p class="hint">ใส่หูฟังตอนอัด เสียงแทร็กอื่นจะไม่เข้าไมค์</p>', function (a, el9) { if (a === 'on') met = met ? 0 : 1; else J.nz = J.nz ? 0 : 1; el9.setAttribute('aria-pressed', !!(a === 'on' ? met : J.nz)); tools(); save(); }, function (k, v) { J.bpm = v; save(); return v + ' BPM'; }); case 'name': return sheet('ชื่อโปรเจกต์', '<label class="nmr"><span>ชื่อ</span><input maxlength="40" value="' + E(J.n) + '"></label><button type="button" class="bt p" data-a="ok">บันทึก</button>', function (a, x, q) { J.n = q.querySelector('input').value.trim().slice(0, 40) || J.n; $('.ti b').textContent = J.n; save(); return 1; }); }
       if (d.l) { if (d.l === 'file') return $('input[type=file]').click(); if (d.l === 'dice') { lib.R = 1 + Math.floor(Math.random() * 9999); return preview(gen()); } if (d.l === 'put') { await place(gen(), SFX[lib.i][0], J.T.findIndex(function (t) { return t.id === foc; }), now()); if (innerWidth < 760) tab('tl'); return; } } if (d.i != null && b.classList.contains('lb')) { if (skipClick) { skipClick = 0; return; } lib.i = +d.i; lib.L = null; lib.P = 0; preview(gen()); var y = $('.libx').scrollTop; libUI(); $('.libx').scrollTop = y; return; }
       var h = b.closest('.hd'), s = b.closest('.st'), t = (h || s) && ch((h || s).dataset.t); if (d.h === 'add') { mark(); J.T.push(track()); full(); return changed(); } if (d.m === 'bus') { mark(); J.U.push(bus()); full(); $('.mx').scrollLeft = 1e5; return changed(); } if (d.m === 'ed') return fx(t.id, d.k); if (d.m === 'pw') { mark(); t.P[d.k].on = t.P[d.k].on ? 0 : 1; if ((t.I || []).indexOf(d.k) < 0) (t.I = t.I || []).push(d.k); return after(); } if (d.m === 'add') return addMenu(b, t); if (d.m === 'asn') return sendMenu(b, t); if (d.m === 'out') return outMenu(b, t); if ((d.h === 'ch' || d.m === 'ch') && t) return chan(t.id); if (d.h === 'arm' || d.m === 'arm') { if (rec) return; J.arm = t.id; foc = t.id; heads(); mixer(); return save(); } if ((d.h || d.m) === 'm' || (d.h || d.m) === 's') { mark(); t[d.h || d.m] = t[d.h || d.m] ? 0 : 1; gains(); full(); changed(); } });
-    $f = function (e) { if (e.target.type === 'file') { var L = [].slice.call(e.target.files); e.target.value = ''; files(L, null, null); } }; root.addEventListener('change', $f);
+    $f = async function (e) {
+      if (e.target.type !== 'file') return;
+      var L = Array.from(e.target.files); e.target.value = '';
+      if (e.target.hasAttribute('data-rt-import')) {
+        if (!L.length || transferring) return;
+        transferring = true;
+        try { await restore(await Syn.read(L[0])); await home(); sync?.changed(); toast('นำเข้าโปรเจกต์แล้ว', 'success'); }
+        catch (e) { toast('อ่านไฟล์โปรเจกต์ไม่ได้', 'warn'); }
+        finally { transferring = false; }
+      } else files(L, null, null);
+    }; root.addEventListener('change', $f);
     /* เฟดเดอร์: ลากจากตรงไหนก็ได้ ไม่กระโดด • Shift = ละเอียด • แตะสองครั้ง = 0 dB */
     var fd = null, ftp = 0; root.addEventListener('pointerdown', function (e) { var f = e.target.closest('.fd'); if (f) { e.preventDefault(); e.stopPropagation(); f.focus({ preventScroll: true }); var i = f.closest('.st').dataset.t; if (Date.now() - ftp < 320) { mark(); setV(i, 0, f); changed(); ftp = 0; return; } ftp = Date.now(); try { f.setPointerCapture(e.pointerId); } catch (x) {} fd = { f: f, i: i, y: e.clientY, p: fy(i === 'M' ? J.v : ch(i).v), h: f.querySelector('.rl').clientHeight, b: snapS() }; f.classList.add('dg'); return; } var mv = e.target.closest('[data-h=mv]'); if (mv) return moveTrack(e, mv.closest('.hd')); var lb = e.target.closest('.lb'); if (lb) dragLib(e, lb); });
     root.addEventListener('pointermove', function (e) { if (!fd) return; var k = e.shiftKey ? .25 : 1; fd.p = cl(fd.p + (e.clientY - fd.y) / fd.h * 100 * k, 0, 100); fd.y = e.clientY; setV(fd.i, yf(fd.p), fd.f); }); var fu = function () { if (!fd) return; fd.f.classList.remove('dg'); US.push(fd.b); RS = []; fd = null; tools(); changed(); }; root.addEventListener('pointerup', fu); root.addEventListener('pointercancel', fu); root.addEventListener('wheel', function (e) { var f = e.target.closest('.fd'); if (!f || document.activeElement !== f) return; e.preventDefault(); var i = f.closest('.st').dataset.t; setV(i, (i === 'M' ? J.v : ch(i).v) - Math.sign(e.deltaY) * .5, f); changed(); }, { passive: false }); root.addEventListener('touchmove', function (e) { if (fd || e.target.closest('.sl,.hd .n')) e.stopPropagation(); }, { passive: true });
@@ -367,6 +559,7 @@
     + P + '.hm{height:100%;overflow-y:auto;display:grid;align-content:start;justify-items:center;padding:0 18px 30px;background:radial-gradient(620px 420px at 50% 0,#3b1f6e,transparent 75%)}' + P + '.hm1{position:relative;display:grid;justify-items:center;width:min(100%,560px);padding-top:max(38px,6vh)}' + P + '.hm img{filter:drop-shadow(0 18px 40px rgba(124,58,237,.5))}' + P + '.cx{position:absolute;right:0;top:14px}' + P + '.hm h1{margin:14px 0 0;font:800 46px/1.1 system-ui;letter-spacing:-1.5px}' + P + '.hm h1 span{background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}' + P + '.hm1 p{margin:4px 0 20px;font-size:15.5px;color:#cbd2e4}' + P + '.bigb{height:56px;padding:0 30px;font-size:16.5px}' + P + '.pl9{width:min(100%,560px);margin-top:26px}' + P + '.pl9>.hint{text-align:center}' + P + '.pr9{display:flex;align-items:center;gap:6px;margin-bottom:9px;padding:6px 9px 6px 6px;border-radius:99px;background:rgba(255,255,255,.08)}' + P + '.pr9>button:first-child{flex:1;display:flex;align-items:center;gap:13px;min-width:0;min-height:52px;text-align:left}' + P + '.pr9 i{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#12151d}' + P + '.pr9 span{min-width:0}' + P + '.pr9 b{display:block;overflow:hidden;font-size:16px;text-overflow:ellipsis;white-space:nowrap}' + P + '.pr9 small{display:block;font-size:13.5px;color:#b7becd}'
     + '@media(max-width:1023px){#rwRtk.ws{grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,1fr)}' + P + '.ed,' + P + '.mx,' + P + '.libx{grid-column:1}' + P + '.libx{display:none;grid-row:3/6;border:0}' + P + '.nav{display:flex;gap:5px;padding:7px 10px;background:#1c202b;grid-row:6}' + P + '.nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:99px;font-size:14px;font-weight:600;color:#b7becd;white-space:nowrap}' + P + '.nav [aria-selected=true]{color:#12151d;background:#e9eefb}#rwRtk[data-v=lib] .libx{display:block}#rwRtk[data-v=lib] :is(.ed,.mx,.rz){display:none}}'
     + '@media(max-width:759px){' + P + '.tb{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;padding:7px 10px}' + P + '.ur{flex:none}' + P + '.ur [data-g=redo]{display:none}' + P + '.tr{position:relative;grid-column:1/-1;grid-row:2;justify-content:center;gap:12px}' + P + '.tr .b span{display:none}' + P + '.tr .mt9{width:44px;padding:0}' + P + '.ed{grid-template-columns:112px minmax(0,1fr)}' + P + '.hd{padding:3px 7px 3px 11px;gap:3px 6px}' + P + '.nm{font-size:13.5px}' + P + '.ms{gap:4px}' + P + ':is(.mx,.rz){display:none}#rwRtk[data-v=mix] .mx{display:flex;grid-row:3/6;height:auto;padding-top:9px}#rwRtk[data-v=mix] .ed{display:none}' + P + '.nav svg{display:none}' + P + '.nav{padding:6px 8px}}'
-    + '@media(max-height:480px){#rwRtk.ws{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}' + P + '.tb{display:flex;padding:4px 10px}' + P + '.tr{grid-column:auto}' + P + '.rec{width:44px;height:44px}' + P + '.rec::after{inset:13px}' + P + '.tools{padding:4px 10px}' + P + '.tools .b{height:40px}' + P + ':is(.mx,.rz){display:none}#rwRtk[data-v=mix] .mx{display:flex;grid-row:3;height:auto;padding:5px 10px}#rwRtk[data-v=mix] .ed{display:none}' + P + '.nav{display:flex;grid-row:4;padding:3px 10px;background:#1c202b}' + P + '.nav button{flex:1;min-height:38px;border-radius:99px;font-size:14px;font-weight:600}' + P + '.nav [aria-selected=true]{color:#12151d;background:#e9eefb}' + P + '.nav svg{display:none}' + P + '.libx{grid-row:3;grid-column:1;display:none}' + P + '.hd{gap:1px 7px;padding:2px 8px 2px 11px}' + P + '.ms button{height:22px}' + P + '.nm{min-height:22px}' + P + '.hd .n{width:22px;height:22px}}@media(prefers-reduced-motion:reduce){#rwRtk *{animation:none!important}}'; s.textContent += P + 'canvas.panning{cursor:grabbing!important}' + P + '.prfx{height:auto;min-height:58px;align-items:flex-start;flex-direction:column;gap:3px;border-radius:16px;text-align:left}' + P + '.prfx small{color:#bdc9df;font-size:12px}'; document.head.appendChild(s);
+    + '@media(max-height:480px){#rwRtk.ws{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}' + P + '.tb{display:flex;padding:4px 10px}' + P + '.tr{grid-column:auto}' + P + '.rec{width:44px;height:44px}' + P + '.rec::after{inset:13px}' + P + '.tools{padding:4px 10px}' + P + '.tools .b{height:40px}' + P + ':is(.mx,.rz){display:none}#rwRtk[data-v=mix] .mx{display:flex;grid-row:3;height:auto;padding:5px 10px}#rwRtk[data-v=mix] .ed{display:none}' + P + '.nav{display:flex;grid-row:4;padding:3px 10px;background:#1c202b}' + P + '.nav button{flex:1;min-height:38px;border-radius:99px;font-size:14px;font-weight:600}' + P + '.nav [aria-selected=true]{color:#12151d;background:#e9eefb}' + P + '.nav svg{display:none}' + P + '.libx{grid-row:3;grid-column:1;display:none}' + P + '.hd{gap:1px 7px;padding:2px 8px 2px 11px}' + P + '.ms button{height:22px}' + P + '.nm{min-height:22px}' + P + '.hd .n{width:22px;height:22px}}@media(prefers-reduced-motion:reduce){#rwRtk *{animation:none!important}}'; s.textContent += P + '.rtSyncControls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}' + P +
+    '.rtSyncStatus{flex-basis:100%;margin:0;font-size:12px;color:#b9c9e6}' + P + 'canvas.panning{cursor:grabbing!important}' + P + '.prfx{height:auto;min-height:58px;align-items:flex-start;flex-direction:column;gap:3px;border-radius:16px;text-align:left}' + P + '.prfx small{color:#bdc9df;font-size:12px}'; document.head.appendChild(s);
   W.rwRealTake = { open: open, close: function () { return o?.__close(); }, can: can, lab: { preset: takePreset, presetCount: TAKE_PRESETS.length, stretch: stretch, pitch: pitch, sfx: sfx, limit: limit, resamp: resamp, SFX: SFX, specImg: specImg } };
 })();
