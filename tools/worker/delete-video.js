@@ -114,6 +114,13 @@ async function mktOp(body, u, tok, env) {
   }
   return J({ error: 'op' }, 400);
 }
+/* ===== v2.603 คอยน์: สมุดบัญชีบนเซิร์ฟเวอร์ (Durable Object) 1 บาท = 1 คอยน์ • ที่มาเดียวคือเอกสาร donations ของเจ้าตัวที่สถานะ approved (กฎ Firestore ให้เจ้าของแพลตฟอร์มเปลี่ยนสถานะได้คนเดียว) • เลขรายการเดิมเข้าได้ครั้งเดียว ===== */
+async function coinOp(u, tok, env) {
+  if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('coin:' + u.localId, 40, 600); if (!g.ok) return TOO(g.retry); }
+  let D; try { D = await fsRun(tok, { from: [{ collectionId: 'donations' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: u.localId } } }, limit: 200 }); } catch (e) { return J({ error: 'fs' }, 502); }
+  const L = D.filter(x => x.d.status === 'approved' && x.d.uid === u.localId && x.id.startsWith(u.localId + '_')).map(x => [x.id, Math.floor(Math.max(0, Math.min(100000, Number(x.d.amount) || 0))), Number(x.d.decidedAt) || Date.now()]).filter(x => x[1] > 0);
+  return J(await room(env, 'coin', 'coin', { uid: u.localId, L }));
+}
 /* ===== v2.597 เนื้อเพลงร้องตาม: lyr อ่าน/บันทึกเวลารายคำ (เก็บใน Durable Object) • lyrai ให้ AI ฟังเพลงของเราเป็นช่วง ≤60 วิ คืนคำพร้อมเวลา • เขียน/AI เฉพาะเจ้าของ แอดมิน และคนที่ได้สิทธิ์ลงเพลง ===== */
 const LYID = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/;
 async function lyrCan(u, tok, env) { if (await mOwn(u, tok, env)) return true; if (await isStaff(u, tok, env, false) === 'admin') return true; const r = await fsGet('musicEditors/' + u.localId, tok); return r.ok; }
@@ -331,6 +338,11 @@ export class Room {
     }
     /* v2.596 ความดังของไฟล์เสียง (LUFS, ยอดคลื่น): วัดครั้งเดียวใช้ทุกเครื่อง ค่าแรกชนะ */
     if (op === 'lyr') { if (q.put) { const o = { d: q.put, at: Date.now(), by: q.uid }; await st.put('l:' + q.id, o); return { ok: true, at: o.at }; } const o = await st.get('l:' + q.id); return { ok: true, d: o ? o.d : null, at: o ? o.at : 0 }; }
+    if (op === 'coin') {
+      const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS cl(id TEXT PRIMARY KEY, u TEXT, n INTEGER, k TEXT, t TEXT, at INTEGER) WITHOUT ROWID'); D.exec('CREATE INDEX IF NOT EXISTS clu ON cl(u, at)'); const news = [];
+      for (const x of q.L) { const c = D.exec('INSERT INTO cl(id,u,n,k,t,at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING n', 'don:' + x[0], q.uid, x[1], 'don', '', x[2]).toArray(); if (c.length) news.push({ n: x[1], at: x[2] }); }
+      return { ok: true, b: Number(D.exec('SELECT COALESCE(SUM(n),0) AS s FROM cl WHERE u=?', q.uid).one().s), news, log: D.exec('SELECT n,k,t,at FROM cl WHERE u=? ORDER BY at DESC LIMIT 40', q.uid).toArray() };
+    }
     if (op === 'lufs') { const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS lu(k TEXT PRIMARY KEY, l REAL, p REAL) WITHOUT ROWID'); if (q.put) { D.exec('INSERT INTO lu(k,l,p) VALUES(?,?,?) ON CONFLICT(k) DO NOTHING', ...q.put); return { ok: true }; } const v = {}; for (let i = 0; i < q.get.length; i += 50) { const a = q.get.slice(i, i + 50); for (const x of D.exec('SELECT * FROM lu WHERE k IN (' + a.map(() => '?').join(',') + ')', ...a)) v[x.k] = [x.l, x.p]; } return { ok: true, v }; }
     if (op === 'mkt') return this.mkt(q);
     return { error: 'op' };
@@ -458,6 +470,7 @@ export default {
     if (op === 'bump') return bumpOp(body, tok, uid, env); /* v2.585 */
     if (op === 'pres') return presOp(body, uid, env); /* v2.585 */
     if (op === 'lyr' || op === 'lyrai') return lyrOp(op, body, u, tok, env);
+    if (op === 'coin') return coinOp(u, tok, env); /* v2.603 */
     if (op === 'lufs') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('lufs:' + uid, 90, 600); if (!g.ok) return TOO(g.retry); } const K = /^yuko\/[A-Za-z0-9_\/-]{4,136}$/, p = body.put; if (Array.isArray(p)) { const l = Number(p[1]), k = Number(p[2]); if (!K.test(p[0]) || !(l >= -60 && l <= 0) || !(k >= 0 && k <= 2)) return J({ error: 'bad' }, 400); return J(await room(env, 'meter', 'lufs', { put: [p[0], l, k] })); } return J(await room(env, 'meter', 'lufs', { get: (Array.isArray(body.get) ? body.get : []).map(String).filter(x => K.test(x)).slice(0, 100) })); }
     if (op === 'mkt') return mktOp(body, u, tok, env); /* v2.587 */
     if (op === 'feeds') return feedsOp(body, tok, env); /* v2.585 */
