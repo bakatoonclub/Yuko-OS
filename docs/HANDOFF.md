@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.632 | 2026-12-23 22:23 | หน้าจอเกมใหม่ กดปุ่มติดทุกครั้ง เลือกเสียงน้องได้จริง | chat, chlog_v1, combat, delete-video, early_v1, fsrest_v1, game, icons.py, land, life, net, petnav_v1, petvoice_v1, place, quotaorb_v1, quotastat_v1, roster, sheetfx_v1, ui, verify_v1, voice, works_v1, world_v1 |
 | 2.631 | 21:36 | เจอเพื่อนในโลกผจญภัยแล้ว และสตอรี่ขึ้นทันที | copy_test.mjs, delete-video, game, market_test.mjs, net, roster |
 | 2.630 | 21:28 | เห็นเพื่อนในโลกผจญภัย และงานพากย์ไม่หาย | net, petvoice_v1, roster, voicedraft_v1, voicedrop_v1 |
 | 2.629 | 21:13 | ปุ่มปรับเสียง บอสดุขึ้น และแก้เควสต์ที่นับไม่ขึ้น | adminhub_v1, boss, chars, coin_v1, combat, delete-video, dungeon, game, give_v1, icons.py, items, life, notesong_v1, pettalk_v1, petvoice_v1, player_v1, profilesong_v1, quest, sidemenu_v1, smoke_test, soundfocus_v1, soundmix_v1, voice, voicedrop_v1, w3vox_v1, works_v1, worldchat_v1, yukonav_v1 |

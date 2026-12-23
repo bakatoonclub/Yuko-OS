@@ -34,13 +34,16 @@
   var sexNow = function () { try { var v = window.rwPetCore.S().sex; return v === 'm' || v === 'f' ? v : ''; } catch (e) { return ''; } };
   function bySex(list, sex) { var same = sex ? list.filter(function (x) { return x.s === sex; }) : []; if (same.length) return same; var any = list.filter(function (x) { return !x.s; }); return any.length || sex ? any : list; }
   /* v2.613 แพ็กเสียงที่เจ้าของน้องเลือก (rwWorks): มีเสียงของคนนั้นใช้ก่อน ไม่มีใช้ตามปกติ */
-  var packOf = function (skin) { try { return window.rwWorks ? window.rwWorks.pref(skin) : ''; } catch (e) { return ''; } };
-  function pk(L, skin) { var u = packOf(skin); if (!u) return null; var a = L.filter(function (x) { return x.b === u; }); return a.length ? a : null; }
+  var packOf = function (skin) { try { var u = window.rwWorks ? window.rwWorks.pref(skin) : ''; return u && live.rows.some(function (x) { return x.b === u; }) ? u : ''; } catch (e) { return ''; } };
+  /* v2.632 เลือกแพ็กแล้ว = ได้ยินเฉพาะเสียงของคนนั้นเสมอ (เดิมถ้าไม่มีประโยคตรง จะไปหยิบเสียงคนอื่นมาแทน จึงเหมือนเลือกแล้วไม่มีผล) • คืน null = ไม่ได้เลือกแพ็ก, [] = เลือกแล้วแต่คนนี้ไม่มีเสียงแบบนั้น */
+  function pk(L, skin) { var u = packOf(skin); return u ? L.filter(function (x) { return x.b === u; }) : null; }
+  /* ประโยคพูดเล่นทั่วไปที่คนนี้ไม่ได้อัด: ใช้ประโยคของคนนี้ที่อารมณ์เดียวกันแทน (ข้อความในบับเบิลเปลี่ยนตามเสียง) • ข้อความที่มีตัวเลขหรือยาวคือข้อมูล ห้ามเปลี่ยน */
+  function alt(text, mood, persona) { if (/\d/.test(text) || text.length > 70) return null; var L = pk(live.rows, skinNow()).filter(function (x) { return x.t && (!x.g || x.g === skinNow()) && x.m.indexOf(mood) >= 0; }); if (!L.length) return null; var P = L.filter(function (x) { return x.g || x.p === persona; }); L = fresh(byLv(P.length > 2 ? P : L, lvNow(mood))); var v = L[Math.floor(Math.random() * L.length)]; recent.push(v.u); if (recent.length > 3) recent.shift(); return v; }
   window.rwVoiceAll = function () { return live.rows || []; };
   function pickVoice(text, mood, persona) {
     var n = norm(text); if (!n) return null;
     var fit = live.rows.filter(function (x) { return (!x.g || x.g === skinNow()) && (!x.m.length || x.m.indexOf(mood) >= 0) && (!x.p || x.p === persona); });
-    fit = fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }); var near = function (F) { return F.filter(function (x) { return x.n === n || (x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0)); }); }, mineP = pk(near(fit), skinNow()); fit = mineP || bySex(fit, sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
+    fit = fit.filter(function (x) { return !/^(bt|desc)_/.test(x.g); }); var near = function (F) { return F.filter(function (x) { return x.n === n || (x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0)); }); }, mineP = pk(near(fit), skinNow()); if (mineP && !mineP.length) return alt(String(text), mood, persona); fit = mineP || bySex(fit, sexNow()); var hit = fit.filter(function (x) { return x.n === n; });
     if (!hit.length) hit = fit.filter(function (x) { return x.t && x.n.length >= 6 && n.length >= 6 && Math.min(n.length, x.n.length) / Math.max(n.length, x.n.length) >= .7 && (n.indexOf(x.n) >= 0 || x.n.indexOf(n) >= 0); }); /* เดิมคำสั้นๆ ที่ซ้อนอยู่ในประโยคก็นับ จึงได้เสียงคนละเรื่องกับข้อความ */
     if (!hit.length){refresh(false);return null;}
     var own = hit.filter(function (x) { return x.g; }); if (own.length) hit = own; /* เสียงที่พากย์ให้ตัวนี้โดยเฉพาะมาก่อน */
@@ -58,8 +61,8 @@
 
   /* v2.543 เสียงประจำตัวละคร: เสียงที่ผูกกับตัวนั้นก่อน แล้วค่อยเสียงตามนิสัย+อารมณ์ */
   window.rwVoiceOf = function (skin, persona, mood) {
-    if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var R = live.rows, l = R.filter(function (x) { return x.g && x.g === skin; });
-    if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); l = pk(l, skin) || bySex(l, skin === skinNow() ? sexNow() : ''); if (!l.length){refresh(false);return false;}
+    if (off() || window.__rwMute || document.hidden || (window.rwFx && !window.rwFx.on('petsnd', true))) return false; var R = pk(live.rows, skin) || live.rows, mine = !!packOf(skin), l = R.filter(function (x) { return x.g && x.g === skin; });
+    if (!l.length) l = R.filter(function (x) { return !x.g && x.p && x.p === persona; }); if (mine && !l.length) l = R.filter(function (x) { return !x.g && x.m.indexOf(mood) >= 0; }); if (!mine) l = bySex(l, skin === skinNow() ? sexNow() : ''); if (!l.length){refresh(false);return false;}
     var m = l.filter(function (x) { return x.m.indexOf(mood) >= 0; }); if (m.length) l = m; l = fresh(byLv(l, lvNow(mood))); var v = l[Math.floor(Math.random() * l.length)];
     return window.rwPetTalk.play(v, mood);
   };

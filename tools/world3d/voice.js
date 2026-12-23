@@ -1,10 +1,10 @@
 /* v2.628 คุยด้วยเสียงใกล้ตัว: เสียงวิ่งตรงเครื่องถึงเครื่อง (WebRTC Opus) Worker ส่งแค่ข้อความจับคู่ 1-2 ครั้งต่อคน จึงไม่กินโควตา
    ได้ยินเฉพาะคนที่เปิดระบบเสียงทั้งคู่ ดังเบาและซ้ายขวาตามตำแหน่งจริง • ปาร์ตี้ได้ยินกันทุกระยะ • ต่อพร้อมกันไม่เกิน 7 คนที่ใกล้สุด
    สถานะ v: 0 ปิด • 1 ฟังอย่างเดียว • 2 ไมค์เปิด */
-import * as T from 'three';
+import * as T from 'three'; import { talkers } from './ui.js';
 const NEAR = 30, OFF = 40, MAX = 7, RATE = { auto: 64, 128: 128, 256: 256, 320: 320 };
 export function voice(X) {
-  const { A, el, ic, tip, sfx, p, L } = X, N = () => X.N(), P = new Map(), btn = el.querySelector('[data-a=mic]'); let v = 0, mic = null, ac = null, bus = null, ice = null, wait = 0, ask = 0, my = null, lv = 0, tA = 0, tB = 0, dead = 0, told = 0, tex = null;
+  const { A, el, ic, tip, sfx, p, L } = X, N = () => X.N(), P = new Map(), TK = talkers(X), btn = el.querySelector('[data-a=mic]'); let sayT = 0, sayS = 0, saying = 0, v = 0, mic = null, ac = null, bus = null, ice = null, wait = 0, ask = 0, my = null, lv = 0, tA = 0, tB = 0, dead = 0, told = 0, tex = null;
   const get = k => (A.gget && A.gget(k)) || '', set = (k, x) => A.gset && A.gset(k, x), q = () => RATE[get('vq')] ? get('vq') : 'auto', mu = new Set(get('vmu').split(',').filter(Boolean)), can = !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
   /* คนเยอะลดบิตเรตเอง: เครื่องต้องส่งแยกทีละคน */
   const rate = () => { const n = P.size, w = RATE[q()]; return 1000 * (n > 3 ? Math.min(w, 48) : n > 1 ? Math.min(w, 128) : w); };
@@ -12,8 +12,7 @@ export function voice(X) {
   const sdp = s => s.replace(/a=rtpmap:(\d+) opus\/48000\/2\r\n/, (m, n) => m + 'a=fmtp:' + n + ' minptime=10;useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=320000' + (RATE[q()] > 128 ? '' : ';usedtx=1') + '\r\n').replace(/(a=fmtp:(\d+) minptime=10;useinbandfec=1;stereo=1[^\r]*\r\n)([\s\S]*?)a=fmtp:\2 [^\r]*\r\n/, '$1$3');
   function face() { btn.dataset.v = v; btn.innerHTML = ic(v === 2 ? 'mic' : 'mic-off') + (P.size ? '<u class="vn">' + P.size + '</u>' : ''); btn.setAttribute('aria-label', v === 2 ? 'ปิดไมค์' : 'เปิดไมค์คุยกับคนใกล้ตัว'); btn.setAttribute('aria-pressed', v === 2); }
   const send = () => { const n = N(); if (n && n.live()) n.say(20, v); };
-  function shut(i) { const o = P.get(i); if (!o) return; P.delete(i); clearTimeout(o.t); try { o.pc.close(); } catch (e) {} if (o.g) o.g.disconnect(); if (o.el) { o.el.srcObject = null; } if (o.sp) o.sp.removeFromParent(); tune(); face(); }
-  function badge() { if (!tex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#2fd08a'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round'; [[20, 9], [32, 17], [44, 9]].forEach(a => { g.beginPath(); g.moveTo(a[0], 32 - a[1]); g.lineTo(a[0], 32 + a[1]); g.stroke(); }); tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; } const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false })); s.scale.setScalar(.3); s.renderOrder = 9; return s; }
+  function shut(i) { const o = P.get(i); if (!o) return; P.delete(i); clearTimeout(o.t); try { o.pc.close(); } catch (e) {} if (o.g) o.g.disconnect(); if (o.el) { o.el.srcObject = null; } tune(); face(); }
   function mk(i) {
     shut(i); const pc = new RTCPeerConnection({ iceServers: ice || [], iceTransportPolicy: (ice || []).some(x => x.credential) ? 'relay' : 'all', bundlePolicy: 'max-bundle' }), o = { pc, vol: 0, lv: 0, at: performance.now() }; P.set(i, o);
     const tr = mic && mic.getAudioTracks()[0]; if (tr) pc.addTrack(tr, mic); else pc.addTransceiver('audio', { direction: 'recvonly' });
@@ -43,9 +42,10 @@ export function voice(X) {
     if ((tB -= dt) < 0) { tB = .6; const n = N(); if (n && n.live()) {
       const I = n.my(), C = []; n.P.forEach((u, i) => { u.vd = n.pty.has(i) ? 0 : Math.hypot(u.x - p.x, u.z - p.z); if (u.f.v && !mu.has(u.f.u) && u.vd < (P.has(i) ? OFF : NEAR)) C.push([i, u]); if (!v && !told && u.f.v === 2 && u.vd < 18) { told = 1; tip(X.mob ? u.f.n + ' เปิดไมค์อยู่ แตะปุ่มไมค์เพื่อคุยด้วย' : u.f.n + ' เปิดไมค์อยู่ กด B เพื่อคุยด้วย'); } });
       if (v) { C.sort((a, b) => a[1].vd - b[1].vd); const K = new Set(C.slice(0, MAX).map(x => x[0])); [...P.keys()].forEach(i => { if (!K.has(i)) shut(i); }); for (const i of K) if (!P.has(i) && I < i && !(no.get(i) > performance.now())) { call(i); break; } } } else if (P.size) [...P.keys()].forEach(shut); }
-    if (!v || (tA -= dt) > 0) return; tA = .09; if (my) { lv += ((v === 2 ? Math.min(1, rms(my) * 7) : 0) - lv) * .5; btn.style.setProperty('--l', lv.toFixed(2)); }
+    /* คนรอบตัวที่กำลังพูด แม้เราไม่ได้เปิดฟังก็เห็นป้าย */ { const n = N(); if (n && n.live()) n.P.forEach((u, i) => { if (u.tk && u.g && u.g.visible && u.f.v === 2 && !mu.has(u.f.u) && !(P.has(i) && P.get(i).lv > .07)) TK.say(i, u.g.position, null, u.f.n, Math.hypot(u.x - p.x, u.z - p.z)); }); const w = X.W(); TK.step(w[0], w[1]); }
+    if (!v || (tA -= dt) > 0) return; tA = .09; if (my) { lv += ((v === 2 ? Math.min(1, rms(my) * 7) : 0) - lv) * .5; btn.style.setProperty('--l', lv.toFixed(2)); { const t = v === 2 && lv > .09, now = performance.now(); if (t) { sayT = now; TK.say('me', p, lv, 'คุณ', 0); } const s = now - sayT < 900 && sayT ? 1 : 0; if (s !== saying && now - sayS > 700) { saying = s; sayS = now; const n1 = N(); if (n1 && n1.live()) n1.say(25, s); } } }
     const n = N(); P.forEach((o, i) => { const u = n && n.P.get(i); if (!u || !o.g) return; const d = u.vd === 0 ? 0 : Math.hypot(u.x - p.x, u.z - p.z), g = d < 4 ? 1 : Math.max(0, 1 - (d - 4) / (OFF - 4)) ** 1.6; o.g.gain.setTargetAtTime(u.vd === 0 ? 1 : g, ac.currentTime, .12); if (o.pn.pan) { const x = u.x - p.x, z = u.z - p.z; o.pn.pan.setTargetAtTime(d < 1 ? 0 : (x * Math.cos(yaw) - z * Math.sin(yaw)) / d * .7, ac.currentTime, .12); }
-      o.lv += (Math.min(1, rms(o.an) * 7) - o.lv) * .5; if (u.g) { if (!o.sp || o.sp.parent !== u.g) { if (o.sp) o.sp.removeFromParent(); o.sp = o.sp || badge(); o.sp.position.y = 2.3; u.g.add(o.sp); } o.sp.visible = o.lv > .06; o.sp.scale.setScalar(.26 + o.lv * .18); } });
+      o.lv += (Math.min(1, rms(o.an) * 7) - o.lv) * .5; if (u.g && u.g.visible && o.lv > .07) TK.say(i, u.g.position, o.lv, u.f.n, d); });
   }
   document.addEventListener('visibilitychange', live); face();
   return { press, sheet, step, got, join, leave, ice: s => { ice = s; }, hello: () => { [...P.keys()].forEach(shut); if (v) send(); }, gone: shut, muted: u => mu.has(u), mute(u, i) { if (mu.has(u)) mu.delete(u); else { mu.add(u); shut(i); } set('vmu', [...mu].slice(-60).join(',')); }, get v() { return v; }, P, sdp, stop() { dead = 1; document.removeEventListener('visibilitychange', live); [...P.keys()].forEach(shut); stopMic(); if (ac) ac.close().catch(() => {}); } };

@@ -359,8 +359,9 @@ export class Room {
     if (op === 'w3say') { this.wide = Date.now(); const s = JSON.stringify([6, -1, q.x, q.n, q.u]); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.on) try { w.send(s); } catch (e) {} } return { ok: 1 }; }
     if (op === 'to') { let n = 0; for (const w of this.ctx.getWebSockets(String(q.u))) try { w.send(JSON.stringify(q.m)); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
+    if (op === 'qdays') { const D = this.qtb(), m0 = await st.get('m0'), m = await st.get('m'); for (const x of [m0, m]) if (x && x.day !== day) this.qday(x); const L = [...D.exec('SELECT d, n, j FROM qd ORDER BY d DESC LIMIT 60')].map(x => ({ d: x.d, n: x.n, ...JSON.parse(x.j) })); if (m && m.day === day) L.unshift({ d: day, n: m.n, c: m.c, h: m.h || [] }); return { ok: true, day, lim: 50000, L }; }
     if (op === 'use') {
-      let m = await st.get('m'); if (!m || m.day !== day) { if (m) await st.put('m0', m); m = { day, n: 0, c: {} }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; } if (ch) await st.put('m', m); return m;
+      let m = await st.get('m'); if (!m || m.day !== day) { if (m) { await st.put('m0', m); this.qday(m); } m = { day, n: 0, c: {}, h: [] }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; const hi = Math.floor((Date.now() - 8 * 36e5) % 864e5 / 36e5); m.h = m.h || []; while (m.h.length <= hi) m.h.push(0); m.h[hi] += q.c[k]; } if (ch) await st.put('m', m); return m;
     }
     if (op === 'pres') {
       const D = st.sql; D.exec('CREATE TABLE IF NOT EXISTS p(u TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID'); if (q.me) D.exec('INSERT INTO p(u,t) VALUES(?,?) ON CONFLICT(u) DO UPDATE SET t=excluded.t', q.uid, q.me);
@@ -464,6 +465,13 @@ export class Room {
       if (t === 6) { this.w3all([6, a.i, x]); await this.w3far(a, x); return; }
       const P = pos.get(a.i) || a.p, far = Math.hypot(P[0], P[1]) < 260 ? 450 : 300; for (const w of this.ctx.getWebSockets()) { const b = w === ws ? a : w.deserializeAttachment(); if (!b || !b.on) continue; const q = pos.get(b.i) || b.p; if (w === ws || Math.hypot(q[0] - P[0], q[1] - P[1]) <= far) try { w.send(JSON.stringify([16, a.i, x])); } catch (e) {} } return;
     }
+    /* v2.632 23 = กระซิบ [23, รหัสผู้รับ, ข้อความ] เห็นแค่สองคน ไม่เก็บ • 24 = ปิงกับเฟรมของเครื่อง [24, ms, fps] */
+    if (t === 23) {
+      const no = m => { try { ws.send(JSON.stringify([6, 0, m])); } catch (e) {} }; if (now - (a.c || 0) < 900) { ws.serializeAttachment(a); return no('fast'); } const x = mTxt(o[2], 120).replace(/\s+/g, ' ').trim(), i = mInt(o[1], 0, 999); if (!x) return; if (W3BAD.test(x) || /https?:|www\./i.test(x)) return no('bad'); a.c = now; ws.serializeAttachment(a);
+      for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (!b || !b.on || b.i !== i || w === ws) continue; try { w.send(JSON.stringify([23, a.i, x, i])); ws.send(JSON.stringify([23, a.i, x, i])); } catch (e) {} return; } return no('gone');
+    }
+    if (t === 24) { if (now - (a.pf || 0) < 4000) return ws.serializeAttachment(a); a.pf = now; ws.serializeAttachment(a); this.w3all([24, a.i, mInt(o[1], 0, 9999), mInt(o[2], 0, 999)], ws); return; }
+    if (t === 25) { /* กำลังพูดอยู่ไหม บอกคนในรัศมี 45 ม. ให้เห็นป้ายบนหัว */ if (now - (a.sp || 0) < 500 || a.f.v !== 2) return ws.serializeAttachment(a); a.sp = now; ws.serializeAttachment(a); const P = pos.get(a.i) || a.p, m = JSON.stringify([25, a.i, o[1] ? 1 : 0]); for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (!b || !b.on || w === ws) continue; const q = pos.get(b.i) || b.p; if (!o[1] || Math.hypot(q[0] - P[0], q[1] - P[1]) <= 450) try { w.send(m); } catch (e) {} } return; }
     /* v2.621 ปาร์ตี้ในโลก: 11 ชวน [11, รหัส] • 12 ตอบรับ [12, รหัสคนชวน] • 13 ออก • 14 คุยในปาร์ตี้ • 15 พลังชีวิต % (ส่งเฉพาะคนในปาร์ตี้) */
     if (t >= 11 && t <= 15) {
       const all = this.ctx.getWebSockets().map(w => [w, w === ws ? a : w.deserializeAttachment()]).filter(x => x[1] && x[1].on), by = i => all.find(x => x[1].i === i), mem = id => all.filter(x => x[1].pt === id), snd = (w, m) => { try { w.send(JSON.stringify(m)); } catch (e) {} }, list = id => { const M = mem(id); if (M.length === 1) { M[0][1].pt = 0; M[0][0].serializeAttachment(M[0][1]); snd(M[0][0], [12, []]); return; } M.forEach(x => snd(x[0], [12, M.map(y => y[1].i)])); };
@@ -489,6 +497,9 @@ export class Room {
     return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   /* v2.625 ห้อง live: แชตโลก รีแอค และ "อ่านถึงไหน" ของทุกคน • คนละไม่เกิน 5 เครื่อง • รับจากเครื่องแค่ 's' + เวลาที่อ่านถึง */
+  /* v2.632 สถิติโควตารายวัน เก็บ 400 วัน */
+  qtb() { const D = this.ctx.storage.sql; if (!this.qt) { D.exec('CREATE TABLE IF NOT EXISTS qd(d TEXT PRIMARY KEY, n INTEGER, j TEXT) WITHOUT ROWID'); this.qt = 1; } return D; }
+  qday(m) { const D = this.qtb(); D.exec('INSERT INTO qd(d,n,j) VALUES(?,?,?) ON CONFLICT(d) DO UPDATE SET n=excluded.n, j=excluded.j WHERE excluded.n>=qd.n', m.day, m.n, JSON.stringify({ c: m.c, h: m.h || [] })); D.exec('DELETE FROM qd WHERE d<?', new Date(Date.parse(m.day) - 400 * 864e5).toISOString().slice(0, 10)); }
   seenTb() { const D = this.ctx.storage.sql; if (!this.sn) { D.exec('CREATE TABLE IF NOT EXISTS sn(u TEXT PRIMARY KEY, t INTEGER, at INTEGER) WITHOUT ROWID'); this.sn = 1; } return D; }
   livein(uid) {
     const mine = this.ctx.getWebSockets(uid); if (mine.length >= 5) try { mine[0].close(4000, 'busy'); } catch (e) {} if (this.ctx.getWebSockets().length >= 5000) return new Response('full', { status: 503 });
@@ -616,6 +627,8 @@ export default {
       const sigStr = Object.keys(params).sort().map(k => k + '=' + params[k]).join('&') + env.CLD_SECRET;
       return J({ ok: true, fields: { ...params, api_key: env.CLD_KEY, signature: await sha1(sigStr) } });
     }
+
+    if (op === 'quotalog') { if (!env.ROOM) return J({ error: 'off' }, 503); if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); return J(await room(env, 'meter', 'qdays', {})); }
 
     if (op === 'usage') {
       if (!(await isStaff(u, tok, env, false))) return J({ error: 'forbidden' }, 403);
