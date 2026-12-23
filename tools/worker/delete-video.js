@@ -192,10 +192,12 @@ const room = (env, name, path, body) => env.ROOM.get(env.ROOM.idFromName(name)).
 async function fsRun(tok, sq) { const r = await fetch(FS + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) }); if (!r.ok) throw new Error('fs ' + r.status); return (await r.json()).filter(x => x.document).map(x => fsDoc(x.document)); }
 const wVal = (v) => 'arrayValue' in v ? ((v.arrayValue.values) || []).map(fsVal) : fsVal(v);
 const passes = (d, W) => (W || []).every(w => { const x = d[w[0]], v = wVal(w[2]); return w[1] === 'IN' ? v.includes(x) : x === v; });
+/* สตอรี่/โน้ตที่หมดเวลาแล้วไม่ต้องเก็บและไม่ต้องส่ง */
+const alive = (x) => !(Number(x.d.expiresAt) > 0) || Number(x.d.expiresAt) > Date.now();
 const whereOf = (W) => { const f = W.map(w => ({ fieldFilter: { field: { fieldPath: w[0] }, op: w[1], value: w[2] } })); return f.length > 1 ? { compositeFilter: { op: 'AND', filters: f } } : f[0]; };
 /* spec: { c คอลเลกชัน, n จำนวน, w เงื่อนไข, desc, f ฟิลด์ที่ส่ง, ttl วิอ่านทั้งชุดใหม่, soft วิที่ใช้แคชใกล้ตัวได้ } */
 async function shared(env, tok, k, q) {
-  const ck = new Request('https://copy.cache/v2/' + k), c = caches.default, now = Date.now(); let cur = null, stale = false;
+  const ck = new Request('https://copy.cache/v3/' + k), c = caches.default, now = Date.now(); let cur = null, stale = false;
   try { const h = await c.match(ck); if (h) cur = await h.json(); } catch (e) {} if (cur && now - cur.got < q.soft * 1000) return { cur, stale: now - cur.full > q.ttl * 3000 };
   const near = async () => { cur.got = Date.now(); try { await c.put(ck, new Response(JSON.stringify(cur), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })); } catch (e) {} };
   if (env.ROOM) { try { const g = await room(env, 'copy', 'get', { k }); if (g && g.docs && (!cur || g.full >= cur.full || g.at > cur.at)) cur = g; } catch (e) {} }
@@ -203,7 +205,7 @@ async function shared(env, tok, k, q) {
   const g = await hit('full:' + k, 3, 30); let ok = false;
   if (g.ok || !cur) try {
     const sq = { from: [{ collectionId: q.c }], limit: q.n }; if (q.w) sq.where = whereOf(q.w); if (q.desc) sq.orderBy = [{ field: { fieldPath: 'ts' }, direction: 'DESCENDING' }]; if (q.f) sq.select = { fields: q.f.map(f => ({ fieldPath: f })) };
-    const docs = await fsRun(tok, sq), same = cur && JSON.stringify(cur.docs) === JSON.stringify(docs); cur = { at: same ? cur.at : Date.now(), full: Date.now(), docs }; ok = true; await near(); await used(env, { ['~' + q.c]: Math.max(1, docs.length) });
+    const docs = (await fsRun(tok, sq)).filter(alive), same = cur && JSON.stringify(cur.docs) === JSON.stringify(docs); cur = { at: same ? cur.at : Date.now(), full: Date.now(), docs }; ok = true; await near(); await used(env, { ['~' + q.c]: Math.max(1, docs.length) });
     if (env.ROOM) try { await room(env, 'copy', 'put', { k, cur }); } catch (e) {}
   } catch (e) {}
   if (!ok) { if (!cur) return null; stale = now - cur.full > q.ttl * 3000; } return { cur, stale };
@@ -219,7 +221,7 @@ async function bumpOp(body, tok, uid, env) {
   for (const x of L) {
     let doc = null; try { const r = await fetch(FS + '/' + x.c + '/' + encodeURIComponent(x.id), { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 403) { if (!/^(posts|stories|notes)$/.test(x.c)) continue; } else if (r.status !== 404) { if (!r.ok) { miss.push(x.c + '/' + x.id); continue; } doc = fsDoc(await r.json()); } } catch (e) { miss.push(x.c + '/' + x.id); continue; } n++;
     if (CAST[x.c]) try { await room(env, 'live', 'cast', { m: [CAST[x.c], String(x.id), doc ? doc.d : null] }); } catch (e) {}
-    for (const [k, q] of M[x.c]) { const inn = !!doc && passes(doc.d, q.w), d = inn ? (q.f ? Object.fromEntries(q.f.filter(f => f in doc.d).map(f => [f, doc.d[f]])) : doc.d) : null; try { const z = await room(env, 'copy', 'patch', { k, id: String(x.id), d, n: q.n, desc: q.desc ? 1 : 0 }); if (z.hit || !z.ok) await caches.default.delete(new Request('https://copy.cache/v2/' + k)); } catch (e) {} }
+    for (const [k, q] of M[x.c]) { const inn = !!doc && passes(doc.d, q.w), d = inn ? (q.f ? Object.fromEntries(q.f.filter(f => f in doc.d).map(f => [f, doc.d[f]])) : doc.d) : null; try { const z = await room(env, 'copy', 'patch', { k, id: String(x.id), d, n: q.n, desc: q.desc ? 1 : 0 }); if (z.hit || !z.ok) await caches.default.delete(new Request('https://copy.cache/v3/' + k)); } catch (e) { try { await caches.default.delete(new Request('https://copy.cache/v3/' + k)); } catch (e2) {} } }
   }
   if (n) await used(env, { '~bump': n }); return J(miss.length ? { ok: true, n, miss } : { ok: true, n });
 }
@@ -236,7 +238,7 @@ async function feedOp(body, tok, env) {
 /* v2.585 หลายชนิดในคำขอเดียว: q = { posts: รุ่นที่มี, … } รุ่นเดิม = { same } ลดคำขอ Worker (ฟรี 100,000/วัน) และข้อมูลที่ส่ง */
 async function feedsOp(body, tok, env) {
   const q = body.q && typeof body.q === 'object' ? body.q : {}, r = {}, day = lastDaysW(1)[0].replace(/-/g, '');
-  await Promise.all(Object.keys(q).filter(k => FEEDQ[k]).map(async k => { const s = FEEDQ[k](), z = await shared(env, tok, 'f:' + k, s); if (!z) return; const v = z.cur.at + ':' + day; r[k] = q[k] === v ? { same: true, at: v } : { at: v, stale: z.stale, docs: z.cur.docs.filter(x => passes(x.d, s.w)) }; }));
+  await Promise.all(Object.keys(q).filter(k => FEEDQ[k]).map(async k => { const s = FEEDQ[k](), z = await shared(env, tok, 'f:' + k, s); if (!z) return; const v = z.cur.at + ':' + day; const H = k === 'stories' && body.h && Array.isArray(body.h.stories) ? new Set(body.h.stories.slice(0, 400).map(String)) : null; /* v2.631 รูปสตอรี่อันละ ~0.4 MB ส่งเฉพาะที่เครื่องนั้นยังไม่มี */ r[k] = q[k] === v ? { same: true, at: v } : { at: v, stale: z.stale, docs: z.cur.docs.filter(x => alive(x) && !(H && H.has(x.id)) && passes(x.d, s.w)) }; }));
   return J({ ok: true, r });
 }
 /* ===== v2.565 สำเนาข้อมูลสาธารณะชุดใหญ่: Firestore ฟรีอ่านได้ 50,000 เอกสาร/วันรวมทุกคน จึงอ่านครั้งเดียวต่อรอบแล้วแจกจากแคช • Firestore เต็ม/ล่ม = ส่งสำเนาล่าสุด (เก็บ 7 วัน)
@@ -344,12 +346,15 @@ export class Room {
   /* v2.585 ห้องข้อมูลกลาง: copy = สำเนาเอกสารสาธารณะ • meter = ยอดอ่านต่อวัน • pres = ออนไลน์ล่าสุด (เรียกจากใน Worker เท่านั้น) */
   async data(op, q) {
     const st = this.ctx.storage, day = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10);
-    if (op === 'get') return (await st.get('c:' + q.k)) || {};
-    if (op === 'put') { await st.put('c:' + q.k, q.cur); return { ok: 1 }; }
+    /* v2.631 ช่องเก็บหนึ่งช่องรับได้ไม่เกิน 2 MB: สตอรี่รูป 5-6 อันก็เกิน บันทึกพังแบบเงียบ อันใหม่จึงไม่ถึงคนอื่น → หั่นเป็นท่อนละ 1.5 MB */
+    const load = async (k) => { const h = await st.get('c:' + k); if (!h) return null; if (!h.parts) return k === 'f:stories' ? null : h; /* สำเนาสตอรี่แบบเก่าอาจค้าง อ่านใหม่ครั้งเดียว */ const m = await st.get(Array.from({ length: h.parts }, (_, i) => 'c:' + k + '#' + i)), B = []; for (let i = 0; i < h.parts; i++) { const x = m.get('c:' + k + '#' + i); if (!x) return null; B.push(x); } return JSON.parse(await new Blob(B).text()); };
+    const save = async (k, cur) => { const b = new TextEncoder().encode(JSON.stringify(cur)), n = Math.ceil(b.length / 1.5e6), old = ((await st.get('c:' + k)) || {}).parts || 0; if (n > 60) throw new Error('big'); const E = {}; for (let i = 0; i < n; i++) E['c:' + k + '#' + i] = b.slice(i * 1.5e6, (i + 1) * 1.5e6); E['c:' + k] = { parts: n }; await st.put(E); if (old > n) await st.delete(Array.from({ length: old - n }, (_, i) => 'c:' + k + '#' + (n + i))); };
+    if (op === 'get') return (await load(q.k)) || {};
+    if (op === 'put') { await save(q.k, q.cur); return { ok: 1 }; }
     if (op === 'patch') {
-      const cur = await st.get('c:' + q.k); if (!cur) return { ok: 0 }; const i = cur.docs.findIndex(x => x.id === q.id); if (i < 0 && !q.d) return { ok: 1 };
+      const cur = await load(q.k); if (!cur) return { ok: 0 }; const i = cur.docs.findIndex(x => x.id === q.id); if (i < 0 && !q.d) return { ok: 1 };
       if (q.d) { if (i >= 0) { if (JSON.stringify(cur.docs[i].d) === JSON.stringify(q.d)) return { ok: 1 }; cur.docs[i] = { id: q.id, d: q.d }; } else cur.docs.unshift({ id: q.id, d: q.d }); if (q.desc) cur.docs.sort((a, b) => (b.d.ts || 0) - (a.d.ts || 0)); cur.docs = cur.docs.slice(0, q.n); } else cur.docs.splice(i, 1);
-      cur.at = Math.max(Date.now(), cur.at + 1); await st.put('c:' + q.k, cur); return { ok: 1, hit: 1 };
+      cur.docs = cur.docs.filter(alive); cur.at = Math.max(Date.now(), cur.at + 1); await save(q.k, cur); return { ok: 1, hit: 1 };
     }
     if (op === 'w3say') { this.wide = Date.now(); const s = JSON.stringify([6, -1, q.x, q.n, q.u]); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && a.on) try { w.send(s); } catch (e) {} } return { ok: 1 }; }
     if (op === 'to') { let n = 0; for (const w of this.ctx.getWebSockets(String(q.u))) try { w.send(JSON.stringify(q.m)); n++; } catch (e) {} return { ok: 1, n }; }

@@ -6,12 +6,20 @@ export function net(X) {
   const { A, S, el, $, p, scene, label, cam, max, far } = X, P = new Map(); let hi = null, ws = null, my = 0, tries = 0, tmr = 0, hb = 0, dead = false, sT = 0, last = '', idle = 0, first = 1, jn = 0, why = 'กำลังต่อโลกออนไลน์', on = A.net !== undefined && A.netOn !== false;
   const box = $('.jn'), chip = $('.ol'), esc = s => String(s || '').slice(0, 24); let q = [], showing = 0; const pty = new Map(), hpP = new Map(), more = new Map(); let lastH = -1, lastP = -1, reT = 0; const out = m => { if (ws && ws.readyState === 1 && my) { ws.send(JSON.stringify(m)); return true; } return false; };
   /* แจ้งคนเข้า-ออก: หลายคนพร้อมกันรวมเป็นใบเดียว ไม่บังการเล่น */
-  function tell(n, inn, more) { if (A.netTell && !A.netTell()) return; q.push([n, inn, more]); pump(); }
-  function pump() { if (showing || !q.length || dead) return; const inn = q[0][1], same = q.filter(x => x[1] === inn), x = same[0]; q = same.length > 2 ? q.filter(y => y[1] !== inn) : (q.shift(), q); const d = document.createElement('div'); d.className = inn ? 'in' : 'out'; d.innerHTML = '<i></i><b></b><span></span>'; d.children[1].textContent = x[2] || esc(x[0]); d.children[2].textContent = x[2] ? '' : (same.length > 2 ? 'กับอีก ' + (same.length - 1) + ' คน ' : '') + (inn ? 'เข้ามาในโลก' : 'ออกจากโลกแล้ว'); box.appendChild(d); showing = 1; if (inn) A.sfx2 && A.sfx2('join'); setTimeout(() => d.classList.add('bye'), 2900); setTimeout(() => { d.remove(); showing = 0; pump(); }, 3250); }
+  function tell(f, inn, more) { if (A.netTell && !A.netTell()) return; q.push([f, inn, more]); pump(); }
+  /* v2.631 การ์ดแก้วบอกคนเข้า: หน้า ชื่อ สาย เลเวล สีตามสาย • นิ้วแตะเพื่อชวนปาร์ตี้ คอมกด Tab */
+  const fc = f => '<i class="fc" style="--h:' + hx(f.h) + ';--k:' + hx(f.k) + ';--q:' + hx(f.c) + '"><s></s></i>', hx = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#8a94c8';
+  function pump() {
+    if (showing || !q.length || dead) return; const inn = q[0][1], same = q.filter(x => x[1] === inn && !x[2]), x = q[0]; let F; if (x[2]) { F = x[2]; q.shift(); } else if (same.length > 2) { F = same.map(y => y[0]); q = q.filter(y => y[1] !== inn || y[2]); } else { F = [x[0]]; q.shift(); }
+    const f = F[0], c = X.CLS[f.j] || X.CLS[''], d = document.createElement('div'); d.className = 'jc ' + (inn ? 'in' : 'out'); d.style.setProperty('--c', c.c); d.innerHTML = '<u></u><span class="fs">' + F.slice(0, 3).map(fc).join('') + '</span><span class="jt"><b></b><small></small></span>' + (inn && F.length === 1 ? X.mob ? '<button type="button">ชวน</button>' : '<kbd>Tab</kbd>' : '');
+    d.querySelector('b').textContent = F.length > 1 ? esc(f.n) + ' และอีก ' + (F.length - 1) + ' คน' : esc(f.n); d.querySelector('small').textContent = x[2] ? 'กำลังเล่นอยู่ในโลกนี้' : inn ? (F.length > 1 ? 'เข้ามาในโลก' : 'เข้ามาในโลก • ' + c.n + ' เลเวล ' + (f.l | 0)) : 'ออกจากโลกแล้ว';
+    const b = d.querySelector('button'); if (b) b.addEventListener('click', e => { e.stopPropagation(); if (P.has(f.i) && out([11, f.i])) { b.textContent = 'ส่งแล้ว'; b.disabled = true; X.sfx('ok'); } });
+    box.appendChild(d); showing = 1; X.sfx(inn ? 'join' : 'tap'); const T0 = inn ? 5200 : 2600; setTimeout(() => d.classList.add('bye'), T0); setTimeout(() => { d.remove(); showing = 0; pump(); }, T0 + 350);
+  }
   const count = () => { const n = ws && my ? P.size + 1 : 0; chip.textContent = n ? n + ' คนออนไลน์' : tries > 1 || !on ? 'ออฟไลน์' : ''; chip.classList.toggle('on', !!chip.textContent); el.classList.toggle('oln', !!n); };
-  function add(f, a, quiet) { if (!f || f.i === my) return; drop(f.i, 1); P.set(f.i, { f, x: a[0] / 10, z: a[1] / 10, y: a[2] / 10, r: a[3] / 100, s: a[4] | 0, sp: 0, g: null, t: Math.random() * 9, at: 0 }); if (!quiet) tell(f.n, 1); count(); }
+  function add(f, a, quiet) { if (!f || f.i === my) return; drop(f.i, 1); P.set(f.i, { f, x: a[0] / 10, z: a[1] / 10, y: a[2] / 10, r: a[3] / 100, s: a[4] | 0, sp: 0, g: null, t: Math.random() * 9, at: 0 }); if (!quiet) tell(f, 1); count(); }
   const free = o => { if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); } };
-  function drop(i, quiet) { const u = P.get(i); if (!u) return; X.vo().gone(i); free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f.n, 0); count(); }
+  function drop(i, quiet) { const u = P.get(i); if (!u) return; X.vo().gone(i); free(u.g); free(u.q); P.delete(i); if (!quiet) tell(u.f, 0); count(); }
   /* v2.627 สร้างคนใหม่ทีละส่วน เฟรมละชิ้น: ตัว → น้อง → ป้ายชื่อ คนเข้าพร้อมกันหลายคนจึงไม่สะดุด */
   function body(u) {
     const k = u.bs = (u.bs || 0) + 1; if (k === 1) { const w = unpack(u.f.w); u.g0 = deck(person({ sex: u.f.g, skin: u.f.k, hair: u.f.h, cloth: w.o ? IT[w.o].c : u.f.c, cloth2: '#fff', wand: 1 }), w); return; }
@@ -21,7 +29,7 @@ export function net(X) {
   function msg(e) {
     let o; try { o = JSON.parse(e.data); } catch (x) { return; } if (!Array.isArray(o)) return; const t = o[0];
     if (t === 1) { const u = P.get(o[1]); if (u) { u.x = o[2] / 10; u.z = o[3] / 10; u.y = o[4] / 10; u.r = o[5] / 100; u.s = o[6] | 0; } }
-    else if (t === 2) { my = o[1]; [...P.keys()].forEach(i => drop(i, 1)); (o[2] || []).forEach(x => add(x[0], x[1], 1)); count(); X.vo().hello(); if (first) { first = 0; if (P.size) tell('', 1, 'มีผู้เล่นอื่นอยู่ในโลก ' + P.size + ' คน'); } }
+    else if (t === 2) { my = o[1]; [...P.keys()].forEach(i => drop(i, 1)); (o[2] || []).forEach(x => add(x[0], x[1], 1)); count(); X.vo().hello(); if (first) { first = 0; if (P.size) tell(null, 1, [...P.values()].map(u => u.f)); } }
     else if (t === 3) add(o[1], o[2]); else if (t === 4) drop(o[1]);
     else if (t === 10) { const u = o[1] && P.get(o[1].i); if (u) { u.f = o[1]; free(u.g); free(u.q); u.g = u.q = u.g0 = u.q0 = null; u.bs = 0; } }
     else if (t === 11) { if (!o[1]) X.tip({ party: 'คนนี้มีปาร์ตี้อยู่แล้ว', full: 'ปาร์ตี้เต็มแล้ว (5 คน)', gone: 'คำชวนหมดอายุหรือเขาออกไปแล้ว' }[o[2]] || 'ชวนไม่สำเร็จ'); else { const u = P.get(o[1]); if (u) X.asked(o[1], u.f); } }
@@ -33,7 +41,7 @@ export function net(X) {
     else if (t === 6 && !o[1]) X.refused(o[2]);
   }
   async function join() {
-    clearTimeout(tmr); if (dead || ws || jn || !on || document.hidden || !S.ch0) return; jn = 1; /* กันต่อซ้อนสองสาย: สายหลังเตะสายแรกหลุดแล้วเกมคิดว่าเปิดจากอีกเครื่อง */ let c = null; try { c = await Promise.race([A.net(), new Promise(r => setTimeout(r, 9000))]); } catch (e) {} jn = 0; if (!c || dead || ws || !on) { if (dead || ws || !on) return; ws = null; why = navigator.onLine === false ? 'เครื่องนี้ไม่มีเน็ต' : 'เข้าสู่ระบบบัญชี RealWorld ก่อน ถึงจะเห็นผู้เล่นคนอื่น'; return c === false ? 0 : later(); }
+    clearTimeout(tmr); if (dead || ws || jn || !on || document.hidden || X.making()) return; /* v2.631 เดิมรอ S.ch0 ซึ่งเซฟก่อนมีหน้าสร้างตัวละครไม่มี ผู้เล่นรุ่นแรกทุกคนจึงไม่เคยต่อออนไลน์ */ jn = 1; /* กันต่อซ้อนสองสาย: สายหลังเตะสายแรกหลุดแล้วเกมคิดว่าเปิดจากอีกเครื่อง */ let c = null; try { c = await Promise.race([A.net(), new Promise(r => setTimeout(r, 9000))]); } catch (e) {} jn = 0; if (!c || dead || ws || !on) { if (dead || ws || !on) return; ws = null; why = navigator.onLine === false ? 'เครื่องนี้ไม่มีเน็ต' : 'เข้าสู่ระบบบัญชี RealWorld ก่อน ถึงจะเห็นผู้เล่นคนอื่น'; return c === false ? 0 : later(); }
     let w; try { w = new WebSocket(c[0], c[1]); } catch (e) { ws = null; return later(); } ws = w;
     const inf = () => ({ w: pack(S.eq), n: A.me.name, l: S.lv, h: A.me.hair, c: A.me.cloth, k: A.me.skin, g: A.me.sex, j: S.cls, p: A.pet.id, pc: A.pet.col, pn: A.pet.name, x: Math.round(p.x * 10), z: Math.round(p.z * 10) }); hi = () => { if (w.readyState === 1) w.send(JSON.stringify([0, inf()])); }; w.onopen = () => { tries = 0; last = ''; hi(); clearInterval(hb); hb = setInterval(() => { if (w.readyState === 1) w.send('p'); }, 40000); };
     w.onmessage = msg; w.onclose = e => { if (ws !== w) return; ws = null; my = 0; clearInterval(hb); [...P.keys()].forEach(i => drop(i, 1)); if (pty.size) { pty.clear(); X.party(); } count(); if (e.code === 4001) { on = false; why = 'บัญชีนี้กำลังเล่นอยู่ที่อีกเครื่อง ออนไลน์ได้ทีละเครื่อง'; count(); X.tip('เปิดโลกนี้จากอีกเครื่องแล้ว เครื่องนี้เล่นคนเดียวต่อ'); return; } why = navigator.onLine === false ? 'เครื่องนี้ไม่มีเน็ต' : 'เซิร์ฟเวอร์ออนไลน์ยังไม่ตอบ (รหัส ' + e.code + ') กำลังลองใหม่ให้เอง'; later(); };
