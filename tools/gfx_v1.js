@@ -15,7 +15,7 @@
   var GD = { part: 100, anim: 2, glow: 2, blur: 2, w3: 'auto', w3s: 'auto', w3f: 0 }, gx = function (k) { var v = get('rw_gx_' + k, null); return v == null ? GD[k] : isNaN(+v) || v === '' ? v : +v; }; function TEST() { var t = json('rw_gfx_test'); return t && Date.now() - t.ts < 90 * 864e5 ? t : null; }
   function base() {
     var d = dev(), t = TEST(); if (t && t.rec >= 0) return Math.max(1, t.rec);
-    var m = cfg.models && cfg.models[modelKey(d.model)]; if (typeof m === 'number' && m >= 0 && m <= 4) return m;
+    var m = cfg.models && cfg.models[modelKey(d.model)]; if (typeof m !== 'number' && cfg.models && d.base) m = cfg.models[modelKey(d.base)]; if (typeof m === 'number' && m >= 0 && m <= 4) return m;
     var c = navigator.hardwareConcurrency || 0, r = navigator.deviceMemory || 0, ios = /iPhone|iPad|iPod/.test(navigator.userAgent), h = Math.max(screen.width, screen.height);
     if (d.tier === 'low' || (r && r <= 2) || (c && c <= 2)) return 1; if (ios && h <= 736) return 2; /* iPhone รุ่นปุ่มโฮม */ if (d.tier === 'high') return 3; if (d.tier === 'mid' || (r && r <= 4) || (!ios && c && c <= 4)) return 2; return 3;
   }

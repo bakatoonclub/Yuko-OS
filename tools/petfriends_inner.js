@@ -172,7 +172,7 @@
         if (!S) return; let el = document.getElementById('rwRelPn'); if (el) el.remove();
         el = document.createElement('div'); el.id = 'rwRelPn';
         const esc = escapeHtml, here = PL.cu && PL.d;
-        const list = Object.keys(S.rel || {}).map(function (k) { return S.rel[k]; }).sort(function (a, b) { return b.xp - a.xp; });
+        const list = Object.keys(S.rel || {}).map(function (k) { return Object.assign({ id: k }, S.rel[k]); }).sort(function (a, b) { return b.xp - a.xp; });
         let palAct = '';
         if (here) {
           const r = palRel(), lv = palLv(r.xp), theirSex = PL.d.sex;
@@ -186,10 +186,11 @@
         el.innerHTML = '<div class="sh"><div class="hd"><b>💞 สายสัมพันธ์ของ ' + esc(S.name) + '</b><button type="button" data-rl="x">✕</button></div>' +
           '<div class="sx">เพศน้องเรา: ' + Object.keys(PAL_SEX).map(function (k) { return '<button type="button" data-sex="' + k + '"' + (S.sex === k ? ' class="on"' : '') + '>' + PAL_SEX[k] + '</button>'; }).join('') + '</div>' +
           (here ? '<div class="now"><b>ตอนนี้อยู่กับ ' + esc(PL.d.name) + (PL.d.sex ? ' ' + esc(PAL_SEX[PL.d.sex] || '') : '') + '</b>' + palAct + '</div>' : '') +
-          '<div class="ls">' + (list.length ? list.map(function (r) { const lv = palLv(r.xp), nx = PAL_RL[lv + 1], pc = nx ? Math.round((r.xp - PAL_RL[lv][0]) / (nx[0] - PAL_RL[lv][0]) * 100) : 100; return '<div class="r"><b>' + (r.lover ? '💞 ' : '🐾 ') + esc(r.name) + '</b><small>เจ้าของ: ' + esc(r.owner) + ' • ' + (r.lover ? 'คู่รัก' : PAL_RL[lv][1]) + ' • ' + r.xp + ' แต้ม • เจอกัน ' + r.n + ' วัน • ตีกัน ' + r.fight + ' ครั้ง</small><i><u style="width:' + pc + '%"></u></i></div>'; }).join('') : '<p>ยังไม่รู้จักใคร ลองไปเยี่ยมบ้านเพื่อนดูสิ</p>') + '</div></div>';
+          '<div class="ls">' + (list.length ? list.map(function (r) { const lv = palLv(r.xp), nx = PAL_RL[lv + 1], pc = nx ? Math.round((r.xp - PAL_RL[lv][0]) / (nx[0] - PAL_RL[lv][0]) * 100) : 100; return '<div class="r" role="button" tabindex="0" data-pet="' + esc(r.id) + '" data-on="' + esc(r.owner) + '" aria-label="ดูโปรไฟล์ ' + esc(r.name) + '"><b>' + (r.lover ? '💞 ' : '🐾 ') + esc(r.name) + '</b><small>เจ้าของ: ' + esc(r.owner) + ' • ' + (r.lover ? 'คู่รัก' : PAL_RL[lv][1]) + ' • ' + r.xp + ' แต้ม • เจอกัน ' + r.n + ' วัน • ตีกัน ' + r.fight + ' ครั้ง</small><i><u style="width:' + pc + '%"></u></i></div>'; }).join('') : '<p>ยังไม่รู้จักใคร ลองไปเยี่ยมบ้านเพื่อนดูสิ</p>') + '</div></div>';
         el.addEventListener('click', function (e) {
           if (e.target === el) return el.remove();
           const x = e.target.closest('[data-sex]'); if (x) { setSex(S.skin, x.getAttribute('data-sex')); return palPanel(); }
+          const pv = e.target.closest('[data-pet]'); if (pv) { if (pv.dataset.w) return; pv.dataset.w = 1; Promise.resolve(window.rwPetView(pv.dataset.pet, pv.dataset.on)).then(function () { delete pv.dataset.w; const v = document.getElementById('rwPetVw'); if (v) v.style.zIndex = 99996; }); return; } /* v2.599 แตะแถว = ดูโปรไฟล์น้องตัวนั้น ปิดแล้วกลับมาที่รายการเดิม */
           const b = e.target.closest('[data-rl]'); if (!b) return; const k = b.getAttribute('data-rl'); el.remove(); if (k !== 'x') palLoveDo(k).then(palPanel);
         });
         document.body.appendChild(el);
@@ -199,7 +200,7 @@
         c.textContent = '#rwPlRel{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9410;padding:10px 15px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#db2777,#7c3aed);box-shadow:0 8px 22px rgba(219,39,119,.45)}' +
           '#rwRelPn{position:fixed;inset:0;z-index:99995;background:rgba(2,6,23,.8);display:flex;align-items:flex-end;justify-content:center;color:#fff}#rwRelPn .sh{width:100%;max-width:440px;max-height:85dvh;overflow-y:auto;padding:14px 14px max(env(safe-area-inset-bottom),18px);border-radius:24px 24px 0 0;background:#171224}#rwRelPn .hd{display:flex;justify-content:space-between}#rwRelPn p{font-size:12px;color:#cbd5e1;margin-top:6px}' +
           '#rwRelPn .sx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px}#rwRelPn button{padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:800}#rwRelPn button.on,#rwRelPn button.pri{background:linear-gradient(135deg,#db2777,#7c3aed)}#rwRelPn .now{margin-top:10px;padding:10px;border-radius:16px;background:rgba(219,39,119,.16)}#rwRelPn .now button{margin:8px 6px 0 0}' +
-          '#rwRelPn .r{margin-top:8px;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.06)}#rwRelPn .r small{display:block;font-size:11px;color:#94a3b8}#rwRelPn .r i{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}#rwRelPn .r u{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#a78bfa)}' +
+          '#rwRelPn .r{margin-top:8px;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.06)}#rwRelPn .r{position:relative;padding-right:38px;cursor:pointer;transition:transform .15s}#rwRelPn .r:active{transform:scale(.97)}#rwRelPn .r[data-w]{opacity:.6}#rwRelPn .r:after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-5px;border:solid #c9ced8;border-width:2px 2px 0 0;transform:rotate(45deg)}#rwRelPn .r small{display:block;font-size:11px;color:#94a3b8}#rwRelPn .r i{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}#rwRelPn .r u{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#a78bfa)}' +
           ':is(#rwPl,#rwPl2) .bb{white-space:normal!important;width:max-content;max-width:170px;text-align:center;line-height:1.35}';
         document.head.appendChild(c);
       }
