@@ -204,12 +204,12 @@ async function used(env, c) { if (env.ROOM) try { await room(env, 'meter', 'use'
 const BUMP = () => { const m = {}; for (const k in FEEDQ) { const q = FEEDQ[k](); (m[q.c] = m[q.c] || []).push(['f:' + k, q]); } for (const k in PACKQ) { const q = packSpec(k); if (k !== 'stats') (m[q.c] = m[q.c] || []).push(['p:' + k, q]); } return m; };
 async function bumpOp(body, tok, uid, env) {
   { const g = await hit('bump:' + uid, 120, 600); if (!g.ok) return TOO(g.retry); } if (!env.ROOM) return J({ ok: false });
-  const M = BUMP(), L = (Array.isArray(body.L) ? body.L : []).filter(x => x && M[x.c] && /^[A-Za-z0-9_.~-]{1,180}$/.test(String(x.id || ''))).slice(0, 12); let n = 0;
+  const M = BUMP(), L = (Array.isArray(body.L) ? body.L : []).filter(x => x && M[x.c] && /^[A-Za-z0-9_.~-]{1,180}$/.test(String(x.id || ''))).slice(0, 12), miss = []; let n = 0;
   for (const x of L) {
-    let doc = null; try { const r = await fetch(FS + '/' + x.c + '/' + encodeURIComponent(x.id), { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 403) { if (!/^(posts|stories|notes)$/.test(x.c)) continue; } else if (r.status !== 404) { if (!r.ok) continue; doc = fsDoc(await r.json()); } } catch (e) { continue; } n++;
+    let doc = null; try { const r = await fetch(FS + '/' + x.c + '/' + encodeURIComponent(x.id), { headers: { Authorization: 'Bearer ' + tok } }); if (r.status === 403) { if (!/^(posts|stories|notes)$/.test(x.c)) continue; } else if (r.status !== 404) { if (!r.ok) { miss.push(x.c + '/' + x.id); continue; } doc = fsDoc(await r.json()); } } catch (e) { miss.push(x.c + '/' + x.id); continue; } n++;
     for (const [k, q] of M[x.c]) { const inn = !!doc && passes(doc.d, q.w), d = inn ? (q.f ? Object.fromEntries(q.f.filter(f => f in doc.d).map(f => [f, doc.d[f]])) : doc.d) : null; try { const z = await room(env, 'copy', 'patch', { k, id: String(x.id), d, n: q.n, desc: q.desc ? 1 : 0 }); if (z.hit || !z.ok) await caches.default.delete(new Request('https://copy.cache/v2/' + k)); } catch (e) {} }
   }
-  if (n) await used(env, { '~bump': n }); return J({ ok: true, n });
+  if (n) await used(env, { '~bump': n }); return J(miss.length ? { ok: true, n, miss } : { ok: true, n });
 }
 const FEEDQ = {
   posts: () => ({ c: 'posts', n: 150, ttl: 1200, soft: 40, w: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
@@ -232,7 +232,7 @@ async function feedsOp(body, tok, env) {
 const S = (v) => ({ stringValue: v });
 const PACKQ = {
   staff: ['roles', 1800, 200, ['role', 'IN', { arrayValue: { values: ['owner', 'admin', 'moderator', 'manager', 'streamer', 'vtuber', 'creator', 'voice', 'helper'].map(S) } }], 0, ['role']],
-  banned: ['roles', 3600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 21600, 300], supporters: ['supporters', 21600, 500], perks: ['perks', 21600, 50, null, 1],
+  banned: ['roles', 3600, 300, ['role', 'EQUAL', S('banned')], 0, ['role']], verified: ['verified', 3600, 300], supporters: ['supporters', 21600, 500], perks: ['perks', 21600, 50, null, 1],
   stats: ['stats', 21600, 1500], memes: ['memes', 10800, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 43200, 150, null, 1],
   /* เสียงจำกัดอายุ: ส่งสำเนาได้เฉพาะคนที่กฎ Firestore ยอมให้อ่าน (ลองอ่าน 1 ชิ้นด้วยสิทธิ์ของคนนั้น จำผล 6 ชม.) */
   voice13: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live13')], 0, null, 1], voice18: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live18')], 0, null, 1],
