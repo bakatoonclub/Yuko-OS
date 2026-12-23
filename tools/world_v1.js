@@ -131,7 +131,7 @@
   }
   async function open3(info) {
     if (busy || document.getElementById('rwWld')) return; busy = 1; const P = core() || {}, cu = typeof getCurrentUser === 'function' ? getCurrentUser() || {} : {}, id = P.skin || 'k_ghost', it = window.rwPetItem && window.rwPetItem(id); let h = 0; String(cu.id || 'x').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
-    const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
+    window.__rwGm = 1; const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
     try {
       const got = await Promise.all([import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), Promise.race([fetch(new URL('world/data.json?v=' + APP_VERSION, location.href).href).then(function (r) { return r.ok ? r.json() : null; }), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () { return null; })]), DT = got[1] || undefined, mod = got[0], D = window.rwDev || {}, H0 = document.documentElement.classList;
       try { localStorage.setItem('rw_w3_open', '1'); } catch (e) {}
@@ -149,13 +149,13 @@
         newVer: newVer, onVer: function (f) { verF = f; }, update: function () { try { window.rwPetCore.save(); } catch (e) {} reloadLatestVersion(); }, backup: function (o) { const p = core(); if (p && !p.wdOld) p.wdOld = o; }, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
         actor: function () { const C = window.YukoCloud; return !!(C && C.user && (C.myRole === 'owner' || window.rwVoiceActor)); }, studio: function (id, back) { side(function () { if (window.rwW3Vox) window.rwW3Vox.open(id); else window.rwVoiceStudio('new', id); }, ['rwVx', 'rwVo'])(back); },
         party: window.rwPartyOpen ? side(function () { window.rwPartyOpen(); }, 'rwMg') : null, mart: function (t, back) { side(function () { window.rwPmk.open(t === 'sell' ? 'mine' : 'shop'); }, ['rwPmkW', 'rwPmkS'])(back); },
-        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { document.documentElement.classList.remove('rwInWorld'); window.__rw3d = null; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
+        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { document.documentElement.classList.remove('rwInWorld'); window.__rw3d = null; window.__rwGm = 0; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
       });
       const world = document.getElementById('rwWld');
       document.documentElement.classList.add('rwInWorld'); worldStyle(); setTimeout(function () { try { if (window.__rw3d === run) localStorage.setItem('rw_w3_open', '0'); } catch (e) {} }, 9000);
       if (touchWorld()) world?.classList.add('rwWorldTouch');
       window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
-    } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
+    } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); window.__rwGm = 0; return false; } finally { busy = 0; ld.remove(); }
   }
   function open(opts) {
     if (busy || W || document.getElementById('rwWld')) return;
