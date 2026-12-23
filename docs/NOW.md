@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.652
+- v2.652 ซื้อของ/เควสต์หาย จานบิน แก้แล้ว • ต่อไป: ECON → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
+
 ## v2.651
 - v2.651 เพลงโปรไฟล์เงียบ แก้ต้นเหตุ • ต่อไป: ตรวจซื้อของ/เควสต์/จานบิน (REAL) → ECON → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 
