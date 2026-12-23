@@ -514,9 +514,9 @@ export class Room {
   }
   /* v2.635 แจ้งเตือนสมาชิกใหม่ + กล่องดำของเครื่อง: เก็บในห้อง 'live' จึงเด้งสดได้และไม่กินโควตาฐานข้อมูล
      ng = คนที่รับแจ้งเตือนได้ (o=1 เจ้าของ) • nv = สมาชิกใหม่ 30 วัน • dr = รายงานเครื่อง 1 แถวต่อคนต่อเครื่องต่อวัน เก็บ 60 วัน */
-  ntb() { const D = this.ctx.storage.sql; if (!this.nt) { D.exec('CREATE TABLE IF NOT EXISTS ng(u TEXT PRIMARY KEY, o INTEGER, mu INTEGER, ack INTEGER, at INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS nv(u TEXT PRIMARY KEY, t INTEGER, j TEXT) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS dr(id TEXT PRIMARY KEY, u TEXT, t INTEGER, n INTEGER, dn INTEGER, h TEXT, j TEXT) WITHOUT ROWID'); this.nt = 1; } return D; }
+  ntb() { const D = this.ctx.storage.sql; if (!this.nt) { D.exec('CREATE TABLE IF NOT EXISTS ng(u TEXT PRIMARY KEY, o INTEGER, mu INTEGER, ack INTEGER, at INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS nv(u TEXT PRIMARY KEY, t INTEGER, j TEXT) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS dr(id TEXT PRIMARY KEY, u TEXT, t INTEGER, n INTEGER, dn INTEGER, h TEXT, j TEXT) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS dk(u TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID'); this.nt = 1; } return D; }
   psh(u, m) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets(String(u))) try { w.send(s); } catch (e) {} }
-  nmst(uid) { const D = this.ntb(), g = [...D.exec('SELECT o,mu,ack FROM ng WHERE u=?', uid)][0]; if (!g) return { can: 0 }; const L = g.mu ? [] : [...D.exec('SELECT u,t,j FROM nv WHERE t>? AND u<>? ORDER BY t DESC LIMIT 20', g.ack, uid)].map(x => ({ u: x.u, t: x.t, ...JSON.parse(x.j) })); return { can: 1, own: g.o ? 1 : 0, on: g.mu ? 0 : 1, L, dg: g.o ? [...D.exec('SELECT COUNT(*) AS c FROM dr WHERE dn=0')][0].c : 0 }; }
+  nmst(uid) { const D = this.ntb(), g = [...D.exec('SELECT o,mu,ack FROM ng WHERE u=?', uid)][0]; if (!g) return { can: 0 }; const L = g.mu ? [] : [...D.exec('SELECT u,t,j FROM nv WHERE t>? AND u<>? ORDER BY t DESC LIMIT 20', g.ack, uid)].map(x => ({ u: x.u, t: x.t, ...JSON.parse(x.j) })); return { can: 1, own: g.o ? 1 : 0, on: g.mu ? 0 : 1, L, dg: g.o ? [...D.exec('SELECT COUNT(*) AS c FROM dr WHERE dn=0 AND t>COALESCE((SELECT t FROM dk WHERE u=?),0)', uid)][0].c : 0 }; }
   nm(q) {
     const D = this.ntb(), now = Date.now();
     if (q.a === 'own') { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,1,0,?,?) ON CONFLICT(u) DO UPDATE SET o=1', q.uid, now - 864e5, now); return { ok: true, ...this.nmst(q.uid) }; }
@@ -530,9 +530,11 @@ export class Room {
   }
   dg(q) {
     const D = this.ntb(), now = Date.now();
-    if (q.a === 'put') { const id = q.uid + ':' + q.k + ':' + new Date(now + 252e5).toISOString().slice(0, 10), o = [...D.exec('SELECT n,dn FROM dr WHERE id=?', id)][0]; D.exec('INSERT INTO dr(id,u,t,n,dn,h,j) VALUES(?,?,?,1,0,?,?) ON CONFLICT(id) DO UPDATE SET t=excluded.t, n=dr.n+1, dn=0, h=excluded.h, j=excluded.j', id, q.uid, now, JSON.stringify(q.h), q.j); D.exec('DELETE FROM dr WHERE t<?', now - 60 * 864e5); if ([...D.exec('SELECT COUNT(*) AS c FROM dr')][0].c > 600) D.exec('DELETE FROM dr WHERE id IN (SELECT id FROM dr ORDER BY dn DESC, t ASC LIMIT 60)'); if (!o || o.dn) for (const g of [...D.exec('SELECT u FROM ng WHERE o=1')]) this.psh(g.u, ['dg', { id, u: q.uid, t: now, ...q.h }]); return { ok: true, n: (o ? o.n : 0) + 1 }; }
+    if (q.a === 'put') { const id = q.uid + ':' + q.k + ':' + new Date(now + 252e5).toISOString().slice(0, 10), o = [...D.exec('SELECT n,dn,h FROM dr WHERE id=?', id)][0], up = o && o.dn && (q.h.w || 0) > (JSON.parse(o.h).w || 0); /* ปิดงานแล้วเปิดใหม่เองเฉพาะเมื่ออาการหนักขึ้น */ D.exec('INSERT INTO dr(id,u,t,n,dn,h,j) VALUES(?,?,?,1,0,?,?) ON CONFLICT(id) DO UPDATE SET t=excluded.t, n=dr.n+1, dn=CASE WHEN ? THEN 0 ELSE dr.dn END, h=excluded.h, j=excluded.j', id, q.uid, now, JSON.stringify(q.h), q.j, up ? 1 : 0); D.exec('DELETE FROM dr WHERE t<?', now - 60 * 864e5); if ([...D.exec('SELECT COUNT(*) AS c FROM dr')][0].c > 600) D.exec('DELETE FROM dr WHERE id IN (SELECT id FROM dr ORDER BY dn DESC, t ASC LIMIT 60)'); if (!o || up) for (const g of [...D.exec('SELECT u FROM ng WHERE o=1')]) this.psh(g.u, ['dg', { id, u: q.uid, t: now, ...q.h }]); return { ok: true, n: (o ? o.n : 0) + 1 }; }
     if (q.a === 'list') return { ok: true, L: [...D.exec('SELECT id,u,t,n,dn,h FROM dr ORDER BY dn ASC, t DESC LIMIT 120')].map(x => ({ id: x.id, u: x.u, t: x.t, n: x.n, dn: x.dn, ...JSON.parse(x.h) })) };
     if (q.a === 'get') { const x = [...D.exec('SELECT id,u,t,n,dn,h,j FROM dr WHERE id=?', q.id)][0]; return x ? { ok: true, r: { id: x.id, u: x.u, t: x.t, n: x.n, dn: x.dn, ...JSON.parse(x.h), j: x.j } } : { error: 'gone' }; }
+    if (q.a === 'ack') { D.exec('INSERT INTO dk(u,t) VALUES(?,?) ON CONFLICT(u) DO UPDATE SET t=excluded.t', q.uid, now); return { ok: true }; }
+    if (q.a === 'done' && q.id === '*') { D.exec('UPDATE dr SET dn=1 WHERE dn=0'); return { ok: true }; }
     if (q.a === 'done') { D.exec('UPDATE dr SET dn=? WHERE id=?', q.v ? 1 : 0, q.id); return { ok: true }; }
     return { error: 'bad' };
   }
@@ -696,7 +698,7 @@ export default {
     if (op === 'diag') { /* v2.635 กล่องดำ: ใครก็ส่งของตัวเองได้ อ่านได้เฉพาะเจ้าของ */
       if (!env.ROOM) return J({ error: 'off' }, 503); const a = String(body.a || '');
       if (a === 'put') { const g = await hit('diag:' + uid, 8, 3600); if (!g.ok) return TOO(g.retry); const j = String(body.j || ''); if (!j || j.length > 48000) return J({ error: 'big' }, 400); try { JSON.parse(j); } catch (e) { return J({ error: 'bad' }, 400); } const h = body.h || {}; return J(await room(env, 'live', 'dg', { a, uid, k: String(body.k || 'x').replace(/[^\w]/g, '').slice(0, 12) || 'x', j, h: { m: mTxt(h.m, 60), s: mTxt(h.s, 120), v: mTxt(h.v, 12), w: mInt(h.w, 0, 3) } })); }
-      if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); if (!['list', 'get', 'done'].includes(a)) return J({ error: 'bad' }, 400); return J(await room(env, 'live', 'dg', { a, id: String(body.id || '').slice(0, 180), v: body.v ? 1 : 0 }));
+      if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); if (!['list', 'get', 'done', 'ack'].includes(a)) return J({ error: 'bad' }, 400); return J(await room(env, 'live', 'dg', { a, uid, id: String(body.id || '').slice(0, 180), v: body.v ? 1 : 0 }));
     }
     if (op === 'quotalog') { if (!env.ROOM) return J({ error: 'off' }, 503); if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); return J(await room(env, 'meter', 'qdays', {})); }
 
