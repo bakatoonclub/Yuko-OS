@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.628 | 2026-12-23 19:28 | แก้ปุ่มพากย์กดไม่ได้ เสียงไอเท็ม ไมค์ใกล้ตัว และโลกผจญภัยชุดใหญ่ | accounts_v1, arena_v3, chars, chat, combat, delete-video, deskdrop_v1, deskkeys_v1, deskshell_v1, early_v1, game, gear, icons.py, items, land, life, market_test.mjs, more, music_v1, net, party, petmarket_v1, petvoice_v1, pftabs_v1, place, quest, roster, sky, stats_v1, tame, voice, voicedrop_v1, world3d_perf, world_v1, worldchat_v1 |
 | 2.627 | 2026-12-23 17:59 | โลกผจญภัยลื่นขึ้นตอนคนเยอะ เมาส์หันได้เลย | aireport_v1, game, land, net, world3d_perf, world_v1 |
 | 2.626 | 2026-12-23 17:52 | แบนเนอร์แจ้งเตือนไม่เด้งซ้ำ กดแล้วไปโพสต์ต้นทาง | osnotif_v1 |
 | 2.625 | 2026-12-23 17:47 | แชตโลกสดผ่าน Worker ลดโควตา แก้กระดิ่งตอนปิด จำกัดขนาดไฟล์ | bell_v1, bump_v1, delete-video, filecap_v1, menufx_v1, pack_v1, worldchat_v1 |

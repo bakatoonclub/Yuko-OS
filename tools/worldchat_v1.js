@@ -14,6 +14,7 @@
   function css() {
     if (document.getElementById('rwWcCss')) return; const c = document.createElement('style'); c.id = 'rwWcCss';
     c.textContent = '#rwWcOrb{position:fixed;z-index:9300;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:none;border:0;padding:0;box-shadow:0 0 18px 4px rgba(129,140,248,.5),0 0 34px 10px rgba(232,121,249,.24);transition:translate .35s cubic-bezier(.2,1,.3,1),opacity .35s,left .3s,scale .2s;animation:rwWcAura 3.4s ease-in-out infinite}#rwWcOrb .ht{position:absolute;inset:-16px -26px;border-radius:40px}#rwWcOrb.drg{transition:none}@media(hover:hover) and (pointer:fine){#rwWcOrb:hover{animation:none;opacity:1!important;box-shadow:0 0 22px 6px rgba(103,232,249,.55)}#rwWcOrb:hover::before,#rwWcOrb:hover::after{animation:none!important}}#rwWcOrb.sr b{right:auto;left:-4px}#rwWcOrb.zap{scale:1.15}'
+      + '@media(pointer:coarse){#rwWc,#rwWc *:not(input):not(textarea){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}' /* v2.628 iPhone กดค้างรีแอคแล้วไปลากคลุมข้อความทั้งจอ • คัดลอกได้จากเมนูของข้อความ */
       + '#rwWcOrb::before,#rwWcOrb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(196,181,253,.9);opacity:0;pointer-events:none}'
       + '#rwWcOrb .rg{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#22d3ee,#818cf8,#e879f9,#fb7185,#fbbf24,#22d3ee);-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%);mask:radial-gradient(circle,transparent 52%,#000 56%);animation:rwWcSpin 5s linear infinite;filter:drop-shadow(0 0 6px rgba(167,139,250,.9))}#rwWcOrb.zap .rg{animation-duration:.5s}'
       + '#rwWcOrb .ct{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,.55),rgba(30,27,75,.96) 64%);box-shadow:inset 0 0 12px rgba(167,139,250,.85);overflow:hidden}#rwWcOrb .ct::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,rgba(196,181,253,.6),transparent 35%,rgba(103,232,249,.45),transparent 70%);animation:rwWcSpin 2.4s linear infinite reverse}#rwWcOrb .ic{position:relative;font-size:19px;filter:drop-shadow(0 0 5px #fff)}'
@@ -240,7 +241,7 @@
     l.addEventListener('touchmove', function (e) { if (g && (g.lp || g.sw)) e.preventDefault(); }, { passive: false });
     l.addEventListener('pointerdown', function (e) {
       const b = e.target.closest('.bb'); if (!b || e.button > 0 || e.target.closest('a,button,video,audio,.wcm-a,.wv,.rwLpRow')) return; const m = msg(b.closest('.m')); if (!m) return; g = { b: b, m: m, x: e.clientX, y: e.clientY };
-      g.t = setTimeout(function () { if (!g || g.sw || m.src === 'dc' || !window.rwRx) return; g.lp = true; lpAt = Date.now(); b.classList.add('lp'); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} const mine = (RXN[m.id] || []).find(function (x) { return x.u === CU().user.uid; }); window.rwRx.picker(b, RXL.map(function (x) { return { k: x, e: x, label: '', l: '' }; }), mine ? mine.e : '', function (k) { react(m, k); }); setTimeout(function () { b.classList.remove('lp'); }, 200); }, 380);
+      g.t = setTimeout(function () { if (!g || g.sw || m.src === 'dc' || !window.rwRx) return; g.lp = true; lpAt = Date.now(); b.classList.add('lp'); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} const mine = (RXN[m.id] || []).find(function (x) { return x.u === CU().user.uid; }); try { getSelection().removeAllRanges(); } catch (x) {} window.rwRx.picker(b, RXL.map(function (x) { return { k: x, e: x, label: '', l: '' }; }), mine ? mine.e : '', function (k) { react(m, k); }); setTimeout(function () { b.classList.remove('lp'); }, 200); }, 380);
     });
     l.addEventListener('pointermove', function (e) { if (!g || g.lp) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.sw && Math.abs(dy) > 9) { clearTimeout(g.t); g = null; return; } if (dx > 12) { clearTimeout(g.t); g.sw = true; } if (g.sw) g.b.style.translate = Math.max(0, Math.min(72, dx * .8)) + 'px 0'; });
     const up = function (e) { if (!g) return; const q = g; g = null; clearTimeout(q.t); if (q.sw) { lpAt = Date.now(); q.b.style.translate = ''; if (e.type === 'pointerup' && e.clientX - q.x > 60) quote(q.m); return; } if (q.lp || e.type !== 'pointerup') return; if (tapId === q.m.id && Date.now() - tapAt < 320) { tapId = ''; lpAt = Date.now(); react(q.m, '❤️'); const r = q.b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, false); const x = $w('.ax'); if (x) x.remove(); } else { tapId = q.m.id; tapAt = Date.now(); } };
@@ -337,7 +338,7 @@
   }
   async function pull() {
     if (document.hidden || bridgeOff || !CU()) return; const j = await bridge('wcpull'); if (!j || !j.msgs) return;
-    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx);
+    const mx = j.msgs.length ? Math.max.apply(null, j.msgs.map(function (m) { return m.ts; })) : 0; const fresh = !dcFirst && mx > dcMax; dcFirst = false; dcMax = Math.max(dcMax, mx); if (window.__rwGm) setTimeout(function () { window.dispatchEvent(new CustomEvent('rwwc')); }, 0);
     DCM = j.msgs.map(function (m) { return { src: 'dc', id: 'dc' + m.id, from: 'dc', fn: m.fn, av: /^https:\/\/cdn\.discordapp\.com\/(avatars|embed)\/[\w\/.?=-]+$/.test(m.av || '') ? m.av : '', text: m.text, ts: m.ts }; });
     if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(DCM[DCM.length - 1]); } paintOrb();
   }
@@ -368,11 +369,14 @@
       const me = C.user.uid, oldMax = M.length ? M[M.length - 1].ts : 0; /* v2.563 ฐานข้อมูลตอบไม่ได้ = ได้ชุดว่างจากแคช ห้ามลบข้อความที่มีอยู่ */ if (sn.pack && M.length && arr.length && arr[arr.length - 1].ts < M[M.length - 1].ts) return; /* สำเนาเก่ากว่าที่เห็นอยู่ */ if (!arr.length && cached) { if (win) paint(); if (window.rwQuota) setTimeout(window.rwQuota.probe, 5000); return; } M = arr; try { localStorage.setItem('rw_wc_last', JSON.stringify(arr.slice(-40))); } catch (e) {}
       const fresh = !first && arr.some(function (m) { return m.ts > oldMax && m.from !== me; }); first = false;
       if (win) { paint(); markSeen(); } else if (fresh) { ping = 1; clearTimeout(pingTm); pingTm = setTimeout(function () { ping = 0; paintOrb(); }, 12000); pop(arr[arr.length - 1]); }
-      paintOrb();
+      paintOrb(); if (window.__rwGm) window.dispatchEvent(new CustomEvent('rwwc'));
     }, bad = function () { unsub = null; }; unsub = deep ? q0().onSnapshot(got, bad) : window.rwPack.on('wc', q0, got, bad);
     window.addEventListener('yukocloud:auth', function () { const C2 = window.YukoCloud; if (!(C2 && C2.user) && unsub) { try { unsub(); } catch (e) {} unsub = null; first = true; M = []; } }, { once: true });
   }
   function boot() { try { if (!CU()) { const o = document.getElementById('rwWcOrb'); if (o) o.style.display = 'none'; return; } orb(); if (!started) { started = true; } listen(); if (!sock && !retryT) wire(); if (win) relisten(); paintOrb(); } catch (e) {} }
   setInterval(boot, 3000); setInterval(function () { tickN++; if (win || tickN % 3 === 0) pull(); }, 6000); setTimeout(boot, 1500);
-  window.rwWorldChat = { head: head, open: open, close: close };
+  /* v2.628 ให้เกมใช้แชตโลกห้องเดียวกันโดยไม่ต้องออกจากเกม (tools/world3d/chat.js) • กันถี่และกฎเดียวกับหน้าแชต */
+  const tail = function () { const me = CU() ? CU().user.uid : ''; return ALL().slice(-40).map(function (m) { return { id: m.id, ts: m.ts, n: m.fn || 'ผู้เล่น', t: String(m.text || (m.mtype === 'audio' ? 'ส่งข้อความเสียง' : m.mtype === 'video' ? 'ส่งวิดีโอ' : 'ส่งรูป')).replace(/^> [^\n]*\n/, '').slice(0, 300), me: m.from === me, dc: m.src === 'dc' }; }); };
+  async function sayIn(t) { t = String(t || '').trim().slice(0, 300); if (!t || !CU()) return 'off'; if (/https?:\/\/|www\./i.test(t)) return 'link'; if (left() || Q.length || !window.rwWcGate(t)) return 'slow'; try { await window.rwWcPut({ src: 'app', from: CU().user.uid, fn: meName(), text: t, ts: Date.now() }); try { window.rwQuest && window.rwQuest.add('wchat'); } catch (e) {} atTell(t); bridge('wcsend', { text: t, fn: meName() }); return true; } catch (e) { return 'err'; } }
+  window.rwWorldChat = { head: head, open: open, close: close, last: tail, say: sayIn, pull: pull };
 })();

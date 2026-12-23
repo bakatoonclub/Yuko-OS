@@ -46,7 +46,7 @@
     [document.querySelector('#authModal>div'), document.querySelector('#welcomeGate .wgc')].forEach(function (h) { if (!h) return; var d = h.querySelector(':scope>.rwAcQ'); if (!L.length) { if (d) d.remove(); return; } var t = L.map(function (x) { return '<button type="button" data-qs="' + E(x.slot) + '"><i class="av">' + face(x) + '</i>' + E(x.n) + '</button>'; }).join(''); if (!d) { d = document.createElement('div'); d.className = 'rwAcQ'; h.insertBefore(d, h.children[1] || null); } if (d.__t !== t) { d.__t = t; d.innerHTML = '<small>บัญชีที่เคยใช้ในเครื่องนี้</small><div>' + t + '</div>'; } });
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-qs],#btnSettingsSwitchAccount,[data-ld-action="switch"],#btnSettingsBottomLogout,#btnMobileLogout,[data-ld-action="logout"]'); if (!t || !e.isTrusted && !t.dataset.qs && !W.__accTest) return; e.preventDefault(); e.stopImmediatePropagation();
+    var t = e.target.closest && e.target.closest('.rwAcQ [data-qs],#btnSettingsSwitchAccount,[data-ld-action="switch"],#btnSettingsBottomLogout,#btnMobileLogout,[data-ld-action="logout"]'); if (!t || !e.isTrusted && !t.dataset.qs && !W.__accTest) return; e.preventDefault(); e.stopImmediatePropagation();
     if ('qs' in t.dataset) return go(t.dataset.qs); var o = /Logout/.test(t.id) || t.dataset.ldAction === 'logout'; try { closeLeftDrawer(); } catch (x) {} setTimeout(function () { sheet(o ? 1 : 0); }, t.closest('#fbLeftDrawer') ? 240 : 0);
   }, true);
   W.addEventListener('yukocloud:auth', function () { setTimeout(function () { remember(); chips(); }, 1800); }); setInterval(function () { if (!document.hidden) { remember(); chips(); } }, 5000); setTimeout(chips, 1500);
