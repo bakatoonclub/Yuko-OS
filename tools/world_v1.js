@@ -142,7 +142,7 @@
   const MD = { hi: '', mad: 'angry', ko: 'sad' };
   function voice(id, k) {
     const c = (window.rwW3Cast || {})[id]; if (!c) return ''; let L = []; try { L = window.rwVoiceAll().filter(function (x) { return x.g === id && x.t && (!MD[k] || !x.m.length || x.m.indexOf(MD[k]) >= 0); }); } catch (e) {}
-    const v = L[Math.random() * L.length | 0]; if (v) { try { window.rwW3Vox.say(v.u); } catch (e) {} return v.t; }
+    const v = L[Math.random() * L.length | 0]; if (v) { try { window.rwW3Vox.say(v.u, id); } catch (e) {} return v.t; }
     const T = c[k] || c.hi || []; return T[Math.random() * T.length | 0] || '';
   }
   /* v2.628 แจ้งบั๊กจากในเกม: เข้ากล่อง "ข้อเสนอและบั๊ก" เดียวกับในแอป • เรื่องเดิมใน 6 ชม. ไม่ส่งซ้ำ • ตัดข้อมูลส่วนตัวด้วยตัวเดิม */

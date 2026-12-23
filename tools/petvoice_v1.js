@@ -148,11 +148,11 @@
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       var DC = AC; try { DC = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000); } catch (e) {} var ab = await src.arrayBuffer(), buf = await new Promise(function (y, n) { var q = DC.decodeAudioData(ab, y, n); if (q && q.then) q.then(y, n); }), d = buf.getChannelData(0), peak = 0, i; if (buf.numberOfChannels > 1) { var d2 = buf.getChannelData(1), mx = new Float32Array(d.length); for (i = 0; i < d.length; i++) mx[i] = (d[i] + d2[i]) / 2; d = mx; }
       for (i = 0; i < d.length; i += 4) peak = Math.max(peak, Math.abs(d[i]));
-      if (peak < .02) return { blob: src, peaks: [], dur: buf.duration, quiet: true };
+      if (peak < .004) return { blob: src, peaks: [], dur: buf.duration, quiet: true };
       var th = peak * .06, a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < th) a++; while (z > a && Math.abs(d[z]) < th) z--;
       a = Math.max(0, a - Math.round(buf.sampleRate * .08)); z = Math.min(d.length - 1, z + Math.round(buf.sampleRate * .15));
       /* v2.581 เก็บความละเอียดเท่าต้นฉบับ (เดิมย่อเหลือ 22 kHz แบบหยิบจุดเว้นจุด เสียงแตกและทึบ) */ var R = buf.sampleRate, len = Math.max(1, Math.floor((z - a) / buf.sampleRate * R)); if (len / R > 15) return { blob: src, peaks: [], dur: len / R };
-      var out = new DataView(new ArrayBuffer(44 + len * 2)), str = function (o, t) { for (var k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); }, gain = Math.min(4, .92 / peak), pk = [], step = Math.max(1, Math.floor(len / 56)), m = 0;
+      var out = new DataView(new ArrayBuffer(44 + len * 2)), str = function (o, t) { for (var k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); }, gain = Math.min(20, .92 / peak), pk = [], step = Math.max(1, Math.floor(len / 56)), m = 0;
       str(0, 'RIFF'); out.setUint32(4, 36 + len * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, R, true); out.setUint32(28, R * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, len * 2, true);
       for (i = 0; i < len; i++) { var v = Math.max(-1, Math.min(1, d[a + i] * gain)); out.setInt16(44 + i * 2, v * 32767, true); m = Math.max(m, Math.abs(v)); if (i % step === step - 1) { pk.push(m); m = 0; } }
       return { blob: new Blob([out.buffer], { type: 'audio/wav' }), peaks: pk, dur: len / R };
@@ -336,6 +336,7 @@
     if (!navigator.mediaDevices || !window.MediaRecorder) return showToast('เบราว์เซอร์นี้อัดเสียงไม่ได้ ใช้ปุ่มอัปโหลดไฟล์แทนค่ะ', 'warn');
     try {
       if (player) player.pause(); window.rwItemVoice.stop(); if (window.rwPetTalk) window.rwPetTalk.stop();
+      try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume().catch(function () {}); } catch (e) {} /* ต้องปลุกในจังหวะที่นิ้วแตะ ก่อนรอไมค์ */
       var st = await navigator.mediaDevices.getUserMedia({ audio: window.rwMicHQ });
       if (!el) return st.getTracks().forEach(function (t) { t.stop(); });
       var ch = [], an = null, lv = [];
@@ -344,7 +345,7 @@
       mr.onstop = async function () {
         clearTimeout(stopT); cancelAnimationFrame(raf); st.getTracks().forEach(function (t) { t.stop(); }); if (!el) return;
         var res = await polish(new Blob(ch, { type: mr.mimeType || 'audio/mp4' })); if (!el) return;
-        if (res.quiet) { showToast('ไม่ได้ยินเสียงเลย ลองอัดใหม่ใกล้ไมค์อีกนิดค่ะ', 'warn'); setBlob(null); } else { setBlob(res.blob); peaks = res.peaks; dur = res.dur; }
+        if (res.quiet) { showToast('ไมค์ไม่ส่งเสียงมาเลย ปิดแอปอื่นที่ใช้ไมค์อยู่แล้วลองอีกครั้ง', 'warn'); setBlob(null); } else { setBlob(res.blob); peaks = res.peaks; dur = res.dur; }
         draw();
       };
       setBlob(null); mr.start(); recAt = Date.now(); stopT = setTimeout(function () { if (recording()) mr.stop(); }, 10000); draw();

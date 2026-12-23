@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.636 | 2026-12-23 23:36 | แก้อัดเสียงบน iPhone ไม่มีเสียง เสียงตัวละครในเกมดังเท่ากัน | petvoice_v1, w3vox_v1, world_v1 |
 | 2.635 | 2026-12-23 23:30 | เกมลื่นขึ้นบน Android ปุ่มพอดีจอ จัดปุ่มเองได้ ภาพไม่เบลอ | adminhub_v1, blackbox_v1, combat, copy_test.mjs, delete-video, game, hud, land, newmember_v1, world_v1, worldchat_v1 |
 | 2.634 | 2026-12-23 23:02 | เกมลื่นขึ้น เครื่องเย็นลง ตกปลาใหม่ แก้ฟองแชต | chip, coach, game, icons.py, land, life, memesound_v1, quest, scrolllock_v1, stickers_v1, ui, world_v1 |
 | 2.633 | 2026-12-23 22:43 | ลูกกลิ้งเมาส์ใช้ได้ทุกแถบ โลโก้แก้วแจกของ น้องป่วยเข้าโลกได้ | activity_v1, apply_v1, combat, delete-video, early_v1, feedfx_v1, game, hscroll_v1, logotoy_v1, social4_v1, ui, world_v1 |

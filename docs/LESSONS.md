@@ -354,3 +354,4 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - v2.634 ฟีเจอร์ที่มือถือกับคอมคนละทาง ต้องเช็กว่าทั้งสองทางปิด/ออกได้ครบ (ฟองแชตมี ✕ เฉพาะคอม)
 - **v2.635 เกมช้าบน Android**: ก่อนลดความคม ให้ดูว่าเฟรมขึ้นจริงไหม (Infinix ลดจนเหลือ 0.97 ยัง 12 เฟรม = คอขวดอยู่ที่อื่น ได้แต่ภาพเบลอ) • นับคำสั่ง GL ต่อเฟรมด้วยการห่อ WebGL2RenderingContext.prototype จะเห็นตัวการชัดกว่าดูเฟรมในเครื่องทดสอบ • InstancedMesh หลายตัวห้ามแชร์ BufferGeometry ก้อนเดียวกัน (three ตั้ง VAO ใหม่ทุกครั้ง) • ห้ามสร้าง WebGL context ซ้ำในงานประจำ อ่านชื่อชิปครั้งเดียวแล้วจำ
 - `info.render.triangles` บอกยอดรวม แต่ต้องไล่ราย object ด้วยการห่อ renderBufferDirect ถึงเจอของที่วาดทั้งที่มองไม่เห็น (สาหร่ายใต้น้ำกินหนึ่งในสาม)
+- **v2.636 ไมค์ iPhone เงียบทั้งที่ไฟส้มติด**: `navigator.audioSession.type='playback'` ทำให้ iOS ปิดเสียงไมค์ ห้ามตั้งเองที่อื่น ให้ผ่าน `sess()` ใน rwAudioShim • ทุกจุดที่ใช้ไมค์เรียก `navigator.mediaDevices.getUserMedia` ปกติ ตัวครอบจัดการให้
