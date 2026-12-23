@@ -17,3 +17,9 @@ open('docs/AI_RELAY.md','w',encoding='utf-8').write(t)
 sv,sp=v[:-2],prev[:-2]
 t=open('docs/NOW.md',encoding='utf-8').read(); assert '## v'+sp+'\n' in t; open('docs/NOW.md','w',encoding='utf-8').write(t.replace('## v'+sp+'\n','## v'+sv+'\n- '+nw+'\n\n## v'+sp+'\n',1))
 t=open('docs/STATUS.md',encoding='utf-8').read(); open('docs/STATUS.md','w',encoding='utf-8').write(t.replace('- v'+sp+':','- v'+sv+': '+st+'\n\n- v'+sp+':',1))
+# รายงานใน HANDOFF: แถวใหม่ + ล้างงานค้าง
+import subprocess,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import wip
+F=sorted({os.path.basename(x[3:]).replace('.js','') for x in subprocess.run(['git','status','--porcelain'],capture_output=True,text=True).stdout.splitlines() if 'tools/' in x and '_check' not in x and 'tools/dev' not in x}|{os.path.basename(x).replace('.js','') for x in subprocess.run(['git','diff','--name-only','origin/main'],capture_output=True,text=True).stdout.splitlines() if x.startswith('tools/') and '_check' not in x and 'tools/dev' not in x})
+wip.write([]); t=open('docs/HANDOFF.md',encoding='utf-8').read(); h,r=t.split('<!-- LOG -->\n',1); R=[x for x in r.splitlines() if x.startswith('|')]
+open('docs/HANDOFF.md','w',encoding='utf-8').write(h+'<!-- LOG -->\n'+'\n'.join((['| %s | %s | %s | %s |'%(sv,at[:16].replace('T',' '),note.replace('|','/'),', '.join(F) or 'index.html')]+R)[:40])+'\n')
+
