@@ -142,7 +142,7 @@ function serve() {
     document.querySelector(`[data-nf-act="del:${id}"]`).click();
     return { heads, menuOpen, left: myNotifArr().length, time: nfRelTime(Date.now() - 5 * 60000) };
   });
-  ok('แจ้งเตือนแบ่งกลุ่ม ใหม่/ก่อนหน้านี้ + ••• ลบได้', nf.heads.join(',') === 'ใหม่,ก่อนหน้านี้' && nf.menuOpen && nf.left === 1 && nf.time === '5 นาที', JSON.stringify(nf));
+  ok('แจ้งเตือนแบ่งกลุ่มตามหมวด + ••• ลบได้', nf.heads.length === 2 && /คำขอ/.test(nf.heads[0]) && /แท็ก/.test(nf.heads[1]) && nf.menuOpen && nf.left === 1 && nf.time === '5 นาที', JSON.stringify(nf));
   const fd = await B.evaluate(async () => {
     switchTab('home');
     const now = Date.now();
