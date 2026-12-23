@@ -206,7 +206,7 @@
   }
   function menu() {
     if (!(window.rwPetArena && window.rwPetArena.info())) { try { showToast('ต้องเปิดน้องก่อนนะ', 'info'); } catch (e) {} return; } const ex = document.getElementById('rwTr'); if (ex) ex.remove(); tcss();
-    const o = document.createElement('div'); o.id = 'rwTr'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'สนามฝึก'); o.innerHTML = '<div class="sh"><div class="hd"><b>สนามฝึก</b><button type="button" data-t="x" aria-label="ปิด">' + gi('x') + '</button></div><div class="bd"><div class="he"></div><div class="pk"></div><div class="mo"></div></div><div class="ft"><button type="button" data-t="qp">Quick Play</button><button type="button" class="pri" data-t="go">เริ่มฝึก</button></div></div>'; document.body.appendChild(o);
+    const o = document.createElement('div'); o.id = 'rwTr'; o.dataset.rwResume = 'rwArenaTrain'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'สนามฝึก'); o.innerHTML = '<div class="sh"><div class="hd"><b>สนามฝึก</b><button type="button" data-t="x" aria-label="ปิด">' + gi('x') + '</button></div><div class="bd"><div class="he"></div><div class="pk"></div><div class="mo"></div></div><div class="ft"><button type="button" data-t="qp">Quick Play</button><button type="button" class="pri" data-t="go">เริ่มฝึก</button></div></div>'; document.body.appendChild(o);
     const pets = window.rwPetCore.pets(), S = function () { return window.rwPetCore.S(); }; let diff = lsg('rw_tr_diff', 'normal'); if (!LV[diff]) diff = 'normal';
     const paint = function (all) {
       const P = window.rwPetArena.info(); if (!P) return; if (diff === 'boss' && P.blv < 8) diff = 'hard';
