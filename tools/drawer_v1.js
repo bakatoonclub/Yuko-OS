@@ -61,6 +61,6 @@
     '#rwQOrb.d40{display:none!important}' +
     /* เมนู/แผ่นเต็มจอเปิดอยู่ → น้องและปุ่มลอยไม่บัง */
     'body:has(#rwMplay,#rwSndSheet,#rwSongEd,#rwMusPick,#rwEvSheet,#rwQs) :is(#rwPetBub,#rwPet,#rwQOrb,#rwWcOrb,#rwEvBub,#rwFcBtn){visibility:hidden!important}' +
-    'body:has(#fbLeftDrawer:not(.hidden)) #rwPetBub{visibility:hidden!important}';
+    'html.uiDrawer #rwPetBub{visibility:hidden!important}';
   document.head.appendChild(css);
 })();

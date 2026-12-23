@@ -45,6 +45,7 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.621 | 2026-12-23 16:34 | โลกผจญภัยยกเครื่อง: สร้างตัวละคร สายอาชีพ เควสต์ ดันเจี้ยน ทีมน้อง ปาร์ตี้ออนไลน์ เล่นบนคอมด้วยคีย์บอร์ดและเมาส์ และแก้หน้าคอมกระตุก | cast, chars, chip, combat, create, delete-video, deskshell_v1, drawer_v1, dungeon, events_v1, game, gate_v1, glass_v1, icons.py, items, land, life, login_v1, net, party, perf_desk, perf_desk2, pethub_v1, petvoice_v1, place, player_v1, pullguard_v1, quest, sidemenu_v1, soundfocus_v1, storystudio_v1, uistate_v1, w3cast_v1, w3vox_v1, world_v1, worldchat_v1 |
 | 2.620 | 2026-12-23 15:39 | ย่อเมนูโลกผจญภัย เพิ่มปุ่มกราฟิก และแตะแจ้งเตือนเพื่อตอบคอมเมนต์ | comments_v1, deskfit_v1, game, gate_v1, gfx_v1, gfxui_v1, notice_v1, pack_v1, pettalk_v1, petvoice_v1, quota_v1, quotaorb_v1, world_v1 |
 | 2.619 | 2026-12-23 15:23 | ปรับสัดส่วนและขนาดเมนูโลกผจญภัยบนมือถือและแท็บเล็ต | deskfit_v1, gate_v1, world_v1 |
 | 2.618 | 2026-12-23 15:20 | เตือนโควตาเฉพาะช่วงสำคัญ ลดการโหลดซ้ำ และแก้ส่งคอมเมนต์ใต้โพสต์ | pack_v1, pettalk_v1, petvoice_v1, quota_v1, quotaorb_v1 |

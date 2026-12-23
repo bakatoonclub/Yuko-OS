@@ -7,7 +7,9 @@ export function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; re
 const hs = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n); };
 function noise(x, z) { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; }
 export const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-export function H(x, z) {
+/* ดันเจี้ยนอยู่ไกลออกไปที่ x > 250 พื้นเรียบ */
+export const DG = { on: 0, lim: null, c: null };
+export function H(x, z) { if (x > 250) return 0;
   const r = Math.hypot(x, z), out = sm(22, 46, r); let h = ((noise(x * .035 + 9, z * .035) * .7 + noise(x * .09, z * .09 + 4) * .3) - .38) * 8.5; h = Math.max(-.5, h) * out;
   const m = Math.hypot(x - 70, z + 64); h += 17 * Math.exp(-m * m / 620); const k = Math.hypot(x - 44, z - 82); h = h * sm(8, 17, k) + .6 * (1 - sm(8, 17, k));
   const cp = Math.hypot(x + 54, z - 66), ru = Math.hypot(x - 84, z - 14); h = h * sm(8, 16, cp) + .7 * (1 - sm(8, 16, cp)); h = h * sm(14, 24, ru) + 1.2 * (1 - sm(14, 24, ru)); const l = Math.hypot(x + 66, (z - 14) * 1.15); h = h * sm(17, 33, l) - 4.2 * (1 - sm(12, 31, l)); return h + sm(R - 12, R + 6, r) * 15;
@@ -36,7 +38,7 @@ export function label(txt, o = {}) {
 /* ---------- โลก ---------- */
 export function build(scene, Q) {
   const W = { solid: new Map(), up: [], nodes: [], lamps: [], npc: [], U: { t: { value: 0 } } }, rd = rng(20261), M4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
-  const key = (x, z) => (Math.floor(x / 8) + 40) * 100 + Math.floor(z / 8) + 40; W.add = (x, z, r, top = 99) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * 8, z + j * 8); if (!W.solid.has(k)) W.solid.set(k, []); W.solid.get(k).push([x, z, r, top]); } }; W.near = (x, z) => W.solid.get(key(x, z)) || [];
+  const key = (x, z) => (Math.floor(x / 8) + 40) * 100 + Math.floor(z / 8) + 40; W.add = (x, z, r, top = 99) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * 8, z + j * 8); if (!W.solid.has(k)) W.solid.set(k, []); W.solid.get(k).push([x, z, r, top]); } }; W.del = (x, z) => { for (const l of W.solid.values()) for (let i = l.length - 1; i >= 0; i--) if (l[i][0] === x && l[i][1] === z) l.splice(i, 1); }; W.near = (x, z) => W.solid.get(key(x, z)) || [];
   /* พื้น */
   { const n = 150, S = 300, g = new T.PlaneGeometry(S, S, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), a = new T.Color(), b = new T.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = H(x, z), r = Math.hypot(x, z), w = noise(x * .12, z * .12); p.setY(i, h);
@@ -104,8 +106,9 @@ export function build(scene, Q) {
   scene.fog = new T.Fog('#cfe8ff', [38, 55, 70, 85][f], [110, 150, 190, 220][f]);
   /* คืน เช้า วัน เย็น: ฟ้าบน ฟ้าล่าง แดด ความแรง แสงรวม */
   const K = [[0, '#0d1440', '#3a3f86', '#a9b8ff', 1, 1.5], [.2, '#141d54', '#54529a', '#a9b8ff', 1, 1.5], [.27, '#6b7fd6', '#ffc2a3', '#ffc79a', 1.5, 1.9], [.36, '#3f97ea', '#cdeaff', '#fff3d8', 1.75, 2.25], [.64, '#3f97ea', '#cdeaff', '#fff3d8', 1.75, 2.25], [.73, '#5a4fb0', '#ff9f8a', '#ff9d6b', 1.6, 1.9], [.8, '#141d54', '#4a4a92', '#a9b8ff', 1, 1.5], [1, '#0d1440', '#3a3f86', '#a9b8ff', 1, 1.5]].map(k => [k[0], new T.Color(k[1]), new T.Color(k[2]), new T.Color(k[3]), k[4], k[5]]), c1 = new T.Color(), WH = new T.Color('#fff');
-  W.sky = (tod, dt, px, pz, cam) => { let i = 0; while (i < K.length - 2 && tod >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], k = (tod - A[0]) / (B[0] - A[0]), u = sky.material.uniforms; u.a.value.copy(A[1]).lerp(B[1], k); u.b.value.copy(A[2]).lerp(B[2], k); c1.copy(A[3]).lerp(B[3], k); u.sc.value.copy(c1); scene.fog.color.copy(u.b.value); sun.color.copy(c1); sun.intensity = A[4] + (B[4] - A[4]) * k; hemi.intensity = A[5] + (B[5] - A[5]) * k; hemi.color.copy(u.b.value).lerp(c1, .4).lerp(WH, W.night ? .1 : .5);
+  const sky0 = (tod, dt, px, pz, cam) => { let i = 0; while (i < K.length - 2 && tod >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], k = (tod - A[0]) / (B[0] - A[0]), u = sky.material.uniforms; u.a.value.copy(A[1]).lerp(B[1], k); u.b.value.copy(A[2]).lerp(B[2], k); c1.copy(A[3]).lerp(B[3], k); u.sc.value.copy(c1); scene.fog.color.copy(u.b.value); sun.color.copy(c1); sun.intensity = A[4] + (B[4] - A[4]) * k; hemi.intensity = A[5] + (B[5] - A[5]) * k; hemi.color.copy(u.b.value).lerp(c1, .4).lerp(WH, W.night ? .1 : .5);
     const day = tod > .23 && tod < .77, a = day ? (tod - .23) / .54 * Math.PI : ((tod + (tod < .5 ? 1 : 0)) - .77) / .46 * Math.PI, sx = Math.cos(a), sy = Math.max(.25, Math.sin(a)); u.s.value.set(sx, sy, .35); sun.position.set(px + sx * 60, sy * 60 + 6, pz + 21); sun.target.position.set(px, 0, pz); W.night = tod < .25 || tod > .76; stars.material.opacity += ((W.night ? .95 : 0) - stars.material.opacity) * Math.min(1, dt * 2); sky.position.copy(cam); stars.position.copy(cam);
     for (let j = 0; j < 16; j++) { const o = cl[j]; o[0] += dt * .9; if (o[0] > 220) o[0] = -220; M4.makeScale(o[3], o[3], o[3]).setPosition(o[0], o[1], o[2]); clouds.setMatrixAt(j, M4); } clouds.instanceMatrix.needsUpdate = true; clouds.material.opacity = W.night ? .18 : .8; };
+  W.setFar = f => { const k = f * .93 / 330; sky.scale.setScalar(k); stars.scale.setScalar(k * 1.02); }; const F0 = [scene.fog.near, scene.fog.far], DC = new T.Color(); W.sky = (tod, dt, px, pz, cam) => { sky0(tod, dt, px, pz, cam); if (DG.on && DG.c) { DC.set(DG.c[1]).multiplyScalar(.9); scene.fog.color.copy(DC); scene.fog.near = 16; scene.fog.far = 46; sky.visible = stars.visible = clouds.visible = false; sun.intensity = 1; hemi.intensity = 1.7; hemi.color.set(DG.c[2]).lerp(WH, .55); sun.color.set('#ffffff'); } else if (!sky.visible) { scene.fog.near = F0[0]; scene.fog.far = F0[1]; sky.visible = stars.visible = clouds.visible = true; } };
   return W;
 }
