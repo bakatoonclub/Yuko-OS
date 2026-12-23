@@ -326,3 +326,5 @@ signInWithPopup ของ Firebase ใช้ authDomain (firebaseapp.com) ต่
 - v2.625 onSnapshot ในห้องรวม = คนดู × ข้อความ โควตาหมดไวเมื่อคนเยอะ → ส่งต่อผ่าน WebSocket ของ Worker แล้วใช้ Firestore เป็นตัวสำรอง
 - v2.626 แบนเนอร์ของเครื่องยิงตอนเปิดแอปเพราะไม่ได้เช็กว่าหน้าจอเปิดอยู่ และตัวจำ “เคยแจ้งแล้ว” อ่านจาก Cloud อย่างเดียว พอโควตาเต็มก็ว่างเปล่าแล้วแจ้งใหม่หมด → เก็บสำเนาในเครื่องเสมอ
 - v2.626 ตรวจ service worker/แจ้งเตือนต้อง launch channel chromium (headless shell ปฏิเสธสิทธิ์)
+- v2.627 เกมกระตุกทั้งที่ลูปเกมเบา → ตัวจับเวลาของแอปข้างหลังยิง ~158 ครั้ง/วิ และ MutationObserver สแกนทั้งหน้าทุกครั้งที่ตัวเลขดาเมจขึ้น → ตั้ง window.__rwGm = 1 ตอนอยู่ในเกม (setInterval/MutationObserver ที่สร้างก่อนเข้าเกมจะพักเอง) งานที่ห้ามพักใส่ f.__now = 1 • วัดด้วย tools/world3d_perf.js
+- v2.627 สลับ shadowMap.enabled ระหว่างเล่น = คอมไพล์วัสดุใหม่ทั้งฉาก → ใช้ sun.shadow.intensity แทน
