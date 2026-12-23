@@ -735,7 +735,7 @@ export default {
       if (!env.CLD_KEY || !env.CLD_SECRET) return J({ error: 'nokey' }, 501);
       { const lm = LIM[op] || [40, 600]; const g = await hit(op + ':' + uid, lm[0], lm[1]); if (!g.ok) return TOO(g.retry); } if (!rl(uid)) return TOO(60);
       const kind = String(body.kind || 'video'); const rt = body.rt === 'image' ? 'image' : 'video';
-      if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos', 'bgm'].includes(kind)) return J({ error: 'kind' }, 400);
+      if (!['video', 'story', 'chat', 'cmt', 'market', 'audio', 'cos', 'bgm', 'post'].includes(kind)) return J({ error: 'kind' }, 400);
       const params = { folder: 'yuko/' + kind + '/' + uid, timestamp: String(Math.floor(Date.now() / 1000)) };
       if (rt === 'video' && kind !== 'audio' && kind !== 'bgm') { params.eager = 'vc_h264,ac_aac,q_auto:good,w_720,c_limit,f_mp4'; params.eager_async = 'true'; }
       const sigStr = Object.keys(params).sort().map(k => k + '=' + params[k]).join('&') + env.CLD_SECRET;
@@ -807,7 +807,7 @@ export default {
     // v2.180 op='pid': ลบไฟล์ตาม public_id โดยตรง (ไม่ต้องมีเอกสารโพสต์แล้ว) — เจ้าของโฟลเดอร์ yuko/<ชนิด>/<uid>/ หรือทีมงานเท่านั้น
     if (op === 'pid') {
       const pid = String(body.pid || ''); const rt = body.rt === 'image' ? 'image' : 'video';
-      const m = /^yuko\/(chat|market|story|audio|cos|video)\/([A-Za-z0-9]+)\/[A-Za-z0-9_-]{6,80}$/.exec(pid);
+      const m = /^yuko\/(chat|market|story|audio|cos|video|post)\/([A-Za-z0-9]+)\/[A-Za-z0-9_-]{6,80}$/.exec(pid);
       if (!m) return J({ error: 'bad' }, 400);
       if (m[2] !== uid && !(await isStaff(u, tok, env, true))) return J({ error: 'forbidden' }, 403);
       const d = await destroy(env, rt, pid);
