@@ -45,7 +45,10 @@
 | รุ่น | วันเวลา (ไทย) | แก้อะไร | ไฟล์ที่แตะ |
 |---|---|---|---|
 <!-- LOG -->
+| 2.620 | 2026-12-23 15:39 | ย่อเมนูโลกผจญภัย เพิ่มปุ่มกราฟิก และแตะแจ้งเตือนเพื่อตอบคอมเมนต์ | comments_v1, deskfit_v1, game, gate_v1, gfx_v1, gfxui_v1, notice_v1, pack_v1, pettalk_v1, petvoice_v1, quota_v1, quotaorb_v1, world_v1 |
+| 2.619 | 2026-12-23 15:23 | ปรับสัดส่วนและขนาดเมนูโลกผจญภัยบนมือถือและแท็บเล็ต | deskfit_v1, gate_v1, world_v1 |
 | 2.618 | 2026-12-23 15:20 | เตือนโควตาเฉพาะช่วงสำคัญ ลดการโหลดซ้ำ และแก้ส่งคอมเมนต์ใต้โพสต์ | pack_v1, pettalk_v1, petvoice_v1, quota_v1, quotaorb_v1 |
+| 2.617 | 2026-12-23 14:57 | เข้าโลกผจญภัยบน Android ด้วยกราฟิกเบาลง และเลือกฉากเดินเล่น 2 มิติได้ | gate_v1, world_v1 |
 | 2.615 | 2026-12-23 14:30 | ตัวหนังสือพอดีจอบน Android ที่เปิดโหมดเว็บเดสก์ท็อป | chars, deskfit_v1, land, loadguard_v1, w3cast_v1 |
 | 2.614 | 2026-12-23 14:16 | แก้ติ๊กถูกและยศที่หายหรือไม่ขึ้น | bump_v1, copy_test.mjs, delete-video, verify_v1 |
 | 2.613 | 2026-12-23 14:08 | แพ็กเสียงของนักพากย์ หน้าผลงาน และสมัครร่วมทีม | apply_v1, approve_v1, creator_v1, glass_v1, pethub_v1, pettalk_v1, petvoice_v1, rules_test_loyalty, works_v1 |
