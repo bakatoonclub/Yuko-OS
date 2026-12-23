@@ -212,9 +212,9 @@ async function bumpOp(body, tok, uid, env) {
   if (n) await used(env, { '~bump': n }); return J(miss.length ? { ok: true, n, miss } : { ok: true, n });
 }
 const FEEDQ = {
-  posts: () => ({ c: 'posts', n: 150, ttl: 1200, soft: 40, w: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
-  stories: () => ({ c: 'stories', n: 150, ttl: 1800, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }], ['day', 'IN', { arrayValue: { values: lastDaysW(8).map(d => ({ stringValue: d })) } }]] }),
-  notes: () => ({ c: 'notes', n: 80, ttl: 1800, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }]] })
+  posts: () => ({ c: 'posts', n: 150, ttl: 7200, soft: 40, w: [['privacy', 'EQUAL', { stringValue: 'public' }], ['day', 'IN', { arrayValue: { values: lastDaysW(3).map(d => ({ stringValue: d })) } }]] }),
+  stories: () => ({ c: 'stories', n: 150, ttl: 9000, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }], ['day', 'IN', { arrayValue: { values: lastDaysW(8).map(d => ({ stringValue: d })) } }]] }),
+  notes: () => ({ c: 'notes', n: 80, ttl: 10800, soft: 40, w: [['public', 'EQUAL', { booleanValue: true }]] })
 };
 async function feedOp(body, tok, env) {
   const mk = FEEDQ[String(body.kind || '')]; if (!mk) return J({ error: 'kind' }, 400); const q = mk(), z = await shared(env, tok, 'f:' + body.kind, q); if (!z) return J({ error: 'upstream' }, 502);
@@ -236,7 +236,7 @@ const PACKQ = {
   stats: ['stats', 21600, 1500], memes: ['memes', 10800, 300, ['status', 'EQUAL', S('live')]], voice: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live')]], vlines: ['voiceLines', 43200, 150, null, 1],
   /* เสียงจำกัดอายุ: ส่งสำเนาได้เฉพาะคนที่กฎ Firestore ยอมให้อ่าน (ลองอ่าน 1 ชิ้นด้วยสิทธิ์ของคนนั้น จำผล 6 ชม.) */
   voice13: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live13')], 0, null, 1], voice18: ['petVoice', 10800, 500, ['status', 'EQUAL', S('live18')], 0, null, 1],
-  catO: ['catalogOverrides', 7200, 500], catC: ['catalogCustom', 7200, 500], music: ['musicLib', 10800, 100, null, 1], wc: ['worldChat', 600, 40, null, 1]
+  catO: ['catalogOverrides', 7200, 500], catC: ['catalogCustom', 7200, 500], music: ['musicLib', 10800, 100, null, 1], wc: ['worldChat', 3600, 40, null, 1]
 };
 const packSpec = (k) => { const Q = PACKQ[k]; return { c: Q[0], ttl: Q[1], n: Q[2], w: Q[3] ? [Q[3]] : null, desc: !!Q[4], f: Q[5] || null, soft: k === 'wc' ? 20 : 90 }; };
 async function gate(k, uid, tok, env) { const ck = new Request('https://gate.cache/' + k + '/' + uid), c = caches.default; try { const h = await c.match(ck); if (h) return (await h.text()) === '1'; } catch (e) {} let ok = false; try { const q = packSpec(k); await fsRun(tok, { from: [{ collectionId: q.c }], where: whereOf(q.w), limit: 1 }); ok = true; } catch (e) { if (!/fs 40[13]/.test(String(e))) return false; } await used(env, { '~gate': 1 }); try { await c.put(ck, new Response(ok ? '1' : '0', { headers: { 'Cache-Control': 'max-age=21600' } })); } catch (e) {} return ok; }
