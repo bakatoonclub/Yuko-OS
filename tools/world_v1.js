@@ -27,6 +27,121 @@
   function keep(d) { saveDaily(d); const P = core(); if (P && P.wd) P.wd.dd = d; }
   /* พักโลกไว้แล้วเปิดหน้าต่างเดิมของแอป ปิดหน้าต่างเมื่อไหร่กลับเข้าโลกต่อ */
   function side(fn, id) { return function (back) { try { fn(); } catch (e) { back(); return; } let n = 0; let seen = 0; const t = setInterval(function () { n++; const on = [].concat(id).some(function (i) { return document.getElementById(i); }); if (on) seen = 1; if (!on && (seen ? n > 2 : n > 14)) { clearInterval(t); back(); } }, 300); }; }
+  function android() {
+    return /Android/i.test(navigator.userAgentData?.platform || '') ||
+      /Android/i.test(navigator.userAgent) ||
+      (window.__rwFit && /Linux/i.test(navigator.userAgent));
+  }
+  function touchWorld() {
+    var ipad = /iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+    var tablet = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 600;
+    return android() || ipad || tablet;
+  }
+  function worldStyle() {
+    if (document.getElementById('rwWorldTouchCss')) return;
+    const style = document.createElement('style');
+    style.id = 'rwWorldTouchCss';
+    style.textContent = `
+      #rwWld .rt { display: flex; gap: 5px; }
+      #rwWd .rwWorldGfxButton { pointer-events: auto; flex: none; min-width: 44px; min-height: 44px; border-radius: 12px; background: #142024; color: #fff; font-size: 17px; }
+      @media (max-height: 480px) {
+        #rwWld:not(.rwWorldTouch) .side { right: calc(138px + var(--r)); }
+      }
+      #rwWld.rwWorldTouch { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      #rwWld.rwWorldTouch .top { gap: 5px; }
+      #rwWld.rwWorldTouch .me { gap: 5px; padding: 4px 8px 4px 4px; }
+      #rwWld.rwWorldTouch .me > div { min-width: 0; max-width: min(30vw, 128px); }
+      #rwWld.rwWorldTouch .me .br { width: 100%; height: 7px; }
+      #rwWld.rwWorldTouch .lv { width: 25px; height: 25px; font-size: 11px; }
+      #rwWld.rwWorldTouch .nm { font-size: 12.5px; }
+      #rwWld.rwWorldTouch .top .ib, #rwWld.rwWorldTouch .side .ib { width: 44px; height: 44px; }
+      #rwWld.rwWorldTouch .ib svg { width: 17px; height: 17px; }
+      #rwWld.rwWorldTouch .qs { top: calc(54px + var(--t)); }
+      #rwWld.rwWorldTouch .qs div { font-size: 12.5px; padding: 4px 10px; }
+      #rwWld.rwWorldTouch .arw, #rwWld.rwWorldTouch .boss, #rwWld.rwWorldTouch .tips { font-size: 12px; }
+      #rwWld.rwWorldTouch .zone b { font-size: clamp(16px, 3vmin, 21px); }
+      #rwWld.rwWorldTouch .zone span, #rwWld.rwWorldTouch .wh small { font-size: 12px; }
+      #rwWld.rwWorldTouch .wh b { font-size: 13px; }
+      #rwWld.rwWorldTouch .bx p { font-size: 13px; overflow-wrap: anywhere; }
+      #rwWld.rwWorldTouch .op button { font-size: 13px; min-height: 44px; padding-inline: 12px; }
+      #rwWld.rwWorldTouch .gr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+      #rwWld.rwWorldTouch .map { width: clamp(52px, 10vmin, 84px); height: auto; aspect-ratio: 1; }
+      @media (min-height: 481px) {
+        #rwWld.rwWorldTouch .side { top: calc(clamp(77px, 13vmin, 105px) + var(--t)); }
+      }
+      @media (max-height: 480px) {
+        #rwWld.rwWorldTouch .side { top: calc(60px + var(--t)); right: calc(10px + var(--r)); gap: 4px; }
+        #rwWld.rwWorldTouch .bx { max-height: 68dvh; padding: 12px; }
+      }`;
+    document.head.appendChild(style);
+  }
+  /* ระดับภาพ: อัตโนมัติ = ให้เกมเลือกจากชิปแล้ววัดจริง (tools/world3d/chip.js) • รอบก่อนเปิดแล้วเด้ง/ค้าง = เริ่มเบาสุด */
+  function worldGraphics() {
+    const g = window.rwGfx, v = function (k) { const x = g ? g.gx(k) : 'auto'; return x == null ? 'auto' : x; }, d = v('w3'), s = v('w3s'), f = v('w3f'); let crash = 0; try { crash = +localStorage.getItem('rw_w3_open') || 0; } catch (e) {}
+    return { lv: d === 'auto' ? null : Number(d), shadow: s === 'auto' ? null : Boolean(Number(s)), fps: f === 'auto' ? 0 : Number(f) || 0, autoFps: f === 'auto', res: +v('w3r') || 0, far: +v('w3d') || 0, safe: crash > 0 };
+  }
+  const worldOptions = [
+    ['w3', 'รายละเอียด', [['auto', 'อัตโนมัติ'], [0, 'ต่ำ'], [1, 'กลาง'], [2, 'สูง'], [3, 'สูงสุด']]],
+    ['w3s', 'เงา', [['auto', 'อัตโนมัติ'], [0, 'ปิด'], [1, 'เปิด']]],
+    ['w3f', 'เฟรมต่อวินาที', [['auto', 'อัตโนมัติ'], [30, '30'], [60, '60'], [0, 'ไม่จำกัด']]]
+  ];
+  function settings(trigger, onClose) {
+    if (!window.rwGfx || document.getElementById('rwWorldGfx')) { onClose?.(); return; }
+    const dialog = document.createElement('dialog');
+    dialog.id = 'rwWorldGfx';
+    dialog.setAttribute('aria-labelledby', 'rwWorldGfxTitle');
+    dialog.innerHTML = '<form method="dialog"><h2 id="rwWorldGfxTitle">กราฟิกโลกผจญภัย</h2>' +
+      worldOptions.map(([key, label, options]) =>
+        '<label><span>' + label + '</span><select name="' + key + '">' +
+        options.map(([value, name]) => '<option value="' + value + '">' + name + '</option>').join('') +
+        '</select></label>').join('') +
+      '<p>ค่าที่บันทึกจะใช้เมื่อเข้าโลก 3 มิติครั้งถัดไป</p>' +
+      '<footer><button value="cancel">ยกเลิก</button><button value="save">บันทึก</button></footer></form>';
+    const form = dialog.querySelector('form');
+    for (const [key] of worldOptions) form.elements.namedItem(key).value = String(window.rwGfx.gx(key) ?? 'auto');
+    form.addEventListener('submit', function (event) {
+      if (event.submitter?.value !== 'save') return;
+      for (const [key, , options] of worldOptions) {
+        const value = form.elements.namedItem(key).value;
+        if (options.some(option => String(option[0]) === value)) window.rwGfx.gx(key, value);
+      }
+    });
+    dialog.addEventListener('close', function () {
+      dialog.remove();
+      onClose?.();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    }, { once: true });
+    if (!document.getElementById('rwWorldGfxCss')) {
+      const style = document.createElement('style');
+      style.id = 'rwWorldGfxCss';
+      style.textContent = `
+        #rwWorldGfx{box-sizing:border-box;width:min(340px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:15px;border:1px solid #555c79;border-radius:18px;color:#f5f6ff;background:#202337;color-scheme:dark}
+        #rwWorldGfx::backdrop{background:#050713a8}
+        #rwWorldGfx h2{margin:0 0 8px;font-size:16px;font-weight:700}
+        #rwWorldGfx label{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,1fr);align-items:center;gap:8px;margin:4px 0;font-size:13px}
+        #rwWorldGfx select,#rwWorldGfx button{min-height:44px;padding:0 10px;border:1px solid #555c79;border-radius:9px;background:#30364e;font-size:13px;color:inherit}
+        #rwWorldGfx p{margin:8px 0;color:#c4cbe5;font-size:12px}
+        #rwWorldGfx footer{display:flex;justify-content:flex-end;gap:8px}
+        #rwWorldGfx button[value=save]{background:#345cc0}
+      `;
+      document.head.appendChild(style);
+    }
+    document.body.appendChild(dialog);
+    try { dialog.showModal(); } catch (error) { dialog.remove(); onClose?.(); }
+  }
+  function mountSettings(bar, pauseFor) {
+    if (!bar) return;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'ib rwWorldGfxButton';
+    button.setAttribute('aria-label', 'ปรับกราฟิก');
+    button.title = 'ปรับกราฟิก';
+    button.textContent = '⚙';
+    button.addEventListener('click', function () {
+      if (pauseFor) pauseFor(resume => settings(button, resume));
+      else settings(button);
+    });
+    bar.appendChild(button);
+  }
   let busy = 0; const flag = function (k) { try { return localStorage.getItem('rw_w3_' + k) !== '0'; } catch (e) { return true; } };
   /* ชื่อชิปกราฟิกของเครื่อง (ใช้เลือกระดับเริ่มต้น ไม่ส่งออกจากตรงนี้) */
   function gpuName() { try { const c = document.createElement('canvas'), g = c.getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n; } catch (e) { return ''; } }
@@ -42,8 +157,9 @@
     const ld = document.createElement('div'); ld.id = 'rwWdLd'; ld.style.cssText = 'position:fixed;inset:0;z-index:9899;display:grid;place-items:center;background:#0e0f12;color:#fff;font-size:16px'; ld.textContent = 'กำลังเปิดประตูมิติ…'; document.body.appendChild(ld); try { window.rwMagic.sfx.up(); } catch (e) {}
     try {
       const mod = await import(new URL('world/game.js?v=' + APP_VERSION, location.href).href), D = window.rwDev || {}, H0 = document.documentElement.classList;
+      try { localStorage.setItem('rw_w3_open', '1'); } catch (e) {}
       const run = mod.start({
-        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: (function () { const g = window.rwGfx, w = g.gx('w3'), s = g.gx('w3s'), t = g.test(); return { lv: w !== 'auto' ? +w : t && t.safe ? t.safe.w3 : null, shadow: s === 'auto' ? null : !!+s, fps: +g.gx('w3f') || 0, res: +g.gx('w3r') || 0, far: +g.gx('w3d') || 0 }; })(), gpu: gpuName(),
+        tod: function () { return window.__rwTod; }, tier: D.tier === 'low' || H0.contains('rw-lite') || H0.contains('yuko-low-spec') || H0.contains('rw-p-low') ? 'low' : 'ok', gfx: worldGraphics(), gpu: gpuName(),
         gset: function (k, v) { const M = { lv: 'w3', shadow: 'w3s', fps: 'w3f', res: 'w3r', far: 'w3d' }; if (M[k]) window.rwGfx.gx(M[k], v); else try { localStorage.setItem('rw_w3_' + k, v); } catch (e) {} }, netOn: flag('net'), netTell: function () { return flag('tell'); },
         net: async function () { const C = window.YukoCloud; if (!C || !C.ready || !C.user || !C.user.getIdToken || window.__rwViewAs) return null; return ['wss://yuko-media-app.tetsuyatabasa.workers.dev/?room=w3', ['rw1', await C.user.getIdToken()]]; },
         perf: function (o) { try { localStorage.setItem('rw_w3_pf', JSON.stringify(o)); } catch (e) {} }, me: { name: String(cu.displayName || cu.username || 'นักเดินทาง').slice(0, 24), avatar: cu.avatar || '', hair: ['#5b4a8a', '#3d3348', '#8a5a3c', '#d9a05b', '#e58aa8', '#4b6fb0', '#e9e2d3'][h % 7], cloth: ['#5f8bff', '#ff7fae', '#4fc79a', '#f2a94a', '#9b7bff'][(h >> 3) % 5] },
@@ -54,21 +170,29 @@
         market: side(function () { window.rwPetMarket(); }, 'rwMk'), bag: side(function () { window.rwPetBag(); }, 'rwBag'), pat: function () { window.rwPetCore.pat(); }, sfx: function () {}, quest: function (k) { window.rwQuest && window.rwQuest.add(k); }, cast: window.rwW3Cast || {}, voice: voice, hush: function () { try { window.rwW3Vox && window.rwW3Vox.stop(); } catch (e) {} },
         actor: function () { const C = window.YukoCloud; return !!(C && C.user && (C.myRole === 'owner' || window.rwVoiceActor)); }, studio: function (id, back) { side(function () { if (window.rwW3Vox) window.rwW3Vox.open(id); else window.rwVoiceStudio('new', id); }, ['rwVx', 'rwVo'])(back); },
         party: window.rwPartyOpen ? side(function () { window.rwPartyOpen(); }, 'rwMg') : null, mart: function (t, back) { side(function () { window.rwPmk.open(t === 'sell' ? 'mine' : 'shop'); }, ['rwPmkW', 'rwPmkS'])(back); },
-        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; }
+        listings: async function () { const r = await window.rwPmk.api('list', { o: 0 }); return ((r && r.L) || []).map(function (l) { const i = l.k === 'item' && window.rwPetItem && window.rwPetItem(l.it); return String((i && i.n) || l.nm || 'การ์ดน้อง').slice(0, 14) + '  ' + l.p + ' RW'; }); }, toast: function (t) { showToast(t, 'warn'); }, onExit: function () { window.__rw3d = null; window.__rwHand = 0; try { localStorage.removeItem('rw_w3_open'); } catch (e) {} try { window.rwLock && window.rwLock.check(); window.rwGate && window.rwGate.tick(); } catch (e) {} }
       });
+      const world = document.getElementById('rwWld');
+      worldStyle(); setTimeout(function () { try { if (window.__rw3d === run) localStorage.setItem('rw_w3_open', '0'); } catch (e) {} }, 9000);
+      if (touchWorld()) world?.classList.add('rwWorldTouch');
       window.__rw3d = run; window.__rwHand = Date.now() + 864e5; /* ฟีดหยุดวาดใหม่ระหว่างเล่น */ document.querySelectorAll('main video,main audio').forEach(function (v) { try { v.pause(); } catch (e) {} }); try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} return true;
     } catch (e) { const x = document.getElementById('rwWld'); if (x) x.remove(); window.__rw3dErr = String(e && e.message || e); return false; } finally { busy = 0; ld.remove(); }
   }
   function open(opts) {
-    if (!(opts && opts.g) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
+    if (busy || W || document.getElementById('rwWld')) return;
+    if (!(opts && (opts.g || opts.light)) && !window.__rw3dOff) { let i3 = null; try { i3 = window.rwPetArena && window.rwPetArena.info(); } catch (e) {} if (i3 && !i3.block) { open3(i3).then(function (ok) { if (ok === false) { window.__rw3dOff = 1; try { showToast('เปิดฉาก 3 มิติไม่ได้ ใช้ฉากเบาแทนก่อน', 'warn'); } catch (e) {} open(opts); } }); return; } }
     const MAP = opts && typeof opts.g === 'string' && typeof opts.o === 'string' && opts.g.length === 576 && opts.o.length === 576 ? opts : null;
-    if (W) return; let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
+    let info = null; try { info = window.rwPetArena && window.rwPetArena.info(); } catch (e) {}
     if (!info) { try { showToast('เปิดน้องสัตว์เลี้ยงก่อนนะ (เมนู → เอฟเฟกต์ → สัตว์เลี้ยง)', 'warn'); } catch (e) {} return; }
     if (info.block) { try { showToast(info.block, 'warn'); } catch (e) {} return; }
     css(); const el = document.createElement('div'); el.id = 'rwWd';
     el.innerHTML = '<canvas></canvas><div class="hud"><button type="button" class="x" aria-label="ออก">✕</button><div class="pill" id="rwWdN"></div><div class="pill" id="rwWdC" style="margin-left:auto"></div></div><div class="tip">ลากนิ้วเพื่อเดิน (คอม: WASD/ลูกศร) • เดินชนของเพื่อเก็บ</div><button type="button" class="act" aria-label="เข้าตลาด">🛍️</button><div class="toast"></div><div class="pt"><i></i><b>อีเทอเรีย</b></div>';
+    const mobile = touchWorld();
+    if (mobile || opts?.light) el.querySelector('.pt').remove();
+    worldStyle();
+    mountSettings(el.querySelector('.hud'));
     document.body.appendChild(el); try { window.rwMagic.sfx.up(); } catch (e) {} try { window.rwQuest && window.rwQuest.add('wdopen'); } catch (e) {} requestAnimationFrame(function () { el.classList.add('on'); });
-    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
     const r = rng(367), trees = [], bushes = [], flowers = [];
     for (let i = 0; i < 90; i++) { const x = 80 + r() * (SZ - 160), y = 80 + r() * (SZ - 160); if (Math.hypot(x - SZ / 2, y - SZ / 2) > 170 && Math.hypot(x - (SZ / 2 + 190), y - (SZ / 2 - 40)) > 110) trees.push({ x: x, y: y, s: 0.8 + r() * 0.6 }); }
     for (let i = 0; i < 60; i++) bushes.push({ x: r() * SZ, y: r() * SZ }); for (let i = 0; i < 160; i++) flowers.push({ x: r() * SZ, y: r() * SZ, c: ['#fda4af', '#fde68a', '#bae6fd', '#ddd6fe'][i % 4] });
@@ -80,27 +204,27 @@
     function pushObjs(ents) { for (let ty = 0; ty < 24; ty++) for (let tx = 0; tx < 24; tx++) { const c = MAP.o[ty * 24 + tx]; if (c === '0' || !OE[c]) continue; (function (c, px, py) { ents.push({ y: py + 18, f: function () { cx.font = '54px serif'; cx.fillText(OE[c], px, py); } }); })(c, tx * TS + TS / 2, ty * TS + TS / 2); } }
     let pool = []; try { pool = (window.rwPetPool && window.rwPetPool()) || []; } catch (e) {}
     let avImg = null; try { const cu = (typeof getCurrentUser === 'function') ? getCurrentUser() : null; if (cu && cu.avatar) { avImg = new Image(); avImg.src = cu.avatar; } } catch (e) {}
-    const D = daily(); const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
+    const me = { x: SZ / 2, y: SZ / 2, vx: 0, vy: 0, face: 1 }, pet = { x: SZ / 2 - 40, y: SZ / 2 + 20, ph: 0 }, picks = [], keys = {}, joy = { on: 0, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 };
     W = { el: el, raf: 0, stop: 0 };
     function toast(t) { const q = el.querySelector('.toast'); q.textContent = t; q.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { q.classList.remove('on'); }, 1600); }
     function spawn() {
-      if (picks.length >= 8) return; const D2 = daily(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
+      if (picks.length >= 8) return; const D2 = day3(); const wantIt = D2.it < CAP_IT && pool.length, wantRw = D2.rw < CAP_RW; if (!wantIt && !wantRw) return;
       const rwP = wantRw && (!wantIt || Math.random() < .35); let x = 60 + Math.random() * (SZ - 120), y = 60 + Math.random() * (SZ - 120); if (Math.hypot(x - me.x, y - me.y) < 120) return; if (MAP && tb(x, y)) return;
       if (rwP) picks.push({ x: x, y: y, k: 'rw', ic: '🪙', a: 1 + (Math.random() * 3 | 0) }); else { const it = pool[Math.random() * pool.length | 0]; if (it && it.id) picks.push({ x: x, y: y, k: 'it', ic: it.ic || '🎁', id: it.id, n: it.n || '' }); }
     }
     for (let i = 0; i < 6; i++) spawn(); const sp = setInterval(spawn, 4000);
-    function hud() { const d = daily(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
+    function hud() { const d = day3(); el.querySelector('#rwWdN').textContent = MAP ? '🗺️ ' + String(MAP.name || 'แมพ').slice(0, 24) : '🌀 อีเทอเรีย • ป่าแรกเริ่ม'; el.querySelector('#rwWdC').textContent = '🎒 ' + d.it + '/' + CAP_IT + ' • 🪙 ' + d.rw + '/' + CAP_RW; }
     hud();
     function collect(p) {
-      const d = daily(); let ok = false;
+      const d = day3(); let ok = false;
       if (p.k === 'rw' && d.rw < CAP_RW) { const a = Math.min(p.a, CAP_RW - d.rw); ok = window.rwPetGrant && window.rwPetGrant({ t: 'rw', amt: a }); if (ok) { d.rw += a; toast('🪙 +' + a + ' RW'); } }
       else if (p.k === 'it' && d.it < CAP_IT) { ok = window.rwPetGrant && window.rwPetGrant({ t: 'item', item: p.id, n: 1 }); if (ok) { d.it++; toast(p.ic + ' ' + p.n + ' เข้ากระเป๋า'); } }
-      if (ok) { try { window.rwQuest && window.rwQuest.add('wd'); } catch (e) {} saveDaily(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
+      if (ok) { try { window.rwQuest && window.rwQuest.add('wd'); } catch (e) {} keep(d); hud(); try { window.rwMagic && window.rwMagic.sfx && window.rwMagic.sfx.bloop && window.rwMagic.sfx.bloop(); } catch (e) {} } return ok;
     }
     function solid(x, y) { if (MAP && tb(x, y)) return true; for (let i = 0; i < trees.length; i++) { const t = trees[i]; if (Math.hypot(x - t.x, y - t.y - 14) < 20 * t.s) return true; } return false; }
     const actB = el.querySelector('.act'); function goMarket() { close(); setTimeout(function () { try { window.rwPetMarket && window.rwPetMarket(); } catch (e) {} }, 350); }
     actB.addEventListener('click', goMarket); el.querySelector('.x').addEventListener('click', function () { close(); });
-    function kd(e) { const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
+    function kd(e) { if (document.getElementById('rwWorldGfx')) return; const k = e.key.toLowerCase(); if (k === 'escape') { close(); return; } if ((k === 'e' || k === 'enter') && actB.classList.contains('on')) { goMarket(); return; } keys[k] = 1; } function ku(e) { delete keys[e.key.toLowerCase()]; }
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     el.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; if (!joy.on) { joy.on = 1; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} } });
     el.addEventListener('pointermove', function (e) { if (joy.on && e.pointerId === joy.id) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; joy.ox = e.clientX - dx; joy.oy = e.clientY - dy; } joy.dx = dx / R; joy.dy = dy / R; } });
@@ -128,13 +252,17 @@
       if (joy.on) { cx.globalAlpha = .35; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(joy.ox, joy.oy, 56, 0, 6.3); cx.fill(); cx.globalAlpha = .6; cx.beginPath(); cx.arc(joy.ox + joy.dx * 56, joy.oy + joy.dy * 56, 24, 0, 6.3); cx.fill(); cx.globalAlpha = 1; }
     }
     function loop(now) {
-      if (!W || W.stop) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
+      if (!W || W.stop) return;
+      W.raf = requestAnimationFrame(loop);
+      if (document.hidden || document.getElementById('rwWorldGfx')) { last = now; return; }
+      if (mobile && now - last < 1000 / 30 - 2) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
       let ix = joy.dx, iy = joy.dy; if (keys.a || keys.arrowleft) ix -= 1; if (keys.d || keys.arrowright) ix += 1; if (keys.w || keys.arrowup) iy -= 1; if (keys.s || keys.arrowdown) iy += 1; const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
       const sp2 = 160; me.vx = ix * sp2; me.vy = iy * sp2; const nx = me.x + me.vx * dt, ny = me.y + me.vy * dt; if (!solid(nx, me.y)) me.x = Math.max(20, Math.min(SZ - 20, nx)); if (!solid(me.x, ny)) me.y = Math.max(20, Math.min(SZ - 20, ny)); if (ix) me.face = ix > 0 ? 1 : -1;
       const tx = me.x - me.face * 44, ty = me.y + 18, dd = Math.hypot(tx - pet.x, ty - pet.y); if (dd > 6) { const k = Math.min(1, dt * 4.5); pet.x += (tx - pet.x) * k; pet.y += (ty - pet.y) * k; pet.ph += dt * Math.min(14, dd / 8); }
       for (let i = picks.length - 1; i >= 0; i--) { const p = picks[i]; if (Math.hypot(p.x - me.x, p.y - me.y) < 30 || Math.hypot(p.x - pet.x, p.y - pet.y) < 26) { const was = collect(p); picks.splice(i, 1); if (was) setTimeout(spawn, 1500); } }
       actB.classList.toggle('on', Math.hypot(SIGN.x - me.x, SIGN.y - me.y) < 70);
-      draw({ x: Math.max(0, Math.min(SZ - innerWidth, me.x - innerWidth / 2)) + (SZ < innerWidth ? (SZ - innerWidth) / 2 : 0), y: Math.max(0, Math.min(SZ - innerHeight, me.y - innerHeight / 2)) }); W.raf = requestAnimationFrame(loop);
+      draw({ x: Math.max(0, Math.min(SZ - innerWidth, me.x - innerWidth / 2)) + (SZ < innerWidth ? (SZ - innerWidth) / 2 : 0), y: Math.max(0, Math.min(SZ - innerHeight, me.y - innerHeight / 2)) });
     }
     W.raf = requestAnimationFrame(loop); W.close = close;
   }
@@ -145,5 +273,5 @@
     b.addEventListener('click', open); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   setInterval(function () { try { card(); } catch (e) {} }, 5000); setTimeout(function () { try { card(); } catch (e) {} }, 1500);
-  window.rwWorld = { open: open, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
+  window.rwWorld = { open: open, isAndroid: android, isTouchWorld: touchWorld, settings: settings, T: { G: GRD, O: OBJ }, close: function () { W && W.close && W.close(); window.__rw3d && window.__rw3d.exit(); } };
 })();
