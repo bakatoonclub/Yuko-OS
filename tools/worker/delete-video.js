@@ -364,6 +364,8 @@ export class Room {
     if (op === 'to') { let n = 0; for (const w of this.ctx.getWebSockets(String(q.u))) try { w.send(JSON.stringify(q.m)); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'cast') { const s = JSON.stringify(q.m); let n = 0; for (const w of this.ctx.getWebSockets()) try { w.send(s); n++; } catch (e) {} return { ok: 1, n }; }
     if (op === 'toy') return this.toy(q);
+    if (op === 'nm') return this.nm(q);
+    if (op === 'dg') return this.dg(q);
     if (op === 'qdays') { const D = this.qtb(), m0 = await st.get('m0'), m = await st.get('m'); for (const x of [m0, m]) if (x && x.day !== day) this.qday(x); const L = [...D.exec('SELECT d, n, j FROM qd ORDER BY d DESC LIMIT 60')].map(x => ({ d: x.d, n: x.n, ...JSON.parse(x.j) })); if (m && m.day === day) L.unshift({ d: day, n: m.n, c: m.c, h: m.h || [] }); return { ok: true, day, lim: 50000, L }; }
     if (op === 'use') {
       let m = await st.get('m'); if (!m || m.day !== day) { if (m) { await st.put('m0', m); this.qday(m); } m = { day, n: 0, c: {}, h: [] }; } let ch = 0; for (const k in q.c) { m.c[k] = (m.c[k] || 0) + q.c[k]; m.n += q.c[k]; ch = 1; const hi = Math.floor((Date.now() - 8 * 36e5) % 864e5 / 36e5); m.h = m.h || []; while (m.h.length <= hi) m.h.push(0); m.h[hi] += q.c[k]; } if (ch) await st.put('m', m); return m;
@@ -509,6 +511,30 @@ export class Room {
     let r = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * sum, x = T.P[T.P.length - 1]; for (const z of T.P) { r -= z[0]; if (r < 0) { x = z; break; } } const p = x[1] === 'rw' ? { t: 'rw', n: Math.min(300, x[2]) } : { t: 'item', id: x[2][crypto.getRandomValues(new Uint32Array(1))[0] % x[2].length], n: 1 };
     D.exec('INSERT INTO toy(u,d,p) VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET d=excluded.d, p=excluded.p', q.uid, day, JSON.stringify(p)); return Object.assign(base, { p });
   }
+  /* v2.635 แจ้งเตือนสมาชิกใหม่ + กล่องดำของเครื่อง: เก็บในห้อง 'live' จึงเด้งสดได้และไม่กินโควตาฐานข้อมูล
+     ng = คนที่รับแจ้งเตือนได้ (o=1 เจ้าของ) • nv = สมาชิกใหม่ 30 วัน • dr = รายงานเครื่อง 1 แถวต่อคนต่อเครื่องต่อวัน เก็บ 60 วัน */
+  ntb() { const D = this.ctx.storage.sql; if (!this.nt) { D.exec('CREATE TABLE IF NOT EXISTS ng(u TEXT PRIMARY KEY, o INTEGER, mu INTEGER, ack INTEGER, at INTEGER) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS nv(u TEXT PRIMARY KEY, t INTEGER, j TEXT) WITHOUT ROWID'); D.exec('CREATE TABLE IF NOT EXISTS dr(id TEXT PRIMARY KEY, u TEXT, t INTEGER, n INTEGER, dn INTEGER, h TEXT, j TEXT) WITHOUT ROWID'); this.nt = 1; } return D; }
+  psh(u, m) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets(String(u))) try { w.send(s); } catch (e) {} }
+  nmst(uid) { const D = this.ntb(), g = [...D.exec('SELECT o,mu,ack FROM ng WHERE u=?', uid)][0]; if (!g) return { can: 0 }; const L = g.mu ? [] : [...D.exec('SELECT u,t,j FROM nv WHERE t>? AND u<>? ORDER BY t DESC LIMIT 20', g.ack, uid)].map(x => ({ u: x.u, t: x.t, ...JSON.parse(x.j) })); return { can: 1, own: g.o ? 1 : 0, on: g.mu ? 0 : 1, L, dg: g.o ? [...D.exec('SELECT COUNT(*) AS c FROM dr WHERE dn=0')][0].c : 0 }; }
+  nm(q) {
+    const D = this.ntb(), now = Date.now();
+    if (q.a === 'own') { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,1,0,?,?) ON CONFLICT(u) DO UPDATE SET o=1', q.uid, now - 864e5, now); return { ok: true, ...this.nmst(q.uid) }; }
+    if (q.a === 'mine') return { ok: true, ...this.nmst(q.uid) };
+    if (q.a === 'mute') { D.exec('UPDATE ng SET mu=?, ack=? WHERE u=?', q.v ? 1 : 0, now, q.uid); const r = this.nmst(q.uid); this.psh(q.uid, ['nms', r]); return { ok: true, ...r }; }
+    if (q.a === 'ack') { D.exec('UPDATE ng SET ack=? WHERE u=? AND ack<?', Math.min(now, q.t), q.uid, Math.min(now, q.t)); return { ok: true }; }
+    if (q.a === 'who') return { ok: true, L: [...D.exec('SELECT u,mu,at FROM ng WHERE o=0 ORDER BY at DESC LIMIT 200')].map(x => ({ u: x.u, on: x.mu ? 0 : 1, at: x.at })) };
+    if (q.a === 'set') { const had = [...D.exec('SELECT o FROM ng WHERE u=?', q.to)][0]; if (had && had.o) return { ok: true, own: 1 }; if (q.v) { if (!had) { D.exec('INSERT INTO ng(u,o,mu,ack,at) VALUES(?,0,0,?,?)', q.to, now, now); this.psh(q.to, ['nmg', 1]); } } else if (had) { D.exec('DELETE FROM ng WHERE u=?', q.to); this.psh(q.to, ['nmg', 0]); } return { ok: true }; }
+    if (q.a === 'hi') { if ([...D.exec('SELECT t FROM nv WHERE u=?', q.uid)][0]) return { ok: true, dup: 1 }; D.exec('INSERT INTO nv(u,t,j) VALUES(?,?,?)', q.uid, now, JSON.stringify(q.d)); D.exec('DELETE FROM nv WHERE t<?', now - 30 * 864e5); for (const g of [...D.exec('SELECT u FROM ng WHERE mu=0')]) if (g.u !== q.uid) this.psh(g.u, ['nm', { u: q.uid, t: now, ...q.d }]); return { ok: true }; }
+    return { error: 'bad' };
+  }
+  dg(q) {
+    const D = this.ntb(), now = Date.now();
+    if (q.a === 'put') { const id = q.uid + ':' + q.k + ':' + new Date(now + 252e5).toISOString().slice(0, 10), o = [...D.exec('SELECT n,dn FROM dr WHERE id=?', id)][0]; D.exec('INSERT INTO dr(id,u,t,n,dn,h,j) VALUES(?,?,?,1,0,?,?) ON CONFLICT(id) DO UPDATE SET t=excluded.t, n=dr.n+1, dn=0, h=excluded.h, j=excluded.j', id, q.uid, now, JSON.stringify(q.h), q.j); D.exec('DELETE FROM dr WHERE t<?', now - 60 * 864e5); if ([...D.exec('SELECT COUNT(*) AS c FROM dr')][0].c > 600) D.exec('DELETE FROM dr WHERE id IN (SELECT id FROM dr ORDER BY dn DESC, t ASC LIMIT 60)'); if (!o || o.dn) for (const g of [...D.exec('SELECT u FROM ng WHERE o=1')]) this.psh(g.u, ['dg', { id, u: q.uid, t: now, ...q.h }]); return { ok: true, n: (o ? o.n : 0) + 1 }; }
+    if (q.a === 'list') return { ok: true, L: [...D.exec('SELECT id,u,t,n,dn,h FROM dr ORDER BY dn ASC, t DESC LIMIT 120')].map(x => ({ id: x.id, u: x.u, t: x.t, n: x.n, dn: x.dn, ...JSON.parse(x.h) })) };
+    if (q.a === 'get') { const x = [...D.exec('SELECT id,u,t,n,dn,h,j FROM dr WHERE id=?', q.id)][0]; return x ? { ok: true, r: { id: x.id, u: x.u, t: x.t, n: x.n, dn: x.dn, ...JSON.parse(x.h), j: x.j } } : { error: 'gone' }; }
+    if (q.a === 'done') { D.exec('UPDATE dr SET dn=? WHERE id=?', q.v ? 1 : 0, q.id); return { ok: true }; }
+    return { error: 'bad' };
+  }
   /* v2.632 สถิติโควตารายวัน เก็บ 400 วัน */
   qtb() { const D = this.ctx.storage.sql; if (!this.qt) { D.exec('CREATE TABLE IF NOT EXISTS qd(d TEXT PRIMARY KEY, n INTEGER, j TEXT) WITHOUT ROWID'); this.qt = 1; } return D; }
   qday(m) { const D = this.qtb(); D.exec('INSERT INTO qd(d,n,j) VALUES(?,?,?) ON CONFLICT(d) DO UPDATE SET n=excluded.n, j=excluded.j WHERE excluded.n>=qd.n', m.day, m.n, JSON.stringify({ c: m.c, h: m.h || [] })); D.exec('DELETE FROM qd WHERE d<?', new Date(Date.parse(m.day) - 400 * 864e5).toISOString().slice(0, 10)); }
@@ -516,7 +542,7 @@ export class Room {
   livein(uid) {
     const mine = this.ctx.getWebSockets(uid); if (mine.length >= 5) try { mine[0].close(4000, 'busy'); } catch (e) {} if (this.ctx.getWebSockets().length >= 5000) return new Response('full', { status: 503 });
     const pr = new WebSocketPair(); this.ctx.acceptWebSocket(pr[1], [uid]); pr[1].serializeAttachment({ lv: 1, u: uid, t: 0, n: 0, w: 0 }); const D = this.seenTb(), L = [...D.exec('SELECT u,t,at FROM sn WHERE at>? ORDER BY at DESC LIMIT 40', Date.now() - 864e5)], me = [...D.exec('SELECT u,t,at FROM sn WHERE u=?', uid)]; if (me[0] && !L.some(x => x.u === uid)) L.push(me[0]);
-    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
+    pr[1].send(JSON.stringify(['sl', L.map(x => [x.u, x.t, x.at])])); try { const g = this.nmst(uid); if (g.can) pr[1].send(JSON.stringify(['nms', g])); } catch (e) {} return new Response(null, { status: 101, webSocket: pr[0], headers: { 'Sec-WebSocket-Protocol': 'rw1' } });
   }
   livemsg(ws, m, a) {
     const now = Date.now(); if (now - a.w > 60000) { a.w = now; a.n = 0; } if (++a.n > 40) { try { ws.close(4008, 'rate'); } catch (e) {} return; } const x = /^s(\d{13})$/.exec(String(m)), t = x ? Math.min(+x[1], now + 60000) : 0; if (!t || t <= (a.t || 0)) return ws.serializeAttachment(a);
@@ -641,6 +667,18 @@ export default {
     }
 
     if (op === 'toy') { if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('toy:' + uid, 40, 600); if (!g.ok) return TOO(g.retry); } return J(await room(env, 'meter', 'toy', { uid, open: body.a === 'open' ? 1 : 0 })); } /* v2.633 โลโก้ของเล่น */
+    if (op === 'nm') { /* v2.635 สมาชิกใหม่: อายุบัญชียึดจากระบบล็อกอิน ปลอมจากเครื่องไม่ได้ • ให้/ถอนสิทธิ์ได้เฉพาะเจ้าของ */
+      if (!env.ROOM) return J({ error: 'off' }, 503); { const g = await hit('nm:' + uid, 60, 600); if (!g.ok) return TOO(g.retry); } const a = String(body.a || ''), q = { a, uid };
+      if (a === 'hi') { if (!(Date.now() - Number(u.createdAt || 0) < 1728e5)) return J({ ok: true, old: 1 }); const av = String(body.av || ''); q.d = { n: mTxt(body.n, 40) || 'สมาชิกใหม่', un: String(body.un || '').replace(/[^\w.]/g, '').slice(0, 30), av: /^https:\/\/[^\s"'<>]{4,290}$/.test(av) ? av : '' }; }
+      else if (a === 'own' || a === 'who' || a === 'set') { if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); if (a === 'set') { q.to = String(body.to || ''); q.v = body.v ? 1 : 0; if (!/^[A-Za-z0-9]{2,128}$/.test(q.to)) return J({ error: 'bad' }, 400); } }
+      else if (a === 'mute') q.v = body.v ? 1 : 0; else if (a === 'ack') q.t = mInt(body.t, 0, 9e15); else if (a !== 'mine') return J({ error: 'bad' }, 400);
+      return J(await room(env, 'live', 'nm', q));
+    }
+    if (op === 'diag') { /* v2.635 กล่องดำ: ใครก็ส่งของตัวเองได้ อ่านได้เฉพาะเจ้าของ */
+      if (!env.ROOM) return J({ error: 'off' }, 503); const a = String(body.a || '');
+      if (a === 'put') { const g = await hit('diag:' + uid, 8, 3600); if (!g.ok) return TOO(g.retry); const j = String(body.j || ''); if (!j || j.length > 48000) return J({ error: 'big' }, 400); try { JSON.parse(j); } catch (e) { return J({ error: 'bad' }, 400); } const h = body.h || {}; return J(await room(env, 'live', 'dg', { a, uid, k: String(body.k || 'x').replace(/[^\w]/g, '').slice(0, 12) || 'x', j, h: { m: mTxt(h.m, 60), s: mTxt(h.s, 120), v: mTxt(h.v, 12), w: mInt(h.w, 0, 3) } })); }
+      if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); if (!['list', 'get', 'done'].includes(a)) return J({ error: 'bad' }, 400); return J(await room(env, 'live', 'dg', { a, id: String(body.id || '').slice(0, 180), v: body.v ? 1 : 0 }));
+    }
     if (op === 'quotalog') { if (!env.ROOM) return J({ error: 'off' }, 503); if (!(await mOwn(u, tok, env))) return J({ error: 'forbidden' }, 403); return J(await room(env, 'meter', 'qdays', {})); }
 
     if (op === 'usage') {
