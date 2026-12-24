@@ -2,6 +2,9 @@
 
 > **ส่งงานต่อ: อ่าน `docs/AI_RELAY.md` ก่อน** (งานค้าง กติกา บันทึกการทำงาน)
 
+## v2.664
+- โลก 3D ขยายแผนที่ เพิ่ม 7 ไบโอม • ลำดับงานเกมถัดไป: LIFE2 ออกแบบของและกิจกรรมเฉพาะไบโอม → WEAR → NEEDS → ALIEN → GHOST → COUPLE • คิวอื่นดู AI_RELAY • รอเจ้าของตอบ STAT
+
 ## v2.663
 - RealTake ปรับไทม์ไลน์และมิกเซอร์ • ต่อไป: VREV แจ้งเตือนเสียงพากย์แก้ได้ → ONRW → RTK2 → CHT2 → EDITM → WEAR → ALIEN → GHOST → NEEDS → BIOME → LIFE2 → COUPLE → RTEN • รอเจ้าของตอบ STAT
 

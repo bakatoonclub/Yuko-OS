@@ -1,6 +1,7 @@
 /* แดนพเนจร: ภูมิประเทศ ต้นไม้ เมือง ท้องฟ้า (ปั้นด้วยโค้ดทั้งหมด ไม่มีไฟล์โมเดล) */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { WORLD_LIMIT, REGIONS, frontierColor, frontierHeight, makeFrontier } from './biome.js';
 export const R = 118, WATER = -1.25;
 export const PLACE = { town: [0, 0, 'เมืองลูมินาร์'], meadow: [6, 62, 'ทุ่งลมพลิ้ว'], forest: [-22, -66, 'ป่าเรืองแสง'], lake: [-66, 14, 'ทะเลสาบคราม'], peak: [70, -64, 'ยอดเขาเมฆ'], king: [44, 82, 'ลานราชาปุกปุย'], camp: [-54, 66, 'ค่ายนักผจญภัย'], ruin: [84, 14, 'วิหารดาวเก่า'] };
 export function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -11,13 +12,14 @@ export const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a)))
 /* v2.628 เมืองชายแดนสามเมือง: ชื่อสุ่มจากพยางค์ (เมล็ดเดียวกันทุกคน เพื่อนจึงเรียกชื่อเดียวกัน) • [x, z, ฉายา, สีหลังคา, สีผนัง] */
 export const VIL = (() => { let s = 7741; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, pk = a => a[r() * a.length | 0], A = ['อัล', 'เซเร', 'ลูเม', 'มิเร', 'ไอเว', 'เวลา', 'โนเอ', 'ธาเล', 'คาเอ', 'เอลิ'], B = ['นอร์', 'เรีย', 'ดอร่า', 'เวล', 'มอร์', 'ลิส', 'เธีย', 'วิน'], V = {}; for (const [k, x, z, t, c, w] of [['v1', -84, -42, 'เมืองนักปรุงยา', '#3fa27a', '#e7f0dc'], ['v2', 82, 52, 'เมืองช่างเหมือง', '#b8683f', '#ead9c8'], ['v3', -2, 99, 'เมืองลมทะเล', '#3f86c4', '#e6eef6']]) V[k] = { x, z, n: pk(A) + pk(B), t, c, w }; return V; })();
 for (const k in VIL) PLACE[k] = [VIL[k].x, VIL[k].z, VIL[k].n];
+for (const r of REGIONS) PLACE[r.id] = [r.x, r.z, r.name];
 const CLIFF = [[27, 4.6], [14, 4.2]]; export const DG = { on: 0, lim: null, c: null };
 export function H(x, z) { if (x > 250) return 0;
   const r = Math.hypot(x, z), out = sm(22, 46, r); let h = ((noise(x * .035 + 9, z * .035) * .7 + noise(x * .09, z * .09 + 4) * .3) - .38) * 8.5; h = Math.max(-.5, h) * out;
   const m = Math.hypot(x - 70, z + 64); h += 17 * Math.exp(-m * m / 620); const k = Math.hypot(x - 44, z - 82); h = h * sm(8, 17, k) + .6 * (1 - sm(8, 17, k));
   /* v2.628 ผาชันสองชั้นรอบยอดเขา ปีนได้ • ด้านที่หันเข้าเมืองเป็นทางลาดเดินขึ้นได้ */
   if (m < 40) { const rp = sm(.72, .9, ((x - 70) * -.738 + (z + 64) * .675) / Math.max(1, m)), w = 4 + 18 * rp; for (const [r1, hh] of CLIFF) h += hh * (1 - sm(r1 - w / 2, r1 + w / 2, m)); }
-  const cp = Math.hypot(x + 54, z - 66), ru = Math.hypot(x - 84, z - 14); h = h * sm(8, 16, cp) + .7 * (1 - sm(8, 16, cp)); h = h * sm(14, 24, ru) + 1.2 * (1 - sm(14, 24, ru)); for (const k in VIL) { const v = VIL[k], d = Math.hypot(x - v.x, z - v.z); if (d < 24) h = h * sm(13, 22, d) + .9 * (1 - sm(13, 22, d)); } const l = Math.hypot(x + 66, (z - 14) * 1.15); h = h * sm(17, 33, l) - 4.2 * (1 - sm(12, 31, l)) - 8.5 * (1 - sm(3, 19, l)); return h + sm(R - 12, R + 6, r) * 15;
+  const cp = Math.hypot(x + 54, z - 66), ru = Math.hypot(x - 84, z - 14); h = h * sm(8, 16, cp) + .7 * (1 - sm(8, 16, cp)); h = h * sm(14, 24, ru) + 1.2 * (1 - sm(14, 24, ru)); for (const k in VIL) { const v = VIL[k], d = Math.hypot(x - v.x, z - v.z); if (d < 24) h = h * sm(13, 22, d) + .9 * (1 - sm(13, 22, d)); } const l = Math.hypot(x + 66, (z - 14) * 1.15); h = h * sm(17, 33, l) - 4.2 * (1 - sm(12, 31, l)) - 8.5 * (1 - sm(3, 19, l)); return (r > 106 ? frontierHeight(x, z, h, sm) : h) + sm(WORLD_LIMIT - 14, WORLD_LIMIT + 8, r) * 12;
 }
 export const road = (x, z) => { const s = Math.abs(x - Math.sin(z * .06) * 3 * sm(18, 40, Math.abs(z))), a = z > 8 && z < 74 ? s : 99, b = z < -8 && z > -72 ? Math.abs(x + (z + 8) * -.33) : 99, c = x < -8 && x > -46 ? Math.abs(z - (x + 8) * -.3) : 99, d = x > 8 && x < 62 && z < 4 ? Math.abs(z + (x - 8) * .98) : 99; return Math.min(a, b, c, d); };
 
@@ -74,12 +76,27 @@ export function build(scene, Q) {
     for (const b of W.boxes) { if (Math.abs(x - b.x) > b.R || Math.abs(z - b.z) > b.R || (y === -99 ? b.top <= .3 : y >= b.y0 + b.top - .3)) continue; let [lx, lz] = loc(b, x, z); const ox = b.hw + r - Math.abs(lx), oz = b.hd + r - Math.abs(lz); if (ox < -.16 || oz < -.16) continue; if (b.cl) W.wall = b; if (ox <= 0 || oz <= 0) continue; if (ox < oz) lx += ox * (lx < 0 ? -1 : 1); else lz += oz * (lz < 0 ? -1 : 1); x = b.x + lx * b.c + lz * b.s; z = b.z - lx * b.s + lz * b.c; } } return [x, z]; };
   /* พื้นใต้เท้ารวมของที่ยืนได้: หิน ลัง หลังคา */
   W.topAt = (x, z, y) => { let g = -99; for (const s of W.near(x, z)) if (s[3] <= 3.2 && !s[5] && s[2] > .4 && Math.hypot(x - s[0], z - s[1]) < s[2] + .1) { const t = s[4] + s[3]; if (y >= t - .45 && t > g) g = t; } for (const b of W.boxes) { if (Math.abs(x - b.x) > b.R + 2 || Math.abs(z - b.z) > b.R + 2) continue; const [lx, lz] = loc(b, x, z), e = b.hr || 0, inn = Math.abs(lx) < Math.max(b.hw, e) + .12 && Math.abs(lz) < Math.max(b.hd, e) + .12; if (!inn) continue; const t = b.y0 + b.top + (e ? b.rh * Math.max(0, 1 - Math.max(Math.abs(lx), Math.abs(lz)) / e) : 0); if (y >= t - .75 && t > g) g = t; } return g; };
+  function groundTint(a, b, x, z, h = H(x, z)) {
+    const r = Math.hypot(x, z), w = noise(x * .12, z * .12);
+    a.set('#6fbf5a').lerp(b.set('#93d46a'), w);
+    const fo = 1 - sm(20, 46, Math.hypot(x + 22, z + 66));
+    a.lerp(b.set('#3f8a62'), fo * .85);
+    if (h > 6) a.lerp(b.set('#9a94a6'), sm(6, 10, h));
+    if (h > 12) a.lerp(b.set('#d9e2f4'), sm(12, 14.5, h));
+    if (h < -.25) a.lerp(b.set('#ecd9a4'), sm(.25, .95, -h));
+    if (r > 106) frontierColor(a, b, x, z, sm, w);
+    if (r > 21) {
+      const d = road(x, z);
+      if (d < 3) a.lerp(b.set('#dcc08d'), 1 - sm(1.3, 3, d));
+    } else a.set(((Math.floor(x / 2) + Math.floor(z / 2)) & 1) ? '#cfc6d9' : '#c3b9d1').lerp(b.set('#e9d9b8'), sm(16, 21, r) * .8);
+  }
+  W.frontier = makeFrontier(scene, MAT.g, MAT.f, H, groundTint, { P, cone, cyl, box, rng });
   /* พื้น */
   { const n = 150, S = 300, g = new T.PlaneGeometry(S, S, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), a = new T.Color(), b = new T.Color();
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = H(x, z), r = Math.hypot(x, z), w = noise(x * .12, z * .12); p.setY(i, h);
-      a.set('#6fbf5a').lerp(b.set('#93d46a'), w); const fo = 1 - sm(20, 46, Math.hypot(x + 22, z + 66)); a.lerp(b.set('#3f8a62'), fo * .85); if (h > 6) a.lerp(b.set('#9a94a6'), sm(6, 10, h)); if (h > 12) a.lerp(b.set('#d9e2f4'), sm(12, 14.5, h)); if (h < -.25) a.lerp(b.set('#ecd9a4'), sm(-.25, -.95, -(-h)) || sm(.25, .95, -h));
-      if (r > 21) { const d = road(x, z); if (d < 3) a.lerp(b.set('#dcc08d'), 1 - sm(1.3, 3, d)); } else a.set(((Math.floor(x / 2) + Math.floor(z / 2)) & 1) ? '#cfc6d9' : '#c3b9d1').lerp(b.set('#e9d9b8'), sm(16, 21, r) * .8);
-      col[i * 3] = a.r; col[i * 3 + 1] = a.g; col[i * 3 + 2] = a.b; }
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), h = H(x, z);
+      p.setY(i, h); groundTint(a, b, x, z, h); a.toArray(col, i * 3);
+    }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); /* v2.634 แบ่งพื้นเป็น 36 แผ่นใช้จุดชุดเดียวกัน แผ่นที่อยู่นอกจอหรือไกลไม่ถูกวาด (เดิมวาด 45,000 สามเหลี่ยมทุกเฟรม) */
     const I = g.index.array, CN = 6, cs = Array.from({ length: CN * CN }, () => []); for (let i = 0; i < I.length; i += 6) { const q = i / 6, cx = (q % n) * CN / n | 0, cz = (q / n | 0) * CN / n | 0; for (let j = 0; j < 6; j++) cs[cz * CN + cx].push(I[i + j]); }
     cs.forEach((L, k) => { const c = new T.BufferGeometry(); for (const at of ['position', 'normal', 'color']) c.setAttribute(at, g.attributes[at]); c.setIndex(L); let y0 = 1e9, y1 = -1e9; for (const i of L) { const y = p.getY(i); if (y < y0) y0 = y; if (y > y1) y1 = y; } const sz = S / CN, x = -S / 2 + (k % CN + .5) * sz, z = -S / 2 + ((k / CN | 0) + .5) * sz; c.boundingSphere = new T.Sphere(new T.Vector3(x, (y0 + y1) / 2, z), Math.hypot(sz * .71, (y1 - y0) / 2) + .5); const m = new T.Mesh(c, MAT.g); m.receiveShadow = true; scene.add(m); W.cells.push([m, x, z, sz * .71, 1]); }); }
