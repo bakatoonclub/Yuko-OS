@@ -13,11 +13,69 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   const ex = s => Q(s => !!document.querySelector(s), s), R = f => Q(f), shot = async n => { if (SH) await p.screenshot({ path: SH + V + '_rt_' + n + '.png' }); };
   const D = await Q(() => { const L = rwRealTake.lab, sr = 48000, x = new Float32Array(sr); for (let i = 0; i < sr; i++) x[i] = Math.sin(i * 2 * Math.PI * 300 / sr) * .5; const f0 = y => { let z = 0; for (let i = 9000; i < y.length - 9000; i++) if (y[i - 1] < 0 && y[i] >= 0) z++; return z / ((y.length - 18000) / sr); }, rm = y => Math.sqrt(y.reduce((a, v) => a + v * v, 0) / y.length), s1 = L.stretch(x, 1.6, sr), p1 = L.pitch(x, 7, sr), hot = x.map(v => v * 6), lm = L.limit(hot, hot, sr), P = rwRack.fresh('raw'); P.sat.on = 1; const q = x.map(v => v * .02), d0 = rwRack.proc(q, sr, P, 1).y; return { st: [s1.length / sr, f0(s1), rm(s1) / rm(x)], pi: [p1.length / sr, f0(p1)], lim: [Math.max(...lm[0].slice(0, 40000)), rm(lm[0])], fx: L.SFX.map((z, i) => { const y = L.sfx(i, z[2], 0, 5, sr); return y.every(Number.isFinite) && rm(y) > .015 && Math.max(...y.slice(0, 40000).map(Math.abs)) <= .81; }), v: rm(L.sfx(0, .5, 0, 1, sr).map((v, i, a) => v - L.sfx.c)) || 0, daw: rm(d0) / rm(q) }; });
   ok('ยืดเวลาเสียงไม่เพี้ยน', Math.abs(D.st[0] - 1.6) < .01 && Math.abs(D.st[1] - 300) < 4 && D.st[2] > .85 && D.st[2] < 1.15, D.st); ok('เปลี่ยนระดับเสียงความยาวเท่าเดิม', Math.abs(D.pi[0] - 1) < .01 && Math.abs(D.pi[1] - 449.5) < 7, D.pi); ok('ลิมิตเตอร์ไม่เกินเพดาน', D.lim[0] <= .967 && D.lim[1] > .5, D.lim); ok('สร้างเอฟเฟกต์ได้ครบ 18 แบบ', D.fx.length === 18 && D.fx.every(Boolean), D.fx); ok('ปลั๊กอินในแทร็กไม่เปลี่ยนความดังเอง', D.daw > .5 && D.daw < 2, D.daw);
-  await R(() => { YukoCloud.myRole = 'member'; YukoCloud.confirmedRoleUid = 'ME'; rwRealTake.open(); }); ok('คนไม่มีสิทธิ์พากย์เปิดไม่ได้', !await ex('#rwRtk')); await R(() => { YukoCloud.myRole = 'owner'; rwRealTake.open(); }); await T(900); await shot('home'); ok('หน้าแรกมีโลโก้และชื่อ', await R(() => { const i = document.querySelector('#rwRtk img'); return i.naturalWidth > 0 && /RealTake/.test(document.querySelector('#rwRtk h1').textContent); }));
+  await R(() => { YukoCloud.myRole = 'member'; YukoCloud.confirmedRoleUid = 'ME'; rwRealTake.open(); }); ok('คนไม่มีสิทธิ์พากย์เปิดไม่ได้', !await ex('#rwRtk')); await R(() => { YukoCloud.myRole = 'owner'; return rwRealTake.open(); }); await p.waitForSelector('#rwRtk img'); await shot('home'); ok('หน้าแรกมีโลโก้และชื่อ', await R(() => { const i = document.querySelector('#rwRtk img'); return i.naturalWidth > 0 && /RealTake/.test(document.querySelector('#rwRtk h1').textContent); }));
   await R(() => document.querySelector('#rwRtk [data-g=new]').click()); await T(700); const st = () => Q(() => { const z = rwRealTake.__(); return { T: z.J.T.map(t => ({ id: t.id, n: t.n, v: t.v, C: t.C.map(c => ({ id: c.id, t: +c.t.toFixed(3), d: +c.d.toFixed(3), o: +c.o.toFixed(3) })) })), U: z.J.U.length, pps: z.pps, sx: z.sx, pos: z.pos, run: !!z.run, rec: !!z.rec, sel: z.sel, us: z.us }; }); let z = await st(); ok('โปรเจกต์ใหม่ 4 แทร็ก', z.T.length === 4);
   const fit = () => Q(() => { const W = innerWidth, H = innerHeight, bad = []; document.querySelectorAll('#rwRtk .tb>*,#rwRtk .tr>*,#rwRtk .nav button,#rwRtk .rec,#rwRtk .hd,#rwRtk .tl').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > W + 1 || r.top < -1 || (r.bottom > H + 1 && !e.closest('.heads')))) bad.push(e.className + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); }); const t = document.querySelector('#rwRtk .tl').getBoundingClientRect(); return { bad, sw: document.getElementById('rwRtk').scrollWidth <= W, tl: [Math.round(t.width), Math.round(t.height)] }; }); { const f = await fit(); ok('ไม่ล้นจอ ไทม์ไลน์มีที่พอ', !f.bad.length && f.sw && f.tl[0] > 200 && f.tl[1] > 150, f); }
+  const mouseDrag = async (a, b) => {
+    await p.mouse.move(...a);
+    await p.mouse.down();
+    await p.mouse.move(...b, { steps: 5 });
+    await p.mouse.up();
+  };
+  const editBox = () => p.locator('#rwRtk .tl').boundingBox();
+  const timelineBefore = await editBox();
+  await p.mouse.move(timelineBefore.x + 22, timelineBefore.y + 12);
+  await p.mouse.down();
+  await p.mouse.move(timelineBefore.x + timelineBefore.width - 7, timelineBefore.y + 12);
+  await T(420);
+  await p.mouse.up();
+  ok('ลากหัวอ่านค้างใกล้ขอบ เลื่อนเวลาให้ต่อเนื่อง', (await st()).sx > 10);
+  const zoomBefore = (await st()).pps;
+  if (touch) {
+    const cdp = await p.context().newCDPSession(p);
+    const { x, y, width } = await editBox();
+    const point = (id, px, py) => ({ id, x: x + px, y: y + py });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(1, width / 2 - 28, 48), point(2, width / 2 + 28, 58)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(1, width / 2 - 62, 41), point(2, width / 2 + 62, 79)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  } else await p.locator('#rwRtk [data-g=zi]').click();
+  ok('ซูมไทม์ไลน์ได้', (await st()).pps > zoomBefore);
+  if (touch) {
+    const cdp = await p.context().newCDPSession(p), { x, y, width } = await editBox();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 28, y: y + 11 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + width - 6, y: y + 11 }] });
+    await T(250);
+    const heldScroll = (await st()).sx;
+    await T(250);
+    ok('นิ้วลากหัวอ่านให้เลื่อนต่อได้', (await st()).sx > heldScroll);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+  await R(() => { window.__mixEl = document.querySelector('#rwRtk .mx'); });
+  await p.locator('#rwRtk [data-g=float]').click();
+  const float = p.locator('#rwRtk .rtMixerFloat'), box = await float.boundingBox();
+  ok('มิกเซอร์ลอยใช้แชนเนลเดิมและอยู่ในจอ', box && box.x >= 0 && box.y >= 0 && box.x + box.width <= W[0] + 1 && box.y + box.height <= W[1] + 1 && await R(() => document.querySelector('.rtMixerFloat .mx') === __mixEl));
+  if (box) {
+    const grip = await p.locator('#rwRtk .rtMixerGrip').boundingBox();
+    const compact = W[0] < 760 || W[1] <= 480;
+    const start = [grip.x + grip.width / 2, grip.y + grip.height / 2];
+    await mouseDrag(start, [start[0], start[1] + (compact ? -32 : -28)]);
+    const changed = await float.boundingBox();
+    ok('ยืดหดหน้าต่างมิกเซอร์ได้', Math.abs(changed.height - box.height) > 12, [box, changed]);
+  }
+  await p.locator('#rwRtk [data-g=dock]').click();
+  ok('กลับเข้าหน้าหลักโดยใช้มิกเซอร์ตัวเดิม', !await float.isVisible() && await R(() => document.querySelector('#rwRtk>.mx') === __mixEl));
+  // Return to the opening scale and origin for the existing recording and clip tests.
+  await R(() => document.querySelector('#rwRtk [data-g=back]').click());
+  await p.locator('#rwRtk [data-g=home]').click();
+  await p.locator('#rwRtk [data-g=close]').click();
+  await p.locator('#rwRtk').waitFor({ state: 'detached' });
+  await R(() => rwRealTake.open());
+  await p.locator('#rwRtk [data-o]').first().click();
+  await p.waitForSelector('#rwRtk .rec');
   /* อัดจริงจากไมค์จำลอง */
-  await R(() => document.querySelector('#rwRtk .rec').click()); await T(1700); z = await st(); ok('กำลังอัด เส้นเวลาเดิน', z.rec && z.run); await shot('rec'); await T(900); await R(() => document.querySelector('#rwRtk .rec').click()); await T(900); z = await st(); ok('หยุดอัดได้คลิปบนแทร็กที่เลือก', z.T[0].C.length === 1 && z.T[0].C[0].d > 1.6 && !z.rec, z.T[0]); ok('เสียงที่อัดมีเนื้อเสียงจริง', await R(() => { const q = rwRealTake.__(), b = q.B.get(q.J.T[0].C[0].b); return Math.max(...b.pk) > .02; })); ok('ปล่อยไมค์แล้ว', await R(() => !rwMicBusy || rwMicBusy() === 0));
+  await R(() => document.querySelector('#rwRtk .rec').click()); await p.waitForFunction(() => { const q = rwRealTake.__(); return q.rec && q.run; }); await T(1850); z = await st(); ok('กำลังอัด เส้นเวลาเดิน', z.rec && z.run); await shot('rec'); await T(900); await R(() => document.querySelector('#rwRtk .rec').click()); await T(900); z = await st(); ok('หยุดอัดได้คลิปบนแทร็กที่เลือก', z.T[0].C.length === 1 && z.T[0].C[0].d > 1.6 && !z.rec, z.T[0]); ok('เสียงที่อัดมีเนื้อเสียงจริง', await R(() => { const q = rwRealTake.__(), b = q.B.get(q.J.T[0].C[0].b); return Math.max(...b.pk) > .02; })); ok('ปล่อยไมค์แล้ว', await R(() => !rwMicBusy || rwMicBusy() === 0));
   ok('ไมค์เบาถูกดันให้ดังพอดี ไม่แก้เสียงดิบ', await R(() => { const q = rwRealTake.__(), z = q.J.T[0].C[0], b = q.B.get(z.b), pk = Math.max(...b.pk) * Math.pow(10, z.g / 20); return z.g >= 0 && pk < 2 && pk > .25; }));
   /* ลำโพงถูกเปลี่ยนตัว + ผู้ใช้ปิดเสียงเพลงของแอป: กดเล่นต้องได้ยินจริง */
   await R(async () => { rwMix.set('music', 0); window.__cn = []; const f = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode) __cn.push(this); return f.apply(this, arguments); }; await rwAudio().__rwDest.context.close(); rwAudio().currentTime; }); await T(400); await R(() => document.querySelector('#rwRtk [data-g=back]').click()); await R(() => document.querySelector('#rwRtk [data-g=play]').click()); await T(900);
@@ -27,6 +85,13 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   await R(() => { document.querySelectorAll('#rwRtk .din button')[1].click(); document.querySelector('#rwRtk .sheet [data-a=ch][data-v="1"]').click(); }); await T(700); await R(() => document.querySelector('#rwRtk .sheet [data-a=xs]').click()); await T(500); ok('ปิดหน้าอุปกรณ์แล้วคืนไมค์ จำค่าไว้', await R(() => rwMicBusy() === 0 && JSON.parse(localStorage.getItem('rw_rt_io')).ch === '1' && !!JSON.parse(localStorage.getItem('rw_rt_io')).i));
   /* ตัวดูดเสียงหลักไม่ส่งข้อมูล = สลับแบบสำรอง */
   await R(() => { window.__AW = AudioWorkletNode; window.AudioWorkletNode = function (c, n, o) { const w = new __AW(c, n, o); Object.defineProperty(w.port, 'onmessage', { set() {}, get() { return null; } }); return w; }; document.querySelector('#rwRtk .rec').click(); }); await T(2600); await R(() => { document.querySelector('#rwRtk .rec').click(); window.AudioWorkletNode = __AW; }); await T(900); z = await st(); ok('ตัวอัดหลักเงียบ สลับแบบสำรองได้เสียงจริง', z.T[0].C.length === 2 && await R(() => { const q = rwRealTake.__(), c9 = q.J.T[0].C[1]; return Math.max(...q.B.get(c9.b).pk) > .02 && c9.d > .6; }), z.T[0].C); await R(() => { rwMix.set('music', 100); document.querySelector('#rwRtk [data-g=undo]').click(); localStorage.removeItem('rw_rt_io'); }); await T(300);
+  await p.locator('#rwRtk [data-g=back]').click();
+  await p.locator('#rwRtk [data-g=blade]').click();
+  const clipBox = await editBox(), clipState = await st();
+  await p.mouse.click(clipBox.x + clipState.T[0].C[0].d * clipState.pps / 2, clipBox.y + 70);
+  ok('กรรไกรตัดตรงจุดบนคลิป', (await st()).T[0].C.length === 2);
+  await p.locator('#rwRtk [data-g=blade]').click();
+  await p.locator('#rwRtk [data-g=undo]').click();
   /* ลากคลิป: ข้ามแทร็ก ตัดขอบ */
   const TL = () => Q(() => { const r = document.querySelector('#rwRtk .tl').getBoundingClientRect(), q = rwRealTake.__(), th = parseFloat(getComputedStyle(document.getElementById('rwRtk')).getPropertyValue('--th')); return { x: r.left, y: r.top, w: r.width, h: r.height, th, pps: q.pps, sx: q.sx }; }), at = async (t, i, dy = .6) => { const r = await TL(); return [r.x + t * r.pps - r.sx, r.y + 34 + i * r.th + r.th * dy]; }, dragTo = async (a, c) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, { steps: 3 }); await p.mouse.move(...c, { steps: 3 }); await T(60); await p.mouse.up(); await T(260); };
   await R(() => { document.querySelector('#rwRtk [data-g=back]').click(); }); await T(150); let c0 = z.T[0].C[0]; await dragTo(await at(c0.t + .8, 0), await at(c0.t + 1.5, 1)); z = await st(); ok('ลากคลิปข้ามแทร็กและเวลาได้อิสระ', !z.T[0].C.length && z.T[1].C.length === 1 && Math.abs(z.T[1].C[0].t - c0.t - .7) < .12, z.T.map(t => t.C)); let c1 = z.T[1].C[0]; { const a = await at(c1.t, 1); await dragTo([a[0] + 7, a[1]], [a[0] + 7 + .5 * z.pps, a[1]]); } z = await st(); const c2 = z.T[1].C[0]; ok('ลากขอบซ้ายตัดหัวเสียง', Math.abs(c2.t - c1.t - .5) < .12 && Math.abs(c2.o - c1.o - .5) < .12 && c2.d < c1.d - .3, [c1, c2]);
@@ -46,7 +111,7 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   ok('ปลั๊กอินขึ้นในรายการของช่อง กดพักได้', await R(() => { const b = document.querySelector('#rwRtk .st .pwr'); return !!b && b.getAttribute('aria-pressed') === 'true'; })); await R(() => { const J = rwRealTake.__().J, a = J.U[0]; }); await R(() => document.querySelector('#rwRtk [data-m=bus]').click()); await T(120); ok('บัสส่งต่อบัสได้ แต่วนกลับไม่ได้', await R(() => { const J = rwRealTake.__().J; J.U[0].out = J.U[1].id; const s = [...document.querySelectorAll('#rwRtk .st.bu [data-m=out]')][1]; s.click(); const t = document.querySelector('#rwRtk .mn9').textContent; document.querySelector('#rwRtk .mn9').remove(); J.U[0].out = ''; return !t.split('Side chain')[0].includes(J.U[0].n); }));
   if (V === 'desk') { const h0 = await Q(() => document.querySelector('#rwRtk .mx').offsetHeight), r = await Q(() => { const r = document.querySelector('#rwRtk .rz').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 8]; }); await dragTo(r, [r[0], r[1] + 90]); ok('ยืดหดความสูงคอนโซลได้', Math.abs(await Q(() => document.querySelector('#rwRtk .mx').offsetHeight) - h0 + 90) < 4); }
   /* เล่น + มิเตอร์ + ส่งออก */
-  await vis('tl'); await R(() => { document.querySelector('#rwRtk [data-g=back]').click(); }); await T(150); await R(() => document.querySelector('#rwRtk [data-g=play]').click()); await T(900); const pl = await Q(async () => { const a = rwRealTake.__().now(); let n = 0, mx = 0; const t0 = performance.now(); while (performance.now() - t0 < 1600) { await new Promise(requestAnimationFrame); n++; document.querySelectorAll('#rwRtk .me i').forEach(e => { mx = Math.max(mx, parseFloat((/scaleX\(([\d.]+)/.exec(e.style.transform) || [])[1] || 0)); }); } return [a, rwRealTake.__().now(), n, mx]; }); ok('เล่นได้ เส้นเดินตรงเวลา มิเตอร์วิ่ง', pl[1] - pl[0] > .5 && pl[1] - pl[0] < 2 && pl[3] > .1, pl); await shot('tl'); await p.keyboard.press('Space'); await T(150); ok('เว้นวรรค = หยุด', !(await st()).run);
+  await vis('tl'); await R(() => { document.querySelector('#rwRtk [data-g=back]').click(); }); await T(150); await R(() => document.querySelector('#rwRtk [data-g=play]').click()); await T(900); const pl = await Q(async () => { const a = rwRealTake.__().now(); let n = 0, mx = 0; const t0 = performance.now(); while (performance.now() - t0 < 1600) { await new Promise(requestAnimationFrame); n++; document.querySelectorAll('#rwRtk .me i').forEach(e => { mx = Math.max(mx, parseFloat((/scaleX\(([\d.]+)/.exec(e.style.transform) || [])[1] || 0)); }); } return [a, rwRealTake.__().now(), n, mx]; }); ok('เล่นได้ เส้นเดินตรงเวลา มิเตอร์วิ่ง', pl[1] - pl[0] > .5 && pl[1] - pl[0] < 2 && pl[3] > .1, pl); await shot('tl'); await R(() => { if (!rwRealTake.__().run) document.querySelector('#rwRtk [data-g=play]').click(); }); await p.waitForFunction(() => !!rwRealTake.__().run); await p.keyboard.press('Space'); await T(150); ok('เว้นวรรค = หยุด', !(await st()).run);
   await R(() => document.querySelector('#rwRtk [data-g=fin]').click()); await T(200); { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 9000 }).catch(() => null), R(() => document.querySelector('#rwRtk .sheet [data-a=wav]').click())]); let h = null; if (d) { const b = fs.readFileSync(await d.path()); h = [d.suggestedFilename(), b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)]; } ok('ส่งออก WAV 32 บิต สเตอริโอ', h && h[1] === 3 && h[2] === 2 && h[3] >= 44100 && h[4] === 32, h); }
   /* ปิดแล้วเปิดใหม่ งานอยู่ครบ */
   await T(400); await R(() => document.querySelector('#rwRtk [data-g=home]').click()); await T(700); ok('โปรเจกต์อยู่ในรายการ', await R(() => document.querySelectorAll('#rwRtk .pr9').length === 1)); await R(() => document.querySelector('#rwRtk [data-o]').click()); await T(900); ok('เปิดงานเดิม เสียงอยู่ครบ', await R(() => { const q = rwRealTake.__(); return q.J.T.reduce((a, t) => a + t.C.length, 0) === 2 && [...q.B.values()].every(b => b.x.length > 1000 && Math.max(...b.pk) > .02) && q.J.U.length === 2; })); await R(() => document.querySelector('#rwRtk [data-g=home]').click()); await T(500); await R(() => document.querySelector('#rwRtk [data-g=close]').click()); await T(400); ok('ปิดโปรแกรมสะอาด', !await ex('#rwRtk'));
