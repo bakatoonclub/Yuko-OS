@@ -11,7 +11,7 @@
   function place() { if (!b) return; var L = lay(), y = st.y == null ? L.max : L.top + st.y * (L.max - L.top); b.style.top = Math.round(y) + 'px'; b.classList.toggle('lf', st.s === 'l'); }
   function wake() { if (!b) return; b.classList.remove('tk'); clearTimeout(idle); idle = setTimeout(function () { if (b && !drag) b.classList.add('tk'); }, 6000); }
   function hide() { /* เหตุที่ต้องซ่อน */
-    if (!on() || (state && state.loggedOut) || document.fullscreenElement || (document.getElementById('rwWld') || document.getElementById('rwWd') || document.getElementById('rwWdLd')) || document.getElementById('rwBoot')) return true; if (W.rwLock && W.rwLock.on()) return true;
+    if (!on() || (state && state.loggedOut) || document.fullscreenElement || (document.getElementById('rwWld') || document.getElementById('rwWdLd')) || document.getElementById('rwBoot')) return true; if (W.rwLock && W.rwLock.on()) return true;
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(range|checkbox|radio|button|file)$/.test(a.type)) return true; var p = document.querySelector('.tab-panel:not(.hidden)'); return !!p && /chat|reels|assistant|yuko/i.test(p.id);
   }
   function tick() { if (document.hidden) return; if (!b) make(); if (!b) return; var h = hide(), was = b.classList.contains('hd'); if (h !== was) { b.classList.toggle('hd', h); if (!h) { place(); wake(); } } }
@@ -31,16 +31,16 @@
   }
   function card() {
     var w = wd(), lv = Math.max(1, +w.lv || 1), nm = (W.rwPet && W.rwPet.info && (W.rwPet.info() || {}).name) || '', first = !w.lv; snd([[330, 0, .5, 660], [495, .1, .5, 990], [660, .22, .7, 1320]]);
-    var o = shell('cd', '<button type="button" class="gx" data-gx aria-label="ปิด">' + ic('x') + '</button><div class="pt"><i class="r1"></i><i class="r2"></i>' + art() + '</div><h3>แดนพเนจร</h3><p>' + (first ? 'โลกเปิด 3 มิติ เดินสำรวจเมือง ป่า และภูเขา' : 'กลับไปผจญภัยต่อจากที่ค้างไว้') + (nm ? '<br>พา' + escapeHtml(nm) + 'ไปด้วยกัน' : '') + '</p><div class="cs"><span>' + ic('star') + 'เลเวล ' + lv + '</span><span>' + ic('swords') + 'สู้มอนสเตอร์</span><span>' + ic('compass') + 'สำรวจอิสระ</span></div><button type="button" class="go">' + (first ? 'เปิดประตู เข้าสู่โลก' : 'เข้าสู่โลก') + '</button><button type="button" class="vx2" data-vx>' + ic('mic') + 'ตัวละครและเสียงพากย์</button><small><button type="button" class="gt-settings">ปรับกราฟิก</button></small><button type="button" class="go gt-light">เดินเล่นแบบเบา (2 มิติ)</button>');
+    var o = shell('cd', '<button type="button" class="gx" data-gx aria-label="ปิด">' + ic('x') + '</button><div class="pt"><i class="r1"></i><i class="r2"></i>' + art() + '</div><h3>แดนพเนจร</h3><p>' + (first ? 'โลกเปิด 3 มิติ เดินสำรวจเมือง ป่า และภูเขา' : 'กลับไปผจญภัยต่อจากที่ค้างไว้') + (nm ? '<br>พา' + escapeHtml(nm) + 'ไปด้วยกัน' : '') + '</p><div class="cs"><span>' + ic('star') + 'เลเวล ' + lv + '</span><span>' + ic('swords') + 'สู้มอนสเตอร์</span><span>' + ic('compass') + 'สำรวจอิสระ</span></div><button type="button" class="go">' + (first ? 'เปิดประตู เข้าสู่โลก' : 'เข้าสู่โลก') + '</button><button type="button" class="vx2" data-vx>' + ic('mic') + 'ตัวละครและเสียงพากย์</button><small><button type="button" class="gt-settings">ปรับกราฟิก</button></small>');
     var mobile = W.rwWorld.isTouchWorld();
     if (mobile) o.classList.add('gt-mobile');
-    function enter(light) {
+    function enter() {
       if (o.__go || o.__x) return;
       o.__go = 1;
-      if (mobile || light || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (mobile || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         o.remove();
         if (W.rwLock) W.rwLock.check();
-        W.rwWorld.open(light ? { light: true } : undefined);
+        W.rwWorld.open();
         tick();
         return;
       }
@@ -52,8 +52,7 @@
         W.rwWorld.open();
       }, 620);
     }
-    o.querySelector('.go').addEventListener('click', function () { enter(false); });
-    o.querySelector('.gt-light').addEventListener('click', function () { enter(true); });
+    o.querySelector('.go').addEventListener('click', enter);
     o.querySelector('.gt-settings').addEventListener('click', function (e) { W.rwWorld.settings(e.currentTarget); });
     o.querySelector('[data-vx]').addEventListener('click', function () { o.shut(); W.rwW3Vox && W.rwW3Vox.open(); });
   }
@@ -70,7 +69,7 @@
     + '#rwGateC .vx2{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin:9px 0 6px;border:0;border-radius:99px;font:600 15.5px/1.4 inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.13)}#rwGateC .vx2 svg{width:20px;height:20px}#rwGateC .gx{position:absolute;right:14px;top:14px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.13)}#rwGateC .gx svg{width:22px;height:22px}#rwGateC .pt{position:relative;width:min(190px,38dvh);aspect-ratio:1;margin:0 auto 10px;display:grid;place-items:center}#rwGateC .pt svg{width:66%;height:auto;overflow:visible}#rwGateC .pt i{position:absolute;border-radius:50%}#rwGateC .r1{inset:0;background:conic-gradient(#8ff3ff,#7a7bff,#ff9adf,#ffd27a,#8ff3ff);-webkit-mask:radial-gradient(closest-side,transparent 93%,#000 94%);mask:radial-gradient(closest-side,transparent 93%,#000 94%);animation:rwGaR 7s linear infinite}#rwGateC .r2{inset:9%;border:1.5px dashed rgba(200,214,255,.42);animation:rwGaR 16s linear infinite reverse}'
     + '#rwGateC h3{margin:0;font-size:25px;font-weight:700;line-height:1.4}#rwGateC p{margin:4px 0 14px;font-size:15.5px;line-height:1.6;color:#d8def0}#rwGateC .cs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}#rwGateC .cs span{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;font-size:14px;background:rgba(255,255,255,.12)}#rwGateC .cs svg{width:18px;height:18px;color:#8ff3ff}#rwGateC .go{width:100%;min-height:56px;border:0;border-radius:99px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#2f7bf0,#6d56e8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s}#rwGateC .go:active{transform:scale(.97)}#rwGateC small{display:block;margin-top:11px;font-size:13.5px;color:#bcc5da}#rwGateC .rw{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;margin-top:9px;padding:0 20px;border:0;border-radius:99px;font-size:16px;color:#fff;background:rgba(255,255,255,.09)}#rwGateC .rw svg{width:22px;height:22px;color:#8ff3ff}'
     + '#rwGateC.out{opacity:0;transition:opacity .22s}#rwGateC.out .gc{transform:translateY(36px);transition:transform .22s}#rwGateC.fly .pt{transform:scale(7);opacity:0;transition:transform .62s cubic-bezier(.6,0,.9,.4),opacity .2s .42s}#rwGateC.fly .gc{overflow:visible}#rwGateC.fly .gc>:not(.pt){opacity:0;transition:opacity .2s}@keyframes rwGaR{to{transform:rotate(360deg)}}@keyframes rwGaA{50%{transform:scale(1.16);opacity:.6}}@keyframes rwGaN{50%{opacity:.25}}@keyframes rwGaF{from{opacity:0}}@keyframes rwGaU{from{transform:translateY(60px) scale(.95);opacity:0}}'
-    + '#rwGateC .gt-light{margin-top:10px;background:rgba(255,255,255,.13);min-height:44px;font-size:14px}#rwGateC.gt-mobile,#rwGateC.gt-mobile *{animation:none!important}#rwGateC.gt-mobile .gc{box-sizing:border-box;width:min(100%,345px);padding:12px;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-text-size-adjust:100%;text-size-adjust:100%}#rwGateC.gt-mobile .pt{width:clamp(56px,19dvh,106px)}#rwGateC.gt-mobile h3{font-size:17px}#rwGateC.gt-mobile p{font-size:13px;margin-bottom:9px}#rwGateC.gt-mobile .go{font-size:13px;min-height:44px}#rwGateC.gt-mobile .cs{gap:4px;margin-bottom:9px}#rwGateC.gt-mobile .cs span{font-size:11px;min-height:28px;padding-inline:8px}#rwGateC .gt-settings{min-height:44px;padding:0 10px;font-size:13px;color:#b9d6ff}#rwGateC small:has(.gt-settings){margin-top:2px}'
+    + '#rwGateC.gt-mobile,#rwGateC.gt-mobile *{animation:none!important}#rwGateC.gt-mobile .gc{box-sizing:border-box;width:min(100%,345px);padding:12px;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-text-size-adjust:100%;text-size-adjust:100%}#rwGateC.gt-mobile .pt{width:clamp(56px,19dvh,106px)}#rwGateC.gt-mobile h3{font-size:17px}#rwGateC.gt-mobile p{font-size:13px;margin-bottom:9px}#rwGateC.gt-mobile .go{font-size:13px;min-height:44px}#rwGateC.gt-mobile .cs{gap:4px;margin-bottom:9px}#rwGateC.gt-mobile .cs span{font-size:11px;min-height:28px;padding-inline:8px}#rwGateC .gt-settings{min-height:44px;padding:0 10px;font-size:13px;color:#b9d6ff}#rwGateC small:has(.gt-settings){margin-top:2px}'
     + 'html.rw-lite #rwGateB *{animation:none!important}@media(prefers-reduced-motion:reduce){#rwGateB *,#rwGateC,#rwGateC *{animation:none!important}}html.uiGroup #rwGateB,html.uiDm #rwGateB{visibility:hidden!important}';
   document.head.appendChild(c); setTimeout(tick, 2500); setInterval(tick, 700); W.addEventListener('resize', function () { place(); }); W.addEventListener('focusin', tick); W.addEventListener('rwfx', tick);
   document.addEventListener('click', function () { setTimeout(tick, 90); }, true); W.rwGate = { open: card, tick: tick, menu: menu, el: function () { return b; } };

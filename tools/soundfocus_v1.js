@@ -61,7 +61,7 @@
   }, 300);
   var zc = document.createElement('style'); zc.id = 'rwStZ'; zc.textContent = '#memberProfileModal:not(.hidden)~#storyViewerModal,html.uiMember #storyViewerModal{z-index:9400}'; document.head.appendChild(zc); /* Story เปิดจากโปรไฟล์ต้องอยู่เหนือโปรไฟล์ */
   /* มีเพลง/คลิปหลักเล่นอยู่ → เสียงเอฟเฟกต์สังเคราะห์ทุกตัวเงียบ (ปุ่ม แจ้งเตือน) • ยกเว้นเสียงของน้อง สายเรียกเข้าและตอนลองเสียงในหน้าตั้งค่า */
-  var ringing = false, petAt = false, PETUI = '#rwPh,#rwPlay,#rwPf,#rwBag,#rwMk,#rwMkPv,#rwPetPnl,#rwArena,#rwAr,#rwMg,.rwMg,#rwWd';
+  var ringing = false, petAt = false, PETUI = '#rwPh,#rwPlay,#rwPf,#rwBag,#rwMk,#rwMkPv,#rwPetPnl,#rwArena,#rwAr,#rwMg,.rwMg';
   window.rwPetSnd = function () { petAt = true; setTimeout(function () { petAt = false; }, 0); }; /* เสียงของน้องดังได้เสมอ: เรียกก่อนสร้างเสียง */
   function quiet() { return !ringing && !petAt && !document.querySelector('#rwSndSheet,' + PETUI) && (bgOn() || Array.from(live).some(function (o) { return kind(o) !== 'fx' && aud(o); })); }
   try { var O = OscillatorNode.prototype, os = O.start; O.start = function () { if (quiet()) { try { this.disconnect(); } catch (e) {} } return os.apply(this, arguments); }; } catch (e) {}
