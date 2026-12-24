@@ -24,6 +24,13 @@ export const BIOMES = [
 }));
 export const DISTRICT = { id: 'district', name: 'ย่านชานเมืองลูมินาร์', x: 0, z: 125, ground: '#c6a480', rgb: [198, 164, 128], accent: '#78a3c3', form: 'market' };
 export const REGIONS = [...BIOMES, DISTRICT];
+export const pondOf = region => ({ x: region.x, z: region.z + 10, y: -.64, radius: 7.5 });
+export function fishingPond(x, z) {
+  const r = regionAt(x, z);
+  if (!r || r === DISTRICT) return null;
+  const p = pondOf(r), distance = Math.hypot(x - p.x, z - p.z);
+  return distance >= 7.4 && distance < 11.1 ? { ...p, id: r.id } : null;
+}
 
 export function regionAt(x, z, margin = 0) {
   if (x * x + z * z < 106 * 106) return null;
@@ -39,7 +46,8 @@ export function frontierHeight(x, z, rolling, blend) {
   if (!r) return rolling;
   const d = Math.hypot(x - r.x, z - r.z);
   if (r === DISTRICT) return .7 + (rolling - .7) * blend(12, 17, d);
-  if (r.id === 'oasis') return -.95 + (rolling + .95) * blend(6, 15, d);
+  const pond = pondOf(r), pd = Math.hypot(x - pond.x, z - pond.z);
+  if (pd < 12) return -1.16 + (Math.max(0, rolling) + 1.16) * blend(6, 10, pd);
   if (r.id === 'snow') return rolling + 3.8 * (1 - blend(9, radius, d));
   return rolling;
 }
@@ -123,16 +131,17 @@ export function makeFrontier(scene, ground, flat, H, tint, { P, cone, cyl, box, 
     const rd = rng(6021 + key * 103), parts = [];
     for (let i = 0; i < (detail ? 38 : 22); i++) {
       const px = x + rd() * CELL, pz = z + rd() * CELL, r = regionAt(px, pz);
-      if (!r || r === DISTRICT || Math.hypot(px - r.x, pz - r.z) < 7) continue;
+      if (!r || r === DISTRICT || Math.hypot(px - r.x, pz - r.z) < 16) continue;
       decor(parts, r, px, H(px, pz), pz, rd, P, cone, cyl, box);
     }
     if (DISTRICT.x >= x && DISTRICT.x < x + CELL && DISTRICT.z >= z && DISTRICT.z < z + CELL) {
       for (const [dx, dz] of [[-7, -5], [7, -5], [-7, 6], [7, 6]]) decor(parts, DISTRICT, dx, H(dx, 125 + dz), 125 + dz, rd, P, cone, cyl, box);
     }
-    const oasis = BIOMES.find(r => r.id === 'oasis');
-    if (Math.abs(oasis.x - cx) < CELL / 2 && Math.abs(oasis.z - cz) < CELL / 2) {
-      const disk = P(new T.CircleGeometry(7.5, 24), '#5eada9', oasis.x, -.64, oasis.z, -Math.PI / 2);
-      parts.push(disk);
+    for (const region of BIOMES) {
+      const pond = pondOf(region);
+      if (pond.x >= x && pond.x < x + CELL && pond.z >= z && pond.z < z + CELL) {
+        parts.push(P(new T.CircleGeometry(pond.radius, 24), '#6fb9bb', pond.x, pond.y, pond.z, -Math.PI / 2));
+      }
     }
     if (parts.length) {
       group.add(new T.Mesh(mergeGeometries(parts), flat));
