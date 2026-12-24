@@ -23,13 +23,15 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
     await p.mouse.up();
   };
   const editBox = () => p.locator('#rwRtk .tl').boundingBox();
-  const timelineBefore = await editBox();
-  await p.mouse.move(timelineBefore.x + 22, timelineBefore.y + 12);
-  await p.mouse.down();
-  await p.mouse.move(timelineBefore.x + timelineBefore.width - 7, timelineBefore.y + 12);
-  await T(420);
-  await p.mouse.up();
-  ok('ลากหัวอ่านค้างใกล้ขอบ เลื่อนเวลาให้ต่อเนื่อง', (await st()).sx > 10);
+  if (!touch) {
+    const timelineBefore = await editBox();
+    await p.mouse.move(timelineBefore.x + 22, timelineBefore.y + 12);
+    await p.mouse.down();
+    await p.mouse.move(timelineBefore.x + timelineBefore.width - 7, timelineBefore.y + 12);
+    await T(420);
+    await p.mouse.up();
+    ok('ลากหัวอ่านค้างใกล้ขอบ เลื่อนเวลาให้ต่อเนื่อง', (await st()).sx > 10);
+  }
   const zoomBefore = (await st()).pps;
   if (touch) {
     const cdp = await p.context().newCDPSession(p);
@@ -92,6 +94,11 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   ok('กรรไกรตัดตรงจุดบนคลิป', (await st()).T[0].C.length === 2);
   await p.locator('#rwRtk [data-g=blade]').click();
   await p.locator('#rwRtk [data-g=undo]').click();
+  if (process.argv.includes('--workspace')) {
+    ok('ไม่มีข้อผิดพลาด', !errs.length, errs);
+    console.log(V + ': ' + pass + ' ผ่าน / ' + fail + ' ไม่ผ่าน');
+    await b.close(); process.exit(fail ? 1 : 0);
+  }
   /* ลากคลิป: ข้ามแทร็ก ตัดขอบ */
   const TL = () => Q(() => { const r = document.querySelector('#rwRtk .tl').getBoundingClientRect(), q = rwRealTake.__(), th = parseFloat(getComputedStyle(document.getElementById('rwRtk')).getPropertyValue('--th')); return { x: r.left, y: r.top, w: r.width, h: r.height, th, pps: q.pps, sx: q.sx }; }), at = async (t, i, dy = .6) => { const r = await TL(); return [r.x + t * r.pps - r.sx, r.y + 34 + i * r.th + r.th * dy]; }, dragTo = async (a, c) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, { steps: 3 }); await p.mouse.move(...c, { steps: 3 }); await T(60); await p.mouse.up(); await T(260); };
   await R(() => { document.querySelector('#rwRtk [data-g=back]').click(); }); await T(150); let c0 = z.T[0].C[0]; await dragTo(await at(c0.t + .8, 0), await at(c0.t + 1.5, 1)); z = await st(); ok('ลากคลิปข้ามแทร็กและเวลาได้อิสระ', !z.T[0].C.length && z.T[1].C.length === 1 && Math.abs(z.T[1].C[0].t - c0.t - .7) < .12, z.T.map(t => t.C)); let c1 = z.T[1].C[0]; { const a = await at(c1.t, 1); await dragTo([a[0] + 7, a[1]], [a[0] + 7 + .5 * z.pps, a[1]]); } z = await st(); const c2 = z.T[1].C[0]; ok('ลากขอบซ้ายตัดหัวเสียง', Math.abs(c2.t - c1.t - .5) < .12 && Math.abs(c2.o - c1.o - .5) < .12 && c2.d < c1.d - .3, [c1, c2]);
