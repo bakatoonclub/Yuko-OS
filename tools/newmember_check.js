@@ -21,6 +21,23 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   /* กล่องดำ */
   await Q(() => { rwBox.ev('died', 'เกมปิดกะทันหันระหว่างเล่น', 'หลังเล่น 8 นาที'); for (let i = 0; i < 14; i++) rwBox.sample({ fps: 11, ms: 17, st: 6, lv: 3, call: 130, tri: 9e4, x: -52, z: 58, pr: .97, mo: 4, pl: 1, mem: 40 }); rwBox.ev('err', 'TypeError: x a@b.com token=abc', 'at f'); rwBox.tick(); }); await T(500); ok('เกิดอาการผิดปกติ: ป๊อปอัปถามผู้ใช้ก่อนส่ง', await has('#rwBxS') && await Q(() => /เกมปิดเอง 1 ครั้ง/.test(document.getElementById('rwBxS').textContent) && /เฟรมต่ำต่อเนื่อง/.test(document.getElementById('rwBxS').textContent) && !__rep), await Q(() => rwBox.box())); if (SH) await p.screenshot({ path: SH + V + '_ask.png' });
   await Q(() => { document.querySelector('.bxt').value = 'เดินแล้วกระตุก'; document.querySelector('#rwBxS [data-b=ok]').click(); }); await T(900); const rp = await Q(() => { const o = JSON.parse(__rep.j); return { n: __rep.j.length, s: o.s.length, e: o.e.length, note: o.note, h: __rep.h, leak: /a@b\.com|token=abc/.test(__rep.j), dev: Object.keys(o.dev) }; }); ok('ส่งใบเดียวรวมทุกอย่าง ไม่มีอีเมล/รหัส', rp.s >= 5 && rp.e >= 3 && rp.note === 'เดินแล้วกระตุก' && !rp.leak && rp.h.w === 3 && rp.n < 48000, rp); await Q(() => { rwBox.ev('died', 'อีก'); rwBox.tick(); }); await T(300); ok('ไม่รบกวนซ้ำใน 12 ชม.', !await has('#rwBxS'));
-  await EV('rwbox', { m: 'X6871', s: 'เกมปิดเอง 1 ครั้ง' }); await T(2600); ok('เจ้าของได้ป๊อปอัปทันที', await Q(() => /X6871/.test((document.getElementById('rwCp') || {}).textContent || ''))); await Q(() => document.querySelector('#rwCp [data-p=go]').click()); await T(1000); await Q(() => document.querySelector('#rwBxO [data-i]').click()); await T(500); ok('รายละเอียดครบ กราฟ รอบ อาการ', await Q(() => { const t = document.getElementById('rwBxO'); return !!t.querySelector('svg polyline') && /เกมปิดเอง/.test(t.textContent) && /เดินแล้วกระตุก/.test(t.textContent); })); if (SH) await p.screenshot({ path: SH + V + '_box.png' }); ok('ข้อความให้ AI ไม่มีชื่อผู้ใช้', await Q(() => { const t = rwBox.text(Object.assign({ o: JSON.parse(__rep.j), t: Date.now(), n: 1 }, __rep.h)); return /-52,58/.test(t) && !/คนเก่า|OLD/.test(t); })); ok('ไม่ล้นจอ', await Q(() => { const b = document.querySelector('#rwBxO .bd'); return b.scrollWidth <= b.clientWidth + 1; }));
+  await EV('rwbox', { id: 'test-report', t: 1000, m: 'X6871', s: 'เกมปิดเอง 1 ครั้ง' }); await T(2600); ok('เจ้าของได้ป๊อปอัปทันที', await Q(() => /X6871/.test((document.getElementById('rwCp') || {}).textContent || ''))); await Q(() => document.querySelector('#rwCp [data-p=go]').click()); await T(1000); await Q(() => document.querySelector('#rwBxO [data-i]').click()); await T(500); ok('รายละเอียดครบ กราฟ รอบ อาการ', await Q(() => { const t = document.getElementById('rwBxO'); return !!t.querySelector('svg polyline') && /เกมปิดเอง/.test(t.textContent) && /เดินแล้วกระตุก/.test(t.textContent); })); if (SH) await p.screenshot({ path: SH + V + '_box.png' }); ok('ข้อความให้ AI ไม่มีชื่อผู้ใช้', await Q(() => { const t = rwBox.text(Object.assign({ o: JSON.parse(__rep.j), t: Date.now(), n: 1 }, __rep.h)); return /-52,58/.test(t) && !/คนเก่า|OLD/.test(t); })); ok('ไม่ล้นจอ', await Q(() => { const b = document.querySelector('#rwBxO .bd'); return b.scrollWidth <= b.clientWidth + 1; }));
+  await Q(() => rwBox.open());
+  await p.waitForSelector('#rwBxO [data-bx-alert]');
+  await Q(() => document.querySelector('#rwBxO [data-bx-alert]').click());
+  ok('เจ้าของปิดป๊อปอัปได้และยังเห็นรายงานย้อนหลัง', await Q(() => {
+    const o = document.getElementById('rwBxO');
+    return !o.querySelector('[data-bx-alert]').checked && !!o.querySelector('[data-i]');
+  }));
+  await Q(() => document.querySelector('#rwBxO [data-c=x]').click()); await T(400);
+  await EV('rwbox', { id: 'new-test-report', t: 2000, m: 'X6871' }); await T(2000);
+  ok('ปิดการแจ้งเตือนแล้วรายงานใหม่ไม่เปิดป๊อปอัป', await Q(() => !document.getElementById('rwCp')));
+  await Q(() => rwBox.open());
+  await p.waitForSelector('#rwBxO [data-bx-alert]');
+  ok('เปิดเมนูใหม่ยังจำค่าปิด', await Q(() => !document.querySelector('#rwBxO [data-bx-alert]').checked));
+  await Q(() => { document.querySelector('#rwBxO [data-bx-alert]').click(); document.querySelector('#rwBxO [data-c=x]').click(); localStorage.removeItem('rw_bx_alert_ME_last'); });
+  await T(400); await EV('rwbox', { id: 'test-report', t: 1000, m: 'X6871' }); await T(2000);
+  ok('รายงานเดิมไม่เด้งซ้ำแม้หมดช่วงพักแจ้งเตือน', await Q(() => !document.getElementById('rwCp')));
+
   ok('ไม่มีข้อผิดพลาด', !errs.length, errs); console.log(V + ': ' + pass + ' ผ่าน / ' + fail + ' ไม่ผ่าน'); await b.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message.slice(0, 600)); process.exit(1); });
