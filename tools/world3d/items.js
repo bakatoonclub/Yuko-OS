@@ -1,4 +1,6 @@
 /* ของทั้งหมดในโลกผจญภัย: ใช้ทั้งในเกมและกระเป๋าโลกผจญภัยนอกเกม (world/items.js) */
+import { BIOME_GOODS, biomeItem } from './biome-goods.js';
+
 export const RAR = ['#b9c2d0', '#7fd4ff', '#c4a1ff', '#ffd166'], PAGE = 20;
 /* k: w อาวุธ a ชุด r คันเบ็ด f อาหาร u ของใช้ s ปลา */
 export const IT = {
@@ -16,3 +18,11 @@ export const COST = [0, 600, 1800, 4500, 9000];
 export const MATS = { fluff: ['ปุยนุ่ม', 2, '#ffc2dc'], spore: ['สปอร์เรืองแสง', 3, '#a99bff'], glass: ['หนามแก้ว', 5, '#8ff0d8'], light: ['แสงโคม', 4, '#ffe08a'], crown: ['มงกุฎราชา', 25, '#ffd166'], flower: ['ดอกลมพลิ้ว', 1, '#ff8fbf'], mush: ['เห็ดแดงหวาน', 2, '#ff7b7b'], berry: ['เบอร์รี่ทะเลสาบ', 1, '#8d9bff'], ore: ['แร่คริสตัล', 3, '#86dcff'], honey: ['น้ำผึ้งลมพลิ้ว', 3, '#ffcf5e'], shell: ['เปลือกปูเงา', 3, '#ff9a80'], dust: ['ผงเงา', 4, '#8a7be0'], core: ['แก่นหินโบราณ', 6, '#a8f0a0'], relic: ['เศษดวงดาว', 30, '#ffe08a'] };
 /* ราคาขายให้ร้าน (ลูมิ) */
 export const val = id => Math.max(1, IT[id].v || Math.floor((IT[id].p || 4) * (/[wahobgtdr]/.test(IT[id].k) ? .12 : .2)));
+
+for (const [id, [plant, wood, rare, fish, rareFish, color]] of Object.entries(BIOME_GOODS)) {
+  MATS[biomeItem(id, 'plant')] = [plant, 2, color];
+  MATS[biomeItem(id, 'wood')] = [wood, 3, color];
+  MATS[biomeItem(id, 'rare')] = [rare, 12, color];
+  IT[biomeItem(id, 'fish')] = { n: fish, i: 'fish', k: 's', r: 0, v: 11, c: color, cm: [10, 34] };
+  IT[biomeItem(id, 'rare_fish')] = { n: rareFish, i: 'fish', k: 's', r: 2, v: 29, c: color, cm: [21, 50] };
+}

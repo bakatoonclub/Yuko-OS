@@ -28,8 +28,8 @@ const areas = [
       window.enterBiomeTest = pos => start({
         tier: 'low', gfx: { lv: 0, shadow: false, fps: 30 }, gpu: 'test',
         me: { name: 'นักเดินทาง' }, pet: { id: 'k_ghost', name: 'โมจิ', col: '#cdbcff' },
-        load: () => ({ v: 2, cls: 'blade', lv: 15, pos }),
-        save: s => { window.savedPos = s.pos; }, onExit() {}, room: () => 0, rw: () => 0,
+        load: () => ({ v: 2, cls: 'blade', lv: 15, ...window.savedWorld, pos }),
+        save: s => { window.savedPos = s.pos; window.savedWorld = structuredClone(s); }, onExit() {}, room: () => 0, rw: () => 0,
         tod: () => .5, terms: cb => cb(), gget: () => '', gset() {}, netOn: false
       });
       window.game = enterBiomeTest([0, 7]);
@@ -44,10 +44,50 @@ const areas = [
     for (const [id, x, z] of areas) {
       const s = await steps(x, z);
       assert.equal(s.biome, id);
+      assert.equal(s.nodes.filter(n => n.k.startsWith('bg_' + id + '_')).length, 5);
+      assert.ok(await page.evaluate(id => game.L.CH.some(c => c.region === id), id));
+
       assert.ok(Math.hypot(s.x - x, s.z - z) < 4, 'new area is within movement boundary');
       assert.ok(Number.isFinite(s.y) && s.cells > 0 && s.cells < 30 && s.cells === s.meshes, 'only neighboring cells are present');
       assert.ok(await page.locator('#rwWld .zone b').textContent(), 'region name is announced');
     }
+    await steps(-12, -173);
+    assert.equal(await page.evaluate(() => game.st().ctx), 'ตัดไม้');
+    await page.evaluate(() => game.act('act'));
+    assert.equal(await page.evaluate(() => game.S.m.bg_sakura_wood), 2);
+    await steps(-8, -180);
+    assert.equal(await page.evaluate(() => game.st().ctx), 'เก็บ');
+    await page.evaluate(() => game.act('act'));
+    assert.equal(await page.evaluate(() => game.S.m.bg_sakura_plant), 1);
+    await steps(0, 7);
+    await steps(-12, -173);
+    assert.notEqual(await page.evaluate(() => game.st().ctx), 'ตัดไม้', 'streaming must not reset cooldown');
+    await steps(4, -176);
+    await page.evaluate(() => game.act('act'));
+    assert.match(await page.locator('#rwWld .dlg').textContent(), /15%/);
+    await page.evaluate(() => {
+      const random = Math.random;
+      Math.random = () => .01;
+      try { [...document.querySelectorAll('#rwWld .dlg button')].find(b => b.textContent === 'เปิดหีบ').click(); }
+      finally { Math.random = random; }
+    });
+    assert.equal(await page.evaluate(() => game.S.m.bg_sakura_rare), 1);
+    await steps(0, 7);
+    await steps(4, -176);
+    assert.notEqual(await page.evaluate(() => game.st().ctx), 'เปิดหีบ', 'daily chest survives unloading');
+    await steps(0, -151);
+    assert.equal(await page.evaluate(() => game.st().ctx), 'ตกปลา');
+    const catchId = await page.evaluate(() => {
+      game.act('act');
+      const f = game.L.F;
+      if (!document.querySelector('#rwWld .fsh p').textContent.includes('12%')) throw new Error('Missing chance');
+      f.t = .01; game.step(.03); game.L.press();
+      const id = f.id;
+      f.pr = .999; f.y = f.z = .5; f.v = f.zv = 0;
+      game.step(.035); game.L.stopF();
+      return game.S.fs[id] && game.L.cnt(id) ? id : '';
+    });
+    assert.match(catchId, /^bg_sakura_(rare_)?fish$/);
     if (mode === 'desk') {
       const draw = await page.evaluate(() => {
         game.gl.debug.checkShaderErrors = true;
@@ -66,12 +106,13 @@ const areas = [
     assert.deepEqual(await page.evaluate(() => game.stock.S.pin.slice(0, 2)), [0, -171]);
     await steps(167, 39);
     await page.evaluate(() => game.exit(true));
-    const saved = await page.evaluate(() => savedPos);
+    const saved = await page.evaluate(() => { if (!savedWorld.ch.o.includes('biome:sakura')) throw new Error('Missing claim in save'); return savedPos; });
     assert.ok(Math.hypot(saved[0] - 167, saved[1] - 39) < 4);
     await page.locator('#rwWld').waitFor({ state: 'detached' });
     const restored = await page.evaluate(() => enterBiomeTest(savedPos).st());
     assert.equal(restored.biome, 'oak');
+    assert.equal(await page.evaluate(() => game.S.m.bg_sakura_wood), 2);
     assert.deepEqual(errors, []);
-    console.log(mode + ' OK: regions, frontier allocation and eviction, map markers, save and reload');
+    console.log(mode + ' OK: regions, harvesting, tree cooldown, chest, fishing, saved position and maps');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
