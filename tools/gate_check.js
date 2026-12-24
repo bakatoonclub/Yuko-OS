@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   await Q(() => { const q = () => ({ where: q, limit: q, orderBy: q, get: async () => ({ docs: [], forEach() {} }), doc: () => ({ get: async () => ({ exists: false, data: () => ({}) }), set: async () => {}, update: async () => {}, delete: async () => {}, collection: q, onSnapshot: () => () => {} }), onSnapshot: () => () => {}, add: async () => {} }); Object.assign(YukoCloud, { ready: true, user: { uid: 'ME', getIdToken: async () => 't' }, db: { collection: q }, myRole: 'owner' }); });
 
 
-  await Q(() => { window.__op = 0; rwWorld.open = () => { window.__op++; }; switchTab('home'); rwGate.tick(); }); await p.waitForFunction(() => !/hd/.test(rwGate.el().className), null, { timeout: 9000 }).catch(() => {}); await T(700); const B = '#rwGateB', box = () => Q(() => { const r = rwGate.el().getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }), cls = () => Q(() => rwGate.el().className);
+  await Q(() => { window.__openWorld = rwWorld.open; window.__op = 0; rwWorld.open = () => { window.__op++; }; switchTab('home'); rwGate.tick(); }); await p.waitForFunction(() => !/hd/.test(rwGate.el().className), null, { timeout: 9000 }).catch(() => {}); await T(700); const B = '#rwGateB', box = () => Q(() => { const r = rwGate.el().getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }), cls = () => Q(() => rwGate.el().className);
   const till = (re, no) => p.waitForFunction(([r, n]) => new RegExp(r).test(rwGate.el().className) !== n, [re, !!no], { timeout: 6000 }).then(() => 1, () => 0);
   { const r = await box(); ok('อยู่ขวาล่าง ในจอ เหนือแถบเมนู', r[2] <= W[0] && r[0] > W[0] / 2 && r[1] > W[1] * .5 && r[3] <= W[1] - (W[0] < 1000 ? 60 : 0), [r, await cls()]); } if (SH) await p.screenshot({ path: SH + V + '_a.png' });
   ok('ไม่ทับวิดเจ็ตอื่น', await (async () => { await T(1500); return Q(() => { const a = rwGate.el().getBoundingClientRect(); return ['rwWcOrb', 'rwQOrb', 'rwFcBtn', 'rwShFab', 'yukoOrb', 'rwFanD', 'rwPet'].map(i => document.getElementById(i)).filter(e => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05).every(e => { const b = e.getBoundingClientRect(); return b.left >= a.right - 2 || b.right <= a.left + 2 || b.top >= a.bottom - 2 || b.bottom <= a.top + 2; }); }); })(), await Q(() => ['rwGateB', 'rwWcOrb', 'rwQOrb', 'rwFcBtn', 'rwPet', 'yukoOrb', 'rwFanD', 'rwShFab'].map(i => { const e = document.getElementById(i); if (!e) return i; const b = e.getBoundingClientRect(); return [i, b.left, b.top, b.right, b.bottom].map(x => +x ? Math.round(x) : x).join(); })));
@@ -20,8 +20,25 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   await p.waitForFunction(() => /tk/.test(rwGate.el().className), null, { timeout: 14000 }).catch(() => {}); await T(300); ok('ไม่แตะแล้วแอบข้างจอ', /tk/.test(await cls()), await cls()); if (SH) { await T(500); await p.screenshot({ path: SH + V + '_b.png' }); }
   const tap = async () => { const r = await box(); const x = Math.min(W[0] - 8, (r[0] + r[2]) / 2), y = (r[1] + r[3]) / 2 - 8; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); await T(600); };
   await tap(); ok('แตะครั้งแรกโผล่ออกมา', !/tk/.test(await cls()) && !(await Q(() => !!document.getElementById('rwGateC')))); await tap(); ok('แตะอีกครั้งเปิดการ์ด', await p.waitForSelector('#rwGateC', { timeout: 4000 }).then(() => 1, () => 0), [await cls(), await box()]); await T(500); if (SH) await p.screenshot({ path: SH + V + '_c.png' });
-  ok('การ์ดไม่ล้น ฉากหลังล็อก', await Q(() => { rwLock.check(); const g = document.querySelector('#rwGateC .gc'), r = g.getBoundingClientRect(); return rwLock.on() && r.top >= 0 && r.bottom <= innerHeight && g.scrollWidth <= g.clientWidth + 1; })); await Q(() => document.querySelector('#rwGateC .go').click()); await T(1200); ok('กดเข้าสู่โลก', await Q(() => __op === 1 && !document.getElementById('rwGateC')));
+  ok('การ์ดไม่ล้น ฉากหลังล็อก', await Q(() => { rwLock.check(); const g = document.querySelector('#rwGateC .gc'), r = g.getBoundingClientRect(); return rwLock.on() && r.top >= 0 && r.bottom <= innerHeight && g.scrollWidth <= g.clientWidth + 1; })); ok('ประตูมีเฉพาะทางเข้า 3 มิติ', await Q(() => !document.querySelector('#rwGateC .gt-light') && document.querySelector('#rwGateC .gt-settings'))); await Q(() => document.querySelector('#rwGateC .go').click()); await T(1200); ok('กดเข้าสู่โลก', await Q(() => __op === 1 && !document.getElementById('rwGateC')));
   { await T(900); const r = await box(), x = (r[0] + r[2]) / 2, y = (r[1] + r[3]) / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i < 9; i++) await p.mouse.move(x - (x - 60) * i / 8, y - 200 * i / 8); await p.mouse.up(); await T(600); const q = await box(); ok('ลากย้ายฝั่งซ้ายได้ จำตำแหน่ง', q[0] < 80 && q[1] < r[1] - 100 && await Q(() => JSON.parse(localStorage.getItem('rw_gate_v1')).s === 'l') && !(await Q(() => !!document.getElementById('rwGateC'))), [r, q]); }
   { const r = await box(); await p.mouse.move((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); await p.mouse.down(); await T(700); await p.mouse.up(); await T(300); ok('กดค้างเปิดเมนู', await Q(() => !!document.querySelector('#rwGateC.mn'))); if (SH) await p.screenshot({ path: SH + V + '_d.png' }); await Q(() => document.querySelector('#rwGateC [data-m=hide]').click()); await T(900); ok('ซ่อนปุ่มได้ เปิดคืนได้', /hd/.test(await cls()) && await Q(async () => { rwFx.set('gate', true); await new Promise(r => setTimeout(r, 900)); return !/hd/.test(rwGate.el().className); })); }
-  ok('ไม่มีข้อผิดพลาด', !errs.length, errs); console.log('ประตูโลก ' + V + ': ' + pass + ' ผ่าน / ' + fail + ' ไม่ผ่าน'); await b.close(); process.exit(0);
+  await p.route('**/world/game.js?*', r => r.abort());
+  ok('โหลด 3D ไม่สำเร็จ กลับสู่หน้าหลัก', await Q(async () => { localStorage.setItem('rw_w3_tos', '1'); await __openWorld(); return !!window.__rw3dErr && !window.__rwGm && !document.querySelector('#rwWd,#rwWld,#rwWdLd'); }));
+  await p.route(/\/world\/game\.js\?v=[^&]+&retry=1$/, r => r.fulfill({
+    contentType: 'text/javascript',
+    body: `export function start(options) {
+      const root = document.createElement('div');
+      root.id = 'rwWld'; document.body.appendChild(root);
+      return { exit() { root.remove(); options.onExit(); }, box() { return {}; } };
+    }`
+  }));
+  ok('ลองเปิด 3D ใหม่ได้หลังโหลดครั้งแรกล้มเหลว', await Q(async () => {
+    await __openWorld();
+    const opened = !!window.__rw3d && !!document.getElementById('rwWld');
+    rwWorld.close();
+    return opened && !window.__rwGm && !document.querySelector('#rwWd,#rwWld,#rwWdLd');
+  }));
+
+  ok('ไม่มีข้อผิดพลาด', !errs.length, errs); console.log('ประตูโลก ' + V + ': ' + pass + ' ผ่าน / ' + fail + ' ไม่ผ่าน'); await b.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message.slice(0, 600)); process.exit(1); });
