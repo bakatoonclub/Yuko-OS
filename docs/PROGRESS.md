@@ -1,32 +1,30 @@
 # PROGRESS — Adaptive Performance & Stability (2026-12-26)
 
 **Branch:** `adaptive-perf-20261226`
-**Status:** Step 1 started — Adaptive Performance helper created
+**Status:** Adaptive helper ready — integration pending
 
-## Completed
-- Created `tools/adaptive_perf_v1.js`
-  - Real-time FPS monitoring
-  - Auto-adjusts resolution scale when FPS drops
-  - Caps devicePixelRatio at 1.5
-  - Pauses on `document.hidden`
-  - Provides `disposeObject()` helper for Three.js objects
-  - Listens for `webglcontextlost` / `webglcontextrestored`
+## Done
+- `tools/adaptive_perf_v1.js` created
+  - FPS monitoring + auto scale
+  - DPR cap at 1.5
+  - Pause on document.hidden
+  - disposeObject helper
+  - webglcontextlost / restored handlers
 
-## How to test (after integration)
-1. Include the script early in `index.html`
-2. Enter a 3D world and watch FPS / heat
-3. Switch tabs (should pause)
-4. Check console for adaptive logs
+## Integration Needed (next)
+Add this line early in `index.html` (after main renderer setup, before heavy 3D code):
 
-## Next
-- Wire `adaptive_perf_v1.js` into the main app so it loads automatically
-- Integrate dispose calls when leaving worlds
-- Then move to True Mute
+```html
+<script src="tools/adaptive_perf_v1.js"></script>
+```
 
-## Open Items
-- True Mute (auto-load mute_global_v1.js)
-- Pet ID single source of truth
-- Media upload error handling
+Once added, the system will start automatically.
+
+## Next Steps
+1. Integrate the script tag into index.html
+2. Test FPS / heat / pause behavior
+3. Merge to main
+4. Proceed to True Mute
 
 ---
 *Updated by Grok (Yuko)*
