@@ -2,39 +2,44 @@
 
 **Branch:** `perf-adaptive-20261226` (created from main @ ea95d721)
 **Backup reference:** `backup-2026-12-26-safe`
-**Status:** Analysis complete, ready for minimal targeted patches
+**Status:** Requirements clarified by owner — shifting focus
 
-## Current Findings (from index.html on main)
+## Clarified Owner Requirements (26 ธ.ค. 2026)
 
-- `rwCalmTimer` at ~line 43: timer that yields during scroll/touch. Needs pause when `document.hidden`.
-- `rwGfxJs` at ~line 257: graphics level system (0-4 + auto based on model/FPS). Contains device model aggregation and FPS measurement (`frames()` function).
-- `rwPackJs` at ~line 377: packing system.
-- Performance settings around lines 30800–31900: FPS measurement, shadow, resolution, view distance, GPU name sampling. There is existing adaptive logic but also model-based recommendations and potential hardcoded low-FPS paths.
-- No obvious single "27 FPS hard cap" or startup GPU benchmark block found in quick search; likely distributed in gfx/perf modules and world 3D code.
-- World 3D related code references `window.__rw3d`, FPS sampling every 6s, crash recovery hints.
+1. **Stop per-device-model optimization**
+   - Do NOT spend time optimizing graphics/performance based on individual device models (e.g. Infinix, specific GPU).
+   - Prefer automatic real-time adaptation of screen, UI, and interface positioning instead.
 
-## Planned Minimal Changes (next steps)
+2. **True mute for all sound**
+   - Current mute does not fully silence everything.
+   - Need a reliable way to mute **all** audio parts (music, BGM, profile vinyl, effects, voice, game, etc.) completely.
 
-1. **Adaptive Scaling (replace hard device checks / fixed low FPS)**
-   - Add real-time FPS monitor that adjusts resolution scale, shadow quality, and view distance dynamically.
-   - Remove or bypass any hardcoded device/model FPS caps if found.
+3. **Profile music / vinyl disk issues**
+   - Sound on profile page vinyl/disk sometimes cracks or is not realistic.
+   - Especially at standard volume level or -14 LUFS.
 
-2. **Memory & Context Safety**
-   - Cap `devicePixelRatio` / renderer pixel ratio at 1.5–2.0.
-   - Ensure dispose of geometries/materials/textures/listeners on scene unload.
-   - Add `webglcontextlost` / `webglcontextrestored` handlers with auto-recovery.
+4. **App menu improvements**
+   - Improve the application menu (details to be specified further if needed).
 
-3. **Boot & Hidden Tab**
-   - Pause `rwCalmTimer` intervals when `document.hidden === true`.
-   - Lazy-load or defer `rwGfxJs` / `rwPackJs` until game view is entered (if safe).
+5. **Device heat & automatic UI**
+   - Address hot device problems via automatic adjustment rather than model-specific tuning.
 
-## Files to touch (planned)
-- `index.html` (targeted patches only around the scripts above)
-- Possibly related tools modules if they override renderer settings
-- This file (`docs/PROGRESS.md`) after each change
+## Existing Relevant Code (from index.html)
+
+- Sound mixer system (`rwMix`) around line ~167 with categories: all, music, gm, fx, clip, voice, talk.
+- `__rwMute` flag and localStorage-based mute checks exist.
+- Graphics system (`rwGfxJs`) currently does model-based recommendations + FPS measurement.
+- Profile music / BGM related code exists in later sections and tools (bgm_v1.js, profilesong, etc.).
+
+## Updated Next Steps
+
+1. Make mute truly global and complete (highest priority per latest message).
+2. Reduce or bypass model-specific graphics recommendations in favor of automatic UI/screen adaptation.
+3. Investigate and fix profile vinyl audio cracking / level issues.
+4. Minor menu polish if clear targets are provided.
 
 ## Next Action
-Ready to apply first safe patch for `rwCalmTimer` pause-on-hidden and DPR cap. Confirm or say "continue" to proceed with code changes.
+Ready to start with the **true mute** system. Confirm to proceed with code changes on this branch, or provide more details on which menus/sounds are not muting.
 
 ---
-*Created by Grok (Yuko) following minimal-change and backup rules.*
+*Updated by Grok (Yuko)*
