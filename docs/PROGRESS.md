@@ -1,19 +1,30 @@
-# PROGRESS — Adaptive Performance & Stability (2026-12-26)
+# PROGRESS — Mute & Pet Sync (2026-12-27)
 
-**Branch:** `adaptive-perf-20261226`
-**Status:** Patch prepared — awaiting safe application
+**Branch:** `mute-pet-20261227`
+**Status:** Helpers created
 
 ## Done
-- `tools/adaptive_perf_v1.js` ready
-- Prepared patched version of `index.html` with the script tag inserted after `rwGfxJs` block (line ~328)
+1. **True Mute**
+   - Created `tools/mute_auto_v1.js`
+   - Strengthens existing `rwMix.mute('all')` to also silence music, gm, fx, voice, and all audio/video elements
 
-## Issue
-`index.html` is ~7.1 MB. Direct update via API is risky/impractical from this environment without chunking or local tools.
+2. **Pet Sync**
+   - Created `tools/pet_sync_v1.js`
+   - Provides single source of truth for active pet ID (`rw_active_pet_id` in localStorage)
+   - Exposes `window.rwPetSync.getId()` / `setId()` / `getModel()`
 
-## Next Options
-1. User applies the one-line change on a computer or Codespaces
-2. Continue with other fixes (Mute, Pet, Upload) that are in smaller files
-3. Try alternative injection method
+## How to activate
+Add these two lines in `index.html` (after rwMixJs and pet modules):
+
+```html
+<script src="tools/mute_auto_v1.js"></script>
+<script src="tools/pet_sync_v1.js"></script>
+```
+
+## Next
+- Integrate the script tags (same challenge as adaptive)
+- Or test by manually loading the scripts
+- Then proceed to Media Upload fixes
 
 ---
 *Updated by Grok (Yuko)*
