@@ -2,34 +2,26 @@
 
 **Branch:** `perf-adaptive-20261226`
 **Backup reference:** `backup-2026-12-26-safe`
-**Status:** Analysis in progress — isolated fixes starting
+**Status:** Step 1 started
 
-## Work Items
+## Completed so far
 
-### 1. Pet / Market / World-Sync (Single Source of Truth)
-- Purchased/equipped pet ID must be stored as the canonical value.
-- Exact purchased pet model must appear consistently in all connected worlds (no fallback to default).
-- Relevant files identified: `tools/pet_module.js`, `tools/petmarket_v1.js`, and world-related modules.
-- Next: Locate where active pet is read/written and enforce one source of truth.
+### Step 1 — Stronger Global Mute (in progress)
+- Created `tools/mute_global_v1.js`
+- Provides `window.rwGlobalMute(true/false)`
+- Forces mute on all `<audio>` / `<video>` elements and calls existing `rwMix.mute` for all categories
+- Sets `window.__rwMute` and persists preference
+- **How to test:** Include the script in `index.html` (after rwMixJs), then call `rwGlobalMute(true)` from console or a button. Check if profile vinyl, BGM, and other sounds go silent.
+- Note: Full integration into the UI mute button still requires a small edit in the main mixer or menu.
 
-### 2. Media Upload / Story / Profile Post
-- Intermittent upload failures.
-- Need stronger file size/type validation, timeout handling, and clear error messages.
-- Profile video uploads should use the same reliable path as other media.
-- Relevant: media policy, post/story upload flows.
+## Remaining priority items
+1. Fully wire the global mute into the existing mute UI (so one button silences everything)
+2. Pet ID single source of truth across worlds
+3. Media upload validation + clearer errors (especially profile video)
+4. Reduce per-model graphics opt in favor of automatic UI adaptation
 
-### 3. Earlier Items (still open)
-- True global mute
-- Reduce per-model graphics optimization in favor of automatic UI adaptation
-- Profile vinyl sound level/cracking
-
-## Approach
-- Only modify the specific logic required.
-- Backup individual files before changes.
-- Update this file after each completed patch.
-
-## Next Action
-Proceeding with pet ID single-source-of-truth investigation and minimal patch preparation.
+## Next
+Continue with wiring the mute helper into the UI, then move to pet sync.
 
 ---
-*Updated by Grok (Yuko) — started implementation phase*
+*Updated by Grok (Yuko)*
