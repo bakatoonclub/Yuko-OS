@@ -1,45 +1,39 @@
 # PROGRESS — Adaptive Performance & Stability (2026-12-26)
 
-**Branch:** `perf-adaptive-20261226` (created from main @ ea95d721)
+**Branch:** `perf-adaptive-20261226`
 **Backup reference:** `backup-2026-12-26-safe`
-**Status:** Requirements clarified by owner — shifting focus
+**Status:** Multiple focused fixes requested — will be done one by one without touching unrelated files
 
-## Clarified Owner Requirements (26 ธ.ค. 2026)
+## Clarified Owner Requirements
 
-1. **Stop per-device-model optimization**
-   - Do NOT spend time optimizing graphics/performance based on individual device models (e.g. Infinix, specific GPU).
-   - Prefer automatic real-time adaptation of screen, UI, and interface positioning instead.
+1. Stop per-device-model optimization → automatic UI/screen adaptation
+2. True mute for all sound parts
+3. Profile vinyl/disk sound cracking / level issues (-14 LUFS)
+4. App menu improvements
+5. Device heat via automatic adjustment
 
-2. **True mute for all sound**
-   - Current mute does not fully silence everything.
-   - Need a reliable way to mute **all** audio parts (music, BGM, profile vinyl, effects, voice, game, etc.) completely.
+## New Focused Fixes Requested (26 ธ.ค.)
 
-3. **Profile music / vinyl disk issues**
-   - Sound on profile page vinyl/disk sometimes cracks or is not realistic.
-   - Especially at standard volume level or -14 LUFS.
+### A. Pet / Market / World-Sync
+- **Goal:** Purchased/equipped pet ID must be the single source of truth.
+- The exact purchased pet model must display consistently across all connected worlds (no reverting to default pet).
+- Touch only pet/market/world-sync logic.
 
-4. **App menu improvements**
-   - Improve the application menu (details to be specified further if needed).
+### B. Media Upload / Story / Profile Post
+- Fix intermittent upload failures.
+- Check file size/type validation, upload timeouts, error handling.
+- Profile video uploads must reuse the same reliable upload flow.
+- Clear error feedback to the user.
+- Touch only media upload, story, and profile post logic.
 
-5. **Device heat & automatic UI**
-   - Address hot device problems via automatic adjustment rather than model-specific tuning.
-
-## Existing Relevant Code (from index.html)
-
-- Sound mixer system (`rwMix`) around line ~167 with categories: all, music, gm, fx, clip, voice, talk.
-- `__rwMute` flag and localStorage-based mute checks exist.
-- Graphics system (`rwGfxJs`) currently does model-based recommendations + FPS measurement.
-- Profile music / BGM related code exists in later sections and tools (bgm_v1.js, profilesong, etc.).
-
-## Updated Next Steps
-
-1. Make mute truly global and complete (highest priority per latest message).
-2. Reduce or bypass model-specific graphics recommendations in favor of automatic UI/screen adaptation.
-3. Investigate and fix profile vinyl audio cracking / level issues.
-4. Minor menu polish if clear targets are provided.
+## Approach
+- Each fix will be isolated.
+- Backup the specific file before modifying.
+- Update this PROGRESS.md after each completed change.
+- No broad refactors.
 
 ## Next Action
-Ready to start with the **true mute** system. Confirm to proceed with code changes on this branch, or provide more details on which menus/sounds are not muting.
+Starting analysis of pet sync and media upload paths. Will report findings and apply minimal patches next.
 
 ---
 *Updated by Grok (Yuko)*
