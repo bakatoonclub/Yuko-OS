@@ -2,38 +2,34 @@
 
 **Branch:** `perf-adaptive-20261226`
 **Backup reference:** `backup-2026-12-26-safe`
-**Status:** Multiple focused fixes requested — will be done one by one without touching unrelated files
+**Status:** Analysis in progress — isolated fixes starting
 
-## Clarified Owner Requirements
+## Work Items
 
-1. Stop per-device-model optimization → automatic UI/screen adaptation
-2. True mute for all sound parts
-3. Profile vinyl/disk sound cracking / level issues (-14 LUFS)
-4. App menu improvements
-5. Device heat via automatic adjustment
+### 1. Pet / Market / World-Sync (Single Source of Truth)
+- Purchased/equipped pet ID must be stored as the canonical value.
+- Exact purchased pet model must appear consistently in all connected worlds (no fallback to default).
+- Relevant files identified: `tools/pet_module.js`, `tools/petmarket_v1.js`, and world-related modules.
+- Next: Locate where active pet is read/written and enforce one source of truth.
 
-## New Focused Fixes Requested (26 ธ.ค.)
+### 2. Media Upload / Story / Profile Post
+- Intermittent upload failures.
+- Need stronger file size/type validation, timeout handling, and clear error messages.
+- Profile video uploads should use the same reliable path as other media.
+- Relevant: media policy, post/story upload flows.
 
-### A. Pet / Market / World-Sync
-- **Goal:** Purchased/equipped pet ID must be the single source of truth.
-- The exact purchased pet model must display consistently across all connected worlds (no reverting to default pet).
-- Touch only pet/market/world-sync logic.
-
-### B. Media Upload / Story / Profile Post
-- Fix intermittent upload failures.
-- Check file size/type validation, upload timeouts, error handling.
-- Profile video uploads must reuse the same reliable upload flow.
-- Clear error feedback to the user.
-- Touch only media upload, story, and profile post logic.
+### 3. Earlier Items (still open)
+- True global mute
+- Reduce per-model graphics optimization in favor of automatic UI adaptation
+- Profile vinyl sound level/cracking
 
 ## Approach
-- Each fix will be isolated.
-- Backup the specific file before modifying.
-- Update this PROGRESS.md after each completed change.
-- No broad refactors.
+- Only modify the specific logic required.
+- Backup individual files before changes.
+- Update this file after each completed patch.
 
 ## Next Action
-Starting analysis of pet sync and media upload paths. Will report findings and apply minimal patches next.
+Proceeding with pet ID single-source-of-truth investigation and minimal patch preparation.
 
 ---
-*Updated by Grok (Yuko)*
+*Updated by Grok (Yuko) — started implementation phase*
