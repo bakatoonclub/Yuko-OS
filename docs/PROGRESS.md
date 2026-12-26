@@ -1,31 +1,32 @@
 # PROGRESS — Adaptive Performance & Stability (2026-12-26)
 
-**Status:** Memory Leak check completed (preliminary)
+**Branch:** `adaptive-perf-20261226`
+**Status:** Step 1 started — Adaptive Performance helper created
 
-## Memory Leak Check Results
+## Completed
+- Created `tools/adaptive_perf_v1.js`
+  - Real-time FPS monitoring
+  - Auto-adjusts resolution scale when FPS drops
+  - Caps devicePixelRatio at 1.5
+  - Pauses on `document.hidden`
+  - Provides `disposeObject()` helper for Three.js objects
+  - Listens for `webglcontextlost` / `webglcontextrestored`
 
-### Findings
-- มีการใช้ `clearInterval` / `clearTimeout` และ `removeEventListener` ในหลายจุด (เช่น boot timer, mixer, quota, toast)
-- **ไม่พบ** การเรียก `.dispose()` บน geometry / material / texture ใน `index.html` อย่างชัดเจน
-- ไม่พบ handler สำหรับ `webglcontextlost` / `webglcontextrestored`
-- ไฟล์ `tools/world3d_perf.js` เป็นสคริปต์ทดสอบ (Playwright) ไม่ใช่ runtime module
+## How to test (after integration)
+1. Include the script early in `index.html`
+2. Enter a 3D world and watch FPS / heat
+3. Switch tabs (should pause)
+4. Check console for adaptive logs
 
-### Risks
-- เมื่อสลับโลกหรือออกจากโลก 3D อาจมี Three.js objects (geometry, material, texture) ค้างอยู่ใน memory
-- Event listeners ที่ผูกกับ scene หรือ object อาจไม่ถูกถอดเมื่อเปลี่ยนโลก
-- ไม่มี auto-recovery เมื่อ WebGL context หลุด (ทำให้เครื่องร้อนหรือ crash)
+## Next
+- Wire `adaptive_perf_v1.js` into the main app so it loads automatically
+- Integrate dispose calls when leaving worlds
+- Then move to True Mute
 
-### Recommended Next Steps
-1. เพิ่มฟังก์ชัน dispose ที่เรียกเมื่อออกจากโลกหรือเปลี่ยน scene
-2. เพิ่ม listener สำหรับ `webglcontextlost` และ `webglcontextrestored`
-3. Cap `devicePixelRatio` ที่ 1.5–2.0
-4. Pause animation / timers เมื่อ `document.hidden`
-
-## Other Open Items
-- Connect mute_global_v1.js so it works automatically
-- Pet ID single source of truth across worlds
-- Media upload validation + clear error feedback
-- Adaptive FPS-based scaling (instead of per-device model)
+## Open Items
+- True Mute (auto-load mute_global_v1.js)
+- Pet ID single source of truth
+- Media upload error handling
 
 ---
-*Updated by Grok (Yuko) after Memory Leak scan*
+*Updated by Grok (Yuko)*
