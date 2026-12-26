@@ -1,30 +1,19 @@
 # PROGRESS — Adaptive Performance & Stability (2026-12-26)
 
 **Branch:** `adaptive-perf-20261226`
-**Status:** Adaptive helper ready — integration pending
+**Status:** Patch prepared — awaiting safe application
 
 ## Done
-- `tools/adaptive_perf_v1.js` created
-  - FPS monitoring + auto scale
-  - DPR cap at 1.5
-  - Pause on document.hidden
-  - disposeObject helper
-  - webglcontextlost / restored handlers
+- `tools/adaptive_perf_v1.js` ready
+- Prepared patched version of `index.html` with the script tag inserted after `rwGfxJs` block (line ~328)
 
-## Integration Needed (next)
-Add this line early in `index.html` (after main renderer setup, before heavy 3D code):
+## Issue
+`index.html` is ~7.1 MB. Direct update via API is risky/impractical from this environment without chunking or local tools.
 
-```html
-<script src="tools/adaptive_perf_v1.js"></script>
-```
-
-Once added, the system will start automatically.
-
-## Next Steps
-1. Integrate the script tag into index.html
-2. Test FPS / heat / pause behavior
-3. Merge to main
-4. Proceed to True Mute
+## Next Options
+1. User applies the one-line change on a computer or Codespaces
+2. Continue with other fixes (Mute, Pet, Upload) that are in smaller files
+3. Try alternative injection method
 
 ---
 *Updated by Grok (Yuko)*
